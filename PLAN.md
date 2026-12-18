@@ -5,6 +5,40 @@ Starting point · [Initial README](https://github.com/blasto333/blastcode/commit
 
 [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
+## Recommended first release
+
+**Ship one complete workflow in v0.1.** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
+
+### Build in this order
+
+| Priority | Recommendation | Acceptance test |
+| --- | --- | --- |
+| 1 | Write the smallest useful language specification. Define integer widths, rounding, overflow, evaluation order, ownership and error behavior. Keep worked examples in the compiler test suite. | A valid program gives the same result in debug, release and Wasm builds. Invalid programs produce stable error codes and source locations. |
+| 2 | Implement the compiler in Rust and generate safe Rust. Keep source locations through every transformation so a model can fix the original expression. | An ownership error in converted code points to the Blastcode expression and its original PHP source line. |
+| 3 | Give models and editors one versioned interface through `blast check --json`. Include error codes, expected types, allowed operations and the source revision. | Two different provider adapters can consume the same diagnostic. An old reply fails cleanly after the source changes. |
+| 4 | Make failed repairs reproducible with `blast replay`. Save a minimized input, toolchain version, fixture references and patch. Use synthetic examples by default and exclude credentials and raw production bodies. | With networking disabled, replay reproduces the original failure, checks the repair and detects any attempt to perform a live write. |
+| 5 | Measure generation, compilation and execution separately. Publish raw benchmark inputs and results with each release. | A contributor can rerun the [first experiment](#first-experiment) and identify whether a slowdown came from model calls, compilation or the generated program. |
+
+### A concrete correctness check
+
+For the discount example, compare against an independent formula that subtracts the discount rounded **up** from the original amount. Use 64-bit integers for the reference calculation and run the PHP fixture on a 64-bit build. Test every percentage from 0 through 100 against each amount below, for 606 cases in total.
+
+```text
+amounts = [0, 1, 99, 100, 101, 4294967295]
+expected = cents - ((cents * pct + 99) div 100)
+```
+
+Here `div` means integer division. Require the PHP reference, native executable and Wasm module to agree on all cases. Check invalid percentages separately. A repair that returns the right answer for the reported example but breaks another case must fail.
+
+### After the core works
+
+- **Make deployment compatibility visible before building.** Have `blast doctor --target=cloudflare-workers` trace unsupported dependencies to the importing function. For a native libcurl dependency, suggest the portable HTTP client and explain any options Fetch cannot preserve.
+- **Review permission changes like API changes.** Compare the network, file, database and model access of a candidate build with the previous release, including transitive dependencies. Block automatic repair if the update expands access.
+- **Generate OpenAPI from typed routes.** Use one set of request and response types for validation, API documentation and client bindings. Run the same contract tests against Docker, Apache, Nginx and a staging Worker.
+- **Start migration with one read-only endpoint.** Compare the PHP and Blastcode responses on sanitized fixtures, then route a small share of traffic to the new service. Keep a switch back to PHP until error rates and latency meet the application's existing requirements.
+
+Keep direct LLVM emission, a public package registry and additional language importers on the [roadmap](#6-build-sequence-and-acceptance-criteria). Revisit them when profiling shows a compiler bottleneck, teams need to distribute packages, or the PHP conversion suite demonstrates reliable coverage, respectively.
+
 ## 1. What to prove
 
 A model should be able to generate, check, and repair one unit of a program with very little context. A compiled program should run at close to the speed of equivalent hand-written Rust with the model disconnected. Measure both claims independently.
