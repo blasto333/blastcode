@@ -124,7 +124,7 @@ test('reject transport failures, redirects, oversized or invalid UTF-8 and incom
   invalidBytes[invalidBytes.indexOf('PRIVATE')] = 255
   for (const response of [
     Error(key), new Response(key, { status: 500 }), Response.redirect('https://example.invalid/'),
-    new Response('PRIVATE'), new Response(JSON.stringify(openai(raw)).replace('{', '{"status":"incomplete",')),
+    new Response('PRIVATE'), new Response('{"status":"incomplete",' + JSON.stringify(openai(raw)).slice(1)),
     new Response(invalidBytes),
     { ...openai(raw), extra: 'π'.repeat(33000) }, { ...openai(raw), error: key },
     { ...openai(raw), status: 'incomplete' }, { ...openai(raw), output: [...output, output[1]] },
@@ -155,7 +155,7 @@ test('accept nested blocks, enforce per-program and serialized batch byte limits
 test('reject invalid batches, extra fields, repeated keys and reflected credentials', async () => {
   const [{ id, source }] = programs
   for (const text of [
-    '', 'PRIVATE', '[]', '{"programs":[]}', raw.replace('{', '{"private":1,'),
+    '', 'PRIVATE', '[]', '{"programs":[]}', JSON.stringify({ ...JSON.parse(raw), private: 1 }),
     raw.replace('"id"', '"id":"wrong","\\u0069d"'), raw.replace('"id"', '"extra":true,"id"'),
     raw.replace(id, 'unknown'), raw.replace('n + 0', key), raw.replace('n + 0', '\\u0050RIVATE-fixture-key'),
     ...[null, '', 'x'.repeat(2049), source.replace('!pure', ''), source + '\nfn main() {}',
