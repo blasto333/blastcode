@@ -45,7 +45,17 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 
 **Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 
+## Development priorities
+
+Spend roughly **70% of development effort on syntax, functions and libraries backed by Rust**. The priority is working applications. Use the rest for verification, AI tooling and deployment. Keep the working Rust compiler available while developing a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md). Track acceptance from source bytes to executable behavior for the whole specified language on each target.
+
+1. Keep [core syntax v1](verification/syntax/) compatible and the [EBNF grammar](docs/language/syntax.md#compact-grammar) current. Require old examples to keep working unchanged on native and WASI. Label additions as previews. Add a versioned migration before changing established forms.
+2. Start with errors seen in [small-model Rust and Blasto programs](benchmarks/open-model/). Prefer typed inputs, safe conversions from text, clear mutation rules, read-only list parameters and checked indexing. Explain errors at the point of use. Keep library names and examples discoverable offline. Measure accepted programs, actual correct answers and tokens. Retest on fresh tasks before deciding on LoRA.
+3. Build a file-processing tool and a small web app with the same helpers. Add local modules for reuse, then traits when there are two implementations to test. Keep the open-model adapters independent of normal compilation.
+
 ## In development after 0.4.0
+
+- [Count a guest list](examples/guests.blasto) with `text.split` and a read-only list argument. Check [the functions](tests/functions.mjs), PHP imports and the [catalog](docs/language/cli.md#look-up-library-functions) on native and WASI. Reject attempts to edit the borrowed list and test the limits before accepting larger input.
 
 - [Check each price](examples/affordable.blasto) with `for price in prices` and an `if` block. The latest source adds optional `else if` and `else`, bounded `while`, `break;` and `continue;`. Range and list loops reserve their full length, even on an early exit. A `while` loop counts each entry. Each run, test or web request shares a million iterations across all loops.
 - [Add three prices](examples/order.blasto) with a local list, a bounded integer range and an explicit mutable total. Conditions now support short-circuit boolean logic. These features work in native and WASI tests. Keep the current repair and generation restrictions on loops and mutable bindings.

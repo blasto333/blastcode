@@ -109,6 +109,11 @@ function tidy(string $s): string { return trim($s); }
 function containsText(string $s, string $part): bool { return str_contains($s, $part); }
 function begins(string $s, string $part): bool { return str_starts_with($s, $part); }
 function ends(string $s, string $part): bool { return str_ends_with($s, $part); }
+function renameItem(string $label, string $old, string $new): string {
+    return str_replace($old, $new, $label);
+}
+function stars(int $count): string { return str_repeat('★', $count); }
+function markSold(string $label): string { return str_replace('Open', 'Sold', trim($label)); }
 function stamp(string $name, string $city): string {
     $label = trim($name) . ' / ' . strtoupper($city);
     return json_encode($label);
@@ -144,6 +149,14 @@ BUILTIN_CASES = [
     ('begins("Menu", "nu")', False),
     ('ends("Group 😀", "😀")', True),
     ('ends("Group 😀", "Group")', False),
+    ('renameItem("Tea and Tea", "Tea", "Coffee")', "Coffee and Coffee"),
+    ('renameItem("Coffee", "", "Tea")', "Coffee"),
+    ('renameItem("café", "é", "e")', "cafe"),
+    ('renameItem("Box", "x", "")', "Bo"),
+    ('renameItem("aaa", "aa", "b")', "ba"),
+    ('stars(3)', "★★★"),
+    ('stars(0)', ""),
+    ('markSold(" Open ")', "Sold"),
     ('stamp(" Ana ", "ny")', r'"Ana \/ NY"'),
     ("magnitude(-9223372036854775807)", 9223372036854775807),
     ("smaller(4294967296, -3)", -3),
@@ -181,6 +194,11 @@ REJECT = {
     "string coercion": "function f(int $n): string { return 'number ' . $n; }",
     "nested coercion": "function f(bool $x): string { return json_encode(strlen($x)); }",
     "custom trim": "function f(string $s): string { return trim($s, 'x'); }",
+    "replacement array": "function f(string $s): string { return str_replace(['a'], 'b', $s); }",
+    "replacement count": "function f(string $s): string { return str_replace('a', 'b', $s, $n); }",
+    "replacement coercion": "function f(string $s): string { return str_replace('a', 1, $s); }",
+    "replacement order": "function f(string $s): string { return str_replace(trim($s), 'b', trim($s)); }",
+    "repeat coercion": "function f(string $s): string { return str_repeat($s, '2'); }",
     "numeric coercion": "function f(string $s): int { return abs($s); }",
     "mixed comparison": "function f(int $a): int { return max($a, '1'); }",
     "extra argument": "function f(int $a): int { return min(1, 2, $a); }",

@@ -65,7 +65,7 @@ pub struct Declaration {
 }
 
 impl Declaration {
-    // External interfaces have no representation for a whole record yet.
+    // External interfaces do not pass records or lists directly.
     pub fn has_scalar_signature(&self) -> bool {
         self.parameter_types
             .iter()
@@ -88,6 +88,7 @@ pub struct Translation {
     pub routes: Vec<Route>,
     pub has_loops: bool,
     pub has_mutation: bool,
+    pub has_list_params: bool,
     pub reads_stdin: bool,
     pub handles_failure: bool,
     pub(crate) owned_text: bool,
@@ -382,7 +383,12 @@ fn generate_with_text(
     }
     output.handles_failure = parser.handles_failure;
     output.has_loops |= parser.template_loops;
-    if owned || parser.list_items > 0 || parser.list_ops || output.has_mutation {
+    if owned
+        || parser.list_items > 0
+        || parser.list_ops
+        || output.has_mutation
+        || output.has_list_params
+    {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
         }
@@ -531,6 +537,42 @@ fn rust_type(ty: &str, owned: bool) -> std::borrow::Cow<'_, str> {
         "str" => "&'s str".into(),
         _ if scalar_type(ty) => ty.into(),
         _ => format!("Record_{ty}").into(),
+    }
+}
+
+struct Parameter<'a> {
+    name: &'a str,
+    line: usize,
+    // For a list, this is its item type. The parser never accepts nested lists.
+    ty: &'a str,
+    list: bool,
+}
+
+impl Parameter<'_> {
+    fn label(&self) -> String {
+        if self.list {
+            format!("[{}]", self.ty)
+        } else {
+            self.ty.to_owned()
+        }
+    }
+
+    fn record(&self) -> bool {
+        !self.list && !scalar_type(self.ty)
+    }
+
+    fn rust(&self, owned: bool) -> String {
+        let ty = rust_type(self.ty, owned);
+        let name = self.name;
+        if self.list {
+            // Each list expression is already a shared view. Array references
+            // coerce to slices and growable lists keep their original owner.
+            format!("v_{name}: &[{ty}]")
+        } else if self.record() {
+            format!("v_{name}: &{ty}")
+        } else {
+            format!("v_{name}: {ty}")
+        }
     }
 }
 
@@ -904,7 +946,21 @@ impl<'a> Parser<'a> {
                     return self.error("duplicate parameter name");
                 }
                 self.expect(":")?;
+                let list = self.take("[");
+                if list && !internal {
+                    return self.error(
+                        "only a !pure helper can take a list. Use a single value for main or @GET",
+                    );
+                }
+                if list && self.rest.starts_with('[') {
+                    return self.error("choose one list of integers, bool, str or records");
+                }
                 let ty = self.ty(internal)?;
+                if list {
+                    self.expect("]")?;
+                    self.needs_text |= ty == "str";
+                    output.has_list_params = true;
+                }
                 if from_stdin {
                     if ty != "str" {
                         return self.error("@stdin reads text. Use @stdin saved: str");
@@ -918,7 +974,12 @@ impl<'a> Parser<'a> {
                         return self.error(message);
                     }
                 }
-                params.push((param, ty, param_line));
+                params.push(Parameter {
+                    name: param,
+                    ty,
+                    line: param_line,
+                    list,
+                });
                 if self.take(")") {
                     break;
                 }
@@ -936,7 +997,8 @@ impl<'a> Parser<'a> {
                     line,
                     "    let mut blasto_args = std::env::args_os().skip(1);",
                 );
-                for &(param, ty, origin) in &params {
+                for p in &params {
+                    let (param, ty, origin) = (p.name, p.ty, p.line);
                     if stdin == Some((param, origin)) {
                         continue;
                     }
@@ -967,29 +1029,31 @@ impl<'a> Parser<'a> {
             (None, false)
         } else {
             self.expect("->")?;
+            if self.rest.starts_with('[') {
+                return self.error("a helper can take a list as input but cannot return a list");
+            }
             let ty = self.ty(internal)?;
             let pure = self.take("!");
             if pure {
                 self.expect("pure")?;
-            } else if !scalar_type(ty) || params.iter().any(|p| !scalar_type(p.1)) {
+            } else if params.iter().any(|p| p.list) {
+                return self.error("mark a helper that takes a list with `!pure`");
+            } else if !scalar_type(ty) || params.iter().any(Parameter::record) {
                 return self.error("mark a helper that takes or returns a record with `!pure`");
             }
-            if !self.owned && params.iter().any(|p| !scalar_type(p.1)) {
+            if !self.owned && params.iter().any(Parameter::record) {
                 self.discovered_inputs.insert(
                     name.to_owned(),
-                    params.iter().map(|p| !scalar_type(p.1)).collect(),
+                    params.iter().map(Parameter::record).collect(),
                 );
             }
             let args = params
                 .iter()
-                .map(|(param, ty, _)| {
-                    let borrow = if scalar_type(ty) { "" } else { "&" };
-                    format!("v_{param}: {borrow}{}", rust_type(ty, self.owned))
-                })
+                .map(|p| p.rust(self.owned))
                 .collect::<Vec<_>>()
                 .join(", ");
             // Returned strings borrow at most as long as the shortest-lived input.
-            let lifetime = if !self.owned && (ty == "str" || params.iter().any(|p| p.1 == "str")) {
+            let lifetime = if !self.owned && (ty == "str" || params.iter().any(|p| p.ty == "str")) {
                 "<'s>"
             } else {
                 ""
@@ -1041,13 +1105,13 @@ impl<'a> Parser<'a> {
         if let Some((description, doc_examples)) = documentation {
             let doc_args = params
                 .iter()
-                .map(|&(param, ty, origin)| {
-                    let tag = if stdin == Some((param, origin)) {
+                .map(|p| {
+                    let tag = if stdin == Some((p.name, p.line)) {
                         "@stdin "
                     } else {
                         ""
                     };
-                    format!("{tag}{param}: {ty}")
+                    format!("{tag}{}: {}", p.name, p.label())
                 })
                 .collect::<Vec<_>>()
                 .join(", ");
@@ -1062,7 +1126,7 @@ impl<'a> Parser<'a> {
             output.declarations.push(Declaration {
                 name: name.to_owned(),
                 signature,
-                parameter_types: params.iter().map(|(_, ty, _)| (*ty).to_owned()).collect(),
+                parameter_types: params.iter().map(Parameter::label).collect(),
                 result_type: result.map(str::to_owned),
                 line,
                 body: body_start..self.token_end,
@@ -1460,6 +1524,10 @@ impl<'a> Parser<'a> {
                 self.expect(".")?;
                 let method = self.ident()?;
                 let qualified = format!("{name}.{method}");
+                if qualified == "text.split" {
+                    self.rest = start;
+                    return self.error("give the parts a list type, as in `let mut parts: [str] = text.split(value, separator);`");
+                }
                 if qualified == "json.decode" {
                     self.rest = start;
                     return self.error(
@@ -2051,6 +2119,66 @@ fn main(){}"#;
         let mut fixed = source.to_owned();
         fixed.replace_range(function.body.clone(), "y");
         assert!(fixed.contains("let y = x;\n  // μ\n  y // final"));
+    }
+
+    #[test]
+    fn list_parameters_are_shared_views_and_have_normalized_signatures() {
+        let source = r#"
+fn count(items: [ u32 ]) -> u32 !pure { len(items) }
+fn names(items: [str]) -> str !pure { items[0] }
+fn shop.first(items: [Item], fallback: Item) -> Item !pure {
+    if let item = items[0] { item } else { fallback }
+}
+record Item { price: u32 }
+fn main() {
+    let item = Item(price: 3);
+    let chosen = shop.first([item], item);
+    print(count([chosen.price]))
+}"#;
+        let code = translate_docs(source).unwrap();
+        assert!(code.has_list_params);
+        assert_eq!(
+            code.declarations[0].signature,
+            "fn count(items: [u32]) -> u32 !pure"
+        );
+        assert_eq!(code.declarations[2].parameter_types, ["[Item]", "Item"]);
+        assert!(!code.declarations[0].has_scalar_signature());
+        assert!(code.rust.contains("fn f_count(v_items: &[u32]) -> u32"));
+        assert!(code
+            .rust
+            .contains("fn f_names(v_items: &[String]) -> String"));
+        assert!(code
+            .rust
+            .contains("v_items: &[Record_Item], v_fallback: &Record_Item"));
+        assert!(code
+            .rust
+            .contains("ns_4_shop_first(&blasto_list([v_item.blasto_read()]), &v_item)"));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn list_parameters_are_only_for_pure_helpers() {
+        for bad in [
+            "fn count(items:[u8])->u32 { len(items) }",
+            "fn count(items:[[u8]])->u32 !pure { len(items) }",
+            "fn count(items:[Unknown])->u32 !pure { len(items) }",
+            "fn copy(items:[str])->[str] !pure { items }",
+            "record Cart { items: [u8] }",
+            r#"@GET "/count" fn count(items:[u8])->u32 !pure { len(items) }"#,
+        ] {
+            assert!(
+                translate(&format!("{bad} fn main() {{}}")).is_err(),
+                "{bad}"
+            );
+        }
+        assert!(translate("fn main(items:[bool]) {}").is_err());
+
+        let plain = translate("fn main() { let items = [3]; print(len(items)) }").unwrap();
+        assert!(!plain.has_list_params);
+        let lists =
+            translate("fn first(items: [bool])->bool !pure { items[0] } fn main() {}").unwrap();
+        assert!(lists.has_list_params && !lists.owned_text);
+        assert!(crate::replay::require_expression_scope(&lists).is_err());
     }
 
     #[test]

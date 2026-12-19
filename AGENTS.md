@@ -22,6 +22,10 @@ Use the [language guide](docs/language/README.md) and [syntax](docs/language/syn
 
 With Blasto 0.4.0 or later, check `blasto --help` for `test --coverage` and `suggest-tests`. Coverage counts calls to helpers. [Test suggestions](docs/language/fix.md#find-a-missing-test) leave the expected answer blank. Derive it from the requirements before adding a case. Keep model calls opt-in.
 
+## Protect existing programs
+
+Keep [core syntax v1](verification/syntax/) compatible. Run `python3 -I tests/syntax.py --blasto target/release/blasto` after parser or compiler changes. Give new syntax separate preview cases. For incompatible changes, document the migration and add a version alongside v1. Keep the grammar, `doc --builtins` and the short examples in `llms.txt` consistent with the compiler. Use the [open-model benchmark](benchmarks/open-model/) to distinguish language, documentation and model errors. Never run unreviewed generated programs or contact a model from public CI.
+
 ## Use the template syntax in Blasto
 
 - In any `.blasto` file that builds HTML, use the [HTML template syntax](docs/language/syntax.md#html-templates) for variable text. This applies to web pages, examples, generated code and reusable functions on every target. Keep ordinary calculations and JSON responses simple.

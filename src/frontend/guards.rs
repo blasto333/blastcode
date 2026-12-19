@@ -29,6 +29,9 @@ impl Parser<'_> {
     }
 
     fn guarded_value(&mut self, depth: usize) -> Parsed<String> {
+        if self.at_word("text.split") {
+            return self.error("use `if let items: [str] = text.split(value, separator)`");
+        }
         if self.at_word("json.decode") {
             return self
                 .error("give the list a type, as in `if let items: [str] = json.decode(saved)`");

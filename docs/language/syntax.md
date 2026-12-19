@@ -27,7 +27,7 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 - `let count = 3;` sets a value the compiler can type automatically. End each `let` with a semicolon. You can reuse the name with a new `let`.
 - `print(count)` writes one value and a newline. Only `main` can print. End each `print` with a semicolon unless it comes just before `}`.
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
-- A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The `!pure` marker goes after the result type. It is required for web handlers and for helpers that take or return a whole record. Arithmetic can still fail in a marked helper.
+- A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The `!pure` marker goes after the result type. It is required for web handlers, helpers that take a list and helpers that take or return a whole record. Arithmetic can still fail in a marked helper.
 
 ## Add up a list of prices
 
@@ -116,9 +116,40 @@ Inside a `for` or `while` loop, `continue;` skips to the next turn and `break;` 
 
 A fixed list such as `let prices = [4, 5, 6];` holds 1 to 64 values of the same type. A file can use up to 1,024 items across all fixed list literals. Use a fixed list when the items stay the same. For a list that starts empty, see **Grow a shopping list** below.
 
-If an `if` expression chooses between two list literals, give the result a name with `let` before using `len` or reading a position.
+To choose between two lists, give each list a name first. For example, use `let small = [1]; let large = [2, 3];` and then `total(if ready { large } else { small })`. This works even when the lists have different lengths.
 
 Positions and lengths use `u32`. When a position might be missing, write `if let price = prices[i] { price } else { 0 }` to choose a fallback. A plain `prices[i]` stops the calculation if the position is missing, even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
+
+### Pass a list to a function
+
+**Source preview after 0.4.0.** A $4 sandwich, a $3 drink and a $2 cookie cost $9. Use [the same function](https://github.com/blasto333/blasto/blob/main/examples/prices.blasto) for a different order by changing the list.
+
+```blasto
+/// Add the prices in any order.
+fn total(prices: [u32]) -> u32 !pure {
+    let mut sum = 0;
+    for price in prices {
+        sum = sum + price;
+    }
+    sum
+}
+
+test total([4, 3, 2]) == 9
+test total([5, 3]) == 8
+
+fn main() {
+    print(total([4, 3, 2]))
+}
+```
+
+```output
+9
+```
+
+- `prices: [u32]` means the function can read a list of whole numbers. It works with a fixed list, a growable list or values written directly in the call. The second test checks an order with just two items.
+- Blasto passes a read-only view. The call does not copy the whole list. After the call, the original owner can still add, change or remove items in a growable list.
+- Mark the function `!pure`. You can also pass a list of strings, booleans or records. Write tests directly in the file. Automatic expression repair skips files with list parameters.
+- A helper can read a list internally even when your program starts in `main`, a web route or a JavaScript call. Those entry points still take individual values.
 
 ### Ranges and assignments
 
@@ -244,7 +275,7 @@ true
 
 ### Growable list limits
 
-- Use one item type per list. Choose an integer type, `str`, `bool` or a record. Both fixed and growable lists stay inside a function. You cannot nest lists or use a list as a function input or result.
+- Use one item type per list. Choose an integer type, `str`, `bool` or a record. A [helper can read a list](#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
 - Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. A plain update stops the calculation when it exceeds either limit.
 - Read `len(cart)` for the current count. Use `if let item = cart[i]` when an item might be missing. It also works on a read-only view. A plain `cart[i]`, `set` or `remove` stops the calculation if the position is missing.
 - Use `for` or `json.encode` with either kind of list. A list of strings also works with `text.join` and template loops.
@@ -352,7 +383,7 @@ Check your list.
 
 - The outer `if let` reads the whole list. Invalid JSON, wrong types or too many items take the outer `else` and print `Check your list.` No partial list reaches either block.
 - The inner `if let` looks for the first item. It returns `Milk` when the list starts with milk. An empty list takes the inner `else`.
-- Each name exists only in its success block. End every `if let` chain with `else`. You can use it as a helper’s result or to choose which statements to run. Only a decoded list can use `if let mut`.
+- Each name exists only in its success block. End every `if let` chain with `else`. You can use it as a helper’s result or to choose which statements to run. Use `if let mut` to edit a list created by `json.decode` or `text.split`.
 - Each `if let` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
 - In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let`, `if try` or `fail` stay outside automatic expression repair.
 
@@ -619,7 +650,7 @@ fn main() {
 
 ## Built-in functions
 
-**Development checkout after 0.4.0.** Use `target/release/blasto` for the examples. Check for `import php` with `--list` in the help for the first set of library functions. HTML templates need a newer checkout with [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto).
+**Development checkout after 0.4.0.** Use `target/release/blasto` for the examples. Run `target/release/blasto doc --builtins` to list the functions and examples in your build. For HTML templates, try [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto).
 
 Send a list of three prices as JSON. Blasto creates a string containing the prices. The same code runs on your computer or in WebAssembly.
 
@@ -772,31 +803,81 @@ fn main() {
 
 [Blasto’s homepage](https://github.com/blasto333/blasto/blob/main/website/home.blasto) uses the same tools. Run `target/release/blasto website/home.blasto` from the checkout to see the complete HTML. The build saves that output as a static page.
 
+### Split text into a list
+
+**Source preview after 0.4.0.** Three names arrive on one line. Split at each comma to get a list of three strings.
+
+```blasto
+fn main() {
+    let mut names: [str] = text.split("Sam,Lee,Jo", ",");
+    print(len(names));
+    print(names[0])
+}
+```
+
+```output
+3
+Sam
+```
+
+Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
+
+Use `if let` if the separator comes from a person. An empty separator or a result over the [list limits](#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
+
+```blasto
+fn main() {
+    let separator = "";
+    if let names: [str] = text.split("Sam,Lee", separator) {
+        print(len(names))
+    } else {
+        print("Check the list and separator.")
+    }
+}
+```
+
+```output
+Check the list and separator.
+```
+
 ### Other small functions
 
+**Source preview after 0.4.0.** [Look up library functions](https://blasto.dev/docs/#look-up-library-functions) in your copy of the compiler for examples and types.
+
 - `text.bytes("Tea")` returns `3` as an `i64`. A letter can take several UTF-8 bytes. PHP’s `strlen` counts the same bytes.
+- `text.chars("Café")` returns `4` as an `i64`. It counts Unicode scalar values. A single visible symbol can contain several of these.
+- `text.slice("Café", 2, 2)` returns `"fé"`. Start at position 2, counting from zero, and take up to two characters. It counts the same way as `text.chars`. A start beyond the end gives an empty string. Both numbers must be nonnegative `i64` values.
+- `text.replace("Tea and Tea", "Tea", "Milk")` returns `"Milk and Milk"`. It replaces each non-overlapping match from left to right. An empty search leaves the original text unchanged.
+- `text.repeat("Hi", 2)` returns `"HiHi"`. The count must be a nonnegative `i64`.
 - `text.upper` and `text.lower` change ASCII letters. Other characters keep their original form. They correspond to PHP 8.2+ `strtoupper` and `strtolower`.
 - `text.trim` removes spaces, tabs, line feeds, carriage returns, NUL and vertical tabs from both ends, like PHP’s default `trim`.
 - `text.contains`, `text.starts_with` and `text.ends_with` each take two strings and return a boolean. Searches are case-sensitive. They correspond to `str_contains`, `str_starts_with` and `str_ends_with`.
+- `math.clamp(12, 0, 10)` returns `10`. It keeps the value between the two limits, inclusive. All three numbers are `i64`. Putting the higher limit first stops the calculation.
 - `math.min` and `math.max` compare two `i64` numbers. `math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](https://blasto.dev/docs/migration.md) only when these limits fit your data.
 
-The result of `json.encode`, `text.join`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
+The result of `json.encode`, `text.join`, `text.slice`, `text.repeat`, `text.replace`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
 A dotted call like `cart.total(2)` selects a built-in function or a helper in the same file. A field like `tea.price` reads a value without calling a function. Neither form loads arbitrary Rust packages, fetches software or grants file or network access.
 
 ## Compact grammar
 
-This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print` and `fail`, including in its nested blocks. Use `break` and `continue` only inside a loop.
+[Core syntax v1](https://github.com/blasto333/blasto/tree/main/verification/syntax) protects six working programs and six expected errors. A preview can change before it joins that set. The [downloadable grammar](https://blasto.dev/docs/blasto.ebnf) includes the source experiments after 0.4.0. It uses EBNF with one rule per line and indented alternatives. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print` and `fail`, including in its nested blocks. Use `break` and `continue` only inside a loop.
 
 ```text
 file    = { record | main | helper | test }
 record  = "record" record_name "{" param { "," param } "}"
-record_name = name starting with an uppercase ASCII letter
+record_name = uppercase { letter | digit | "_" }
+name    = (letter | "_") { letter | digit | "_" }
+letter  = uppercase | ? ASCII lowercase letter ?
+uppercase = ? ASCII uppercase letter ?
+digit   = ? ASCII decimal digit ?
+decimal = digit { digit }
+string  = ? quoted or block string ?
+path    = ? quoted GET path ?
 create  = record_name "(" field { "," field } ")"
 field   = name ":" expr
 main    = "fn" "main" "(" [ input { "," input } ] ")" block
 input   = param | "@stdin" name ":" "str"
-route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
+route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" name ]
 helper  = signature "{" { statement } expr "}"
 signature = "fn" helper_name "(" [ param { "," param } ] ")" "->" type
           | "fn" helper_name "(" [ pure_param { "," pure_param } ] ")" "->" pure_type "!" "pure"
@@ -804,7 +885,7 @@ signature = "fn" helper_name "(" [ param { "," param } ] ")" "->" type
 helper_name = name [ "." name ]
 param   = name ":" type
 type    = integer_type | "str" | "bool"
-pure_param = name ":" pure_type
+pure_param = name ":" (pure_type | "[" pure_type "]")
 pure_type = type | record_name
 query   = name ":" query_type
 query_type = "u8" | "u16" | "u32"
@@ -817,20 +898,22 @@ update  = name "." ("push" | "remove") "(" expr ")"
 branch  = "if" expr block [ "else" (branch | block) ]
         | "if" guard block { "else" "if" (expr | guard) block } "else" block
 guard   = guarded_read | "try" update
-guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" "json.decode" "(" expr ")"
+guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" list_read
              | "let" name "=" (name "[" expr "]" | conversion "(" expr ")")
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
-conversion = integer_type or the same name prefixed with checked_
+conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "checked_u64"
+           | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64"
 loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
-list_start = "[" "]" | "json.decode" "(" expr ")"
+list_start = "[" "]" | list_read
+list_read = "json.decode" "(" expr ")" | "text.split" "(" expr "," expr ")"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ] | range_test
 range_test = "test" "for" name "in" decimal ".." decimal "{"
              helper_name "(" value { "," value } ")" "==" value [ ";" ] "}" [ ";" ]
-value   = range variable | decimal | "true" | "false"
+value   = name | decimal | "true" | "false"
 side    = side_and { "||" side_and }
 side_and = side_cmp { "&&" side_cmp }
 side_cmp = sum [ other sum ]
@@ -847,6 +930,8 @@ primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | "if" (expr | guarded_read) "{" expr "}" "else" "{" expr "}"
         | helper_name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
+
+The grammar describes structure. The compiler also checks types, scope and limits. A name in a range test value must be the loop variable. Each file must contain exactly one `main`. A helper can read a list parameter only when marked `!pure`. A call to `text.split` or `json.decode` needs a typed list binding.
 
 ## Diagnostics and limits
 

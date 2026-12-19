@@ -134,7 +134,12 @@ for (const choices of [[], [...openai.choices, ...openai.choices],
 
 // A credential in the process environment must never authorize a local endpoint.
 await run({ key: fakeKey })
-const prompt = first.body.messages[0].content
+const workedExample = '\nGive only the new right-hand side'
+const localPrompt = first.body.messages[0].content
+assert.ok(localPrompt.includes(workedExample))
+assert.match(localPrompt, /"replace":"seats - used"/)
+assert.equal(second.body.messages[0].content, localPrompt)
+const prompt = localPrompt.slice(0, localPrompt.indexOf(workedExample))
 const providers = [
   {
     args: ['remote-openai', 'gpt-5.2'],

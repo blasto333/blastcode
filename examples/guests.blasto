@@ -1,0 +1,23 @@
+/// Count the names on a guest list.
+fn guests(names: [str]) -> u32 !pure {
+    let mut count = 0;
+    for name in names {
+        if text.trim(name) != "" {
+            count = count + 1;
+        }
+    }
+    count
+}
+
+fn count(line: str) -> u32 !pure {
+    let mut names: [str] = text.split(line, ",");
+    guests(names)
+}
+
+test count("Sam, Lee, Jo") == 3
+test count("Sam, , Jo") == 2
+test count("") == 0
+
+fn main(@stdin line: str) {
+    print(count(line))
+}

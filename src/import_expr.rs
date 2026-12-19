@@ -202,6 +202,8 @@ pub(crate) fn builtin(name: &str) -> Option<&'static crate::builtins::Builtin> {
         "str_contains" => "text.contains",
         "str_starts_with" => "text.starts_with",
         "str_ends_with" => "text.ends_with",
+        "str_repeat" => "text.repeat",
+        "str_replace" => "text.replace",
         "abs" => "math.abs",
         "min" => "math.min",
         "max" => "math.max",
@@ -267,7 +269,7 @@ fn call(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> Re
         return Err(error(node, "incorrect argument count"));
     }
     let mut values = Vec::new();
-    for (i, arg) in args.into_iter().enumerate() {
+    for (i, &arg) in args.iter().enumerate() {
         if arg.kind() != "argument"
             || arg.child_by_field_name("name").is_some()
             || arg.child_by_field_name("reference_modifier").is_some()
@@ -295,6 +297,23 @@ fn call(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> Re
         values.push(value.text);
     }
     if let Some(b) = library {
+        if name == "str_replace" {
+            // PHP takes (search, replacement, subject). Move the subject to
+            // the front only when this preserves the order of computations
+            // that could fail, including calls nested inside a conditional.
+            let simple = |arg| {
+                only(arg).is_ok_and(|n| {
+                    matches!(n.kind(), "variable_name" | "string" | "encapsed_string")
+                })
+            };
+            if !(simple(args[2]) || simple(args[0]) && simple(args[1])) {
+                return Err(error(
+                    node,
+                    "save the str_replace arguments in local variables first",
+                ));
+            }
+            values.rotate_right(1);
+        }
         Ok(Expr {
             text: format!("{}({})", b.name, values.join(", ")),
             ty: b.result,
@@ -346,6 +365,21 @@ mod tests {
             convert(r#"'Zoë says "yes"'"#).unwrap(),
             r#""Zoë says \"yes\"""#
         );
+    }
+
+    #[test]
+    fn map_php_replacement_order_without_reordering_nested_calls() {
+        assert_eq!(
+            convert("str_replace('a', 'b', str_repeat('a', 3))").unwrap(),
+            r#"text.replace(text.repeat("a", 3), "a", "b")"#
+        );
+        assert_eq!(
+            convert("str_replace(trim(' a '), strtoupper('b'), 'abc')").unwrap(),
+            r#"text.replace("abc", text.trim(" a "), text.upper("b"))"#
+        );
+        assert!(convert("str_replace(trim('a'), 'b', str_repeat('a', 2))")
+            .unwrap_err()
+            .contains("local variables"));
     }
 
     #[test]

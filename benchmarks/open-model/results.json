@@ -1,0 +1,1000 @@
+{
+  "compiler": "e932b5dab418821366ea4d75cae6c25877058e74",
+  "rustc": "1.88.0",
+  "node": "24.22.3",
+  "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "runtime": "llama.cpp b8076",
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 384,
+  "contexts": {
+    "original": "b613788307520f5ea28d77b966f99717ab0b97f80ebaee0bbd0872a652d45899",
+    "updated": "ef6086bd049e0f2d57ce684e9226bc328f06b46975c9c04eb07258552522b2bf"
+  },
+  "suites": {
+    "tasks": {
+      "sha256": "2b90912eae18727c4e632da2cf1163ea167cc728ed1c3706154d242d2faf67b1",
+      "original": {
+        "totals": {
+          "compiled": 0,
+          "success": 0,
+          "passed": 0,
+          "cases": 34,
+          "prompt_tokens": 19831,
+          "completion_tokens": 689
+        },
+        "rows": [
+          {
+            "id": "hello",
+            "compiled": false,
+            "passed": 0,
+            "cases": 1,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 16,
+            "prompt_tokens": 1630,
+            "reply_sha256": "b70573e1378f4100182be818bfe7f176746962666adc95b86c8690af1a5db3ed"
+          },
+          {
+            "id": "echo",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 34,
+            "prompt_tokens": 1636,
+            "reply_sha256": "e9583ad9e7c08f60a0de2b1b89d2a0e3dcf8cd3987d153a001da06223cdfa35b"
+          },
+          {
+            "id": "total",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 74,
+            "prompt_tokens": 1646,
+            "reply_sha256": "b4286ba216aeeb4586294ce1a6295825d0135971f69cb3b0364ed4c405ce84fc"
+          },
+          {
+            "id": "seats",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 74,
+            "prompt_tokens": 1647,
+            "reply_sha256": "b18724bb603b57afd878a7e26c6181d17fc2290e34e7473bf7641a97f7c6a3b9"
+          },
+          {
+            "id": "discount",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 74,
+            "prompt_tokens": 1665,
+            "reply_sha256": "006c7e0005358ad83d3fd375186e3e1155ad2a0ea1164320d664eb8025e454bd"
+          },
+          {
+            "id": "helper",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 61,
+            "prompt_tokens": 1660,
+            "reply_sha256": "4f8bf46d7d96f458d53434b5156507ff05c11da0e5652efa0a85318251f3c3c0"
+          },
+          {
+            "id": "loop",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 40,
+            "prompt_tokens": 1655,
+            "reply_sha256": "10823fd86715d0198327d8938bcf2b02c375322532c01e398bbe0e35be36961b"
+          },
+          {
+            "id": "prices",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 69,
+            "prompt_tokens": 1667,
+            "reply_sha256": "5e4a74f161046a1b0a4fcaf5b5fb3fad9be4f85931e1e8d36ef4c4d8791c057a"
+          },
+          {
+            "id": "clean",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 41,
+            "prompt_tokens": 1648,
+            "reply_sha256": "1d3356550422b05709d5c30e79e760ccb71aaf11248950c639507bcea8f00914"
+          },
+          {
+            "id": "record",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 56,
+            "prompt_tokens": 1660,
+            "reply_sha256": "f8742ee7ba1e83c98884c8aac3ced00b26111b3db179d87cb007a60e7b4074ad"
+          },
+          {
+            "id": "json",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 52,
+            "prompt_tokens": 1646,
+            "reply_sha256": "e95a38e71872937cf0729b2a4c73df6b997acbc67911439aafd5fcdb9634a788"
+          },
+          {
+            "id": "tests",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 98,
+            "prompt_tokens": 1671,
+            "reply_sha256": "9d25614e02544b7d6369d1d59baf23d6d3974c9a08658245ed777b5c7e037ef6"
+          }
+        ]
+      },
+      "updated": {
+        "totals": {
+          "compiled": 7,
+          "success": 7,
+          "passed": 18,
+          "cases": 34,
+          "prompt_tokens": 27127,
+          "completion_tokens": 473
+        },
+        "rows": [
+          {
+            "id": "hello",
+            "compiled": true,
+            "passed": 1,
+            "cases": 1,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 16,
+            "prompt_tokens": 2238,
+            "reply_sha256": "9c5698adc66b7e5f15073762d804185b63426a25dc45b33c695a04e61797df58"
+          },
+          {
+            "id": "echo",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 18,
+            "prompt_tokens": 2244,
+            "reply_sha256": "de4ff6d07e241abcaee4cc5adf0311d9f4d1501b9381204618d9387528eca46e"
+          },
+          {
+            "id": "total",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 28,
+            "prompt_tokens": 2254,
+            "reply_sha256": "67766654e15aa9843fea8cd3b98e29cc38908d527dde8677618501b18d43fdb0"
+          },
+          {
+            "id": "seats",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 45,
+            "prompt_tokens": 2255,
+            "reply_sha256": "dbac9d4fccd0a7d050ef85c93dc0a06f8e3c91e8d2e195da890c333e0c50901c"
+          },
+          {
+            "id": "discount",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 51,
+            "prompt_tokens": 2273,
+            "reply_sha256": "50da5c9eebb4deca075ac35a4244d01f9201074c707e27c83ab3436d4c019d0d"
+          },
+          {
+            "id": "helper",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 53,
+            "prompt_tokens": 2268,
+            "reply_sha256": "28b84d72296403b694111a363c6e913c903afb6b84244a42d80da428efc70375"
+          },
+          {
+            "id": "loop",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 44,
+            "prompt_tokens": 2263,
+            "reply_sha256": "8cacf4538c9f8a03aee6ad89082893bba0ae63c40111cbe7d1067ab0b149bf99"
+          },
+          {
+            "id": "prices",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 52,
+            "prompt_tokens": 2275,
+            "reply_sha256": "ab9ab2a3a80c1dce68b0c84e43a5cc98dc52ae000c0b100024b5e0b0cf4d46e7"
+          },
+          {
+            "id": "clean",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "compile",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 34,
+            "prompt_tokens": 2256,
+            "reply_sha256": "2230fa9dad91653739af991989dbeeb862556991ceec8cbd341266f0a4ab80fa"
+          },
+          {
+            "id": "record",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 38,
+            "prompt_tokens": 2268,
+            "reply_sha256": "21337a1101b03e6d50e106283915428b12a1706e0aea5f30c3e30c814e050567"
+          },
+          {
+            "id": "json",
+            "compiled": true,
+            "passed": 2,
+            "cases": 2,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 31,
+            "prompt_tokens": 2254,
+            "reply_sha256": "de97584638f5c307162c46b92639672bf60008914a5fe1cea6aef4e3318067a6"
+          },
+          {
+            "id": "tests",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "tests": true,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 63,
+            "prompt_tokens": 2279,
+            "reply_sha256": "f77a677b921c27af49dda4e4c9a7a8ad38e7db3b9ba2f6995e85fb28ee21c9b3"
+          }
+        ]
+      },
+      "rust": {
+        "totals": {
+          "compiled": 6,
+          "success": 4,
+          "passed": 13,
+          "cases": 34,
+          "prompt_tokens": 1074,
+          "completion_tokens": 854
+        },
+        "rows": [
+          {
+            "id": "hello",
+            "compiled": true,
+            "passed": 1,
+            "cases": 1,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 15,
+            "prompt_tokens": 67,
+            "reply_sha256": "0422570aa02b929ab5138d8084acbc207e695c6c3cee4c627c415114134c438e"
+          },
+          {
+            "id": "echo",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 37,
+            "prompt_tokens": 73,
+            "reply_sha256": "db8b3d36a5132e377b665814500842d2e1d04cc148f88a7a1e7b1ca4de584212"
+          },
+          {
+            "id": "total",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "E0277",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 73,
+            "prompt_tokens": 83,
+            "reply_sha256": "f1247190586680240936794e90856c711abd6da1bb8dbffecbef9058144c5760"
+          },
+          {
+            "id": "seats",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "E0277",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 74,
+            "prompt_tokens": 84,
+            "reply_sha256": "b18724bb603b57afd878a7e26c6181d17fc2290e34e7473bf7641a97f7c6a3b9"
+          },
+          {
+            "id": "discount",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "E0384",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 73,
+            "prompt_tokens": 102,
+            "reply_sha256": "b0ebaf0c3c79f11317b9a9cde92be06d2a88d9c8917198cbcd070f3acdf402b6"
+          },
+          {
+            "id": "helper",
+            "compiled": true,
+            "passed": 0,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 79,
+            "prompt_tokens": 97,
+            "reply_sha256": "5a9b8ed5505459d2b8230ec83106c175263b29a58e373e0920c8add4db4d2666"
+          },
+          {
+            "id": "loop",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "E0283",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 63,
+            "prompt_tokens": 92,
+            "reply_sha256": "f22732411d57e33b14dc5bdaaa2d04c553fcf99617684e896a3d9874ad30709e"
+          },
+          {
+            "id": "prices",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 71,
+            "prompt_tokens": 104,
+            "reply_sha256": "027de32a29b31b31adfb8fccb7f109b1bc2d85a76ed23dcd30d86d7bc2b4daf2"
+          },
+          {
+            "id": "clean",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 78,
+            "prompt_tokens": 85,
+            "reply_sha256": "b7bf4b3d79bb0e013b6d0677f76d688b9bbfbe3dfec7483c347077c20fd7b3bf"
+          },
+          {
+            "id": "record",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "E0308",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 87,
+            "prompt_tokens": 97,
+            "reply_sha256": "1736a54f387b797f2f1fb0accfec0e520ffaa621418df9fc4fabe4d6d6272d64"
+          },
+          {
+            "id": "json",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "E0432",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 138,
+            "prompt_tokens": 83,
+            "reply_sha256": "4addb2cf02d26c9d448aae6d9fa46fa9fe49ac979d98cab599738aaf2a9e8090"
+          },
+          {
+            "id": "tests",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "tests": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 66,
+            "prompt_tokens": 107,
+            "reply_sha256": "54ee61f770f4fcddbef2ff240d70fe91c0733eb01cd27427a258b56383d7f15c"
+          }
+        ]
+      }
+    },
+    "holdout": {
+      "sha256": "ab15e3d2d86c210a05d62b196b183ba476d73eb2d8db5500d884187ab9ce92a6",
+      "original": {
+        "totals": {
+          "compiled": 0,
+          "success": 0,
+          "passed": 0,
+          "cases": 39,
+          "prompt_tokens": 13382,
+          "completion_tokens": 502
+        },
+        "rows": [
+          {
+            "id": "clock",
+            "compiled": false,
+            "passed": 0,
+            "cases": 5,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 66,
+            "prompt_tokens": 1668,
+            "reply_sha256": "2a34c9e02e2f20cfae3c73e6702264affcc396bf2f99108ef380f27d6c73c73a"
+          },
+          {
+            "id": "storage",
+            "compiled": false,
+            "passed": 0,
+            "cases": 5,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 38,
+            "prompt_tokens": 1652,
+            "reply_sha256": "f116d1523ca53c2e53a6536f59a3cfcf6588ef650e120431d8f75844ce1bf27a"
+          },
+          {
+            "id": "podium",
+            "compiled": false,
+            "passed": 0,
+            "cases": 6,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 75,
+            "prompt_tokens": 1685,
+            "reply_sha256": "df2950c1927da7b3c824e5ee421371e53987c164aa6909f40841af2db28a1547"
+          },
+          {
+            "id": "savings",
+            "compiled": false,
+            "passed": 0,
+            "cases": 5,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 48,
+            "prompt_tokens": 1677,
+            "reply_sha256": "f4f041283ea4d43d564081acd42d880e8cd81d47c4cb66598e55139e04e869fb"
+          },
+          {
+            "id": "receipt",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 56,
+            "prompt_tokens": 1676,
+            "reply_sha256": "6d8bdb4a44d0f51ccaed370a9d2bf1d947ff276a29d4b931a638f670bed0d6e2"
+          },
+          {
+            "id": "weather",
+            "compiled": false,
+            "passed": 0,
+            "cases": 6,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 74,
+            "prompt_tokens": 1679,
+            "reply_sha256": "1fd93d38a886a667fb548c683ed993ba968096caf99ef1d6ff7a0f10320a2c32"
+          },
+          {
+            "id": "winner",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 104,
+            "prompt_tokens": 1686,
+            "reply_sha256": "8e588375ba4bf1702b20c9655d8cdb7cfa0188a0ecf5ce8a28bef5fb6194d920"
+          },
+          {
+            "id": "invites",
+            "compiled": false,
+            "passed": 0,
+            "cases": 5,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 41,
+            "prompt_tokens": 1659,
+            "reply_sha256": "4bb1f3ab61f375e40882b1a02af72872060916d727647444713acc0af056b561"
+          }
+        ]
+      },
+      "updated": {
+        "totals": {
+          "compiled": 5,
+          "success": 4,
+          "passed": 23,
+          "cases": 39,
+          "prompt_tokens": 18246,
+          "completion_tokens": 460
+        },
+        "rows": [
+          {
+            "id": "clock",
+            "compiled": true,
+            "passed": 5,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 45,
+            "prompt_tokens": 2276,
+            "reply_sha256": "f04f8c84ca2557a385392eee2a3207dcfb28321b47d3e82443cc528db3ecd1c9"
+          },
+          {
+            "id": "storage",
+            "compiled": false,
+            "passed": 0,
+            "cases": 5,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 19,
+            "prompt_tokens": 2260,
+            "reply_sha256": "7b3febee07ee0fa93c7cd08ce213b92571d746a10fd38a1bfacd4209ce44da08"
+          },
+          {
+            "id": "podium",
+            "compiled": true,
+            "passed": 6,
+            "cases": 6,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 100,
+            "prompt_tokens": 2293,
+            "reply_sha256": "63a29e2b9482b6236fb7997abb1324cef81604179104c2757a9c106f0a63c879"
+          },
+          {
+            "id": "savings",
+            "compiled": true,
+            "passed": 5,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 52,
+            "prompt_tokens": 2285,
+            "reply_sha256": "4eb980e31653b4974de4e2de0236ee838869c0c29c485402d6560bfbe6b03c66"
+          },
+          {
+            "id": "receipt",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 53,
+            "prompt_tokens": 2284,
+            "reply_sha256": "5ec64c1db6beb24732a9cfb24615214391fbc1ba71d520d663e2d6240270f5d4"
+          },
+          {
+            "id": "weather",
+            "compiled": true,
+            "passed": 6,
+            "cases": 6,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 56,
+            "prompt_tokens": 2287,
+            "reply_sha256": "ad1b4f85ce03eb080db72496c5791a3c4981eba57f899e4a9c984476033e3f91"
+          },
+          {
+            "id": "winner",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 65,
+            "prompt_tokens": 2294,
+            "reply_sha256": "62273bf8f1188e3e248dbdc12d3eed927430ad1db7ead161bc486e8fbc8557eb"
+          },
+          {
+            "id": "invites",
+            "compiled": true,
+            "passed": 1,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 70,
+            "prompt_tokens": 2267,
+            "reply_sha256": "8ced88e9b0490cbf696660427d630e617be4f902a8a819fe6d7ca1d1083ce2e3"
+          }
+        ]
+      },
+      "rust": {
+        "totals": {
+          "compiled": 7,
+          "success": 4,
+          "passed": 21,
+          "cases": 39,
+          "prompt_tokens": 878,
+          "completion_tokens": 703
+        },
+        "rows": [
+          {
+            "id": "clock",
+            "compiled": true,
+            "passed": 5,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 64,
+            "prompt_tokens": 105,
+            "reply_sha256": "db90e2d514a15fa98917f884cb1c1c27c264e8b0a8640d0b638cec1d54823dea"
+          },
+          {
+            "id": "storage",
+            "compiled": true,
+            "passed": 1,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 88,
+            "prompt_tokens": 89,
+            "reply_sha256": "eb6199c2c6d5b70eb0724f0ed196746f9f9186bf512d44c012c4b08aefc48316"
+          },
+          {
+            "id": "podium",
+            "compiled": false,
+            "passed": 0,
+            "cases": 6,
+            "error": "E0277",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 134,
+            "prompt_tokens": 122,
+            "reply_sha256": "04f9d1582e76a08ac61d3791c7ca45ea50d83be4bed64ab1a33a6b09dc76cd93"
+          },
+          {
+            "id": "savings",
+            "compiled": true,
+            "passed": 5,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 69,
+            "prompt_tokens": 114,
+            "reply_sha256": "377be9e66df202791b137874a6a950fd655fb425e2964f3f5ea7756b87bcfb48"
+          },
+          {
+            "id": "receipt",
+            "compiled": true,
+            "passed": 3,
+            "cases": 3,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 61,
+            "prompt_tokens": 113,
+            "reply_sha256": "94de60fc490216bfa6829f1da35a8cc8b0cedbf4ece72c625eefef69280549d4"
+          },
+          {
+            "id": "weather",
+            "compiled": true,
+            "passed": 6,
+            "cases": 6,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 73,
+            "prompt_tokens": 116,
+            "reply_sha256": "00cf93fa37b8446ad359e3c28d825a8f2ba5f71091b87f10b1b8d450b477568d"
+          },
+          {
+            "id": "winner",
+            "compiled": true,
+            "passed": 1,
+            "cases": 4,
+            "case_status_disagreement": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 151,
+            "prompt_tokens": 123,
+            "reply_sha256": "b19854ab9511fcfe486f8d30f8d905a5d419fee1623721ee505ae7fd00f8611c"
+          },
+          {
+            "id": "invites",
+            "compiled": true,
+            "passed": 0,
+            "cases": 5,
+            "case_status_disagreement": false,
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 63,
+            "prompt_tokens": 96,
+            "reply_sha256": "df1810267db23017eb326477005463c022e56da47dcc3b2054ff0c0cb1664c85"
+          }
+        ]
+      }
+    },
+    "probes": {
+      "sha256": "dcdecaf176087d3db0df9c6ecba8c9b5241d4aea1bfd52184d59c06961bb264b",
+      "original": {
+        "totals": {
+          "compiled": 0,
+          "success": 0,
+          "passed": 0,
+          "cases": 13,
+          "prompt_tokens": 6668,
+          "completion_tokens": 291
+        },
+        "rows": [
+          {
+            "id": "reuse",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 52,
+            "prompt_tokens": 1667,
+            "reply_sha256": "cde5bc15e48fc346a145314acdbdc13c0e9ed35959231c4a266d32cdf217cfbf"
+          },
+          {
+            "id": "missing",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 78,
+            "prompt_tokens": 1661,
+            "reply_sha256": "e7dc2587dc464d9bff4f03ff29fabf409d38d11c08164a31797eacdb0d086faf"
+          },
+          {
+            "id": "checked",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 69,
+            "prompt_tokens": 1665,
+            "reply_sha256": "1936ae03ad12f4aaee269b3c1427ef7b3108ca12885f7814914fb511bc961cb4"
+          },
+          {
+            "id": "ownership",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 92,
+            "prompt_tokens": 1675,
+            "reply_sha256": "d2d779b1c899e4a3e3c0f75c108757234bd6b4e03adc9ebbe4a95bfb945d405b"
+          }
+        ]
+      },
+      "updated": {
+        "totals": {
+          "compiled": 0,
+          "success": 0,
+          "passed": 0,
+          "cases": 13,
+          "prompt_tokens": 9100,
+          "completion_tokens": 552
+        },
+        "rows": [
+          {
+            "id": "reuse",
+            "compiled": false,
+            "passed": 0,
+            "cases": 2,
+            "error": "compile",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 52,
+            "prompt_tokens": 2275,
+            "reply_sha256": "b7c516231332f43f7c5ecc8793e60aff840e2bf1c72e96645b049c5a43b9b9a6"
+          },
+          {
+            "id": "missing",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 68,
+            "prompt_tokens": 2269,
+            "reply_sha256": "8c55ae2e166bcbf154a4730fb2d85594b26c982fb31fd81e5b6790e57caa3421"
+          },
+          {
+            "id": "checked",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "parse",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 48,
+            "prompt_tokens": 2273,
+            "reply_sha256": "ffc9244e6d739fb50e1c51517650d485d8150cbdb397e8bc2a48841668ff14e2"
+          },
+          {
+            "id": "ownership",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "parse",
+            "success": false,
+            "finish": "length",
+            "completion_tokens": 384,
+            "prompt_tokens": 2283,
+            "reply_sha256": "cae77f75f94464881686eec935d8f439c783fb6971e4f2bece72d8a623381469"
+          }
+        ]
+      },
+      "rust": {
+        "totals": {
+          "compiled": 2,
+          "success": 2,
+          "passed": 6,
+          "cases": 13,
+          "prompt_tokens": 416,
+          "completion_tokens": 400
+        },
+        "rows": [
+          {
+            "id": "reuse",
+            "compiled": true,
+            "passed": 2,
+            "cases": 2,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 62,
+            "prompt_tokens": 104,
+            "reply_sha256": "e943045015c55dd551931acb40e3b05441aa27e73ef086fe28628d8ecb62d079"
+          },
+          {
+            "id": "missing",
+            "compiled": false,
+            "passed": 0,
+            "cases": 4,
+            "error": "E0308",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 117,
+            "prompt_tokens": 98,
+            "reply_sha256": "2c4381e059ea14b7e506a7f84b000dc53037273d8824a0b40a5f06da03c69116"
+          },
+          {
+            "id": "checked",
+            "compiled": true,
+            "passed": 4,
+            "cases": 4,
+            "case_status_disagreement": false,
+            "success": true,
+            "finish": "stop",
+            "completion_tokens": 79,
+            "prompt_tokens": 102,
+            "reply_sha256": "f4161596b3397607cb9208da0fcef0ccfbf0c84a77ec3eff7a1b549928d795ab"
+          },
+          {
+            "id": "ownership",
+            "compiled": false,
+            "passed": 0,
+            "cases": 3,
+            "error": "E0106",
+            "success": false,
+            "finish": "stop",
+            "completion_tokens": 142,
+            "prompt_tokens": 112,
+            "reply_sha256": "0722c935f9a9b1dd365f3108cafda3258fa6c52bb9925e19a3f584ef388d6aa2"
+          }
+        ]
+      }
+    }
+  }
+}

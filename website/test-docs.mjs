@@ -199,6 +199,24 @@ try {
   const emptyCart = read("examples/empty-cart.blasto");
   assert.ok(programs.some(([, code]) => code === emptyCart), "Keep the range example in sync");
   const help = blasto("--help");
+  assert.ok(help.includes("doc --builtins"));
+  assert.equal(asset("docs/builtins.json"), blasto("doc", "--builtins", "--json"));
+  assert.equal(asset("docs/syntax-v1.json"), read("verification/syntax/v1.json"));
+  const grammar = asset("docs/blasto.ebnf");
+  assert.ok(asset("docs/syntax.md").includes(grammar) && grammar.includes("pure_param = "));
+  const rules = new Set([...grammar.matchAll(/^(\w+) +=/gm)].map(m => m[1]));
+  for (const name of grammar.replace(/"[^"]*"|\?[^?]*\?/g, "").match(/\w+/g)) {
+    assert.ok(rules.has(name), "Missing grammar rule " + name);
+  }
+  assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
+  assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
+  const card = read("docs/language/agent-card.md").trim();
+  assert.ok(asset("llms.txt").includes(card));
+  const [, snippet, result] = card.match(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/m);
+  writeFileSync(join(cwd, "agent.blasto"), snippet);
+  assert.equal(blasto("run", "agent.blasto", "--", "Sam", "2"), result);
+  blasto("build", "agent.blasto", "--target", "wasm32-wasip1", "-o", "agent.wasm");
+  assert.equal(execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", "Sam", "2"], options), result);
   for (const part of ["test for price in 0..16", "--expect", "--extra-tests"]) {
     assert.ok(help.includes(part));
   }

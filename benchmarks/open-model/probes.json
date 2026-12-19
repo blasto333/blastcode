@@ -1,0 +1,6 @@
+[
+  {"id":"reuse","task":"Take two string command-line arguments. Put them into a list. Print the first argument on one line, then the last element of the list on another line. Use the first argument again after building the list.","cases":[[["A","B"],"A\nB"],[["é","tea time"],"é\ntea time"]]},
+  {"id":"missing","task":"Take one u32 command-line argument as a zero-based index. Use a list holding Tea and Milk. Print the selected word or Missing if the index is out of range.","cases":[[["0"],"Tea"],[["1"],"Milk"],[["2"],"Missing"],[["4294967295"],"Missing"]]},
+  {"id":"checked","task":"Take one signed i64 command-line argument. If the number fits in an unsigned 8-bit integer, convert it and print the converted number. Otherwise print Invalid. Do not wrap the number.","cases":[[["0"],"0"],[["255"],"255"],[["256"],"Invalid"],[["-2"],"Invalid"]]},
+  {"id":"ownership","task":"Define a function named longer that takes two strings and returns the one with the greater UTF-8 byte length, choosing the first on ties. Call it on two command-line arguments. Print the result, then the original first argument on the next line.","cases":[[["Mia","Lee"],"Mia\nMia"],[["Tea","Soup"],"Soup\nTea"],[["éé","aaa"],"éé\néé"]]}
+]

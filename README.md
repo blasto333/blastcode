@@ -46,7 +46,7 @@ Blasto is a general-purpose programming language for building fast apps. When a 
 test for price in 0..16 { total(price, 0) == 0 }
 ```
 
-[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). We use Rattle’s proof checker to check two rules in a small math model. Zero items cost $0. One item costs its price. We also run the [actual Blasto code](verification/rattle/) on Linux and WebAssembly. The proof covers the model alone.
+[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). We use Rattle’s proof checker to check two rules in a small math model. Zero items cost $0. One item costs its price. We also run the [actual Blasto code](verification/rattle/) on Linux and WebAssembly. The proof covers the model alone. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
 
 [Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
@@ -126,6 +126,17 @@ In a Linux or macOS shell, run the [hello program](#run-a-single-file) from the 
 ```sh
 docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:latest main.blasto
 ```
+
+## Build a program with lists and functions
+
+**Development checkout after 0.4.0.** [Build from source](#install-from-source) to try it. [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
+
+```sh
+printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
+target/release/blasto examples/prices.blasto
+```
+
+Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](https://blasto.dev/docs/builtins.json) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
 
 ## Add up a lunch order
 
