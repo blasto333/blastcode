@@ -164,6 +164,11 @@ fn rustc_command() -> io::Result<Command> {
     } else {
         Command::new("rustc")
     };
+    remove_model_keys(&mut cmd);
+    Ok(cmd)
+}
+
+pub(crate) fn remove_model_keys(cmd: &mut Command) {
     for key in [
         "OPENAI_API_KEY",
         "ANTHROPIC_API_KEY",
@@ -172,7 +177,6 @@ fn rustc_command() -> io::Result<Command> {
     ] {
         cmd.env_remove(key);
     }
-    Ok(cmd)
 }
 
 pub fn compile(

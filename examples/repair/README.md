@@ -1,5 +1,7 @@
 # Fix a shopping cart
 
+For a separate example that lets you try a verified change in a running local server, see [counting seats](../../docs/language/web.md#try-a-fix-on-your-computer). It requires a current source build.
+
 Three $5 items should cost $15. The [cart](../cart.blasto) adds 5 and 3 and gets $8. An AI assistant suggested multiplying them. Check its [saved answer](cart-reply.json) from the repository root with Rust 1.88+, a native linker and Node.js 22+.
 
 ```sh

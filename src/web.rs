@@ -101,29 +101,45 @@ impl Route {
             .collect::<Vec<_>>()
             .join(",");
         let encode = if self.result == "str" {
-            "quoted(value)"
+            "crate::quoted(value)"
         } else {
             "value.to_string()"
         };
         let prefix = format!("{{\"{}\":", self.field);
-        format!("{:?} => {{ let values = parse_query(query,[{fields}])?; let value = f_{}({args}); Ok(String::from({prefix:?}) + &{encode} + \"}}\") }},",
+        format!("{:?} => {{ let values = crate::parse_query(query,[{fields}])?; let value = f_{}({args}); Ok(String::from({prefix:?}) + &{encode} + \"}}\") }},",
             self.path, self.helper)
     }
+}
+
+fn dispatch(program: &mut Translation, signature: &str) {
+    program.emit(
+        1,
+        &format!("{signature}(path: &str, query: &str) -> Result<String, u16> {{ match path {{"),
+    );
+    for route in std::mem::take(&mut program.routes) {
+        program.emit(route.line, &route.handler());
+    }
+    program.emit(1, "_ => Err(404), } }");
 }
 
 pub fn compile(
     scratch: &Scratch,
     mut program: Translation,
     opt: &crate::Options,
+    trial: Option<crate::hotfix::Trial>,
 ) -> Result<PathBuf, Failure> {
-    program.emit(
-        1,
-        "fn dispatch(path: &str, query: &str) -> Result<String, u16> { match path {",
-    );
-    for route in std::mem::take(&mut program.routes) {
-        program.emit(route.line, &route.handler());
+    if let Some(mut trial) = trial {
+        dispatch(&mut program, "fn original");
+        dispatch(&mut trial.candidate, "pub(super) fn dispatch");
+        program.rust.push_str(&format!(
+            "mod candidate {{\n{}\n}}\nconst HOTFIX_PATH: &str = {:?};\nconst HOTFIX_DESCRIPTION: &str = {:?};\n",
+            trial.candidate.rust, trial.path, trial.description
+        ));
+        program.rust.push_str(include_str!("hotfix.rs.template"));
+    } else {
+        dispatch(&mut program, "fn dispatch");
+        program.emit(1, "fn start_hotfix() {}");
     }
-    program.emit(1, "_ => Err(404), } }");
     program.rust.push_str(include_str!("json.rs"));
     program.rust.push_str(include_str!("http.rs.template"));
     if cfg!(feature = "bundled-sdk") {
@@ -137,6 +153,7 @@ pub fn compile(
 
     // A private target directory prevents concurrent builds from sharing a binary.
     let mut cargo = Command::new("cargo");
+    crate::backend::remove_model_keys(&mut cargo);
     cargo
         .current_dir(dir)
         .args(["build", "--locked", "--target-dir", "target"]);

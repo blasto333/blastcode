@@ -1,0 +1,108 @@
+// Only the interactive pilot includes this controller. There is no HTTP control route.
+#[cfg(panic = "abort")]
+compile_error!("Live trials require panic unwinding.");
+
+#[derive(Clone, Copy)]
+enum Hotfix {
+    Pending,
+    Trial { left: u8, passed: bool },
+    Promoted,
+    Stopped,
+}
+
+static HOTFIX: std::sync::Mutex<Hotfix> = std::sync::Mutex::new(Hotfix::Pending);
+
+fn start_hotfix() {
+    use std::io::IsTerminal;
+    if !std::io::stdin().is_terminal() || !std::io::stderr().is_terminal() {
+        eprintln!("Hotfix disabled. Use an interactive terminal.");
+        return;
+    }
+    eprintln!("Local trial only. Requests start on the original calculation, which failed a test.");
+    eprintln!("{HOTFIX_DESCRIPTION}");
+    eprintln!("Hotfix ready for GET {HOTFIX_PATH}. Type approve to try 1 in 20 requests, or rollback to decline.");
+    std::thread::spawn(|| loop {
+        let mut line = String::new();
+        let complete = std::io::stdin().read_line(&mut line).is_ok() && line.ends_with('\n');
+        let Ok(mut state) = HOTFIX.lock() else {
+            return;
+        };
+        match (complete.then(|| line.trim()), *state) {
+            (_, Hotfix::Stopped) => return,
+            (Some("rollback") | None, _) => {
+                *state = Hotfix::Stopped;
+                eprintln!("Rolled back. Serving the original.");
+                return;
+            }
+            (Some("approve"), Hotfix::Pending) => {
+                *state = Hotfix::Trial {
+                    left: 20,
+                    passed: false,
+                };
+                eprintln!("Trial started. Every twentieth valid request uses the fix.");
+            }
+            (Some("promote"), Hotfix::Trial { passed: true, .. }) => {
+                *state = Hotfix::Promoted;
+                eprintln!("Promoted. All requests on this route use the fix.");
+            }
+            (Some("promote"), Hotfix::Trial { .. }) => {
+                eprintln!("Promotion blocked. Wait for one successful trial request.");
+            }
+            _ => eprintln!("No change. Use approve, promote or rollback when available."),
+        }
+    });
+}
+
+fn dispatch(path: &str, query: &str) -> Result<String, u16> {
+    if path != HOTFIX_PATH {
+        return original(path, query);
+    }
+    // Hold the lock across a single synchronous calculation. An operator cannot
+    // promote an in-flight failure. Other routes bypass this lock entirely.
+    let Ok(mut state) = HOTFIX.lock() else {
+        return original(path, query);
+    };
+    match *state {
+        Hotfix::Pending | Hotfix::Stopped => {
+            drop(state);
+            return original(path, query);
+        }
+        Hotfix::Trial { left, passed } if left > 1 => {
+            let result = std::panic::catch_unwind(|| original(path, query)).unwrap_or(Err(500));
+            if !matches!(result, Err(400..=499)) {
+                *state = Hotfix::Trial {
+                    left: left - 1,
+                    passed,
+                };
+            }
+            return result;
+        }
+        _ => {}
+    }
+
+    let result = std::panic::catch_unwind(|| candidate::dispatch(path, query)).unwrap_or(Err(500));
+    match result {
+        // Invalid requests do not advance the sample or authorize promotion.
+        Err(400..=499) => {}
+        Err(_) => {
+            *state = Hotfix::Stopped;
+            drop(state);
+            eprintln!("Automatic rollback. Serving the original.");
+            return original(path, query);
+        }
+        Ok(_) => {
+            if let Hotfix::Trial { passed, .. } = *state {
+                *state = Hotfix::Trial {
+                    left: 20,
+                    passed: true,
+                };
+                if !passed {
+                    eprintln!(
+                        "Trial passed once. Type promote for all requests or rollback to stop."
+                    );
+                }
+            }
+        }
+    }
+    result
+}

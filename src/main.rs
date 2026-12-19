@@ -5,6 +5,7 @@ mod fix;
 mod frontend;
 mod generation;
 mod hidden;
+mod hotfix;
 mod import_php;
 mod isolate;
 mod json;
@@ -36,6 +37,8 @@ Usage:
   blasto generate [file] --function name [--reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
+  blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--release]
+    Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
   blasto --version
@@ -93,6 +96,7 @@ struct Options {
     remote: Option<Hosted>,
     apply: bool,
     isolate: bool,
+    live_hotfix: bool,
 }
 
 impl Options {
@@ -122,9 +126,10 @@ impl Options {
                     }
                     opt.target = Some("wasm32-wasip1".into());
                 }
+                ("serve", "--live-hotfix") if !opt.live_hotfix => opt.live_hotfix = true,
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
                 ("test" | "fix" | "generate", "--isolate") if !opt.isolate => opt.isolate = true,
-                ("fix" | "generate", "--hidden-tests") if opt.hidden_tests.is_none() => {
+                ("fix" | "generate" | "serve", "--hidden-tests") if opt.hidden_tests.is_none() => {
                     opt.hidden_tests = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -155,14 +160,16 @@ impl Options {
                     opt.provider = Some(provider);
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
-                ("replay" | "generate" | "fix", "--function") if opt.function.is_none() => {
+                ("replay" | "generate" | "fix" | "serve", "--function")
+                    if opt.function.is_none() =>
+                {
                     opt.function = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
                             .ok_or("missing function name")?,
                     );
                 }
-                ("replay" | "generate" | "fix", "--reply") if opt.reply.is_none() => {
+                ("replay" | "generate" | "fix" | "serve", "--reply") if opt.reply.is_none() => {
                     opt.reply = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -239,6 +246,16 @@ impl Options {
             return Err("specify --function <name>".into());
         }
         if command == "serve" {
+            if [
+                opt.reply.is_some(),
+                opt.hidden_tests.is_some(),
+                opt.function.is_some(),
+            ]
+            .into_iter()
+            .any(|set| set != opt.live_hotfix)
+            {
+                return Err("a local trial requires --live-hotfix, --function, --reply and --hidden-tests together".into());
+            }
             opt.emit = Emit::Server;
         }
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
@@ -429,6 +446,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         frontend::translate(&source)?
     };
+    if opt.live_hotfix {
+        return hotfix::serve(&source, opt);
+    }
     let dest = opt.destination();
     let build = matches!(command, "build" | "serve");
     let scratch = if build {
@@ -467,7 +487,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let artifact = if matches!(opt.emit, Emit::Server) {
         // Report source-mapped errors before downloading or compiling any HTTP crates.
         compile(&scratch, &code, opt, true)?;
-        web::compile(&scratch, frontend::translate_server(&source)?, opt)?
+        web::compile(&scratch, frontend::translate_server(&source)?, opt, None)?
     } else {
         compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?
     };

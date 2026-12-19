@@ -194,7 +194,7 @@ All 3 tests passed on native and WebAssembly.
 Source unchanged. Use --apply to save a verified fix.
 ```
 
-The [model option](docs/language/fix.md) requests a fresh suggestion. The proposed incident service, automatic rollback and staged deployment still need implementation.
+The [model option](docs/language/fix.md) requests a fresh suggestion. The [local trial](docs/language/web.md#try-a-fix-on-your-computer) compiles both versions of one pure GET calculation into a temporary server. A separate opt-in and terminal approval enable a trial on every twentieth valid request to that route. A successful response permits manual promotion. A candidate panic or server error reverts to the original. The source and other routes stay unchanged. The production incident service, monitoring, known-good rollback and staged deployment still need implementation.
 
 #### Decide when a model can help
 

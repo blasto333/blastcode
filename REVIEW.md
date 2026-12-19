@@ -79,6 +79,12 @@ The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112
 
 Use [Release Blasto](packaging/release/README.md) with the `windows` channel to ship just the signed Windows compiler, installer and checksums. Approval exposes certificate details publicly. The job preserves existing releases, verifies the asset names and SHA-256 digests, and leaves other registries alone. A separate WinGet check must install these exact public bytes before submission. The standalone EXE trial alone cannot establish installer or registry support.
 
+## Local hotfix experiment
+
+The [terminal trial](docs/language/web.md#try-a-fix-on-your-computer) is a post-0.3.0 source feature. It starts a new loopback server with the original and proposed routes. It checks the saved reply against the exact source, requires a reproducible direct failure, checks extra tests on both targets and leaves the source untouched. Only an interactive operator can approve a trial or promote the change. A separate thread reads terminal commands. No approval endpoint exists.
+
+The [Linux terminal tests](tests/hotfix.py) use a real pseudo-terminal, local HTTP requests and saved replies. They cover an extra test catching a shortcut, invalid requests, unrelated routes, the twentieth request, early promotion, manual rollback and an overflow after promotion. The original can still be wrong, and a successful response can be wrong too. Keep this out of production. This trial neither deploys a patch nor makes a model request.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.

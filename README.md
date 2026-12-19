@@ -120,6 +120,8 @@ The command prints editable Blasto code. The [comparison](examples/migration/) c
 
 ## Test and replay a saved repair
 
+**New in the source checkout after 0.3.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
+
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) adds `5 + 3` and returns $8. A test catches the mistake.
 
 To run the examples on GitHub, follow the [Actions setup guide](docs/GITHUB_ACTIONS.md). When the owner requests a fix for a real failure, [Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) proposes the verified change as a draft by default. The demo never opens a PR. Tests alone need no model or API key. The [setup script](.github/Blasto-Models.py) suggests model IDs and saves the owner’s chosen API keys in GitHub environment secrets.

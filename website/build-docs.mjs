@@ -13,7 +13,7 @@ const chapters = [
   ["cli", "Diagnostics, release builds, assembly and WebAssembly."],
   ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
-  ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
+  ["web", "Try a saved fix on localhost with --live-hotfix in a post-0.3.0 source checkout. Build a native HTTP server with typed GET routes. Source preview only."],
   ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["repair", "Write tests and check a saved suggestion offline."],
