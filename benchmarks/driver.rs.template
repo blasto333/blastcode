@@ -1,0 +1,39 @@
+// A temporary module provides the same public wrapper around each private helper.
+mod pricing;
+
+use std::hint::black_box;
+use std::io;
+use std::time::Instant;
+
+fn main() {
+    let rounds: usize = std::env::args().nth(1).unwrap().parse().unwrap();
+    let mut cases = Vec::new();
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let (amount, pct) = line.split_once(' ').unwrap();
+        let input = (amount.parse::<u32>().unwrap(), pct.parse::<u8>().unwrap());
+        // Emit every answer once for independent verification, outside the timed loop.
+        println!("{}", pricing::measure(input.0, input.1));
+        cases.push(input);
+    }
+
+    let start = Instant::now();
+    let mut total = 0_u64;
+    for _ in 0..rounds {
+        for &pair in &cases {
+            let (amount, pct) = black_box(pair);
+            total += u64::from(pricing::measure(amount, pct));
+        }
+    }
+    black_box(total);
+    let nanos = start.elapsed().as_nanos();
+
+    // VmHWM measures just this executable, separate from Python and rustc.
+    let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+    let peak_kib = status
+        .lines()
+        .find_map(|line| line.strip_prefix("VmHWM:"))
+        .and_then(|value| value.split_whitespace().next())
+        .unwrap_or("0");
+    println!("{total} {nanos} {peak_kib}");
+}

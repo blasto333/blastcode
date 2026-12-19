@@ -14,7 +14,11 @@ const chapters = [
   ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
   ["sdk", "Use the self-contained Linux x64 development kit offline. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
-  ["repair", "Declare tests and verify saved edits offline. Source preview only."],
+  ["worker", "Run the greeting as a local Cloudflare Worker."],
+  ["fix", "Ask a local model for one change, verify it and optionally save it."],
+  ["repair", "Write tests and check a saved suggestion offline."],
+  ["generation", "Fill a missing expression with a saved reply or local model."],
+  ["migration", "Import one typed PHP integer function without running PHP."],
 ];
 
 const description = "Blasto compiles typed .blasto files to native programs and WASI WebAssembly through Rust.";
@@ -22,10 +26,10 @@ const reference = ["# Blasto language reference", description];
 const index = [
   "# Blasto", "", "> " + description, "",
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
-  "npm 0.2.1 adds `blasto main.blasto`. Only the 0.3.0 source preview supports test, replay, doc, @GET and serve.",
+  "Version 0.2.1 adds `blasto main.blasto`. Use the 0.3.0 source preview for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
-  "The current subset has no branches, loops, imports, outbound HTTP or async syntax.", "", "## Language reference", ""
+  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. Use --model only with a trusted local server.", "", "## Language reference", ""
 ];
 for (const [slug, description] of chapters) {
   const file = slug === "quickstart" ? "README" : slug;

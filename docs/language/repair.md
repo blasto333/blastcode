@@ -1,14 +1,6 @@
 # Tests and offline repair
 
-Use the **Blasto 0.3.0 source preview**. From the checkout root, build with `cargo build --release --locked` using Rust 1.88+, Cargo and a native linker. Replay and WASI tests also require Node.js 22+ on PATH and the Rust `wasm32-wasip1` target. Install the target with `rustup target add wasm32-wasip1` before going offline.
-
-## Declare tests
-
-Place comparisons at file scope alongside functions. The semicolon is optional. Both expressions must have the same type. Keep expected values independent of the helper under test.
-
-```text
-test-declaration = "test" expression "==" expression [ ";" ]
-```
+A test records the answer you expect. Here, doubling six should give twelve.
 
 ```blasto
 fn twice(n: u32) -> u32 !pure { n * 2 }
@@ -21,67 +13,49 @@ fn main() { print(twice(6)) }
 12
 ```
 
-Every file needs `fn main()`. Ordinary `check`, native builds and `run` type-check comparisons without executing them. The output above comes from `run`. The test runner skips `main` and evaluates comparisons in source order.
+Save this as `twice.blasto`. From the [source preview](https://blasto.dev/docs/quickstart.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
 
-## Run and inspect
+## Check a saved suggestion
 
-```text
-blasto test [file] [--json] [--release] [--target wasm32-wasip1]
-blasto replay [file] --function name [--reply file.json] [--json] [--offline]
-```
-
-Both commands default to `src/main.blasto`. Tests default to a native debug build. Replay always runs optimized native and WASI builds. Omit `--target` and `--release` for replay. Offline mode is always active.
-
-Run these commands separately. The fixture deliberately fails one comparison, so the first command exits 1.
+[The shopping cart](https://github.com/blasto333/blasto/blob/main/examples/cart.blasto) adds $5 and 3 when it should multiply them. Run these commands separately. The first fails on purpose. The second checks a proposed fix without editing the file or contacting a model.
 
 ```sh
-target/release/blasto test examples/repair/price.blasto --json
-target/release/blasto replay examples/repair/price.blasto --function due --json
-target/release/blasto replay examples/repair/price.blasto --function due --json --reply examples/repair/reply.json
+target/release/blasto test examples/cart.blasto
+target/release/blasto replay examples/cart.blasto --function total --reply examples/repair/cart-reply.json
 ```
 
-Read one JSON object from stdout. A completed test run returns `schema`, `ok`, `tests` and `failures`. Each failure includes a one-based line, the left expression and both values as strings. An empty failure list means success.
+Replay needs Node.js 22+ and the Rust target installed by `rustup target add wasm32-wasip1`. All three tests should pass on both native and WebAssembly builds with the proposed change. To automate the model request or save the result, see [Fix a bug with a local model](https://blasto.dev/docs/fix.md).
 
-## Generate a reply
+## Exchange a fix with an agent
 
-Select a helper explicitly marked `!pure`. Replay without a reply exits 0 when both targets agree on every result and at least one test fails. Its request identifies the selected final expression and the first failing test. These have separate line numbers. Confirm the selected helper actually contributes to the failure. The request has no `ok` field.
+Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. Confirm the helper contributes to the bug.
+
+```sh
+target/release/blasto replay examples/cart.blasto --function total --json
+```
 
 ```json
 {
   "schema": 1,
-  "id": "due.body",
-  "rev": "2d5e1da3cbaea2a361b7be5fa801b87b05c9ba25f340786087a15befc7306e85",
-  "signature": "fn due(cents: u32, pct: u8) -> u32 !pure",
-  "line": 4,
-  "expression": "cents - checked_u32((u64(cents) * u64(pct)) / 100)",
-  "failure": {"line": 7, "expr": "due(101, 50)", "got": "51", "want": "50"}
+  "id": "total.body",
+  "rev": "709cf3fb2951249cfb836bc1d8a160c9cb13cc4cda3b62cc114b77ec12e34d94",
+  "signature": "fn total(price: u32, quantity: u32) -> u32 !pure",
+  "line": 3,
+  "expression": "price + quantity",
+  "failure": {"line": 6, "expr": "total(5, 3)", "got": "8", "want": "15"}
 }
 ```
 
-Return a UTF-8 JSON file of at most 16 KiB with exactly three unique string fields. Copy `id` and `rev` unchanged. The revision is the lowercase SHA-256 digest of the exact source bytes, including line endings.
+Keep `id` and `rev` unchanged and supply one expression on a single line in `replace`. Use ordinary characters without control codes or changes of text direction. The reply must be a UTF-8 JSON file of at most 16 KiB with exactly these three fields.
 
 ```json
 {
-  "id": "due.body",
-  "rev": "2d5e1da3cbaea2a361b7be5fa801b87b05c9ba25f340786087a15befc7306e85",
-  "replace": "checked_u32((u64(cents) * (100 - u64(pct))) / 100)"
+  "id": "total.body",
+  "rev": "709cf3fb2951249cfb836bc1d8a160c9cb13cc4cda3b62cc114b77ec12e34d94",
+  "replace": "price * quantity"
 }
 ```
 
-Supply a single type-correct expression using literals, in-scope names, parentheses, unary minus, arithmetic (`+ - * / %`) and integer conversions. Exclude comments, helper calls, statements and trailing semicolons.
+The revision identifies the original file, including its line endings. On `stale`, read the latest file and request fresh context. On `regression` or `target_mismatch`, reject the suggestion and inspect the results. Use `--json` on the verification command to inspect `ok`, `tests`, `targets` and `applied` on success or `code` and `message` on errors.
 
-## Verify and handle failures
-
-Replay requires every comparison to pass on both targets with unchanged expected values. Success adds `ok: true`, `replace`, `tests`, `targets` and `applied: false` to the request. Keep the candidate for review. Blasto makes no model calls or network requests and never applies or deploys the edit.
-
-For nonzero exits, inspect `failures` for comparisons or `code` and `message` for errors.
-
-- `usage`, `scope` — Check flags, helper name, `!pure` and reply ID.
-- `no_tests`, `no_failure` — Supply a reproducible failing comparison.
-- `stale` — Discard the proposal and request fresh context.
-- `reply`, `expression` — Correct the file format or narrow the replacement.
-- `parse`, `compile`, `runtime` — Check syntax, types, overflow, division and timeouts.
-- `regression`, `target_mismatch` — Reject the candidate and compare results on both targets.
-- `toolchain`, `io` — Inspect installed tools, paths and output limits.
-
-Run only trusted sources and toolchains. Test child processes use temporary directories, cleared environments, a five-second execution limit and 1 MiB per output stream. There is no OS sandbox. Passing tests covers only the declared cases. Run `node tests/repair.mjs target/release/blasto` to verify rejection behavior and 606 independent pricing cases on both targets.
+Keep expected values independent of the function under test. Tests run real code, so use only trusted source files and tools.

@@ -47,50 +47,72 @@
           <div class="eyebrow"><b>01</b> / Examples</div>
           <h2 id="ex-title">Run Blasto in your browser.</h2>
         </div>
-        <p>Choose a program, inspect its Rust source, then run the compiled WebAssembly locally.</p>
+        <p>Choose <code>gate.blasto</code> and press Run. Change the group size to 5 and run it again. Does everyone fit?</p>
       </div>
-      <div class="console">
+      <form class="console" id="demo" autocomplete="off">
         <div class="files" role="group" aria-label="Select a program">
-          <button data-file="hello" aria-pressed="true">hello.blasto</button>
-          <button data-file="discount" aria-pressed="false">discount.blasto</button>
-          <button data-file="rgb" aria-pressed="false">rgb.blasto</button>
-          <button id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
+          <button type="button" data-file="hello" aria-pressed="true">hello.blasto</button>
+          <button type="button" data-file="gate" aria-pressed="false">gate.blasto</button>
+          <button type="button" data-file="rgb" aria-pressed="false">rgb.blasto</button>
+          <button type="submit" id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
         </div>
         <div class="panes">
           <div class="source">
             <div class="pane-head">
               <div role="group" aria-label="View source">
-                <button data-view="source" aria-pressed="true">Blasto</button>
-                <button data-view="rust" aria-pressed="false">Generated Rust</button>
+                <button type="button" data-view="source" aria-pressed="true">Blasto</button>
+                <button type="button" data-view="rust" aria-pressed="false">Generated Rust</button>
               </div>
-              <button data-copy="code" aria-label="Copy displayed code" title="Copy code">Copy</button>
+              <button type="button" data-copy="code" aria-label="Copy displayed code" title="Copy code">Copy</button>
             </div>
             <pre tabindex="0" id="code">fn main() {
     print("Hello, Blasto!")
 }</pre>
           </div>
           <div class="output">
+            <fieldset id="gate-inputs" aria-label="Guest list" hidden disabled>
+              <label>Guest name<input id="gate-name" type="text" required maxlength="48" pattern=".*\S.*"></label>
+              <label>Seats left<input id="gate-seats" type="number" inputmode="numeric" min="0" max="65535" required></label>
+              <label>Group size<input id="gate-group" type="number" inputmode="numeric" min="1" max="65535" required></label>
+            </fieldset>
             <div class="pane-head"><span>Output</span><small id="status">WASM</small></div>
             <pre aria-live="polite" id="result">Press Run to start.</pre>
           </div>
         </div>
-      </div>
+      </form>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
     </section>
     <section class="wrap block split" id="repair" aria-labelledby="repair-title">
       <div>
-        <div class="eyebrow"><b>02</b> / Source only</div>
-        <h2 id="repair-title">Replay an AI fix offline.</h2>
-        <p>At 50% off, a 101¢ item should cost 50¢ after rounding down. <code>blasto test</code> catches the 51¢ result. <code>blasto replay</code> checks a saved AI suggestion on native and WebAssembly (WASI) builds. It never calls a model or edits your file.</p>
-        <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/examples/repair">Explore the repair example <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+        <div class="eyebrow"><b>02</b> / Source preview</div>
+        <h2 id="repair-title">Where does AI step in?</h2>
+        <p>Three items at $5 each should cost $15. Blasto’s tests catch an $8 total because the code adds 5 and 3.</p>
+        <p>With <code>--model</code>, Blasto asks a local AI for a fix when a test fails. Here, the saved suggestion replaces addition with multiplication. Blasto reruns all three tests on native code and WebAssembly.</p>
+        <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">
-        <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="replay">Copy commands</button></div>
-        <pre id="replay" tabindex="0">rustup target add wasm32-wasip1
-cargo build --release --locked
-./target/release/blasto test examples/repair/price.blasto
-./target/release/blasto replay examples/repair/price.blasto --function due --reply examples/repair/reply.json</pre>
-        <p>Requires Rust 1.88+, a linker and Node.js 22+. The first test fails on purpose.</p>
+        <div class="cart-example" role="group" aria-label="Compare the cart calculation">
+          <div class="cart-header">
+            <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-10H6M9 11h10"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>cart.blasto</span>
+            <div class="cart-switch">
+              <label><input type="radio" name="cart" checked><span>Before</span></label>
+              <label><input type="radio" name="cart" id="cart-fix"><span>AI fix</span></label>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            <div class="cart-total">
+              <code>price <b>+</b> quantity</code><strong>$8</strong>
+              <span>Test failed. Expected $15.</span>
+            </div>
+            <div class="cart-total corrected">
+              <code>price <b>*</b> quantity</code><strong>$15</strong>
+              <span>All 3 tests pass on both builds.</span>
+            </div>
+          </div>
+        </div>
+        <div class="pane-head"><span>Try it offline</span><button data-copy="replay">Copy command</button></div>
+        <pre id="replay" tabindex="0">./target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json</pre>
+        <p>Run this after <a href="/docs/#try-it-without-installing-a-model">setting up the preview</a>. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
     </section>
     <section class="wrap block split" id="server" aria-labelledby="server-title">

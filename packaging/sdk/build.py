@@ -16,6 +16,13 @@ NAME = f"blasto-sdk-{VERSION}-linux-x64"
 HOST = "x86_64-unknown-linux-gnu"
 TARGET = "x86_64-unknown-linux-musl"
 OUT = ROOT / "dist/sdk"
+EXAMPLES = (
+    "hello.blasto", "tickets.blasto", "web.blasto", "gate.blasto",
+    "eligibility.blasto", "discount.blasto", "cart.blasto",
+    "repair/cart-reply.json", "repair/price.blasto", "repair/reply.json",
+    "generation/quote.blasto", "generation/reply.json",
+    "migration/add.php", "migration/typed.php",
+)
 
 
 def toolchain():
@@ -103,8 +110,8 @@ def main():
         files["LICENSE"] = ROOT / "LICENSE"
         files["AGENTS.md"] = ROOT / "packaging/sdk/agent-guide.md"
         files["README.md"] = ROOT / "packaging/sdk/README.md"
-        for name in ("hello", "tickets", "web"):
-            files[f"examples/{name}.blasto"] = ROOT / f"examples/{name}.blasto"
+        for name in EXAMPLES:
+            files[f"examples/{name}"] = ROOT / "examples" / name
         for doc in (ROOT / "docs/language").glob("*.md"):
             files[f"docs/language/{doc.name}"] = doc
 

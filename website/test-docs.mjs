@@ -24,7 +24,8 @@ try {
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");
-  assert.ok(programs.some(([, code]) => code === read("examples/web.blasto")), "Keep the web example in sync");
+  const greeting = JSON.parse(asset("docs/routes.json")).functions.find(f => f.name === "hello").route;
+  assert.ok(programs.some(([, code]) => code.includes('@GET "/"')), "Include a working greeting route");
   for (const [i, [, code, expected]] of programs.entries()) {
     const file = "example-" + (i + 1) + ".blasto";
     writeFileSync(join(cwd, file), code);
@@ -33,6 +34,10 @@ try {
     blasto("build", file, "--release", "--target", "wasm32-wasip1", "-o", "example.wasm");
     const stdout = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "example.wasm"], options);
     assert.equal(stdout, expected, file + " (WASI)");
+    if (code.includes('@GET "/"')) {
+      const { functions } = JSON.parse(blasto("doc", file, "--json"));
+      assert.deepEqual(functions.find(f => f.name === "hello").route, greeting);
+    }
     if (/^test /m.test(code)) assert.equal(JSON.parse(blasto("test", file, "--json")).ok, true);
   }
 
@@ -44,17 +49,33 @@ try {
     assert.ok(fn.description && asset("docs/tickets.md").includes(fn.signature));
   }
   const snippets = [...full.matchAll(/^```json\n([\s\S]*?\n)```$/gm)].map(([, text]) => JSON.parse(text));
-  const routes = JSON.parse(asset("docs/routes.json")).functions;
-  assert.deepEqual(snippets.find(obj => obj.path === "/price"), routes.find(f => f.name === "price").route);
-  assert.deepEqual(snippets.find(obj => obj.cents), { cents: 50 });
-  assert.deepEqual(snippets.find(obj => obj.message && !obj.code), { message: "Hello, Blasto!" });
+  assert.deepEqual(snippets.find(obj => obj.path === "/"), greeting);
+  const messages = snippets.filter(obj => obj.message && !obj.code);
+  assert.equal(messages.length, 2);
+  for (const msg of messages) assert.deepEqual(msg, { message: "Hello, Blasto!" });
+  const php = asset("docs/migration.md").match(/^```php\n([\s\S]*?\n)```$/m)[1];
+  assert.equal(php, read("examples/migration/add.php"));
+  const imported = blasto("import", "php", join(root, "examples/migration/add.php"), "--json");
+  assert.deepEqual(snippets.find(obj => obj.schema === "blasto.import.v1"), JSON.parse(imported));
   writeFileSync(join(cwd, "bad.blasto"), "fn main() { print(?) }\n");
   const bad = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(bad.status, 1);
   assert.deepEqual(snippets.find(obj => obj.code === "parse"), JSON.parse(bad.stdout));
-  const replay = ["replay", join(root, "examples/repair/price.blasto"), "--function", "due", "--json"];
-  assert.deepEqual(snippets.find(obj => obj.failure), JSON.parse(blasto(...replay)));
-  assert.deepEqual(snippets.find(obj => obj.replace), JSON.parse(read("examples/repair/reply.json")));
+  for (const [command, file, name, reply] of [
+    ["replay", "cart.blasto", "total", "repair/cart-reply.json"],
+    ["generate", "generation/quote.blasto", "quote", "generation/reply.json"],
+  ]) {
+    const request = blasto(command, join(root, "examples", file), "--function", name, "--json");
+    const examples = snippets.filter(obj => obj.id === name + ".body");
+    assert.deepEqual(examples, [JSON.parse(request), JSON.parse(read("examples/" + reply))]);
+  }
+  for (const path of ["index.html", "docs/index.html", "404.html"]) {
+    assert.ok(asset(path).includes('href="/contact/"'), path + " must link to project contact");
+  }
+  const contact = asset("contact/index.html");
+  for (const expected of ["Christopher Muench", 'href="https://blasto.dev"', 'href="https://github.com/blasto333/blasto/issues"']) {
+    assert.ok(contact.includes(expected), "Missing project contact detail");
+  }
   console.log(programs.length + " documented programs match native and WASI output. JSON examples match the CLI.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });

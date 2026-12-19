@@ -321,3 +321,97 @@ fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
     assert!(!bad_flag.status.success() && bad_flag.stderr.is_empty());
     assert!(String::from_utf8_lossy(&bad_flag.stdout).contains(r#""code":"usage""#));
 }
+
+#[test]
+fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("gate.blasto"),
+        include_str!("../examples/gate.blasto"),
+    )
+    .unwrap();
+    let file = "gate.blasto";
+    assert_eq!(work.ok(&[file, "--", "Alex Ω", "2", "2"]), "Alex Ω\n");
+    assert_eq!(
+        work.ok(&["run", file, "--release", "--", "Alex", "2", "3"]),
+        "Waitlist\n"
+    );
+    assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
+    let doc = work.ok(&["doc", file, "--json"]);
+    assert!(doc.contains("fn main(name: str, seats: u16, group: u16)"));
+    for args in [
+        vec![file],
+        vec![file, "--", "Alex", "0"],
+        vec![file, "--", "Alex", "-1", "2"],
+        vec![file, "--", "Alex", "65536", "1"],
+        vec![file, "--", "Alex", "1", "2", "extra"],
+    ] {
+        let bad = work.output(&args);
+        assert_eq!(bad.status.code(), Some(2), "{args:?}");
+        assert!(bad.stdout.is_empty() && !bad.stderr.is_empty());
+    }
+    assert!(!work.output(&["check", file, "--", "1"]).status.success());
+    assert!(!work.output(&["build", file, "--", "1"]).status.success());
+}
+
+#[test]
+fn conditional_branches_evaluate_only_the_selected_result() {
+    let work = Work::new();
+    let file = "branch.blasto";
+    fs::write(
+        work.0.join(file),
+        r#"
+        fn choose(left: str, right: str, first: bool) -> str !pure {
+            if first { left } else { right }
+        }
+        fn main(n: i32, first: bool) {
+            print(choose("yes", "no", first));
+            print(if n == 0 { 0 } else { 42 / n })
+        }"#,
+    )
+    .unwrap();
+    assert_eq!(work.ok(&[file, "--", "0", "false"]), "no\n0\n");
+    assert_eq!(work.ok(&[file, "--", "-6", "true"]), "yes\n-7\n");
+    assert_eq!(
+        work.output(&[file, "--", "1", "True"]).status.code(),
+        Some(2)
+    );
+    fs::write(work.0.join(file), "fn main(x:u8,x:bool) {}").unwrap();
+    assert!(!work.output(&["check", file]).status.success());
+}
+
+#[test]
+fn importer_writes_a_checked_program_and_leaves_the_input_unchanged() {
+    let work = Work::new();
+    let php = include_str!("../examples/migration/typed.php");
+    let path = work.0.join("price.php");
+    fs::write(&path, php).unwrap();
+    let result = work.ok(&["import", "php", "price.php"]);
+    assert_eq!(fs::read_to_string(&path).unwrap(), php);
+    assert!(result.contains("fn due(cents: i64, pct: i64) -> i64 !pure"));
+    let app = result.replace(
+        "fn main() {}",
+        "fn main(cents:i64, pct:i64) {print(due(cents,pct))}",
+    );
+    fs::write(work.0.join("converted.blasto"), app).unwrap();
+    assert_eq!(work.ok(&["converted.blasto", "--", "101", "50"]), "50\n");
+    fs::write(&path, format!("{php}\necho 1;")).unwrap();
+    let bad = work.output(&["import", "php", "price.php", "--json"]);
+    assert!(!bad.status.success() && bad.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&bad.stdout).contains(r#""code":"import""#));
+}
+
+#[test]
+fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
+    let work = Work::new();
+    let file = "none.blasto";
+    fs::write(work.0.join(file), "fn main(){}").unwrap();
+    for args in [
+        vec!["serve", file, "--port", "65536"],
+        vec!["serve", file, "--port", "0", "--port", "1"],
+        vec!["build", file, "--emit=server", "--target", "wasm32-wasip1"],
+        vec!["build", file, "--emit=server"],
+    ] {
+        assert!(!work.output(&args).status.success(), "{args:?}");
+    }
+}

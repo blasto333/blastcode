@@ -141,7 +141,7 @@ fn records(bytes: &[u8], count: usize) -> Result<Vec<TestResult>, Failure> {
             || fields.next().is_some()
             || got.is_empty()
             || want.is_empty()
-            // All current test values are integers or strings, with unambiguous Debug output.
+            // All current test values are integers, booleans or strings, with unambiguous Debug output.
             || passed != (got == want)
             || line.chars().any(|c| c.is_control() && c != '\t')
         {

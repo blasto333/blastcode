@@ -1,22 +1,24 @@
 # Quick start
 
-Save this as `main.blasto`. It calculates how many seats are left after a booking.
+You have six seats and four guests. Save this program as `main.blasto` to see how many seats are free.
 
 ```blasto
-fn remaining(seats: u32, booked: u32) -> u32 !pure {
-    seats - booked
-}
-
 fn main() {
-    print(remaining(120, 85))
+    let seats = 6;
+    let guests = 4;
+    print(seats - guests)
 }
 ```
 
 ```output
-35
+2
 ```
 
-For the [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md), use `./bin/blasto` directly. For a standard installation, install [Rust](https://rustup.rs/) 1.88+ and a native linker. If you use npm with Node.js 22+, run `npm install --global blasto@0.2.1` on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew). Keep Rust installed.
+## Run your first file
+
+Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.2.1`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
+
+In the folder containing `main.blasto`, run these commands.
 
 ```sh
 blasto --version
@@ -25,22 +27,26 @@ blasto check main.blasto --json
 blasto run main.blasto
 ```
 
-`check` prints `{"ok":true}` on success. The last command runs the program. With Blasto 0.2.1 or later you can also type `blasto main.blasto`.
-
-## Before generating code
-
-- Match the installed compiler. Use `blasto run file.blasto` on 0.2.0. Only the **0.3.0 source preview** supports `test`, `replay`, `doc`, `@GET` and `serve`.
-- Write one `.blasto` file with one `fn main()`. Helpers use typed parameters and return their last expression without a semicolon. Use `print` only in `main`.
-- Use integers or static strings. Limit web code to the preview’s typed local GET routes. Branching, loops, arrays, imports, outbound HTTP and user-defined async functions are unavailable. The roadmap contains proposed syntax.
-- Check the saved file with `--json`. If it fails, fix the first error and check again. Compare program output with an independent expectation. Test boundary cases such as zero seats. Booking more seats than are available causes unsigned subtraction to fail.
+`doctor` checks your tools. A successful `check` prints `{"ok":true}`. The last command prints `2`. Change `guests` to `5` and run it again. You should see `1`.
 
 ## Get the preview
 
-From a local [Blasto checkout](https://github.com/blasto333/blasto) on `main`, run the following commands. Use `target/release/blasto.exe` on Windows. The build stays local and preserves any installed version.
+Blasto 0.2.0 supports `blasto run main.blasto`. Version 0.2.1 adds the shortcut `blasto main.blasto`.
+
+The **0.3.0 source preview** adds typed inputs, `bool`, `if` and `else`. Build it from the [repository](https://github.com/blasto333/blasto) on `main`. These commands leave the installed compiler in place.
 
 ```sh
 cargo build --release --locked
-target/release/blasto --version
+target/release/blasto run examples/gate.blasto -- Alex 4 3
 ```
 
-For more detail, open [syntax](https://blasto.dev/docs/syntax.md), [compiler commands](https://blasto.dev/docs/cli.md), [source documentation](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md) or [tests and repair](https://blasto.dev/docs/repair.md). An agent can fetch the [complete guide](https://blasto.dev/llms-full.txt) in one request.
+Four seats fit three guests, so the program prints `Alex`. On Windows use `target/release/blasto.exe`.
+
+Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Preview guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md) [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
+
+## Before generating code
+
+- Check `blasto --version`. Only the preview supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
+- Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.
+- Use integers and strings. The preview also accepts booleans. Loops, arrays, module imports, outbound HTTP and user-defined async functions are unavailable.
+- Run `blasto check main.blasto --json`, fix the first error and check again. Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

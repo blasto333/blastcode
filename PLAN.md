@@ -8,20 +8,29 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## What works in the source preview
 
-Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub also offer 0.2.1. The `doc`, `test`, `replay` and `serve` commands require the source preview.
+The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. The work below is in the **0.3.0 source preview** on `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
+
+- [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
+- [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a local model or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
+- [Fill a missing calculation](docs/language/generation.md) with `blasto generate`. Mark one expression `?body`, supply expected answers and verify the result before inserting it.
+- [Import one typed PHP function](docs/language/migration.md). The compiler reads a small subset of PHP as text. Unsupported code produces an error.
+- [Run a greeting in a local Cloudflare Worker](docs/language/worker.md). This prototype runs the same Blasto logic in WebAssembly with a small JavaScript adapter.
 
 - [Typed GET routes](docs/language/web.md) generate a standalone native web server. [Route metadata](https://blasto.dev/docs/routes.json) lets coding agents construct requests directly. The [Linux x64 SDK](packaging/sdk/) includes the development tools and precompiled server libraries for offline work.
 - [Language documentation](docs/language/) ships as a [web reference](https://blasto.dev/docs/), a [short index](https://blasto.dev/llms.txt) and [one Markdown file](https://blasto.dev/llms-full.txt). CI compiles each documented program and verifies output on both native and WASI. JSON examples are checked against real CLI responses.
 - `blasto doc` type-checks one file, pairs `///` descriptions with parsed signatures and generates Markdown or versioned JSON. It excludes function bodies. Treat comments as untrusted input. [The guide](docs/language/documentation.md) explains how agents can look up a function by name.
 - `test actual == expected` declares a comparison at file scope. `check` validates it. `blasto test` skips the application entry point and reports failures with the line, expression, expected value and actual value. Add `--target wasm32-wasip1` to run tests on WASI.
 - `blasto replay` reproduces failures on both targets and exports a versioned request for one explicitly selected `!pure` helper. The reply names the final expression and carries a SHA-256 revision of the entire source. A change to any source byte invalidates the saved reply.
-- Verification changes only that expression in memory. It rejects additional statements, calls to other helpers, changed expectations, runtime failures and disagreements between native and WASI. A passing candidate is printed for review. The CLI never applies it.
+- Replay and generation leave the source file unchanged. Verification permits a single replacement expression and rejects extra statements, helper calls, changed expectations, runtime failures and disagreements between native and WASI. Local model calls use the Ollama or OpenAI-compatible protocol on loopback. The model server is a separate trust decision and may forward prompts.
+
 - The test processes have a five-second deadline, a 1 MiB limit on each output stream and no inherited credentials. These limits cover execution, not compilation. The compiler runs on the host. Use trusted source and tools. Operating-system isolation, memory limits and enforcement of offline execution remain open work.
 - [CI](tests/repair.mjs) checks the five-case demo, a deliberately stale reply and several bad edits. It also creates a separate 606-case fixture and checks the proposed calculation against it on both targets.
 
 **Documentation roadmap.** Connect each example to the function it exercises. Add per-function selection and structured parameter, result and error fields when the language can represent them. For larger programs, let agents request only the changed declarations. Test that changing a type updates the output and that broken examples fail CI.
 
-**Next milestone.** Preserve typed source spans for local variables and expressions, and explain rejected patches using Blasto names. Add an isolated worker with explicit CPU, memory and network limits before introducing opt-in live model adapters. Compare edits on held-out tests, then extend the migration example to import a small typed PHP function.
+**Next milestone.** Run proposed changes in an isolated worker with CPU, memory and network limits. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
+
+**Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 
 ## The performance demonstration
 
@@ -33,7 +42,7 @@ Start with an illustrative budget of 50 ms at the 95th percentile. Publish hardw
 
 ## First end-to-end milestone
 
-**Build on the preview's [pricing example](examples/discount.blasto).** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
+**A cart that adds up correctly.** Start with three $5 items. An incorrect cart returns $8. Show the failing test, the one-line suggestion and the tests protecting other orders. The [repair walkthrough](docs/language/fix.md) already runs offline with a saved reply. Next, use a single imported function from a PHP shop in the command line, the browser and a local server. Verify identical answers in all three.
 
 ### Build in this order
 
@@ -47,14 +56,7 @@ Start with an illustrative budget of 50 ms at the 95th percentile. Publish hardw
 
 ### A concrete correctness check
 
-For the discount example, compare against an independent formula that subtracts the discount rounded **up** from the original amount. Use 64-bit integers for the reference calculation and run the PHP fixture on a 64-bit build. Test every percentage from 0 through 100 against each amount below, for 606 cases in total.
-
-```text
-amounts = [0, 1, 99, 100, 101, 4294967295]
-expected = cents - ((cents * pct + 99) div 100)
-```
-
-Here `div` means integer division. Require the PHP reference, native executable and Wasm module to agree on all cases. Check invalid percentages separately. A repair that returns the right answer for the reported example but breaks another case must fail.
+A correct shopping cart returns $15 for three $5 items, $0 for none and $8 for one $8 item. A suggestion that always returns $15 should fail. Keep more challenging cases outside the model's view. The [pricing regression suite](examples/migration/) separately compares 606 cases, including large inputs, with an independent reference calculation.
 
 ### After the core works
 
@@ -73,37 +75,24 @@ Use Rust’s ownership rules and checked conversions, Go’s integrated build an
 
 A model should be able to generate, check, and repair one unit of a program with very little context. A compiled program should run at close to the speed of equivalent hand-written Rust with the model disconnected. Measure both claims independently.
 
-Build one demonstration first, starting with a function imported from PHP. A command-line tool, a JSON endpoint, and a browser playground all use the same function to calculate a price after a discount. Seed a rounding bug. Show the failing input, the minimal context the compiler sends to a model, the patch, the independent checks, and the switch to a new development server. Disconnect the model and run all three programs again.
+Build one demonstration around an imported PHP function. Show a wrong cart total, the evidence sent to the model, the proposed edit and the checks before restarting the development server. Disconnect the model and run the CLI, server and browser again.
 
 ## 2. Give models a compiler interface
 
 Use a small, unambiguous grammar with one canonical spelling per operation. Keep ordinary names when they convey intent. Compare terse and familiar syntax across tokenizers before freezing the format. Keep a compact text representation in Git. Parse it into a typed tree and give models operations to change a function, fill an expression, and request a signature. A generated view can expand names and show inferred types for debugging.
 
-Illustrative incomplete program, with a typed hole named body. The contract uses mathematical integers and the result rounds down to whole cents.
+The [generation example](examples/generation/) asks for the cost of two $5 tickets. The marker `?body` is a blank for one calculation.
 
 ```text
-fn due(cents:u32,pct:u8)->u32 !pure
-  requires pct <= 100
-  ensures result == floor(cents * (100 - pct) / 100)
-  { ?body }
-
-test due(101,50) == 50
-test due(4000000000,25) == 3000000000
+fn quote(quantity: u32, price: u32) -> u32 !pure {
+    ?body
+}
+test quote(2, 5) == 10
 ```
 
-The compiler knows the expected type, local values, ownership state, constraints, and allowed effects at each hole. During editing, it checks the rest of the program. Release builds reject unresolved holes. If the implementation subtracts a rounded discount, the first test produces 51 instead of 50. If the multiplication uses 32 bits, the second test catches overflow.
+The proposal is `quantity * price`. Blasto checks the surrounding program, tries the expression and runs the original tests on both targets. A normal build rejects a remaining blank. The [agent guide](docs/language/generation.md) includes the exact JSON request and reply.
 
-Example compiler request and model reply, with an abbreviated revision ID.
-
-```json
-{"id":"due.body","rev":"84af","want":"u32","locals":["cents:u32","pct:u8"],"effects":[],"requires":["pct<=100"],"contract":"floor(cents*(100-pct)/100)","failure":{"args":[101,50],"got":51,"want":50}}
-```
-
-```json
-{"id":"due.body","rev":"84af","replace":"checked_u32((u64(cents)*(100-u64(pct)))/100)"}
-```
-
-Here checked_u32 traps on an out-of-range result. The input bound keeps this result in range. Validate untrusted inputs at the HTTP boundary before calling due. Keep a runtime check unless the compiler can establish the precondition. Start with executable contracts and property tests. Document which properties are proved, checked at runtime, or only sampled.
+Future versions should include the types of local variables, ownership constraints and permitted effects at each blank. Start with executable contracts and property tests. Identify which properties are proved, checked at runtime or only sampled.
 
 For larger edits, include only the necessary type definitions, callees' signatures, and minimized examples. Support structured responses when available and a plain-text adapter with strict parsing otherwise. Use stable declaration IDs plus a full source hash to reject stale edits. A model only gets permission to edit the selected subtree.
 
@@ -162,7 +151,9 @@ A wrapper can enforce correct use of a C API. It cannot guarantee the library's 
 
 ## 5. Generation and automatic repair
 
-Provide three distinct operations. **Generate** accepts a signature, examples and constraints and fills holes. **Watch** runs checks on changes and repairs reproducible failures. **Infer** is an optional runtime library call with an explicit model capability, typed output validation, timeout, budget and error path. Builds and ordinary binaries work offline without model access.
+The preview supports one requested generation or repair at a time. `blasto fix` makes at most one model request, with a 60-second timeout and a 64 KiB request and response limit. Tests use saved answers and simulated local servers. A working protocol does not establish model accuracy. The steps below describe a future service.
+
+Add **Watch** to run checks on changes and repair reproducible failures. Keep **Infer** separate as an optional runtime call with an explicit permission, typed output validation, timeout, budget and error path. Ordinary binaries work without model access.
 
 1. Run deterministic diagnostics and safe mechanical fixes first. Use compile errors, contracts, property tests, fuzzing and sanitized runtime reports to find failures. Minimize a reproducible example where possible.
 2. Send the smallest permitted context to a configured local model or hosted provider. Default private projects to local processing until a remote provider is enabled. Redact secrets and treat logs and package text as untrusted data.
@@ -175,73 +166,34 @@ Provide three distinct operations. **Generate** accepts a signature, examples an
 
 **Restore service first. Repair the code separately.** A request should never wait for a repair model. The application can recover even when inference is unavailable. A separate service called Blasto Heal can then investigate the failure and prepare a change for the normal build and release process.
 
-#### Worked incident — a price that is off by one cent
+#### Worked incident — the cart shows $8 instead of $15
 
-A release returns 51 cents for a 101-cent item discounted by 50%. The endpoint returns HTTP 200, so an uptime monitor sees no error. A scheduled synthetic request knows the expected result is 50 cents. It identifies the affected build and reports the discrepancy without capturing a customer's order.
+An online store returns a successful response with the wrong total. A scheduled check uses a sample cart, knows three $5 items should cost $15 and raises an alert without reading a customer's order.
 
-1. **Contain the failure.** Confirm that the same probe passes on the previous release. If a compatible rollback is authorized, route new requests there and verify the result. Otherwise suspend affected writes and alert the operator. Flag already issued quotes or charges for reconciliation. A code rollback cannot reverse them.
-2. **Reproduce it offline.** Pin the failing source revision, compiler, dependencies and target. Require the original build to fail the exact fixture. If that fails to reproduce, collect evidence and stop automatic editing.
-3. **Request a narrow fix.** Give the model the [typed expression](#2-give-models-a-compiler-interface), rounding rule and failing example. It can replace the calculation inside `due`. It cannot change the expected price, add a network call, suppress a diagnostic or edit another function.
-4. **Challenge the patch.** Compare against the [606 independent reference cases](#a-concrete-correctness-check). Check invalid inputs and run additional unseen cases. Verify the compiled native and Wasm outputs before accepting a candidate.
-5. **Route the result for review.** Pricing affects money. Even a pure function that passes every check requires business-owner review before production. Preserve the failing example as a regression test outside the model's edit scope.
-
-Three different edits fix the reported example. Only one passes the entire arithmetic check.
-
-| Calculation | Result for 101 cents at 50% | Cases passed out of 606 | Decision |
-| --- | ---: | ---: | --- |
-| Original subtracts a rounded-down discount | 51 | 214 | Reproduces the defect |
-| Special-case the reported input | 50 | 215 | Reject. Other rounding errors remain. |
-| Round down the final price using checked 32-bit multiplication | 50 | 507 | Reject. The intermediate product overflows in 99 cases. |
-| Widen the multiplication to 64 bits, then divide | 50 | 606 | Send for further checks and review. |
-
-These counts come from the arithmetic simulation below. The [saved-reply integration test](tests/repair.mjs) also verifies the final calculation with the real compiler. Live model generation and deployment remain separate acceptance tests.
-
-<details>
-<summary>Reproduce the four results locally with Node.js</summary>
-
-```js
-// Run with Node.js. All values are integers, with a simulated checked u32 multiply.
-const amounts = [0n, 1n, 99n, 100n, 101n, 4294967295n]
-const passed = [0, 0, 0, 0]
-for (const cents of amounts) {
-  for (let pct = 0n; pct <= 100n; pct++) {
-    const expected = cents - (cents * pct + 99n) / 100n
-    const old = cents - cents * pct / 100n
-    const product = cents * (100n - pct)
-    const candidates = [
-      old,
-      cents === 101n && pct === 50n ? 50n : old,
-      product > 4294967295n ? null : product / 100n,
-      product / 100n
-    ]
-    candidates.forEach((value, i) => {
-      if (value === expected) passed[i]++
-    })
-  }
-}
-console.log(passed.join(", ")) // 214, 215, 507, 606
-```
-
-</details>
+1. **Contain the failure.** Check the previous release with the same sample. Roll back if policy allows it. Otherwise pause affected writes and alert the operator. Review any charges already made separately.
+2. **Reproduce it offline.** Rebuild the exact failing version and confirm it returns $8. Stop if the failure cannot be reproduced.
+3. **Ask for one change.** Give the model the signature, the calculation and the failing example. It can suggest `price * quantity`. It cannot edit the test or add a network request.
+4. **Check other orders.** Try an empty cart and a different price. Run the original tests and separate cases the model never saw. Test native and WebAssembly builds.
+5. **Require review for pricing changes.** Record the incident and tests. A verified suggestion does not authorize a production rollout.
 
 #### What the developer sees
 
-The current [offline CLI](examples/repair/) takes a source path, a function name and an optional reply. The incident IDs, live provider and deployment features shown below are proposals.
+Run the [offline example](examples/repair/) from a prepared source checkout. The following command is available today.
 
-```text
-$ blasto replay price-001 --offline
-Reproduced    due(101, 50) returned 51, expected 50
-
-$ blasto heal price-001 --propose --provider local
-Scope         due.body only
-Change        Widen multiplication and round the final price down
-Verification  Native 606/606, Wasm 606/606, invalid inputs rejected
-Permissions   No change
-Decision      Review required for pricing logic
-Deployment    Unchanged
+```sh
+target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json
 ```
 
-`--propose` always stops at review, even if the project permits local application or deployment. The developer can inspect the exact diff and supporting evidence before accepting it. If the model is unavailable, replay and the incident report still work.
+```text
+total(5, 3) returned 8. Expected 15.
+Checking the saved suggestion offline.
+- price + quantity
++ price * quantity
+All 3 tests passed on native and WebAssembly.
+Source unchanged. Use --apply to save a verified fix.
+```
+
+The [local model option](docs/language/fix.md) requests a fresh suggestion. The proposed incident service, automatic rollback and staged deployment still need implementation.
 
 #### Decide when a model can help
 
@@ -319,7 +271,7 @@ Report time to restore service separately from time to a verified patch. Track h
 | --- | --- | --- |
 | 0 · Baseline | Pin toolchain, hardware and workloads. Build the reference Rust implementation and a model evaluation harness. | Repeated runs record tokens, elapsed time, correctness, memory and throughput. |
 | 1 · Native core | Implement parser, types, ownership subset, arithmetic, functions, tests, diagnostics, Rust emission and build commands. | Compile the discount CLI and inspect assembly. Reject use-after-move, aliasing, missing error handling and unresolved holes. Test arithmetic boundaries. |
-| 2 · Model interface | Add holes, scoped patching, two provider adapters and isolated test runs. | Repair the rounding bug while rejecting a stale patch, an edit to tests, and an unauthorized effect. Run the experiment below. |
+| 2 · Model interface | Add holes, scoped patching, two provider adapters and isolated test runs. | Repair the cart total while rejecting a stale patch, an edit to tests, and an unauthorized effect. Run the experiment below. |
 | 3 · Web | Add records, JSON, native routing, single-threaded async, WebAssembly bindings, Docker, proxy templates, a Workers adapter and a development supervisor. | Match shared fixtures across native, browser, Docker, reverse proxies and Workers. Bad builds leave the previous server running. |
 | 4 · Packages | Add locked imports and native HTTP adapters for Linux, Windows and Apple platforms. | Rebuild from a populated offline cache. Test timeouts, cancellation, certificate errors, response limits and unsupported browser features. |
 | 5 · General use | Extend collections, generics, multithreaded async, CPU parallelism and tooling. Profile and optimize measured bottlenecks. | Ship a file-processing CLI and a concurrent API client alongside the web demo. Run the suite on a second architecture. |
@@ -335,7 +287,7 @@ Run 50 seeded bugs across three models with the same retry budget, examples and 
 | Native runtime | Target elapsed time within 10% of equivalent optimized Rust on CPU and JSON workloads using the same algorithms, libraries, hardware and flags. Track peak memory and allocations independently. |
 | Web and build speed | Record warm and cold build times, p50 and p99 request latency, throughput, and WebAssembly size and startup. Use a controlled local HTTP fixture. |
 
-These are targets for deciding what to keep. No benchmark results exist yet.
+These are targets for deciding what to keep. A [first arithmetic benchmark](REVIEW.md#first-speed-measurement) is available. The model, web and application benchmarks remain open.
 
 ## 7. Additional ideas worth testing
 
@@ -381,7 +333,7 @@ Use a typed binding before attempting to translate a working dependency. The [br
 
 ### Evidence and importer milestones
 
-The [migration check](examples/migration/) compares a hand-translated pricing function with a PHP reference and an independent rounding formula. Each of PHP, native Blasto and WebAssembly passed 606 inputs. The Linux build runs this comparison as a regression test. The current compiler has no source importer.
+The [PHP importer](docs/language/migration.md) accepts one typed integer function with one return expression. It prints editable Blasto and never runs the input. The [migration check](examples/migration/) compares the PHP implementation, automatically imported native and WASI builds, and handwritten native and WASI builds against an independent formula. All five passed 606 cases. This evidence covers one calculation with bounded inputs. Larger migrations need the checks below.
 
 | Milestone | Deliverable | Acceptance check |
 | --- | --- | --- |
@@ -392,7 +344,7 @@ The [migration check](examples/migration/) compares a hand-translated pricing fu
 
 A model may propose missing annotations and compatibility helpers for human review. Keep mechanically translated code, model suggestions and intentional behavior changes distinguishable in the report.
 
-Proposed first commands
+Proposed additional migration commands
 
 ```sh
 blasto import php ./app --report
@@ -426,6 +378,8 @@ Add security controls at each phase. Define the trust model and build isolation 
 ## 10. Deploy one web application across hosts
 
 **Available on main.** The [web example](examples/web.blasto) implements two local GET routes. `blasto serve` builds and starts a host executable. `blasto build --emit=server` saves it separately. The compiler parses the declared query types and an optional maximum. It generates calls to the same helpers used in native and WASI tests. [HTTP tests](tests/serve.mjs) exercise 606 prices, invalid queries, concurrent requests and arithmetic failure recovery.
+
+The [local Worker prototype](examples/worker/) builds WebAssembly from these helpers and reads the route metadata generated by `blasto doc`. The greeting, 606 prices and invalid requests passed with Node and local Wrangler. The example handles one trusted program. A hosted Worker, general-purpose adapter and performance measurements are still planned.
 
 Hyper handles HTTP/1 on 127.0.0.1. A single Tokio event loop accepts up to 64 active connections with a five-second I/O deadline. Synchronous handlers can still block it. Before public use, add CPU isolation, observability, configurable listeners and shutdown handling. Benchmark through a proxy before making throughput claims.
 

@@ -1,29 +1,54 @@
 # Compiler commands
 
-Run `blasto --version` and `blasto --help` first. Use `blasto doctor` to check the host compiler and linker. A program goes in one UTF-8 `.blasto` file. Commands with an optional file default to `src/main.blasto` in the working directory.
+Make a project called `hello`. Check the tools, check the code, then run it.
 
-```text
-blasto new <directory>
-blasto check [file] [--json]
-blasto run [file] [--release]
-blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
+```sh
+blasto --version
+blasto doctor
+blasto new hello
+blasto check hello/src/main.blasto --json
+blasto run hello/src/main.blasto
 ```
 
-`new` creates a fresh project directory. `check` parses and type-checks without running the program. `run` compiles a temporary executable, runs it and removes it. `build` saves an artifact. The 0.3.0 source preview adds `doc`, `test`, `replay`, `serve` and `build --emit=server`.
+The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
+
+## Try the 0.3.0 source preview
+
+From the [repository](https://github.com/blasto333/blasto) root, build the preview and try the guest list. The `--` separates compiler options from your program's arguments.
+
+```sh
+cargo build --release --locked
+target/release/blasto run examples/gate.blasto -- Alex 4 3
+target/release/blasto run examples/gate.blasto -- Alex 2 3
+```
+
+```output
+Alex
+Waitlist
+```
+
+The inputs are a name, available seats and group size. The helper compares the counts to get a `bool`. Its `if` and `else` choose the name or `Waitlist`.
+
+Try these commands separately from the same folder. Use `target/release/blasto.exe` on Windows.
+
+- [Generate docs](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --json`.
+- [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
+- [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
+- [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
+- [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
+- [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
 
 ## What needs to be installed?
 
-- **Use the [Linux x64 SDK](https://blasto.dev/docs/sdk.md)** for offline development. It includes a compiler, linker, precompiled HTTP libraries and the WASI target. Use `./bin/blasto` for SDK commands.
-- **Build from source** with Rust 1.88+, Cargo and a native linker. The CLI itself has no third-party Rust dependencies. Keep Rust on PATH for checking, documenting, compiling and testing programs.
-- **Build a [local web server](https://blasto.dev/docs/web.md)** with the same tools. Cargo downloads the locked HTTP crates on the first build. After that you can set `CARGO_NET_OFFLINE=true` if all needed crates are cached.
-- **Run a native executable** on a matching OS and processor with compatible system libraries. The compiled server includes its HTTP implementation. It runs without Blasto, Rust or Node.
-- **Use Node.js 22+** for the npm launcher, WASI tests and repair replay. Install the `wasm32-wasip1` target for WASI builds, tests and replay.
+- Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
+- Use Node.js 22+ for the npm launcher, WASI tests, replay, generation and fixes. For WebAssembly builds and verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
+- A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?
 
-Use `blasto run main.blasto` for quick edits. Add `--release` when you want an optimized program. The compiler asks Rust to optimize the machine code and strip debug information. Both modes check integer overflow. Optimization takes extra compilation time and the speedup depends on the program.
+`blasto run main.blasto` is useful for quick edits. Add `--release` to optimize the program and strip debug data. Compilation takes longer. Both modes check integer overflow.
 
-To time the program, build once and run the saved binary repeatedly. On macOS or Linux, use the following commands. On Windows the binary ends in `.exe`.
+To time a program, build once and run the saved executable repeatedly. On Linux or macOS, try the [quick start](https://blasto.dev/docs/quickstart.md) file. Windows adds `.exe`.
 
 ```sh
 blasto build main.blasto --release
@@ -35,20 +60,21 @@ blasto build main.blasto --release
 ```sh
 blasto build main.blasto --release --emit=asm -o target/main.s
 blasto build main.blasto --emit=rust -o target/main.rs
-rustup target add wasm32-wasip1
 blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 ```
 
-- The default is `--emit=bin`. Without `-o` the output directory is `target/blasto/`, followed by the explicit target if supplied, then `debug/` or `release/`. A successful build replaces an existing destination.
-- Use `--emit=asm` for assembly or `--emit=rust` to inspect translation. Rust emission skips backend type checking. Run `check` separately.
-- A cross-build needs an installed Rust target and sometimes a linker. Run a `wasm32-wasip1` command in a WASI Preview 1 runtime. A browser needs a host for WASI imports.
+- `--emit=bin` is the default. Use `--emit=asm` for assembly or `--emit=rust` for Rust source. Rust emission skips backend type checking. Use `check` separately.
+- `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing destination.
+- Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. A browser needs a WASI host. The preview's `--emit=server` builds only for the current machine.
 
 ## Read diagnostics
 
-Read stdout as one JSON object and check the exit status. For example, save `fn main() { print(?) }` as `bad.blasto`. Running `blasto check bad.blasto --json` exits with status 1.
+Save `fn main() { print(?) }` as `bad.blasto`. The compiler needs a value to print. Running `blasto check bad.blasto --json` exits with status 1.
 
 ```json
 {"ok":false,"code":"parse","file":"bad.blasto","line":1,"column":19,"message":"unresolved expression hole"}
 ```
 
-Use `code` to choose the next step. Fix `parse` or `compile` errors in the source. For `usage` check flags, for `io` check paths, and for `toolchain` check installed tools. Some errors omit location fields or use `null`. Treat human-readable messages as hints. A successful check still needs a run or tests to confirm behavior.
+Replace `?` with `"Hello"` and check again.
+
+For agents, read one JSON object from stdout and check the exit status. Handle `parse` or `compile` by inspecting the source. For `usage` check flags, for `io` check paths, and for `toolchain` check installed tools. Location fields may be missing or null. Use `code` for decisions. Treat `message` as a hint. Run `blasto --help` for the installed command list.

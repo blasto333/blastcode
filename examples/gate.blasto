@@ -1,0 +1,12 @@
+/// Decide whether the next group fits in the available seats.
+fn admit(name: str, seats: u16, group: u16) -> str !pure {
+    if group <= seats { name } else { "Waitlist" }
+}
+
+test admit("Alex", 4, 4) == "Alex"
+test admit("Lee", 3, 4) == "Waitlist"
+
+/// Pass a guest name, available seats and group size in that order.
+fn main(name: str, seats: u16, group: u16) {
+    print(admit(name, seats, group))
+}

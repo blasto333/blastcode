@@ -1,12 +1,8 @@
-// Pack three bytes into a 24-bit color.
-fn rgb(r: u8, g: u8, b: u8) -> u32 !pure {
-    u32(r) * 65536 + u32(g) * 256 + u32(b)
+// Average red, green and blue to get a shade of gray.
+fn gray(red: u8, green: u8, blue: u8) -> u16 !pure {
+    (u16(red) + u16(green) + u16(blue)) / 3
 }
 
 fn main() {
-    let color = rgb(255, 96, 32);
-    print(color);
-    print(color / 65536);
-    print(color / 256 % 256);
-    print(color % 256)
+    print(gray(255, 96, 33))
 }

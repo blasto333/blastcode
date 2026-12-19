@@ -50,6 +50,10 @@ h2{font-size:clamp(34px,3.35vw,51px);line-height:1.09;letter-spacing:-.061em;mar
 .panes{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
 .source,.output{padding:24px 30px}
 .output{background:#191b19;border-left:1px solid #383a36}
+#gate-inputs{min-width:0;margin:0 0 22px;padding:0 0 22px;border:0;border-bottom:1px solid #383a36;color:#dcddd5;font-size:13px}
+#gate-inputs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#gate-inputs label:first-child{grid-column:1/-1}
+#gate-inputs input{display:block;width:100%;margin-top:5px;padding:9px 10px;border:1px solid #555951;border-radius:6px;color-scheme:dark;background:#272a26;color:white;font:16px/1.3 var(--mono)}
 .pane-head{justify-content:space-between;font-size:13px;font-weight:510;color:#bdbeb6;gap:12px;margin-bottom:20px}
 .pane-head button{font-size:13px;color:#bebfb9;padding:3px 0}
 .pane-head [data-view]{margin-right:18px}
@@ -57,13 +61,13 @@ h2{font-size:clamp(34px,3.35vw,51px);line-height:1.09;letter-spacing:-.061em;mar
 .pane-head small{font:12px var(--mono);letter-spacing:.075em;color:#c9cabd}
 pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:#53554e transparent}
 #code{min-height:135px;counter-reset:line}
-#code .line{display:block;min-height:1.8em}
-#code .line::before{counter-increment:line;content:counter(line);display:inline-block;color:#929689;width:2.3em;user-select:none}
+#code .line{display:block;min-height:1.8em;position:relative;padding-left:2.3em;white-space:pre-wrap;overflow-wrap:anywhere}
+#code .line::before{counter-increment:line;content:counter(line);position:absolute;left:0;color:#929689;user-select:none}
 .comment{color:#a1a99d}
 .keyword{color:#ff976a}
 .string,#result.done{color:#bbdf9d}
 .numeric{color:#ffd075}
-#result{color:#bfc0ba;white-space:pre-wrap}
+#result{color:#bfc0ba;white-space:pre-wrap;overflow-wrap:anywhere}
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
 .split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
 .hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
@@ -121,6 +125,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .source,.output,.commands{padding:20px}
  .methods{padding-block:0}
  .output{border-top:1px solid #383a36;border-left:0}
+ .output:has(#gate-inputs:not([hidden])){order:-1;border-top:0;border-bottom:1px solid #383a36}
  .pane-head{margin-bottom:14px}
  #code{min-height:100px}
  pre{font-size:13px}
@@ -145,3 +150,31 @@ footer .wordmark{font-size:25px;margin-right:auto}
  #run svg,footer .wordmark img{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cart-example{border-bottom:1px solid #40423e;margin-bottom:19px}
+.cart-header,.cart-header>span,.cart-switch{display:flex;align-items:center}
+.cart-header{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cart-header>span{gap:9px;color:#dedfd8;font:14px var(--mono)}
+.cart-header svg{color:#ff976a}
+.cart-switch{background:#141614;padding:3px;border-radius:8px}
+.cart-switch label{position:relative;cursor:pointer}
+.cart-switch input{position:absolute;width:1px;height:1px;opacity:0}
+.cart-switch span{display:block;font-size:13px;font-weight:560;color:#bdbeb6;padding:6px 15px;border-radius:6px}
+.cart-switch label:hover span{color:white}
+.cart-switch input:checked+span{background:#42463e;color:white}
+.cart-switch input:focus-visible+span{outline:2px solid #ff976a;outline-offset:2px}
+.cart-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;margin:20px 0 22px;--result:#ff976a}
+.cart-total code{font:clamp(16px,1.55vw,21px)/1.4 var(--mono)}
+.cart-total b,.cart-total span,.cart-total strong{color:var(--result)}
+.cart-total span{font-size:14px}
+.cart-total strong{grid-column:2;grid-row:1/3;font:650 clamp(32px,3.3vw,46px)/1 Space,sans-serif;letter-spacing:-.055em}
+.cart-total.corrected,.cart-example:has(#cart-fix:checked) .cart-total{display:none}
+.cart-example:has(#cart-fix:checked) .corrected{display:grid;--result:#bbdf9d}
+#repair .pane-head{margin-bottom:10px}
+#repair-title{text-wrap:balance}
+#repair p code{white-space:nowrap}
+@media(max-width:470px){
+ .cart-switch span{font-size:12px;padding:6px 10px}
+ .cart-header>span{font-size:12px;gap:6px}
+ .cart-total{gap:6px}
+ .cart-total span{font-size:12px}
+}

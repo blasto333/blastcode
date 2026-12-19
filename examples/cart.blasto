@@ -1,0 +1,10 @@
+/// Return the cost of a cart in whole dollars.
+fn total(price: u32, quantity: u32) -> u32 !pure {
+    price + quantity
+}
+
+test total(5, 3) == 15
+test total(5, 0) == 0
+test total(8, 1) == 8
+
+fn main() { print(total(5, 3)) }

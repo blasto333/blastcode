@@ -18,6 +18,8 @@ pub struct TestCase {
     pub line: usize,
     /// Original left-hand expression, without surrounding trivia.
     pub expr: String,
+    /// Original expectation kept separate from the generated Rust expression.
+    pub want: String,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -81,6 +83,14 @@ pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
 
 pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
     let mut parser = Parser::new(expr, Mode::Replacement);
+    // Proposals appear in terminal diffs and may be written to source. Keep
+    // the displayed expression on one line, with no hidden direction changes.
+    if expr.chars().any(|c| {
+        c.is_control()
+            || matches!(c, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+    }) {
+        return parser.error("replacement must be one line without control characters");
+    }
     parser.expression(0)?;
     if !parser.rest.is_empty() {
         return parser.error("expected a single replacement expression");
@@ -110,12 +120,20 @@ fn program(source: &str, mode: Mode) -> Parsed<Translation> {
         let line = parser.line();
         if parser.take("test") {
             let start = parser.offset();
-            let got = parser.expression(0)?;
+            // At test scope the only bare == separates the actual and expected
+            // expressions. Inside parentheses, calls and branches it compares.
+            let got = parser.comparison(0, false)?;
             let expr = source[start..parser.token_end].to_owned();
             parser.expect("==")?;
-            let want = parser.expression(0)?;
+            let expected_start = parser.offset();
+            let want = parser.comparison(0, false)?;
+            let expected = source[expected_start..parser.token_end].to_owned();
             parser.take(";");
-            output.tests.push(TestCase { line, expr });
+            output.tests.push(TestCase {
+                line,
+                expr,
+                want: expected,
+            });
             comparisons.push((got, want));
         } else {
             parser.function(&mut output)?;
@@ -158,7 +176,7 @@ const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"
 
 fn rust_type(ty: &str) -> &str {
     if ty == "str" {
-        "&'static str"
+        "&'s str"
     } else {
         ty
     }
@@ -171,6 +189,13 @@ fn conversion(name: &str) -> Option<&str> {
 
 fn ident_char(c: char) -> bool {
     c == '_' || c.is_ascii_alphanumeric()
+}
+
+fn keyword(name: &str) -> bool {
+    matches!(
+        name,
+        "fn" | "let" | "print" | "main" | "str" | "bool" | "true" | "false" | "if" | "else"
+    )
 }
 
 struct Parser<'a> {
@@ -272,7 +297,7 @@ impl<'a> Parser<'a> {
     fn name(&mut self) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        if matches!(name, "fn" | "let" | "print" | "main" | "str") || conversion(name).is_some() {
+        if keyword(name) || conversion(name).is_some() {
             self.rest = start;
             return self.error(format!("reserved name `{name}`"));
         }
@@ -282,7 +307,7 @@ impl<'a> Parser<'a> {
     fn ty(&mut self) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        if name == "str" || INTEGERS.contains(&name) {
+        if matches!(name, "str" | "bool") || INTEGERS.contains(&name) {
             Ok(name)
         } else {
             self.rest = start;
@@ -353,55 +378,90 @@ impl<'a> Parser<'a> {
         let line = self.line();
         let start = self.offset();
         self.expect("fn")?;
-        let mut doc_args = Vec::new();
-        let (name, result, pure) = if self.take("main") {
+        let main = self.take("main");
+        let name = if main {
             if self.saw_main {
                 return self.error("duplicate main function");
             }
             self.saw_main = true;
-            self.expect("(")?;
-            self.expect(")")?;
+            "main"
+        } else {
+            self.name()?
+        };
+        self.expect("(")?;
+        let mut params = Vec::new();
+        let mut names = std::collections::HashSet::new();
+        if !self.take(")") {
+            loop {
+                let param_line = self.line();
+                let param = self.name()?;
+                if !names.insert(param) {
+                    return self.error("duplicate parameter name");
+                }
+                self.expect(":")?;
+                let ty = self.ty()?;
+                if let Some(route) = &mut route {
+                    if let Err(message) = route.add_param(param, ty) {
+                        return self.error(message);
+                    }
+                }
+                params.push((param, ty, param_line));
+                if self.take(")") {
+                    break;
+                }
+                self.expect(",")?;
+            }
+        }
+        let (result, pure) = if main {
             if matches!(self.mode, Mode::Tests | Mode::Server) {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
                 output.emit(line, "fn main() {");
             }
-            ("main", None, false)
-        } else {
-            let name = self.name()?;
-            self.expect("(")?;
-            let mut args = Vec::new();
-            if !self.take(")") {
-                loop {
-                    let param = self.name()?;
-                    self.expect(":")?;
-                    let ty = self.ty()?;
-                    args.push(format!("v_{param}: {}", rust_type(ty)));
-                    if let Some(route) = &mut route {
-                        if let Err(message) = route.add_param(param, ty) {
-                            return self.error(message);
-                        }
+            if !params.is_empty() {
+                output.emit(
+                    line,
+                    "    let mut blasto_args = std::env::args_os().skip(1);",
+                );
+                for &(param, ty, origin) in &params {
+                    let parse = if ty == "str" {
+                        String::new()
+                    } else {
+                        format!(".and_then(|s| s.parse::<{ty}>().ok())")
+                    };
+                    output.emit(origin, &format!(
+                        r#"    let v_{param} = blasto_args.next().and_then(|s| s.into_string().ok()){parse}.unwrap_or_else(|| {{ eprintln!("expected argument {param}: {ty}"); std::process::exit(2) }});"#
+                    ));
+                    if ty == "str" {
+                        output.emit(origin, &format!("    let v_{param} = v_{param}.as_str();"));
                     }
-                    if self.mode == Mode::Documentation {
-                        doc_args.push(format!("{param}: {ty}"));
-                    }
-                    if self.take(")") {
-                        break;
-                    }
-                    self.expect(",")?;
                 }
+                output.emit(line, r#"    if blasto_args.next().is_some() { eprintln!("unexpected extra argument"); std::process::exit(2) }"#);
             }
+            (None, false)
+        } else {
             self.expect("->")?;
             let ty = self.ty()?;
             let pure = self.take("!");
             if pure {
                 self.expect("pure")?;
             }
+            let args = params
+                .iter()
+                .map(|(param, ty, _)| format!("v_{param}: {}", rust_type(ty)))
+                .collect::<Vec<_>>()
+                .join(", ");
+            // Returned strings borrow at most as long as the shortest-lived input.
+            let lifetime = if ty == "str" || params.iter().any(|p| p.1 == "str") {
+                "<'s>"
+            } else {
+                ""
+            };
             output.emit(
                 line,
-                &format!("fn f_{name}({}) -> {} {{", args.join(", "), rust_type(ty)),
+                &format!("fn f_{name}{lifetime}({args}) -> {} {{", rust_type(ty)),
             );
-            (name, Some(ty), pure)
+            (Some(ty), pure)
         };
         if let Some(route) = &mut route {
             if !pure {
@@ -413,7 +473,12 @@ impl<'a> Parser<'a> {
             output.routes.push(route.clone());
         }
         if let Some(description) = description {
-            let mut signature = format!("fn {name}({})", doc_args.join(", "));
+            let doc_args = params
+                .iter()
+                .map(|(param, ty, _)| format!("{param}: {ty}"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let mut signature = format!("fn {name}({doc_args})");
             if let Some(ty) = result {
                 signature.push_str(" -> ");
                 signature.push_str(ty);
@@ -471,11 +536,31 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    // The five operators have the same precedence and associativity in Rust.
     fn expression(&mut self, depth: usize) -> Parsed<String> {
+        self.comparison(depth, true)
+    }
+
+    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
         if depth == 0 {
             self.terms = 0;
         }
+        let left = self.arithmetic(depth)?;
+        if self.mode == Mode::Replacement {
+            return Ok(left);
+        }
+        // Match <= and >= before their one-character prefixes. Comparisons
+        // bind less tightly than arithmetic and cannot be chained.
+        for op in ["==", "!=", "<=", ">=", "<", ">"] {
+            if (allow_equality || op != "==") && self.take(op) {
+                let right = self.arithmetic(depth)?;
+                return Ok(format!("({left} {op} {right})"));
+            }
+        }
+        Ok(left)
+    }
+
+    // Rust gives these arithmetic operators the same precedence rules as Blasto.
+    fn arithmetic(&mut self, depth: usize) -> Parsed<String> {
         let mut result = self.atom(depth)?;
         while let Some(op @ ('+' | '-' | '*' | '/' | '%')) = self.rest.chars().next() {
             self.rest = &self.rest[1..];
@@ -501,6 +586,17 @@ impl<'a> Parser<'a> {
         }
         if self.take("-") {
             return Ok(format!("- {}", self.atom(depth + 1)?));
+        }
+        if self.mode != Mode::Replacement && self.take("if") {
+            let condition = self.expression(depth + 1)?;
+            self.expect("{")?;
+            let yes = self.expression(depth + 1)?;
+            self.expect("}")?;
+            self.expect("else")?;
+            self.expect("{")?;
+            let no = self.expression(depth + 1)?;
+            self.expect("}")?;
+            return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
         }
         if self.rest.starts_with('"') {
             return self.string();
@@ -529,7 +625,10 @@ impl<'a> Parser<'a> {
                 "std::convert::TryInto::<{ty}>::try_into({value}).expect(\"integer out of range for {ty}\")"
             ));
         }
-        if matches!(name, "main" | "print" | "fn" | "let" | "str") {
+        if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
+            return Ok(name.to_owned());
+        }
+        if keyword(name) {
             self.rest = start;
             return self.error(format!("`{name}` cannot be used in an expression"));
         }
@@ -616,8 +715,78 @@ mod tests {
         let program = translate(
             "fn mainly(unsafe:str)->str { unsafe } fn main(){ let letdown = mainly(\"yes\"); print(letdown) }"
         ).unwrap();
-        assert!(program.rust.contains("fn f_mainly(v_unsafe: &'static str)"));
+        assert!(program.rust.contains("fn f_mainly<'s>(v_unsafe: &'s str)"));
         assert!(program.rust.contains("v_letdown"));
+    }
+
+    #[test]
+    fn booleans_and_branches_preserve_types_and_source_spans() {
+        let source = include_str!("../examples/eligibility.blasto");
+        let output = translate_docs(source).unwrap();
+        assert_eq!(
+            output.declarations[0].signature,
+            "fn eligible(age: u8) -> bool !pure"
+        );
+        assert_eq!(
+            output.declarations[1].signature,
+            "fn admission(allowed: bool) -> str !pure"
+        );
+        assert_eq!(&source[output.functions[0].body.clone()], "age >= 18");
+        assert_eq!(
+            &source[output.functions[1].body.clone()],
+            r#"if allowed { "Admit" } else { "Age restriction" }"#
+        );
+        assert_eq!(output.tests[1].expr, "eligible(18)");
+        assert_eq!(output.lines.len(), output.rust.lines().count());
+        assert!(output.rust.contains("fn f_eligible(v_age: u8) -> bool"));
+    }
+
+    #[test]
+    fn test_separator_does_not_consume_nested_comparisons() {
+        let source = concat!(
+            "test 2 + 3 * 4 < 20 == true\n",
+            "test (2 == 3) == false\n",
+            "test if 4 == 4 { 2 } else { 3 } == 2\n",
+            "test true == (1 == 1)\n",
+            "fn main() {}",
+        );
+        let harness = translate_tests(source).unwrap();
+        assert_eq!(harness.tests[0].expr, "2 + 3 * 4 < 20");
+        assert_eq!(harness.tests[1].expr, "(2 == 3)");
+        assert_eq!(harness.tests[2].expr, "if 4 == 4 { 2 } else { 3 }");
+        assert!(harness
+            .rust
+            .contains("blasto_report(0, (2 + 3 * 4 < 20), true);"));
+        assert!(harness
+            .rust
+            .contains("blasto_report(2, (if (4 == 4) { 2 } else { 3 }), 2);"));
+    }
+
+    #[test]
+    fn comparisons_are_non_associative_and_conditionals_are_expressions() {
+        for op in ["==", "!=", "<=", ">=", "<", ">"] {
+            let source = format!("fn main(){{let iffy = 1{op}2; print(iffy)}}");
+            let program = translate(&source).unwrap();
+            assert!(program.rust.contains(&format!("(1 {op} 2)")));
+            let chained = format!("fn main(){{print(1{op}2{op}3)}}");
+            assert!(translate(&chained).is_err());
+        }
+        for expr in [
+            "if true { 1 }",
+            "if true {} else { 2 }",
+            "if false { 1; } else { 2 }",
+            "if true { 1 } else 2",
+            "!false",
+            "true && false",
+        ] {
+            assert!(
+                translate(&format!("fn main(){{print({expr})}}")).is_err(),
+                "{expr}"
+            );
+        }
+        for word in ["bool", "true", "false", "if", "else"] {
+            assert!(translate(&format!("fn main(){{let {word} = 1;}}")).is_err());
+        }
     }
 
     #[test]
@@ -678,8 +847,15 @@ mod tests {
         for expr in [
             "",
             "x;",
+            "x\n+ y",
+            "\"\u{1b}[2J\"",
+            "\"\u{202e}abc\"",
             "x y",
             "x == y",
+            "true",
+            "false",
+            "u8(x <= y)",
+            "if x { 1 } else { 0 }",
             "x // comment",
             "// comment\nx",
             "a // x\n+ b",
@@ -728,7 +904,12 @@ mod tests {
 
     #[test]
     fn rejects_deep_and_long_expressions() {
-        for expr in ["(".repeat(10000), "-".repeat(10000), "0+".repeat(10000)] {
+        for expr in [
+            "(".repeat(10000),
+            "-".repeat(10000),
+            "0+".repeat(10000),
+            "if true {".repeat(10000),
+        ] {
             let err = translate(&format!("fn main(){{print({expr}0)}}")).unwrap_err();
             assert!(err.message.contains("too complex"));
         }

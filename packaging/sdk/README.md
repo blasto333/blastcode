@@ -20,24 +20,24 @@ cd blasto-sdk-0.3.0-linux-x64
 
 ## Try a build offline
 
-Use the bundled CLI for each command. The example's five native tests should pass. Running it as a command prints `50`. The archive includes an offline language guide in `docs/language/`.
+Try a group of three guests with four seats left. The program prints `Alex`. Change the group size to five and it prints `Waitlist`. Then check the web example and build the local server.
 
 ```sh
+./bin/blasto run examples/gate.blasto -- Alex 4 3
 ./bin/blasto check examples/web.blasto --json
 ./bin/blasto doc examples/web.blasto --json
 ./bin/blasto test examples/web.blasto --json
-./bin/blasto run examples/web.blasto
 ./bin/blasto build examples/web.blasto --target wasm32-wasip1 --release -o ./web.wasm
 ./bin/blasto build examples/web.blasto --emit=server --release -o ./web
 ./web --port 3000
 ```
 
-Wait for `Listening on http://127.0.0.1:3000`. In a second terminal, request the discounted price.
+Wait for `Listening on http://127.0.0.1:3000`. In a second terminal, ask the server for a greeting.
 
 ```sh
-curl -sS 'http://127.0.0.1:3000/price?cents=101&pct=50'
+curl -sS 'http://127.0.0.1:3000/'
 ```
 
-Expect `{"cents":50}`. Stop the local server with Ctrl+C.
+Expect `{"message":"Hello, Blasto!"}`. Stop the local server with Ctrl+C.
 
-The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests or repair replay. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.
+The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests, `fix`, `generate` or `replay`. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.

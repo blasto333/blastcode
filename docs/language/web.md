@@ -1,10 +1,6 @@
 # Local HTTP routes
 
-Use the **Blasto 0.3.0 source preview** for local development. The published npm 0.2.1 package does not include `@GET` or `serve`. For a standard build, install Rust 1.88+, Cargo and a native linker. The first server build downloads any missing crates at locked versions and stores them in Cargo's cache. Alternatively, use the [offline SDK](https://blasto.dev/docs/sdk.md) with `./bin/blasto` and skip the toolchain setup. The native server needs neither Node.js nor WebAssembly.
-
-## Serve two functions
-
-The following program is `examples/web.blasto` in the checkout. A normal run calls `main` and prints the price in cents.
+Serve a greeting from your computer. Save this as `greeting.blasto` in the [Blasto checkout](https://github.com/blasto333/blasto).
 
 ```blasto
 /// Return the greeting for the home page.
@@ -13,117 +9,84 @@ fn hello() -> str !pure {
     "Hello, Blasto!"
 }
 
-/// Round the discounted price down to whole cents.
-/// The caller supplies a percentage from 0 through 100.
-@GET "/price" (pct <= 100) -> cents
-fn price(cents: u32, pct: u8) -> u32 !pure {
-    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
-}
-
-test hello() == "Hello, Blasto!"
-test price(101, 50) == 50
-test price(101, 0) == 101
-test price(101, 100) == 0
-test price(4000000000, 25) == 3000000000
-
-/// Show the price for a 101-cent item at half off.
 fn main() {
-    print(price(101, 50))
+    print(hello())
 }
 ```
 
 ```output
-50
+Hello, Blasto!
 ```
 
-From the checkout root, build the CLI, check the program, run its tests and start the server.
+Running the program calls `main` and prints the greeting. Serving it calls `hello` whenever a browser requests `/`. The word `message` names the field in the JSON response.
+
+## Start the server
+
+Use the **0.3.0 source preview** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked
-target/release/blasto check examples/web.blasto --json
-target/release/blasto test examples/web.blasto
-target/release/blasto serve examples/web.blasto --port 3000
+target/release/blasto run greeting.blasto
+target/release/blasto serve greeting.blasto --port 3000
 ```
 
-Wait for `Listening on http://127.0.0.1:3000` on stdout. In another terminal, try the greeting.
+With the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md), skip the Cargo step and use `./bin/blasto` in place of `target/release/blasto`.
+
+Wait for `Listening on http://127.0.0.1:3000`. Open that address in your browser or run this command in another terminal.
 
 ```sh
-curl -sS 'http://127.0.0.1:3000/'
+curl -sS http://127.0.0.1:3000/
 ```
 
 ```json
 {"message":"Hello, Blasto!"}
 ```
 
-Quote the price URL so the shell passes both parameters to curl.
+Stop the server with Ctrl+C.
+
+## Build a standalone server
+
+Save the server as a program you can run again. The executable needs the usual system libraries on a compatible machine. It runs without Blasto, Rust or Node.js.
 
 ```sh
-curl -sS 'http://127.0.0.1:3000/price?cents=101&pct=50'
+target/release/blasto build greeting.blasto --emit=server --release -o target/greeting
+./target/greeting --port 3000
 ```
+
+## Inspect routes as JSON
+
+Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `hello` and read its `route` object. This route takes no inputs.
 
 ```json
-{"cents":50}
+{
+  "method": "GET",
+  "path": "/",
+  "field": "message",
+  "result": "str",
+  "params": []
+}
 ```
 
-The HTTP adapter validates the percentage before calling `price`. The function widens the multiplication to 64 bits and divides last. Direct function calls, including tests, must supply a valid percentage themselves.
+Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](https://blasto.dev/docs/routes.json) lists each parameter's `name` and inclusive `max`.
 
-## Generate a route
+## Route reference
 
 ```text
 route = "@GET" path [ "(" parameter "<=" decimal ")" ] [ "->" field ]
 ```
 
-- Put any `///` documentation above the annotation. Follow the annotation with one helper explicitly marked `!pure`. Keep exactly one `fn main()` in the file. Serving skips both `main` and the tests.
-- Give each route a unique double-quoted literal path. Use `"/"` or one or more slash-prefixed segments, such as `"/v1/item-price"`. Each segment must match `[A-Za-z0-9_-]+`. Exclude dots, empty segments and trailing slashes.
-- Use zero or more parameters of type `u8`, `u16` or `u32`. Send each name exactly once in the query string with an unsigned decimal value. Write names and values as raw ASCII without percent encoding. The optional bound caps one named parameter at an inclusive maximum.
-- Return `u8`, `u16`, `u32` or `str`. A successful request returns a JSON object with one field. The annotation's `->` names that field, which defaults to `result`. The function's `->` gives the return type.
-
-## Inspect routes as JSON
-
-Read the [generated route metadata](https://blasto.dev/docs/routes.json) before constructing requests. To regenerate it locally, run the following command.
-
-```sh
-target/release/blasto doc examples/web.blasto --json
-```
-
-Each entry in `functions` for an annotated helper includes a `route` object. Ordinary helpers and `main` omit it. For `price`, the parameter maxima reflect the `u32` range for `cents` and the explicit cap for `pct`.
-
-```json
-{
-  "method": "GET",
-  "path": "/price",
-  "field": "cents",
-  "result": "u32",
-  "params": [
-    { "name": "cents", "max": 4294967295 },
-    { "name": "pct", "max": 100 }
-  ]
-}
-```
-
-## Build a standalone server
-
-```text
-blasto serve [file] [--port 3000] [--release]
-blasto build [file] --emit=server [--release] [-o path]
-```
-
-`serve` builds and starts a native executable. Its default name is the source stem plus `-server` in the usual output directory. Windows adds `.exe`. To keep the executable and launch it yourself, stop the running server with Ctrl+C, then run these commands.
-
-```sh
-target/release/blasto build examples/web.blasto --emit=server --release -o target/web
-./target/web --port 3000
-```
-
-`serve` and `build --emit=server` default to `src/main.blasto` when the file is omitted. Use `--release` to optimize the server. Server builds support only the host platform and reject `--target`. The executable runs with the usual system libraries and needs no Blasto or Rust installation.
-
-Both `serve` and the standalone executable listen on `127.0.0.1` only and default to port 3000. For automated checks, pass `--port 0` to either one and read the actual URL from the startup line.
+- Put `///` comments above `@GET`. Place the annotation immediately before a helper marked `!pure`. Keep one `main`. Serving skips `main` and the tests.
+- Use a unique double-quoted path. Start with `/` and separate segments with slashes. Each segment must match `[A-Za-z0-9_-]+`. Only the root path can end in a slash.
+- Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding. The optional bound limits one named parameter.
+- Return `u8`, `u16`, `u32` or `str`. The function's `->` gives the type. The annotation's `->` names the single response field, which defaults to `result`.
 
 ## Request failures and limits
 
-- `400` covers invalid requests, including missing, malformed, repeated, unexpected or out-of-range parameters. For example, `pct=101` exceeds the declared maximum.
-- `404` means the path has no route.
-- `405` means the method is unsupported. Only GET is available.
-- `500` indicates a handler panic, such as arithmetic overflow.
+- `400` means an input was missing, repeated, unexpected, malformed or out of range.
+- `404` means no route matched the path.
+- `405` means the request used a method other than GET.
+- `500` means the handler failed, for example on integer overflow.
 
-The Rust adapter uses Hyper and a single Tokio event loop for HTTP/1. It handles up to 64 simultaneous connections and closes each connection after sending a response. The five-second I/O timeout does not limit CPU time. A long calculation can delay every request. Use trusted programs locally. This preview does not provide public hosting or Cloudflare Workers deployment.
+`serve` and `build --emit=server` default to `src/main.blasto`. They accept `--release` and reject `--target`. The server listens only on `127.0.0.1`. The default port is 3000. For automated checks, pass `--port 0` to `serve` or the saved executable and read the address from its startup line.
+
+Use trusted programs locally. The server handles up to 64 concurrent HTTP/1 connections, closing each after one response. The five-second timeout applies to network activity. A long calculation can delay all requests.

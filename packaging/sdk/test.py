@@ -1,4 +1,5 @@
 """Unpack a local SDK and use just its tools, independent of the build host PATH."""
+from hashlib import sha256
 from http.client import HTTPConnection
 import json
 from pathlib import Path
@@ -7,6 +8,35 @@ import subprocess
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
+
+
+def verify_examples(examples, work, run, options):
+    gate = examples / "gate.blasto"
+    assert run("run", gate, "--", "Alex", "4", "3") == "Alex"
+    run("build", gate, "--release", "-o", "gate")
+    output = subprocess.check_output([work / "gate", "Alex", "4", "5"], timeout=10, **options)
+    assert output.strip() == "Waitlist"
+    assert run("run", examples / "eligibility.blasto") == "true\nAdmit"
+
+    # Check the translated helper, without invoking PHP or modifying the fixture.
+    for name, case in (("add", "add(2, 3) == 5"), ("typed", "due(101, 50) == 50")):
+        php = examples / "migration" / f"{name}.php"
+        result = json.loads(run("import", "php", php, "--json"))
+        assert result["ok"] and result["language"] == "php"
+        program = work / f"{name}.blasto"
+        program.write_text(result["source"] + f"\ntest {case}\n")
+        tests = json.loads(run("test", program, "--json"))
+        assert tests["ok"] and tests["tests"] == 1
+
+    # Saved replies must match the exact source bytes. Checking the bundle
+    # doesn't require the separate Node.js runtime for running these replies.
+    for source, reply in (
+        ("cart.blasto", "repair/cart-reply.json"),
+        ("repair/price.blasto", "repair/reply.json"),
+        ("generation/quote.blasto", "generation/reply.json"),
+    ):
+        revision = sha256((examples / source).read_bytes()).hexdigest()
+        assert json.loads((examples / reply).read_text())["rev"] == revision, reply
 
 
 def verify(sdk, work):
@@ -19,6 +49,7 @@ def verify(sdk, work):
         return subprocess.check_output([cli, *args], timeout=90, **options).strip()
 
     print(run("doctor"))
+    verify_examples(sdk / "examples", work, run, options)
     assert json.loads(run("check", source, "--json")) == {"ok": True}
     docs = json.loads(run("doc", source, "--json"))
     assert docs["functions"][1]["route"]["path"] == "/price"
@@ -49,7 +80,7 @@ def verify(sdk, work):
         finally:
             server.terminate()
             server.wait(timeout=5)
-    print("SDK checks, docs, native tests, native run, WASI build and HTTP passed on an empty PATH.")
+    print("SDK examples, arguments, PHP imports, docs, native tests, WASI build and HTTP passed on an empty PATH.")
 
 
 if __name__ == "__main__":

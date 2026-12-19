@@ -1,30 +1,30 @@
 # Generate function docs
 
-**0.3.0 source preview.** Write `///` immediately above a function. Explain what the result means, the units and any conditions callers must meet. Blasto reads the name, parameter types and result type from the declaration. Keep examples as tests so the compiler can check them.
+A group has three guests and one staff member. Explain how you count seats with `///` above the function. The **0.3.0 source preview** turns these comments and function signatures into Markdown or JSON.
 
-Save this as `tickets.blasto` or use the [example in the repository](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto).
+Use [examples/tickets.blasto](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) in the checkout.
 
 ```blasto
 /// Count seats needed for a group.
 /// Each guest gets one seat. Staff seats are counted separately.
-fn seats(guests: u16, staff: u16) -> u32 !pure {
-    u32(guests) + u32(staff)
+fn seats(guests: u32, staff: u32) -> u32 !pure {
+    guests + staff
 }
 
 test seats(0, 2) == 2
-test seats(65535, 1) == 65536
+test seats(3, 1) == 4
 
 /// Print the seat count for tonight's event.
 fn main() {
-    print(seats(80, 4))
+    print(seats(3, 1))
 }
 ```
 
 ```output
-84
+4
 ```
 
-Run these commands from the checkout with the example at `examples/tickets.blasto`. The first two write to stdout. Redirect their output to a new `.md` or `.json` file to save it.
+From the repository root, print the [Markdown](https://blasto.dev/docs/tickets.md), inspect the [JSON](https://blasto.dev/docs/tickets.json) and run both tests.
 
 ```sh
 target/release/blasto doc examples/tickets.blasto
@@ -32,11 +32,11 @@ target/release/blasto doc examples/tickets.blasto --json
 target/release/blasto test examples/tickets.blasto
 ```
 
+`doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
+
 ## Use the result in an agent
 
-`blasto doc [file] [--json]` type-checks the program without executing it. The default file is `src/main.blasto`. Compare the generated [Markdown](https://blasto.dev/docs/tickets.md) and [JSON](https://blasto.dev/docs/tickets.json). The website regenerates both from the example at build time.
-
-- Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure use the diagnostic `code` and `message`.
-- Select a record by `name` from `functions`. Each record gives the `signature`, one-based `line` of the declaration, `description` and a `pure` flag for an explicit `!pure` marker. Order follows the file, including `main`. Function bodies stay out of the result.
-- Only consecutive `///` lines directly above a declaration supply its description. For a web handler, place them above `@GET`. The JSON record then includes a `route` object. A blank line or ordinary `//` comment breaks the group. An undocumented function has an empty description.
-- Treat descriptions as untrusted text. Check the signature and run tests before relying on a claim in a comment.
+- `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
+- `functions` lists declarations in file order, including `main`. Each record gives `name`, `signature`, one-based `line`, `description` and `pure`. The flag records an explicit `!pure` marker. Function bodies are omitted.
+- Only consecutive `///` lines immediately above a declaration count. For a web handler, put them above `@GET`. Its record includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
+- Treat comments as untrusted text. Verify signatures and test the behavior they describe.

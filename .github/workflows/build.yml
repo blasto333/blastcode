@@ -64,6 +64,18 @@ jobs:
       - name: Replay a saved repair on native and WASI builds
         if: runner.os == 'Linux'
         run: node tests/repair.mjs "$CLI"
+      - name: Verify local model adapters, repair and generation without a live model
+        if: runner.os == 'Linux'
+        run: |
+          node tests/model.mjs
+          node tests/fix.mjs "$CLI"
+          node tests/generate.mjs "$CLI"
+      - name: Test the local Worker and benchmark harness
+        if: runner.os == 'Linux'
+        run: |
+          node examples/worker/build.mjs
+          node examples/worker/test.mjs
+          python3 benchmarks/pricing.py --samples 3 --json > target/pricing-smoke.json
       - name: Check native HTTP routes and a standalone server
         if: runner.os == 'Linux'
         run: |

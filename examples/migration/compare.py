@@ -1,4 +1,4 @@
-"""Check a hand-translated pricing rule against PHP and an independent rounding formula."""
+"""Check imported and hand-translated pricing rules against PHP and an independent rounding formula."""
 
 import argparse
 import json
@@ -36,22 +36,35 @@ def main():
                PHP_IMAGE, "php", "/reference.php"]
     compare("PHP", subprocess.check_output(cmd, input=json.dumps(cases), text=True), cases)
 
-    # The preview has no input API. Compile a fixture program using only the integers above.
-    sample = (ROOT / "examples/discount.blasto").read_text()
-    functions, entry, _ = sample.partition("fn main()")
-    if not entry:
-        raise SystemExit("Expected the discount sample to contain a main function")
+    typed = ROOT / "examples/migration/typed.php"
+    definition = "function due" + typed.read_text().split("function due", 1)[1].rstrip()
+    if definition not in php.read_text():
+        raise SystemExit("The import fixture no longer matches the PHP reference")
+    imported = json.loads(subprocess.check_output(
+        [args.blasto, "import", "php", str(typed), "--json"], text=True))
+    if imported.get("schema") != "blasto.import.v1" or not imported.get("ok"):
+        raise SystemExit("Unexpected PHP import result")
+
+    # Exercise both the automatic signed translation and the unsigned reference.
+    # Batch the calls in one program so process startup does not dominate this check.
     calls = "".join(f"    print(due({amount},{pct}));\n" for amount, pct in cases)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "prices.blasto"
-        path.write_text(functions + "fn main() {\n" + calls + "}\n")
-        compare("Native Blasto", subprocess.check_output(
-            [args.blasto, "run", str(path), "--release"], text=True), cases)
-        wasm = path.with_suffix(".wasm")
-        subprocess.run([args.blasto, "build", str(path), "--release", "--target",
-                        "wasm32-wasip1", "-o", str(wasm)], check=True)
-        compare("WebAssembly", subprocess.check_output(
-            ["node", str(ROOT / "tests/wasi.mjs"), str(wasm)], text=True), cases)
+        for label, sample in [
+            ("Imported", imported["source"]),
+            ("Handwritten", (ROOT / "examples/discount.blasto").read_text()),
+        ]:
+            functions, entry, _ = sample.partition("fn main()")
+            if not entry:
+                raise SystemExit(f"Expected a main function in {label} code")
+            path.write_text(functions + "fn main() {\n" + calls + "}\n")
+            compare(label + " native", subprocess.check_output(
+                [args.blasto, "run", str(path), "--release"], text=True), cases)
+            wasm = path.with_suffix(".wasm")
+            subprocess.run([args.blasto, "build", str(path), "--release", "--target",
+                            "wasm32-wasip1", "-o", str(wasm)], check=True)
+            compare(label + " WASI", subprocess.check_output(
+                ["node", str(ROOT / "tests/wasi.mjs"), str(wasm)], text=True), cases)
 
 
 if __name__ == "__main__":

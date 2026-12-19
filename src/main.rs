@@ -1,7 +1,10 @@
 #![forbid(unsafe_code)]
 mod backend;
 mod documentation;
+mod fix;
 mod frontend;
+mod generation;
+mod import_php;
 mod json;
 mod replay;
 mod testing;
@@ -19,21 +22,26 @@ const HELP: &str = "\
 Blasto compiler
 
 Usage:
-  blasto <file.blasto> [--release]         Compile and run a single file
+  blasto <file.blasto> [--release] [-- args...]   Compile and run a single file
   blasto new <directory>                   Create a project with src/main.blasto
   blasto doctor                            Check the native compiler and linker
+  blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
   blasto test [file] [--json] [--release] [--target wasm32-wasip1]
+  blasto fix [file] [--function name] (--model name | --reply file.json) [--apply] [--json]
+  blasto generate [file] --function name [--reply file.json | --model name] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
-  blasto run [file] [--release]            Compile and run on the host
+  blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server] [--target triple]
   blasto --version
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Tests skip main. Replay runs offline and never edits your source.
-Replay and WASI tests require Node.js 22+ and rustup target add wasm32-wasip1.
+Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
+--model uses local Ollama. Use --provider openai for a local compatible server.
+Optional --port selects the local model port. Only fix --apply changes your file.
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
@@ -52,6 +60,10 @@ struct Options {
     function: Option<String>,
     reply: Option<PathBuf>,
     port: Option<u16>,
+    program_args: Vec<String>,
+    model: Option<String>,
+    provider: Option<String>,
+    apply: bool,
 }
 
 impl Options {
@@ -60,9 +72,15 @@ impl Options {
         let mut source = None;
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
-                ("check" | "doc" | "test" | "replay", "--json") => opt.json = true,
+                ("check" | "doc" | "test" | "replay" | "generate" | "fix", "--json") => {
+                    opt.json = true
+                }
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
-                ("serve", "--port") if opt.port.is_none() => {
+                ("run", "--") => {
+                    opt.program_args.extend(args);
+                    break;
+                }
+                ("serve" | "fix" | "generate", "--port") if opt.port.is_none() => {
                     let port = args.next().ok_or("missing port")?;
                     opt.port = Some(
                         port.parse()
@@ -75,11 +93,22 @@ impl Options {
                     }
                     opt.target = Some("wasm32-wasip1".into());
                 }
+                ("fix", "--apply") if !opt.apply => opt.apply = true,
+                ("fix" | "generate", "--model") if opt.model.is_none() => {
+                    opt.model = Some(args.next().ok_or("missing model name")?);
+                }
+                ("fix" | "generate", "--provider") if opt.provider.is_none() => {
+                    let provider = args.next().ok_or("missing provider")?;
+                    if !matches!(provider.as_str(), "ollama" | "openai") {
+                        return Err("choose --provider ollama or --provider openai".into());
+                    }
+                    opt.provider = Some(provider);
+                }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
-                ("replay", "--function") if opt.function.is_none() => {
+                ("replay" | "generate" | "fix", "--function") if opt.function.is_none() => {
                     opt.function = Some(args.next().ok_or("missing function name")?);
                 }
-                ("replay", "--reply") if opt.reply.is_none() => {
+                ("replay" | "generate" | "fix", "--reply") if opt.reply.is_none() => {
                     opt.reply = Some(args.next().ok_or("missing reply path")?.into());
                 }
                 ("build", "--emit=server") => opt.emit = Emit::Server,
@@ -114,6 +143,17 @@ impl Options {
             .into();
         if !is_source(&opt.source) {
             return Err("expected a .blasto source file".into());
+        }
+        if matches!(command, "fix" | "generate") {
+            if opt.reply.is_some() && opt.model.is_some() {
+                return Err("choose either --reply or --model".into());
+            }
+            if opt.model.is_none() && (opt.provider.is_some() || opt.port.is_some()) {
+                return Err("--provider and --port require --model".into());
+            }
+            if command == "fix" && opt.reply.is_none() && opt.model.is_none() {
+                return Err("use --model <local-model> or --reply <file.json>".into());
+            }
         }
         if command == "serve" {
             opt.emit = Emit::Server;
@@ -193,6 +233,37 @@ fn cli() -> Result<ExitCode, String> {
             );
             backend::doctor()?;
         }
+        "import" => {
+            let mut values: Vec<_> = args.collect();
+            let json = values.last().is_some_and(|arg| arg == "--json");
+            if json {
+                values.pop();
+            }
+            let result = match values.as_slice() {
+                [lang, file] if lang == "php" && file.ends_with(".php") => {
+                    convert_php(Path::new(file))
+                }
+                _ => Err(backend::Failure::new(
+                    "usage",
+                    "usage: blasto import php <file.php> [--json]",
+                )),
+            };
+            match result {
+                Ok(source) if json => println!(
+                    r#"{{"ok":true,"schema":"blasto.import.v1","language":"php","source":{}}}"#,
+                    backend::quoted(&source)
+                ),
+                Ok(source) => print!("{source}"),
+                Err(error) => {
+                    let file = Path::new(values.get(1).map(String::as_str).unwrap_or(""));
+                    if json {
+                        println!("{}", error.json(file));
+                        return Ok(ExitCode::FAILURE);
+                    }
+                    return Err(error.display(file));
+                }
+            }
+        }
         "new" => {
             let path = args.next().ok_or("usage: blasto new <directory>")?;
             if args.next().is_some() {
@@ -200,10 +271,12 @@ fn cli() -> Result<ExitCode, String> {
             }
             new_project(Path::new(&path))?;
         }
-        "check" | "doc" | "build" | "run" | "test" | "replay" | "serve" => {
+        "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve" => {
             let args: Vec<_> = args.collect();
-            let json = matches!(command.as_str(), "check" | "doc" | "test" | "replay")
-                && args.iter().any(|arg| arg == "--json");
+            let json = matches!(
+                command.as_str(),
+                "check" | "doc" | "test" | "replay" | "generate" | "fix"
+            ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
                 Err(message) if json => {
@@ -222,8 +295,21 @@ fn cli() -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
+fn convert_php(file: &Path) -> Result<String, backend::Failure> {
+    // Read as data. Neither the PHP nor the translated program is executed.
+    let source = fs::read_to_string(file)?;
+    let output =
+        import_php::convert(&source).map_err(|error| backend::Failure::new("import", error))?;
+    let code = frontend::translate(&output)?;
+    let scratch = Scratch::new(&env::temp_dir())?;
+    compile(&scratch, &code, &Options::default(), true)?;
+    Ok(output)
+}
+
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     let result = match command {
+        "fix" => fix::execute(opt),
+        "generate" => generation::execute(opt),
         "test" | "replay" => replay::execute(opt),
         _ => compile_and_run(command, opt),
     };
@@ -309,7 +395,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             println!("Built {}", dest.display());
         }
         "run" => {
-            let status = Command::new(artifact).status()?;
+            let status = Command::new(artifact).args(&opt.program_args).status()?;
             if !status.success() {
                 return Ok(ExitCode::from(
                     status

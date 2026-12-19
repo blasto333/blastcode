@@ -1,0 +1,72 @@
+# Fill a missing expression
+
+Use `blasto generate` in the 0.3.0 source preview to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
+
+## Describe the result
+
+In `examples/generation/quote.blasto`, a shop needs the total price for several identical items. The marker `?body` stands for the missing calculation.
+
+```text
+fn quote(quantity: u32, price: u32) -> u32 !pure {
+    ?body
+}
+
+test quote(2, 5) == 10
+test quote(3, 4) == 12
+test quote(0, 7) == 0
+
+fn main() { print(quote(2, 5)) }
+```
+
+Use one marker per file, as the entire final expression of a helper marked `!pure`. Keep the marker out of comments and strings. Include at least one direct test with literal arguments. Every test in the file needs a literal expected value, so changing the helper cannot also change its expected answer.
+
+## Request an answer
+
+From the checkout root, use Rust 1.88+, Cargo and Node.js 22+. For verification, install the WebAssembly target with `rustup target add wasm32-wasip1` and have a native linker available.
+
+```sh
+cargo build --release --locked
+target/release/blasto generate examples/generation/quote.blasto --function quote --json
+```
+
+Blasto type-checks the surrounding code with a temporary value. It runs neither the tests nor `main` at this step. The command prints one JSON request. Each `want` is the expected literal as source text.
+
+```json
+{
+  "schema": 1,
+  "id": "quote.body",
+  "rev": "64cb504fe4c9878aec708941587ce86f1dcac6239e40353bc093162f8142a57e",
+  "line": 2,
+  "signature": "fn quote(quantity: u32, price: u32) -> u32 !pure",
+  "expression": "?body",
+  "examples": [
+    {"line": 5, "expr": "quote(2, 5)", "want": "10"},
+    {"line": 6, "expr": "quote(3, 4)", "want": "12"},
+    {"line": 7, "expr": "quote(0, 7)", "want": "0"}
+  ]
+}
+```
+
+## Check a saved reply
+
+Copy `id` and `rev` exactly. The revision is the SHA-256 digest of the original file bytes. Use the same three-field reply format as [offline repair](https://blasto.dev/docs/repair.md).
+
+```json
+{
+  "id": "quote.body",
+  "rev": "64cb504fe4c9878aec708941587ce86f1dcac6239e40353bc093162f8142a57e",
+  "replace": "quantity * price"
+}
+```
+
+Supply one single-line expression using in-scope names, numbers, strings, arithmetic or checked integer conversions. Omit statements, comments, branches and helper calls.
+
+```sh
+target/release/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json --json
+```
+
+Blasto checks every original test on native and WASI builds. Success adds `ok: true`, `replace`, `tests: 3`, `targets: ["native", "wasm32-wasip1"]` and `applied: false` to the request. Review the expression before inserting it. The completed program prints `10`.
+
+To try a local model in the preview, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
+
+On a nonzero exit, inspect `code` and `message`. For `stale`, request a fresh answer. For `no_tests` or `oracle`, check the examples and their expected values. For `regression`, the answer failed a test. Use trusted source and tools only. These checks run compiled code without an OS sandbox.

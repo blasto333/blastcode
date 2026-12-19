@@ -8,7 +8,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{ExitCode, Stdio};
 
-fn failure_json(case: &TestCase, result: &TestResult) -> String {
+pub(crate) fn failure_json(case: &TestCase, result: &TestResult) -> String {
     format!(
         r#"{{"line":{},"expr":{},"got":{},"want":{}}}"#,
         case.line,
@@ -63,7 +63,7 @@ fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
 
 // Compare individual outputs as well as pass counts. Agreement on a wrong
 // answer reproduces a bug, disagreement between targets blocks a proposal.
-fn cross_check(code: &Translation) -> Result<Vec<TestResult>, Failure> {
+pub(crate) fn cross_check(code: &Translation) -> Result<Vec<TestResult>, Failure> {
     let mut opts = Options {
         release: true,
         ..Options::default()
@@ -82,7 +82,11 @@ fn cross_check(code: &Translation) -> Result<Vec<TestResult>, Failure> {
 
 // Use a fixed, local Node script with piped data. No shell, user-supplied
 // code, file names or remote providers are passed to the JavaScript engine.
-fn proposal(source: &str, id: &str, path: Option<&Path>) -> Result<(String, String), Failure> {
+pub(crate) fn proposal(
+    source: &str,
+    id: &str,
+    path: Option<&Path>,
+) -> Result<(String, String), Failure> {
     let mut reply = String::new();
     if let Some(file) = path {
         const LIMIT: u64 = 16384;
@@ -149,11 +153,34 @@ fn proposal(source: &str, id: &str, path: Option<&Path>) -> Result<(String, Stri
     Ok((rev.to_owned(), edit.to_owned()))
 }
 
-fn candidate(source: &str, function: &Function, edit: &str) -> Result<Translation, Failure> {
+pub(crate) fn candidate(
+    source: &str,
+    function: &Function,
+    edit: &str,
+) -> Result<Translation, Failure> {
     frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
     let mut updated = source.to_string();
     updated.replace_range(function.body.clone(), edit);
     frontend::translate_tests(&updated).map_err(Into::into)
+}
+
+pub(crate) fn verify_results(
+    candidate: &Translation,
+    baseline: &[TestResult],
+) -> Result<(), Failure> {
+    let verified = cross_check(candidate)?;
+    if verified.len() != baseline.len()
+        || verified
+            .iter()
+            .zip(baseline)
+            .any(|(r, b)| !r.passed || r.want != b.want)
+    {
+        return Err(Failure::new(
+            "regression",
+            "edit failed a test or changed an expected result",
+        ));
+    }
+    Ok(())
 }
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
@@ -189,18 +216,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         );
     }
     if let Some(candidate) = candidate {
-        let verified = cross_check(&candidate)?;
-        if verified.len() != baseline.len()
-            || verified
-                .iter()
-                .zip(&baseline)
-                .any(|(r, b)| !r.passed || r.want != b.want)
-        {
-            return Err(Failure::new(
-                "regression",
-                "edit failed a test or changed an expected result",
-            ));
-        }
+        verify_results(&candidate, &baseline)?;
     }
     if fs::read(&opt.source)? != source.as_bytes() {
         return Err(Failure::new(

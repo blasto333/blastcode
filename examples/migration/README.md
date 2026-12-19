@@ -1,23 +1,31 @@
-# Compare a PHP function with Blasto
+# Import and compare PHP functions
 
-The [PHP reference](discount.php) and [Blasto translation](../discount.blasto) both compute the price after a discount. A person wrote the translation. This example tests the comparison step of a future importer.
+Try the [addition example](add.php) with the **0.3.0 source preview**. From the repository root, use Rust 1.88+, Cargo and a native linker.
 
-**Contract.** Cents range from 0 to 4,294,967,295 and the discount is a whole percentage from 0 to 100. Inputs are already validated. Multiply before dividing, then round the amount due down. For 101 cents at 50% off, the result is 50 cents. Rounding the discount down first would give 51.
+```sh
+cargo build --release --locked
+target/release/blasto import php examples/migration/add.php
+```
 
-PHP uses 64-bit integers for these inputs. Blasto widens both operands to `u64` before multiplication, then uses a checked conversion back to `u32`. A 32-bit intermediate could overflow even when the final result fits.
+The importer reads a single typed integer function as text. It prints checked Blasto source with an empty `main`. It runs neither PHP nor the generated program. Follow the [import guide](../../docs/language/migration.md) to call `add(2, 3)` and check that the answer is `5`.
 
-## Reproduce the check
+## Compare 606 inputs
 
-Use Python 3.11+, Rust 1.88+ with rustup and a linker, Node.js 22+, and Docker. Run from the repository root on Linux or macOS.
+[compare.py](compare.py) imports the function in [typed.php](typed.php) with `blasto import php --json`. It first checks that the function matches the one in [discount.php](discount.php). The separate file keeps the PHP input and output code outside the importer.
+
+For each of six prices, the script tries all 101 whole percentages from 0 through 100. It compares five sets of results against an independent Python calculation.
+
+- The PHP reference, running on 64-bit PHP 8.
+- The imported Blasto function, compiled to native code and WASI WebAssembly.
+- The [handwritten Blasto function](../discount.blasto), compiled to both targets.
+
+Use Python 3.11+, Node.js 22+ and Docker on Linux or macOS. After building the preview, run these commands.
 
 ```sh
 rustup target add wasm32-wasip1
-cargo build --release --locked
 python3 examples/migration/compare.py --docker-php --blasto target/release/blasto
 ```
 
-With 64-bit PHP 8 installed you can omit `--docker-php`. The Docker option uses a pinned PHP image and runs it with no network, no writable root filesystem and a read-only copy of the PHP file. The initial image download requires network access.
+The Docker option downloads a pinned PHP image if needed. It runs PHP with networking disabled and a read-only filesystem. If you have 64-bit PHP 8 installed, omit `--docker-php`.
 
-[compare.py](compare.py) checks all 101 percentages for six amounts, including odd prices and the unsigned 32-bit maximum. It compares PHP, native Blasto and WASI WebAssembly with an independent formula that rounds the discount up and subtracts it. The first mismatch fails the run. The preview has no general input API, so the script compiles a fixture program from the same 606 integer pairs.
-
-This check covers the stated domain at the sampled points. It says nothing about coercion of strings, invalid inputs, exceptions, I/O, framework behavior or the correctness of a converter. Only run the checked-in trusted samples.
+Each check should report `passed 606 cases`. The first mismatch stops the run. These cases cover valid whole-cent prices, including zero and the `u32` maximum. They don't test invalid inputs or other PHP behavior.

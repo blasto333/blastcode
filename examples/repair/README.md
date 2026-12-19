@@ -1,35 +1,17 @@
-# Replay a one-cent pricing bug offline
+# Fix a shopping cart
 
-[price.blasto](price.blasto) rounds the discount down before subtracting it. For 101 cents at 50% off, that leaves **51 cents**. The pricing rule rounds the final price down to **50 cents**. This prototype checks a [recorded replacement](reply.json) without calling a model, making network requests, editing files in place or deploying anything.
-
-## Reproduce the failure
-
-Use Rust 1.88+ with Cargo, a native linker, the `wasm32-wasip1` target and Node.js 22+. If needed, install the target with `rustup target add wasm32-wasip1` before going offline. From the repository root, build the CLI from this checkout.
+Three $5 items should cost $15. The [cart](../cart.blasto) adds 5 and 3 and gets $8. An AI assistant suggested multiplying them. Check its [saved answer](cart-reply.json) from the repository root with Rust 1.88+, a native linker and Node.js 22+.
 
 ```sh
 cargo build --release --locked
-target/release/blasto check examples/repair/price.blasto
-target/release/blasto run examples/repair/price.blasto
-target/release/blasto test examples/repair/price.blasto --json
+rustup target add wasm32-wasip1
+target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json
 ```
 
-`check` type-checks the program and its tests. `run` executes `main` and prints `51`. Only the last command runs the five top-level `test` comparisons. It exits nonzero as expected, reporting one failure. Add `--target wasm32-wasip1` to `test` for a WASI run.
+Blasto tries the change on a temporary copy. All three tests should pass on native and WebAssembly builds. The original stays unchanged.
 
-## Review a proposed repair
+For a fresh suggestion, start Ollama and replace `--reply examples/repair/cart-reply.json` with `--model` and the name of an installed model. Blasto only asks the model if a test fails. Add `--apply` to save a passing change and keep a backup. See the [walkthrough](../../docs/language/fix.md) and [agent reply format](../../docs/language/repair.md).
 
-```sh
-target/release/blasto replay examples/repair/price.blasto --function due --json
-target/release/blasto replay examples/repair/price.blasto --function due --reply examples/repair/reply.json --json
-```
+## Regression tests
 
-Replay always checks native and WASI. Offline mode is the default, so `--offline` is optional. The first command succeeds when it reproduces the bug. Its JSON request includes `schema`, `id`, `rev`, `signature`, `expression` and the first `failure` with `line`, `expr`, `got` and `want`.
-
-The second command checks a reply containing exactly three fields.
-
-- `id` selects `due.body`, the function's final expression.
-- `rev` is the SHA-256 digest of the exact source bytes. Even a line-ending change invalidates the reply.
-- `replace` supplies one expression. The recorded fix widens the multiplication to 64 bits and divides last.
-
-Expect `ok: true` and `tests: 5`. Running the original file still prints `51`. To check more than the five examples, run `node tests/repair.mjs target/release/blasto`. It checks rejected replies and verifies the proposed calculation against 606 synthetic cases using an independent formula. Passing those cases does not prove correctness for every input.
-
-**Use trusted sources and tools only.** Test processes start in temporary directories without inherited credentials. There is no OS sandbox. Trust the Rust toolchain, linker and Node.js installation before running this demo.
+[price.blasto](price.blasto) and [reply.json](reply.json) cover a separate rounding issue. `node tests/repair.mjs target/release/blasto` checks rejected suggestions and 606 pricing cases. Run tests only with trusted sources and tools.

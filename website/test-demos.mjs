@@ -11,7 +11,12 @@ globalThis.fetch = async url => {
   return new Response(await readFile(url));
 };
 for (const [slug, example] of Object.entries(examples)) {
-  assert.equal(await runDemo(slug), example.output, slug);
+  assert.equal(await runDemo(slug, example.args), example.output, slug);
   console.log(slug + " matches native output");
 }
+assert.deepEqual(examples.gate.args, ["Alex", "4", "3"]);
+assert.equal(examples.gate.output, "Alex\n");
+assert.equal(await runDemo("gate", ["Alex", "4", "5"]), "Waitlist\n");
+assert.equal(await runDemo("gate", ["Zoë Li", "4", "4"]), "Zoë Li\n");
+await assert.rejects(runDemo("gate", ["a\0b", "4", "3"]), /Invalid argument/);
 await assert.rejects(runDemo("unknown"), /Unknown demo/);
