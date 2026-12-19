@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Choose a guide for the job
+
+The source preview has separate offline guides for [working with text and predicting output](docs/language/cli.md#pick-a-guide-for-a-specific-task). The general `doc --agent` command keeps its existing behavior. The compiler includes all three guides. The website checks their examples on native and WASI.
+
+On [16 new text tasks](benchmarks/open-model/text-writing.json) the untuned 1.5B model solved one with the general guide and five with the text guide. The text guide used 28% fewer prompt tokens. Eleven programs still failed. The reading guide makes the earlier named-input prompt available offline. No new reading score is implied.
+
 ## Include the last number
 
 Write `1..=3` to visit all three seats. In the source preview this works for loops and generated tests. Existing `1..3` still gives 1 and 2. Both bounds are read once. Wider counting keeps the final value safe even at the largest integer. Loops reserve the full budget before starting and test ranges still share 256 cases. Core syntax v1 stays unchanged.

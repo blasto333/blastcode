@@ -11,6 +11,7 @@ const assets = [
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
   "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt", "llms-short.txt",
+  "llms-text.txt", "llms-read.txt",
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
   "docs/fix.md", "docs/connect.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
   "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/builtins.json", "docs/blasto.ebnf", "docs/syntax-v1.json", "docs/tickets.md", "docs/tickets.json",

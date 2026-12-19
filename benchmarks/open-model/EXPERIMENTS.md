@@ -57,6 +57,19 @@ We saw `1..=n` in saved replies, then added [inclusive ranges](../../docs/langua
 
 Each score counts complete tasks out of 32. All three prompts gained `squares`. The short prompts also gained `stamps` and `payments` directly. The previous guide needed the suggested assignment changes for those two. No previously passing task failed. To repeat the comparison, keep the replies unchanged and run the compiler trial with the build from [PR 59](https://github.com/blasto333/blasto/pull/59) and then with inclusive ranges. Use different output directories.
 
+## Working with text
+
+After seeing text tasks fail, we compared the [general guide](contexts/short-v2.txt) with [six text examples](contexts/text.txt) on [16 new tasks](text-writing.json). A separate author wrote these tasks without seeing the guides or previous benchmarks. We froze both prompts before viewing the questions. We used the same untuned model, user instruction, seed, temperature, token limit and compiler. Only the guide changed. No corrections or retries. We checked 80 inputs on native Linux and WASI.
+
+| First answers | Compiled | Correct inputs | Complete programs | Prompt tokens | Answer tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| General | 2/16 | 6/80 | 1/16 | 10,603 | 678 |
+| Text | 6/16 | 25/80 | 5/16 | 7,595 | 551 |
+
+Both solved `payload`. The text guide also solved `banner`, `padding`, `lookup` and `overhead`. For example, the model used `text.trim(label)` to remove extra spaces. The earlier answer printed the label unchanged. No passing answer regressed. Eleven tasks still failed, including joining initials and counting characters. These tasks exercise operations shown in the prompt. The result measures use of those examples on new requests. It says little about other kinds of programs. We kept the general guide as the default.
+
+Use `target/release/blasto doc --agent=text` for the text prompt, or `doc --agent=read` for the named-input reading prompt below. Both work offline. [Results by task](text-trial.json) include the measured context and suite hashes.
+
 ## Reading
 
 We gave the model a complete program and its arguments. It predicted the printed lines without executing the source. We scored exact text, allowing one optional final newline. A code fence, changed line break or truncated answer fails. The expected output was checked independently on Linux and WASI.
@@ -85,7 +98,7 @@ LoRA trains a small set of extra weights with the base weights held fixed. We tr
 | Mixed | [30 writing and 18 reading tasks](train.json), two passes | 24 | 0.0005 |
 | Reading | [96 reading tasks](read-train.json) from 32 patterns, one pass | 24 | 0.0002 |
 
-A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files, the reading sets and the 32 writing references, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
+A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files, the reading sets and the writing references with saved source, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
 
 ## Repeat the measurements
 
@@ -126,6 +139,14 @@ python3 -I "$bench/score.py" --blasto "$dev" --blind --reviewed "$out/first"
 python3 -B "$bench/correct.py" --blasto "$dev" --blind --suggest --reviewed "$out/first" --out "$out/copies"
 # Review the changed copies before running them.
 python3 -I "$bench/score.py" --blasto "$dev" --blind --reviewed "$out/copies"
+```
+
+For the text comparison, use the same local server and run the following commands twice with separate output directories. Compare `contexts/short-v2.txt` with `contexts/text.txt`. Score the first reply only.
+
+```sh
+python3 -I "$bench/generate.py" --text --model "$model" --context "$bench/contexts/text.txt" --out "$out/text"
+# Review all replies before compiling or running them.
+python3 -I "$bench/score.py" --text --blasto target/release/blasto --reviewed "$out/text"
 ```
 
 For a training run, use a separate environment with PyTorch 2.8.0 CPU, Transformers 4.57.3, PEFT 0.17.1, Accelerate 1.11.0 and gguf 0.17.1. Download the [pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/tree/2e1fd397ee46e1388853d2af2c993145b0f1098a) into `base`. Include `config.json`, `tokenizer.json`, `tokenizer_config.json`, the license and `model.safetensors`. The weights have SHA-256 `c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8`. Use a CPU with bfloat16 support and enough memory for the full checkpoint and training activations.

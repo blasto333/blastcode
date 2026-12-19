@@ -110,7 +110,7 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 ## Before generating code
 
-For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). Always run tests on trusted code to check the result.
+For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.
 
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
 - Blasto 0.4.0 adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.

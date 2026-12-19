@@ -297,6 +297,33 @@ try {
       ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
   }
 
+  for (const [name, file] of [["text", "text"], ["read", "reading"]]) {
+    const guide = asset("llms-" + name + ".txt");
+    assert.equal(guide, read("benchmarks/open-model/contexts/" + file + ".txt"));
+    assert.equal(guide, JSON.parse(blasto("doc", "--agent=" + name, "--json")).guide);
+  }
+  const textExamples = [...asset("llms-text.txt").matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
+  const textInputs = [
+    [[" osLo "], "OSLO\n"], [["SAM", "Lee"], "sam Lee\n"],
+    [["Blue Sky", "Sky"], "true\n"], [["/shop"], "Yes\n"],
+    [["Red tea", "Red", "Green"], "Green tea\n"], [["Two words"], "2\n"],
+  ];
+  assert.equal(textExamples.length, textInputs.length);
+  const readingExamples = [...asset("llms-read.txt").matchAll(/^Example:\n(fn main\([\s\S]*?\n}\n)([\s\S]*?)Output:\n([\s\S]*?\n)\n/gm)];
+  assert.equal(readingExamples.length, 2);
+  const checks = textExamples.map(([, code], i) => [code, ...textInputs[i]]);
+  for (const [, code, inputs, expected] of readingExamples) {
+    const args = inputs.trim().split("\n").map(line => String(JSON.parse(line.split(" = ")[1])));
+    checks.push([code, args, expected]);
+  }
+  for (const [code, args, expected] of checks) {
+    writeFileSync(join(cwd, "guide.blasto"), code);
+    assert.equal(blasto("run", "guide.blasto", "--", ...args), expected);
+    blasto("build", "guide.blasto", "--target", "wasm32-wasip1", "-o", "guide.wasm");
+    assert.equal(execFileSync(process.execPath,
+      ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm", ...args], options), expected);
+  }
+
   const api = JSON.parse(asset("docs/tickets.json"));
   assert.equal(api.ok, true);
   assert.equal(api.schema, "blasto.doc.v1");

@@ -31,6 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust", action="store_true", help="Run the same tasks in Rust 2021 with no Blasto context")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--text", action="store_true", help="Use 16 text writing tasks")
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
     group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
@@ -47,6 +48,10 @@ def main():
         parser.error("choose --rust or --context")
     context = b"" if args.rust else args.context.read_bytes()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.text:
+        if args.rust or args.blind or args.fresh:
+            parser.error("--text uses its own Blasto tasks")
+        tasks = HERE / "text-writing.json"
     if args.read:
         if args.rust:
             parser.error("--read needs a Blasto context")

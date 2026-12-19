@@ -19,6 +19,8 @@ node_modules/
 /website/public/llms.txt
 /website/public/llms-full.txt
 /website/public/llms-short.txt
+/website/public/llms-text.txt
+/website/public/llms-read.txt
 /examples/alerts/incidents/
 /examples/browser-repair/candidate.blasto
 /examples/browser-repair/request.json

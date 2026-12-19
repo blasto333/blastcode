@@ -65,6 +65,9 @@ for (const [slug, description, file = slug] of chapters) {
   reference.push(chapter.replace(/^(#+) /gm, "#$1 "));
 }
 index.push("", "## Optional", "",
+  "- [Writing guide](https://blasto.dev/llms-short.txt) for short programs. Use `blasto doc --agent` offline in the latest source.",
+  "- [Text programs](https://blasto.dev/llms-text.txt) with six examples. Use `blasto doc --agent=text`.",
+  "- [Reading guide](https://blasto.dev/llms-read.txt) for predicting output from a program and named inputs. Use `blasto doc --agent=read`.",
   "- [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.",
   "- [Core syntax v1](https://blasto.dev/docs/syntax-v1.json) lists checked examples. The [EBNF grammar](https://blasto.dev/docs/blasto.ebnf) includes source previews.",
   "- [Built-in functions](https://blasto.dev/docs/builtins.json) from `blasto doc --builtins --json` in the latest source. Check signatures before calling Rust-backed functions.",
@@ -73,8 +76,10 @@ index.push("", "## Optional", "",
   "- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions."
 );
 publish("llms.txt", index.join("\n") + "\n");
-publish("llms-short.txt", execFileSync(compiler, ["doc", "--agent"],
-  { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
+for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["read", "--agent=read"]]) {
+  publish("llms-" + name + ".txt", execFileSync(compiler, ["doc", flag],
+    { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
+}
 const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
