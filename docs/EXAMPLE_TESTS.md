@@ -2,7 +2,7 @@
 
 Three guests and one staff member need four seats. Write the example above the function so anyone reading the code can see what it should do. Blasto can check that example for you.
 
-**Source preview.** Build from the latest checkout with `cargo build --release --locked`. Save this file as `tickets.blasto`.
+**Source preview after 0.4.0.** Build from the latest checkout with `cargo build --release --locked`. Save this file as `tickets.blasto`.
 
 ```blasto
 /// Count one seat per person.

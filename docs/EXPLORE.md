@@ -2,7 +2,7 @@
 
 `blasto explore` tries small numbers and shows the first case where a rule is false or two programs give different answers. It works offline, calls no model and never edits either file. You decide what the program should do.
 
-This is a source preview. From the checkout, build with `cargo build --release --locked`. You need Rust 1.88 or later, a native linker, the `wasm32-wasip1` target and Node.js 22 or later. Only run trusted files. The command compiles and runs tests directly on your computer.
+**Source preview after 0.4.0.** From the checkout, build with `cargo build --release --locked`. You need Rust 1.88 or later, a native linker, the `wasm32-wasip1` target and Node.js 22 or later. Only run trusted files. The command compiles and runs tests directly on your computer.
 
 ## Check a rule
 

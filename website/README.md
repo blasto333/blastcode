@@ -20,6 +20,8 @@ The worker accepts a fixed 4 MiB linear memory import and a small WASI interface
 
 The build uses Blasto's Rust output and the same checked release settings as ordinary WASI builds. Two browser-only linker flags import memory and cap its size. Tests compare all three programs with native results, reject an incorrect hash and oversized data, and check recovery after a stalled worker.
 
+The links to lists, loops and comparing answers describe the development checkout after 0.4.0. Run the examples as part of the generated documentation checks. The interactive browser still accepts only the three bundled demos.
+
 ## CLI examples on the page
 
 The installation section links directly to the signed Windows installer, ZIP and checksums. The package manager panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.

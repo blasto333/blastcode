@@ -2,7 +2,7 @@
 
 Run `blasto check main.blasto` to check your file without running the program. Start with the first error, make one change and check again.
 
-This source preview adds a short hint and a link when Blasto recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
+The source preview after 0.4.0 adds a short hint and a link when Blasto recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
 
 ## File extension
 

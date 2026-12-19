@@ -1,0 +1,16 @@
+/// Add the price of each item in a lunch order.
+/// test lunch() == 9
+fn lunch() -> u32 !pure {
+    let prices = [4, 3, 2];
+    let mut total = 0;
+    for i in 0..len(prices) {
+        total = total + prices[i];
+    }
+    total
+}
+
+test lunch() == 9
+
+fn main() {
+    print(lunch())
+}
