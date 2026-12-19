@@ -44,7 +44,7 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 target/release/blasto run examples/cart.blasto
 ```
 
-The program now prints `15`. The original stays in `examples/cart.blasto.bak`. Blasto refuses to overwrite an existing backup. Review the change and add tests for cases that matter to you. Passing three tests cannot guarantee a correct answer for every cart.
+The program now prints `15`. Blasto saves an independent copy of the original in `examples/cart.blasto.bak`. Blasto refuses to overwrite an existing backup. Review the change and add tests for cases that matter to you. Passing three tests cannot guarantee a correct answer for every cart.
 
 ## For agents
 
