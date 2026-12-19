@@ -66,11 +66,33 @@ You can also check a saved answer for a missing calculation. The extra case chec
 ./bin/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json --hidden-tests examples/generation/quote.tests --isolate --json
 ```
 
+## Reproduce the bug before asking for a fix
+
+**SDK source preview after 0.4.0.** Use a recent Linux x64 kit. Run `./bin/blasto --help` and look for `--isolate` on the `replay` line. Download the pinned image as shown above.
+
+First, ask what went wrong with the cart.
+
+```sh
+./bin/blasto replay examples/cart.blasto --function total --isolate --json
+```
+
+The test expected $15 for three $5 items and got $8. Look for `"got":"8"` and `"want":"15"`. Exit status 0 here means the failure was reproduced. The report includes the faulty formula and a revision that identifies this copy of the source. It has no `ok` field yet. Review the [report](https://blasto.dev/docs/repair.md) for private data before sharing it.
+
+Next, check a saved suggestion in a fresh container.
+
+```sh
+./bin/blasto replay examples/cart.blasto --function total --reply examples/repair/cart-reply.json --isolate --json
+```
+
+Look for `"ok":true`, `"tests":3` and `"applied":false`. The new formula passed three tests on native and WASI builds. The file stays unchanged. If Blasto reports `stale`, the answer belongs to a different revision. Reproduce the failure again and get a new answer.
+
+Neither command contacts a model. The container supplies Node.js. For extra tests that stay out of the report, use `fix --reply` with `--hidden-tests` and `--isolate`.
+
 ## Isolation limits
 
 The container runs as a non-root user without external networking, with a read-only root and up to 256 MiB of scratch space. It requires a limit of one CPU, 768 MiB of memory and 128 processes or fewer. Verification has an 80-second timeout inside the container. Each test executable still has five seconds. The host limits source files to 256 KiB and replies to 16 KiB.
 
-Use `--isolate` with `test`, `fix --reply` or `generate --reply`. With either saved reply, you can include a `--hidden-tests` file up to 16 KiB. A live model request or a file edit is rejected. Set `DOCKER_HOST` to a local Unix socket if you need a different path. A custom `DOCKER_CONTEXT` is unsupported. If Docker cannot enforce the limits, the CLI stops with `isolation` and never retries on the host. Check the Docker daemon, image and SDK permissions. An isolated diagnostic may name `/tmp/program.blasto`, the copy inside the container. Use a trusted SDK and Docker daemon. Containers still share a kernel with the host.
+Use `--isolate` with `test`, `replay`, `fix --reply` or `generate --reply`. Only `fix` and `generate` accept a `--hidden-tests` file up to 16 KiB in this mode. A live model request or a file edit is rejected. Set `DOCKER_HOST` to a local Unix socket if you need a different path. A custom `DOCKER_CONTEXT` is unsupported. If Docker cannot enforce the limits, the CLI stops with `isolation` and never retries on the host. Check the Docker daemon, image and SDK permissions. An isolated diagnostic may name `/tmp/program.blasto`, the copy inside the container. Use a trusted SDK and Docker daemon. Containers still share a kernel with the host.
 
 ## Offline checks for agents
 

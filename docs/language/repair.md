@@ -26,6 +26,8 @@ target/release/blasto replay examples/cart.blasto --function total --reply examp
 
 Replay needs Node.js 22+ and the Rust target installed by `rustup target add wasm32-wasip1`. All three tests should pass on both native and WebAssembly builds with the proposed change. To automate the model request or save the result, see [Fix a bug with a local model](https://blasto.dev/docs/fix.md).
 
+With the Linux x64 SDK preview after 0.4.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
+
 ## Exchange a fix with an agent
 
 Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.

@@ -292,6 +292,12 @@ The [browser runner](website/README.md#what-the-browser-demos-can-do) starts one
 
 ## Isolated verification
 
+The [cart walkthrough](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix) adds two offline steps to SDK builds after 0.4.0. First, `replay --isolate` returns the failed example, current formula and revision. Then `--reply` checks one saved answer in a new container. A request describes a failure. Only a verified reply has `ok: true`. Both leave the project alone.
+
+- Keep the existing bounded input format. Send only the selected source on the first run. After the worker confirms its limits, a second run can also receive a reply. Neither run accepts hidden tests, model credentials or permission to edit files. Review the returned example and expression before sharing them.
+- [Worker tests](tests/isolated.mjs) cover missing function names, extra flags and unexpected input bytes. The [SDK acceptance check](packaging/sdk/test.py) compares the exact JSON and rejects an old revision, an incorrect constant, an extra test and a print call. It also checks that the source and saved answer stay unchanged.
+- Next, support a separate host adapter that uses a reviewed report. Keep extra checks private and reject a changed revision before requesting a suggestion or trusting its result.
+
 The optional Linux x64 SDK can run tests and verify a saved fix or generated expression with `--isolate`, including extra cases from `--hidden-tests`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.
 
 The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.

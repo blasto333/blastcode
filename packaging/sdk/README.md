@@ -59,6 +59,15 @@ docker pull "$(cat isolate-image.txt)"
 
 The container receives one source file, the saved suggestion and any `--hidden-tests` file after verifying the resource limits. The same option works with `generate --reply`. It mounts only the SDK binary and toolchain as read-only. Expect three passing tests on both targets and `applied: false`. See [isolation limits](../../docs/language/sdk.md#isolation-limits) for requirements. Missing controls stop the command.
 
+Recent kits also let you inspect the failure first. If `./bin/blasto --help` lists `--isolate` on the `replay` line, try these commands with the same pinned image.
+
+```sh
+./bin/blasto replay examples/cart.blasto --function total --isolate --json
+./bin/blasto replay examples/cart.blasto --function total --reply examples/repair/cart-reply.json --isolate --json
+```
+
+The first report shows $8 instead of $15. Check it for private data before sharing it. The next run checks the answer in a fresh container. Expect three tests and `"applied":false`. Both runs use the container's Node.js. See the [walkthrough](../../docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix).
+
 ## Other ways to check code
 
 The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests, `fix`, `generate` or `replay`. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.

@@ -68,9 +68,11 @@ function environment() {
 
 function validate([command, path, ...args]) {
   const invalid = 'invalid isolated command'
-  check(['test', 'fix', 'generate'].includes(command) && path === source, invalid)
+  check(['test', 'fix', 'generate', 'replay'].includes(command) && path === source, invalid)
+  const needsReply = command === 'fix' || command === 'generate'
   const allowed = new Set(command === 'test'
-    ? ['--json', '--release', '--target', '--coverage'] : ['--json', '--function', '--reply', '--hidden-tests'])
+    ? ['--json', '--release', '--target', '--coverage'] : ['--json', '--function', '--reply'])
+  if (needsReply) allowed.add('--hidden-tests')
   for (let i = 0; i < args.length; i++) {
     const flag = args[i]
     check(allowed.delete(flag), invalid)
@@ -79,9 +81,11 @@ function validate([command, path, ...args]) {
     if (flag === '--hidden-tests') check(args[++i] === hidden, invalid)
     if (flag === '--function') check(/^[A-Za-z_]\w*$/.test(args[++i] ?? ''), invalid)
   }
-  check(!allowed.has('--reply'), 'isolated verification requires a saved reply')
-  check(command !== 'generate' || !allowed.has('--function'), 'isolated generation requires a function')
-  return { withReply: command !== 'test', withHidden: args.includes('--hidden-tests') }
+  const withReply = args.includes('--reply')
+  if (needsReply) check(withReply, 'isolated verification requires a saved reply')
+  if (command === 'generate') check(!allowed.has('--function'), 'isolated generation requires a function')
+  if (command === 'replay') check(!allowed.has('--function'), 'isolated replay requires a function')
+  return { withReply, withHidden: args.includes('--hidden-tests') }
 }
 
 async function receive({ withReply, withHidden }) {

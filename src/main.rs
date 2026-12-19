@@ -65,7 +65,7 @@ Usage:
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
   blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
-  blasto replay [file] --function name [--reply file.json] [--json] [--offline]
+  blasto replay [file] --function name [--reply file.json] [--json] [--offline] [--isolate]
   blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
   blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
@@ -86,7 +86,7 @@ Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helpe
 Explore checks a boolean rule or compares two helpers offline on native and WASI.
 It tries inputs from 0 through N (default 5, maximum 15). Run only trusted files.
 Replay runs offline and never edits your source.
---isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
+--isolate uses local Docker with the Linux x64 SDK for tests, replay or saved replies.
 --hidden-tests checks extra examples without sending them to the model.
 Suggest-tests shares only the signature. Decide each expected answer yourself.
 Fix, generate, explore, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
@@ -241,7 +241,9 @@ impl Options {
                     );
                 }
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
-                ("test" | "fix" | "generate", "--isolate") if !opt.isolate => opt.isolate = true,
+                ("test" | "fix" | "generate" | "replay", "--isolate") if !opt.isolate => {
+                    opt.isolate = true
+                }
                 ("fix" | "generate" | "serve", "--hidden-tests") if opt.hidden_tests.is_none() => {
                     opt.hidden_tests = Some(
                         args.next()
@@ -393,10 +395,12 @@ impl Options {
             return Err("the offline SDK does not support test --doc with --isolate".into());
         }
         if opt.isolate
-            && (opt.apply || opt.model.is_some() || (command != "test" && opt.reply.is_none()))
+            && (opt.apply
+                || opt.model.is_some()
+                || (matches!(command, "fix" | "generate") && opt.reply.is_none()))
         {
             return Err(
-                "--isolate accepts tests or a saved --reply only, without --apply or --model"
+                "--isolate accepts tests, replay or a saved --reply, without --apply or --model"
                     .into(),
             );
         }

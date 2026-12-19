@@ -30,7 +30,7 @@ const chapters = [
   ["example-tests", "Run literal examples from comments with test --doc after 0.4.0.", "../EXAMPLE_TESTS"],
   ["explore", "Find small counterexamples or compare two solutions with explore --against after 0.4.0.", "../EXPLORE"],
   ["change-review", "Compare two files with diff --only-body after 0.4.0.", "../CHANGE_REVIEW"],
-  ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
+  ["sdk", "Build offline on Linux x64. Use replay --isolate to reproduce a bug in Docker and check a saved fix. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes and try --live-hotfix on Linux in 0.4.0. After 0.4.0, use --emit=cgi for compatible shared hosts."],
   ["worker", "Try the live Blasto greeting on Cloudflare. Build a Worker with --emit=worker and run it locally. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],

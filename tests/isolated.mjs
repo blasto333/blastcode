@@ -12,6 +12,8 @@ const sdk = '/sdk/bin/blasto'
 const test = ['test', program, '--json']
 const fix = ['fix', program, '--reply', reply, '--json']
 const generate = ['generate', program, '--function', 'quote', '--reply', reply, '--json']
+const replay = ['replay', program, '--function', 'quote']
+const verifyReplay = [...replay, '--reply', reply]
 const withHidden = ['--hidden-tests', hidden]
 const source = Buffer.from('fn main() { print("π") }\n')
 const patch = Buffer.from('{"replace":"1"}\n')
@@ -102,7 +104,7 @@ async function run({ args = test, files = {}, stat = {}, uid = 65532, euid = 655
   const replyEnd = end + input.readUInt32LE(4)
   const options = { flag: 'wx', mode: 0o600 }
   const expected = [[program, input.subarray(8, end), options]]
-  if (args[0] !== 'test') expected.push([reply, input.subarray(end, replyEnd), options])
+  if (args.includes('--reply')) expected.push([reply, input.subarray(end, replyEnd), options])
   if (args.includes('--hidden-tests')) expected.push([hidden, input.subarray(replyEnd), options])
   assert.deepEqual(writes, expected)
   assert.deepEqual(calls, [[sdk, args, {
@@ -117,6 +119,10 @@ await run({ args: [...test, '--coverage', '--release', '--target', 'wasm32-wasip
   result: { status: 1, stdout: Buffer.from('failed\n'), stderr: Buffer.from([0, 255, 10]) } })
 await run({ args: fix, input: frame(source, patch) })
 await run({ args: generate, input: frame(source, patch) })
+for (const flags of [[], ['--json']]) {
+  await run({ args: [...replay, ...flags] })
+  await run({ args: [...verifyReplay, ...flags], input: frame(source, patch) })
+}
 for (const command of [fix, generate]) {
   await run({ args: [...command, ...withHidden], input: frame(source, patch, cases) })
 }
@@ -133,6 +139,10 @@ for (const args of [
   ['generate', program, '--reply', reply], ['generate', program, '--function', 'quote'],
   ['generate', program, '--function', '3x', '--reply', reply], [...generate, '--function', 'other'],
   [...generate, '--apply'], [...generate, '--model', 'x'], [...generate, '--target', 'wasm32-wasip1'],
+  ['replay', program], ['replay', program, '--reply', reply], ['replay', program, '--function', 'cart.quote'],
+  [...replay, '--function', 'other'], [...replay, '--reply', '/other'], [...verifyReplay, '--reply', reply],
+  [...replay, ...withHidden], [...verifyReplay, ...withHidden], [...replay, '--model', 'x'],
+  [...replay, '--remote', 'openai'], [...replay, '--apply'], [...replay, '--target', 'wasm32-wasip1'],
   [...test, ...withHidden], [...fix, '--hidden-tests'], [...generate, '--hidden-tests', '/other'],
   [...fix, ...withHidden, ...withHidden]
 ]) await run({ args, failure: 'preflight' })
@@ -154,13 +164,19 @@ for (const [path, ...values] of [
 for (const invalid of [{ uid: 0 }, { euid: 0 }, { stat: { type: 1n } }, { stat: { blocks: 0n } },
   { stat: { blocks: 65537n } }, { failAccess: sdk }]) await run({ ...invalid, failure: 'preflight' })
 
-for (const input of [Buffer.alloc(7), frame(source).subarray(0, -1), frame(source, patch),
-  frame(source, undefined, cases), frame(Buffer.alloc(256 * 1024 + 1))]) await run({ input, failure: 'input' })
-for (const command of [fix, generate]) {
+for (const command of [test, replay]) {
+  for (const input of [Buffer.alloc(7), frame(source).subarray(0, -1), frame(source, patch),
+    frame(source, undefined, cases), frame(Buffer.alloc(256 * 1024 + 1))]) {
+    await run({ args: command, input, failure: 'input' })
+  }
+}
+for (const command of [fix, generate, verifyReplay]) {
   for (const input of [frame(source), frame(source, patch).subarray(0, -1), frame(source, patch, cases),
     frame(source, Buffer.alloc(16385)), frame(Buffer.alloc(256 * 1024 + 1), patch)]) {
     await run({ args: command, input, failure: 'input' })
   }
+}
+for (const command of [fix, generate]) {
   for (const input of [frame(source, undefined, cases), frame(source, patch),
     frame(source, patch, Buffer.alloc(16385)), frame(source, Buffer.alloc(16385), cases)]) {
     await run({ args: [...command, ...withHidden], input, failure: 'input' })
