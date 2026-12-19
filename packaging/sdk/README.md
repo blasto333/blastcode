@@ -68,6 +68,8 @@ Recent kits also let you inspect the failure first. If `./bin/blasto --help` lis
 
 The first report shows $8 instead of $15. Check it for private data before sharing it. The next run checks the answer in a fresh container. Expect three tests and `"applied":false`. Both runs use the container's Node.js. See the [walkthrough](../../docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix).
 
+For a local model suggestion between the two checks, see [Ask for a suggestion](../../docs/language/repair.md#ask-for-a-suggestion-between-two-checks). Only `propose` needs the host model and Node.js 22+ in this workflow. It cannot approve or save the edit.
+
 ## Other ways to check code
 
 The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests, `fix`, `generate` or `replay`. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.

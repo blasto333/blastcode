@@ -86,7 +86,7 @@ Next, check a saved suggestion in a fresh container.
 
 Look for `"ok":true`, `"tests":3` and `"applied":false`. The new formula passed three tests on native and WASI builds. The file stays unchanged. If Blasto reports `stale`, the answer belongs to a different revision. Reproduce the failure again and get a new answer.
 
-Neither command contacts a model. The container supplies Node.js. For extra tests that stay out of the report, use `fix --reply` with `--hidden-tests` and `--isolate`.
+Neither command contacts a model. The container supplies Node.js. To ask a local model between those checks, [review the report and use `propose`](https://blasto.dev/docs/repair.md) with Node.js 22+ on the host. For extra tests that stay out of the report, use `fix --reply` with `--hidden-tests` and `--isolate`.
 
 ## Isolation limits
 
@@ -106,4 +106,4 @@ Read `AGENTS.md` and the chapters in `docs/language/`. Check the web example bef
 
 Require exit status 0 and `ok: true` for each command. Inspect `functions` for each `route` and its paths, inputs and output fields. Check the test results.
 
-The SDK includes Rust 1.88, `rust-lld`, libraries for both targets and precompiled HTTP dependencies. Native builds default to `x86_64-unknown-linux-musl`. These commands need no separate Cargo, C compiler or Node.js installation. Install Node.js 22+ separately for WASI tests, `fix`, `generate` and `replay`.
+The SDK includes Rust 1.88, `rust-lld`, libraries for both targets and precompiled HTTP dependencies. Native builds default to `x86_64-unknown-linux-musl`. These commands need no separate Cargo, C compiler or Node.js installation. Install Node.js 22+ separately for `propose` or when running WASI tests, `fix`, `generate` or `replay` outside Docker.

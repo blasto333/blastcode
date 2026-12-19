@@ -19,6 +19,7 @@ mod import_php;
 mod import_stmt;
 mod isolate;
 mod json;
+mod propose;
 mod replay;
 mod save;
 mod suggest;
@@ -65,6 +66,7 @@ Usage:
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
   blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
+  blasto propose <file.blasto> --function name --request report.json --model name [--provider ollama|openai] [--port N] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline] [--isolate]
   blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
   blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
@@ -86,6 +88,7 @@ Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helpe
 Explore checks a boolean rule or compares two helpers offline on native and WASI.
 It tries inputs from 0 through N (default 5, maximum 15). Run only trusted files.
 Replay runs offline and never edits your source.
+Propose asks one local model about a reviewed replay report. Verify its JSON reply with replay.
 --isolate uses local Docker with the Linux x64 SDK for tests, replay or saved replies.
 --hidden-tests checks extra examples without sending them to the model.
 Suggest-tests shares only the signature. Decide each expected answer yourself.
@@ -149,6 +152,7 @@ struct Options {
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
+    request: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
     port: Option<u16>,
     watch_ms: Option<u32>,
@@ -179,7 +183,7 @@ impl Options {
             match (command, arg.as_str()) {
                 (
                     "check" | "doc" | "test" | "explore" | "replay" | "generate" | "fix"
-                    | "suggest-tests",
+                    | "suggest-tests" | "propose",
                     "--json",
                 ) => opt.json = true,
                 ("doctor", "--json") if !opt.json => opt.json = true,
@@ -192,7 +196,7 @@ impl Options {
                     opt.program_args.extend(args);
                     break;
                 }
-                ("serve" | "fix" | "generate" | "suggest-tests", "--port")
+                ("serve" | "fix" | "generate" | "suggest-tests" | "propose", "--port")
                     if opt.port.is_none() =>
                 {
                     let port = args.next().ok_or("missing port")?;
@@ -255,7 +259,17 @@ impl Options {
                 ("fix" | "generate" | "suggest-tests", "--configured") if !configured => {
                     configured = true
                 }
-                ("fix" | "generate" | "suggest-tests", "--model") if opt.model.is_none() => {
+                ("propose", "--request") if opt.request.is_none() => {
+                    opt.request = Some(
+                        args.next()
+                            .filter(|p| !p.is_empty() && !p.starts_with('-'))
+                            .ok_or("missing replay report after --request")?
+                            .into(),
+                    );
+                }
+                ("fix" | "generate" | "suggest-tests" | "propose", "--model")
+                    if opt.model.is_none() =>
+                {
                     opt.model = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -265,7 +279,9 @@ impl Options {
                 ("fix" | "generate" | "suggest-tests", "--remote") if opt.remote.is_none() => {
                     opt.remote = Some(Hosted::parse(&args.next().ok_or("missing provider")?)?);
                 }
-                ("fix" | "generate" | "suggest-tests", "--provider") if opt.provider.is_none() => {
+                ("fix" | "generate" | "suggest-tests" | "propose", "--provider")
+                    if opt.provider.is_none() =>
+                {
                     let provider = args.next().ok_or("missing provider")?;
                     if !matches!(provider.as_str(), "ollama" | "openai") {
                         return Err("choose --provider ollama or --provider openai".into());
@@ -275,7 +291,8 @@ impl Options {
                 ("replay", "--offline") => {} // Replay never contacts a provider.
                 ("doc", "--affected")
                 | (
-                    "replay" | "generate" | "fix" | "serve" | "suggest-tests" | "explore" | "build",
+                    "replay" | "generate" | "fix" | "serve" | "suggest-tests" | "explore" | "build"
+                    | "propose",
                     "--function",
                 ) if opt.function.is_none() => {
                     opt.function = Some(
@@ -344,6 +361,14 @@ impl Options {
         }
         if opt.openapi && (opt.json || opt.function.is_some()) {
             return Err("use --openapi without --json or --affected".into());
+        }
+        if command == "propose"
+            && (source.is_none()
+                || opt.request.is_none()
+                || opt.function.is_none()
+                || opt.model.is_none())
+        {
+            return Err("propose needs a source file, --function, --request and --model".into());
         }
         if matches!(command, "suggest-tests" | "explore") && source.is_none() {
             return Err("specify a .blasto file".into());
@@ -563,7 +588,7 @@ fn cli() -> Result<ExitCode, String> {
             new_project(Path::new(&path))?;
         }
         "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
-        | "suggest-tests" | "doctor" | "explore" => {
+        | "suggest-tests" | "doctor" | "explore" | "propose" => {
             let args: Vec<_> = args.collect();
             let json = matches!(
                 command.as_str(),
@@ -576,6 +601,7 @@ fn cli() -> Result<ExitCode, String> {
                     | "generate"
                     | "fix"
                     | "suggest-tests"
+                    | "propose"
             ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
@@ -614,7 +640,7 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
         explore::execute(opt)
     } else {
         match command {
-            "fix" | "generate" | "replay" | "suggest-tests" | "serve"
+            "fix" | "generate" | "replay" | "suggest-tests" | "serve" | "propose"
                 if opt
                     .function
                     .as_deref()
@@ -625,6 +651,7 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             _ if opt.isolate => isolate::execute(command, opt),
             "doctor" => worker::doctor(opt),
             "fix" => fix::execute(opt),
+            "propose" => propose::execute(opt),
             "generate" => generation::execute(opt),
             "suggest-tests" => suggest::execute(opt),
             "test" | "replay" => replay::execute(opt),

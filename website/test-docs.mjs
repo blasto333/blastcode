@@ -58,6 +58,8 @@ for (const provider of ["openai", "anthropic", "gemini"]) {
 }
 assert.ok(asset("index.html").includes('href="/docs/#check-a-fix-in-docker"'));
 assert.ok(asset("docs/sdk.md").includes("## Check a fix in Docker\n"));
+assert.ok(asset("docs/repair.md").includes("./bin/blasto propose examples/cart.blasto --function total --request"));
+assert.ok(asset("docs/repair.md").includes('--reply "$work/reply.json" --isolate --json'));
 for (const reply of ["", " --reply examples/repair/cart-reply.json"]) {
   const command = "./bin/blasto replay examples/cart.blasto --function total" + reply + " --isolate --json";
   assert.ok(asset("docs/sdk.md").includes(command));

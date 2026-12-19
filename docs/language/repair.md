@@ -28,6 +28,42 @@ Replay needs Node.js 22+ and the Rust target installed by `rustup target add was
 
 With the Linux x64 SDK preview after 0.4.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
 
+## Ask for a suggestion between two checks
+
+**Source preview after 0.4.0.** You can stop and read the failed test before asking a local model for help. Only the middle command talks to the model. No command edits the program.
+
+Use the [Linux x64 SDK](https://blasto.dev/docs/sdk.md) with the pinned Docker image ready, Node.js 22+ on your computer and a trusted local Ollama server. Install `qwen2.5-coder:7b` in Ollama first or use another installed model. Check for `blasto propose` in `./bin/blasto --help`. From the extracted kit, run each step separately in the same terminal. Stop if a command fails.
+
+**1. See the mistake.** Run the tests in Docker. Read the report before sharing it. It should show that three $5 items cost $8 instead of $15.
+
+```sh
+work=$(mktemp -d)
+./bin/blasto replay examples/cart.blasto --function total --isolate --json > "$work/report.json"
+cat "$work/report.json"
+```
+
+**2. Ask for one idea.** This sends the selected function signature, formula and failing example to the local model. A possible reply changes `price + quantity` to `price * quantity`. The suggestion has not been tested yet.
+
+```sh
+./bin/blasto propose examples/cart.blasto --function total --request "$work/report.json" --model qwen2.5-coder:7b --json > "$work/reply.json"
+cat "$work/reply.json"
+```
+
+**3. Check the answer.** Blasto tests the suggestion in a fresh container. The model has no part in deciding whether it passes.
+
+```sh
+./bin/blasto replay examples/cart.blasto --function total --reply "$work/reply.json" --isolate --json
+```
+
+Require exit status 0, `"ok":true`, `"tests":3` and `"applied":false` for this example. A model may give a wrong answer. On `regression`, discard it. On `stale`, start over from the current file. To try a fourth cart the model hasn’t seen, use `fix --reply` with `--hidden-tests examples/repair/cart.tests --isolate`.
+
+### What the agent may send
+
+- Use a direct failing test of a single `!pure` helper with integer arguments and an integer answer. Keep the formula simple and on one line. The source limit is 256 KiB and the report limit is 64 KiB.
+- `propose` checks the source revision, selected expression, call and expected answer before asking. It cannot tell whether the reported result actually happened. Use a report you trust. Only `replay` runs the tests in this workflow.
+- `propose` defaults to Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server add `--provider openai`. Its default port is `1234`. Choose a different local port with `--port`. Use a server you trust to keep the request local.
+- A successful proposal prints just `id`, `rev` and `replace` as JSON. Check the exit status before using that file. Treat it as unverified. This command has no hosted provider, saved configuration, edit or pull request option.
+
 ## Exchange a fix with an agent
 
 Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.

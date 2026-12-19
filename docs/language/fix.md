@@ -23,6 +23,8 @@ The last command uses a saved AI suggestion. It runs offline. Look for this chan
 
 Blasto checks the new calculation with three carts, including an empty one. All three pass on your computer and in WebAssembly. The original file still contains the bug so you can try the next step.
 
+Want to read the failed test before calling AI? The development checkout adds [a separate proposal step](https://blasto.dev/docs/repair.md) for a trusted local model. Only `propose` asks for an idea. Use `replay` to check it.
+
 ## Use a hosted model
 
 Want to use OpenAI, Anthropic or Google Gemini without running a model on your computer? Build the preview and install the WebAssembly target as shown above. Node.js 22+ makes the API request and runs WebAssembly tests. You can skip Ollama.

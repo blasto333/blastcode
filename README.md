@@ -254,7 +254,7 @@ Blasto runs the tests first. It checks the proposed change by running all three 
 
 [Review the proposal](docs/language/fix.md). Blasto leaves the source untouched unless you add `--apply`, which saves a backup and writes the verified change. Use trusted programs and review the tests too. A passing test only covers the cases you wrote.
 
-You can also [reproduce the bug in Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix) and check a saved suggestion in a fresh container. The Linux x64 SDK checks the resource limits before sending the file. This mode cannot save an edit or call a model.
+You can also [reproduce the bug in Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix) and check a saved suggestion in a fresh container. The Linux x64 SDK checks the resource limits before sending the file. This mode cannot save an edit or call a model. In the latest source, [ask a local model between those checks](docs/language/repair.md#ask-for-a-suggestion-between-two-checks) with `blasto propose`. Read the failing test first. You choose when to send it.
 
 Use [`blasto generate`](docs/language/generation.md) to request a missing expression. See the [test guide](docs/language/repair.md) for more checks.
 

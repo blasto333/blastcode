@@ -12,12 +12,12 @@ COMPILER = """
 aho-corasick@1.1.5 memchr@2.8.4 regex@1.13.2 regex-automata@0.4.19
 regex-syntax@0.8.12 streaming-iterator@0.1.9 tree-sitter@0.26.13
 tree-sitter-language@0.1.7 tree-sitter-php@0.25.2
+itoa@1.0.19 serde@1.0.230 serde_core@1.0.230 serde_json@1.0.157 zmij@1.0.23
 """.split()
 OTHER = """
 cc@1.15.0 equivalent@1.0.3 find-msvc-tools@0.1.18 foldhash@0.2.0
-hashbrown@0.17.2 indexmap@2.15.0 itoa@1.0.19 proc-macro2@1.0.107
-quote@1.0.47 serde@1.0.230 serde_core@1.0.230 serde_derive@1.0.230
-serde_json@1.0.157 shlex@2.0.1 syn@3.0.10 unicode-ident@1.0.27 zmij@1.0.23
+hashbrown@0.17.2 indexmap@2.15.0 proc-macro2@1.0.107 quote@1.0.47
+serde_derive@1.0.230 shlex@2.0.1 syn@3.0.10 unicode-ident@1.0.27
 """.split()
 
 

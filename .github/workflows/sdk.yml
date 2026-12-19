@@ -9,6 +9,8 @@ on:
       - 'src/builtins*'
       - 'THIRD_PARTY_NOTICES.txt'
       - 'src/isolate*'
+      - 'src/propose.rs'
+      - 'tests/propose.mjs'
       - 'packaging/sdk/**'
       - '.github/workflows/sdk.yml'
 permissions:
@@ -28,6 +30,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
       - name: Install pinned Rust and the musl C compiler
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl,wasm32-wasip1 --no-self-update

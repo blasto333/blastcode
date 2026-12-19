@@ -27,6 +27,12 @@ Run `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -
 
 With local Docker and the pinned image already available, run `./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json`. Require `ok: true` and `applied: false`. On `isolation`, report the error. Keep the requested isolation in place and never retry the program directly on the host. See `docs/language/sdk.md`.
 
+## Ask for one local proposal
+
+Check for `propose` in `./bin/blasto --help`. With the same Docker setup, use `./bin/blasto replay examples/cart.blasto --function total --isolate --json`. A successful request contains `failure` and no `ok`. Review the formula and example before any model call. A report may include private data.
+
+Only when authorized to contact a trusted local model, run `propose` with the same file and function, `--request` pointing to the report and an explicit `--model`. See `docs/language/repair.md`. Only this step needs Node.js 22+ on the host. Keep the reply private and unverified. Require a separate `replay --isolate --reply` check with `ok: true`, `applied: false` and both native and WASI targets. Stop on errors, especially `stale` or `isolation`.
+
 ## When you need Node.js
 
 Normal builds, native tests, PHP imports and the local HTTP server work without Node.js. You can also build WebAssembly offline. Install Node.js 22+ separately for `test --target wasm32-wasip1`, `fix`, `generate` and `replay`.
