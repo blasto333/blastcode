@@ -14,6 +14,20 @@ fn main() {
 
 This prints `50`. The [full example](examples/discount.blast) also tests a price large enough to overflow a 32-bit multiplication.
 
+## Install with Cargo
+
+The [Blasto crate](https://crates.io/crates/blasto) contains the compiler, CLI and examples. With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
+
+```sh
+cargo install blasto --locked
+blasto doctor
+blasto new hello
+cd hello
+blasto run
+```
+
+The program prints `Hello, Blasto!`. The CLI uses Rust to compile user programs. Keep Rust installed after installing Blasto.
+
 ## Install with npm or Homebrew
 
 Blasto [0.1.0 is on npm](https://www.npmjs.com/package/blasto). Use Node.js 22+ on Linux x64 with glibc, macOS Apple Silicon or Windows x64. Install Rust and the linker described below to build programs.
@@ -90,6 +104,7 @@ Release tools and current installation options are listed below.
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
+| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --locked` |
 | [npm](packaging/npm/) | Install the public standalone package with `npm install -g blasto` |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [MSI and WinGet](packaging/windows/) | WiX installer and smoke test, plus a manifest generator for signed release files |

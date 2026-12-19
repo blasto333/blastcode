@@ -475,7 +475,7 @@ blasto build
 blasto run
 ```
 
-The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Version 0.1.0 is [on npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
+The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Version 0.1.0 is on [crates.io](https://crates.io/crates/blasto) and [npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
 
 ### Distribution priorities
 
@@ -484,7 +484,7 @@ The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prep
 | 1 | [Homebrew](packaging/homebrew/) | Use `brew tap blasto333/tap https://github.com/blasto333/blasto.git` to add the project tap, then `brew install blasto333/tap/blasto`. This repository hosts the formula with a pinned source archive. Build with Cargo's lockfile. Switch to checksum-verified native archives once each platform passes release tests. |
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
 | 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Install the published CLI with `npm install --global blasto`. Verify the tarball offline before each release. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
-| 2 | [crates.io](https://crates.io/) | Verify the locked source package, publish it using the owner’s account and test a fresh install before advertising it. |
+| 2 | [crates.io](https://crates.io/crates/blasto) | Install the released compiler with `cargo install blasto --locked`. Use the [manual workflow](.github/workflows/crates.yml) for future approved releases. |
 | 2 | [Direct MSI and WinGet](packaging/windows/) | Sign the Windows executable, build and sign the x64 MSI, and publish it for direct download. Validate the manifests against that exact MSI before submitting `Blasto333.Blasto` to WinGet. |
 | 3 | Docker and additional registries | Ship a versioned compiler image with Rust and the linker for CI. Test Linux amd64 and arm64 separately. Keep [application images](#native-deployment-details) minimal. Consider Linux distribution packages as demand grows. |
 

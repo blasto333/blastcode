@@ -1,9 +1,10 @@
 class Blasto < Formula
   desc "Compiler and command-line tools for Blasto"
   homepage "https://github.com/blasto333/blasto"
-  url "https://github.com/blasto333/blasto/archive/a417bee54e01da8d8991452b42178a8566e3ca93.tar.gz"
+  url "https://github.com/blasto333/blasto/archive/86efea7e811f0dfd0c25bc582e04ab9ea6b10441.tar.gz"
   version "0.1.0"
-  sha256 "131517becbd20582e16604162661459d2f28b8dd2c00529dc0eb980f842d7c06"
+  sha256 "438c5634121e2440eebe8fc1ce409944e9cd88f9df8c0c1ffa1ba16ed45c53c5"
+  license "MIT"
 
   # The installed CLI uses rustc when building user programs.
   depends_on "rust"
