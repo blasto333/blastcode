@@ -15,7 +15,9 @@ LABEL org.opencontainers.image.title="Blasto" \
       org.opencontainers.image.licenses="MIT"
 WORKDIR /work
 # Bypass rustup's per-user configuration, including overrides from mounted projects.
-RUN ln -s "$(rustc --print sysroot)/bin" /opt/rust-bin && chmod 1777 /work
+RUN ln -s "$(rustc --print sysroot)/bin" /opt/rust-bin \
+    && mkdir -p /usr/local/share/doc/blasto \
+    && chmod 1777 /work
 ENV PATH="/opt/rust-bin:${PATH}" HOME=/tmp
 COPY --from=builder /build/target/release/blasto /usr/local/bin/blasto
 COPY --chmod=0644 LICENSE /usr/local/share/doc/blasto/LICENSE
