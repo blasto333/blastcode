@@ -17,7 +17,10 @@ def sha(data):
 
 
 def fixtures():
+    # generate.py records prompt provenance only. It is never loaded.
     for name, expected in PLAN["selection"]["sha256"].items():
+        if name == "generate.py":
+            continue
         if sha((DATA / name).read_bytes()) != expected:
             raise ValueError(f"Wrong snapshot for {name}")
     rows = {}

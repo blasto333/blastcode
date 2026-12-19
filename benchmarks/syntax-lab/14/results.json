@@ -1,0 +1,313 @@
+{
+  "decision": "defer",
+  "families": 1,
+  "protocol": "protocol.json",
+  "freeze": "6d6f15cffb73df42383f99750442d7def1859dd5",
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "records_sha256": "cce33a55f715f2001709305edd398fa32ea7a7c8e3da3c22fb039715955d5bed",
+  "runtime": {
+    "blasto": "0.4.0 source",
+    "rustc": "1.88.0",
+    "node": "24.22.3",
+    "python": "3.12.14",
+    "llama.cpp": "b8076 d61290111",
+    "host": "Debian 13 x86-64, Intel Xeon Platinum 8573C"
+  },
+  "controls": {
+    "reference/bays/bracket": {
+      "unsafe_control_exit_codes": {
+        "native": 101,
+        "wasi": 1
+      }
+    },
+    "reference/bays/get": {
+      "unsafe_control_exit_codes": {
+        "native": 101,
+        "wasi": 1
+      }
+    }
+  },
+  "reading": {
+    "pairs": 4,
+    "both": [],
+    "neither": [
+      "hike",
+      "trail",
+      "bays",
+      "locker"
+    ],
+    "get_gains": [],
+    "get_losses": [],
+    "bracket": {
+      "success": 0,
+      "wilson_95": [
+        0.0,
+        0.4899
+      ],
+      "prompt_tokens": 686,
+      "answer_tokens": 10,
+      "tokens_per_success": null
+    },
+    "get": {
+      "success": 0,
+      "wilson_95": [
+        0.0,
+        0.4899
+      ],
+      "prompt_tokens": 693,
+      "answer_tokens": 14,
+      "tokens_per_success": null
+    },
+    "scores": [
+      {
+        "id": "hike",
+        "arm": "bracket",
+        "prompt_tokens": 168,
+        "completion_tokens": 2,
+        "success": false
+      },
+      {
+        "id": "hike",
+        "arm": "get",
+        "prompt_tokens": 170,
+        "completion_tokens": 2,
+        "success": false
+      },
+      {
+        "id": "trail",
+        "arm": "get",
+        "prompt_tokens": 175,
+        "completion_tokens": 7,
+        "success": false
+      },
+      {
+        "id": "trail",
+        "arm": "bracket",
+        "prompt_tokens": 174,
+        "completion_tokens": 3,
+        "success": false
+      },
+      {
+        "id": "bays",
+        "arm": "bracket",
+        "prompt_tokens": 176,
+        "completion_tokens": 3,
+        "success": false
+      },
+      {
+        "id": "bays",
+        "arm": "get",
+        "prompt_tokens": 178,
+        "completion_tokens": 3,
+        "success": false
+      },
+      {
+        "id": "locker",
+        "arm": "get",
+        "prompt_tokens": 170,
+        "completion_tokens": 2,
+        "success": false
+      },
+      {
+        "id": "locker",
+        "arm": "bracket",
+        "prompt_tokens": 168,
+        "completion_tokens": 2,
+        "success": false
+      }
+    ]
+  },
+  "writing": {
+    "pairs": 2,
+    "both": [],
+    "neither": [
+      "weekday",
+      "missing"
+    ],
+    "get_gains": [],
+    "get_losses": [],
+    "bracket": {
+      "success": 0,
+      "wilson_95": [
+        0.0,
+        0.6576
+      ],
+      "prompt_tokens": 486,
+      "answer_tokens": 143,
+      "tokens_per_success": null,
+      "built": 0,
+      "after_compiler": 0
+    },
+    "get": {
+      "success": 0,
+      "wilson_95": [
+        0.0,
+        0.6576
+      ],
+      "prompt_tokens": 488,
+      "answer_tokens": 136,
+      "tokens_per_success": null,
+      "built": 0,
+      "after_compiler": 0
+    },
+    "scores": [
+      {
+        "id": "weekday",
+        "arm": "bracket",
+        "prompt_tokens": 257,
+        "completion_tokens": 107,
+        "success": false,
+        "built": false,
+        "after_compiler": false,
+        "rejected": "wrong or ambiguous checked access"
+      },
+      {
+        "id": "weekday",
+        "arm": "get",
+        "prompt_tokens": 258,
+        "completion_tokens": 99,
+        "success": false,
+        "built": false,
+        "after_compiler": false,
+        "rejected": "expected exactly one if let"
+      },
+      {
+        "id": "missing",
+        "arm": "get",
+        "prompt_tokens": 230,
+        "completion_tokens": 37,
+        "success": false,
+        "built": false,
+        "after_compiler": false,
+        "rejected": "parse"
+      },
+      {
+        "id": "missing",
+        "arm": "bracket",
+        "prompt_tokens": 229,
+        "completion_tokens": 36,
+        "success": false,
+        "built": false,
+        "after_compiler": false,
+        "rejected": "parse"
+      }
+    ]
+  },
+  "repair": {
+    "pairs": 4,
+    "both": [
+      "trail"
+    ],
+    "neither": [
+      "locker",
+      "weekday"
+    ],
+    "get_gains": [],
+    "get_losses": [
+      "hike"
+    ],
+    "bracket": {
+      "success": 2,
+      "wilson_95": [
+        0.15,
+        0.85
+      ],
+      "prompt_tokens": 994,
+      "answer_tokens": 22,
+      "tokens_per_success": 508.0,
+      "built": 2,
+      "exact": 2
+    },
+    "get": {
+      "success": 1,
+      "wilson_95": [
+        0.0456,
+        0.6994
+      ],
+      "prompt_tokens": 998,
+      "answer_tokens": 22,
+      "tokens_per_success": 1020.0,
+      "built": 1,
+      "exact": 1
+    },
+    "scores": [
+      {
+        "id": "hike",
+        "arm": "bracket",
+        "prompt_tokens": 245,
+        "completion_tokens": 5,
+        "success": true,
+        "built": true,
+        "exact": true
+      },
+      {
+        "id": "hike",
+        "arm": "get",
+        "prompt_tokens": 246,
+        "completion_tokens": 5,
+        "success": false,
+        "built": false,
+        "exact": false,
+        "rejected": "not the required expression alone"
+      },
+      {
+        "id": "trail",
+        "arm": "get",
+        "prompt_tokens": 251,
+        "completion_tokens": 5,
+        "success": true,
+        "built": true,
+        "exact": true
+      },
+      {
+        "id": "trail",
+        "arm": "bracket",
+        "prompt_tokens": 250,
+        "completion_tokens": 5,
+        "success": true,
+        "built": true,
+        "exact": true
+      },
+      {
+        "id": "locker",
+        "arm": "bracket",
+        "prompt_tokens": 245,
+        "completion_tokens": 6,
+        "success": false,
+        "built": false,
+        "exact": false,
+        "rejected": "not the required expression alone"
+      },
+      {
+        "id": "locker",
+        "arm": "get",
+        "prompt_tokens": 246,
+        "completion_tokens": 6,
+        "success": false,
+        "built": false,
+        "exact": false,
+        "rejected": "not the required expression alone"
+      },
+      {
+        "id": "weekday",
+        "arm": "get",
+        "prompt_tokens": 255,
+        "completion_tokens": 6,
+        "success": false,
+        "built": false,
+        "exact": false,
+        "rejected": "not the required expression alone"
+      },
+      {
+        "id": "weekday",
+        "arm": "bracket",
+        "prompt_tokens": 254,
+        "completion_tokens": 6,
+        "success": false,
+        "built": false,
+        "exact": false,
+        "rejected": "not the required expression alone"
+      }
+    ]
+  }
+}
