@@ -1,5 +1,7 @@
 # Blasto website
 
+[Where does Blasto run?](../docs/CLOUDFLARE.md) Follow a page from GitHub to Cloudflare and see what happens when you run the cart in your browser.
+
 ## The homepage is a Blasto program
 
 Edit [home.blasto](home.blasto) using the development checkout after 0.4.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.

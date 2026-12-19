@@ -1,0 +1,66 @@
+You can use Blasto three ways on a website. **One site can use all three.**
+
+| When Blasto runs | Where it runs | What it does | On blasto.dev today |
+| --- | --- | --- | --- |
+| **At build time** | GitHub Actions | Creates a static HTML file that Cloudflare can serve to every visitor | Yes, the homepage |
+| **On each request** | A Cloudflare Worker | Checks a request and sends back a fresh answer | Separate API example |
+| **In the browser** | The visitor’s device | Runs a prebuilt WebAssembly program when someone clicks **Run** | Yes, all three demos |
+
+Open [blasto.dev](https://blasto.dev/). **The page is already built.** In the [examples](https://blasto.dev/#examples), select **cart.blasto**. Set the price to $5 and the quantity to 3. Click **Run** to get $15. Change the quantity to 4 and run it again. **Your browser calculates $20.** The quantity stays on your device.
+
+Cloudflare delivers the files. The browser handles the buttons and video controls. The public site has no Blasto API running on each request. Opening the site or running a demo makes no AI call.
+
+## How a .blasto file becomes a page
+
+**`home.blasto` → `index.html` → Cloudflare → your browser**
+
+Suppose you want a heading that says **Tea & Cake**. The development compiler can fill in the name and handle the ampersand.
+
+```blasto
+fn main() {
+    let shop = "Tea & Cake";
+    print(html.template("<h1>{{ shop }}</h1>"))
+}
+```
+
+```output
+<h1>Tea &amp; Cake</h1>
+```
+
+That output is HTML. The browser reads `&amp;` and displays **&**. The [real homepage](../website/home.blasto) uses the same idea for package names and other repeated text.
+
+1. **Build.** [GitHub Actions](../.github/workflows/website.yml) builds the Blasto compiler. The [site builder](../website/build-docs.mjs) runs `website/home.blasto`. Blasto translates it to Rust, Rust compiles it, and the resulting program prints the page.
+2. **Check.** The builder saves the output as `website/public/index.html`. [Tests](../website/test-docs.mjs) run the same program as WebAssembly and check that it prints identical HTML.
+3. **Publish.** With publishing enabled, [the deploy script](../website/deploy.mjs) uses Cloudflare’s Wrangler tool to upload the [public folder](../website/wrangler.jsonc). The workflow then [checks the live files](../website/verify-live.mjs).
+4. **Visit.** Cloudflare sends the finished page to the browser. A visit needs no Blasto compiler, Rust installation or running copy of `home.blasto`.
+
+## Is WebAssembly running in my browser?
+
+**Yes, for the demos.** WebAssembly, often called Wasm, is a format for a compiled program. Where it runs depends on who loads it.
+
+- **A Web Worker runs in your browser.** The [demo builder](../website/build-demos.mjs) compiles the greeting, seats and cart examples ahead of time. Clicking **Run** starts a [browser worker](../website/demo-worker.js) with the selected program. It takes your inputs and returns text. It cannot read your files, access the page or make network requests. Visitors can change the inputs. Only the three reviewed programs can run.
+- **A Cloudflare Worker runs on Cloudflare’s servers.** For a separate API, Blasto can build a Wasm program and a small JavaScript file that handles web requests. The handler checks the inputs, calls the Blasto function marked `@GET` and sends back JSON. Building the files leaves deployment up to you.
+
+## What belongs on a server?
+
+A demo can trust the price you type. A real checkout should look up the price on a server and check that you are allowed to place the order. Keep private data, credentials and final decisions there. The sample cart only multiplies two numbers.
+
+The [same cart file](../examples/migration/cart.blasto) can run in three places. Each gives the same total for three $5 items.
+
+| Try it | What runs | Result |
+| --- | --- | --- |
+| [Browser demo](https://blasto.dev/#examples) | Your browser runs the prebuilt Wasm program | `15` |
+| [Local Cloudflare Worker](language/worker.md#use-a-shopping-cart-instead) | Wrangler simulates a Worker on your computer | `{"total":15}` |
+| [Native HTTP server](language/web.md) | A compiled server handles the cart request | `{"total":15}` |
+
+## See the page build for yourself
+
+**HTML templates require the source checkout after 0.4.0.** Follow the [build setup](../README.md#install-from-source), then run these commands from the repository root.
+
+```sh
+cargo build --release --locked
+target/release/blasto test website/home.blasto
+target/release/blasto website/home.blasto
+```
+
+The last command prints the HTML in your terminal. To include the styles, demos and documentation, follow the [local website guide](../website/README.md#build-the-demos-and-documentation). These commands leave the live site alone.
