@@ -1,0 +1,798 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-public": {
+      "suite_sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 0,
+        "loops": 0,
+        "words": 2
+      },
+      "success": 6,
+      "prompt_tokens": 84302,
+      "completion_tokens": 364,
+      "correct_ids": [
+        "deli",
+        "deskplate",
+        "crosswalk",
+        "snooze",
+        "archery",
+        "nursedesk"
+      ],
+      "unfinished_ids": [
+        "stencil",
+        "pinata",
+        "doorbell"
+      ]
+    },
+    "read-named": {
+      "suite_sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 3,
+        "helpers": 2,
+        "loops": 2,
+        "words": 3
+      },
+      "success": 10,
+      "prompt_tokens": 9007,
+      "completion_tokens": 275,
+      "correct_ids": [
+        "thereandback",
+        "deli",
+        "deskplate",
+        "crosswalk",
+        "pancakes",
+        "nursedesk",
+        "doorbell",
+        "wakealarm",
+        "bookstack",
+        "fruitcups"
+      ],
+      "unfinished_ids": [
+        "stencil"
+      ]
+    },
+    "read-focus": {
+      "suite_sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "context_sha256": "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 2,
+        "loops": 0,
+        "words": 3
+      },
+      "success": 9,
+      "prompt_tokens": 3823,
+      "completion_tokens": 320,
+      "correct_ids": [
+        "thereandback",
+        "deli",
+        "deskplate",
+        "crosswalk",
+        "pancakes",
+        "snooze",
+        "nursedesk",
+        "doorbell",
+        "snowday"
+      ],
+      "unfinished_ids": [
+        "stencil",
+        "pinata"
+      ]
+    },
+    "read-adapter": {
+      "suite_sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "context_sha256": "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 3,
+        "loops": 2,
+        "words": 3
+      },
+      "success": 12,
+      "prompt_tokens": 3823,
+      "completion_tokens": 341,
+      "correct_ids": [
+        "thereandback",
+        "deli",
+        "deskplate",
+        "crosswalk",
+        "pancakes",
+        "earbuds",
+        "nursedesk",
+        "doorbell",
+        "snowday",
+        "wakealarm",
+        "bookstack",
+        "fruitcups"
+      ],
+      "unfinished_ids": [
+        "stencil",
+        "pinata"
+      ]
+    },
+    "write-public": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 15,
+      "cases": 160,
+      "passed": 47,
+      "success": 9,
+      "signature_pass": 9,
+      "checked_pass": 8,
+      "prompt_tokens": 84470,
+      "completion_tokens": 2184,
+      "correct_ids": [
+        "trios",
+        "chapter",
+        "crossing",
+        "depth",
+        "bouquet",
+        "chant",
+        "woodshop",
+        "donations"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "trios",
+        "chapter",
+        "crossing",
+        "depth",
+        "bouquet",
+        "chant",
+        "clap",
+        "seedtrays",
+        "league",
+        "woodshop",
+        "donations"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "daychange"
+      ],
+      "params_match": 15,
+      "inline_tests_present": 3,
+      "inline_tests_passed": 2,
+      "correct_by_group": {
+        "conditions": 5,
+        "formatting": 0,
+        "helpers": 2,
+        "loops": 1
+      },
+      "review_failures": {},
+      "complete": 8
+    },
+    "write-cards": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 17,
+      "cases": 160,
+      "passed": 45,
+      "success": 8,
+      "signature_pass": 8,
+      "checked_pass": 8,
+      "prompt_tokens": 14166,
+      "completion_tokens": 1563,
+      "correct_ids": [
+        "doubles",
+        "trios",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "league",
+        "daychange"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "deskcard",
+        "doubles",
+        "magicword",
+        "trios",
+        "windowseat",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "clap",
+        "seedtrays",
+        "league",
+        "daychange"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 17,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "conditions": 5,
+        "formatting": 0,
+        "helpers": 2,
+        "loops": 1
+      },
+      "review_failures": {},
+      "complete": 8
+    },
+    "write-focus": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "31a926a6b122a0e8d63ca66e41a6d48d7a5c8b1b83153008a7c66d626c7950ac",
+      "total": 32,
+      "compiled": 17,
+      "cases": 160,
+      "passed": 48,
+      "success": 9,
+      "signature_pass": 8,
+      "checked_pass": 8,
+      "prompt_tokens": 13686,
+      "completion_tokens": 1605,
+      "correct_ids": [
+        "doubles",
+        "magicword",
+        "trios",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "daychange"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "deskcard",
+        "doubles",
+        "magicword",
+        "trios",
+        "windowseat",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "clap",
+        "seedtrays",
+        "woodshop",
+        "daychange"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 17,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "conditions": 6,
+        "formatting": 0,
+        "helpers": 1,
+        "loops": 1
+      },
+      "review_failures": {},
+      "complete": 8
+    },
+    "write-public-after": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 22,
+      "cases": 160,
+      "passed": 77,
+      "success": 15,
+      "signature_pass": 15,
+      "checked_pass": 14,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "groceries",
+        "trios",
+        "chapter",
+        "crossing",
+        "depth",
+        "bouquet",
+        "chant",
+        "watercan",
+        "hillwalk",
+        "freethrows",
+        "woodshop",
+        "billboard",
+        "donations",
+        "birdcall"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "deskcard",
+        "groceries",
+        "trios",
+        "chapter",
+        "crossing",
+        "depth",
+        "bouquet",
+        "chant",
+        "clap",
+        "watercan",
+        "hillwalk",
+        "freethrows",
+        "seedtrays",
+        "league",
+        "woodshop",
+        "billboard",
+        "donations",
+        "birdcall"
+      ],
+      "edited_ids": [
+        "deskcard",
+        "groceries",
+        "watercan",
+        "hillwalk",
+        "freethrows",
+        "billboard",
+        "birdcall"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "daychange"
+      ],
+      "params_match": 22,
+      "inline_tests_present": 5,
+      "inline_tests_passed": 4,
+      "correct_by_group": {
+        "conditions": 5,
+        "formatting": 1,
+        "helpers": 4,
+        "loops": 4
+      },
+      "review_failures": {},
+      "complete": 14
+    },
+    "write-cards-after": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 20,
+      "cases": 160,
+      "passed": 60,
+      "success": 11,
+      "signature_pass": 11,
+      "checked_pass": 11,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "groceries",
+        "doubles",
+        "trios",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "watercan",
+        "hillwalk",
+        "league",
+        "daychange"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "deskcard",
+        "groceries",
+        "doubles",
+        "magicword",
+        "trios",
+        "windowseat",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "clap",
+        "watercan",
+        "hillwalk",
+        "seedtrays",
+        "league",
+        "daychange"
+      ],
+      "edited_ids": [
+        "groceries",
+        "watercan",
+        "hillwalk"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 20,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "conditions": 5,
+        "formatting": 1,
+        "helpers": 2,
+        "loops": 3
+      },
+      "review_failures": {},
+      "complete": 11
+    },
+    "write-focus-after": {
+      "suite_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "context_sha256": "31a926a6b122a0e8d63ca66e41a6d48d7a5c8b1b83153008a7c66d626c7950ac",
+      "total": 32,
+      "compiled": 22,
+      "cases": 160,
+      "passed": 73,
+      "success": 14,
+      "signature_pass": 13,
+      "checked_pass": 13,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "groceries",
+        "doubles",
+        "magicword",
+        "trios",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "watercan",
+        "hillwalk",
+        "daychange",
+        "billboard",
+        "birdcall"
+      ],
+      "compiled_ids": [
+        "download",
+        "framesize",
+        "dialogue",
+        "flashcard",
+        "deskcard",
+        "groceries",
+        "doubles",
+        "magicword",
+        "trios",
+        "windowseat",
+        "chapter",
+        "crossing",
+        "bouquet",
+        "chant",
+        "clap",
+        "watercan",
+        "hillwalk",
+        "seedtrays",
+        "woodshop",
+        "daychange",
+        "billboard",
+        "birdcall"
+      ],
+      "edited_ids": [
+        "groceries",
+        "watercan",
+        "hillwalk",
+        "billboard",
+        "birdcall"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 22,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "conditions": 6,
+        "formatting": 1,
+        "helpers": 3,
+        "loops": 3
+      },
+      "review_failures": {},
+      "complete": 13
+    }
+  },
+  "changes": {
+    "read-public to read-named": {
+      "gained": [
+        "bookstack",
+        "doorbell",
+        "fruitcups",
+        "pancakes",
+        "thereandback",
+        "wakealarm"
+      ],
+      "lost": [
+        "archery",
+        "snooze"
+      ]
+    },
+    "read-public to read-focus": {
+      "gained": [
+        "doorbell",
+        "pancakes",
+        "snowday",
+        "thereandback"
+      ],
+      "lost": [
+        "archery"
+      ]
+    },
+    "read-public to read-adapter": {
+      "gained": [
+        "bookstack",
+        "doorbell",
+        "earbuds",
+        "fruitcups",
+        "pancakes",
+        "snowday",
+        "thereandback",
+        "wakealarm"
+      ],
+      "lost": [
+        "archery",
+        "snooze"
+      ]
+    },
+    "read-named to read-focus": {
+      "gained": [
+        "snooze",
+        "snowday"
+      ],
+      "lost": [
+        "bookstack",
+        "fruitcups",
+        "wakealarm"
+      ]
+    },
+    "read-named to read-adapter": {
+      "gained": [
+        "earbuds",
+        "snowday"
+      ],
+      "lost": []
+    },
+    "read-focus to read-adapter": {
+      "gained": [
+        "bookstack",
+        "earbuds",
+        "fruitcups",
+        "wakealarm"
+      ],
+      "lost": [
+        "snooze"
+      ]
+    },
+    "write-public to write-cards": {
+      "gained": [
+        "daychange",
+        "doubles",
+        "league"
+      ],
+      "lost": [
+        "depth",
+        "donations",
+        "woodshop"
+      ],
+      "newly_compiled": [
+        "daychange",
+        "deskcard",
+        "doubles",
+        "magicword",
+        "windowseat"
+      ],
+      "stopped_compiling": [
+        "depth",
+        "donations",
+        "woodshop"
+      ]
+    },
+    "write-public to write-focus": {
+      "gained": [
+        "daychange",
+        "doubles",
+        "magicword"
+      ],
+      "lost": [
+        "depth",
+        "donations",
+        "woodshop"
+      ],
+      "newly_compiled": [
+        "daychange",
+        "deskcard",
+        "doubles",
+        "magicword",
+        "windowseat"
+      ],
+      "stopped_compiling": [
+        "depth",
+        "donations",
+        "league"
+      ]
+    },
+    "write-cards to write-focus": {
+      "gained": [
+        "magicword"
+      ],
+      "lost": [
+        "league"
+      ],
+      "newly_compiled": [
+        "woodshop"
+      ],
+      "stopped_compiling": [
+        "league"
+      ]
+    },
+    "write-public-after to write-cards-after": {
+      "gained": [
+        "daychange",
+        "doubles",
+        "league"
+      ],
+      "lost": [
+        "billboard",
+        "birdcall",
+        "depth",
+        "donations",
+        "freethrows",
+        "woodshop"
+      ],
+      "newly_compiled": [
+        "daychange",
+        "doubles",
+        "magicword",
+        "windowseat"
+      ],
+      "stopped_compiling": [
+        "billboard",
+        "birdcall",
+        "depth",
+        "donations",
+        "freethrows",
+        "woodshop"
+      ]
+    },
+    "write-public-after to write-focus-after": {
+      "gained": [
+        "daychange",
+        "doubles",
+        "magicword"
+      ],
+      "lost": [
+        "depth",
+        "donations",
+        "freethrows",
+        "woodshop"
+      ],
+      "newly_compiled": [
+        "daychange",
+        "doubles",
+        "magicword",
+        "windowseat"
+      ],
+      "stopped_compiling": [
+        "depth",
+        "donations",
+        "freethrows",
+        "league"
+      ]
+    },
+    "write-cards-after to write-focus-after": {
+      "gained": [
+        "billboard",
+        "birdcall",
+        "magicword"
+      ],
+      "lost": [
+        "league"
+      ],
+      "newly_compiled": [
+        "billboard",
+        "birdcall",
+        "woodshop"
+      ],
+      "stopped_compiling": [
+        "league"
+      ]
+    },
+    "write-public to write-public-after": {
+      "gained": [
+        "billboard",
+        "birdcall",
+        "freethrows",
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "billboard",
+        "birdcall",
+        "deskcard",
+        "freethrows",
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "stopped_compiling": []
+    },
+    "write-cards to write-cards-after": {
+      "gained": [
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "stopped_compiling": []
+    },
+    "write-focus to write-focus-after": {
+      "gained": [
+        "billboard",
+        "birdcall",
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "billboard",
+        "birdcall",
+        "groceries",
+        "hillwalk",
+        "watercan"
+      ],
+      "stopped_compiling": []
+    },
+    "write-public to write-focus-after": {
+      "gained": [
+        "billboard",
+        "birdcall",
+        "daychange",
+        "doubles",
+        "groceries",
+        "hillwalk",
+        "magicword",
+        "watercan"
+      ],
+      "lost": [
+        "depth",
+        "donations",
+        "woodshop"
+      ],
+      "newly_compiled": [
+        "billboard",
+        "birdcall",
+        "daychange",
+        "deskcard",
+        "doubles",
+        "groceries",
+        "hillwalk",
+        "magicword",
+        "watercan",
+        "windowseat"
+      ],
+      "stopped_compiling": [
+        "depth",
+        "donations",
+        "league"
+      ]
+    }
+  }
+}

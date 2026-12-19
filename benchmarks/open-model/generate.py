@@ -11,6 +11,12 @@ HERE = Path(__file__).resolve().parent
 INSTRUCTION = "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. "
 
 
+def suite_path(study, reading):
+    if study == "fresh-v2":
+        return HERE / ("fresh-reading-v2/reading.json" if reading else "fresh-writing-v2/tasks.json")
+    return HERE / (study + ("-reading.json" if reading else "-writing.json"))
+
+
 def writing_prompt(task, quote=False, *, literal=False, header=False):
     text = task["literal_task" if literal else "task"]
     if quote:
@@ -58,6 +64,8 @@ def main():
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
     study = parser.add_mutually_exclusive_group()
+    study.add_argument("--fresh-v2", dest="study", action="store_const", const="fresh-v2",
+                       help="Use the independent follow-up to the focused guides study")
     study.add_argument("--focus", dest="study", action="store_const", const="focus", help="Use the focused guides study")
     study.add_argument("--cards", dest="study", action="store_const", const="cards", help="Use the short examples study")
     study.add_argument("--compose", dest="study", action="store_const", const="compose", help="Use the recent two-input text and reading study")
@@ -129,7 +137,7 @@ def main():
                 or args.paired or args.text or args.transfer or args.printing or args.spacing
                 or args.labels or args.mixed or args.inputs):
             parser.error(f"--{args.study} uses its own Blasto tasks and direct prompts")
-        tasks = HERE / (args.study + ("-reading.json" if args.read else "-writing.json"))
+        tasks = suite_path(args.study, args.read)
     if args.quote and (not args.labels or args.read):
         parser.error("--quote requires --labels writing tasks")
     if args.bind and (not args.read or args.trace):

@@ -118,7 +118,7 @@ target/release/blasto doc --agent --json
 
 The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
 
-For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare the results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).
+For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/REPEAT.md).
 
 If an agent swaps two inputs, give it the first line too. For a podcast, try `fn main(seconds: u32, show: str) {` and ask for the whole file. [We tried this with two models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
 
@@ -139,7 +139,7 @@ When you need an exact word, put it in quotes. Try “Take a count. Print `"full
 
 [Try a ferry sign](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/COMPOSE.md). Given `"  Sandy Bay "` and `"9 AM"`, the program should print `SANDY BAY at 9 AM`. A text guide helped the model put the pieces on one line. For two lines, [use two print calls](https://blasto.dev/docs/#missing-semicolon).
 
-Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers.
+Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers. Check punctuation too. One program printed five dashes where we asked for three.
 
 The current text guide uses [several pieces in one print](https://blasto.dev/docs/#print-a-label-and-a-number). Earlier compilers accept only one. Use the guide that comes with your compiler.
 

@@ -16,6 +16,12 @@ When an agent mixes familiar Python, Rust or TypeScript methods into a program, 
 
 All 226 Rust tests and all 12 syntax v1 checks passed locally. Calls to a declared helper leave the full eight-edit budget available. A failed save reports its path and keeps the original diagnostic. The [function test](tests/functions.mjs) checks the exact source of a five-edit copy before running it with two names on native Linux and WASI. One contains an accented letter. Both outputs matched. The test for a failing inline expectation confirms that saving a suggestion leaves the test unchanged.
 
+## Repeat the small model test on different programs
+
+The [second set](benchmarks/open-model/REPEAT.md) uses the same guides, reading adapter and compiler. The adapter took reading from 9 to 12 correct out of 32. All three writing guides solved 8 on the first try and 11–14 after compiler suggestions. The four examples cost fewer prompt tokens, but the public guide solved the most tasks after compiler help this time. Keep LoRA optional. Next test how to show spaces and punctuation clearly.
+
+All 192 reference cases matched on native Linux and WASI. We reviewed 96 original programs and 15 changed copies. The compiler reproduced every edit and all six writing score files. We checked the requested helper calls and loops in 16 distinct passing replies. The [offline audit](benchmarks/open-model/test_fresh_v2.py) checks the 224 original replies, scores and review decisions without running generated code. It also checks for repeated sources in the training sets. This is one model and two small samples.
+
 ## Check a larger reading adapter and shorter writing guides
 
 The [new experiment](benchmarks/open-model/FOCUS.md) uses one local Qwen model. Its reading LoRA trained for 144 steps on 576 input and output pairs from 192 programs. All 768 reference cases, including 32 new predictions and 160 writing inputs, matched on native Linux and WASI. The adapter gained six answers but lost three with identical instructions. The untuned model with the named reading guide answered 19 of 32 correctly, ahead of the adapter’s 15.

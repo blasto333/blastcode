@@ -36,6 +36,8 @@ if __name__ == "__main__":
     parser.add_argument("replies", type=Path)
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--fresh", action="store_true")
+    suites.add_argument("--fresh-v2", dest="study", action="store_const", const="fresh-v2",
+                        help="Use the independent follow-up reading programs")
     suites.add_argument("--focus", dest="study", action="store_const", const="focus", help="Use the focused guides reading programs")
     suites.add_argument("--cards", dest="study", action="store_const", const="cards", help="Use the short examples reading programs")
     suites.add_argument("--compose", dest="study", action="store_const", const="compose", help="Use the text adapter reading check")
@@ -53,6 +55,6 @@ if __name__ == "__main__":
     if args.study:
         if args.trace:
             parser.error("Use direct reading prompts for this study")
-        name = args.study + "-reading.json"
-    rows = score(Path(__file__).with_name(name), args.replies, args.trace)
+        name = "fresh-reading-v2/reading.json" if args.study == "fresh-v2" else args.study + "-reading.json"
+    rows = score(Path(__file__).parent / name, args.replies, args.trace)
     print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))

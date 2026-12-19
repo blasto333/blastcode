@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Do the results hold up on new tasks?](REPEAT.md)** We tried the same guides and reading LoRA on 64 more exercises, including loops. Each guide led to eight working programs out of 32 on the first try. One compiler pass raised the best result to 14.
+
 **[Check the guide before training](FOCUS.md)**. The named reading guide beat a new LoRA on 32 unseen programs. Four writing examples and one compiler pass produced 23 complete answers on 32 separate requests. Rebuild the report offline from the saved replies.
 
 **[Give a model four examples](CARDS.md)**. Check 32 predictions and 32 programs with the public guide, shorter prompts, compiler help and LoRA. See what changed when we named the inputs.
