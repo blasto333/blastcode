@@ -1,0 +1,160 @@
+name: Prepare Blasto for Windows signing
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the reviewed source tag, without the v
+        type: string
+        required: true
+        default: '0.1.0'
+      sign:
+        description: Request approval to sign with the individual Blasto profile
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency: blasto-windows-signing
+env:
+  RUSTUP_TOOLCHAIN: 1.88.0
+  VERSION_INPUT: ${{ inputs.version }}
+
+jobs:
+  build:
+    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    outputs:
+      sha256: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - &python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify the tag and build its exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION_INPUT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="refs/tags/v$VERSION_INPUT"
+          git merge-base --is-ancestor "$tag" HEAD
+          git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock LICENSE src examples packaging/windows/Blasto.wxs
+          git worktree add --detach release-source "$tag"
+          echo "Building $tag at $(git -C release-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cd release-source
+          cargo test --locked
+          cargo build --release --locked
+      - name: Check the compiler before requesting approval
+        id: check
+        run: |
+          . ./packaging/windows/common.ps1
+          if ($version -cne $env:VERSION_INPUT) { throw 'Cargo version differs from release tag.' }
+          New-Item -ItemType Directory -Path (Split-Path $compiler) -Force | Out-Null
+          Copy-Item release-source/target/release/blasto.exe $compiler
+          if ((& $compiler --version) -ne "blasto $version" -or $LASTEXITCODE) { throw 'Wrong CLI version.' }
+          $hash = (Get-FileHash $compiler -Algorithm SHA256).Hash
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "Unsigned compiler SHA-256 is $hash" >> $env:GITHUB_STEP_SUMMARY
+      - name: Rehearse packaging and installer tests without credentials
+        if: ${{ !inputs.sign }}
+        run: |
+          dotnet tool install wix --version 5.0.2 --tool-path .wix
+          if ($LASTEXITCODE) { throw 'WiX installation failed.' }
+          ./packaging/windows/build.ps1
+          ./packaging/windows/stage.ps1 -Rehearse
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: inputs.sign
+        with:
+          name: unsigned-compiler
+          path: target/release/blasto.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    if: inputs.sign
+    needs: build
+    environment: blasto-windows-signing
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - *python
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: unsigned-compiler
+          path: target/release
+      - name: Check the approved compiler and individual profile settings
+        env:
+          EXPECTED_HASH: ${{ needs.build.outputs.sha256 }}
+          ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          PROFILE: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+        run: |
+          if ((Get-FileHash target/release/blasto.exe -Algorithm SHA256).Hash -ne $env:EXPECTED_HASH) {
+            throw 'Compiler differs from the tested build.'
+          }
+          if ($env:ENDPOINT -notmatch '^https://[a-z0-9-]+\.codesigning\.azure\.net/?$' -or
+              !$env:ACCOUNT -or !$env:PROFILE -or [string]::IsNullOrWhiteSpace($env:PUBLISHER)) {
+            throw 'Check the Blasto signing environment settings.'
+          }
+          rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+          if ($LASTEXITCODE) { throw 'Rust installation failed.' }
+          dotnet tool install wix --version 5.0.2 --tool-path .wix
+          if ($LASTEXITCODE) { throw 'WiX installation failed.' }
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign and timestamp the executable
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          files: ${{ github.workspace }}\target\release\blasto.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-azure-cli-credential: false
+      - name: Check the publisher before embedding the signed executable
+        env:
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+        run: |
+          ./packaging/windows/verify-publisher.ps1 -Path target/release/blasto.exe
+          ./packaging/windows/build.ps1
+      - name: Sign and timestamp the installer
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          files: ${{ github.workspace }}\target\windows\Blasto-${{ inputs.version }}-x64.msi
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          exclude-environment-credential: true
+          exclude-azure-cli-credential: false
+      - name: Check both signatures and test the final installer
+        env:
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+        run: ./packaging/windows/stage.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-windows-${{ inputs.version }}
+          path: |
+            dist/downloads/
+            target/windows/winget/
+          if-no-files-found: error

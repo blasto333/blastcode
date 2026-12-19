@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Signed')]
     [ValidatePattern('^[0-9a-fA-F]{40}$')][string] $SignerThumbprint,
     [Parameter(Mandatory, ParameterSetName = 'Preview')][switch] $AllowUnsignedPreview,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')][string] $CompilerSha256,
     [switch] $GenerateOnly
 )
 . "$PSScriptRoot/common.ps1"
@@ -32,6 +33,9 @@ try {
     Invoke-Installer /a "TARGETDIR=`"$($extract.FullName)`""
     $payload = @(Get-ChildItem -Path $extract.FullName -Recurse -Filter blasto.exe -File)
     if ($payload.Count -ne 1) { throw 'Expected one compiler in the installer.' }
+    if ($CompilerSha256 -and (Get-FileHash -LiteralPath $payload[0].FullName -Algorithm SHA256).Hash -ne $CompilerSha256) {
+        throw 'Packaged compiler differs from the release executable.'
+    }
     Assert-ReleaseSignature $payload[0].FullName
     $reported = & $payload[0].FullName --version
     if ($LASTEXITCODE -or "$reported" -ne "blasto $version") {
