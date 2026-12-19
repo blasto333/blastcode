@@ -116,6 +116,12 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
 - **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
 
+## Generate training examples with a larger model
+
+Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Select a model supporting structured JSON, start with one program and confirm the API charge. Check provider terms before generating public training data.
+
+A separate job verifies each helper against independent tests in offline containers. A final job can open a draft containing just the passing training files. Review them before merging. [Export the training set or see each step](../benchmarks/open-model/training-v2/). No models are trained automatically.
+
 ## Windows signing is separate
 
 Keep all Azure settings in `blasto-windows-signing`. If your individual identity is already verified, start with [the certificate profile and GitHub connection](../packaging/windows/SIGNING.md#connect-an-existing-public-trust-profile). The test action needs no Azure access.
