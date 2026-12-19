@@ -1,0 +1,4645 @@
+{
+  "reading": [
+    {
+      "args": [
+        "b"
+      ],
+      "family": "upper:straight-line",
+      "id": "labels-reading--locker",
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "locker",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "3ad50299cce8ceff99a8f2bb05d7b9f77aba73333049ffbae10bb9e1feed090f",
+        "source_sha256": "3a690a77bbfcc9b3196880ca3cab08922d8fc150a5fade3435942ff766f9e1ef"
+      },
+      "out": "Locker B-15\nTake the key",
+      "source": "fn main(wing: str) {\n    let letter = text.upper(wing);\n    print(\"Locker \", letter, \"-15\");\n    print(\"Take the key\")\n}\n"
+    },
+    {
+      "args": [
+        "SkyFox7"
+      ],
+      "family": "lower:straight-line",
+      "id": "labels-reading--handle",
+      "operations": [
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "handle",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "56b37e0dcddc9c1c0b3b8179f66a365fad9ebf6780a3ff1c63b12d9192dfcdf2",
+        "source_sha256": "03e41ddd0a8812393f08621d7391387753f7f7d7a825770cd64db71cd04df22f"
+      },
+      "out": "@skyfox7",
+      "source": "fn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@\", handle)\n}\n"
+    },
+    {
+      "args": [
+        "  Kai Lee  "
+      ],
+      "family": "trim:straight-line",
+      "id": "labels-reading--parcel",
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "parcel",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "8ef819a5b8640a073284b9379a850432fb6faa3661ce53ad7b5f4df847d4115f",
+        "source_sha256": "ef56e3c94edbfb7fbff4c9ee1dde9807f3773c2349b74ac2cd36d0c6bfd60f71"
+      },
+      "out": "For Kai Lee",
+      "source": "fn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For \", recipient)\n}\n"
+    },
+    {
+      "args": [
+        "Mill/Pond/Hill"
+      ],
+      "family": "replace:straight-line",
+      "id": "labels-reading--trail",
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "trail",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "f6e66b30a2158de17bee450fcfc9565c5b0af26cf0516cfc059da70b91b77847",
+        "source_sha256": "f4ab3de023d569145db0332865fce8a52ecb179a47140d8fe412beefeb2cbb51"
+      },
+      "out": "Mill to Pond to Hill",
+      "source": "fn main(route: str) {\n    print(text.replace(route, \"/\", \" to \"))\n}\n"
+    },
+    {
+      "args": [
+        "red kite"
+      ],
+      "family": "replace:straight-line",
+      "id": "labels-reading--paint",
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "paint",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "a752f4e062896f4ca83f962f64999f5efe8d46f91800ca59c73df20def03e2ba",
+        "source_sha256": "59b9c8ad845e14f329f071ef7796cf78a92e9c3e1f02a8a09c69027fcb06208a"
+      },
+      "out": "red kite\nblue kite",
+      "source": "fn main(toy: str) {\n    let painted = text.replace(toy, \"red\", \"blue\");\n    print(toy);\n    print(painted)\n}\n"
+    },
+    {
+      "args": [
+        "EX42"
+      ],
+      "family": "starts_with:choice",
+      "id": "labels-reading--train",
+      "operations": [
+        "starts_with"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "train",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "776926de85c7c1cf616cda53a30cd2971de79e9bc87c70a07b64a510756f25d6",
+        "source_sha256": "5f01ecd5ea6da1a258b6f1ebfaf847f839c8e0f22378355ca4064f26b5a9a5f1"
+      },
+      "out": "Express train",
+      "source": "fn main(ticket: str) {\n    if text.starts_with(ticket, \"EX\") {\n        print(\"Express train\")\n    } else {\n        print(\"Local train\")\n    }\n}\n"
+    },
+    {
+      "args": [
+        "cover.png"
+      ],
+      "family": "ends_with:choice",
+      "id": "labels-reading--audio",
+      "operations": [
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "audio",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "ef3f6b64c7a4f21f7240eb25f79c250f15e241dcadff5c86a02e33ea46733b69",
+        "source_sha256": "91d4fdbae907d9eff6c5d920010f38185cea89bb8fd6dcbe5f4f174488205d81"
+      },
+      "out": "cover.png\nSkip file",
+      "source": "fn main(file: str) {\n    print(file);\n    if text.ends_with(file, \".wav\") {\n        print(\"Play sound\")\n    } else {\n        print(\"Skip file\")\n    }\n}\n"
+    },
+    {
+      "args": [
+        "Book order"
+      ],
+      "family": "starts_with:choice",
+      "id": "labels-reading--ribbon",
+      "operations": [
+        "starts_with"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "ribbon",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "a4b7dcd487f7658d1445362b1b7f0dd87c40e7fcb52622162abc9eca946c9e9c",
+        "source_sha256": "ab9a1f2eece156787f1f6343b59af784767fa2c94a67f1a248906ffd478ca287"
+      },
+      "out": "Use plain paper",
+      "source": "fn main(label: str) {\n    let gift = text.starts_with(label, \"Gift\");\n    if gift {\n        print(\"Add a bow\")\n    } else {\n        print(\"Use plain paper\")\n    }\n}\n"
+    },
+    {
+      "args": [
+        "lake"
+      ],
+      "family": "ends_with:choice",
+      "id": "labels-reading--rhyme",
+      "operations": [
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+        "id": "rhyme",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "row_sha256": "ff595705b48cddcf7a35402220d5f8fc5ebf61f2855531cd9b9f357327990c53",
+        "source_sha256": "329ee3f25e60a35e522e2fec949323229f5128fdd8555dac04c10536b132a6a9"
+      },
+      "out": "lake ends like cake",
+      "source": "fn main(word: str) {\n    if text.ends_with(word, \"ake\") {\n        print(word, \" ends like cake\")\n    } else {\n        print(\"Try another word\")\n    }\n}\n"
+    },
+    {
+      "args": [
+        " west "
+      ],
+      "family": "trim+upper:straight-line",
+      "id": "focus-reading--tunnel",
+      "operations": [
+        "trim",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "tunnel",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "4f75cd6b03b74bfc3886873313c4b6afb46a4bcc458da2fcf823c43a48c72679",
+        "source_sha256": "d827ddb47691da2a02fb536de197b227da391145ae22c71e8a123a2e4b1a5c6c"
+      },
+      "out": "WEST exit",
+      "source": "fn main(side: str) {\n    let sign = text.trim(side);\n    print(text.upper(sign), \" exit\")\n}\n"
+    },
+    {
+      "args": [
+        "Jazz Night"
+      ],
+      "family": "lower+replace:straight-line",
+      "id": "focus-reading--poster",
+      "operations": [
+        "lower",
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "poster",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "8e9636a85b4ef5ef6ab3271b0d6b2a14d3a31dddf275fefd0f5e8c820413ff5c",
+        "source_sha256": "f652ad9f75de5002fbd004754818636f6874091f173ae1f0e543a4bda181882a"
+      },
+      "out": "jazz-night",
+      "source": "fn main(title: str) {\n    let words = text.lower(title);\n    print(text.replace(words, \" \", \"-\"))\n}\n"
+    },
+    {
+      "args": [
+        "Mina",
+        "Fox"
+      ],
+      "family": "slice:straight-line",
+      "id": "focus-reading--suitcase",
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "suitcase",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "e02d1592809e2a3665149b7a8f6c6e2036a862162a455bd15159cc618e09cf2e",
+        "source_sha256": "cef37f918f20f97d1efc89cb4dd19f6777184bec7aa5dc0f917c344fdfd47e3f"
+      },
+      "out": "MF",
+      "source": "fn main(first: str, last: str) {\n    print(text.slice(first, 0, 1), text.slice(last, 0, 1))\n}\n"
+    },
+    {
+      "args": [
+        "  comet "
+      ],
+      "family": "chars+trim:straight-line",
+      "id": "focus-reading--crossword",
+      "operations": [
+        "trim",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "crossword",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "07bc846a30908cc35137a84989cfebc6e252f1ed36b0e14408aa2c8096097038",
+        "source_sha256": "747934514eff855960c0b2897d60e56004d34a29ba546c0edc4e7a1e90ebdce6"
+      },
+      "out": "comet\n5",
+      "source": "fn main(answer: str) {\n    let word = text.trim(answer);\n    print(word);\n    print(text.chars(word))\n}\n"
+    },
+    {
+      "args": [
+        "oak"
+      ],
+      "family": "chars+repeat+upper:straight-line",
+      "id": "focus-reading--stamp",
+      "operations": [
+        "upper",
+        "repeat",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "stamp",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "123c1a6fa1c8585a6cadfbf0f7be26102ee4623f1e7d47aa61379f90446ae1af",
+        "source_sha256": "7310d1dbafa6020f70431dfaad52dd88b87c4cd3dd7d5648a10f26c50ac289a8"
+      },
+      "out": "OAK\n---",
+      "source": "fn main(mark: str) {\n    print(text.upper(mark));\n    print(text.repeat(\"-\", text.chars(mark)))\n}\n"
+    },
+    {
+      "args": [
+        "SUN.PNG"
+      ],
+      "family": "ends_with+lower:straight-line",
+      "id": "focus-reading--album",
+      "operations": [
+        "lower",
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "album",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "c25e04838418236b752582cbb942bd02b6bac32b32f454871dff2ce9d5200c68",
+        "source_sha256": "d4b53644ff0409b72c566a9cb448797ae08c188f69df7682fcad43a937ce38bb"
+      },
+      "out": "sun.png\ntrue",
+      "source": "fn main(photo: str) {\n    let name = text.lower(photo);\n    print(name);\n    print(text.ends_with(name, \".png\"))\n}\n"
+    },
+    {
+      "args": [
+        " 12 "
+      ],
+      "family": "trim:choice",
+      "id": "focus-reading--locker",
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "locker",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "8c7ddcf4d663c1274a7d4238109fa9b823e173d91bdc2c27008045c57338f927",
+        "source_sha256": "b82ef61146b90ce7f9e14266df4c6de74d2b9144da762c858ed969a56f171255"
+      },
+      "out": "Locker 12\nEven",
+      "source": "fn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker \", number);\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n"
+    },
+    {
+      "args": [
+        "Ivy"
+      ],
+      "family": "upper:helper",
+      "id": "focus-reading--medal",
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "medal",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "4451f0425beda35295cc9fda38b2870fd0a55f053736455c156451b0caf034d9",
+        "source_sha256": "d0ba6373ab4710793ad395448ebd69e37f692bd2b21f98f126d83cada11a4d8e"
+      },
+      "out": "Winner IVY",
+      "source": "fn main(name: str) {\n    print(\"Winner \", badge(name))\n}\n\nfn badge(winner: str) -> str {\n    text.upper(winner)\n}\n"
+    },
+    {
+      "args": [
+        "sky",
+        "9"
+      ],
+      "family": "slice+upper:helper",
+      "id": "focus-reading--flight",
+      "operations": [
+        "slice",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+        "id": "flight",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "row_sha256": "01c9c9256e498015f8fa74cb5e610e0d14dab1806bcb6cf012662d0c493c999f",
+        "source_sha256": "6b61845d6820914fcfdddb795b90c65d55640d03278276447b27db4a5ce8d798"
+      },
+      "out": "SK9",
+      "source": "fn airline(name: str) -> str {\n    let code = text.slice(name, 0, 2);\n    text.upper(code)\n}\n\nfn main(company: str, number: u16) {\n    print(airline(company), number)\n}\n"
+    },
+    {
+      "args": [
+        "Lake Trip"
+      ],
+      "family": "lower+replace:straight-line",
+      "id": "mixed-reading--filename",
+      "operations": [
+        "replace",
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "filename",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "c9e839c511c5ffcaa50b08cc3c3e9389a2e439bac9d136fc19acad318adfd3ca",
+        "source_sha256": "ecf5449008907542fd2430855dc21ccba6cb68fec65db6a84df1c8ee25d0a776"
+      },
+      "out": "lake-trip.jpg",
+      "source": "fn main(title: str) {\n    let stem = text.replace(text.lower(title), \" \", \"-\");\n    print(stem, \".jpg\")\n}\n"
+    },
+    {
+      "args": [
+        "September",
+        "18"
+      ],
+      "family": "slice:straight-line",
+      "id": "mixed-reading--calendar",
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "calendar",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "28789e33372337cbf9e79bfdb603dd45a2f223e3941637601e0c0e6ffdfb913e",
+        "source_sha256": "466b622849d4193693016c130c27abcd6bfd49e7a9f67469859936455be6d510"
+      },
+      "out": "Sep 18",
+      "source": "fn main(month: str, day: u32) {\n    print(text.slice(month, 0, 3), \" \", day)\n}\n"
+    },
+    {
+      "args": [
+        "plums, pears, figs"
+      ],
+      "family": "split+trim:straight-line",
+      "id": "mixed-reading--market",
+      "operations": [
+        "split",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "market",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "92a1a4e807503de75fbd7e9ec2a0573c56c50b4634939ba428f1d2ba7872cde6",
+        "source_sha256": "402cd87064873741d453de45e2fc3b7f9787f1dae96fc344b6931ddd2aebea6a"
+      },
+      "out": "3 kinds\nLast pick: figs",
+      "source": "fn main(fruit: str) {\n    let mut items: [str] = text.split(fruit, \",\");\n    print(len(items), \" kinds\");\n    print(\"Last pick: \", text.trim(items[len(items) - 1]))\n}\n"
+    },
+    {
+      "args": [
+        "Sam",
+        "Baker"
+      ],
+      "family": "slice:straight-line",
+      "id": "mixed-reading--directory",
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "directory",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "e98557e1175401fd5c329e71124079cbffd7ca17945b2b721eeed82e14505014",
+        "source_sha256": "6909540a09d7a0b3c24c74d5e17a04986c075b91bc1c4032857e170a57a0c706"
+      },
+      "out": "Baker, Sam\nS.B.",
+      "source": "fn main(first: str, last: str) {\n    print(last, \", \", first);\n    let initial = text.slice(first, 0, 1);\n    print(initial, \".\", text.slice(last, 0, 1), \".\")\n}\n"
+    },
+    {
+      "args": [
+        "Bring SUN Hats",
+        "sun"
+      ],
+      "family": "contains+lower:straight-line",
+      "id": "mixed-reading--find",
+      "operations": [
+        "lower",
+        "contains"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "find",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "c4d53af4420c382cf6176fb539a50f152a3d5fd2e0e498f2764c11a294552cb7",
+        "source_sha256": "eb7097677fc153a4fdc0b4c4e9de0c9e19fdb485e8ec98ea7bd9852f9a8ccf15"
+      },
+      "out": "true",
+      "source": "fn main(note: str, word: str) {\n    let message = text.lower(note);\n    print(text.contains(message, text.lower(word)))\n}\n"
+    },
+    {
+      "args": [
+        "Red",
+        "Blue",
+        "6"
+      ],
+      "family": "join+upper:helper",
+      "id": "mixed-reading--shelves",
+      "operations": [
+        "join",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "shelves",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "23c7fdd7a8a1b332412c567e7b1793b8a3b0a732a4b622ef609f5c0e5ff7abe4",
+        "source_sha256": "b3cb4741d1f79d76ea4522d4829e7f78666510ce4c94c9c34d44ced3e741ef56"
+      },
+      "out": "RED-6\nBLUE-7",
+      "source": "fn label(color: str) -> str {\n    text.join([text.upper(color), \"-\"])\n}\n\nfn main(top: str, bottom: str, first: u32) {\n    print(label(top), first);\n    print(label(bottom), first + 1)\n}\n"
+    },
+    {
+      "args": [
+        "Sea Green",
+        "sea-green"
+      ],
+      "family": "lower+replace:helper",
+      "id": "mixed-reading--palette",
+      "operations": [
+        "replace",
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "palette",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "cf6ee71008b95653a8a9e681e14d25f1723efb766ff15963c226ff523475db4a",
+        "source_sha256": "28c71d40d4c0a61dbfca2f89c5aee36ba99541dbf9adb849626eb9555519bd18"
+      },
+      "out": "true",
+      "source": "fn clean(color: str) -> str {\n    text.replace(text.lower(color), \" \", \"-\")\n}\n\nfn main(left: str, right: str) {\n    print(clean(left) == clean(right))\n}\n"
+    },
+    {
+      "args": [
+        "York",
+        "Leeds",
+        "Hull"
+      ],
+      "family": "join:straight-line",
+      "id": "mixed-reading--rail",
+      "operations": [
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+        "id": "rail",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "row_sha256": "7ef88520f5bd5d38c4e229c53225d6224393d9f4e704f4399a2952fa27a3e71c",
+        "source_sha256": "27f86a2acb43b8343156191c3240ff918a4fad01071dd11c3b7e30a28ca0515e"
+      },
+      "out": "York via Leeds to Hull",
+      "source": "fn main(start: str, change: str, stop: str) {\n    let route = text.join([start, \" via \", change, \" to \", stop]);\n    print(route)\n}\n"
+    },
+    {
+      "args": [
+        "balcony-16"
+      ],
+      "family": "slice+upper:straight-line",
+      "id": "compose-reading--theaterstub",
+      "operations": [
+        "upper",
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+        "id": "theaterstub",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "row_sha256": "191d968533d6ae2cba8f39755c773c0898ec3ffd6aa0fe648edcdfb3fb8520ef",
+        "source_sha256": "184f67508ed4d945ceb5d5af97af697b4b6e6c4b608ae13e28cb6bb77e9defc6"
+      },
+      "out": "BAL",
+      "source": "fn main(section: str) {\n    print(text.upper(text.slice(section, 0, 3)))\n}\n"
+    },
+    {
+      "args": [
+        "  Brown Rice  "
+      ],
+      "family": "chars+trim:straight-line",
+      "id": "compose-reading--pantryshelf",
+      "operations": [
+        "trim",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+        "id": "pantryshelf",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "row_sha256": "cc9db240b870f1b1f48a52584efc3bc6ec34d2f74eb342018166ddeadd77c714",
+        "source_sha256": "a84be331286795bd3b5d93eddcc99f532582b747b9d4502f8f16a6b4a82cee33"
+      },
+      "out": "Brown Rice\n10",
+      "source": "fn main(food: str) {\n    let name = text.trim(food);\n    print(name);\n    print(text.chars(name))\n}\n"
+    },
+    {
+      "args": [
+        "Go!"
+      ],
+      "family": "repeat+upper:straight-line",
+      "id": "compose-reading--cheer",
+      "operations": [
+        "repeat",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+        "id": "cheer",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "row_sha256": "ec87d4d1ce266f7f5d054016925d5a2a5b7237dde37652f0239d0378417954af",
+        "source_sha256": "f75424422701bf1815b4c4283696010c588ec89ab1efb77a62960c5030d6e5f9"
+      },
+      "out": "GO!GO!GO!",
+      "source": "fn main(shout: str) {\n    print(text.repeat(text.upper(shout), 3))\n}\n"
+    },
+    {
+      "args": [
+        "Call MAX after lunch"
+      ],
+      "family": "contains+lower:straight-line",
+      "id": "compose-reading--phonememo",
+      "operations": [
+        "lower",
+        "contains"
+      ],
+      "origin": {
+        "file_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+        "id": "phonememo",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "row_sha256": "c7916a3984d333322a84a20877e4d3db5d432d1f77b6d4174bfa2acab79fd114",
+        "source_sha256": "80abd4f55c4f4a15130277f272aca27b56e0131c5f4abe881a2cff02f2188107"
+      },
+      "out": "call max after lunch\ntrue",
+      "source": "fn main(note: str) {\n    let message = text.lower(note);\n    print(message);\n    print(text.contains(message, \"max\"))\n}\n"
+    },
+    {
+      "args": [
+        "piñata"
+      ],
+      "family": "bytes+replace:straight-line",
+      "id": "fresh-reading-v2--reading--pinata",
+      "operations": [
+        "replace",
+        "bytes"
+      ],
+      "origin": {
+        "file_sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+        "id": "pinata",
+        "path": "benchmarks/open-model/fresh-reading-v2/reading.json",
+        "row_sha256": "b55faba0c4015fda9f7300c073ffe4256f16c3f11e8417dc84feaf95c8d3a862",
+        "source_sha256": "fb8d453e31e328d1468e67112280cfd0dd84f4014c42a222f7deaf4fcdf372b8"
+      },
+      "out": "7\n6",
+      "source": "fn main(word: str) {\n    let plain = text.replace(word, \"ñ\", \"n\");\n    print(text.bytes(word));\n    print(text.bytes(plain))\n}\n"
+    },
+    {
+      "args": [
+        "Lake",
+        "Hills"
+      ],
+      "family": "bytes:loop",
+      "id": "blind-reading--typeface",
+      "operations": [
+        "bytes"
+      ],
+      "origin": {
+        "file_sha256": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+        "id": "typeface",
+        "path": "benchmarks/open-model/blind-reading.json",
+        "row_sha256": "3425c4afa9bfd421cd14c61cd6e7c48c2ff094da9787a050159752d75a221f2d",
+        "source_sha256": "69d707cd4226323a9d31d9498dd93150ccb3807f1fe0714720d2d71824f8bb63"
+      },
+      "out": "4\n5",
+      "source": "fn main(left: str, right: str) {\n    let words = [left, right];\n    for word in words {\n        print(text.bytes(word));\n    }\n}\n"
+    }
+  ],
+  "repair": [
+    {
+      "cases": [
+        [
+          [
+            "ping"
+          ],
+          "4\n4"
+        ],
+        [
+          [
+            "façade"
+          ],
+          "6\n7"
+        ],
+        [
+          [
+            "金山"
+          ],
+          "2\n6"
+        ],
+        [
+          [
+            "a bç"
+          ],
+          "4\n5"
+        ],
+        [
+          [
+            "📚✨"
+          ],
+          "2\n7"
+        ],
+        [
+          [
+            "é"
+          ],
+          "2\n3"
+        ]
+      ],
+      "family": "bytes+chars:straight-line",
+      "id": "blind-writing--length",
+      "mutation": {
+        "call_index": 0,
+        "op": "bytes",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "chars",
+        "bytes"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "length",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "6f8fe8cf2d3cfecb6ec15f473ae3012466c8380d5e99dc6752de45eecd0f0ca2",
+        "source_sha256": "c3da73dba5b0de6529bc85015c8b6c92c3e1d6514d8ce56b862e0d6aa499346c"
+      },
+      "param_names": [
+        "message"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(message: str) {\n    print(text.chars(message));\n    print(text.bytes(message))\n}\n",
+      "task": "Write a Blasto program whose main takes one command-line argument named message (str). For a single line of Unicode text, print the number of Unicode scalar values on line one and the UTF-8 byte count on line two as integers. Include spaces. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "map.png"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "PORTRAIT.JpG"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "logo.PNG"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "1.jpg.bak"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "xjpeg"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "plainjpg"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "a.jpeg"
+          ],
+          "Other"
+        ]
+      ],
+      "family": "ends_with+lower:choice",
+      "id": "blind-writing--photo",
+      "mutation": {
+        "call_index": 0,
+        "op": "lower",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "lower",
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "photo",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "d22c552806745c4305445215cec65d6c65e0bc0f834b09e8f1193cb660f37df6",
+        "source_sha256": "4bc026ed2b0856055440884a6ff8c46cdc348ab9ffb1717d1525a5fdede341b5"
+      },
+      "param_names": [
+        "name"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(name: str) {\n    let file = text.lower(name);\n    print(if text.ends_with(file, \".jpg\") || text.ends_with(file, \".png\") { \"Photo\" } else { \"Other\" })\n}\n",
+      "task": "Write a Blasto program whose main takes one command-line argument named name (str). An ASCII filename is a photo if it ends with .jpg or .png, ignoring case. Print exactly Photo for a photo or Other otherwise, on one line. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Harbor",
+            "3"
+          ],
+          "Har"
+        ],
+        [
+          [
+            "月光",
+            "1"
+          ],
+          "月"
+        ],
+        [
+          [
+            "ABC",
+            "3"
+          ],
+          "ABC"
+        ],
+        [
+          [
+            "z",
+            "30"
+          ],
+          "z"
+        ],
+        [
+          [
+            "Málaga",
+            "2"
+          ],
+          "Má"
+        ],
+        [
+          [
+            "🌱Leaf",
+            "2"
+          ],
+          "🌱L"
+        ]
+      ],
+      "family": "slice:straight-line",
+      "id": "blind-writing--preview",
+      "mutation": {
+        "call_index": 0,
+        "op": "slice",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "preview",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "50796b047d72f1000d8994102cb9a411c4ee3bcb0118922e11bfb2fd4d9e98d6",
+        "source_sha256": "5e71d9fbcf98e5507ec3f8929b2ea135a7f8ebacab5bec5c02058dc26fb51276"
+      },
+      "param_names": [
+        "title",
+        "limit"
+      ],
+      "params": [
+        "str",
+        "i64"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(title: str, limit: i64) {\n    print(text.slice(title, 0, limit))\n}\n",
+      "task": "Write a Blasto program whose main takes the command-line arguments title (str), limit (i64) in that order. The title is a nonempty word without whitespace. The limit is a length from 1 to 30 in Unicode scalar values. Print the title on one line, cutting it off at that length if longer. Add no ellipsis. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "=",
+            "7"
+          ],
+          "======="
+        ],
+        [
+          [
+            "::",
+            "1"
+          ],
+          "::"
+        ],
+        [
+          [
+            "[]",
+            "3"
+          ],
+          "[][][]"
+        ],
+        [
+          [
+            "!*",
+            "5"
+          ],
+          "!*!*!*!*!*"
+        ],
+        [
+          [
+            "~",
+            "12"
+          ],
+          "~~~~~~~~~~~~"
+        ]
+      ],
+      "family": "repeat:straight-line",
+      "id": "blind-writing--divider",
+      "mutation": {
+        "call_index": 0,
+        "op": "repeat",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "repeat"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "divider",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "312b64647de9e9875a6437a096391c60145f1ccd040845d4e5fa66df6163e7b1",
+        "source_sha256": "e56b40049c5477498f9b2ccc48ff46c522f63967c7189dc21438040cd0a272a6"
+      },
+      "param_names": [
+        "pattern",
+        "copies"
+      ],
+      "params": [
+        "str",
+        "i64"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(pattern: str, copies: i64) {\n    print(text.repeat(pattern, copies))\n}\n",
+      "task": "Write a Blasto program whose main takes the command-line arguments pattern (str), copies (i64) in that order. The inputs give a short punctuation pattern and a repetition count from 1 to 12. Print that many copies of the pattern on one line with no separators. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Mark,Marc,Mark",
+            "Mark"
+          ],
+          "2"
+        ],
+        [
+          [
+            "Ali,Alison,ali",
+            "Ali"
+          ],
+          "1"
+        ],
+        [
+          [
+            "Kim",
+            "Kim"
+          ],
+          "1"
+        ],
+        [
+          [
+            "June,July",
+            "May"
+          ],
+          "0"
+        ],
+        [
+          [
+            "Noa,Noa,Noa",
+            "Noa"
+          ],
+          "3"
+        ]
+      ],
+      "family": "split:loop",
+      "id": "blind-writing--tally",
+      "mutation": {
+        "call_index": 0,
+        "op": "split",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "split"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "tally",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "7cc4268f00d4dd6eeeddc6b6d628dae1ef67ed546e24f92688d12222f37857c5",
+        "source_sha256": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512"
+      },
+      "param_names": [
+        "votes",
+        "choice"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(votes: str, choice: str) {\n    let mut names: [str] = text.split(votes, \",\");\n    let mut count = 0;\n    for name in names {\n        if name == choice {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+      "task": "Write a Blasto program whose main takes the command-line arguments votes (str), choice (str) in that order. The votes argument contains 1 to 20 single-word names separated by commas with no spaces. The choice is one name. Print how many votes exactly match the choice as one integer on one line. Matching is case-sensitive. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  Lima ",
+            "Hill Rd"
+          ],
+          "Lima, Hill Rd"
+        ],
+        [
+          [
+            "Dijon",
+            "Rue Nord"
+          ],
+          "Dijon, Rue Nord"
+        ],
+        [
+          [
+            " São Paulo",
+            "Rua A"
+          ],
+          "São Paulo, Rua A"
+        ],
+        [
+          [
+            "York\t",
+            "Gate 8"
+          ],
+          "York, Gate 8"
+        ],
+        [
+          [
+            "New  Town  ",
+            "B"
+          ],
+          "New  Town, B"
+        ]
+      ],
+      "family": "trim:straight-line",
+      "id": "cards-writing--parcel",
+      "mutation": {
+        "call_index": 0,
+        "op": "trim",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "parcel",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "e17e38fea1b89458199a9e3b77b7937040671b030bfa8edcac7a45fb390d7bbe",
+        "source_sha256": "e471e91d71d3c5c7817df241d4f79478161fafd5e916c4a44bd3b0f1c86c0770"
+      },
+      "param_names": [
+        "town",
+        "street"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(town: str, street: str) {\n    print(text.trim(town), \", \", street)\n}\n",
+      "task": "Write a Blasto program with main taking town (str) then street (str). Print one line. Remove spaces and tabs from both ends of town. Print the cleaned town, a comma, one space and street unchanged."
+    },
+    {
+      "cases": [
+        [
+          [
+            "bears",
+            "Lin"
+          ],
+          "Lin (BEARS)"
+        ],
+        [
+          [
+            "F.c.",
+            "Ali"
+          ],
+          "Ali (F.C.)"
+        ],
+        [
+          [
+            "étoile",
+            "Mia"
+          ],
+          "Mia (éTOILE)"
+        ],
+        [
+          [
+            "red fox",
+            "Bo Li"
+          ],
+          "Bo Li (RED FOX)"
+        ],
+        [
+          [
+            "U12",
+            "Öz"
+          ],
+          "Öz (U12)"
+        ]
+      ],
+      "family": "upper:straight-line",
+      "id": "cards-writing--jersey",
+      "mutation": {
+        "call_index": 0,
+        "op": "upper",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "jersey",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "857ae5600cfb543c1fb650a255cb99b0f27f1c19390e8ecf508115953c9fc978",
+        "source_sha256": "e512f0ba4aa2a8e22d3a96dd613c4e799d2236dc0b461c01ffdedc065ad66dcf"
+      },
+      "param_names": [
+        "team",
+        "player"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(team: str, player: str) {\n    print(player, \" (\", text.upper(team), \")\")\n}\n",
+      "task": "Write a Blasto program with main taking team (str) then player (str). Print one line. Print player unchanged, one space and team in parentheses. Change only the letters a through z in team to uppercase. Leave no spaces inside the parentheses except those already in team."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Blue_Bay",
+            "Mira"
+          ],
+          "Blue Bay by Mira"
+        ],
+        [
+          [
+            "Fly",
+            "Lea_S"
+          ],
+          "Fly by Lea_S"
+        ],
+        [
+          [
+            "a__b",
+            "Élo"
+          ],
+          "a  b by Élo"
+        ],
+        [
+          [
+            "In_The_Woods",
+            "W"
+          ],
+          "In The Woods by W"
+        ],
+        [
+          [
+            "雨_音",
+            "Kai"
+          ],
+          "雨 音 by Kai"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "cards-writing--track",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "track",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "2bdb998069e6db44e5487f1700250f7d21cb5738eb9fb792d9dc79cc996c75be",
+        "source_sha256": "0523d771918eef418d370629a050994e7a344b823762c333914cf147ceab92e4"
+      },
+      "param_names": [
+        "title",
+        "artist"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(title: str, artist: str) {\n    print(text.replace(title, \"_\", \" \"), \" by \", artist)\n}\n",
+      "task": "Write a Blasto program with main taking title (str) then artist (str). Print one line. In title, replace each underscore with one space. Print the result, one space, the word \"by\", one space and artist unchanged."
+    },
+    {
+      "cases": [
+        [
+          [
+            "2024",
+            "Sea Day"
+          ],
+          "2024-Sea-Day"
+        ],
+        [
+          [
+            "1990",
+            "May"
+          ],
+          "1990-May"
+        ],
+        [
+          [
+            "2001",
+            "Été  Bleu"
+          ],
+          "2001-Été--Bleu"
+        ],
+        [
+          [
+            "2022",
+            "A B C"
+          ],
+          "2022-A-B-C"
+        ],
+        [
+          [
+            "2025",
+            "Hi_there"
+          ],
+          "2025-Hi_there"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "cards-writing--folder",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "folder",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "75001eab645a49d8f93fa42b61dfd298868791f47bbf35ea88d07cc42b930dc4",
+        "source_sha256": "6a3c14a2bdad2bf99b49ea15f8586c34270797ef651533bf0bf229c9c0857243"
+      },
+      "param_names": [
+        "year",
+        "album"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(year: str, album: str) {\n    print(year, \"-\", text.replace(album, \" \", \"-\"))\n}\n",
+      "task": "Write a Blasto program with main taking year (str) then album (str). Print one line. Print year unchanged, a hyphen and album with every ordinary space replaced by a hyphen. Add no spaces."
+    },
+    {
+      "cases": [
+        [
+          [
+            " aa ",
+            "Fox"
+          ],
+          "[AA] Fox"
+        ],
+        [
+          [
+            "b9",
+            "Max Ltd"
+          ],
+          "[B9] Max Ltd"
+        ],
+        [
+          [
+            "éx ",
+            "André"
+          ],
+          "[éX] André"
+        ],
+        [
+          [
+            " A c",
+            "Li"
+          ],
+          "[A C] Li"
+        ],
+        [
+          [
+            "  ",
+            "N"
+          ],
+          "[] N"
+        ]
+      ],
+      "family": "trim+upper:straight-line",
+      "id": "cards-writing--stamp",
+      "mutation": {
+        "call_index": 0,
+        "op": "trim",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "stamp",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "c5028184dbb9880b06654f574eacdb5d08b21dc713e108c9b3e37b8b7786c60e",
+        "source_sha256": "09c8c64c82c424ed20035ec0d116eacf84df59582200172f4283e987c7ce74cc"
+      },
+      "param_names": [
+        "code",
+        "maker"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(code: str, maker: str) {\n    print(\"[\", text.upper(text.trim(code)), \"] \", maker)\n}\n",
+      "task": "Write a Blasto program with main taking code (str) then maker (str). Print one line. Print code in square brackets, one space and maker unchanged. Before printing code, remove spaces and tabs from both ends and change letters a through z to uppercase."
+    },
+    {
+      "cases": [
+        [
+          [
+            "soup",
+            "1"
+          ],
+          "SOUP\nServes 1"
+        ],
+        [
+          [
+            "crêpes",
+            "2"
+          ],
+          "CRêPES\nServes 2"
+        ],
+        [
+          [
+            "Mac Pie",
+            "3"
+          ],
+          "MAC PIE\nServes 3"
+        ],
+        [
+          [
+            "BBQ",
+            "12"
+          ],
+          "BBQ\nServes 12"
+        ],
+        [
+          [
+            "米",
+            "4"
+          ],
+          "米\nServes 4"
+        ]
+      ],
+      "family": "upper:straight-line",
+      "id": "cards-writing--supper",
+      "mutation": {
+        "call_index": 0,
+        "op": "upper",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "supper",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "8640048cb9626307d8b8580400f46e9fb2e950085c8c4a32e134ac17447eded9",
+        "source_sha256": "faa5247f09d1dd15ad953eb25f12362b88566f16fa0c080b846ceeccd14eb69e"
+      },
+      "param_names": [
+        "dish",
+        "portions"
+      ],
+      "params": [
+        "str",
+        "u32"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves \", portions)\n}\n",
+      "task": "Write a Blasto program with main taking dish (str) then portions (u32). Print exactly two lines. First print dish with letters a through z in uppercase. Then print \"Serves\", one space and portions."
+    },
+    {
+      "cases": [
+        [
+          [
+            "a.b"
+          ],
+          "a.b\na/b"
+        ],
+        [
+          [
+            "X"
+          ],
+          "X\nX"
+        ],
+        [
+          [
+            "1.2.3"
+          ],
+          "1.2.3\n1/2/3"
+        ],
+        [
+          [
+            "à..b"
+          ],
+          "à..b\nà//b"
+        ],
+        [
+          [
+            ".end."
+          ],
+          ".end.\n/end/"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "cards-writing--proof",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "proof",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "d2ed1dfceb2e046feec1a7108b32373116015ddc9719967b035e7d8b5257e65c",
+        "source_sha256": "23eb46a5ded5d740014bf0b5312a343f4f6a5f4de7f1484c9f579ca593beb503"
+      },
+      "param_names": [
+        "word"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(word: str) {\n    print(word);\n    print(text.replace(word, \".\", \"/\"))\n}\n",
+      "task": "Write a Blasto program with main taking word (str). Print exactly two lines. First print word unchanged. Then print it with each period replaced by a slash. Add no other characters."
+    },
+    {
+      "cases": [
+        [
+          [
+            "MIKE"
+          ],
+          "MIKE?\n@mike"
+        ],
+        [
+          [
+            "Aki"
+          ],
+          "Aki?\n@aki"
+        ],
+        [
+          [
+            "ÉLO"
+          ],
+          "ÉLO?\n@Élo"
+        ],
+        [
+          [
+            "fox"
+          ],
+          "fox?\n@fox"
+        ],
+        [
+          [
+            "J2_B"
+          ],
+          "J2_B?\n@j2_b"
+        ]
+      ],
+      "family": "lower:straight-line",
+      "id": "cards-writing--nickname",
+      "mutation": {
+        "call_index": 0,
+        "op": "lower",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "nickname",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "385a9737d1cbfbe201f5f5348e4e4b6ee81eb29c51bce5e0bf2d7f3ea6e0bd9c",
+        "source_sha256": "317120a58432a28a6398072f51a006a8518248f6cbdda21a188782d06407ce32"
+      },
+      "param_names": [
+        "name"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(name: str) {\n    print(name, \"?\");\n    print(\"@\", text.lower(name))\n}\n",
+      "task": "Write a Blasto program with main taking name (str). Print exactly two lines. First print name unchanged followed immediately by a question mark. Then print an at sign followed immediately by name with letters A through Z in lowercase."
+    },
+    {
+      "cases": [
+        [
+          [
+            "lake.jpg"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "A.JPG"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "cat.jpg.txt"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "é.jpg"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "jpg"
+          ],
+          "Other"
+        ]
+      ],
+      "family": "ends_with:choice",
+      "id": "cards-writing--pictures",
+      "mutation": {
+        "call_index": 0,
+        "op": "ends_with",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "pictures",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "380b92d982e62ff18c5bf3d6faed20f4d07d81dc5cbfaf3c9ffa66bd5e01c32f",
+        "source_sha256": "082e307c000f512886009edd0da8c8b02eee6941b645ecba56c2034854534504"
+      },
+      "param_names": [
+        "file"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(file: str) {\n    print(if text.ends_with(file, \".jpg\") { \"Photo\" } else { \"Other\" })\n}\n",
+      "task": "Write a Blasto program with main taking file (str). Print one line with exactly \"Photo\" if file ends with the exact lowercase suffix \".jpg\". Otherwise print exactly \"Other\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "nut bar"
+          ],
+          "Check"
+        ],
+        [
+          [
+            "peanut"
+          ],
+          "Check"
+        ],
+        [
+          [
+            "NUT"
+          ],
+          "Clear"
+        ],
+        [
+          [
+            "café"
+          ],
+          "Clear"
+        ],
+        [
+          [
+            "donuts"
+          ],
+          "Check"
+        ]
+      ],
+      "family": "contains:choice",
+      "id": "cards-writing--diet",
+      "mutation": {
+        "call_index": 0,
+        "op": "contains",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "contains"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "diet",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "44f1d3bf23745d02f3cdb049193c0a9454cfb11c2e8f8341528bdcbdb7238fe5",
+        "source_sha256": "218272f8a01a663796dbc3af9d016379993416eead7a861e059226c5a8c039ce"
+      },
+      "param_names": [
+        "menu"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(menu: str) {\n    print(if text.contains(menu, \"nut\") { \"Check\" } else { \"Clear\" })\n}\n",
+      "task": "Write a Blasto program with main taking menu (str). Print one line with exactly \"Check\" if menu contains the exact lowercase letters \"nut\" together anywhere. Otherwise print exactly \"Clear\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "news"
+          ],
+          "NEWS"
+        ],
+        [
+          [
+            "Tea Time"
+          ],
+          "TEA TIME"
+        ],
+        [
+          [
+            "Déjà"
+          ],
+          "DéJà"
+        ],
+        [
+          [
+            "STOP"
+          ],
+          "STOP"
+        ],
+        [
+          [
+            "b4!"
+          ],
+          "B4!"
+        ]
+      ],
+      "family": "upper:helper",
+      "id": "cards-writing--headline",
+      "mutation": {
+        "call_index": 0,
+        "op": "upper",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "headline",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "7c3c8f8ed2bc4942e8bdc973fd174a63cdd3a07754ddee53ca606412653e4d91",
+        "source_sha256": "aa7d93fc987231a1b7f7171ca93e9a6bc0f39e3e64718cc665aec101de1cafef"
+      },
+      "param_names": [
+        "title"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": "fn loud(title: str) -> str !pure",
+      "required_helpers": [
+        "loud"
+      ],
+      "requires_loop": false,
+      "source": "fn loud(title: str) -> str !pure {\n    text.upper(title)\n}\n\nfn main(title: str) {\n    print(loud(title))\n}\n",
+      "task": "Write a Blasto program with main taking title (str). Define one pure helper named loud taking title (str) and returning str. It must return title with letters a through z changed to uppercase and all other characters unchanged. In main, call loud with the inputs in order and print only its result on one line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Teal",
+            "  WOOL "
+          ],
+          "Teal wool"
+        ],
+        [
+          [
+            "Ice Blue",
+            "Cotton  "
+          ],
+          "Ice Blue cotton"
+        ],
+        [
+          [
+            "RED",
+            "  Merino Blend"
+          ],
+          "RED merino blend"
+        ],
+        [
+          [
+            "Plum",
+            "Silk"
+          ],
+          "Plum silk"
+        ],
+        [
+          [
+            "Sea Green",
+            "  NYLON-6  "
+          ],
+          "Sea Green nylon-6"
+        ]
+      ],
+      "family": "lower+trim:straight-line",
+      "id": "compose-writing--yarnbin",
+      "mutation": {
+        "call_index": 0,
+        "op": "lower",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "lower",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+        "id": "yarnbin",
+        "path": "benchmarks/open-model/compose-writing.json",
+        "row_sha256": "61687407d847cb8f76c7f2231d74e9d0cd698e918f667015bd9d716b4e92f79d",
+        "source_sha256": "1492476c437df585234dcd8fa0629efd6802f02c93803596d7d1869332b9fa40"
+      },
+      "param_names": [
+        "color",
+        "fiber"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(color: str, fiber: str) {\n    print(color, \" \", text.lower(text.trim(fiber)))\n}\n",
+      "task": "Label a yarn bin. Give main two inputs in this order, color as a str and fiber as a str. Trim spaces from both ends of fiber and change its letters to lowercase. Print color unchanged, one space and the cleaned fiber on one line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  kzm  ",
+            "Oak Hill"
+          ],
+          "Oak Hill - KZM"
+        ],
+        [
+          [
+            "wave 7 ",
+            "New Port"
+          ],
+          "New Port - WAVE 7"
+        ],
+        [
+          [
+            "   wPqr",
+            "Newton"
+          ],
+          "Newton - WPQR"
+        ],
+        [
+          [
+            "fm10",
+            "Elm"
+          ],
+          "Elm - FM10"
+        ],
+        [
+          [
+            " Radio  One ",
+            "Fox Lake"
+          ],
+          "Fox Lake - RADIO  ONE"
+        ]
+      ],
+      "family": "trim+upper:straight-line",
+      "id": "compose-writing--radiocall",
+      "mutation": {
+        "call_index": 0,
+        "op": "upper",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+        "id": "radiocall",
+        "path": "benchmarks/open-model/compose-writing.json",
+        "row_sha256": "c42e9c2eb8decdea45960ac25d6e4864caed95c7dd12e576ab9517e4cd770864",
+        "source_sha256": "0f8dece38b9862b59a5b763c852946e7f3edb9c515b0510b6677a65eb1e63522"
+      },
+      "param_names": [
+        "station",
+        "city"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(station: str, city: str) {\n    print(city, \" - \", text.upper(text.trim(station)))\n}\n",
+      "task": "Prepare a radio station listing. The function main receives station as a str followed by city as a str. Trim spaces from both ends of station and convert its letters to uppercase. Print city unchanged, \" - \" and the cleaned station on a single line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  Carrot  ",
+            "Club"
+          ],
+          "Club\nCarrot"
+        ],
+        [
+          [
+            "Pea ",
+            "Cheese Melt"
+          ],
+          "Cheese Melt\nPea"
+        ],
+        [
+          [
+            "  Bean Stew",
+            "Egg Salad"
+          ],
+          "Egg Salad\nBean Stew"
+        ],
+        [
+          [
+            "Tomato",
+            "BLT"
+          ],
+          "BLT\nTomato"
+        ],
+        [
+          [
+            "  Wild  Rice ",
+            "Ham & Brie"
+          ],
+          "Ham & Brie\nWild  Rice"
+        ]
+      ],
+      "family": "trim:straight-line",
+      "id": "compose-writing--lunchcard",
+      "mutation": {
+        "call_index": 0,
+        "op": "trim",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+        "id": "lunchcard",
+        "path": "benchmarks/open-model/compose-writing.json",
+        "row_sha256": "56966ac5aa826204942a63ee7de66ab185fd2767c7474c77543e423afd28d1fe",
+        "source_sha256": "d245a50d6ddebbb5cea272b1a24a49b5ca20319ec4cfb763af6ae0c2ff334523"
+      },
+      "param_names": [
+        "soup",
+        "sandwich"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(soup: str, sandwich: str) {\n    print(sandwich);\n    print(text.trim(soup))\n}\n",
+      "task": "Write a two-line lunch special. The function main should take soup and then sandwich, both of type str. Print sandwich as given on the first line. On the second line print soup with spaces removed from both ends. Keep all spaces between words."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Basil",
+            "Full Sun"
+          ],
+          "Basil\nfull sun"
+        ],
+        [
+          [
+            "Rose",
+            "WATER DAILY"
+          ],
+          "Rose\nwater daily"
+        ],
+        [
+          [
+            "Mint",
+            "keep moist"
+          ],
+          "Mint\nkeep moist"
+        ],
+        [
+          [
+            "Aloe Vera",
+            "Water 2x Monthly"
+          ],
+          "Aloe Vera\nwater 2x monthly"
+        ],
+        [
+          [
+            "Fern",
+            "SHADE!"
+          ],
+          "Fern\nshade!"
+        ]
+      ],
+      "family": "lower:straight-line",
+      "id": "compose-writing--plantnotes",
+      "mutation": {
+        "call_index": 0,
+        "op": "lower",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+        "id": "plantnotes",
+        "path": "benchmarks/open-model/compose-writing.json",
+        "row_sha256": "54cdbf1db33fa8d1bae14a49374a0d2554e6652555c285a9a105d0e5374c4b1c",
+        "source_sha256": "7bb2de58f976af5e238a163b7ccdcb038eaefe2ca7d03c81b2b9973b6369ef30"
+      },
+      "param_names": [
+        "plant",
+        "care"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(plant: str, care: str) {\n    print(plant);\n    print(text.lower(care))\n}\n",
+      "task": "Create a two-line plant marker. The function main takes plant as a str followed by care as a str. Print plant unchanged on the first line. Print care in lowercase on the second line, with no added text."
+    },
+    {
+      "cases": [
+        [
+          [
+            " Lee ",
+            "Sol"
+          ],
+          "LEE\nSOL"
+        ],
+        [
+          [
+            "Ng",
+            "  Jo "
+          ],
+          "NG\nJO"
+        ],
+        [
+          [
+            "Van Dyke",
+            "Hill  "
+          ],
+          "VAN DYKE\nHILL"
+        ],
+        [
+          [
+            "  McKay",
+            "De la Cruz"
+          ],
+          "MCKAY\nDE LA CRUZ"
+        ],
+        [
+          [
+            "BLACK",
+            "white"
+          ],
+          "BLACK\nWHITE"
+        ]
+      ],
+      "family": "trim+upper:helper",
+      "id": "mixed-writing--surnames",
+      "mutation": {
+        "call_index": 0,
+        "op": "upper",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "upper",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+        "id": "surnames",
+        "path": "benchmarks/open-model/mixed-writing.json",
+        "row_sha256": "70ae568efa5d66a60a88f49f38c1788ef61f476267502c78f83c9cf6c2aa6e02",
+        "source_sha256": "53299098ff30a646ff83a839b48fb187dd5cb2a8348408cbb18561b0c3f394db"
+      },
+      "param_names": [
+        "first",
+        "second"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": "fn tidy(name: str) -> str !pure",
+      "required_helpers": [
+        "tidy"
+      ],
+      "requires_loop": false,
+      "source": "fn tidy(name: str) -> str !pure {\n    text.upper(text.trim(name))\n}\n\nfn main(first: str, second: str) {\n    print(tidy(first));\n    print(tidy(second))\n}\n",
+      "task": "Give main first (str) and second (str), two surnames. Write a helper named tidy that takes one name (str) and returns it in uppercase without spaces at either end (str). Call tidy on each surname and print the two results in order on separate lines."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Open"
+          ],
+          "4"
+        ],
+        [
+          [
+            "Now on sale"
+          ],
+          "11"
+        ],
+        [
+          [
+            "Café!"
+          ],
+          "5"
+        ],
+        [
+          [
+            " A  B "
+          ],
+          "6"
+        ],
+        [
+          [
+            "Sí"
+          ],
+          "2"
+        ]
+      ],
+      "family": "chars:straight-line",
+      "id": "mixed-writing--signlength",
+      "mutation": {
+        "call_index": 0,
+        "op": "chars",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+        "id": "signlength",
+        "path": "benchmarks/open-model/mixed-writing.json",
+        "row_sha256": "ed42cdce3f5add2df32f6880512ac34bc333453af6fc67e54722eb9c40320f11",
+        "source_sha256": "4d6c3331c8806ce353938a855b553ad09572a905646a56e5602f6aeee34a1e8e"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(slogan: str) {\n    print(text.chars(slogan))\n}\n",
+      "task": "Give main a slogan (str). Print the number of characters in the slogan. Count each space and each accented letter as one character."
+    },
+    {
+      "cases": [
+        [
+          [
+            "mix egg and egg",
+            "egg",
+            "tofu"
+          ],
+          "mix tofu and tofu"
+        ],
+        [
+          [
+            "Milk + milk*",
+            "milk",
+            "oats"
+          ],
+          "Milk + milk*"
+        ],
+        [
+          [
+            "*15 g salt",
+            " g",
+            ""
+          ],
+          "*15 salt"
+        ],
+        [
+          [
+            "banana",
+            "ana",
+            "X"
+          ],
+          "bXna"
+        ],
+        [
+          [
+            "add ice",
+            "",
+            "ice"
+          ],
+          "add ice"
+        ]
+      ],
+      "family": "ends_with+replace:choice",
+      "id": "paired-writing--substitute",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "ends_with",
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "substitute",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "2379155a8c7f82e80104ec48aad19513499bbedd8d65d7a50a83431184adea50",
+        "source_sha256": "340131d59017d3792583d1407040617fc344b11d8084db2f9bcac8c9c7717e57"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(recipe: str, search: str, substitute: str) {\n    let locked = text.ends_with(recipe, \"*\");\n    print(if locked { recipe } else { text.replace(recipe, search, substitute) })\n}\n",
+      "task": "Have main take three str arguments in order, a recipe, a search string and a substitute. If the recipe ends in an asterisk or the search is empty, print the original recipe. Otherwise replace every exact non-overlapping match from left to right and print the result."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  Leo "
+          ],
+          "@leo"
+        ],
+        [
+          [
+            " @RIN "
+          ],
+          "@rin"
+        ],
+        [
+          [
+            "A@B"
+          ],
+          "@a@b"
+        ],
+        [
+          [
+            "@@Hill"
+          ],
+          "@@hill"
+        ],
+        [
+          [
+            "   "
+          ],
+          "@"
+        ]
+      ],
+      "family": "join+lower+starts_with+trim:choice",
+      "id": "paired-writing--handle",
+      "mutation": {
+        "call_index": 0,
+        "op": "starts_with",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "lower",
+        "trim",
+        "starts_with",
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "handle",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "c473752f3827a81560d459211c3e95dce1dd7dc1dcec1bc18d8ebbab8a15e31f",
+        "source_sha256": "2cd56f0ffa171cdd8177c103c902a79adfe57403849d5b4f517f0c21d33b24fc"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(username: str) {\n    let user = text.lower(text.trim(username));\n    print(if text.starts_with(user, \"@\") { user } else { text.join([\"@\", user]) })\n}\n",
+      "task": "Have main take a club username as str. Trim outer whitespace and lowercase ASCII letters. Print the result with an @ added at the front only if it does not already start with @."
+    },
+    {
+      "cases": [
+        [
+          [
+            "_Lake_View_"
+          ],
+          "Lake View"
+        ],
+        [
+          [
+            "__  _"
+          ],
+          "Untitled"
+        ],
+        [
+          [
+            "Sun__day"
+          ],
+          "Sun  day"
+        ],
+        [
+          [
+            " Café_3 "
+          ],
+          "Café 3"
+        ],
+        [
+          [
+            ""
+          ],
+          "Untitled"
+        ]
+      ],
+      "family": "replace+trim:choice",
+      "id": "paired-writing--caption",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "trim",
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "caption",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "9592a2d0319f30ecad99779e0bc8b416a43a83b7ff81bef5f8c1ad1db7f39073",
+        "source_sha256": "82156330700eeecec597ee01ad937fe36e5b890c5994253cc0cd2d784a68555f"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(caption: str) {\n    let clean = text.trim(text.replace(caption, \"_\", \" \"));\n    print(if clean == \"\" { \"Untitled\" } else { clean })\n}\n",
+      "task": "Give main a photo caption as str. Replace every underscore with one space and then trim outer whitespace. Print \"Untitled\" if nothing remains, or the cleaned caption otherwise."
+    },
+    {
+      "cases": [
+        [
+          [
+            "17",
+            " ana "
+          ],
+          "17 ANA"
+        ],
+        [
+          [
+            "0",
+            "New Guest"
+          ],
+          "0 NEW GUEST"
+        ],
+        [
+          [
+            "512",
+            "  "
+          ],
+          "512"
+        ],
+        [
+          [
+            "8",
+            ""
+          ],
+          "8"
+        ],
+        [
+          [
+            "65535",
+            "Léa"
+          ],
+          "65535 LéA"
+        ]
+      ],
+      "family": "join+trim+upper:choice",
+      "id": "paired-writing--cafe",
+      "mutation": {
+        "call_index": 0,
+        "op": "trim",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "trim",
+        "join",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "cafe",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "96b89ba29447ded8e73c36ece47be1ec1b5af5be2d36ae84d337c60da6bf147d",
+        "source_sha256": "cb163ca3e62ffe87895c3896851535285283df4829ca9dff982a884655d24bbc"
+      },
+      "param_names": null,
+      "params": [
+        "u16",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(order: u16, customer: str) {\n    let number = json.encode(order);\n    let name = text.trim(customer);\n    print(if name == \"\" { number } else { text.join([number, \" \", text.upper(name)]) })\n}\n",
+      "task": "For a cafe queue, main takes an order number (u16) and then a customer name (str). Trim the name. If blank, print just the decimal number. Otherwise print the number, one space and the trimmed name in ASCII uppercase."
+    },
+    {
+      "cases": [
+        [
+          [
+            "xo",
+            "3"
+          ],
+          "[xoxoxo]"
+        ],
+        [
+          [
+            "◇",
+            "4"
+          ],
+          "[◇◇◇◇]"
+        ],
+        [
+          [
+            "red blue",
+            "1"
+          ],
+          "[red blue]"
+        ],
+        [
+          [
+            "A-",
+            "2"
+          ],
+          "[A-A-]"
+        ],
+        [
+          [
+            "*",
+            "0"
+          ],
+          "[]"
+        ]
+      ],
+      "family": "join+repeat:straight-line",
+      "id": "paired-writing--weave",
+      "mutation": {
+        "call_index": 0,
+        "op": "repeat",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "repeat",
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "weave",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "04b7f984dea65aa02b691d3cff1f836469bafa94035373ceb346260fefa21498",
+        "source_sha256": "ae8b27afb8ba9f39219f70b45a57bfbcf536ac5ef824fb338f14e7686bad0921"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "u8"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(pattern: str, copies: u8) {\n    let band = text.repeat(pattern, i64(copies));\n    print(text.join([\"[\", band, \"]\"]))\n}\n",
+      "task": "In main accept a short bracelet pattern (str) followed by a copy count (u8). Print that many copies without separators, enclosed together in one pair of square brackets. Keep the brackets even for zero copies."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Soup",
+            "MILK, water",
+            "milk"
+          ],
+          "Check Soup"
+        ],
+        [
+          [
+            "Cake",
+            "eggs flour",
+            "EGG"
+          ],
+          "Check Cake"
+        ],
+        [
+          [
+            "Toast",
+            "butter",
+            "nuts"
+          ],
+          "Skip Toast"
+        ],
+        [
+          [
+            "Fruit Mix",
+            "",
+            "apple"
+          ],
+          "Skip Fruit Mix"
+        ],
+        [
+          [
+            "Pesto",
+            "Pine Nuts, herbs",
+            "nUtS"
+          ],
+          "Check Pesto"
+        ]
+      ],
+      "family": "contains+join+lower:choice",
+      "id": "paired-writing--menu",
+      "mutation": {
+        "call_index": 0,
+        "op": "contains",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "contains",
+        "lower",
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "menu",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "995092674574281a07de683adbcd0864c8a6d12deec46ed4db0a4bf72d07ef8a",
+        "source_sha256": "83e848db32e862eff7956f1743f2325765b74a5458759394be5fefa8fe29c859"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str",
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(dish: str, ingredients: str, wanted: str) {\n    let found = text.contains(text.lower(ingredients), text.lower(wanted));\n    let action = if found { \"Check \" } else { \"Skip \" };\n    print(text.join([action, dish]))\n}\n",
+      "task": "In main take a dish name, then a list of ingredients, then a nonempty ingredient to find, all str. Search the list for that substring ignoring ASCII case. Print \"Check \" followed by the original dish on a match, or \"Skip \" followed by the original dish otherwise."
+    },
+    {
+      "cases": [
+        [
+          [
+            "555 0130"
+          ],
+          "Tel 555-0130"
+        ],
+        [
+          [
+            "12-34 56"
+          ],
+          "Tel 12-34-56"
+        ],
+        [
+          [
+            "1  2"
+          ],
+          "Tel 1--2"
+        ],
+        [
+          [
+            ""
+          ],
+          "Tel "
+        ],
+        [
+          [
+            " 03 "
+          ],
+          "Tel -03-"
+        ]
+      ],
+      "family": "join+replace:straight-line",
+      "id": "paired-writing--contact",
+      "mutation": {
+        "call_index": 0,
+        "op": "join",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "replace",
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+        "id": "contact",
+        "path": "benchmarks/open-model/paired-writing.json",
+        "row_sha256": "cf5b5899b2a471c09777fc3a986cf01d999e1df51fce5d235375b9486f82b245",
+        "source_sha256": "45884e11172537c142980a5af226bd7fadd1a74a4cbbe815459bc23f7ed0a65d"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "source": "fn main(phone: str) {\n    let number = text.replace(phone, \" \", \"-\");\n    print(text.join([\"Tel \", number]))\n}\n",
+      "task": "Take one str argument containing a phone number. Replace each space with a dash and print it with the prefix \"Tel \". Keep existing dashes and repeated spaces as separate dashes."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Tea & Cake"
+          ],
+          "Tea and Cake"
+        ],
+        [
+          [
+            "A&B"
+          ],
+          "AandB"
+        ],
+        [
+          [
+            "A & B & C"
+          ],
+          "A and B and C"
+        ],
+        [
+          [
+            "Milk"
+          ],
+          "Milk"
+        ],
+        [
+          [
+            "Café  &  Bar"
+          ],
+          "Café  and  Bar"
+        ]
+      ],
+      "family": "replace:helper",
+      "id": "fresh-writing-v2--tasks--billboard",
+      "mutation": {
+        "call_index": 0,
+        "op": "replace",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+        "id": "billboard",
+        "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+        "row_sha256": "83cf9f7a153621d309901721940100e57cd83860e410a819beed9fb8fe2e9bb8",
+        "source_sha256": "38bd8457f7e5614d31eb1b367626e2f2b94bf207b6aee4c2930191be22463091"
+      },
+      "param_names": [
+        "sign"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": "fn expand(sign: str) -> str !pure",
+      "required_helpers": [
+        "expand"
+      ],
+      "requires_loop": false,
+      "source": "fn expand(sign: str) -> str !pure {\n    text.replace(sign, \"&\", \"and\")\n}\n\nfn main(sign: str) {\n    print(expand(sign))\n}\n",
+      "task": "Write a Blasto program with main taking sign (str). Define one pure helper named expand taking sign (str) and returning str. Replace every \"&\" in sign with \"and\". Return the new text, keeping all other characters and spaces unchanged. In main, call expand with the input and print only its result on one line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "sun"
+          ],
+          "3"
+        ],
+        [
+          [
+            "ice cream"
+          ],
+          "8"
+        ],
+        [
+          [
+            "a  b c"
+          ],
+          "3"
+        ],
+        [
+          [
+            "café"
+          ],
+          "4"
+        ],
+        [
+          [
+            "Q"
+          ],
+          "1"
+        ]
+      ],
+      "family": "chars+replace:helper",
+      "id": "fresh-writing-v2--tasks--crossword",
+      "mutation": {
+        "call_index": 0,
+        "op": "chars",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "chars",
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+        "id": "crossword",
+        "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+        "row_sha256": "9d906578e8409915fe5b47b21eb5b7f0d433806d2e4bd1c89ebd7607bfec3020",
+        "source_sha256": "92f508832ba8d5fe6f94e4c82aa48b25cd772f1795faa869a445ef2a254ce1eb"
+      },
+      "param_names": [
+        "answer"
+      ],
+      "params": [
+        "str"
+      ],
+      "required_helper_signature": "fn boxes(answer: str) -> i64 !pure",
+      "required_helpers": [
+        "boxes"
+      ],
+      "requires_loop": false,
+      "source": "fn boxes(answer: str) -> i64 !pure {\n    text.chars(text.replace(answer, \" \", \"\"))\n}\n\nfn main(answer: str) {\n    print(boxes(answer))\n}\n",
+      "task": "Write a Blasto program with main taking answer (str). Define one pure helper named boxes taking answer (str) and returning i64. A crossword needs one box for each letter in answer. Return the number of boxes. The input has only letters and ordinary spaces. Ignore the spaces. Each letter is a single character, even when accented. In main, call boxes with the input and print only its result on one line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "peep",
+            "coo"
+          ],
+          "peep-peep\ncoo-coo"
+        ],
+        [
+          [
+            "hoo",
+            "hoo"
+          ],
+          "hoo-hoo\nhoo-hoo"
+        ],
+        [
+          [
+            "a",
+            "B"
+          ],
+          "a-a\nB-B"
+        ],
+        [
+          [
+            "ki wi",
+            "pip"
+          ],
+          "ki wi-ki wi\npip-pip"
+        ],
+        [
+          [
+            "pío",
+            "ti"
+          ],
+          "pío-pío\nti-ti"
+        ]
+      ],
+      "family": "join:helper",
+      "id": "fresh-writing-v2--tasks--birdcall",
+      "mutation": {
+        "call_index": 0,
+        "op": "join",
+        "replacement": "missing_text_operation"
+      },
+      "operations": [
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+        "id": "birdcall",
+        "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+        "row_sha256": "c0fcfacf20d2da2c18e44b8400b7758c2ad0474778b4ac13c41fe6cb755c4730",
+        "source_sha256": "c4c43015230a3e8cbfb977c517bf2346fc28e8e9c5f35ae98ef3dc23041d43bf"
+      },
+      "param_names": [
+        "first",
+        "second"
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "required_helper_signature": "fn chirp(sound: str) -> str !pure",
+      "required_helpers": [
+        "chirp"
+      ],
+      "requires_loop": false,
+      "source": "fn chirp(sound: str) -> str !pure {\n    text.join([sound, \"-\", sound])\n}\n\nfn main(first: str, second: str) {\n    print(chirp(first));\n    print(chirp(second))\n}\n",
+      "task": "Write a Blasto program with main taking first (str) then second (str). Define one pure helper named chirp taking sound (str) and returning str. Return two copies of sound with a single hyphen between them and no added spaces. In main, call chirp once with first and once with second. Print just the two results in that order on separate lines."
+    }
+  ],
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "writing": [
+    {
+      "cases": [
+        [
+          [
+            "drift"
+          ],
+          "5"
+        ],
+        [
+          [
+            "cœur"
+          ],
+          "5"
+        ],
+        [
+          [
+            "京都"
+          ],
+          "6"
+        ],
+        [
+          [
+            "🛶!"
+          ],
+          "5"
+        ],
+        [
+          [
+            "a b 9"
+          ],
+          "5"
+        ]
+      ],
+      "family": "bytes:straight-line",
+      "id": "text-writing--payload",
+      "operations": [
+        "bytes"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "payload",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "86cd8ddeeda5be70133d45af77fd781e808f976e8ab7a6d3f358552d7b7f8798",
+        "source_sha256": "92ce640b4dd55f1573578f3038ae56c975e1ca4079eaa4ba7286c1664674a6e3"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(message: str) {\n    print(text.bytes(message))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a message. Print the number of bytes in its UTF-8 representation."
+    },
+    {
+      "cases": [
+        [
+          [
+            "orbit"
+          ],
+          "5"
+        ],
+        [
+          [
+            "a b!"
+          ],
+          "4"
+        ],
+        [
+          [
+            "朝の光"
+          ],
+          "3"
+        ],
+        [
+          [
+            "é"
+          ],
+          "2"
+        ],
+        [
+          [
+            "🦋9"
+          ],
+          "2"
+        ]
+      ],
+      "family": "chars:straight-line",
+      "id": "text-writing--caption",
+      "operations": [
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "caption",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "a44b03fc569fc4a8a40e2f0633862cd2611f81bcbc6bf23e144ec653746f1fbf",
+        "source_sha256": "b1f80a1793b44f9f970388233fc79b5617dd0dbca7705ae577d0546ae1f35617"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(caption: str) {\n    print(text.chars(caption))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a caption. Print its length in Unicode scalar values, counting spaces and punctuation."
+    },
+    {
+      "cases": [
+        [
+          [
+            "north gate"
+          ],
+          "NORTH GATE"
+        ],
+        [
+          [
+            "B-12c"
+          ],
+          "B-12C"
+        ],
+        [
+          [
+            "déjà Vu"
+          ],
+          "DéJà VU"
+        ],
+        [
+          [
+            "LOUD!"
+          ],
+          "LOUD!"
+        ],
+        [
+          [
+            "ñoño"
+          ],
+          "ñOñO"
+        ]
+      ],
+      "family": "upper:straight-line",
+      "id": "text-writing--banner",
+      "operations": [
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "banner",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "2e015525492209776bf7f991f3bf44550b263a415163f2585c44528b4f6f8819",
+        "source_sha256": "df000f02864ce9e257d73175a430b142cfe02eb61aeef9f7a7876855a6814ab5"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(banner: str) {\n    print(text.upper(banner))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a banner. Print it with all ASCII letters capitalized. Leave every other character unchanged."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  Kite"
+          ],
+          "Kite"
+        ],
+        [
+          [
+            "Hill\t  "
+          ],
+          "Hill"
+        ],
+        [
+          [
+            "\t lake  view \t"
+          ],
+          "lake  view"
+        ],
+        [
+          [
+            "a\tb"
+          ],
+          "a\tb"
+        ],
+        [
+          [
+            "   "
+          ],
+          ""
+        ]
+      ],
+      "family": "trim:straight-line",
+      "id": "text-writing--padding",
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "padding",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "00728ec2df11cffc35e89ce08dceedabb701e022adee120cf63ee04e5b25eb83",
+        "source_sha256": "d20ac08e877953d4ee95e0d3f48c349e6fe5a1f9f0b69c161b040bf7aba53b91"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(label: str) {\n    print(text.trim(label))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a label. Print it without leading or trailing spaces and tabs, preserving all characters between the first and last nonblank characters. An entirely blank label produces an empty line."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Q"
+          ],
+          "QQQ"
+        ],
+        [
+          [
+            "Ab"
+          ],
+          "AbAbAb"
+        ],
+        [
+          [
+            "71!"
+          ],
+          "71!71!71!"
+        ],
+        [
+          [
+            "→"
+          ],
+          "→→→"
+        ],
+        [
+          [
+            "x y"
+          ],
+          "x yx yx y"
+        ]
+      ],
+      "family": "repeat:straight-line",
+      "id": "text-writing--ticker",
+      "operations": [
+        "repeat"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "ticker",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "305f839420baefee9f5f258d4541496549de054c1ab40a74d30ff3b0d7599180",
+        "source_sha256": "2decdad7d1b2b4b76ffcbfbdfcce780571d14bcfd9a435d16aaceb288e9a28f3"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(symbol: str) {\n    print(text.repeat(symbol, 3))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a short ticker symbol. Print three consecutive copies of the symbol on one line with no separator."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Windmill"
+          ],
+          "Wind"
+        ],
+        [
+          [
+            "Oz"
+          ],
+          "Oz"
+        ],
+        [
+          [
+            "bolt"
+          ],
+          "bolt"
+        ],
+        [
+          [
+            "💧池43zero"
+          ],
+          "💧池43"
+        ],
+        [
+          [
+            "a bc df"
+          ],
+          "a bc"
+        ]
+      ],
+      "family": "slice:straight-line",
+      "id": "text-writing--preview",
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "preview",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "eaf76ba68718b75133134d5baade22bbe8fc46fb238908861fdb18d7b4d27a55",
+        "source_sha256": "2d17d783effb069a821f2738bd20bf76690ad277bb7e7036f28a9044bfc58582"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(title: str) {\n    print(text.slice(title, 0, 4))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a title. Print the first four Unicode scalar values of the title, or the whole title if it is shorter."
+    },
+    {
+      "cases": [
+        [
+          [
+            "west/bay",
+            "west"
+          ],
+          "true"
+        ],
+        [
+          [
+            "xwest",
+            "west"
+          ],
+          "false"
+        ],
+        [
+          [
+            "Bay",
+            "bay"
+          ],
+          "false"
+        ],
+        [
+          [
+            "east",
+            "east"
+          ],
+          "true"
+        ],
+        [
+          [
+            "hi",
+            "hill"
+          ],
+          "false"
+        ]
+      ],
+      "family": "starts_with:straight-line",
+      "id": "text-writing--route",
+      "operations": [
+        "starts_with"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "route",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "2b3ac268edb145fbdc5d50b17714a9e382d55a9cdf711e4bb0345bfb2471d348",
+        "source_sha256": "ef9cb2088e2996856357620f6c823ee9b8449e1d13ed6e8a86962f6e197b98e8"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str"
+      ],
+      "reference": "fn main(route: str, prefix: str) {\n    print(text.starts_with(route, prefix))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read two command-line arguments of type str in order, a route and a prefix. Print true if the route begins with that exact prefix and false otherwise. Matching is case-sensitive."
+    },
+    {
+      "cases": [
+        [
+          [
+            "birdsong",
+            "ird"
+          ],
+          "true"
+        ],
+        [
+          [
+            "frost",
+            "ost"
+          ],
+          "true"
+        ],
+        [
+          [
+            "stair",
+            "Sta"
+          ],
+          "false"
+        ],
+        [
+          [
+            "slate",
+            "sat"
+          ],
+          "false"
+        ],
+        [
+          [
+            "åβc",
+            "åβ"
+          ],
+          "true"
+        ]
+      ],
+      "family": "contains:straight-line",
+      "id": "text-writing--lookup",
+      "operations": [
+        "contains"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "lookup",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "db5fa7cf91087b41b376f58b7a097511073a4c25a0701a966ee9e3094578bbd2",
+        "source_sha256": "b1f5ab990542c7cfe5beff6c3fedff4b1548d7ebb05df23ac9fb337ee28c5937"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str"
+      ],
+      "reference": "fn main(message: str, term: str) {\n    print(text.contains(message, term))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read two command-line arguments of type str in order, a message and a nonempty search term. Print true if the term occurs anywhere in the message as a contiguous sequence and false otherwise. Matching is case-sensitive."
+    },
+    {
+      "cases": [
+        [
+          [
+            "pop pop",
+            "pop",
+            "go"
+          ],
+          "go go"
+        ],
+        [
+          [
+            "aaaaa",
+            "aa",
+            "Z"
+          ],
+          "ZZa"
+        ],
+        [
+          [
+            "Tree",
+            "tree",
+            "fern"
+          ],
+          "Tree"
+        ],
+        [
+          [
+            "abc",
+            "b",
+            "bb"
+          ],
+          "abbc"
+        ],
+        [
+          [
+            "no.on",
+            ".",
+            " / "
+          ],
+          "no / on"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "text-writing--substitution",
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "substitution",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "01d435ff0d48aa5710c5187f4928d6321f754254a599c40e2843e201a94f1a2e",
+        "source_sha256": "5a358196b0debe5938cfc5947559968c00153482216244842a20f38d940974e5"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str",
+        "str"
+      ],
+      "reference": "fn main(phrase: str, target: str, replacement: str) {\n    print(text.replace(phrase, target, replacement))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read three command-line arguments of type str in order, a phrase, a nonempty target and a replacement. Print the phrase after substituting the replacement for every non-overlapping occurrence of the target, working from left to right with exact case-sensitive matches."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Ada",
+            "Ng"
+          ],
+          "Ng, Ada"
+        ],
+        [
+          [
+            "Jean Luc",
+            "Roy"
+          ],
+          "Roy, Jean Luc"
+        ],
+        [
+          [
+            "Sofía",
+            "de Lara"
+          ],
+          "de Lara, Sofía"
+        ],
+        [
+          [
+            "Eli",
+            "O'Neil"
+          ],
+          "O'Neil, Eli"
+        ],
+        [
+          [
+            "Jo",
+            "Park-Jin"
+          ],
+          "Park-Jin, Jo"
+        ]
+      ],
+      "family": "join:straight-line",
+      "id": "text-writing--directory",
+      "operations": [
+        "join"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "directory",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "c47279d605c26022d81eab9d69ba99b11653ac84da83080e17be32b005af4422",
+        "source_sha256": "70a9eb6b5ccc744da1b639d2816dce43bc65636da5fe4d31b45b706262839f0b"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str"
+      ],
+      "reference": "fn main(given: str, family: str) {\n    print(text.join([family, \", \", given]))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read two command-line arguments of type str in order, a given name and a family name. Print the family name followed by a comma, one space and the given name."
+    },
+    {
+      "cases": [
+        [
+          [
+            "parts.zip"
+          ],
+          "true"
+        ],
+        [
+          [
+            "V1.ZiP"
+          ],
+          "true"
+        ],
+        [
+          [
+            "kit.zip.old"
+          ],
+          "false"
+        ],
+        [
+          [
+            "notzip"
+          ],
+          "false"
+        ],
+        [
+          [
+            "zip.ZIP "
+          ],
+          "false"
+        ]
+      ],
+      "family": "ends_with+lower:straight-line",
+      "id": "text-writing--archive",
+      "operations": [
+        "ends_with",
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "archive",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "55f1aea950502c68141498911749e9384f4098ff6aeb10934f7d77e9ad53fbef",
+        "source_sha256": "a1d86a290ad9074bfed4ad4321d450285b20b521fe90d4d4534ad4b29ac56808"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(filename: str) {\n    print(text.ends_with(text.lower(filename), \".zip\"))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing an ASCII filename. Print true if the filename ends in \".zip\" regardless of letter case and false otherwise."
+    },
+    {
+      "cases": [
+        [
+          [
+            " Jean Roy "
+          ],
+          "jean_roy"
+        ],
+        [
+          [
+            "KL-19"
+          ],
+          "kl-19"
+        ],
+        [
+          [
+            "A  B C"
+          ],
+          "a__b_c"
+        ],
+        [
+          [
+            "\tSkY  Blue\t"
+          ],
+          "sky__blue"
+        ],
+        [
+          [
+            "a_b  X"
+          ],
+          "a_b__x"
+        ]
+      ],
+      "family": "lower+replace+trim:straight-line",
+      "id": "text-writing--alias",
+      "operations": [
+        "replace",
+        "lower",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "alias",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "a7a392bb15d32f9ef5f68bf2455b4b0f9a692a4a6e2b45730521e49c42ab094a",
+        "source_sha256": "bb68b2967a507bc03b9776751b644c74cd55d692fa502c44b6d3098100125924"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(name: str) {\n    print(text.replace(text.lower(text.trim(name)), \" \", \"_\"))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing an ASCII display name. Print a username with any surrounding spaces and tabs removed, all letters in lowercase and each remaining space converted to an underscore. Keep consecutive underscores."
+    },
+    {
+      "cases": [
+        [
+          [
+            "sam",
+            "nash"
+          ],
+          "SN"
+        ],
+        [
+          [
+            "Wen",
+            "Chu"
+          ],
+          "WC"
+        ],
+        [
+          [
+            "a",
+            "Z"
+          ],
+          "AZ"
+        ],
+        [
+          [
+            "jules",
+            "Baker"
+          ],
+          "JB"
+        ],
+        [
+          [
+            "May",
+            "mont"
+          ],
+          "MM"
+        ]
+      ],
+      "family": "join+slice+upper:straight-line",
+      "id": "text-writing--initials",
+      "operations": [
+        "upper",
+        "join",
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "initials",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "42711c60f37f59eaecdbccc1a5f62dd3d76470f5bf694468a20e061426c084d8",
+        "source_sha256": "b50bed96bff2fa12b68137daf1e02475147e03277567b3e9c1ccc7074c061d12"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "str"
+      ],
+      "reference": "fn main(first: str, last: str) {\n    print(text.upper(text.join([text.slice(first, 0, 1), text.slice(last, 0, 1)])))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read two command-line arguments of type str in order, a first name and a last name. Each consists of one or more ASCII letters. Print their two initials in uppercase in the same order without punctuation or spaces."
+    },
+    {
+      "cases": [
+        [
+          [
+            "j"
+          ],
+          "*"
+        ],
+        [
+          [
+            "58!"
+          ],
+          "***"
+        ],
+        [
+          [
+            "ice tea"
+          ],
+          "*******"
+        ],
+        [
+          [
+            "🔒猫"
+          ],
+          "**"
+        ],
+        [
+          [
+            "x́É7"
+          ],
+          "****"
+        ]
+      ],
+      "family": "chars+repeat:straight-line",
+      "id": "text-writing--mask",
+      "operations": [
+        "repeat",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "mask",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "fd0222465db523bb554c7b262c3cdeb426dfe7e21ccb66aa9fc8d4e61f65de72",
+        "source_sha256": "165c14fe11429fe1be037277838eb304dab232f5609cf561add1ab22b4e1b928"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(phrase: str) {\n    print(text.repeat(\"*\", text.chars(phrase)))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a passphrase. Print one asterisk for each Unicode scalar value in the passphrase, including spaces."
+    },
+    {
+      "cases": [
+        [
+          [
+            "ascii only"
+          ],
+          "0"
+        ],
+        [
+          [
+            "é"
+          ],
+          "1"
+        ],
+        [
+          [
+            "狼🌙"
+          ],
+          "5"
+        ],
+        [
+          [
+            "münchen 東京"
+          ],
+          "5"
+        ],
+        [
+          [
+            "😺😺"
+          ],
+          "6"
+        ]
+      ],
+      "family": "bytes+chars:straight-line",
+      "id": "text-writing--overhead",
+      "operations": [
+        "bytes",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "overhead",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "7226f34bd8023e9092f841067117302d0e1c9e63491dbe35bf3b760906c35a2d",
+        "source_sha256": "62a603b897e7d142d3c123c9ad10a22ea920dd3f2c1d1894d3a4c1251fe824ea"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(note: str) {\n    print(text.bytes(note) - text.chars(note))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a note. Print how many more UTF-8 bytes the note occupies than the number of Unicode scalar values it contains."
+    },
+    {
+      "cases": [
+        [
+          [
+            "amber"
+          ],
+          "mbera"
+        ],
+        [
+          [
+            "F"
+          ],
+          "F"
+        ],
+        [
+          [
+            "Δ45"
+          ],
+          "45Δ"
+        ],
+        [
+          [
+            "🍓πw"
+          ],
+          "πw🍓"
+        ],
+        [
+          [
+            "8*"
+          ],
+          "*8"
+        ]
+      ],
+      "family": "chars+join+slice:straight-line",
+      "id": "text-writing--rotation",
+      "operations": [
+        "join",
+        "slice",
+        "chars"
+      ],
+      "origin": {
+        "file_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+        "id": "rotation",
+        "path": "benchmarks/open-model/text-writing.json",
+        "row_sha256": "b5490371e01149138f31d2c0e23e4573d455247d7e3fd13524e092f9a72054d9",
+        "source_sha256": "63372faf5820f27dd0bc84d2b920fb19dcf32ba2ad0aa9f7159b1411f0d945a3"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(code: str) {\n    print(text.join([text.slice(code, 1, text.chars(code)), text.slice(code, 0, 1)]))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Read one command-line argument of type str containing a nonempty code. Print the code with its first Unicode scalar value moved to the end, keeping the remaining characters in order."
+    },
+    {
+      "cases": [
+        [
+          [
+            "017-25-310"
+          ],
+          "01725310"
+        ],
+        [
+          [
+            "+45 88-17"
+          ],
+          "+45 8817"
+        ],
+        [
+          [
+            "1234"
+          ],
+          "1234"
+        ],
+        [
+          [
+            "5--99"
+          ],
+          "599"
+        ],
+        [
+          [
+            "(212)-888-0010"
+          ],
+          "(212)8880010"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "text-transfer--dial",
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "dial",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "e6cfd6065313ca8bb6e9540216490605ed382e6a622b6d1dd57ee0a20c9d75f8",
+        "source_sha256": "59baeb9916d634f2f0612390d879e4bf2d1fd178adf8a435d77dc9456dde5a63"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(number: str) {\n    print(text.replace(number, \"-\", \"\"))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a phone number (str). Print the number with every hyphen removed. Keep all other characters."
+    },
+    {
+      "cases": [
+        [
+          [
+            "<>",
+            "3"
+          ],
+          "<><><>"
+        ],
+        [
+          [
+            "o",
+            "1"
+          ],
+          "o"
+        ],
+        [
+          [
+            "+ =",
+            "2"
+          ],
+          "+ =+ ="
+        ],
+        [
+          [
+            "星",
+            "4"
+          ],
+          "星星星星"
+        ],
+        [
+          [
+            "x",
+            "0"
+          ],
+          ""
+        ]
+      ],
+      "family": "repeat:straight-line",
+      "id": "text-transfer--border",
+      "operations": [
+        "repeat"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "border",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "68038d49a70f68892bb04e394debbbd3399d0caee4873addf83e2bfca8b43bef",
+        "source_sha256": "b5515126f27ec0aa136ae0bb16545bb528e1db9334ca95900fd283d943353a54"
+      },
+      "param_names": null,
+      "params": [
+        "str",
+        "u8"
+      ],
+      "reference": "fn main(pattern: str, count: u8) {\n    print(text.repeat(pattern, i64(count)))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take two command-line arguments in order, a border pattern (str) and a copy count (u8). Print that many copies of the pattern side by side without a separator."
+    },
+    {
+      "cases": [
+        [
+          [
+            "a/b"
+          ],
+          "a::b"
+        ],
+        [
+          [
+            "/root/bin/"
+          ],
+          "::root::bin::"
+        ],
+        [
+          [
+            "lib//net"
+          ],
+          "lib::::net"
+        ],
+        [
+          [
+            "home"
+          ],
+          "home"
+        ],
+        [
+          [
+            "四/é/5"
+          ],
+          "四::é::5"
+        ]
+      ],
+      "family": "replace:straight-line",
+      "id": "text-transfer--pathcode",
+      "operations": [
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "pathcode",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "2a592bf99a1531ee1a5cd63d5cf365a2eb3a9ed4c01952c5a08606929912d8ad",
+        "source_sha256": "44c728dc436d2b3bfcef8aca14312729f99081c84c943676ef62499d63921eef"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(path: str) {\n    print(text.replace(path, \"/\", \"::\"))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a path (str). Print the path with each slash changed to two consecutive colons."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  b37  "
+          ],
+          "B37"
+        ],
+        [
+          [
+            "a Z\t"
+          ],
+          "A Z"
+        ],
+        [
+          [
+            "\tN-00"
+          ],
+          "N-00"
+        ],
+        [
+          [
+            "q4r"
+          ],
+          "Q4R"
+        ],
+        [
+          [
+            "  éf  2\t"
+          ],
+          "éF  2"
+        ]
+      ],
+      "family": "trim+upper:straight-line",
+      "id": "text-transfer--bin",
+      "operations": [
+        "upper",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "bin",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "717589151b6ab07c9bd82488027dc507de8fb0dae62b9a4bca6e292b20b371ef",
+        "source_sha256": "b6823f2812eeeee4f752677a5593ce923d7f6aec7ec9a1982e86d66cbf4a2b65"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(code: str) {\n    print(text.upper(text.trim(code)))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a single-line bin code (str). Remove spaces and tabs from both ends, then print the code in ASCII capitals. Keep internal spaces."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Sven"
+          ],
+          "S."
+        ],
+        [
+          [
+            "jo"
+          ],
+          "j."
+        ],
+        [
+          [
+            "Élaine"
+          ],
+          "É."
+        ],
+        [
+          [
+            "X"
+          ],
+          "X."
+        ],
+        [
+          [
+            "李明"
+          ],
+          "李."
+        ]
+      ],
+      "family": "join+slice:straight-line",
+      "id": "text-transfer--initial",
+      "operations": [
+        "join",
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "initial",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "8dd4b87aad40ec1ab33be5012c8f49add68573689335827e93ce5ad63390be39",
+        "source_sha256": "5551e32fc3e2d152077c195bd86c8b989cb96953b66ca9dc97bae03e01c7c008"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(name: str) {\n    print(text.join([text.slice(name, 0, 1), \".\"]))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a nonempty first name (str). Print just the first character followed by a period. Keep its original case."
+    },
+    {
+      "cases": [
+        [
+          [
+            "Shipping Desk"
+          ],
+          "shipping.desk"
+        ],
+        [
+          [
+            "AREA  3"
+          ],
+          "area..3"
+        ],
+        [
+          [
+            "Alerts"
+          ],
+          "alerts"
+        ],
+        [
+          [
+            "ÉTAGE A"
+          ],
+          "Étage.a"
+        ],
+        [
+          [
+            "Lab-5 Night Team"
+          ],
+          "lab-5.night.team"
+        ]
+      ],
+      "family": "lower+replace:straight-line",
+      "id": "text-transfer--mailbox",
+      "operations": [
+        "replace",
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "mailbox",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "ddcb9bab5db0fca4161ba363f7027f6aeef4aedd4e9c2b7e437e3b85b84991ef",
+        "source_sha256": "4e109559eab2c57d8f4b4c10b545f54d14f35a71bde95f77d3b9244bd8b82dfd"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(name: str) {\n    print(text.replace(text.lower(name), \" \", \".\"))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a mailbox name (str). Print it with ASCII letters in lowercase and each space changed to a dot."
+    },
+    {
+      "cases": [
+        [
+          [
+            "East Gate"
+          ],
+          "8"
+        ],
+        [
+          [
+            "  A  7 "
+          ],
+          "2"
+        ],
+        [
+          [
+            "🚲 été!"
+          ],
+          "5"
+        ],
+        [
+          [
+            "   "
+          ],
+          "0"
+        ],
+        [
+          [
+            "A\tB C"
+          ],
+          "4"
+        ]
+      ],
+      "family": "chars+replace:straight-line",
+      "id": "text-transfer--lettering",
+      "operations": [
+        "chars",
+        "replace"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "lettering",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "d6f75480850ec8ccd7d9c8ce671fab6cc972750dbb9945582108ed01a66b212c",
+        "source_sha256": "e3c31279125dab2d1e3c052a9a09c6962bd9252843856c268d0b0ec84ab201d0"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(inscription: str) {\n    print(text.chars(text.replace(inscription, \" \", \"\")))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a sign inscription (str). Remove every ordinary space and print the number of remaining Unicode scalar values. Count punctuation and tabs."
+    },
+    {
+      "cases": [
+        [
+          [
+            "MiniGolf"
+          ],
+          "#minigolf"
+        ],
+        [
+          [
+            "B2B"
+          ],
+          "#b2b"
+        ],
+        [
+          [
+            "bike-lane"
+          ],
+          "#bike-lane"
+        ],
+        [
+          [
+            "Hôtel!"
+          ],
+          "#hôtel!"
+        ],
+        [
+          [
+            "#SALE"
+          ],
+          "##sale"
+        ]
+      ],
+      "family": "join+lower:straight-line",
+      "id": "text-transfer--topic",
+      "operations": [
+        "join",
+        "lower"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "topic",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "a38ba9eaeb1da303ca2f286b17ab832ba87c29f798446ef31c34aa282e18f11e",
+        "source_sha256": "1468af37d5e36340ff161a113900153dd7fed4ed6abead9c4ac0dbf198802d3b"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(topic: str) {\n    print(text.join([\"#\", text.lower(topic)]))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a topic (str). Print a \"#\" immediately followed by the topic with all ASCII letters in lowercase. Keep any punctuation."
+    },
+    {
+      "cases": [
+        [
+          [
+            "  4.50 "
+          ],
+          "4.50 kg"
+        ],
+        [
+          [
+            "7"
+          ],
+          "7 kg"
+        ],
+        [
+          [
+            "\t002"
+          ],
+          "002 kg"
+        ],
+        [
+          [
+            "1 250\t "
+          ],
+          "1 250 kg"
+        ],
+        [
+          [
+            " 0\t"
+          ],
+          "0 kg"
+        ]
+      ],
+      "family": "join+trim:straight-line",
+      "id": "text-transfer--weight",
+      "operations": [
+        "join",
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "weight",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "951ce61b0582439852aa735ccd0f8abc8370bdbbfc2f02e03ed9084472123b90",
+        "source_sha256": "5424205b136b229ed4d61b25e61d874ee66d79337d2e92e13641b858c2488edb"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(reading: str) {\n    print(text.join([text.trim(reading), \" kg\"]))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a single-line weight reading (str). Remove spaces and tabs from both ends and print the remaining text followed by one space and \"kg\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "X-19"
+          ],
+          "express"
+        ],
+        [
+          [
+            "BX-8"
+          ],
+          "local"
+        ],
+        [
+          [
+            "x-05"
+          ],
+          "local"
+        ],
+        [
+          [
+            "X-"
+          ],
+          "express"
+        ],
+        [
+          [
+            "X"
+          ],
+          "local"
+        ]
+      ],
+      "family": "starts_with:choice",
+      "id": "text-transfer--route",
+      "operations": [
+        "starts_with"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "route",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "ab2ab908c7b1b8c19752158a4b2c1ec7ec834c32a52b1f25f8254cd9ba5964b3",
+        "source_sha256": "f89d80e8e400df5a4f2b8bc309340cc628ccc0334d189f9bb94dbc940d9c3da5"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(code: str) {\n    print(if text.starts_with(code, \"X-\") { \"express\" } else { \"local\" })\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a route code (str). Print \"express\" if its first two characters are exactly \"X-\", otherwise print \"local\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "23 [WARN] slow"
+          ],
+          "review"
+        ],
+        [
+          [
+            "WARNING"
+          ],
+          "review"
+        ],
+        [
+          [
+            "warn"
+          ],
+          "pass"
+        ],
+        [
+          [
+            "WAR N"
+          ],
+          "pass"
+        ],
+        [
+          [
+            "disk WARN"
+          ],
+          "review"
+        ]
+      ],
+      "family": "contains:choice",
+      "id": "text-transfer--audit",
+      "operations": [
+        "contains"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "audit",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "5ef0e8fe9c890bc88f998bf4946c90e687966e1bcfabb13b3eb4d1917df617f9",
+        "source_sha256": "03451dfe89421421581ebb541cfe7194bfff054a02dcdd1223d8dab12b295290"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(line: str) {\n    print(if text.contains(line, \"WARN\") { \"review\" } else { \"pass\" })\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a log line (str). Print \"review\" if the exact sequence \"WARN\" appears anywhere in the line, otherwise print \"pass\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "notes.tmp"
+          ],
+          "draft"
+        ],
+        [
+          [
+            "notes.tmp.pdf"
+          ],
+          "ready"
+        ],
+        [
+          [
+            ".tmp"
+          ],
+          "draft"
+        ],
+        [
+          [
+            "notes.TMP"
+          ],
+          "ready"
+        ],
+        [
+          [
+            "tempxtmp"
+          ],
+          "ready"
+        ]
+      ],
+      "family": "ends_with:choice",
+      "id": "text-transfer--proof",
+      "operations": [
+        "ends_with"
+      ],
+      "origin": {
+        "file_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+        "id": "proof",
+        "path": "benchmarks/open-model/text-transfer.json",
+        "row_sha256": "94364ba222a8dccbfb93d3d87595f9160aaababb722528a73cb021e7feb1311e",
+        "source_sha256": "1fec98571c9168911af195f74101d731f0439023c7de210c75e434565748d3eb"
+      },
+      "param_names": null,
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(name: str) {\n    print(if text.ends_with(name, \".tmp\") { \"draft\" } else { \"ready\" })\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Take one command-line argument, a document name (str). Print \"draft\" if its last four characters are exactly \".tmp\", otherwise print \"ready\"."
+    },
+    {
+      "cases": [
+        [
+          [
+            "solo"
+          ],
+          "1"
+        ],
+        [
+          [
+            "one,two,three"
+          ],
+          "3"
+        ],
+        [
+          [
+            ",x,,y,"
+          ],
+          "5"
+        ],
+        [
+          [
+            ",,"
+          ],
+          "3"
+        ],
+        [
+          [
+            "a, b,c,d"
+          ],
+          "4"
+        ],
+        [
+          [
+            ""
+          ],
+          "1"
+        ]
+      ],
+      "family": "split:straight-line",
+      "id": "blind-writing--fields",
+      "operations": [
+        "split"
+      ],
+      "origin": {
+        "file_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+        "id": "fields",
+        "path": "benchmarks/open-model/blind-writing.json",
+        "row_sha256": "f0e236485e9f72d4cf22d8a68e2ad2d77ac0f7f0078bfbfa65b89667a7aedd1d",
+        "source_sha256": "64961e89d408b2d553353cf88001f19fa6e8afc609aef8bb52475d5b5ce067d5"
+      },
+      "param_names": [
+        "row"
+      ],
+      "params": [
+        "str"
+      ],
+      "reference": "fn main(row: str) {\n    let mut parts: [str] = text.split(row, \",\");\n    print(len(parts))\n}\n",
+      "required_helper_signature": null,
+      "required_helpers": [],
+      "requires_loop": false,
+      "task": "Write a Blasto program whose main takes one command-line argument named row (str). A row has at most 20 fields separated by commas, without quoting or escapes. Count every field, including empty ones before, between or after separators. An empty row has one field. Print the field count as one integer on one line. Print no other text."
+    },
+    {
+      "cases": [
+        [
+          [
+            "wren"
+          ],
+          "WREN!"
+        ],
+        [
+          [
+            "Jay"
+          ],
+          "JAY!"
+        ],
+        [
+          [
+            "Gull 2"
+          ],
+          "GULL 2!"
+        ],
+        [
+          [
+            "MUD-HEN"
+          ],
+          "MUD-HEN!"
+        ],
+        [
+          [
+            "gray duck"
+          ],
+          "GRAY DUCK!"
+        ]
+      ],
+      "family": "join+upper:helper",
+      "id": "focus-writing--birdcall",
+      "operations": [
+        "join",
+        "upper"
+      ],
+      "origin": {
+        "file_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+        "id": "birdcall",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "row_sha256": "8c1bb3ae0a3a4108f1ba8b8ada7a8d73f50e20a9370dda4c259053e95571fe70",
+        "source_sha256": "453fa72a757d546bd2a1fe79348e73b81c6a087ba49683a1e4b3f17644eee50b"
+      },
+      "param_names": [
+        "bird"
+      ],
+      "params": [
+        "str"
+      ],
+      "reference": "fn call(bird: str) -> str !pure {\n    text.join([text.upper(bird), \"!\"])\n}\n\nfn main(bird: str) {\n    print(call(bird))\n}\n",
+      "required_helper_signature": "fn call(bird: str) -> str !pure",
+      "required_helpers": [
+        "call"
+      ],
+      "requires_loop": false,
+      "task": "Write a Blasto program with main(bird: str). Define one !pure helper named call with parameters bird: str in the same order and result type str. Have it return the bird name in uppercase followed immediately by an exclamation mark. In main, call call with the inputs in order and print its result alone."
+    },
+    {
+      "cases": [
+        [
+          [
+            "plaid"
+          ],
+          "pla"
+        ],
+        [
+          [
+            "XO"
+          ],
+          "XO"
+        ],
+        [
+          [
+            "RAY"
+          ],
+          "RAY"
+        ],
+        [
+          [
+            "A-7B"
+          ],
+          "A-7"
+        ],
+        [
+          [
+            "s"
+          ],
+          "s"
+        ]
+      ],
+      "family": "slice:helper",
+      "id": "focus-writing--fabric",
+      "operations": [
+        "slice"
+      ],
+      "origin": {
+        "file_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+        "id": "fabric",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "row_sha256": "42ec142ccefaacf04566a0d102fdac4396f14d0593abb8bd09ead6a831558ce4",
+        "source_sha256": "b626a65cf354f7d4bce652598dc24c6b9f45ab10b0501e4c49bbef6e93cc7e41"
+      },
+      "param_names": [
+        "pattern"
+      ],
+      "params": [
+        "str"
+      ],
+      "reference": "fn swatch(pattern: str) -> str !pure {\n    text.slice(pattern, 0, 3)\n}\n\nfn main(pattern: str) {\n    print(swatch(pattern))\n}\n",
+      "required_helper_signature": "fn swatch(pattern: str) -> str !pure",
+      "required_helpers": [
+        "swatch"
+      ],
+      "requires_loop": false,
+      "task": "Write a Blasto program with main(pattern: str). Define one !pure helper named swatch with parameters pattern: str in the same order and result type str. Have it return the first three characters of pattern, or the entire pattern if shorter. In main, call swatch with the inputs in order and print its result alone."
+    },
+    {
+      "cases": [
+        [
+          [
+            " One"
+          ],
+          "One"
+        ],
+        [
+          [
+            "paper  "
+          ],
+          "paper"
+        ],
+        [
+          [
+            " A  B "
+          ],
+          "A  B"
+        ],
+        [
+          [
+            "\tCafé\t"
+          ],
+          "Café"
+        ],
+        [
+          [
+            "東京"
+          ],
+          "東京"
+        ]
+      ],
+      "family": "trim:helper",
+      "id": "cards-writing--notes",
+      "operations": [
+        "trim"
+      ],
+      "origin": {
+        "file_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+        "id": "notes",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "row_sha256": "683c294213e1d7d4edab6538f5d0bfa16b499d3d8445e4d23a8ff448a304c6ca",
+        "source_sha256": "693104703ea44a1918ed68b873c92c223bd4787c539d2b28027fa75491927b8a"
+      },
+      "param_names": [
+        "note"
+      ],
+      "params": [
+        "str"
+      ],
+      "reference": "fn clean(note: str) -> str !pure {\n    text.trim(note)\n}\n\nfn main(note: str) {\n    print(clean(note))\n}\n",
+      "required_helper_signature": "fn clean(note: str) -> str !pure",
+      "required_helpers": [
+        "clean"
+      ],
+      "requires_loop": false,
+      "task": "Write a Blasto program with main taking note (str). Define one pure helper named clean taking note (str) and returning str. It must return note with spaces and tabs removed from both ends. Preserve spaces inside the note. In main, call clean with the inputs in order and print only its result on one line."
+    }
+  ]
+}
