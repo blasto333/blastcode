@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 SPACING = ("separate", "literal", "separate-adapter", "literal-adapter")
 MIXED = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
          "write-baseline": "labels-public", "write-short": "short-v3", "write-adapter": "short-v3"}
+MIXED_PLAIN = {run: guide for run, guide in MIXED.items() if not run.endswith("-adapter")}
 GUIDES = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
           "write-baseline": "labels-public", "write-guide": "text-v2",
           "write-quoted": "text-v2", "write-adapter": "text-v2"}
@@ -20,9 +21,13 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs(spacing=False, mixed=False):
+def runs(spacing=False, mixed=False, mixed_plain=False):
+    mixed = mixed or mixed_plain
     study = "mixed" if mixed else "spacing" if spacing else "labels"
-    guides = MIXED if mixed else dict.fromkeys(SPACING, "text-v2") if spacing else GUIDES
+    if mixed:
+        guides = MIXED_PLAIN if mixed_plain else MIXED
+    else:
+        guides = dict.fromkeys(SPACING, "text-v2") if spacing else GUIDES
     for run, context in guides.items():
         suite = HERE / (study + ("-reading.json" if run.startswith("read-") else "-writing.json"))
         ids = [task["id"] for task in json.loads(suite.read_bytes())]
@@ -56,8 +61,8 @@ def reading(rows):
     return {"rows": rows, "correct": sum(r["success"] for r in rows), "total": len(rows)}
 
 
-def pack(root, *, spacing=False, mixed=False):
-    for run, ids, guide, versions in runs(spacing, mixed):
+def pack(root, *, spacing=False, mixed=False, mixed_plain=False):
+    for run, ids, guide, versions in runs(spacing, mixed, mixed_plain):
         reports = {}
         for name in [run] + [run + "-" + v for v in versions]:
             path = root / name / "llms.txt"
@@ -88,9 +93,9 @@ def pack(root, *, spacing=False, mixed=False):
             yield encode(record)
 
 
-def unpack(stream, root, *, spacing=False, mixed=False):
+def unpack(stream, root, *, spacing=False, mixed=False, mixed_plain=False):
     root.mkdir()
-    for run, ids, guide, versions in runs(spacing, mixed):
+    for run, ids, guide, versions in runs(spacing, mixed, mixed_plain):
         records = [json.loads(stream.readline()) for _ in ids]
         for v in [""] + versions:
             folder = root / (run + "-" + v if v else run)
@@ -119,12 +124,14 @@ if __name__ == "__main__":
     parser.add_argument("dest", type=Path)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--mixed", action="store_true", help="Use the mixed study")
+    group.add_argument("--mixed-plain", action="store_true", help="Use the mixed study without an adapter")
     group.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
+    options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain)
     if args.action == "pack":
-        data = b"".join(pack(args.src, spacing=args.spacing, mixed=args.mixed))
+        data = b"".join(pack(args.src, **options))
         with args.dest.open("xb") as stream:
             stream.write(data)
     else:
         with args.src.open("rb") as stream:
-            unpack(stream, args.dest, spacing=args.spacing, mixed=args.mixed)
+            unpack(stream, args.dest, **options)

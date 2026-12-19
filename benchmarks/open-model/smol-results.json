@@ -1,0 +1,376 @@
+{
+  "model": "smollm2-1.7b-instruct",
+  "runs": {
+    "read-baseline": {
+      "suite_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 1,
+        "helpers": 0,
+        "loops": 0,
+        "words": 2
+      },
+      "success": 3,
+      "prompt_tokens": 92383,
+      "completion_tokens": 182,
+      "correct_ids": [
+        "rail",
+        "find",
+        "meeting"
+      ],
+      "unfinished_ids": [
+        "laps"
+      ]
+    },
+    "read-named": {
+      "suite_sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 1,
+        "helpers": 1,
+        "loops": 4,
+        "words": 3
+      },
+      "success": 9,
+      "prompt_tokens": 10116,
+      "completion_tokens": 419,
+      "correct_ids": [
+        "spice",
+        "rail",
+        "find",
+        "scarves",
+        "choir",
+        "chores",
+        "laps",
+        "signups",
+        "bakery"
+      ],
+      "unfinished_ids": [
+        "shelves",
+        "picnic",
+        "walking"
+      ]
+    },
+    "write-baseline": {
+      "suite_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 32,
+      "compiled": 17,
+      "cases": 160,
+      "passed": 11,
+      "success": 0,
+      "signature_pass": 0,
+      "checked_pass": 0,
+      "prompt_tokens": 91553,
+      "completion_tokens": 2955,
+      "correct_ids": [],
+      "compiled_ids": [
+        "byline",
+        "locker",
+        "notecard",
+        "signlength",
+        "returntrip",
+        "inbox",
+        "daypart",
+        "watering",
+        "streetside",
+        "pencilcase",
+        "gloves",
+        "nickname",
+        "bestlap",
+        "floors",
+        "washcycle",
+        "stickers",
+        "closedgate"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "journey",
+        "seedpackets",
+        "oven",
+        "readinglog"
+      ],
+      "params_match": 6,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 0,
+        "helpers": 0,
+        "loops": 0,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 0
+    },
+    "write-baseline-after": {
+      "suite_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 32,
+      "compiled": 19,
+      "cases": 160,
+      "passed": 21,
+      "success": 2,
+      "signature_pass": 2,
+      "checked_pass": 2,
+      "prompt_tokens": 91553,
+      "completion_tokens": 2955,
+      "correct_ids": [
+        "aisles",
+        "laundry"
+      ],
+      "compiled_ids": [
+        "byline",
+        "locker",
+        "notecard",
+        "signlength",
+        "aisles",
+        "returntrip",
+        "laundry",
+        "inbox",
+        "daypart",
+        "watering",
+        "streetside",
+        "pencilcase",
+        "gloves",
+        "nickname",
+        "bestlap",
+        "floors",
+        "washcycle",
+        "stickers",
+        "closedgate"
+      ],
+      "edited_ids": [
+        "aisles",
+        "laundry"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "journey",
+        "seedpackets",
+        "oven",
+        "readinglog"
+      ],
+      "params_match": 8,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 1,
+        "helpers": 0,
+        "loops": 0,
+        "words": 1
+      },
+      "review_failures": {},
+      "complete": 2
+    },
+    "write-short": {
+      "suite_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 32,
+      "compiled": 19,
+      "cases": 160,
+      "passed": 28,
+      "success": 4,
+      "signature_pass": 4,
+      "checked_pass": 4,
+      "prompt_tokens": 23649,
+      "completion_tokens": 2348,
+      "correct_ids": [
+        "paintmatch",
+        "streetside",
+        "nickname",
+        "stickers"
+      ],
+      "compiled_ids": [
+        "locker",
+        "notecard",
+        "returntrip",
+        "scorecard",
+        "inbox",
+        "daypart",
+        "paintmatch",
+        "delivery",
+        "watering",
+        "streetside",
+        "journey",
+        "gloves",
+        "nickname",
+        "seedpackets",
+        "floors",
+        "washcycle",
+        "stickers",
+        "closedgate",
+        "rollcall"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "oven"
+      ],
+      "params_match": 14,
+      "inline_tests_present": 1,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 1,
+        "loops": 1,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 4
+    },
+    "write-short-after": {
+      "suite_sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 32,
+      "compiled": 21,
+      "cases": 160,
+      "passed": 34,
+      "success": 5,
+      "signature_pass": 5,
+      "checked_pass": 5,
+      "prompt_tokens": 23649,
+      "completion_tokens": 2348,
+      "correct_ids": [
+        "aisles",
+        "paintmatch",
+        "streetside",
+        "nickname",
+        "stickers"
+      ],
+      "compiled_ids": [
+        "locker",
+        "notecard",
+        "recipefile",
+        "aisles",
+        "returntrip",
+        "scorecard",
+        "inbox",
+        "daypart",
+        "paintmatch",
+        "delivery",
+        "watering",
+        "streetside",
+        "journey",
+        "gloves",
+        "nickname",
+        "seedpackets",
+        "floors",
+        "washcycle",
+        "stickers",
+        "closedgate",
+        "rollcall"
+      ],
+      "edited_ids": [
+        "recipefile",
+        "aisles"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "oven"
+      ],
+      "params_match": 16,
+      "inline_tests_present": 1,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 1,
+        "loops": 1,
+        "words": 1
+      },
+      "review_failures": {},
+      "complete": 5
+    }
+  },
+  "changes": {
+    "write-baseline to write-baseline-after": {
+      "gained": [
+        "aisles",
+        "laundry"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "aisles",
+        "laundry"
+      ],
+      "stopped_compiling": []
+    },
+    "write-short to write-short-after": {
+      "gained": [
+        "aisles"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "aisles",
+        "recipefile"
+      ],
+      "stopped_compiling": []
+    },
+    "read-baseline to read-named": {
+      "gained": [
+        "bakery",
+        "choir",
+        "chores",
+        "laps",
+        "scarves",
+        "signups",
+        "spice"
+      ],
+      "lost": [
+        "meeting"
+      ]
+    },
+    "write-baseline to write-short": {
+      "gained": [
+        "nickname",
+        "paintmatch",
+        "stickers",
+        "streetside"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "delivery",
+        "journey",
+        "paintmatch",
+        "rollcall",
+        "scorecard",
+        "seedpackets"
+      ],
+      "stopped_compiling": [
+        "bestlap",
+        "byline",
+        "pencilcase",
+        "signlength"
+      ]
+    },
+    "write-baseline-after to write-short-after": {
+      "gained": [
+        "nickname",
+        "paintmatch",
+        "stickers",
+        "streetside"
+      ],
+      "lost": [
+        "laundry"
+      ],
+      "newly_compiled": [
+        "delivery",
+        "journey",
+        "paintmatch",
+        "recipefile",
+        "rollcall",
+        "scorecard",
+        "seedpackets"
+      ],
+      "stopped_compiling": [
+        "bestlap",
+        "byline",
+        "laundry",
+        "pencilcase",
+        "signlength"
+      ]
+    }
+  }
+}

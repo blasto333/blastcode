@@ -60,6 +60,43 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mixed_summary.study(root, {**reviews, "unrelated": True})
 
+    def test_plain_mixed_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "trials"
+            records = HERE / "smol-records.jsonl"
+            with records.open("rb") as stream:
+                labels_records.unpack(stream, root, mixed_plain=True)
+            self.assertEqual(b"".join(labels_records.pack(root, mixed_plain=True)), records.read_bytes())
+            reviews = json.loads((HERE / "smol-review.json").read_bytes())
+            expected = json.loads((HERE / "smol-results.json").read_bytes())
+            self.assertEqual(mixed_summary.study(root, reviews, plain=True), expected)
+            self.assertEqual(mixed_summary.study(root, None, plain=True), dict.fromkeys(reviews))
+            self.assertEqual(set(expected["runs"]), {
+                "read-baseline", "read-named", "write-baseline", "write-short",
+                "write-baseline-after", "write-short-after",
+            })
+            with self.assertRaises(ValueError):
+                mixed_summary.study(root, reviews, plain=True, model="different-model")
+
+            # Keep required argument types distinct from passing examples.
+            source = root / "write-short.json"
+            data = source.read_bytes()
+            rows = json.loads(data)
+            next(r for r in rows if r["compiled"])["params_match"] = "false"
+            source.write_bytes(labels_records.encode(rows))
+            with self.assertRaises(ValueError):
+                mixed_summary.study(root, reviews, plain=True)
+            source.write_bytes(data)
+
+            # A copy with no compiler edit must have the original score.
+            path = root / "write-short-after.json"
+            rows = json.loads(path.read_bytes())
+            row = next(r for r in rows if r["id"] not in expected["runs"]["write-short-after"]["edited_ids"])
+            row["case_status_disagreement"] = not row.get("case_status_disagreement")
+            path.write_bytes(labels_records.encode(rows))
+            with self.assertRaises(ValueError):
+                mixed_summary.study(root, reviews, plain=True)
+
     def test_mixed_manual_review(self):
         tasks = [{"id": "job", "group": "helpers", "helper": "pay"}]
         rows = [{"checked_pass": True, "finish": "stop", "reply_sha256": "abc"}]

@@ -4,6 +4,8 @@ Ask a model to print two lines. Does it know where one ends and the next begins?
 
 We tried **32 new reading exercises** and **32 new writing requests**. The goal from the [plan](../../PLAN.md#development-priorities) is at least 80% on each skill. With 32 tasks that means 26 correct. We chose the guides and froze the compiler before seeing the new answers.
 
+[SmolLM2 tried the same tasks](SMOL.md) without extra training. The shorter guides also helped it read and write Blasto.
+
 ## Reading
 
 | Setup | Words /8 | Choices /8 | Helpers /8 | Loops /8 | Exact /32 | Input tokens | Answer tokens |

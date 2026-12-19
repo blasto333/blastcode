@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Try a second model](SMOL.md)**. Both Qwen and SmolLM2 did better with short guides. Check the results offline or use the same prompts with another local model.
+
 **[Everyday programs](MIXED.md)** compares the public guide, short guides, one compiler pass and text LoRA on 32 reading and 32 writing tasks. It checks that requested helpers and loops really do the work.
 
 **[Printing text and numbers](PRINT.md)** compares the same first answers on two compiler versions, then tests a guide with a new example.
