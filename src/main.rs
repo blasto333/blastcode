@@ -60,8 +60,8 @@ Usage:
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
-  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate]
-  blasto explore <file> --function name [--against other.blasto] [--max N] [--json]
+  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate | --extra-tests file.tests]
+  blasto explore <file> --function name [--against other.blasto] [--max N] [--expect 'call == value' [--save-as file.tests]] [--json]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
@@ -91,6 +91,8 @@ It tries inputs from 0 through N (default 5, maximum 15). Run only trusted files
 Replay runs offline and never edits your source.
 Propose asks one local model about a reviewed replay report. Verify its JSON reply with replay.
 --isolate uses local Docker with the Linux x64 SDK for tests, replay or saved replies.
+Use explore --expect to review one example. Add --save-as to keep it in a new .tests file.
+Run visible examples with test --extra-tests. They appear in failure reports.
 --hidden-tests checks extra examples without sending them to the model.
 Suggest-tests shares only the signature. Decide each expected answer yourself.
 Fix, generate, explore, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
@@ -148,6 +150,8 @@ struct Options {
     doc_tests: bool,
     against: Option<PathBuf>,
     explore_max: Option<u8>,
+    expectation: Option<String>,
+    extra_tests: Option<PathBuf>,
     json: bool,
     openapi: bool,
     emit: Emit,
@@ -166,6 +170,12 @@ struct Options {
     auto_pr: Option<String>,
     isolate: bool,
     live_hotfix: bool,
+}
+
+fn is_test_file(path: &str) -> bool {
+    Path::new(path)
+        .extension()
+        .is_some_and(|ext| ext == "tests")
 }
 
 impl Options {
@@ -208,6 +218,20 @@ impl Options {
                 }
                 ("test", "--coverage") if !opt.coverage => opt.coverage = true,
                 ("test", "--doc") if !opt.doc_tests => opt.doc_tests = true,
+                ("test", "--extra-tests") if opt.extra_tests.is_none() => {
+                    let file = args
+                        .next()
+                        .filter(|v| !v.starts_with('-') && is_test_file(v))
+                        .ok_or("--extra-tests needs a .tests file")?;
+                    opt.extra_tests = Some(file.into());
+                }
+                ("explore", "--expect") if opt.expectation.is_none() => {
+                    opt.expectation = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with('-'))
+                            .ok_or("--expect needs a comparison like 'seats(0, 1) == 1'")?,
+                    );
+                }
                 ("explore", "--against") if opt.against.is_none() => {
                     opt.against = Some(
                         args.next()
@@ -319,13 +343,16 @@ impl Options {
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
-                ("run", "--save-as") if opt.save_as.is_none() => {
+                ("run" | "explore", "--save-as") if opt.save_as.is_none() => {
                     let path = args
                         .next()
                         .filter(|v| !v.is_empty() && !v.starts_with('-'))
                         .ok_or(
                             "missing new file after --save-as (use ./ for names starting with -)",
                         )?;
+                    if command == "explore" && !is_test_file(&path) {
+                        return Err("explore --save-as needs a new .tests file".into());
+                    }
                     opt.save_as = Some(path.into());
                 }
                 ("build", "-o") if opt.output.is_none() => {
@@ -416,6 +443,12 @@ impl Options {
             {
                 return Err("use --configured, --model <name> or --reply <file.json>".into());
             }
+        }
+        if command == "explore" && opt.save_as.is_some() && opt.expectation.is_none() {
+            return Err("review the example with --expect before using --save-as".into());
+        }
+        if opt.extra_tests.is_some() && (opt.doc_tests || opt.isolate) {
+            return Err("--extra-tests cannot be combined with --doc or --isolate".into());
         }
         if opt.doc_tests && opt.isolate {
             return Err("the offline SDK does not support test --doc with --isolate".into());
@@ -639,6 +672,8 @@ fn cli() -> Result<ExitCode, String> {
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     let result = if command == "explore" {
         explore::execute(opt)
+    } else if let Some(path) = opt.extra_tests.as_deref() {
+        replay::extra_tests(opt, path)
     } else {
         match command {
             "fix" | "generate" | "replay" | "suggest-tests" | "serve" | "propose"

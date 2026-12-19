@@ -46,6 +46,11 @@ assert.ok(asset("docs/connect.md").includes("# Connect AI and open a draft PR\n"
 assert.ok(asset("docs/connect.md").includes("--auto-pr OWNER/REPO"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-small-example-to-review"'));
 assert.ok(asset("docs/explore.md").startsWith("# Find a small example to review\n"));
+assert.ok(asset("index.html").includes('href="/docs/#keep-the-example-as-a-test"'));
+assert.ok(asset("docs/explore.md").includes("## Keep the example as a test\n"));
+for (const flag of ["--expect", "--save-as", "--extra-tests"]) {
+  assert.ok(asset("llms.txt").includes(flag) && asset("docs/explore.md").includes(flag));
+}
 assert.ok(asset("docs/syntax.md").includes("## Add up a list of prices\n"));
 assert.ok(asset("llms.txt").includes("--configured"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
@@ -193,7 +198,10 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/remove-item.blasto")), "Keep the failed edit example in sync");
   const emptyCart = read("examples/empty-cart.blasto");
   assert.ok(programs.some(([, code]) => code === emptyCart), "Keep the range example in sync");
-  assert.ok(blasto("--help").includes("test for price in 0..16"));
+  const help = blasto("--help");
+  for (const part of ["test for price in 0..16", "--expect", "--extra-tests"]) {
+    assert.ok(help.includes(part));
+  }
   assert.ok(asset("llms.txt").includes("examples/empty-cart.blasto"));
   writeFileSync(join(cwd, "empty-cart.blasto"), emptyCart);
   for (const flags of [[], ["--target", "wasm32-wasip1"]]) {

@@ -136,7 +136,9 @@ target/release/blasto examples/order.blasto
 target/release/blasto test examples/order.blasto --doc --coverage
 ```
 
-The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which web routes and tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
+The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [see which web routes and tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md).
+
+**What if two fixes pass the same tests?** Blasto can [find an example where they disagree](docs/EXPLORE.md#compare-two-answers). You choose the right answer and [save it as a test](docs/EXPLORE.md#keep-the-example-as-a-test) so the bug is easier to catch next time. These checks work without AI.
 
 Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for price in prices` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
 

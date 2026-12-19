@@ -97,6 +97,95 @@ try {
   // A later crash invalidates an earlier counterexample.
   await run({ a: rule.replace('n < 3', 'if n == 0 { false } else { 1 / (5 - n) == 0 }'), failure: 'runtime' })
   assert.deepEqual(readdirSync(cwd).sort(), ['first.blasto', 'second.blasto'])
+
+  // A reviewer supplies a complete example. Neither implementation gets to choose the answer.
+  const reviewed = ['--expect', 'check(0, 1) == 1']
+  const save = ['--save-as', 'adult.tests']
+  const draft = await run({ ...different, extra: ['--expect', 'check(0, 1) == 2'] })
+  assert.equal(draft.example.test, 'test check(0, 1) == 2')
+  assert.equal(draft.example.saved, undefined)
+  const seat = await run({ extra: ['--expect', 'check(3) == false'], issue: 'counterexample' })
+  assert.equal(seat.example.test, 'test check(3) == false')
+  for (const extra of [save, [...reviewed, '--save-as', 'copy.blasto'], [...reviewed, ...reviewed]]) {
+    await run({ ...different, extra, failure: 'usage' })
+  }
+  for (const test of ['check(0, 2) == 2', 'other(0, 1) == 1', 'check(0, 1) == true',
+    'check(0, 1) == 256', 'check(0, 1) == 1 + 0', 'check(0, 1) == 1\ntest check(0, 0) == 0']) {
+    await run({ ...different, extra: ['--expect', test, ...save], failure: 'expectation' })
+  }
+  await run({ a: left, b: left, extra: [...reviewed, ...save], failure: 'expectation' })
+  assert.deepEqual(readdirSync(cwd).sort(), ['first.blasto', 'second.blasto'])
+  const saved = await run({ ...different, extra: [...reviewed, ...save] })
+  assert.equal(saved.example.saved, true)
+  assert.equal(saved.example.test, 'test check(0, 1) == 1')
+  const path = join(cwd, 'adult.tests')
+  assert.equal(readFileSync(path, 'utf8'), 'test check(0, 1) == 1\n')
+  await run({ ...different, extra: ['--expect', 'check(0, 1) == 0', ...save], failure: 'save' })
+  for (const target of [[], ['--target', 'wasm32-wasip1']]) {
+    for (const [file, tests, failures] of [['first.blasto', 2, 0], ['second.blasto', 1, 1]]) {
+      const args = ['test', file, '--extra-tests', 'adult.tests', '--coverage', '--json', ...target]
+      const out = await command(cli, args, { cwd, timeout: 30000 }).catch(e => e)
+      assert.equal(out.code ?? 0, failures, out.stderr + out.stdout)
+      const report = JSON.parse(out.stdout)
+      assert.equal(report.ok, failures === 0)
+      assert.equal(report.tests, tests)
+      assert.deepEqual(report.coverage.calls, { check: tests })
+      assert.equal(report.failures.length, failures)
+      if (failures) {
+        assert.equal(report.failures[0].file, 'adult.tests')
+        assert.equal(report.failures[0].line, 1)
+      }
+    }
+  }
+  assert.equal(readFileSync(path, 'utf8'), 'test check(0, 1) == 1\n')
+  assert.equal(readFileSync(join(cwd, 'first.blasto'), 'utf8'), left)
+  assert.equal(readFileSync(join(cwd, 'second.blasto'), 'utf8'), right)
+
+  const runExtra = async (extra, status = 1) => {
+    const result = await command(cli, ['test', 'first.blasto', '--json', ...extra], { cwd }).catch(e => e)
+    assert.equal(result.code ?? 0, status, result.stderr + result.stdout)
+    return JSON.parse(result.stdout)
+  }
+  const visible = ['--extra-tests', 'review.tests']
+  for (const bad of [['--doc'], ['--isolate'], visible]) {
+    assert.equal((await runExtra([...visible, ...bad])).code, 'usage')
+  }
+  assert.equal((await runExtra(['--extra-tests', 'first.blasto'])).code, 'usage')
+  const review = join(cwd, 'review.tests')
+  for (const bad of ['// empty', 'a'.repeat(16385), 'test check(1, 0) == 1 fn helper() -> u8 { 1 }',
+    'test check(1, 0) == check(1, 0)', 'test check(1 + 0, 0) == 1', 'test missing(1, 0) == 1']) {
+    writeFileSync(review, bad)
+    const rejected = await runExtra(visible)
+    assert.equal(rejected.code, 'extra_tests')
+    assert.equal(rejected.file, 'review.tests')
+  }
+  writeFileSync(review, '// wrong type\ntest check(0, 1) == false')
+  const illTyped = await runExtra(visible)
+  assert.equal(illTyped.code, 'compile')
+  assert.equal(illTyped.file, 'review.tests')
+  assert.equal(illTyped.line, 2)
+  writeFileSync(review, '// one file, two helpers\ntest check(0, 1) == 1\ntest room.count(3) == 2')
+  const inline = left.replace('== 2', '== 1') + '\nfn room.count(n: u8) -> u8 !pure { n }\n'
+  writeFileSync(join(cwd, 'first.blasto'), inline)
+  const combined = await runExtra(visible)
+  assert.equal(combined.tests, 3)
+  assert.deepEqual(combined.failures.map(f => [f.file, f.line]), [[undefined, 2], ['review.tests', 3]])
+  const message = await command(cli, ['test', 'first.blasto', ...visible], { cwd }).catch(e => e)
+  assert.match(message.stdout, /review\.tests:3: room\.count\(3\) returned 3, expected 2/)
+  assert.match(message.stdout, /first\.blasto:2: check\(2, 0\) returned 2, expected 1/)
+
+  // A person can also try a wider rule before putting it in the program.
+  writeFileSync(join(cwd, 'first.blasto'), left)
+  writeFileSync(review, 'test for n in 0..4 { check(0, n) == n }')
+  for (const flags of [[], ['--target', 'wasm32-wasip1']]) {
+    assert.equal((await runExtra([...visible, ...flags], 0)).tests, 5)
+  }
+  writeFileSync(join(cwd, 'first.blasto'), left + '\ntest for i in 0..253 { check(i, 0) == i }')
+  const tooMany = await runExtra(visible)
+  assert.equal(tooMany.code, 'parse')
+  assert.equal(tooMany.file, 'review.tests')
+  assert.equal(tooMany.line, 1)
+
   if (process.platform !== 'win32') {
     // With --max 0, the real native value is true. Simulate a conflicting WASI result.
     writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "0\\tfalse\\tfalse\\ttrue\\n"\n', { mode: 0o700 })
@@ -105,8 +194,17 @@ try {
     // Simulate an external edit during the WASI run. Even matching results are stale.
     writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "// edited" >> "${0%/*}/first.blasto"\nprintf "0\\ttrue\\ttrue\\ttrue\\n"\n')
     await run({ ...one, failure: 'stale' })
+    // A failed search must never publish a reviewed case.
+    const guarded = { a: one.a.replace('true', 'false'), shim: true,
+      extra: [...one.extra, '--expect', 'check(0) == false', '--save-as', 'unsafe.tests'] }
+    const node = join(cwd, 'node')
+    writeFileSync(node, '#!/bin/sh\nprintf "0\\ttrue\\ttrue\\ttrue\\n"\n')
+    await run({ ...guarded, failure: 'target_mismatch' })
+    writeFileSync(node, '#!/bin/sh\nprintf "// edited" >> "${0%/*}/first.blasto"\nprintf "0\\tfalse\\tfalse\\ttrue\\n"\n')
+    await run({ ...guarded, failure: 'stale' })
+    assert.ok(!readdirSync(cwd).includes('unsafe.tests'))
   }
-  console.log('Bounded search, disagreement ordering, unchanged files and error checks passed.')
+  console.log('Bounded search, reviewed examples, unchanged files and error checks passed.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

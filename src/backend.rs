@@ -89,6 +89,16 @@ impl Failure {
     pub fn io(message: &str) -> Self {
         Self::new("io", message)
     }
+    /// Map diagnostics from an appended test suite back to its own file.
+    pub(crate) fn in_appended_file(&mut self, offset: usize) -> bool {
+        if let Some(line) = self.line.as_mut().filter(|line| **line > offset) {
+            *line -= offset;
+            true
+        } else {
+            false
+        }
+    }
+
     pub fn json(&self, path: &Path) -> String {
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(

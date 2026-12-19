@@ -87,7 +87,7 @@ printf '%s\n' '["Milk"]' | target/release/blasto run examples/pantry.blasto --sa
 
 The first command saves `["Milk","Bread"]` in `today.json`. Check that it succeeded before reading the file. The second command prints the longer list. On Windows, use `cmd.exe` with `pantry.exe`, `<` and a UTF-8 file.
 
-- `--save-as` belongs to `blasto run`. It collects what the program prints, including line breaks, up to 1 MiB. It creates a new file only after success. Errors still appear in the terminal.
+- `blasto run --save-as` collects what the program prints, including line breaks, up to 1 MiB. It creates a new file only after success. Errors still appear in the terminal.
 - Pick an unused file name in an existing folder you control. An existing file, a symbolic link, a failed run or too much output stops the save. The file system must support hard links so two saves cannot replace each other.
 - Avoid `>` for a file you want to keep. A shell can clear the old file before your program runs. See [input limits](https://blasto.dev/docs/syntax.md).
 
@@ -116,6 +116,7 @@ In `main`, end the block with `fail("Check your list.");` to print a fixed, sing
 - Before editing, [find callers, web routes and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
 - [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
 - [Find a small counterexample](https://blasto.dev/docs/explore.md) with `blasto explore`. Supply `--against` to find where two answers differ. This runs trusted tests locally on two targets and leaves expected answers to you.
+- [Keep the example as a test](https://blasto.dev/docs/#keep-the-example-as-a-test) with `explore` by adding `--expect 'seats(0, 1) == 1' --save-as adult.tests` to the comparison. A difference still exits with code 1. Run `target/release/blasto test first.blasto --extra-tests adult.tests` to check your answer alongside the original tests.
 - [Compare two files](https://blasto.dev/docs/change-review.md) with `target/release/blasto diff before.blasto after.blasto --only-body seats`. The check fails unless the only edit replaces the final expression of the `!pure` helper `seats`. Run the tests to check the answer.
 - [Describe a web API](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/web.blasto --openapi`. It prints OpenAPI 3.1 JSON without starting a server.
 - [Check Worker build tools](https://blasto.dev/docs/worker.md) with `target/release/blasto doctor --target=cloudflare-workers examples/web.blasto`. This checks routes and the Rust WebAssembly target without deploying anything.
