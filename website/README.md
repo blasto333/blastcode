@@ -16,6 +16,8 @@ The [24-second video](https://blasto.dev/#film) is the only illustration beside 
 
 GitHub shows a short, silent animation from the same video. Its reduced-motion alternative uses the poster. Keep links to the full player and the [original MP4](public/blasto.mp4) next to the animation.
 
+Use the [design notebook](../BRAINSTORM.md) for ideas and research. Check each feature against the released CLI before adding it to the homepage. Keep the proposed features in the roadmap until visitors can actually try them.
+
 ## A fix in five steps
 
 The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about a missing seat. Visitors can step through the story without a GitHub account. This illustration cannot run user code, request a model, start Actions or change a repository. The final decision to release is separate from a merge. Keep the [README animation](../docs/blasto-demo.webp), the labels in [the workflow](../.github/workflows/repair.yml) and the illustrated draft consistent. Check the walkthrough at phone and desktop widths with the keyboard as well as a pointer.

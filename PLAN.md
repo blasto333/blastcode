@@ -6,6 +6,8 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
+The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.
+
 ## What works in the source preview
 
 Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [Download the CLI](README.md#get-blasto) for Linux x64, Apple silicon or Windows x64. The Windows installer and the compiler in the Windows ZIP are signed. [The first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. Once Microsoft lists it, install with `winget install --id Blasto333.Blasto --exact --source winget`. The examples below use a checkout of `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).

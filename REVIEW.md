@@ -174,6 +174,10 @@ The optional Linux x64 SDK can run tests and verify a saved fix or generated exp
 
 The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
+## Design questions to review
+
+The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments and future designs. It records the Restless product pages consulted, the error sources under consideration and decisions about permissions, retention and human review. The source review used public documentation. No Restless service, private logs or external account was connected.
+
 ## Next work in the plan
 
 - [Keep syntax small](PLAN.md#keep-the-language-small). Prioritize collections, loops and simple conditions. Namespaces and records should remove ambiguity in larger projects. Introduce traits only for a concrete need. Test any change on both targets and keep the first program short.

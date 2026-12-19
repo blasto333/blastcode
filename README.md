@@ -268,7 +268,7 @@ Start with the [quick start](docs/language/), [syntax guide](docs/language/synta
 
 Run `cargo test --locked` from the repository root to test the compiler. The [build workflow](.github/workflows/build.yml) also checks installations and examples. See [package details](packaging/REGISTRY-COPY.md), [Windows installation](packaging/windows/) and [release instructions](packaging/release/).
 
-[Project goals](GOALS.md) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
+[Project goals](GOALS.md) · [Brainstorm and research](BRAINSTORM.md) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
 
 ## License
 
