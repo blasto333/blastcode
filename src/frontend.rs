@@ -84,6 +84,11 @@ pub fn translate_coverage(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Tests { coverage: true })
 }
 
+// Only test --doc opts in. Repair, generation and ordinary tests never do.
+pub fn translate_doc_tests(source: &str, coverage: bool) -> Result<Translation, Diagnostic> {
+    generate(source, Mode::Tests { coverage }, None, true)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum FixProbe {
     Detect,
@@ -92,7 +97,7 @@ pub enum FixProbe {
 
 /// Only fix may probe a checked panic or skip one confirmed crashing call.
 pub fn translate_fix(source: &str, probe: FixProbe) -> Result<Translation, Diagnostic> {
-    generate(source, Mode::Tests { coverage: false }, Some(probe))
+    generate(source, Mode::Tests { coverage: false }, Some(probe), false)
 }
 
 pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
@@ -198,10 +203,15 @@ enum Mode {
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
-    generate(source, mode, None)
+    generate(source, mode, None, false)
 }
 
-fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Translation> {
+fn generate(
+    source: &str,
+    mode: Mode,
+    probe: Option<FixProbe>,
+    doc_tests: bool,
+) -> Parsed<Translation> {
     let mut parser = Parser::new(source, mode);
     let mut output = Translation::default();
     output.emit(1, "#![forbid(unsafe_code)]");
@@ -223,6 +233,9 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
             let want = parser.logical(0, false)?;
             let expected = source[expected_start..parser.token_end].to_owned();
             parser.take(";");
+            if doc_tests {
+                continue;
+            }
             output.tests.push(TestCase {
                 line,
                 expr,
@@ -231,7 +244,30 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
             });
             comparisons.push((got, want));
         } else {
+            let start = parser.offset();
+            let index = output.functions.len();
             parser.function(&mut output)?;
+            if doc_tests {
+                let comments = parser.doc_lines(start, line);
+                let first = line - comments.len();
+                for (i, comment) in comments.into_iter().enumerate() {
+                    let Some(example) = comment.trim_start().strip_prefix("/// test ") else {
+                        continue;
+                    };
+                    let line = first + i;
+                    let parsed = output
+                        .functions
+                        .get(index)
+                        .and_then(|helper| doc_example(example.trim(), &helper.name, line));
+                    let (case, check) = parsed.ok_or_else(|| Diagnostic {
+                        line,
+                        column: comment.chars().take_while(|c| c.is_whitespace()).count() + 1,
+                        message: "use /// test with a direct call to the helper below and literal inputs and answer".into(),
+                    })?;
+                    output.tests.push(case);
+                    comparisons.push(check);
+                }
+            }
         }
     }
     if !parser.saw_main {
@@ -319,6 +355,35 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
         }
     }
     Ok(output)
+}
+
+// Parse each directive in isolation. Only the ordinary emitter's translation
+// of a direct literal call and answer can reach the generated test harness.
+fn doc_example(text: &str, name: &str, line: usize) -> Option<(TestCase, (String, String))> {
+    if !safe_line(text) {
+        return None;
+    }
+    let mut parser = Parser::new(text, Mode::Program);
+    let got = parser.atom(0).ok()?;
+    let expr = &text[..parser.token_end];
+    if !crate::generation::direct_call(expr, name) {
+        return None;
+    }
+    parser.expect("==").ok()?;
+    let expected = parser.rest;
+    let want = parser.atom(0).ok()?;
+    if !parser.rest.is_empty() || crate::generation::after_literal(expected) != Some("") {
+        return None;
+    }
+    Some((
+        TestCase {
+            line,
+            expr: expr.into(),
+            want: expected.into(),
+            calls: Vec::new(),
+        },
+        (got, want),
+    ))
 }
 
 const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
@@ -471,25 +536,25 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn description(&self, start: usize, line: usize) -> String {
+    fn doc_lines(&self, start: usize, line: usize) -> Vec<&'a str> {
         if line == 1 {
-            return String::new();
+            return Vec::new();
         }
         let line_start = self.newlines[line - 2] + 1;
         // A second declaration on the same line must not inherit the first one's docs.
         if !self.source[line_start..start].trim().is_empty() {
-            return String::new();
+            return Vec::new();
         }
         let mut comments: Vec<_> = self.source[..line_start]
             .lines()
             .rev()
             .map_while(|text| {
                 let comment = text.trim_start().strip_prefix("///")?;
-                (!comment.starts_with('/')).then(|| comment.trim())
+                (!comment.starts_with('/')).then_some(text)
             })
             .collect();
         comments.reverse();
-        comments.join("\n")
+        comments
     }
 
     fn get_route(&mut self) -> Parsed<Route> {
@@ -520,8 +585,6 @@ impl<'a> Parser<'a> {
     }
 
     fn function(&mut self, output: &mut Translation) -> Parsed<()> {
-        let description = (self.mode == Mode::Documentation)
-            .then(|| self.description(self.offset(), self.line()));
         if self.mode == Mode::Server
             && matches!(
                 self.rest.split(|c| !ident_char(c)).next(),
@@ -530,6 +593,13 @@ impl<'a> Parser<'a> {
         {
             return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
         }
+        let description = (self.mode == Mode::Documentation).then(|| {
+            self.doc_lines(self.offset(), self.line())
+                .into_iter()
+                .map(|text| text.trim_start()[3..].trim())
+                .collect::<Vec<_>>()
+                .join("\n")
+        });
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
             if output.routes.iter().any(|other| other.path == route.path) {
@@ -1110,6 +1180,45 @@ mod tests {
         assert_eq!(output.tests[1].expr, "eligible(18)");
         assert_eq!(output.lines.len(), output.rust.lines().count());
         assert!(output.rust.contains("fn f_eligible(v_age: u8) -> bool"));
+    }
+
+    #[test]
+    fn only_exact_attached_doc_examples_can_call_their_helper() {
+        let source = r#"/// test detached() == 1
+// A break
+///test wrong() == 0
+///  test wrong() == 0
+/// See test other() == 1
+/// test echo("== //", -2, true) == "== //"
+fn echo(text:str,n:i8,flag:bool)->str {text}
+fn main(){}"#;
+        let code = translate_doc_tests(source, false).unwrap();
+        assert_eq!(code.tests.len(), 1);
+        assert_eq!(code.tests[0].line, 6);
+        assert_eq!(code.tests[0].expr, r#"echo("== //", -2, true)"#);
+        assert!(translate_tests(source).unwrap().tests.is_empty());
+        assert!(translate_fix(source, FixProbe::Detect)
+            .unwrap()
+            .tests
+            .is_empty());
+        for bad in [
+            "other(1) == 1",
+            "f(other(1)) == 1",
+            "f(1) == f(1)",
+            "f(1) == 1 + 1",
+            "f(1 + 0) == 1",
+            "f(1) == 1; test f(2) == 2",
+            "f(1) == 1 // tail",
+            "f(1) == 1; fn injected() -> u8 { 2 }",
+            "f(\"\u{202e}\") == 1",
+            "f(1)",
+        ] {
+            let src = format!("// title\n  /// test {bad}\nfn f(n:u8)->u8{{n}} fn main(){{}}");
+            let err = translate_doc_tests(&src, false).unwrap_err();
+            assert_eq!((err.line, err.column), (2, 3), "{bad}");
+            assert!(translate(&src).is_ok());
+        }
+        assert!(translate_doc_tests("/// test main() == 1\nfn main(){}", false).is_err());
     }
 
     #[test]

@@ -653,6 +653,65 @@ fn doc_reads_the_default_file_without_running_the_program_or_tests() {
 }
 
 #[test]
+fn doc_examples_run_only_on_request_and_point_to_their_comments() {
+    let work = Work::new();
+    let file = "examples.blasto";
+    let source = r#"/// Each guest needs a seat.
+/// test seats(3, 1) == 4
+  /// test seats(1, 0) == 7
+fn seats(guests: u8, staff: u8) -> u8 { guests + staff }
+/// test greeting() == "Hello"
+@GET "/"
+fn greeting() -> str !pure { "Hello" }
+test seats(2, 1) == 3
+fn main() { print("main") }
+"#
+    .replace('\n', "\r\n");
+    fs::write(work.0.join(file), &source).unwrap();
+    assert_eq!(work.ok(&["run", file]), "main\n");
+    assert_eq!(work.ok(&["test", file]), "1 passed, 0 failed\n");
+    assert!(work.ok(&["doc", file]).contains("test seats(1, 0) == 7"));
+    let failed = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!failed.status.success() && failed.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(failed.stdout).unwrap().trim(),
+        r#"{"schema":1,"ok":false,"tests":3,"failures":[{"line":3,"expr":"seats(1, 0)","got":"1","want":"7"}]}"#
+    );
+    fs::write(work.0.join(file), source.replace("== 7", "== 1")).unwrap();
+    assert_eq!(work.ok(&["test", file, "--doc"]), "3 passed, 0 failed\n");
+    fs::write(work.0.join(file), source.replace("== 7", "== true")).unwrap();
+    let bad = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stdout)
+        .contains(r#""code":"compile","file":"examples.blasto","line":3"#));
+}
+
+#[test]
+fn doc_tests_require_explicit_local_opt_in() {
+    let work = Work::new();
+    let file = "sample.blasto";
+    fs::write(
+        work.0.join(file),
+        "/// test f() == 1\n\nfn f()->u8 {1}\nfn main(){} test f() == 1",
+    )
+    .unwrap();
+    let missing = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stdout).contains(r#""code":"no_tests""#));
+    for args in [
+        vec!["test", file, "--doc", "--doc"],
+        vec!["test", file, "--doc", "--isolate"],
+        vec!["fix", file, "--doc", "--configured"],
+        vec!["run", file, "--doc"],
+        vec!["doc", file, "--doc"],
+    ] {
+        let invalid = work.output(&args);
+        assert!(!invalid.status.success());
+        assert!(String::from_utf8_lossy(&invalid.stderr).contains("--doc"));
+    }
+}
+
+#[test]
 fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
     let work = Work::new();
     for snippet in [

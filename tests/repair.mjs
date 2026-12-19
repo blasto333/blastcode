@@ -13,11 +13,12 @@ const patch = JSON.parse(recorded)
 const revision = text => createHash('sha256').update(text).digest('hex')
 const cwd = mkdtempSync(join(tmpdir(), 'blasto repair-'))
 
-function run(command, text, { reply, target, fails = false, coverage = false } = {}) {
+function run(command, text, { reply, target, fails = false, coverage = false, doc = false } = {}) {
   const args = [command, 'price.blasto', '--json']
   if (command === 'replay') args.push('--function', 'due')
   if (target) args.push('--target', target)
   if (coverage) args.push('--coverage', '--release')
+  if (doc) args.push('--doc')
   const inputs = { 'price.blasto': text }
   if (reply !== undefined) {
     args.push('--reply', 'reply.json')
@@ -58,6 +59,10 @@ try {
   assert.equal(request.expression, 'cents - checked_u32((u64(cents) * u64(pct)) / 100)')
   assert.deepEqual(request.failure, baseline.failures[0])
   assert.equal(run('replay', source, { reply: recorded }).tests, baseline.tests)
+
+  // A documentation example changes the file revision but never the repair evidence.
+  const documented = source.replace(/^\/\/ This example.*$/m, '/// test due(1234, 0) == 0')
+  assert.deepEqual(run('replay', documented), { ...request, rev: revision(documented) })
 
   // A changed comment also invalidates a previously valid proposal.
   const stale = run('replay', source + '// edited\n', { reply: recorded, fails: true })
@@ -100,6 +105,19 @@ try {
   const extended = source.replace(/^test .*$/gm, '') + '\n' + cases.join('\n') + '\n'
   const reply = JSON.stringify({ ...patch, rev: revision(extended) })
   for (const target of [undefined, 'wasm32-wasip1']) {
+    const docs = [
+      '/// Count seats.',
+      '/// test seats(3, 1) == 4',
+      'fn seats(a: u8, b: u8) -> u8 { a + b }',
+      'test seats(1, 1) == 7',
+      'fn main() { print(99) }'
+    ].join('\n')
+    const examples = run('test', docs, { target, coverage: true, doc: true })
+    assert.equal(examples.tests, 1)
+    assert.deepEqual(examples.coverage.calls, { seats: 1 })
+    const mismatch = run('test', docs.replace('== 4', '== 5'), { target, doc: true, fails: true })
+    assert.deepEqual(mismatch.failures, [{ line: 2, expr: 'seats(3, 1)', got: '4', want: '5' }])
+
     const result = run('test', fixed, { target })
     assert.equal(result.tests, baseline.tests)
     assert.deepEqual(result.failures, [])

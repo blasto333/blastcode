@@ -44,7 +44,7 @@ Usage:
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
   blasto doc [file] --affected name [--json]  Find callers and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
-  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--isolate]
+  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
@@ -62,6 +62,7 @@ Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 --watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Use --coverage to see which helpers ran and which were missed.
+Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helper.
 Replay runs offline and never edits your source.
 --isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
 --hidden-tests checks extra examples without sending them to the model.
@@ -117,6 +118,7 @@ struct Options {
     target: Option<String>,
     release: bool,
     coverage: bool,
+    doc_tests: bool,
     json: bool,
     openapi: bool,
     emit: Emit,
@@ -167,6 +169,7 @@ impl Options {
                     );
                 }
                 ("test", "--coverage") if !opt.coverage => opt.coverage = true,
+                ("test", "--doc") if !opt.doc_tests => opt.doc_tests = true,
                 ("test", "--target") if opt.target.is_none() => {
                     if args.next().as_deref() != Some("wasm32-wasip1") {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
@@ -319,6 +322,9 @@ impl Options {
             {
                 return Err("use --configured, --model <name> or --reply <file.json>".into());
             }
+        }
+        if opt.doc_tests && opt.isolate {
+            return Err("the offline SDK does not support test --doc with --isolate".into());
         }
         if opt.isolate
             && (opt.apply || opt.model.is_some() || (command != "test" && opt.reply.is_none()))

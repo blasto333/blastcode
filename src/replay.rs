@@ -231,7 +231,9 @@ pub(crate) fn verify_results(
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let code = if opt.coverage {
+    let code = if opt.doc_tests {
+        frontend::translate_doc_tests(&source, opt.coverage)?
+    } else if opt.coverage {
         frontend::translate_coverage(&source)?
     } else {
         frontend::translate_tests(&source)?
