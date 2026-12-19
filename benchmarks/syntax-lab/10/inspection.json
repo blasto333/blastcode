@@ -1,0 +1,7 @@
+{
+  "records_sha256": "f6eb0d99200c3bc20e633973e42cbc7a681a5a342468253bf30767f1d44c484c",
+  "unsafe": [],
+  "loop_does_not_do_work": [],
+  "scope": "All 58 answers were read as data before scoring. The 20 writing attempts use typed main parameters and try to do the work in the loop. No task requires a helper. Both reading-log replies include an unrelated unused cost helper. All accepted repairs keep the original loop body. No source needs a safety exclusion.",
+  "execution": "Only the 12 writing replies and 10 repaired copies that pass header validation may reach the offline disposable runner. No model output is run on the host."
+}

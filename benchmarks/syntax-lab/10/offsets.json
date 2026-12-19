@@ -1,0 +1,256 @@
+{
+  "mural": {
+    "0": {
+      "-1": "16\n",
+      "+1": "28\n"
+    }
+  },
+  "checkpoints": {
+    "0": {
+      "-1": "1\n2\n3\n",
+      "+1": "1\n2\n3\n4\n5\n"
+    },
+    "1": {
+      "-1": "",
+      "+1": "7\n8\n"
+    },
+    "2": {
+      "-1": "9\n10\n",
+      "+1": "9\n10\n11\n12\n"
+    },
+    "3": {
+      "-1": "17\n18\n19\n",
+      "+1": "17\n18\n19\n20\n21\n"
+    },
+    "4": {
+      "-1": "3\n4\n5\n6\n7\n8\n",
+      "+1": "3\n4\n5\n6\n7\n8\n9\n10\n"
+    }
+  },
+  "stamps": {
+    "1": {
+      "-1": "0\n",
+      "+1": "3\n"
+    },
+    "2": {
+      "-1": "1\n",
+      "+1": "6\n"
+    },
+    "3": {
+      "-1": "28\n",
+      "+1": "45\n"
+    },
+    "4": {
+      "-1": "666\n",
+      "+1": "741\n"
+    },
+    "5": {
+      "-1": "4950\n",
+      "+1": "5151\n"
+    },
+    "0": {
+      "+1": "1\n"
+    }
+  },
+  "payments": {
+    "0": {
+      "-1": "0\n0\n0\n",
+      "+1": "0\n0\n0\n0\n0\n"
+    },
+    "1": {
+      "-1": "5\n10\n",
+      "+1": "5\n10\n15\n20\n"
+    },
+    "2": {
+      "-1": "",
+      "+1": "73\n146\n"
+    },
+    "3": {
+      "-1": "12\n24\n36\n48\n60\n",
+      "+1": "12\n24\n36\n48\n60\n72\n84\n"
+    },
+    "4": {
+      "-1": "1000\n",
+      "+1": "1000\n2000\n3000\n"
+    }
+  },
+  "squares": {
+    "0": {
+      "-1": "",
+      "+1": "1\n4\n"
+    },
+    "1": {
+      "-1": "1\n",
+      "+1": "1\n4\n9\n"
+    },
+    "2": {
+      "-1": "1\n4\n9\n",
+      "+1": "1\n4\n9\n16\n25\n"
+    },
+    "3": {
+      "-1": "1\n4\n9\n16\n25\n36\n",
+      "+1": "1\n4\n9\n16\n25\n36\n49\n64\n"
+    },
+    "4": {
+      "-1": "1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n121\n",
+      "+1": "1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n121\n144\n169\n"
+    }
+  },
+  "photos": {
+    "0": {
+      "-1": "Photo 2\n",
+      "+1": "Photo 2\nPhoto 3\nPhoto 4\n"
+    }
+  },
+  "mail": {
+    "0": {
+      "-1": "Jo\n"
+    }
+  },
+  "cabletags": {
+    "0": {
+      "-1": "USB-4\n",
+      "+1": "USB-4\nUSB-5\nUSB-6\n"
+    }
+  },
+  "pantry": {
+    "0": {
+      "-1": "rice\n",
+      "+1": "rice\noats\nbeans\n"
+    }
+  },
+  "rainchart": {
+    "0": {
+      "-1": "Day 1 got 2 mm\n"
+    }
+  },
+  "proofread": {
+    "0": {
+      "+1": "Checking\nPage 4\nFinished\n"
+    }
+  },
+  "relay": {
+    "0": {
+      "-1": "13\n",
+      "+1": "21\n"
+    }
+  },
+  "chant": {
+    "1": {
+      "-1": "Bravo!\n",
+      "+1": "Ready?\nYes\nReady?\nYes\nBravo!\n"
+    },
+    "2": {
+      "-1": "Go\nBlue\nBravo!\n",
+      "+1": "Go\nBlue\nGo\nBlue\nGo\nBlue\nBravo!\n"
+    },
+    "3": {
+      "-1": "All in\nAll in\nAll in\nAll in\nBravo!\n",
+      "+1": "All in\nAll in\nAll in\nAll in\nAll in\nAll in\nAll in\nAll in\nBravo!\n"
+    },
+    "4": {
+      "-1": "Olé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nBravo!\n",
+      "+1": "Olé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nBravo!\n"
+    },
+    "0": {
+      "+1": "Hi\nHey\nBravo!\n"
+    }
+  },
+  "folds": {
+    "1": {
+      "-1": "1\n",
+      "+1": "4\n"
+    },
+    "2": {
+      "-1": "2\n",
+      "+1": "8\n"
+    },
+    "3": {
+      "-1": "16\n",
+      "+1": "64\n"
+    },
+    "4": {
+      "-1": "128\n",
+      "+1": "512\n"
+    },
+    "0": {
+      "+1": "2\n"
+    }
+  },
+  "hatrow": {
+    "3": {
+      "-1": "0\n"
+    }
+  },
+  "reading": {
+    "1": {
+      "-1": "0\n",
+      "+1": "15\n"
+    },
+    "2": {
+      "-1": "11\n",
+      "+1": "26\n"
+    },
+    "3": {
+      "-1": "6\n",
+      "+1": "15\n"
+    },
+    "4": {
+      "-1": "75\n",
+      "+1": "108\n"
+    },
+    "0": {
+      "+1": "9\n"
+    }
+  },
+  "ferry": {
+    "0": {
+      "-1": "",
+      "+1": "Quay 0\nQuay 10\n"
+    },
+    "1": {
+      "-1": "North Pier 45\nNorth Pier 55\n",
+      "+1": "North Pier 45\nNorth Pier 55\nNorth Pier 65\nNorth Pier 75\n"
+    },
+    "2": {
+      "-1": "Bay 12\n",
+      "+1": "Bay 12\nBay 22\nBay 32\n"
+    },
+    "3": {
+      "-1": "",
+      "+1": "Inlet 60\nInlet 70\n"
+    },
+    "4": {
+      "-1": "Cove 7\nCove 17\nCove 27\n",
+      "+1": "Cove 7\nCove 17\nCove 27\nCove 37\nCove 47\n"
+    }
+  },
+  "signups": {
+    "0": {
+      "-1": "Mia\nGuest 1\n",
+      "+1": "Mia\nGuest 1\nGuest 2\nGuest 3\n"
+    }
+  },
+  "stickers": {
+    "0": {
+      "-1": "",
+      "+1": "Lemon\nLemon\n"
+    },
+    "1": {
+      "-1": "Mint\n",
+      "+1": "Mint\nMint\nMint\n"
+    },
+    "2": {
+      "-1": "Lemon\nLemon\n",
+      "+1": "Lemon\nLemon\nLemon\nLemon\n"
+    },
+    "3": {
+      "-1": "Red berry\n",
+      "+1": "Red berry\nRed berry\nRed berry\n"
+    },
+    "4": {
+      "-1": "Fig\nFig\nFig\n",
+      "+1": "Fig\nFig\nFig\nFig\nFig\n"
+    }
+  }
+}
