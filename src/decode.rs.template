@@ -1,16 +1,28 @@
 // Read one typed array directly into a private list. Only the compiler can
 // supply a decoder. Record fields are always scalar, so nesting is bounded.
 trait BlastoDecode: Sized {
-    fn decode(r: &mut BlastoReader<'_>) -> Option<Self>;
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self>;
 }
 
-const BLASTO_INVALID_LIST: &str = "invalid JSON list for the declared type";
+// A read stops at the first error. Only fixed messages and field names
+// from the program can reach a diagnostic. Never copy text from the input.
+type BlastoDecoded<T> = Result<T, &'static str>;
 
 struct BlastoReader<'a> {
     rest: &'a str,
+    item: usize, // One-based. Zero outside an item, e.g. after the closing bracket.
+    field: Option<&'static str>,
 }
 
 impl<'a> BlastoReader<'a> {
+    fn new(rest: &'a str) -> Self {
+        Self {
+            rest,
+            item: 0,
+            field: None,
+        }
+    }
+
     fn space(&mut self) {
         self.rest = self.rest.trim_start_matches([' ', '\n', '\r', '\t']);
     }
@@ -25,37 +37,36 @@ impl<'a> BlastoReader<'a> {
         }
     }
 
-    fn expect(&mut self, token: u8) -> Result<(), &'static str> {
-        self.take(token).then_some(()).ok_or(BLASTO_INVALID_LIST)
-    }
-
-    fn sequence(
+    fn object(
         &mut self,
-        start: u8,
-        end: u8,
-        mut item: impl FnMut(&mut Self) -> Result<(), &'static str>,
-    ) -> Result<(), &'static str> {
-        self.expect(start)?;
-        if !self.take(end) {
-            loop {
-                item(self)?;
-                if self.take(end) {
-                    break;
-                }
-                self.expect(b',')?;
+        mut field: impl FnMut(&str, &mut Self) -> BlastoDecoded<()>,
+    ) -> BlastoDecoded<()> {
+        if !self.take(b'{') {
+            return Err("expected an object");
+        }
+        if self.take(b'}') {
+            return Ok(());
+        }
+        loop {
+            let key = self.string().ok_or("expected a field name in quotes")?;
+            if !self.take(b':') {
+                return Err("expected ':' after the field name");
+            }
+            field(&key, self)?;
+            if self.take(b'}') {
+                return Ok(());
+            }
+            if !self.take(b',') {
+                return Err("expected ',' or '}'");
             }
         }
-        Ok(())
     }
 
-    // The generated record reader checks for unknown, repeated or missing keys.
-    fn object(&mut self, mut field: impl FnMut(&str, &mut Self) -> Option<()>) -> Option<()> {
-        self.sequence(b'{', b'}', |r| {
-            let key = r.string().ok_or(BLASTO_INVALID_LIST)?;
-            r.expect(b':')?;
-            field(&key, r).ok_or(BLASTO_INVALID_LIST)
-        })
-        .ok()
+    fn field<T: BlastoDecode>(&mut self, name: &'static str) -> BlastoDecoded<T> {
+        self.field = Some(name);
+        let value = T::decode(self)?;
+        self.field = None;
+        Ok(value)
     }
 
     fn integer(&mut self) -> Option<&'a str> {
@@ -64,7 +75,8 @@ impl<'a> BlastoReader<'a> {
         let digits = start.strip_prefix('-').unwrap_or(start);
         let rest = digits.trim_start_matches(|c: char| c.is_ascii_digit());
         let count = digits.len() - rest.len();
-        if count == 0 || (count > 1 && digits.starts_with('0')) {
+        if count == 0 || (count > 1 && digits.starts_with('0')) || rest.starts_with(['.', 'e', 'E'])
+        {
             return None;
         }
         self.rest = rest;
@@ -119,27 +131,41 @@ impl<'a> BlastoReader<'a> {
         }
     }
 
-    fn list<T: BlastoItem + BlastoDecode>(&mut self) -> Result<BlastoList<T>, &'static str> {
+    fn list<T: BlastoItem + BlastoDecode>(&mut self) -> BlastoDecoded<BlastoList<T>> {
         if self.rest.len() > BLASTO_LIST_TEXT_LIMIT {
             return Err("JSON input exceeds 1 MiB");
         }
+        if !self.take(b'[') {
+            return Err("expected '['");
+        }
         let mut result = BlastoList::new();
-        self.sequence(b'[', b']', |r| {
-            result.try_push(T::decode(r).ok_or(BLASTO_INVALID_LIST)?)
-        })?;
+        if !self.take(b']') {
+            loop {
+                self.item = result.len() + 1;
+                result.try_push(T::decode(self)?)?;
+                if self.take(b']') {
+                    break;
+                }
+                if !self.take(b',') {
+                    return Err("expected ',' or ']'");
+                }
+            }
+        }
+        self.item = 0;
         self.space();
         self.rest
             .is_empty()
             .then_some(result)
-            .ok_or(BLASTO_INVALID_LIST)
+            .ok_or("unexpected text after ']'")
     }
 }
 
 macro_rules! blasto_decode_numbers {
     ($($ty:ty),+) => {$(
         impl BlastoDecode for $ty {
-            fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
-                r.integer()?.parse().ok()
+            fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+                r.integer().ok_or("expected a whole number")?
+                    .parse().map_err(|_| concat!("number outside ", stringify!($ty), " range"))
             }
         }
     )+};
@@ -147,29 +173,44 @@ macro_rules! blasto_decode_numbers {
 blasto_decode_numbers!(i8, i16, i32, i64, u8, u16, u32, u64);
 
 impl BlastoDecode for String {
-    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
-        r.string()
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+        r.space();
+        if !r.rest.starts_with('"') {
+            return Err("expected a string");
+        }
+        r.string().ok_or("invalid string")
     }
 }
 
 impl BlastoDecode for bool {
-    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
+    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
         r.space();
         if let Some(rest) = r.rest.strip_prefix("true") {
             r.rest = rest;
-            Some(true)
+            Ok(true)
         } else {
-            r.rest = r.rest.strip_prefix("false")?;
-            Some(false)
+            r.rest = r
+                .rest
+                .strip_prefix("false")
+                .ok_or("expected true or false")?;
+            Ok(false)
         }
     }
 }
 
 #[track_caller]
 fn blasto_json_decode<T: BlastoItem + BlastoDecode>(input: String) -> BlastoList<T> {
-    blasto_require(BlastoReader { rest: &input }.list())
+    let mut reader = BlastoReader::new(&input);
+    match reader.list() {
+        Ok(list) => list,
+        Err(reason) => match (reader.item, reader.field) {
+            (0, _) => panic!("invalid JSON list: {reason}"),
+            (i, None) => panic!("invalid JSON list at item {i}: {reason}"),
+            (i, Some(name)) => panic!("invalid JSON list at item {i}: field '{name}' {reason}"),
+        },
+    }
 }
 
 fn blasto_try_decode<T: BlastoItem + BlastoDecode>(input: String) -> Option<BlastoList<T>> {
-    BlastoReader { rest: &input }.list().ok()
+    BlastoReader::new(&input).list().ok()
 }

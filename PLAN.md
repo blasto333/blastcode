@@ -115,7 +115,9 @@ In the [browser example](examples/shopping/), add milk and bread, mark the milk 
 5. Save a separate copy with `blasto run --save-as`. Reject existing names and incomplete or oversized output. Test that an interrupted save leaves the prior list readable.
 6. [Tell an empty list from a damaged one](examples/first-item.blasto) using `if let`. [Stop a bad save](examples/check-list.blasto) with `fail`. Check strict reads, both branches, item limits, error messages and successful reuse of the browser function after a bad input.
 7. [Handle a missing menu item](examples/menu.blasto) or an integer that won't fit with the same `if let` form. Compare [six requests](tests/menu-cases.mjs) across the standalone server, CGI and a locally loaded Worker. Check native, WASI and browser builds for strict errors, successful reads and fallback values.
-8. [Try to remove a missing item](examples/remove-item.blasto) with `if try`. Require a final `else`. Check that a rejected `push`, `set` or `remove` preserves the contents, count and text budget. Test reuse after a failed update on native, WASI and browser builds. Next, distinguish reasons for a failed read. Browser and server storage still need their own adapters and permission checks.
+8. [Try to remove a missing item](examples/remove-item.blasto) with `if try`. Require a final `else`. Check that a rejected `push`, `set` or `remove` preserves the contents, count and text budget. Test reuse after a failed update on native, WASI and browser builds.
+9. [Find the bad item](docs/language/cli.md#find-the-bad-item) in a saved list. Strict native and WASI commands identify the first problem and count items from 1. Check malformed strings, wrong types, field errors and list limits. Never copy values or unknown field names into the message. Keep guarded reads quiet.
+10. Next, let a program distinguish a wrong item from a full list without parsing error text. Browser and server storage still need their own adapters and permission checks.
 
 ### Language influences
 

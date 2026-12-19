@@ -17,7 +17,7 @@ impl Record {
     pub(super) fn emit_decoder(&self, output: &mut Translation) {
         let mut emit = |code: &str| output.emit(self.line, code);
         emit(&format!("impl BlastoDecode for Record_{} {{", self.name));
-        emit("    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {");
+        emit("    fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {");
         for (field, _) in &self.fields {
             emit(&format!("        let mut field_{field} = None;"));
         }
@@ -25,16 +25,21 @@ impl Record {
         emit("            match key {");
         for (field, _) in &self.fields {
             emit(&format!(
-                "                {field:?} if field_{field}.is_none() => field_{field} = Some(BlastoDecode::decode(r)?),"
+                r#"                {field:?} if field_{field}.is_some() => return Err("duplicate field '{field}'"),"#
+            ));
+            emit(&format!(
+                "                {field:?} => field_{field} = Some(r.field({field:?})?),"
             ));
         }
-        emit("                _ => return None,");
+        emit(r#"                _ => return Err("unknown field"),"#);
         emit("            }");
-        emit("            Some(())");
+        emit("            Ok(())");
         emit("        })?;");
-        emit("        Some(Self {");
+        emit("        Ok(Self {");
         for (field, _) in &self.fields {
-            emit(&format!("            field_{field}: field_{field}?,"));
+            emit(&format!(
+                r#"            field_{field}: field_{field}.ok_or("missing field '{field}'")?,"#
+            ));
         }
         emit("        })");
         emit("    }");

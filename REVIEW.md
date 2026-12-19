@@ -107,7 +107,15 @@ Run `target/release/blasto examples/first-item.blasto` in the source preview aft
 - `if let` reads the complete list once. Use its name only on success. A required `else` handles damaged input, a type mismatch or a list over the decoder limits. The ordinary `let mut` form keeps its strict behavior. Both forms share the same reader.
 - [Stop a bad save](examples/check-list.blasto) with `fail` in `main`. A fixed message avoids echoing the input. `--save-as` keeps the output private until the process succeeds. These new forms stay outside automatic expression repair.
 - [Native, WASI and browser checks](tests/decode.mjs) distinguish a valid empty list from malformed data, reject a 1,025th item and read good data on the next call. [CLI tests](tests/cli.rs) check scope, type errors and a failed save after partial output.
-- A check on the decoder covers decoding only. The example uses a second check for the first item. The program cannot recover from a failed expression that prepared the text or an input rejected before `main` runs. Next, distinguish reasons for a failed read without exposing the original input.
+- A check on the decoder covers decoding only. The example uses a second check for the first item. The program cannot recover from a failed expression that prepared the text or an input rejected before `main` runs. The failure branch still has no reason code.
+
+## Find the bad item in a saved list
+
+In the source preview after 0.4.0, [give the pantry a number instead of a name](docs/language/cli.md#find-the-bad-item). Native and WASI commands point to the second item. They stop before printing a new list.
+
+- Strict and guarded reads use the same decoder. It tracks the item number and the declared field while reading each value. Only a strict failure formats a message. Field names come from the source declaration. A bad key in the input gets the fixed message `unknown field`.
+- [Saved list checks](tests/decode.mjs) cover repeated, missing and unknown fields, wrong types, bad separators, integer bounds and item 1,025. Synthetic private text must stay out of errors. [File checks](tests/streams.mjs) include the documented pantry mistake and a broken escape.
+- Browser calls can still throw a generic exception. The [example with a fallback](examples/first-item.blasto) takes the same quiet branch on all three targets. Next, give programs a small set of stable failure reasons without exposing input or relying on message wording.
 
 ## Use a real file with the pantry program
 

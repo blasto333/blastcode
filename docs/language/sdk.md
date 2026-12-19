@@ -39,7 +39,7 @@ In the latest development kit after 0.4.0, [try to remove a missing item](https:
 printf '%s\n' '["Milk"]' | ./pantry Bread
 ```
 
-The first example leaves the milk in place. The last command prints `["Milk","Bread"]`. [Save the result to a new file](https://blasto.dev/docs/#read-a-grocery-list-from-a-file) with `./bin/blasto run` and `--save-as`.
+The first example leaves the milk in place. The last command prints `["Milk","Bread"]`. Try [a number instead of a name](https://blasto.dev/docs/#find-the-bad-item) to see where the list needs a correction. [Save the result to a new file](https://blasto.dev/docs/#read-a-grocery-list-from-a-file) with `./bin/blasto run` and `--save-as`.
 
 ## Choose the output
 
