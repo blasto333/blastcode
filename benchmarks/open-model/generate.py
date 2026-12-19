@@ -3,11 +3,22 @@ import argparse
 import hashlib
 import http.client
 import json
+import re
 from pathlib import Path
 import time
 
 HERE = Path(__file__).resolve().parent
 INSTRUCTION = "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. "
+
+
+def writing_prompt(task, quote=False):
+    text = task["task"]
+    if quote:
+        for word in task["words"]:
+            text, count = re.subn(r"\b" + re.escape(word) + r"\b", lambda m: '"' + m[0] + '"', text)
+            if count != 1:
+                raise ValueError(f"Ambiguous output word in {task['id']}")
+    return INSTRUCTION + text
 
 
 def reading_prompt(source, args):
@@ -39,6 +50,8 @@ def main():
     group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
+    parser.add_argument("--labels", action="store_true", help="Use the label and decision tasks")
+    parser.add_argument("--quote", action="store_true", help="Quote literal output words in --labels writing tasks")
     parser.add_argument("--paired", action="store_true", help="Use the paired reading or writing study")
     parser.add_argument("--blind", action="store_true", help="Use the 32-task reading or writing set")
     parser.add_argument("--fresh", action="store_true", help="Use second reading or writing set")
@@ -77,6 +90,13 @@ def main():
         if args.rust or args.probes or args.holdout or args.fresh or args.blind or args.text or args.transfer:
             parser.error("--paired uses its own Blasto tasks")
         tasks = HERE / ("paired-reading.json" if args.read else "paired-writing.json")
+    if args.labels:
+        if (args.rust or args.probes or args.holdout or args.blind or args.fresh
+                or args.paired or args.text or args.transfer or args.printing):
+            parser.error("--labels uses its own Blasto tasks")
+        tasks = HERE / ("labels-reading.json" if args.read else "labels-writing.json")
+    if args.quote and (not args.labels or args.read):
+        parser.error("--quote requires --labels writing tasks")
     if args.bind and (not args.read or args.trace):
         parser.error("--bind requires a direct reading task")
     digest = hashlib.sha256(context).hexdigest()
@@ -85,7 +105,7 @@ def main():
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()
     for task in json.loads(data):
-        prompt = reading_prompt(task["source"], task["args"]) if args.read else INSTRUCTION + task["task"]
+        prompt = reading_prompt(task["source"], task["args"]) if args.read else writing_prompt(task, args.quote)
         if args.bind:
             prompt = bound_prompt(task["source"], task["args"])
         if args.trace:

@@ -34,11 +34,13 @@ def check_writing(row, task, reply, path):
     require((success, signature, checked) == (row["success"], row["signature_pass"], row["checked_pass"]), path)
 
 
-def summarize(root, name, context, models, original=None):
+def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None):
     folder = root / name
     report = json.loads((root / f"{name}.json").read_bytes())
     reading = name.startswith("read-")
-    suite = HERE / ("paired-reading.json" if reading else "paired-writing.json")
+    suite = HERE / (study + ("-reading.json" if reading else "-writing.json"))
+    if named is None:
+        named = name == "read-named"
     data = suite.read_bytes()
     tasks = json.loads(data)
     ids = {t["id"] for t in tasks}
@@ -60,10 +62,10 @@ def summarize(root, name, context, models, original=None):
         path = folder / (task["id"] + ".json")
         reply = json.loads(path.read_bytes())
         if reading:
-            prompt = generate.bound_prompt if name == "read-named" else generate.reading_prompt
+            prompt = generate.bound_prompt if named else generate.reading_prompt
             question = prompt(task["source"], task["args"])
         else:
-            question = generate.INSTRUCTION + task["task"]
+            question = generate.writing_prompt(task, quote)
             check_writing(row, task, reply, path)
         models.add(reply["model"])
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)
@@ -101,12 +103,12 @@ def compare(left, right):
     return changes
 
 
-def verify_prompts(blasto):
+def verify_prompts(blasto, study="paired"):
     """Check only the reviewed reading programs. Never pass model replies to the CLI."""
     guide = (HERE / "contexts/reading.txt").read_bytes().decode()
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "sample.blasto"
-        for task in json.loads((HERE / "paired-reading.json").read_bytes()):
+        for task in json.loads((HERE / (study + "-reading.json")).read_bytes()):
             source.write_bytes(task["source"].encode())
             cmd = [blasto, "doc", "--read-prompt", source, "--json", "--", *task["args"]]
             result = json.loads(subprocess.check_output(cmd, cwd=folder, timeout=60))

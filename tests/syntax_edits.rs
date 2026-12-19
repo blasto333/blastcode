@@ -102,6 +102,44 @@ fn main() {
 }
 
 #[test]
+fn suggest_ascii_case_calls_without_rewriting_helpers_or_comments() {
+    let source = r#"fn main(name: str, menu: str) {
+    print("café name.lower()", menu.lower());
+    print(name.upper(), name.lower()); // name.upper()
+}
+fn menu.lower() -> str { "Tea" }"#;
+    let expected = source.replace(
+        "print(name.upper(), name.lower())",
+        "print(text.upper(name), text.lower(name))",
+    );
+    assert_rewrite(source, &expected, 2);
+    for method in ["lower", "upper"] {
+        let program = format!("fn main(city: str) {{ print(city.{method}()) }}");
+        let report = check(&program, false, 1);
+        let hint = report["hint"].as_str().unwrap();
+        assert!(hint.contains(&format!("text.{method}(name)")) && hint.contains("ASCII"));
+        assert!(!hint.contains("city"));
+        assert!(report["docs"]
+            .as_str()
+            .unwrap()
+            .ends_with("#text-functions"));
+    }
+}
+
+#[test]
+fn skip_invalid_or_ambiguous_case_calls() {
+    for source in [
+        "fn main(n: u32) { print(n.lower()) }",
+        "fn main(s: str) { print(s.upper(s)) }",
+        "fn main(s: str) { print(s.lower(// keep this\n)) }",
+        "fn main(s: str) { print(s.to_lowercase()) }",
+        "fn main(s: str) { print(s.upper()); print(missing) }",
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
 fn withhold_all_edits_when_the_whole_file_would_still_fail() {
     for source in [
         "fn main() { let total = 2; total += 1; }",

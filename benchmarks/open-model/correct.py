@@ -38,15 +38,20 @@ def main():
     mode.add_argument("--suggest", action="store_true", help="Use only compiler edits, without a model")
     mode.add_argument("--restart", action="store_true", help="Retry with the diagnostic and no failed answer")
     suite_flags = parser.add_mutually_exclusive_group()
+    suite_flags.add_argument("--labels", action="store_true", help="Use label and decision compiler suggestions")
     suite_flags.add_argument("--paired", action="store_true", help="Use the paired writing study")
     suite_flags.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
+    if args.labels and not args.suggest:
+        parser.error("--labels tests compiler suggestions only")
     context = (args.reviewed / "llms.txt").read_bytes()
     digest = hashlib.sha256(context).hexdigest()
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "llms.txt").write_bytes(context)
     from score import source
     name = "blind-writing.json" if args.blind else "fresh-writing.json"
+    if args.labels:
+        name = "labels-writing.json"
     tasks = (HERE / ("paired-writing.json" if args.paired else name)).read_bytes()
     suite = hashlib.sha256(tasks).hexdigest()
     for task in json.loads(tasks):
