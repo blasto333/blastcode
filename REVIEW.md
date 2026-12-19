@@ -77,6 +77,12 @@ The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112
 
 The [first combined run](https://github.com/blasto333/blasto/actions/runs/50450911099) received all six variables, but the publisher value was empty on both attempts. It stopped before signing. The [caller](.github/workflows/release.yml) now passes the repository publisher as a distinct fallback to signing and WinGet. Each protected job prefers its own environment secret and checks the exact name. Workflow lint and a simulated selection check cover this change. The [successful run](https://github.com/blasto333/blasto/actions/runs/50451595545) signed and tested version 0.3.0. Both public downloads matched the published SHA-256 checksums.
 
+### Windows signing and WinGet controls
+
+Manual Windows signing and WinGet validation and submission require the owner on the main branch for both the original run and any rerun. Preserve the branch policy and the Azure environment identity. Removing the environment’s second reviewer prompt does not authorize releases from pull requests or change model approvals.
+
+[WinGet validation](https://github.com/blasto333/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
+
 ### Windows-only downloads
 
 Use [Release Blasto](packaging/release/README.md) with the `windows` channel to ship just the signed Windows compiler, installer and checksums. Approval exposes certificate details publicly. The job preserves existing releases, verifies the asset names and SHA-256 digests, and leaves other registries alone. A separate WinGet check must install these exact public bytes before submission. The standalone EXE trial alone cannot establish installer or registry support.

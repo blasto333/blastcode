@@ -71,6 +71,13 @@ def exercise(apply=True, prompt=lambda _: "DELETE", error=None):
 
 
 exercise(False)
+saved_rules = metadata[move.DEST]["protection_rules"]
+metadata[move.DEST]["protection_rules"] = []
+exercise(False)
+metadata[move.DEST]["protection_rules"] = [{"type": "required_reviewers", "reviewers": [
+    {"type": "User", "reviewer": {"id": 1}}]}]
+exercise(error="required reviewers")
+metadata[move.DEST]["protection_rules"] = saved_rules
 policy[0]["name"] = "*"
 exercise(error="deployment restrictions")
 policy[0]["name"] = "main"

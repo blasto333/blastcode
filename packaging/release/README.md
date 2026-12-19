@@ -2,7 +2,7 @@
 
 Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/workflows/release.yml) and choose **Run workflow** on `main`. Enter the exact numeric version in [Cargo.toml](../../Cargo.toml), select a channel or `all`, and leave **Publish** unchecked to rehearse. Review the job summaries and the commit SHA. To publish, run it again on that same revision with **Publish** checked.
 
-The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. If a public signed MSI exists, the WinGet test can request environment approval to verify it on a disposable runner.
+The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
 ## One-time setup and release behavior
 

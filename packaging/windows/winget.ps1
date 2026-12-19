@@ -52,7 +52,7 @@ ManifestType: version
 ManifestVersion: 1.28.0
 "@ | Set-Content "$dir/$id.yaml" -Encoding utf8NoBOM
 @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultlocale.1.28.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 PackageIdentifier: $id
 PackageVersion: $version
 PackageLocale: en-US
@@ -86,6 +86,7 @@ ManifestVersion: 1.28.0
 if ($GenerateOnly) {
     Write-Warning "Generated manifests in $dir without WinGet validation."
 } else {
+    winget --version
     winget validate --manifest $dir
     if ($LASTEXITCODE) { throw 'WinGet manifest validation failed.' }
 }

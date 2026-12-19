@@ -52,7 +52,12 @@ jobs:
 
   validate:
     needs: check
-    if: needs.check.outputs.ready == 'true'
+    if: >-
+      needs.check.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.ref == 'refs/heads/main'
     runs-on: windows-2025
     environment: blasto-windows-signing
     timeout-minutes: 15
@@ -104,7 +109,12 @@ jobs:
 
   submit:
     needs: validate
-    if: inputs.publish
+    if: >-
+      inputs.publish && github.event_name == 'workflow_dispatch' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
