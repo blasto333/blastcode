@@ -1,0 +1,46 @@
+//! Local recovery help. Only fixed text and documentation links reach the new fields.
+use crate::json::quoted;
+
+#[derive(Clone, Copy, Debug)]
+pub enum Hint {
+    None,
+    Extension,
+    Semicolon,
+    TestEquality,
+    Body,
+    Name,
+    Type,
+}
+
+impl Hint {
+    pub fn compiler(message: &str) -> Self {
+        if message.starts_with("error[E0425]: cannot find value `v_")
+            || message.starts_with("error[E0425]: cannot find function `f_")
+        {
+            Self::Name
+        } else if message.starts_with("error[E0308]: mismatched types:") {
+            Self::Type
+        } else {
+            Self::None
+        }
+    }
+
+    pub fn suffix(self, json: bool) -> String {
+        let (section, hint) = match self {
+            Self::None => return String::new(),
+            Self::Extension => ("file-extension", "Use a lowercase .blasto extension, as in `blasto check main.blasto`."),
+            Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
+            Self::TestEquality => ("test-equality", "Use `==` between the two sides of a test, as in `test 2 + 2 == 4`."),
+            Self::Body => ("missing-expression", "Replace `?body` with the expression that computes the result."),
+            Self::Name => ("unknown-name", "Check the spelling. Define values before use and declare functions in this file."),
+            Self::Type => ("type-mismatch", "Match the expected type. For integers, consider a checked conversion such as `u32(value)`."),
+        };
+        let docs =
+            format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}");
+        if json {
+            format!(r#","hint":{},"docs":{}"#, quoted(hint), quoted(&docs))
+        } else {
+            format!("\nHint: {hint}\nDocs: {docs}")
+        }
+    }
+}

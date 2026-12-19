@@ -1,4 +1,5 @@
 //! Invoke rustc directly, without a shell, Cargo project or dependency downloads.
+use crate::error_help::Hint;
 use crate::frontend::{Diagnostic, Translation};
 use crate::Options;
 use std::fs;
@@ -50,6 +51,7 @@ pub struct Failure {
     line: Option<usize>,
     column: Option<usize>,
     message: String,
+    hint: Hint,
 }
 
 impl From<Diagnostic> for Failure {
@@ -59,6 +61,7 @@ impl From<Diagnostic> for Failure {
             line: Some(d.line),
             column: Some(d.column),
             message: d.message,
+            hint: d.hint,
         }
     }
 }
@@ -78,6 +81,7 @@ impl Failure {
             line: None,
             column: None,
             message: message.into(),
+            hint: Hint::None,
         }
     }
     pub fn io(message: &str) -> Self {
@@ -86,12 +90,13 @@ impl Failure {
     pub fn json(&self, path: &Path) -> String {
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(
-            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}}}"#,
+            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}}}"#,
             self.code,
             quoted(&path.to_string_lossy()),
             num(self.line),
             num(self.column),
-            quoted(&self.message)
+            quoted(&self.message),
+            self.hint.suffix(true)
         )
     }
     pub fn display(&self, path: &Path) -> String {
@@ -102,7 +107,12 @@ impl Failure {
         if let Some(col) = self.column {
             location.push_str(&format!(":{col}"))
         }
-        format!("{location}: {}: {}", self.code, self.message)
+        format!(
+            "{location}: {}: {}{}",
+            self.code,
+            self.message,
+            self.hint.suffix(false)
+        )
     }
     fn compiler(stderr: &str, code: &Translation) -> Self {
         // rustc --error-format=short uses input.rs:LINE:COLUMN: error[...].
@@ -124,6 +134,7 @@ impl Failure {
                             .and_then(|i| code.lines.get(i).copied()),
                         column: None,
                         message: message.to_owned(),
+                        hint: Hint::compiler(message),
                     };
                 }
             }
@@ -133,6 +144,7 @@ impl Failure {
             line: None,
             column: None,
             message: stderr.trim().to_owned(),
+            hint: Hint::None,
         }
     }
 }
@@ -142,6 +154,7 @@ fn rustc_error(e: io::Error) -> Failure {
         code: "toolchain",
         line: None,
         column: None,
+        hint: Hint::None,
         message: format!(
             "cannot start rustc: {e}. Install Rust 1.88+ from https://rustup.rs and check PATH."
         ),

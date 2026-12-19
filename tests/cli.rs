@@ -483,6 +483,89 @@ fn diff_rejects_bad_options_and_reports_the_invalid_file() {
 }
 
 #[test]
+fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
+    let work = Work::new();
+    for (file, source, section) in [
+        ("secret.txt", "fn main() {}", "file-extension"),
+        (
+            "a.blasto",
+            "fn main(){let secret=1 print(secret)}",
+            "missing-semicolon",
+        ),
+        (
+            "a.blasto",
+            "fn main(){print(1) print(2)}",
+            "missing-semicolon",
+        ),
+        ("a.blasto", "test 1 = 1 fn main(){}", "test-equality"),
+        (
+            "a.blasto",
+            "fn f()->u8{let n=2\n n} fn main(){}",
+            "missing-semicolon",
+        ),
+        ("a.blasto", "fn main(){print(?body)}", "missing-expression"),
+        ("a.blasto", "fn main(){print(secret)}", "unknown-name"),
+        ("a.blasto", "fn main(){print(secret())}", "unknown-name"),
+        (
+            "a.blasto",
+            "fn secret()->u32{true} fn main(){}",
+            "type-mismatch",
+        ),
+    ] {
+        fs::write(work.0.join(file), source).unwrap();
+        let terminal = work.output(&["check", file]);
+        assert_eq!(terminal.status.code(), Some(1));
+        assert!(terminal.stdout.is_empty());
+        let text = String::from_utf8(terminal.stderr)
+            .unwrap()
+            .replace("\r\n", "\n");
+        let (_, help) = text.trim_end().split_once("\nHint: ").unwrap();
+        let (hint, docs) = help.split_once("\nDocs: ").unwrap();
+        assert!(!hint.is_empty() && !help.contains("secret"));
+        assert_eq!(
+            docs,
+            format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}")
+        );
+        let machine = work.output(&["check", file, "--json"]);
+        assert_eq!(machine.status.code(), Some(1));
+        assert!(machine.stderr.is_empty());
+        let json = String::from_utf8(machine.stdout).unwrap();
+        assert!(
+            json.trim_end()
+                .ends_with(&format!(r#","hint":"{hint}","docs":"{docs}"}}"#)),
+            "{json}"
+        );
+        assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    }
+    let file = work.output(&["secret.txt"]);
+    assert!(String::from_utf8_lossy(&file.stderr).contains("#file-extension"));
+    fs::write(work.0.join("a.blasto"), "fn main(){}").unwrap();
+    assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
+}
+
+#[test]
+fn unrelated_errors_do_not_get_recovery_hints() {
+    let work = Work::new();
+    for source in [
+        "test 1 => 2 fn main(){}",
+        "test 1 fn main(){}",
+        "fn main(){let a=3.14;}",
+        "fn main(){print(1) printer(2)}",
+        "fn main(){print(?body_extra)}",
+        "fn main(){print(256)} fn f()->u8 {256}",
+    ] {
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        assert!(!result.status.success());
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(
+            !json.contains("\"hint\"") && !json.contains("\"docs\""),
+            "{json}"
+        );
+    }
+}
+
+#[test]
 fn emits_source_and_assembly_without_overwriting_input() {
     let work = Work::new();
     let program = include_str!("../examples/discount.blasto");

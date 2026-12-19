@@ -2,6 +2,7 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+use crate::error_help::Hint;
 use crate::web::Route;
 
 #[derive(Debug)]
@@ -9,6 +10,7 @@ pub struct Diagnostic {
     pub line: usize,
     pub column: usize,
     pub message: String,
+    pub hint: Hint,
 }
 
 type Parsed<T> = Result<T, Diagnostic>;
@@ -263,6 +265,7 @@ fn generate(
                         .and_then(|helper| doc_example(example.trim(), &helper.name, line));
                     let (case, check) = parsed.ok_or_else(|| Diagnostic {
                         line,
+                        hint: Hint::None,
                         column: comment.chars().take_while(|c| c.is_whitespace()).count() + 1,
                         message: "use /// test with a direct call to the helper below and literal inputs and answer".into(),
                     })?;
@@ -459,6 +462,10 @@ impl<'a> Parser<'a> {
     }
 
     fn error<T>(&self, message: impl Into<String>) -> Parsed<T> {
+        self.error_with_hint(message, Hint::None)
+    }
+
+    fn error_with_hint<T>(&self, message: impl Into<String>, hint: Hint) -> Parsed<T> {
         let line = self.line();
         let offset = self.offset();
         let start = if line == 1 {
@@ -470,6 +477,7 @@ impl<'a> Parser<'a> {
             line,
             column: self.source[start..offset].chars().count() + 1,
             message: message.into(),
+            hint,
         })
     }
 
@@ -494,11 +502,33 @@ impl<'a> Parser<'a> {
         true
     }
 
+    fn next_statement(&self) -> bool {
+        ["let", "print"].iter().any(|word| {
+            self.rest
+                .strip_prefix(word)
+                .is_some_and(|rest| !rest.starts_with(ident_char))
+        })
+    }
+
     fn expect(&mut self, token: &str) -> Parsed<()> {
         if self.take(token) {
             Ok(())
         } else {
-            self.error(format!("expected `{token}`"))
+            let hint = match token {
+                ";" if self.rest.is_empty()
+                    || self.rest.starts_with('}')
+                    || self.next_statement()
+                    || (self.rest.starts_with(ident_char)
+                        && self.source[self.token_end..self.offset()].contains('\n')) =>
+                {
+                    Hint::Semicolon
+                }
+                "==" if self.rest.starts_with('=') && !self.rest.starts_with("=>") => {
+                    Hint::TestEquality
+                }
+                _ => Hint::None,
+            };
+            self.error_with_hint(format!("expected `{token}`"), hint)
         }
     }
 
@@ -784,6 +814,9 @@ impl<'a> Parser<'a> {
                 self.expect(")")?;
                 output.emit(line, &format!("{indent}println!(\"{{}}\", {value});"));
                 if !self.take(";") {
+                    if self.next_statement() {
+                        return self.error_with_hint("expected `}`", Hint::Semicolon);
+                    }
                     break;
                 }
             } else if self.rest.starts_with(ident_start) {
@@ -962,6 +995,13 @@ impl<'a> Parser<'a> {
             return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
         }
         if self.rest.starts_with('?') {
+            if self
+                .rest
+                .strip_prefix("?body")
+                .is_some_and(|s| !s.starts_with(ident_char))
+            {
+                return self.error_with_hint("unresolved expression hole", Hint::Body);
+            }
             return self.error("unresolved expression hole");
         }
         if self.rest.is_empty()

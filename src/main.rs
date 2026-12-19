@@ -4,6 +4,7 @@ mod connect;
 mod diff;
 mod documentation;
 mod draft;
+mod error_help;
 mod fix;
 mod frontend;
 mod generation;
@@ -22,12 +23,14 @@ mod web;
 mod worker;
 
 use backend::{compile, Emit, Scratch};
+use error_help::Hint;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
+const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
 Blasto compiler
@@ -286,7 +289,7 @@ impl Options {
             .unwrap_or_else(|| "src/main.blasto".to_owned())
             .into();
         if !is_source(&opt.source) {
-            return Err("expected a .blasto source file".into());
+            return Err(SOURCE_EXPECTED.into());
         }
         if opt.auto_pr.is_some() {
             if !configured || opt.pr || opt.auto_pr.as_deref() == Some("") {
@@ -527,18 +530,32 @@ fn cli() -> Result<ExitCode, String> {
             ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
-                Err(message) if json => {
+                Err(message) => {
+                    let hint = if message == SOURCE_EXPECTED {
+                        Hint::Extension
+                    } else {
+                        Hint::None
+                    };
+                    if !json {
+                        return Err(message + &hint.suffix(false));
+                    }
                     println!(
-                        r#"{{"ok":false,"code":"usage","message":{}}}"#,
-                        backend::quoted(&message)
+                        r#"{{"ok":false,"code":"usage","message":{}{}}}"#,
+                        backend::quoted(&message),
+                        hint.suffix(true)
                     );
                     return Ok(ExitCode::FAILURE);
                 }
-                Err(message) => return Err(message),
             };
             return execute(&command, &opt);
         }
-        _ => return Err(format!("unknown command {command:?}. See blasto --help")),
+        _ => {
+            let mut message = format!("unknown command {command:?}. See blasto --help");
+            if !command.starts_with('-') && Path::new(&command).is_file() {
+                message.push_str(&Hint::Extension.suffix(false));
+            }
+            return Err(message);
+        }
     }
     Ok(ExitCode::SUCCESS)
 }
