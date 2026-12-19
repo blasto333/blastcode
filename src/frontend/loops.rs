@@ -55,7 +55,10 @@ impl Parser<'_> {
         if head == "for" {
             let item = self.name()?;
             if !self.take("in") {
-                return self.error_with_hint("expected `in`", Hint::LoopIn);
+                return self.error_with_hint(
+                    "expected `in` after the item name. In `main`, try `for price in [4, 5] { print(price) }`",
+                    Hint::LoopIn,
+                );
             }
             let first = self.expression(0)?;
             let items = if self.take("..=") {
@@ -72,7 +75,11 @@ impl Parser<'_> {
                 closing = "} }";
                 "blasto_items(blasto_values).cloned()".to_owned()
             };
-            self.expect("{")?;
+            if !self.take("{") {
+                return self.error(
+                    "expected `{` to start the `for` loop body. In `main`, try `for seat in 1..4 { print(seat) }`",
+                );
+            }
             output.emit(line, &format!("{indent}for v_{item} in {items} {{"));
         } else {
             let condition = self.expression(0)?;
