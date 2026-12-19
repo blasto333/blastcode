@@ -43,7 +43,7 @@ try {
 
 $id = 'Blasto333.Blasto'
 $repo = 'https://github.com/blasto333/blasto'
-$productCode = Get-ProductCode
+$productCode = [guid]::Parse((Get-ProductCode)).ToString('B').ToUpperInvariant()
 $dir = "$outDir/winget/$version"
 New-Item -Path $dir -ItemType Directory -Force | Out-Null
 @"

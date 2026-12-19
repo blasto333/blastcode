@@ -23,8 +23,8 @@ function Get-ProductCode {
     $api = New-Object -ComObject WindowsInstaller.Installer
     $db = $api.OpenDatabase($msi, 0)
     $view = $db.OpenView('SELECT `Value` FROM `Property` WHERE `Property` = ''ProductCode''')
-    $view.Execute()
+    [void]$view.Execute()
     $code = $view.Fetch().StringData(1)
-    $view.Close()
+    [void]$view.Close()
     return [guid]::Parse($code).ToString('B').ToUpperInvariant()
 }
