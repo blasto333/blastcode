@@ -1,0 +1,2617 @@
+{
+  "models_sha256": "32556dab3003241ad5b2fb89ddd9f7fdb9044cf94b04dee418b12c75b0ba64fd",
+  "tasks_sha256": "324927adf8da917a1ae2a61dc76766d777c5db6c824459e982eb41926a9fb06e",
+  "design": "Eight matched tasks in Blasto, Python and Rust. Rotate the first language by task and model. Write and repair each show one matched example.",
+  "sampling": "One independent chat per cell, temperature 0, seed 42. Allow 32 tokens for reading and 192 for writing and repair. No retries, feedback or tests in prompts. Count unfinished answers as failures.",
+  "read": "Use the fourth case. Require the exact decimal integer, with no other characters.",
+  "code": "Allow one outer Markdown code fence and one final newline. Preserve other text.",
+  "write": "Require the exact header, one complete function, all five cases correct and the requested loops or typed locals.",
+  "repair": "Primary score requires exact restoration of the original function. Report behavior on all five cases separately.",
+  "report": "Report each model, profile and skill separately. These results describe the sampled helpers and models only. Make no universal language claims.",
+  "requests": {
+    "qwen05": [
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "5937cb00268b1f82c32f59e62482dab558468e045df77618abba951bd44c9d18"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "e4ba241f6a93f75d1d82ed15bc5331f3dc40f308375b2403a4256177e48209eb"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "d30a4d3279d0e0e12a74b7a9fc115fbf55c66db01fc5bacd21948a69cae54e4d"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "6d3e66b4e418e980bd8c6bbaa43d5db6d04a45954207c78d18ccde14983a295a"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "f47953a93e77badbe22c7816f7ae426c3d3c60246804968375ecdc0c9348e6d8"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "678269339f5d056418468a8cb05726c8943492056f5676025f5af44edd5e32f9"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "ceda8fdef4347307237422334d959fb6253192ac1d8650379b375ccbe154a587"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "81aeaff0a1aa29369f24a91f052310d23f853fe6caf769306a45b10fe5384f51"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "08ef0cdd8df3f52d9a324d75f6a112018d985b4d865b11d76ce131ad1384a330"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "2405124d915f6d8783728a2072f9bfbadedf800b9c70d6abffe2b8c783af4344"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "fc62eebf9513be63ff5c2caae4da83921a7ec1d87cc0dada94b0798fabb562d5"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "4bcf24e9f7caa1d0a2b17082599af96bf4673c480f18641735e2907f9ad9c08c"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "a4a9283648f388123119cd2e5108e6a2cd15c3380571b6ec6320435e57a4b0f9"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "1f24220f95dd1ddf2db8bebec2abbdd815858b9bcde5185cb368f9cf65422029"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "9dfa2361c8bd3a904d3d70668e5b4eb67c3bd58c118b718cc903bab07e34e4dd"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "263520de8aee4e687baebef14c1fb3b28518e7bb5b2d0cbf416e9f34d45e8bcf"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "b63ae28e3abce3d4ea4a477a0770acd6fc02843c38a057eb7b2121a9a46c9b17"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "c17f2eea9546caf8f5ad2d645bfcf16f03ad52478a53031062a3cde944789194"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "6e579193c795a62e5f72b8e99655a269ad657272e9cbbafdfa7147cb2b78bd06"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "13a3d7b4afc332d2ad177f937655b6cc35e3293e3934ad4dbe8588d7b64456d3"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "cccce7bf87b36bc05f9bb028f85c254c37e97b7959c4be5315c0827206f8c2c8"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "cbe5bbe6861778e14ff676bc3ba5f7070a529a41617a6fab846445999bcbe85a"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "104f573be1ee02b22cbf3573a4db03df08a5adb358c204d0f3bac755159f0eee"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "5d3ecf96813d2fc53c3cebaf876dd724a5ccd78bf349dfe68da1b5c030941375"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "512187ae0707d778bd370b6742578ea7d54fa9752a0fe6a5ec883ce86b836435"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "a2ece53c3863a27a594452d38e33799686051f2a788acb5fa4c1c2a2d94149d6"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "8e21ce6f9f1de2b846d706f0853d3e33d684aab835d644d7f96e66262009a5c0"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "2ddae2892964c8aff61fb3e67a07a0132b51ee83dffc06c3e935a6622358eaa9"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "5f13767d61de9f1068a94b84d2808ba67b6516db66efb45ea54d6c3cb91e987c"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "449f556f02639c726d3c7583ab7f5d54ccbbd5f2b5cf15214e37232896d16bef"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "f461dce716c340052d2c19c07ab36b8a01e3ccc2d08617b95ecae81f1bf3e0e9"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "1bcd5098f565eb694eb04a6c5c6ae66048fc98d36dac033de45d67a057578ef3"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "8ca93922c831665c20f5860f30c992ffa34c2e2f69f6eba51a2e52f3dbbf2cc8"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "546fbcfe8113baea7a08e779d4866ed94a069cf152d7198e2b23fe47a57d7a40"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "67757150454ca3f76aa862c84e1d14d816279f68012f4d8e7817943e7ead69ee"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "4817d59dace66ed28a26161bce26601a6276afa1afd8a0ba8b1c225f24955478"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "963a7aa1284b3efd311bb7162d771f8d57635cf9a7c3b59d6d440e9236794f67"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "4192fe3d6e24c6dcb9ac0a7cb9573b53c4c678b2648e58de1817dcd98452d634"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "28305147e8ee5af7d720cdee85724f94b31e1cc1538cebce712d7a6213c55c73"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "e4e452115ba075d4712b0c5bef59612b90155b5367d54b589deac6d284d5b8be"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "4e418bd3811cccc55ef892ce104ecf6494e186debf90181d0428d000b3d71ace"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "34aaaed91f976f39de7a6e3021a5c2dba550ce78b3e45b57ad87be1659c38506"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "5f21e1d298f5734d74d21d5e11986cc3eb2411bd9945739def2cb7c1c9245125"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "64c4c4836808fd969467f4f1aa6d11e29d492d5bac3ac102dcf006ffbdf38c5a"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "4c59b9be2e7761fdccad62d32cd33748b8099a1ee3b2766b0b6eb770a0336845"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "40fb075fe50308eef28cb7082b307e687941e439e2815ef4f9ce36cad8046f3c"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "86ac346d4c4511d76ebf3e53a4cecfca10a185811ad082648e962da0005fbe2b"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "2c0534d340b3937dbe54847f844f58edabe02526bc6aaa92f5337162f4024c98"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "6114a8fd89cb4003ea57b5ad35d06a41f0f652ef9237b7f0ccad24fdd75cd296"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "ea32ca7768e3ccac36f63e791a8d23fc232f623be433b23c253120787859b07f"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "68b5e34e5e81f4013b6a9d635e99ec91e7a209b1b03ef894861effcd9c162e23"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "728bd15fc6cd34926387eb40219159e9052b79c0868de0ce3858796c70492017"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "d908912e3f2aa07de9c24932579fa489b80315f4dc38c4780e9c941e8a0a201b"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "53df7cb1735ffa8f6ff57ccaabe4455ec54da661fc8cfc94ee5eda920cc32e55"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "9e17a04499c33d111ba4da87250f5da20a82f66b91cdf90d7ac99be77054067e"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "32940ff68ee90dd12080ba0f9e874d4e85f9362881d54c962d86f9aa06e2470b"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "c411148bef9c8962e7216060ca57634a7ef4233349a101d9fe0ea0ccda7242e5"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "de59ffbf138c9e701de063c4a20563d0fdf59165060ec2d1f22eee661963a12e"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "4379560a95c4542f0e7eb3bb1981e5040accd2bd6c01fd4e72e1c1cea9e60dd3"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "8ef1ab877b0c60343e60c3119bbb25e12a5636afd658aafa7f08f6c9b86f0c66"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "c0b8caad58f951c152718785646065f50e1086cbfe5303d93689aaa0fba31222"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "826801aca2d833b80106d41f515dcd0b24173a2897a81258c7b3bf352204e71a"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "48a5ee4ab2a914acff283a6724f0b403aaf22ca2f5ad889093674d63cd21bcad"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "d58be4cb78a0d4887712aa2140dbe0d85c9b0e4052cbb190ef69a7276f7a402c"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "9ea3efd44f9a22a2a3d79ce9755520da3b24302082db6c311ae25fdebb9b11d1"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "b206e8e2eaffa0a3f7dadcdc8bc015576d3fedee8a827a2bbc023765adb0419f"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "6503b5927e012095aaabfd716beb17202a6e76422dd5873154beff1ed6b9d112"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "be84f755b43aeead3737280b5b3f8fb6467baa4b59d153ecff0017394123b0c8"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "29fa3b9719e05a891414388b14542110feedbafcae1928b18146f210ecf1535c"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "e7c95780a3bb62246362211c09eeddb2890ce148cd85dc9e0717c51dad434d66"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "5193af14980e5d0774b92535633214d95718e2ce52c4b009e682361aeb8a29b0"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "8df45c325a9d4965bcd395d295793bc83fc49b9ea6ae03a078d470c7a1c5cc40"
+      }
+    ],
+    "smol036": [
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "2ef4f372310ab53bb34930d3164d08b3382cfc7d7c33124909ed2276bff54c38"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "200381ff140fb52405afcdcc3434b44c8f0c0ca81f0b3192cdd90367fad9702a"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "df71667bc13ce562250e822b9a63444d8b202b3e5f8a476562a8ca1fd2cab3cb"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "9acaba71bb634a520c492843d7d24c1d77b9e2161d760c440750e96053e14066"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "019e26bda526519cfcb7490b0d37bd57c7f111736a3eace8cfb098ddec6a5436"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "eb62d39031345536b6d6d6c24b2069b65c4054efbbd57fffffc3ecfd628da784"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "0fb2e623a0c58e776ceca4167bbc2026fe45c0ce19d2b87f08f99d6f8b7a1b6a"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "31943ca5941ba314bd5f1178a0f2ba04af5e41274486bc1ceab13f6d8f479972"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "5a0ad8b58c056f7cc8639f964101dbdced84bf673755d23813b64002e7940618"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "dd60e6357ce85c249d554bb7da8f75cb1e6f096bab0cd8b624f71baa1b635d75"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "e0415e02a27b1a6d8a776c8ff00887c7fb0d015c318ed926e5e71111c31e3227"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "d9e171fc1a030f760756fd2a8ea8f65a9b5a5dfa85d72e4f53d9883466330a02"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "dd57b009e65339cd088a3a102cd298bf5bcd2903aac1a76c959391cfdd735fcc"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "ebf43ed78e14b432a5316ef5fc5abbb8105cc0273d2525ed2c8ec59e55551a69"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "273ce4decdb0437f01b1352f510de8b981fc37cd77836e8b5def908349343037"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "6c8d4aa704ee643b340869a9e231976e00cfa18f5a98c65101f53dd91fe4afb0"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "96e93f90099678bf48bf4a39bd058509557b7dd3140d65322515182ca7681c5e"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "39dc92bf426afaa860575a33d8d3fceb19856f0ec870ac233d2b16c1333a46fa"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "92f5bae136569bb92532e6bdc2376b2c6e98fc3779d4c7cdd2fd2d55fc6026e9"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "a6ebe38293ac7216199ce1542e566ebba276d44b472d63eece140e1f9f00d472"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "fd93762c0de746f45260dbff6b0cf98ddbbe64f27e7017802baf580e8b23e416"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "ffe27956443777426c8b4ca5f320b076e7748877a500fa6e986b61f87fafc218"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "56f5ebe17e1200b6ee7f425fd5d309bd762c316b736b5f064b60e64efe3ebc22"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "742cd7d3913834f8bcf312074721e8a868aab0f7763e77fb1688f4e748d20c7e"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "17a7b84ba7e2c7bfa4b13445236c9438e085be692089198fcf7cb23fc3ce7f52"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "f2702b1947f8b156a249380e1ca678430002dba78867e5e64dcec84cb5cedc09"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "d374be7e8bab7728aeea344888cf5098b95fd9ea56bae4b40091bf0b9ebca978"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "117abaf3d4d2a987a04cfa629ac65296a7ef424dd38270d02188bf89214b6330"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "d4efb6c6963c19fc838b9ee2d08e4139614ef0146ba9e33a5e7112c27c20be9e"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "17320ab9ebfcfc20233f571dacd53c820f0347d1761d473454b687f83755ebfa"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "df6960fef7c4f9b3e5024ac993bd8e0c08a953012f3ac646e75d7af7eb9f827d"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "f4be85f86a9de558e70a508bc167423ffc97a9652dc6a7bab349d7737ea49b9e"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "094e42345d798e527a17b94b6a0328fc467f0a8ad4ca2473b0a408fc251a1d4e"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "9234307162b5e11f655e20ffaa8df1f40e1b6b435d02237ae4e17f65a249e4be"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "83d2223b5668d48c613710b066da9895fd47af2014ea76e175853f4590de87f7"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "747b34c8ae283b3ddf68efda8ea0fcf68ae1e6c216e9d5266cfa966cb54f5e81"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "50e104feeb0d979693826eacdd49f35d215cf2f298ca2580b548d6081073c3cd"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "06e50bc13cb47e1afe3099b78a931d66957be476ec91f1bc0d11780b2945b71f"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "e80ba2b2abcd9a68f604840dccad53eb0896949986301586cb8dbaeb85ebf5db"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "2963188f25062b6b6bf6ae3bdbe32eefc4abbfb6e87a66f63eefea4f0f84c023"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "07f172cd94e7f99e892d97b708ec8222b5b31beaafa94a0debc290d75282b460"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "0b8a2657c7b03be64790d599a1a545081e75af628a4beaf613e452f70f0672df"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "772a6f4ab06b4970f911154317e52eb5e9ee07d5b5b295b9ac7f84803ddb1d9c"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "2a3150a58e75a70abfc1ea47aa4cb5f12f0c54d17c576da9b0caade15a8f79ac"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "903a8566c6071bb1e2c78073043f410676c89b7bbf8ae90de55b112d10436a80"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "d46f7ed2bcf5b99770c1281b63b276bdb04901a054bafaafa931da2953a0d895"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "b657a9c0918107f7cfba8db5e723fe71f5013b7a0eebdc2dfa579e0717304c24"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "c6c04c6ce5aae90d36bff4e9daabc5647df41767e8e6975f66c2cf4e0d3fb3aa"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "13e359d306a841e1eeee4fafd92cd373bb2d72e47326ad345f297c23b1ef5937"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "9c25e8656d2f423545e12a664a9c123767db7396d66bbc745a03480aa8a40ac1"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "5e22606757b2f92a14f4f235824de699c749a99d666604685bd0f0e76b34fb90"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "34ed047c0d30870bec4672402f06fa7e16af2d1549f37d2df2d34ce007d8bf58"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "3d61c7fd3855caa0ad8015bc8bd9ad1d467745c1c024679f80b9747fd7ea653f"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "0ede9669a7713b2389ece9fe53e74c352c6f38888a0e0e73febe7edd9a7be0df"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "f6b6bbe60f647744670dfa898d205c8b570693fa6b09d8b584dd39b833b6f4a0"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "fbe781ded8709e4ae10afd19d5cb530296ca4ebb652c7d97d4c3e233e6119982"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "0ff5146b645c7f8841fe9fe5c2dac22159f68cb672254678b7c8ef23240632b5"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "280d18eb3ddf3ee297aec0a2f7c1234394a47c50c3f3ab11ed554528c2e1fe2d"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "bda80b5e0d3f1190019d49fd2bc4cf11db2af283b7dcd1a08ebd1726b396a1ea"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "64a4c2e10d35bcb38d0b68b5153b8f126bb7c9c95765bffdde42185e1594ad51"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "55289098f19fa858a35f9fc3195a3eca3ff8d5c2e87633f649a2176e95a05436"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "856fb9fcfc8f6b211fbf287e5510ce2d8c4e5ec89e34a41654365351eb86045c"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "81bcf782f49eb812c174850247ee0291aa846b6265ff583a86b8a425744548cf"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "c234c49d3ee3efecebdee5a1b44b9676d60b0fc7e70a7887f28643cebc433f3f"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "97b6cf7261356372460f39f0c9a0971f0099f0c9199e7e07a4ca1ba98efeff03"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "7b8f5005c93721fc03b73bf55254f82490f7143582efe06e6286d49db4f0e89e"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "e7b8b462a57fa0d7df748440d791be528f405b22304643c3d955baa0c32e78df"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "9d54f5b64970ad31ec8cefb4f4e8af17671e5c280b9fa0fe2885b10f885a9bcf"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "4b60b73218ac13fb28be59aca1e1547c96e0a471887706b7028d483bae67f9a2"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "f2e2c4a990427a786f5ed38b0251f33245d4b0c9f1cd2cf970b2c9d5c2f27820"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "19d8fe794c0ac5e8dac3e8adaa94759c5304addef0bab0c69fcdcd6e0fd3c2b9"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "df2388022a6c2cc40c4b5425fd7c8e9e7bda506c4a13c0f56cf7947a0b732ec9"
+      }
+    ],
+    "llama1": [
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "b221584725bc18e489189e4de7c4f075f394e379154123c06c31ec739fcefc84"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "58deecdb1d2590b92fe4bd082c3226a56a3077f613cdd4092d908fd9934f6b21"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "f3af711ae2953684fca63ffee7dae740bf17f54ed9172c36cc3f35ed2574ba40"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "85e1a9e2e120468305d3dc8f9720a488f100d5ef06b438c9c2ab26209f6d1570"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "5cfd1f698622c1c247fc856afd558c865ed9443c4d7aaa9821b0541432276c7c"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "6e765f1d47fbfea1b8b2715651522af0895d4a8c03e3fe56d877cc1a0233f83a"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "c5f444f22148135d16473057c9c83ca4ed7fe71a90008246df7ab89a38066ec9"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "e7d399bfc4f60222b9dc581f35f779394323b14ea686fda01986c77054e286a3"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "afb1ddc755bc452aa74ca49ea78a4892c1a5fa4836b2adea2f396237188eb291"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "f417538bb061d794932c07acade977420925a12e6d0264cfebc82e35f43d899a"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "12e70119f1cc1eec42045188853952d2252b17a0568f1997db55563f17859a47"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "f6579e0eea91b8395f9b0c2a947f66630ecc239cd951b95313a39ec1cbf6f5de"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "972abef5deea6610045d8cd9d0b76799957d7a5dc177c8b1593989c618299a1c"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "aef6bdce8037e1384a265e44421ca523379cd8df4119d119e2caccbe22d64097"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "086378ee7e55cf86121d072d2b2bcbaf729aa86f835d1719401469cee59143ee"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "eb8948b50edc33ac840410b9a78cd4e8892fec3df06bfd4fcbcb073bef950767"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "bee1daf5fe7c3aaef3b519df1e845ba3b1b0e7ff62d312d75bebdaaad8b9abb2"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "869ddfb3e609fed80dbbd9fc45b585167b162592a5cc383ccd65133b00db0d54"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "01e2a97b5c7e148b5938056c05220566746db440b0c45fde2d26bc3211daa9d6"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "06895f146c54a0369af014749df1cc6e10347ae24440cafc973252ff22a8615d"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "7fdbe03135e359f31118b68bcd2254435c759408ee1954cba68da24627c8ddc1"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "912435bf5faa196c0423bd859abafc4e13f29da1943dcf3dbd9719f8fca5dfea"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "3b5b2a28e205188da06941f35aca44e4178cedee4ca5c02ed28af9935338f04f"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "3643b084a2d317b223aa07e9b2631e2d2bb4ab8ed8373b0d3fa0af9d330f953b"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "62c196a9f51cc935c72bef0ec2e2706d82e33619a6172b37e682e116ca0f6c2b"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "918dc9ee818d1a18672c2071511c1512c26f18dd61a3f4029620885004b67057"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "78c80398816f8f30bb1e413b88106be532a5c7f614ea316bb5bcda6309359b37"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "c16480f547383ab0d36a9c934b5504934f39b16b6014d773b869ee7defc0dc92"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "285f2321d93041e6752ecd17368c76a796702f80c20265a927982fbd47a7afc8"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "81c86bedb37db8677ac789c1ab450c361619f1e40ef4d5d81d4ff74e9deabedd"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "66b16c93a6d1bb8e03b624c9f40b83e0a62db2d2d9c3349daa03e33e8bdb74f7"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "287a4d8be24cccc5e8251eff2b07250f6ed9de726cffc38956b479851fcb5d58"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "80a11dd5a0cb24332c8505e2b076bae8da257265f0f8c619867367b05c34c0bf"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "91e0a81bfe1c0cde7850acbaafbafedb72567d6d54836e4a4ac91e9c184708cc"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "9361e94a6d28d5d57fe86ed261196f659fd54c2ff369a1617a423e80fcae8d1a"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "f646861acda56dfe94d184aa54298be7f407c647589941ced32888dd262a7d1d"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "739ed50812b2d8ac0b868d8d8c3832a60d8238c01ffb41c1d0123d6b2e01e92d"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "5a588ccbb05398d77a12b7022da4129a318ea59d0200b6a7e546fba11f77bc3a"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "aa47560267a8411982c897ed2eec8c944da0307180536d45fa60a9e14f0d0363"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "a4c196aea9ad1579d68418fdba2c9ada0f9cf6ebe3e77fda6954f1a91a034192"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "952da725219e31268f6b157463582475da3fb586f021c4e0d98847776c7561dd"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "10bcc656bbe006330d9c79ee337f14d51d0c29cb8947cc09d77a36b9019fca32"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "48c11b8c8c18dfcac21693a8cfd6b8e20ee515e6eaec5238df9fec02cc2ece21"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "a986c766712a7e4fcd71adc3084f155030c47684640890addaee1064b817b709"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "e5a573e0bf40d8bada5895bfa28ed5c3f0b74f323e3c0075687e853d2d324369"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "29972baa010196f7a5d03ae9eabb6dcd2bfa53f8733c4efa1d34b463ac39675c"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "5106af7243982f68cd274653211747c46527f7da29ec57d918b82870d8e00bc5"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "8be1397e3b21dc985e6c32ce5efea78bc1b19a7a1889791af28c5eb37e9be8b9"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "6732ff87359d67e20ef702cac88b2b7880d014b8227b173eff0bf8ab9011f9db"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "2fba06c23919697f392487649835c0b686bf6f4ff28c32dd336a71bb8d264710"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "19409540080465c54a2cf10f9e8f9f20b86af47bd687b41f1c0713033a4a620b"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "199dfe67324acec6a3debc0ea50d3b30ad2f9e28b0a481dc2c5301c3d21cbee3"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "05ab0d27509540d955c4af4e94ad213db459af5a6441c570963e192e294b8034"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "7fcca0cfbef9f71e427f9fbd52e74f1950f5faa9e5c4a4a307b9f1e9a58e8122"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "a2d33ff7617673b4ce367d29cbb1aca797b3dad5840ad559d09ed3a4034b1204"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "a7bba404152b8e4e6aff7f642f0051efdeff4c7316da822f8ba8d0ba027d03fd"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "f3fd24a4404c9f3fd808ab1562fdff0c980071355741fa22e70d1f234e5e8127"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "4884977a06801ec4a98841261e8528a8ec1485af6e279a85faca6dcc768d04c8"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "55e1f45415e55c77a7be68df5aeb31aafbd300b599957a83f2a99290b592649e"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "eabd3eb1c74fe70b168ebb020ed4878c9a95a5613b1ed5fbd57ebb15d9cc4879"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "2675107287a3528551baa8603c35029312523c6f1f51621d28a1efb7ed08e92d"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "ee681e342689ff43279e1e1ce9f89566b1ff3e3f40b4db504805195bbb1b3a1b"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "99bdd2546c8e275b0da6d33ea6e0efeec7fb15d23e33269982373d3a78b71198"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "6391ac4b6d005b5119c2fe28a90a39007803c6249f1018895060d007f8be595d"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "f177aa8651c4a63cb6d496d036c8c11135926fca3c8b0bb53142d2a8d6f2073f"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "1d0c0695097fbabf933c69831b0a7a626c2f4bc77ef5c9cdc5d02461e9a0f0a6"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "b68e182f08c1b825756df6431c913b45925ded372b9ec388cff711f1e098fbcd"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "6b460c3c4b01aa54301d76d90100f72e38247d4a0923fbe5d93c9cae023415f8"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "0aac7a7f32fdb3d8333073fca0c92fc67cf381a98e83b2955ffd494fbbd3905f"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "263354ea28fc77d84b45dd4ec8c818e27efd3e3d5fdcb5668f61c62361df2bd2"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "9e4a078838aff086fe2a45f448bbed7f3be78785faee268aa4fa7639e908ff09"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "625bc7269ddcef1e164b001bf53d5fa507f63a5d8132149b29fe9ac38ecd0813"
+      }
+    ],
+    "llama3": [
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "1727aea36277d78603dd358a41843234154499a5f95e86a1ee44bd795b7b1b84"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "4fe4a7b0934d191d68524f02e171ca9a6fabcdabc39994e276436cca4728195f"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "52fb062abf33b52fe2d24021aa2df41442764a93c696e117d00b1cc1e364745a"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "6565ea9c01fc34f2691bdb242c4eb750ccfebd63cffe36510a1046ad48bf3b44"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "1671a86de3ebb91328ea663782271178c3de1ae2ab69ab227b881956fbb6df90"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "770884e91139e88052458e25bdf696ed7a9254c12b26b1753c7f6e94c2314529"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "cfc3015a4f90d0f73338247de905718896e83163be4dbfeaf81e90720adf983e"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "e2b1ec2d4cf80306c2951fdb2c2275836ed8d6d6678298a9a43a69f1a0fd20d0"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "6cc884d33a17cf03ca0058da471d7a4c51aaed9cd697ba2d1afebb7d372750d4"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "713dcdee3b1929308569539de313b16881ec1fd941c6223da9919279e511dd01"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "1267aa458d3b0dc4bedf6e44ffbb44372e2e48f770344370daf8a0210a103195"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "765cf8999e9315b03affb505b0590053931ad06a4586779fbab01cca83cd4116"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "3bee6165da3c74652687d2b7ef2d65957d0cddda9d41c268bfd031155e16357e"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "faad54356def099376697223ab9bf375bac796f07bfafece6727b4ffc4ffe2fe"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "9a1705ad1f902fa68147363a0a4b5c9d289146d0ae09320369f706badd7b4931"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "60bbd011acb84e96ad9d307db96d3678697cddfb8b9a222202cb544381fbf9f0"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "5872a554427badb07e95606f4701c9db4908b87c071f63c69b6c402dc8c435be"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "374b7f87c809c8225d9165ca8815ed180db1693a60b6b7f43b9dd8b960a2a455"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "709f71cfa3f839defe12239784dde5d03393917b5900e7542c1e9a42fab2d1a5"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "626ee09557396b3bc347524468d48873c2fbc3c78dd42b3d2d205307d5686f21"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "069e8de96b5f15a769324cde77a1b37cab3241c5b3dc0e5ec528fbf6df2ab450"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "2f8ad929bd637073eaf4fafa087feb3df72cbea9d2f38c14b678ad81c3d226d5"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "dfa6567f77db63df50e3407ac28575513714d628137eef6f8566b6303168a857"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "2b436458883516d08a9459d080e007b2dbac7ee7f11b07c543b980ed7b56d2de"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "61bb9aedb11c7ab2a16b47a1a96c86891e6beb4bb98d515007682aee5643a497"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "f3716fc93440f18116800037713b90e4a708f9055e3bf30ae2f1be2951d9f0b7"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "693d0dbacc5dfeb6d950e2c43fc07529d7bd6c57c2bc9e63f003890a73938937"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "5422b7916357b60a9bf8a3f1219e370e9c7963799235eeb6dbe5c51dc55c2635"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "979cbe257abd1aa6881ad15d09f10acdcf7dfade1afbf7cbff845213685b92a7"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "43ad8cb3da0d5e935499543641aeaa876945db95de5226203a2bec3e678a0f80"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "53e15866e9c857c9ead1168a71f3a8560a6381da6c06cacf930aab71fde06c43"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "f8f1973dbff51eaf24d6149d50350e4ee491563e3a497a16fa74f481421d008e"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "b85281d96fbfb577e50ee35c240c9317c8c8a111e1d1460e0b01df7c66209068"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "bace9d44a7dfb8d56584c62f8581b0b4b15a11ef7d450fd1a425e6c74c1df91f"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "3124489c8105851baf3d558b65ee1b3135fb0185e6a517a823f51b90d6f402a7"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "07e8f15d0f8d1a098b952b839efdd9fe53a2e5c671432900281a677e1accc893"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "f55c6c271bb0e126e22e8aa06f0b100d26c943286996aa729c4e46a6fe2e73af"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "0d45a852b6e2b92bfd83d2f5e268b5f377275d1e8ede44fd4837a22d18a635a1"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "72aefae0e07ba01d0418c01c4bb4caec67baa836246891e8ddd3d0f679265e00"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "05e1bba10cdfdd87be432a09c9de9a7f7f7f9fd147871c96fe4be7722caf3930"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "04d24614fb5ef8bcf440c2c49751ebf6478c6742ba1250edf47fba8072369132"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "6f01862b2d09ec489b1e138a6a144a24b7fd2508203c98acef3ca67ba3fc93b2"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "4418ae01a1459dd389a0ce345f950715398f602355ddd95e3162311af56479c7"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "e8a8a262b4a18cfd298c9b6af2035f6e2a07aa2b99d132d4eaa0ef887c1ed8fa"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "edf884d6a1d2a682f01a6757a96bc1fa9eebfc65352a025aa62d3efcc7c3a028"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "3ffe7649b8e70b6c94f2d7a74a7fcfc87aa4297be80d474cf4ed240f0987a0d9"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "9515a6e752727a5c40dad601fe534b00b43e526f5d11f0c5dbd0a4a279c624b0"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "8f328e165d601f1f92af9d44292162013a83161f2c9b857aa85ea0ad51a218b4"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "d6e27bcafdf9a443fa016b1f99b08cc7efef30dee1477d6681a856ec8a1f3e90"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "ac43b1353b5c72134dc233eac5fb46e6296ae7730370474f90ebc2188b93608a"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "0d49466870e2dac7f4a36fd70bca7dcf0ead510c76b5ea3583ca0dfdeec50ab7"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "1af4bc9f90b93ec2ecd6e408079500261487a37a5060fb38734d049694123d42"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "f8225d5348aa009c3a5a1d98172e02b606b38dd9336e0b990f39b87d14f68af8"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "bb2b3405be06d986e2da16fb2b3fe647d30088fcf98d0591ab6fc4bde2ee7f97"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "aeac753db476419e323af1f203393f18a4c7cfcc96c6da3ab7187e975a555160"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "fb1a11f3f4e25690b5c79e4d60d27f39e44965678dc902d1f757bfaf0f3e2d14"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "ff385e2309848306704bb251169f94648b5b0e241aa89606d1634b4b8507fb2e"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "dea5d6e83736081cb63decb8a5c67fecbe20522551b64ceb20d55a48ece15b57"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "54fc7d878ebc56ffbe7e7ec2f274f2cd7e985154ab4b2de8e698539676de618e"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "e0912f9d125f6a394f27de0ff5bf34eb7c6dc504e29a6078706abcb02fc6fbb5"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "32c32ec8d16d5b641089bbf3184909293dce74573d7668960b413f5ad1bf118f"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "80b780fe8aa003eb1f9c5c7a0cb9b8dfb141c41b565d1001ac9730954c130026"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "388910a3e0d56d82f50ecc43c16c0f428df4738b3f541d30ea08e5070e01fd12"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "3007d1e96d4aa460a7596c245c64b11c70e243f6a5b1eb5b4efa24d84b5ac3c7"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "1200874da976f2310fe158c1dbf092de1fd7b6a81a36815599fbf6816527e43e"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "d61bba0a3ea658d6194c2c4aadc9e4eabc196a5ba2c3182922d9044fb96d3539"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "64fbb7f4c8eb08c46e0c8705e5795f153d2c8bf587c419c29f00e6b5b6e8a63c"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "e851b9880becc6b4e5c459fb26816ecba445b52bb89cc9f3ff06586f3375e3d7"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "af6e2e84d99084f45598413082b5d69e1ad507e766b499635f6f190c8917cb84"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "0059168d5080521fba64fc14f861eea49a6935d6f6ed42161c915c9d50edc5d2"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "6fd23013ad9048527ff487c0b0f302392dc142089e584867ab3d2bc84034be64"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "54feca9369e8b9fcf721869d95f234b82cc2a7512a926e5924294c3113815eb0"
+      }
+    ],
+    "qwen15": [
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "0c88bfd17fd47d4bb5ecbd2fe4daa642c77f88135ebeb3b3c0b983bf53963b88"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "b080d7f16c101d5d3b19f60d3fb9ffa462e4d57c6a0b82f0be8dd8312ecea878"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "d80942a8a3027f838464ff382751c1cfc9bb181b9e00219cab60d34b9c7350cc"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "636908e42a60a7099863b84f44b672c952fdf13a367fc165a513c55b9ec42f59"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "52c9cf2bb74e1fbddf344d15d2c1be79bcff758cbec258b587facce5df648950"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "09ada74a58560605f9a12e92d434339ec6376986b7d5202f1bf873910a4b3321"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "58c5c0c2be6c9071cf98653aff4e22bb1067c9c3a7e1798cebe53f3b3ad725fc"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "f82c51c1e0c181a00181a1f9e90606b687bb51d7cf282892d8689eff2b1b4c79"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "1366c2f62f014b17d836da14ec9c5980bcb5b141438fddeb25baaae3ef614ce9"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "5b251f75c5006ecee80a15d3e8dffedfeabc293a67fe81b92526ea549283c8eb"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "07ef070dee30132b6007f9a54e18595521c2f86f578f72759c4e46371560d4c9"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "16988053992f91b976052931f21e434efe404143f543d334aad0139f0dabb85b"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "c1917dc07bb90b07d8f4ccd23091b78ad70b37b85d52e15dd4e554da3f68fda9"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "1ca1008bd177fc2258edb52bacf9ab9f48024dd1a9e1b18381962f92c8372930"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "0d739832f45f8e1287323e8e801f83acd84e93fe2e559364be88dbf3ab08ff5b"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "051af79b89cec88425b1e8118621ab723d47ceeff715fc89d22297a7d99a655f"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "8d6c2fc87cd51fab9fa7cb8ff4ecb2b68c073eb7ee7b78b1899267925c377d62"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "70d89537cad3445bd11f9ac5ef91d83344b02a8123e6506536ec13557dc8abbd"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "c6347b835f3eac92b20d564ea5a9f1473094095d6e89d3ac157ff85ddb68d459"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "8d077fc11e151029fe9d2f541d8860b86142dc5863587e9ba9e90e1d84978ef5"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "b82d4a265015f974462e9f7ce4708ad4e2dbe8b4cb9006cae5b6a73c489b502d"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "9134cace32ee1eb3428056653635bc8aa61f8bbca5b818d748145cf2faf1dd9a"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "1e8c81aa82aabfe00e252bbef30f8bdc2cd65fe34fc68c015672d470204db8b8"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "dc6024f9b97876a02297af199f6e2cdc0c057b083b4adbf79a85ddd1ef2ad405"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "0d15b6d5d0a51201526ab4eecf60e85a1caedf8be46df37878911b2118f6425b"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "c7224571034fe0b33bc76eabe7ffd37e5f0d2d46fbbb77883c0f5b1540f8f114"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "358addb089ad2190726a48787e4bf0f6c5a16f182fcb50d650b8331b925412f6"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "205f895fad55d639ead4240b04d19fad83eaf0e4538db0f07c402c8770431153"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "6fcf8f1b48226aa1df48aa62a362e9dd3c6c2d0b30e0701670f07f790402d72e"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "e62524a89dd3b25b633afa953125486f8e73c01ed9ffc9977bd75457f9686d22"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "f55db4ebc9bcbf91c3aa3351a398c6352a995b5bf3412fbeb5aee3a2cf15aa64"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "ddab1ca3fde3d9261216e861e09c5b9d79093d3541405c6b452805dd56ad541c"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "1c7529a1661a29fee1d83f962847fdfd465fffaaab86a2fdd7fc0f79597bd066"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "7bfb43ab6146186e3d8dcb301c77f09f6b7082705b99e3fada71c71f61acd7a7"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "99dcf07695efe249842a38b8fc3a43eb76a65986c9785f993f0674087f060369"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "869c16268593ce9806145ba04ef71b4145916fb378c6757efda9e3a41abd5ca0"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "cbd45380fd7e7bdea76d38472f73117efdb132878b5dac06c40cf5a40f6e9341"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "ffd60febc9a8c98b16a152b24558447d99dd467ded427ab4beb0c14df3e93e9c"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "6d80a3f536fc2e4928c35f4d20019065fbb8354016192347788eccbcf6434731"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "032af803fdef42c1b66d601ef29edeb9b89e1bce0a4a458f339c78a342544e3f"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "a675f482ff04dc902b623440ce97775f7f544f9896993eaff2dbe6112a75f720"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "9ad57a617d4eeab321f6c58cd53a75deba59925aa41f52d18becfdbd81478c74"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "2126b943df670e756e7453f16afaa09501d2c3899129c29bfca7603ea176281d"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "adc8cf4ab5f17739b6f370f6c342f6124d0f859345479504aff52b257e71c4b5"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "d886fbe8e6bd03d2a91eb14af8c55c19edd0c718d758c58b3d492c67d9a9c752"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "501f44ef72c06c06fe940568607c390d72693113ae25f1650e5fac827cb68550"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "b4f7ac610509e62d0936c99edd475a08d2fa90a77653f6edb4c9654da3f0daf8"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "b492b4996535bc9b4468a82ac4bf2e53e9860f4fd0d328e35cd3b86f733c2a99"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "f4ff6e324b865543b9508d5138dab04458f33b4ea032271bf164bd5dd97870ff"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "37b8fe8813c6c506c066daf576c284b65971a0e0af29cb9cfbafdcb42ead6982"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "67022fa1b07b35d653faf990d23d8a2c227cf7f43950bd77b99ba47ca40ff8e3"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "6d1a83816d5f8c752fb0cd6d29ccec7e3abc24b7c1a9dc1ed181a32196c8a344"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "fada03bf84cb5f876abdb2cde218692e8c4190a3ee827a0596d39794c6a5ae30"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "96aeade5ef31528ae8374cd4f22d52c8e295c7073a3c58a699c453ac8bc3f6c2"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "60d5ab4fc859832adf937b01e239ff9852d6213ccf1e006f31887fe76be36d0c"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "ef0c6289af977512d96ef3717fbfe567620c88fc093d033741534e94192ea825"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "b477f4cb77caa9f9a9e07936eb5490f7568838bcb2c7cf576553788a231c2476"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "8eb2a047a9fcd709672d5d6035f7e41515949857fae3df5fe7389d91bab03c01"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "f4b342b4b30f1498537900d8c08b7f72edf9981ae93f96164e51af53a60c9d94"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "41a76f2359a4e18e68880b6f6bad9e4adb04967fc2313cbfa60382c821599e57"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "e46facc1e42649f28a0a17214126ec7457268bd2e8b68d93288ad3584a0bf1b7"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "e3693922eb223c8965505cfe3fd1ecdfb204a115a5e72fc1ad03beefdbdb4661"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "74a765c66927e6f0abd96fe54e41b18b4409b9e2384045477c4bf0370290320e"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "5ec851b5bd61f30ab99970e314e3eba166ed55412ae54582c008e5d52c3f8950"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "1c89bc5164b131c1d60595c60f3c18a4954b5c08dc6367b8254955125d5ec183"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "41bcebbfcd7a18cc7452c34eb1e777709791fa70f2f411b122ccc22a018e6265"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "bdd1e2a80ab91ba8723795fe639b5a55711af7ed006604c0c956e146e695e2c1"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "ce2b28e6beadc443211505384762548fcdadcd40d3c97f7b1db5da75a7ca2a6a"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "156b2fb853559e3068623a0a01cbb8138317d842e91b6992daa583011058d302"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "906d7728b820adf7dcfaa65e3805b3dc95b63945183c7ee9fb59ff68eda0ecd7"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "e2ef1b253a71d026e02834fe27f7d77f6f2e8f3e4d691e4baadd3e73458622d2"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "2d0f46d69efeeff8cb42f0939a9eaabedb57b188829a19eea31bf666b65d4478"
+      }
+    ],
+    "smol17": [
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "84f985937a1b377d48c35ebfba966be326a27f62cdfea240342281b1f5aaa0a3"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "8144970420b8f111c045f6c83127db725c3eb33bd2b0b633ceb46aab1ae52a16"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "read",
+        "sha256": "221c070e7598e648b4944697f9f153102a021f36892476aaea36e3b363e25f1d"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "a96245a73d25655a47e79bc9eb971c622cae5b8eff1d373aa581313e0d5e974a"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "a4b286c87e589de09c38fff9ac5fd8a43d8b6884068423fff364d4fe7fe8338c"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "write",
+        "sha256": "b54f7d0c3dbedad129ce662f6598fa45ef310e8d7f2d9a901d410c36dc03e069"
+      },
+      {
+        "profile": "rust",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "376630376653681b063970b1287846d10b2cee4ea1608b12611a15607bf0e008"
+      },
+      {
+        "profile": "blasto",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "17134302e817028c00ac659ce97adb9406710e39db8fde0ccd575f4deba7a311"
+      },
+      {
+        "profile": "python",
+        "id": "beads",
+        "skill": "repair",
+        "sha256": "2d0828d9acaa889c73e26c1a680b469d9a924a232a36dcaf679c3f1082beaf17"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "31b2455ec30e32eb46a055a4b106f36b373f4490cedb2db47095af0dc9733d91"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "c9d19c1e66169b00456d2adbd9526d3cc47b1649cdbce45500c247388cfaf6c3"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "read",
+        "sha256": "c5d3c6408de56b77e8154dde2d95360aa4d6b46df03276687bb14c10a1d6af3d"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "e430f3ad57273a5c7780d634afaf2d05e6c5699341b7c3486091ae6d03d29b05"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "821614291e078d825f10c698434406e1f0ca2f958a47145182ae34279c134a78"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "write",
+        "sha256": "3abd7dda2c89f2593808e1ffa8ce179fab52851e0314da58e3bec0a2c66393d6"
+      },
+      {
+        "profile": "blasto",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "9f0bee3575a47ad37381f6a553751f2ba99c727312d74a6d0ec01d6c01acded1"
+      },
+      {
+        "profile": "python",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "fac1a3cb862924232cda7dec00a9a3d2c36b7d303678fb564a606b164fd6428c"
+      },
+      {
+        "profile": "rust",
+        "id": "fence",
+        "skill": "repair",
+        "sha256": "231f1648b0aaf1159a561c459ea670cf15d09efefdd3f89fbeb32170997c4c17"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "ce349cc8fad6798dee726aae83a9bb393594c4bad4ad55c9295495fc85f6dd97"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "4aea27929f41e782373dcc74b7bf0e556429cf5718492d4484753eef9ba59111"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "read",
+        "sha256": "fb6b8552bd81f5e27cdec73144f9d2aa566bedf84b0a088e4077a753b71c17cc"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "6329042b4a2fd9ff6b0473884255106d5e9616469b6cd7b5c4c6a31759f0eced"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "c773676c2344fa494746192e6e039b699bee991ffd788a34a4ccf3e89f08dc14"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "write",
+        "sha256": "31a7d51c991807a4cf7db9dd0890aa27a16e412e1ae0d2093a3868993d961d4c"
+      },
+      {
+        "profile": "python",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "a9aa3edd452ee3d047f5956ddc04a29f25cc7ec5b40bbb55962b5f8dcaa7f1c0"
+      },
+      {
+        "profile": "rust",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "55c6c5b4a40a2080f0388e3a502b35798d849b924b688ed0138afebc1d93e3a0"
+      },
+      {
+        "profile": "blasto",
+        "id": "pool_fee",
+        "skill": "repair",
+        "sha256": "e42b19d57811afe3c67361555a2bc787de61f01d5af03e305ff0f6c562afa9fc"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "bd459f43113b2119ed641723f06b68a30ffdf03886dd5b26bac46d164bd084df"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "fc3e5ea28a1d55246a983f37ee63df48f5636c71b7bce6c02737b98ac955341d"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "read",
+        "sha256": "f09b989edca25fc658be34f1db8e92f3b233a8fbbda16c7a2f6d7a6442684ec7"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "1b913f4d4c43515bc0d3d1b2b2614d2cde6fa22d5992e010b2fb668eacdcfca5"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "10a519ee311e58a263603fae0c4315bc9cf128aa954d0147ed9317b0dea53f3d"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "write",
+        "sha256": "7fca9df6dcfec82f3ff0751dc21eef2c38166b709d1d5f072c7cbcd1a0545c12"
+      },
+      {
+        "profile": "rust",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "d9b363b046d59ffabf537abf5b8f527007672b4db35b74179e116ad92320f225"
+      },
+      {
+        "profile": "blasto",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "c65ad1c8a479f9e9bc6f0c74e2320e30254b6648f0aee2e829b4f50b90152c63"
+      },
+      {
+        "profile": "python",
+        "id": "supply_gap",
+        "skill": "repair",
+        "sha256": "d9a995b1baa056c84069aacc6cc66666a881074eb8cc3121427a9ee020edfb1c"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "017de2b78a268702c31777a71982575401fa8954778c00972607fdc9759bcd04"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "e03e0ff688f56c020c5ca592cd5b5ad76d031c3ef11796fb02f6a12189a2921d"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "read",
+        "sha256": "767e523782827f1438e06c0de54842f7dd316a539564e8a886511b458c5b64fe"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "0d6862a76bc71046170f487dd3571bfcdef29b8d5fca080ecac82962d2408702"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "a8323b08ddfd7c551e03d706191a517d4c29e2fd0a8dc5c34735023984a0db97"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "write",
+        "sha256": "60a506be5ccc26bd07be2975486bd84612c98be598e41787cf48675e1e62836d"
+      },
+      {
+        "profile": "blasto",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "11193d03d56752d596ab13a92ddc5dd232667007f4f9b5030f19fb151611707c"
+      },
+      {
+        "profile": "python",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "d43dddeba78c47adb5e70a6b695ae415d0479608b0a7637f4fecdf1b1bfaeb4d"
+      },
+      {
+        "profile": "rust",
+        "id": "stairs",
+        "skill": "repair",
+        "sha256": "31f526f6c416c362a91f9ccc2af02ed3c830a8a59d8c4bd226d68060e9930ec8"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "0b5d23e0bbb185444a601e73873aaeab83b610c2a007a181b0980e7416a33752"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "a218cd9ba1bb2b309320307483b206d3491dfd27ae2bf340d846409bb05477e7"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "read",
+        "sha256": "35a8a3b925dcf402358fc10a052f09aeacc8351f40225ac2ffc8e45fa6805f5d"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "e586c1f696c13086e0587426c1f2ed7d89125cd47796e98dd5221abce5236188"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "98374820a5fc1b64b9675ea223f94e0dda0f1be2c6ad5f7ea3c07398d23ce91f"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "write",
+        "sha256": "6e90ff1a0424e7019a9b418d8f8e8047364155c33cbe22fbcda6c352cc191f05"
+      },
+      {
+        "profile": "python",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "42cabe8fb515b7c712c5aab859b590204bcfdaed05d5680a11535635892a2dee"
+      },
+      {
+        "profile": "rust",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "23d087d20beeb196f93dd659f8b0ebd5ef77085e6acb84bcd89e880474a10567"
+      },
+      {
+        "profile": "blasto",
+        "id": "copies",
+        "skill": "repair",
+        "sha256": "e3ea0bcbf46a5658bc813f583fe2aa148063dc625dcd7ccda194530a7bb856ad"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "f2206e518be816d3a3de09721cb8ca3789b77f9edba527ac119799e3c7737526"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "02ab5bad68f899bb77db7138ea9ef80a62b1c70c5949e343adb7a973bba09888"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "read",
+        "sha256": "13f62b094703cc3f6fc2e53558a36106fb6519584810bf9af49b61da059fefb2"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "49359da796155150f251aafc925db9c837c033af405499cf5031ef2a56ee5ad5"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "c3edc93990edc4153a95f5729705acf37188746b15b5ed0c4146315164270525"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "write",
+        "sha256": "ee9614cdcb56f69d92938b935945b32d990d98729822410155f1b408e9c27829"
+      },
+      {
+        "profile": "rust",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "b1d33d259477fb7a1cbafe90cef537f672d6d9f565de178a8801c18adba6751c"
+      },
+      {
+        "profile": "blasto",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "62899412b2339e99b9962ac87322769b687d893e4dde9638b6d2e28b9d1e1b7c"
+      },
+      {
+        "profile": "python",
+        "id": "delivery",
+        "skill": "repair",
+        "sha256": "525bcbc6bc3ec6df68f993c3be811fc58fb76b393babcd51ee4d0d797b05a9f6"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "cd1a401417458c3bb9935dcab557f81ca817a680cb3dfe64f5f3a982c24da70b"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "01d9b597880a4b5e2f1547df129954497209e02f1e3fcca5ad5746d85e8fa01c"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "read",
+        "sha256": "1478e3107dae7806c327464c5ab13f6693dc8f3e9476fcf6a2dcd91eeeb52670"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "71335a1186d7e690bbb42bded1a5b5594688b30fbcbb32ea45f56ceeb80957f6"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "b17f4954a11b81b4332c306dbcab048e3e4172076f14e1dfb74ce1419dbc6941"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "write",
+        "sha256": "aadbd949367f88764a4c69aa85fb48ac5bb8645644de1ed785839c776becf766"
+      },
+      {
+        "profile": "blasto",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "a619dfcec0ba89fcc1fe636f224ce0535cd8f0ccaa423bbc6b2e3f263dcc9066"
+      },
+      {
+        "profile": "python",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "1d6e0caefc485a2744100f47691e0a80dbaad9d91d4856063fe3e3d0426d1ef4"
+      },
+      {
+        "profile": "rust",
+        "id": "class_size",
+        "skill": "repair",
+        "sha256": "27f0a504ebab5644bfb57acdbd403ee96f8df7ab1060486b0330d4bc1406b299"
+      }
+    ]
+  }
+}
