@@ -22,7 +22,7 @@ The host label identifies the machine **running the compiler**. Use the matching
 
 ## Release review
 
-The [build workflow](../../.github/workflows/build.yml) checks the CLI and a local npm installation on each host. It merges the three staging directories and runs `bundle --complete`. The `downloads` artifact holds native archives and SHA-256 checksums. The `package-candidates` artifact holds the [Homebrew formula](../homebrew/) and [npm tarballs](../npm/). The unsigned [Windows installer](../windows/) is a separate test artifact.
+The [build workflow](../../.github/workflows/build.yml) checks the CLI and a local npm installation on each host. It merges the three staging directories and runs `bundle --complete`. The `downloads` artifact holds native archives and SHA-256 checksums. The `package-candidates` artifact holds the [Homebrew formula](../homebrew/) and [npm tarballs](../npm/). The unscoped standalone npm preview under `standalone/` bundles all three compilers. The alternative split packages are in `npm/`. Choose one format for a release. The unsigned [Windows installer](../windows/) is a separate test artifact.
 
 Only a push of a tag matching `v<version>` from Cargo.toml can create a draft GitHub Release. Manual runs, branches and pull requests only produce CI artifacts. No workflow publishes to registries, submits WinGet manifests or makes a release public.
 

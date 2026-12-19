@@ -5,3 +5,4 @@ node_modules/
 /.wix/
 /website/public/demos/
 /website/.wrangler/
+/.wrangler/

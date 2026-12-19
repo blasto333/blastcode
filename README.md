@@ -62,6 +62,10 @@ Cross-compilation uses a built-in Rust target triple and requires the correspond
 - `check --json` returns a single JSON object and a failing exit status for errors. The parser reports source lines and columns. Backend diagnostics use the source line of the corresponding declaration or statement and can include generated identifiers.
 - This is an early compiler. There is no project dependency resolver, general ownership checker, web server, source importer or model-assisted repair engine yet. Treat source as trusted when running programs. See [PLAN.md](PLAN.md) for the longer-term design.
 
+## Website
+
+The [blasto.dev site](website/) runs three Blasto examples in the browser and shows their generated Rust. The [Cloudflare configuration](website/wrangler.jsonc) targets Workers Static Assets. Follow the [local build guide](website/README.md) to generate and verify the WebAssembly files before deployment.
+
 ## Installers and testing
 
 The repository contains staging tools for the following channels. No public package-manager release is available from this project yet.
@@ -69,8 +73,8 @@ The repository contains staging tools for the following channels. No public pack
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [npm](packaging/npm/) | Build local tarballs, then install the matching platform package and launcher offline |
-| [Homebrew](packaging/homebrew/) | Generate the tap formula from the Linux and macOS release archives |
+| [npm](packaging/npm/) | Install a standalone tarball containing all three hosts or use platform packages |
+| [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [MSI and WinGet](packaging/windows/) | WiX installer and smoke test, plus a manifest generator for signed release files |
 
 To develop locally, run the following from the checkout. The compiler has no third-party Rust dependencies. The npm test uses Node.js 22+ and npm with a fresh offline cache. On Windows use `target/release/blasto.exe`.

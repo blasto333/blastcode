@@ -56,6 +56,27 @@ jobs:
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
           node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
+      - name: Build and test website demos
+        if: runner.os == 'Linux'
+        run: |
+          node website/build-demos.mjs
+          node website/test-demos.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: runner.os == 'Linux'
+        with:
+          name: blasto-dev
+          path: website/public/
+          if-no-files-found: error
+      - name: Test Homebrew source installation
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_ANALYTICS: '1'
+        run: |
+          brew tap blasto333/preview "$GITHUB_WORKSPACE"
+          brew install --build-from-source blasto333/preview/blasto
+          brew test blasto333/preview/blasto
+          brew uninstall blasto333/preview/blasto
       - name: Build and test unsigned MSI
         if: runner.os == 'Windows'
         shell: pwsh

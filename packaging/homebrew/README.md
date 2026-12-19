@@ -1,25 +1,42 @@
-# Homebrew tap
+# Homebrew
 
-The proposed install name is `blasto333/tap/blasto`. The formula installs `blasto` and depends on Rust for compiling applications. It supports Apple Silicon macOS and x64 Linux with glibc. The existing `brew install blast` installs unrelated software.
+The [source formula](../../Formula/blasto.rb) installs the `blasto` command from a pinned source archive. Homebrew checks its SHA-256, supplies Rust and builds the CLI with the project's lockfile. The installed compiler also uses Rust when building applications.
 
-Generate the formula from a full set of [release archives](../release/) in the same checkout used to build them.
+## Install from this repository
+
+Once the formula is on the default branch, register this repository as the tap. The explicit URL is needed because the repository is named `blasto`.
 
 ```sh
-(cd dist/downloads && sha256sum -c SHA256SUMS)
+brew tap blasto333/tap https://github.com/blasto333/blasto.git
+brew install blasto333/tap/blasto
+brew test blasto333/tap/blasto
+blasto doctor
+```
+
+For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
+
+## Try a pull request before merge
+
+From the root of a Git checkout on the pull request branch, use a separate local tap. Homebrew clones the checked-out commit. The formula still builds the pinned source archive. Start without another installation of Blasto.
+
+```sh
+brew tap blasto333/preview "$PWD"
+brew install blasto333/preview/blasto
+brew test blasto333/preview/blasto
+blasto doctor
+```
+
+When switching to the main tap, run `brew uninstall blasto333/preview/blasto` and `brew untap blasto333/preview` first.
+
+## Future binary distribution
+
+Release maintainers can generate an alternative formula from the final Apple Silicon and Linux x64 [release archives](../release/). From the matching release checkout, run the following commands.
+
+```sh
+(cd dist/downloads && shasum -a 256 -c SHA256SUMS)
 mkdir -p dist/Formula
 python3 packaging/homebrew/formula.py dist/downloads > dist/Formula/blasto.rb
 ruby -c dist/Formula/blasto.rb
 ```
 
-The generator obtains the version and GitHub release base URL from Cargo.toml. Both Unix archives are required. The CI workflow also includes this file in `package-candidates`.
-
-Once the exact release files are publicly accessible, test in a local clone of the `blasto333/homebrew-tap` repository. Place the generated file at `Formula/blasto.rb`. Run these checks on both architectures before merging the formula into that tap.
-
-```sh
-brew install blasto333/tap/blasto
-brew test blasto333/tap/blasto
-blasto doctor
-brew uninstall blasto333/tap/blasto
-```
-
-A fresh install requires the tap to exist. Running the generator does not create a tap or modify anyone's Homebrew installation.
+The CI workflow also includes this file in `package-candidates`. Keep the source formula until the exact release archives are public and the binary formula has passed installation and `brew test` on both platforms.
