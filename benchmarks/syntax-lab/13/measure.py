@@ -110,8 +110,9 @@ def execute(records, tasks, clis):
         if writing:
             code = writing_source(record["text"])
         else:
-            _, code = repair(row, arm, record["text"])
+            status, code = repair(row, arm, record["text"])
             if code is None:
+                print(encode(dict(key=key, arm=arm, rejected=status)), flush=True)
                 continue
         evidence = evaluate_copy(clis[arm], row, code, suggest=writing)
         print(encode(dict(key=key, arm=arm, first=evidence)), flush=True)

@@ -1,4 +1,7 @@
 {
+  "decision": "keep arrow",
+  "exclusions": "All eight helpers in each of four 32-row suites per skill with matched reading and writing groups, pure writing references and saved cases. Exclude 96 other rows per skill. Other suites lack a matching 8+8 block meeting these criteria. Exclude training, reject exact trimmed duplicate sources/tasks. Damage copies of the same 32 reading programs for repair. Count families once across skills. Classify multi-helper rows by first typed helper.",
+  "freeze": "4ce0ceb7ab20b04e9548ed61105866120195802e50d9527ad812fa536d991c2f",
   "reading": {
     "arrow": {
       "completion": 165,
@@ -90,6 +93,14 @@
         0.6067
       ]
     },
+    "finish": {
+      "arrow": {
+        "stop": 32
+      },
+      "colon": {
+        "stop": 32
+      }
+    },
     "gains": [],
     "losses": [
       "reading/cards/race"
@@ -98,5 +109,640 @@
     "neither": 17,
     "net": -1,
     "sign_p": 1.0
+  },
+  "record_hashes": {
+    "corrections.jsonl": "191737c42ee58fcc8aaa6c9af02d8148a1a1b7add4c073b2a4e4523ef62e5835",
+    "reading.jsonl": "8ff9e43c21226351224ac02c6a81fd763cfdef9b7dee6927f55d96024f29a7f1",
+    "repair-runs.jsonl": "17c043674bace080e509930c78d15effa9cdba621e618deffa41ea8fc80d9baf",
+    "repair.jsonl": "67fb68ad6fab8a4633230fe7f848586f30eac860458eddebd828c4b29d3ad854",
+    "writing-runs.jsonl": "7367ced84a083dab5127c007ef81878eaaaf08b7064ccd388febfd7cc1fe2864",
+    "writing.jsonl": "3861a5f96c6b65156e161f41bbd610f08c767589d1a1972e67b8724e7ed9f454"
+  },
+  "reference_checks": {
+    "cross_rejections": 128,
+    "damaged_rejections": 64,
+    "inputs_per_arm_per_target": 192,
+    "paired_runs_sha256": "9b24f8a096adaeaf17d6e67ac45402dba30d1be1a125dc6eb0b777afbe50a36c",
+    "pairs": 64
+  },
+  "repair": {
+    "arrow": {
+      "completion": 1082,
+      "prompt": 5795,
+      "success": 0,
+      "tokens_per_success": null,
+      "wilson95": [
+        0,
+        0.1072
+      ]
+    },
+    "both": 0,
+    "build": {
+      "arrow": {
+        "completion": 1082,
+        "prompt": 5795,
+        "success": 0,
+        "tokens_per_success": null,
+        "wilson95": [
+          0,
+          0.1072
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1001,
+        "prompt": 5758,
+        "success": 0,
+        "tokens_per_success": null,
+        "wilson95": [
+          0,
+          0.1072
+        ]
+      },
+      "gains": [],
+      "losses": [],
+      "n": 32,
+      "neither": 32,
+      "net": 0,
+      "sign_p": 1.0
+    },
+    "by_family": {
+      "A": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 13
+      },
+      "J": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 4
+      },
+      "L": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "N": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 4
+      },
+      "P": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 5
+      },
+      "S": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "T": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 4
+      }
+    },
+    "by_first_result": {
+      "bool": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 5
+      },
+      "i32": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "i64": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 2
+      },
+      "str": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 10
+      },
+      "u16": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "u32": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 13
+      }
+    },
+    "cases": {
+      "arrow": 0,
+      "colon": 0
+    },
+    "change": {
+      "arrow": {
+        "collateral": 32
+      },
+      "colon": {
+        "collateral": 32
+      }
+    },
+    "colon": {
+      "completion": 1001,
+      "prompt": 5758,
+      "success": 0,
+      "tokens_per_success": null,
+      "wilson95": [
+        0,
+        0.1072
+      ]
+    },
+    "diagnostic_only": {
+      "arrow": {
+        "extra_lines": 32,
+        "first_line_match": 22
+      },
+      "colon": {
+        "extra_lines": 31,
+        "first_line_match": 0
+      }
+    },
+    "exact": {
+      "arrow": {
+        "completion": 1082,
+        "prompt": 5795,
+        "success": 0,
+        "tokens_per_success": null,
+        "wilson95": [
+          0,
+          0.1072
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1001,
+        "prompt": 5758,
+        "success": 0,
+        "tokens_per_success": null,
+        "wilson95": [
+          0,
+          0.1072
+        ]
+      },
+      "gains": [],
+      "losses": [],
+      "n": 32,
+      "neither": 32,
+      "net": 0,
+      "sign_p": 1.0
+    },
+    "finish": {
+      "arrow": {
+        "stop": 32
+      },
+      "colon": {
+        "stop": 32
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "n": 32,
+    "neither": 32,
+    "net": 0,
+    "sign_p": 1.0,
+    "target_differences": []
+  },
+  "writing": {
+    "after_one_pass": {
+      "arrow": {
+        "completion": 2025,
+        "prompt": 14569,
+        "success": 17,
+        "tokens_per_success": 976.12,
+        "wilson95": [
+          0.3645,
+          0.6913
+        ]
+      },
+      "both": 0,
+      "by_first_result": {
+        "bool": {
+          "arrow": 2,
+          "colon": 0,
+          "n": 3
+        },
+        "i32": {
+          "arrow": 1,
+          "colon": 0,
+          "n": 1
+        },
+        "i64": {
+          "arrow": 0,
+          "colon": 0,
+          "n": 1
+        },
+        "str": {
+          "arrow": 3,
+          "colon": 0,
+          "n": 12
+        },
+        "u32": {
+          "arrow": 11,
+          "colon": 0,
+          "n": 15
+        }
+      },
+      "cases": {
+        "arrow": 94,
+        "colon": 5
+      },
+      "colon": {
+        "completion": 1948,
+        "prompt": 14537,
+        "success": 0,
+        "tokens_per_success": null,
+        "wilson95": [
+          0,
+          0.1072
+        ]
+      },
+      "gains": [],
+      "losses": [
+        "writing/cards/bottles",
+        "writing/cards/bowls",
+        "writing/cards/rain",
+        "writing/cards/receipt",
+        "writing/cards/rides",
+        "writing/cards/tiles",
+        "writing/focus/fence",
+        "writing/focus/hiking",
+        "writing/focus/sail",
+        "writing/focus/tally",
+        "writing/mixed/fare",
+        "writing/mixed/gloves",
+        "writing/mixed/journey",
+        "writing/v2/birdcall",
+        "writing/v2/daychange",
+        "writing/v2/league",
+        "writing/v2/woodshop"
+      ],
+      "n": 32,
+      "neither": 15,
+      "net": -17,
+      "sign_p": 1.5e-05
+    },
+    "all_outputs": {
+      "arrow": {
+        "completion": 2025,
+        "prompt": 14569,
+        "success": 17,
+        "tokens_per_success": 976.12,
+        "wilson95": [
+          0.3645,
+          0.6913
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1948,
+        "prompt": 14537,
+        "success": 1,
+        "tokens_per_success": 16485.0,
+        "wilson95": [
+          0.0055,
+          0.1574
+        ]
+      },
+      "gains": [
+        "writing/mixed/pencilcase"
+      ],
+      "losses": [
+        "writing/cards/bottles",
+        "writing/cards/bowls",
+        "writing/cards/rain",
+        "writing/cards/receipt",
+        "writing/cards/rides",
+        "writing/cards/tiles",
+        "writing/focus/fence",
+        "writing/focus/hiking",
+        "writing/focus/sail",
+        "writing/focus/tally",
+        "writing/mixed/bestlap",
+        "writing/mixed/fare",
+        "writing/mixed/gloves",
+        "writing/mixed/journey",
+        "writing/v2/daychange",
+        "writing/v2/league",
+        "writing/v2/woodshop"
+      ],
+      "n": 32,
+      "neither": 14,
+      "net": -16,
+      "sign_p": 0.000145
+    },
+    "all_outputs_after_one_pass": {
+      "arrow": {
+        "completion": 2025,
+        "prompt": 14569,
+        "success": 18,
+        "tokens_per_success": 921.89,
+        "wilson95": [
+          0.3933,
+          0.7183
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1948,
+        "prompt": 14537,
+        "success": 1,
+        "tokens_per_success": 16485.0,
+        "wilson95": [
+          0.0055,
+          0.1574
+        ]
+      },
+      "gains": [
+        "writing/mixed/pencilcase"
+      ],
+      "losses": [
+        "writing/cards/bottles",
+        "writing/cards/bowls",
+        "writing/cards/rain",
+        "writing/cards/receipt",
+        "writing/cards/rides",
+        "writing/cards/tiles",
+        "writing/focus/fence",
+        "writing/focus/hiking",
+        "writing/focus/sail",
+        "writing/focus/tally",
+        "writing/mixed/bestlap",
+        "writing/mixed/fare",
+        "writing/mixed/gloves",
+        "writing/mixed/journey",
+        "writing/v2/birdcall",
+        "writing/v2/daychange",
+        "writing/v2/league",
+        "writing/v2/woodshop"
+      ],
+      "n": 32,
+      "neither": 13,
+      "net": -17,
+      "sign_p": 7.6e-05
+    },
+    "arrow": {
+      "completion": 2025,
+      "prompt": 14569,
+      "success": 16,
+      "tokens_per_success": 1037.12,
+      "wilson95": [
+        0.3363,
+        0.6637
+      ]
+    },
+    "both": 0,
+    "build": {
+      "arrow": {
+        "completion": 2025,
+        "prompt": 14569,
+        "success": 19,
+        "tokens_per_success": 873.37,
+        "wilson95": [
+          0.4226,
+          0.7448
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1948,
+        "prompt": 14537,
+        "success": 1,
+        "tokens_per_success": 16485.0,
+        "wilson95": [
+          0.0055,
+          0.1574
+        ]
+      },
+      "gains": [
+        "writing/mixed/pencilcase"
+      ],
+      "losses": [
+        "writing/cards/bottles",
+        "writing/cards/bowls",
+        "writing/cards/rain",
+        "writing/cards/receipt",
+        "writing/cards/rides",
+        "writing/cards/tiles",
+        "writing/focus/elevator",
+        "writing/focus/fence",
+        "writing/focus/hiking",
+        "writing/focus/sail",
+        "writing/focus/tally",
+        "writing/mixed/bestlap",
+        "writing/mixed/fare",
+        "writing/mixed/gloves",
+        "writing/mixed/journey",
+        "writing/mixed/seedpackets",
+        "writing/v2/daychange",
+        "writing/v2/league",
+        "writing/v2/woodshop"
+      ],
+      "n": 32,
+      "neither": 12,
+      "net": -18,
+      "sign_p": 4e-05
+    },
+    "build_after_one_pass": {
+      "arrow": {
+        "completion": 2025,
+        "prompt": 14569,
+        "success": 20,
+        "tokens_per_success": 829.7,
+        "wilson95": [
+          0.4525,
+          0.7707
+        ]
+      },
+      "both": 0,
+      "colon": {
+        "completion": 1948,
+        "prompt": 14537,
+        "success": 1,
+        "tokens_per_success": 16485.0,
+        "wilson95": [
+          0.0055,
+          0.1574
+        ]
+      },
+      "gains": [
+        "writing/mixed/pencilcase"
+      ],
+      "losses": [
+        "writing/cards/bottles",
+        "writing/cards/bowls",
+        "writing/cards/rain",
+        "writing/cards/receipt",
+        "writing/cards/rides",
+        "writing/cards/tiles",
+        "writing/focus/elevator",
+        "writing/focus/fence",
+        "writing/focus/hiking",
+        "writing/focus/sail",
+        "writing/focus/tally",
+        "writing/mixed/bestlap",
+        "writing/mixed/fare",
+        "writing/mixed/gloves",
+        "writing/mixed/journey",
+        "writing/mixed/seedpackets",
+        "writing/v2/birdcall",
+        "writing/v2/daychange",
+        "writing/v2/league",
+        "writing/v2/woodshop"
+      ],
+      "n": 32,
+      "neither": 11,
+      "net": -19,
+      "sign_p": 2.1e-05
+    },
+    "by_family": {
+      "A": {
+        "arrow": 10,
+        "colon": 0,
+        "n": 11
+      },
+      "J": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 4
+      },
+      "L": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "N": {
+        "arrow": 2,
+        "colon": 0,
+        "n": 5
+      },
+      "P": {
+        "arrow": 2,
+        "colon": 0,
+        "n": 3
+      },
+      "S": {
+        "arrow": 2,
+        "colon": 0,
+        "n": 3
+      },
+      "T": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 5
+      }
+    },
+    "by_first_result": {
+      "bool": {
+        "arrow": 2,
+        "colon": 0,
+        "n": 3
+      },
+      "i32": {
+        "arrow": 1,
+        "colon": 0,
+        "n": 1
+      },
+      "i64": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "str": {
+        "arrow": 2,
+        "colon": 0,
+        "n": 12
+      },
+      "u32": {
+        "arrow": 11,
+        "colon": 0,
+        "n": 15
+      }
+    },
+    "cases": {
+      "arrow": 89,
+      "colon": 5
+    },
+    "colon": {
+      "completion": 1948,
+      "prompt": 14537,
+      "success": 0,
+      "tokens_per_success": null,
+      "wilson95": [
+        0,
+        0.1072
+      ]
+    },
+    "edited": [
+      "writing/v2/birdcall/arrow"
+    ],
+    "finish": {
+      "arrow": {
+        "stop": 32
+      },
+      "colon": {
+        "stop": 32
+      }
+    },
+    "gains": [],
+    "helper_marker": {
+      "arrow": {
+        "arrow": 29,
+        "unclassified": 3
+      },
+      "colon": {
+        "arrow": 24,
+        "other_or_missing": 5,
+        "unclassified": 3
+      }
+    },
+    "losses": [
+      "writing/cards/bottles",
+      "writing/cards/bowls",
+      "writing/cards/rain",
+      "writing/cards/receipt",
+      "writing/cards/rides",
+      "writing/cards/tiles",
+      "writing/focus/fence",
+      "writing/focus/hiking",
+      "writing/focus/sail",
+      "writing/focus/tally",
+      "writing/mixed/fare",
+      "writing/mixed/gloves",
+      "writing/mixed/journey",
+      "writing/v2/daychange",
+      "writing/v2/league",
+      "writing/v2/woodshop"
+    ],
+    "n": 32,
+    "neither": 16,
+    "net": -16,
+    "reason": {
+      "arrow": {
+        "compile": 2,
+        "output": 1,
+        "parse": 11,
+        "pass": 16,
+        "signature": 1,
+        "signature, output": 1
+      },
+      "colon": {
+        "parse": 31,
+        "signature, unused": 1
+      }
+    },
+    "sign_p": 3.1e-05,
+    "target_differences": [
+      "writing/focus/elevator/arrow"
+    ]
   }
 }

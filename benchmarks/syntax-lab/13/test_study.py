@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from measure import corrections, repair, validate, writing_source
-from report import outcomes, paired
+from report import decide, observed_marker, outcomes, paired
 from study import ARMS, HEADER, PLAN, cases, digest, encode, request, variant, verify
 
 
@@ -83,7 +83,31 @@ class StudyTests(unittest.TestCase):
         self.assertTrue(outcomes(row, "arrow", code, evidence)["complete"])
         for delta in (dict(called=False), dict(signatures=[]), dict(wasi=dict(build=False)),
                       dict(native=dict(target, tests=False)), dict(wasi=failed)):
-            self.assertFalse(outcomes(row, "arrow", code, evidence | delta)["complete"])
+            result = outcomes(row, "arrow", code, evidence | delta)
+            self.assertFalse(result["complete"])
+            self.assertEqual(result["disagreement"], "wasi" in delta or "native" in delta)
+
+    def test_decision_and_family_threshold(self):
+        reading = dict(net=0, colon={"success": 26})
+        corrected = dict(net=4, colon={"success": 26},
+                         gains=["writing/cards/"+k for k in ("tiles", "rides", "bottles", "receipt")])
+        result = dict(reading=reading, repair=dict(net=0, target_differences=[]),
+                      writing=dict(net=1, after_one_pass=corrected, target_differences=[]))
+        self.assertEqual(decide(result), "defer")
+        corrected["gains"][-1] = "writing/cards/headline"
+        self.assertEqual(decide(result), "advance for independent confirmation")
+        reading["net"] = -1
+        self.assertEqual(decide(result), "defer")
+        corrected["net"] = -4
+        self.assertEqual(decide(result), "keep arrow")
+
+    def test_marker_is_descriptive(self):
+        row = self.tasks["writing/cards/tiles"][0]
+        for arm in ARMS:
+            self.assertEqual(observed_marker(row, variant(row["source"], arm)), arm)
+        self.assertEqual(observed_marker(row, "!pure fn area(x: u32) -> u32 {"), "arrow")
+        self.assertEqual(observed_marker(row, row["source"].replace(" -> u32", "")), "other_or_missing")
+        self.assertEqual(observed_marker(row, '// fn area() -> str'), "unclassified")
 
     def test_edits_bind_to_exact_source(self):
         row = dict(key="writing/cards/tiles", arm="arrow")

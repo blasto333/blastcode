@@ -38,7 +38,7 @@ if __name__ == "__main__":
     parser.add_argument("--reviewed", action="store_true", required=True)
     args = parser.parse_args()
     results = {}
-    inputs = 0
+    inputs = damages = 0
     for key, (row, _) in verify().items():
         if key.startswith("repair/"):
             continue
@@ -48,7 +48,8 @@ if __name__ == "__main__":
             raise ValueError(key)
         results[key] = pair[0]
         inputs += len(cases(row))
+        damages += int("args" in row) * len(ARMS)
         print(key, "passed", file=sys.stderr, flush=True)
     print(json.dumps(dict(pairs=len(results), inputs_per_arm_per_target=inputs,
-                          cross_rejections=len(results)*2, damaged_rejections=64,
+                          cross_rejections=len(results)*len(ARMS), damaged_rejections=damages,
                           paired_runs_sha256=digest(encode(results))), indent=2))

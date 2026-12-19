@@ -64,7 +64,8 @@ def outcomes(row, arm, code, evidence):
     native, wasi = evidence["native"], evidence["wasi"]
     built = native["build"] and wasi["build"]
     if not built:
-        return dict(build=False, passed=0, complete=False, reason="build")
+        return dict(build=False, passed=0, complete=False, reason="build",
+                    disagreement=native["build"] != wasi["build"])
     failures = set(native["failed"]) | set(wasi["failed"])
     if failures - {str(i) for i in range(len(cases(row)))}:
         raise ValueError("Unknown input")
@@ -91,7 +92,22 @@ def outcomes(row, arm, code, evidence):
         reasons.append("output")
     return dict(build=True, passed=len(cases(row))-len(failures), complete=not reasons,
                 reason=", ".join(reasons) or "pass",
-                disagreement=native["outputs_sha256"] != wasi["outputs_sha256"])
+                disagreement=(native["outputs_sha256"] != wasi["outputs_sha256"]
+                              or native["tests"] != wasi["tests"]))
+
+
+def observed_marker(row, source):
+    """Descriptive only. Verify these simple declaration matches by source review."""
+    name = re.escape(row["helper"])
+    matches = re.findall(r"^\s*(?:!pure\s+)?fn\s+" + name + r"\s*\([^()\n]*\)[ \t]*(.*)$", source, re.M)
+    if len(matches) != 1:
+        return "unclassified"
+    suffix = matches[0]
+    if suffix.startswith("->"):
+        return "arrow"
+    if suffix.startswith(":"):
+        return "colon"
+    return "other_or_missing"
 
 
 def analyze(skill, tasks, directory):
@@ -128,24 +144,35 @@ def analyze(skill, tasks, directory):
         else:
             code = writing_source(text)
         if code is None:
+            if skill == "repair" and status != "unfinished":
+                rejection = evidence.pop((key, arm))
+                if rejection != dict(key=key, arm=arm, rejected=status):
+                    raise ValueError("Invalid repair rejection record")
             info.update(build=False, passed=0, complete=False, reason=status)
         else:
             run = evidence.pop((key, arm))
             info.update(outcomes(row, arm, code, run["first"]))
         if skill == "repair":
             info.update(change=status, exact=info["complete"] and status == "exact")
+            # Describe response format separately. Never score or run a clipped reply.
+            info["extra_lines"] = "\n" in text.removesuffix("\n")
+            info["first_line_match"] = repair(row, arm, text.partition("\n")[0])[0] == "exact"
         else:
+            info["marker"] = observed_marker(row, writing_source(text))
             corrected = info
             if code is not None and run["first"].get("edits"):
                 copy = apply_edits(code, run["first"]["edits"])
                 corrected = outcomes(row, arm, copy, corrections.pop((key, arm)))
                 info["edited"] = True
                 info["disagreement"] = corrected.get("disagreement", False)
-            info.update(corrected=corrected["complete"], corrected_build=corrected["build"],
+            info.update(all_outputs=info["passed"] == len(cases(row)),
+                        corrected_outputs=corrected["passed"] == len(cases(row)),
+                        corrected=corrected["complete"], corrected_build=corrected["build"],
                         corrected_cases=corrected["passed"])
     if evidence or corrections:
         raise ValueError("Unexpected execution")
     summary = paired(items, "complete")
+    summary["finish"] = {a: Counter(r["finish"] for r in replies if r["arm"] == a) for a in ARMS}
     summary["by_first_result"] = strata(items, "complete", "result")
     summary["by_family"] = strata(items, "complete", "family")
     if skill != "reading":
@@ -156,7 +183,11 @@ def analyze(skill, tasks, directory):
         category = "change" if skill == "repair" else "reason"
         summary[category] = {arm: Counter(p[arm][category] for p in items.values()) for arm in ARMS}
     if skill == "writing":
+        summary["helper_marker"] = {arm: Counter(p[arm]["marker"] for p in items.values())
+                                    for arm in ARMS}
         summary["edited"] = [k+"/"+a for k, p in items.items() for a in ARMS if p[a].get("edited")]
+        summary["all_outputs"] = paired(items, "all_outputs")
+        summary["all_outputs_after_one_pass"] = paired(items, "corrected_outputs")
         summary["after_one_pass"] = paired(items, "corrected")
         summary["after_one_pass"]["cases"] = {
             a: sum(p[a]["corrected_cases"] for p in items.values()) for a in ARMS
@@ -165,7 +196,40 @@ def analyze(skill, tasks, directory):
         summary["build_after_one_pass"] = paired(items, "corrected_build")
     elif skill == "repair":
         summary["exact"] = paired(items, "exact")
+        summary["diagnostic_only"] = {
+            a: {k: sum(p[a][k] for p in items.values()) for k in ("extra_lines", "first_line_match")}
+            for a in ARMS
+        }
     return summary
+
+
+def decide(results):
+    """Apply the frozen rule after source, safety and reference review."""
+    reading, writing = results["reading"], results["writing"]
+    corrected = writing["after_one_pass"]
+    primary = [reading, corrected, results["repair"]]
+    net = [s["net"] for s in primary]
+    if max(net) <= 0 or (min(net) <= -4 and max(net) < 4):
+        return "keep arrow"
+    if (reading["colon"]["success"] >= 26 and corrected["colon"]["success"] >= 26
+            and min(net + [writing["net"]]) >= 0
+            and not writing["target_differences"] and not results["repair"]["target_differences"]
+            and any(s["net"] >= 4 and len({PLAN["pairs"][k]["family"] for k in s["gains"]}) >= 2
+                    for s in primary)):
+        return "advance for independent confirmation"
+    return "defer"
+
+
+def check_references(tasks):
+    checks = json.loads((HERE / "references.json").read_bytes())
+    expected = {k: cases(row) for k, (row, _) in tasks.items() if not k.startswith("repair/")}
+    runs = {k: digest(encode([dict(status=0, stdout=y+"\n", stderr="") for _, y in inputs]))
+            for k, inputs in expected.items()}
+    if checks != dict(pairs=len(runs), inputs_per_arm_per_target=sum(map(len, expected.values())),
+                      cross_rejections=2*len(runs), damaged_rejections=2*(len(tasks)-len(runs)),
+                      paired_runs_sha256=digest(encode(runs))):
+        raise ValueError("Reference validation failed")
+    return checks
 
 
 if __name__ == "__main__":
@@ -175,4 +239,10 @@ if __name__ == "__main__":
     tasks = verify()
     skills = ["reading"] if args.reading_only else PLAN["order"]
     results = {skill: analyze(skill, tasks, HERE) for skill in skills}
+    if not args.reading_only:
+        results["reference_checks"] = check_references(tasks)
+        results["decision"] = decide(results)
+        results["freeze"] = digest((HERE / "protocol.json").read_bytes())
+        results["exclusions"] = PLAN["selection"]
+        results["record_hashes"] = {p.name: digest(p.read_bytes()) for p in HERE.glob("*.jsonl")}
     print(json.dumps(results, indent=2, sort_keys=True))
