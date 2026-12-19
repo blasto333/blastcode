@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -92,7 +92,11 @@ try {
   assert.equal(readFileSync(backup, 'utf8'), 'existing backup')
   assert.equal(readFileSync(cart, 'utf8'), source)
   rmSync(backup)
+  const alias = join(cwd, 'alias.blasto')
+  linkSync(cart, alias)
   assert.deepEqual(await run(apply, 'openai'), { ...live, applied: true })
+  // A later write to the old file must leave both the backup and fix intact.
+  writeFileSync(alias, '// external edit\n')
   assert.equal(readFileSync(backup, 'utf8'), source)
   const fixed = source.replace('price + quantity', fix)
   assert.equal(readFileSync(cart, 'utf8'), fixed)

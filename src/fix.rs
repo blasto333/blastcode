@@ -60,8 +60,8 @@ fn current(path: &Path, source: &str) -> Result<(), Failure> {
     Ok(())
 }
 
-// Stage the edit privately on the same filesystem. Keep the original under
-// a new backup name, refusing to overwrite any existing file at that path.
+// Stage both versions privately. An open editor or another name for the
+// original file must not be able to modify the backup after replacement.
 fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
     let metadata = fs::symlink_metadata(path)?;
     if !metadata.is_file() || metadata.permissions().readonly() {
@@ -74,9 +74,13 @@ fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
     let staged = work.0.join("verified.blasto");
     fs::write(&staged, after)?;
     fs::set_permissions(&staged, metadata.permissions())?;
+    let snapshot = work.0.join("original.blasto");
+    fs::write(&snapshot, before)?;
+    fs::set_permissions(&snapshot, metadata.permissions())?;
     let backup = path.with_extension("blasto.bak");
     current(path, before)?;
-    fs::hard_link(path, &backup).map_err(|e| {
+    // Publish only the completed snapshot, without replacing an existing backup.
+    fs::hard_link(&snapshot, &backup).map_err(|e| {
         Failure::io(&format!(
             "could not create {}. Existing backups are never overwritten. {e}",
             backup.display()
