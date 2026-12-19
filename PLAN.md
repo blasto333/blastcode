@@ -6,6 +6,22 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
+## What works in the source preview
+
+Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub offer 0.2.0. The `doc`, `test` and `replay` commands require the source preview.
+
+- [Language documentation](docs/language/) ships as a [web reference](https://blasto.dev/docs/), a [short index](https://blasto.dev/llms.txt) and [one Markdown file](https://blasto.dev/llms-full.txt). CI compiles each documented program and verifies output on both native and WASI. JSON examples are checked against real CLI responses.
+- `blasto doc` type-checks one file, pairs `///` descriptions with parsed signatures and generates Markdown or versioned JSON. It excludes function bodies. Treat comments as untrusted input. [The guide](docs/language/documentation.md) explains how agents can look up a function by name.
+- `test actual == expected` declares a comparison at file scope. `check` validates it. `blasto test` skips the application entry point and reports failures with the line, expression, expected value and actual value. Add `--target wasm32-wasip1` to run tests on WASI.
+- `blasto replay` reproduces failures on both targets and exports a versioned request for one explicitly selected `!pure` helper. The reply names the final expression and carries a SHA-256 revision of the entire source. A change to any source byte invalidates the saved reply.
+- Verification changes only that expression in memory. It rejects additional statements, calls to other helpers, changed expectations, runtime failures and disagreements between native and WASI. A passing candidate is printed for review. The CLI never applies it.
+- The test processes have a five-second deadline, a 1 MiB limit on each output stream and no inherited credentials. These limits cover execution, not compilation. The compiler runs on the host. Use trusted source and tools. Operating-system isolation, memory limits and enforcement of offline execution remain open work.
+- [CI](tests/repair.mjs) checks the five-case demo, a deliberately stale reply and several bad edits. It also creates a separate 606-case fixture and checks the proposed calculation against it on both targets.
+
+**Documentation roadmap.** Connect each example to the function it exercises. Add per-function selection and structured parameter, result and error fields when the language can represent them. For larger programs, let agents request only the changed declarations. Test that changing a type updates the output and that broken examples fail CI.
+
+**Next milestone.** Preserve typed source spans for local variables and expressions, and explain rejected patches using Blasto names. Add an isolated worker with explicit CPU, memory and network limits before introducing opt-in live model adapters. Compare edits on held-out tests, then extend the migration example to import a small typed PHP function.
+
 ## The performance demonstration
 
 Give a coding agent one million product records and a fixed workload of search queries. Ask it to optimize the search function for offline use on a named laptop. Check the top ten results against a reference implementation, including ties, missing products and Unicode text. Keep the test corpus and benchmarks outside the model’s edit permissions.
@@ -177,7 +193,7 @@ Three different edits fix the reported example. Only one passes the entire arith
 | Round down the final price using checked 32-bit multiplication | 50 | 507 | Reject. The intermediate product overflows in 99 cases. |
 | Widen the multiplication to 64 bits, then divide | 50 | 606 | Send for further checks and review. |
 
-These counts come from the arithmetic simulation below. Running the future compiler, model and deployment pipeline remains a separate acceptance test.
+These counts come from the arithmetic simulation below. The [saved-reply integration test](tests/repair.mjs) also verifies the final calculation with the real compiler. Live model generation and deployment remain separate acceptance tests.
 
 <details>
 <summary>Reproduce the four results locally with Node.js</summary>
@@ -209,7 +225,7 @@ console.log(passed.join(", ")) // 214, 215, 507, 606
 
 #### What the developer sees
 
-Proposed commands for a local incident. The review report is illustrative.
+The current [offline CLI](examples/repair/) takes a source path, a function name and an optional reply. The incident IDs, live provider and deployment features shown below are proposals.
 
 ```text
 $ blasto replay price-001 --offline
@@ -290,7 +306,7 @@ On native servers and Docker, start a replacement process or container, check re
 
 #### Prototype and release criteria
 
-1. **Offline prototype.** Use a recorded model reply, synthetic pricing fixture and deliberately bad alternatives. With networking disabled, reproduce the bug, reject the bad repairs and produce a review report for the wide calculation. Confirm the original source tree stays intact.
+1. **Offline prototype, available on main.** Replay a saved edit against a synthetic pricing fixture, reject deliberately bad alternatives and verify that the original files stay intact. Test this in a network-disabled worker before accepting untrusted programs.
 2. **Live model trial.** Use the [model evaluation](#first-experiment) with a local provider and an explicitly permitted hosted provider. Test stale replies, repeated incidents, exhausted budgets, a provider outage and an instruction embedded in a log. Verify that the model cannot expand permissions or edit a test.
 3. **Staging drill.** Inject the empty-result bug in a test service. Exercise recovery with the model offline. Withhold telemetry, send only unaffected traffic, introduce a deliberately slow candidate and test an incompatible rollback. Verify the controller holds, rejects or reverts as prescribed.
 
@@ -547,7 +563,7 @@ blasto run
 
 The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). Check the [npm package](https://www.npmjs.com/package/blasto) separately with `npm view blasto version`. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
 
-**Single-file execution in 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`. Update the website examples when its installation command provides the shorthand.
+**Single-file execution in 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`. The website shows this form with npm and keeps the longer invocation for Cargo.
 
 ### Distribution priorities
 
@@ -555,7 +571,7 @@ The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` f
 | --- | --- | --- |
 | 1 | [Homebrew](packaging/homebrew/) | Use `brew tap blasto333/tap https://github.com/blasto333/blasto.git` to add the project tap, then `brew install blasto333/tap/blasto`. This repository hosts the formula with a pinned source archive. Build with Cargo's lockfile. Switch to checksum-verified native archives once each platform passes release tests. |
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
-| 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Install the published CLI with `npm install --global blasto`. Verify the tarball offline before each release. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
+| 2 | [npm](packaging/npm/) | The public `blasto` package bundles all three binaries. GitHub Actions uses npm trusted publishing with provenance. Verify the tarball offline before each release and wait for the registry checksum after upload. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
 | 2 | [crates.io](https://crates.io/crates/blasto) | Install the released compiler with `cargo install blasto --locked`. Use the [manual workflow](.github/workflows/crates.yml) for future approved releases. |
 | 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. Publish the tested MSI, validate the manifests against those bytes and submit `Blasto333.Blasto` to WinGet. |
 | 2 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | The public [compiler image](README.md#run-with-docker) includes Rust and the linker on Linux amd64 and arm64. Test both architectures and anonymous pulls on each release. Keep future [application images](#native-deployment-details) minimal. |

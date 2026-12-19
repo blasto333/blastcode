@@ -1,6 +1,6 @@
 [package]
 name = "blasto"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Compiler and CLI for Blasto, a typed language for native code and WASI WebAssembly"
@@ -9,7 +9,7 @@ license = "MIT"
 readme = "README.md"
 keywords = ["compiler", "language", "cli", "webassembly"]
 categories = ["compilers", "command-line-utilities"]
-include = ["/src/**", "/examples/*.blasto", "/tests/cli.rs", "/Cargo.lock", "/LICENSE", "/README.md"]
+include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/tests/cli.rs", "/tests/repair.mjs", "/Cargo.lock", "/LICENSE", "/README.md"]
 publish = ["crates-io"]
 
 [profile.release]

@@ -1,0 +1,15 @@
+// Keep the price in whole cents. Round the final price down.
+// This example deliberately rounds the discount instead.
+fn due(cents: u32, pct: u8) -> u32 !pure {
+    cents - checked_u32((u64(cents) * u64(pct)) / 100)
+}
+
+test due(101, 50) == 50
+test due(100, 50) == 50
+test due(99, 0) == 99
+test due(100, 100) == 0
+test due(4000000000, 25) == 3000000000
+
+fn main() {
+    print(due(101, 50))
+}

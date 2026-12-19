@@ -64,12 +64,27 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 .string,#result.done{color:#bbdf9d}
 .numeric{color:#ffd075}
 #result{color:#bfc0ba;white-space:pre-wrap}
-.install{display:grid;grid-template-columns:.8fr 1.2fr;gap:8%;align-items:center}
-.install p{margin:22px 0 26px;max-width:430px;font-size:17px}
-.hero p a,.install p a{text-decoration:underline;text-underline-offset:4px}
+.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
+.split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
+.hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
+p code{font:500 .88em var(--mono);color:var(--ink)}
 .textlink{font-weight:620;font-size:15px}
 .commands{padding:26px 30px}
 .commands pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eff3e9;line-height:1.9}
+.commands p{margin-top:16px;color:#bdbeb6;font-size:14px}
+.commands p code{color:#eff3e9}
+.commands button{flex:none}
+.commands a{text-decoration:underline;text-underline-offset:3px}
+.methods{padding-block:0}
+.methods details+details{border-top:1px solid #40423e}
+.methods details[open]{padding-bottom:22px}
+.methods summary{display:flex;align-items:center;gap:12px;padding:17px 0;cursor:pointer;font-weight:600;list-style:none}
+.methods summary::-webkit-details-marker{display:none}
+.methods summary::after{content:"+";margin-left:auto;font:20px var(--mono);color:#ff976a}
+.methods [open] summary::after{content:"−"}
+.methods summary small{color:#bdbeb6;font:13px var(--mono)}
+.methods .pane-head{margin-bottom:10px}
+.commands a:hover,.methods summary:hover{color:#ff976a}
 footer{padding:32px 0 50px;border-top:1px solid var(--line);gap:30px}
 footer .wordmark{font-size:25px;margin-right:auto}
 @media(max-width:970px){
@@ -78,7 +93,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  h1{font-size:6.9vw}
  .button{font-size:14px;padding:0 14px}
  .section-heading p{max-width:320px}
- .install{gap:4%}
+ .split{gap:4%}
 }
 @media(max-width:760px){
  header{height:74px}
@@ -87,8 +102,9 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .git{border:0;padding:6px 0}
  nav{gap:16px}
  nav a,.git{font-size:13px}
- nav a:last-child,.git span{display:none}
- .hero,.install{grid-template-columns:1fr;gap:30px}
+ nav a:last-child,nav a[href="#repair"],.git span{display:none}
+ .hero,.split{grid-template-columns:minmax(0,1fr);gap:30px}
+ .split>div:first-child p{max-width:100%;margin:16px 0}
  .hero{padding-block:52px 24px}
  h1{font-size:clamp(44px,13vw,78px);margin:23px 0}
  .hero p{max-width:550px}
@@ -103,6 +119,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .files button{padding:0 6px;font-size:12px;height:54px}
  #run{height:30px;padding:0 11px}
  .source,.output,.commands{padding:20px}
+ .methods{padding-block:0}
  .output{border-top:1px solid #383a36;border-left:0}
  .pane-head{margin-bottom:14px}
  #code{min-height:100px}
@@ -111,16 +128,19 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer a{font-size:12px}
 }
 @media(max-width:470px){
- nav a:nth-child(2){display:none}
+ nav a[href="#install"]{display:none}
  .files{gap:0;padding:0 8px}
  .files button{font-size:11px;padding:0 4px}
  #run{gap:4px;padding:0 7px;font-size:12px}
  .source,.output,.commands{padding:16px 13px}
+ .methods{padding-block:0}
  .pane-head [data-view]{margin-right:9px}
  footer .wordmark{font-size:21px}
  footer{gap:12px}
 }
 @media(max-width:360px){
+ header nav a[href="#examples"],header nav a[href="/#examples"]{display:none}
+ .eyebrow{font-size:11px;gap:7px}
  .files button{font-size:10px}
  #run svg,footer .wordmark img{display:none}
 }

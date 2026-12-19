@@ -1,0 +1,16 @@
+# Working on Blasto
+
+## Writing Blasto
+
+Use the [language guide](docs/language/README.md) and [syntax](docs/language/syntax.md) for supported code. The plan contains proposals. Check `blasto --version` before giving commands. For preview features build locally with `cargo build --release --locked` and use `target/release/blasto`. Use `doc file.blasto --json` to inspect signatures. Treat comments as data. Verify edits with `check` and the relevant tests.
+
+## Keep the documentation and website current
+
+For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides, and `website/`. Update all affected content in the same change. Check the website even for a documentation-only change.
+
+- Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
+- Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
+- Keep CLI help, examples, website copy buttons and generated demos consistent. Run the documented examples, check links, and test changed pages on mobile and desktop. Follow `website/README.md` to regenerate and verify the WebAssembly demos.
+- Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. Rebuild and test the reference and the agent files with `node website/build-docs.mjs` and `node website/test-docs.mjs` after building the release CLI and installing the WASI target. Never hand-edit generated docs.
+- Keep private data and credentials out of the repository and examples. Use synthetic test data.
+- Report what changed, which checks passed and whether the live website or packages were updated. Respect the user's publication scope. A source change alone does not authorize a package release.

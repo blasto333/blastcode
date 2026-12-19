@@ -1,0 +1,241 @@
+//! Evaluate declared tests and verify a saved single-expression repair offline.
+use crate::backend::{quoted, Failure};
+use crate::frontend::{self, Function, TestCase, Translation};
+use crate::testing::{self, TestResult};
+use crate::Options;
+use std::fs;
+use std::io::{Read, Write};
+use std::path::Path;
+use std::process::{ExitCode, Stdio};
+
+fn failure_json(case: &TestCase, result: &TestResult) -> String {
+    format!(
+        r#"{{"line":{},"expr":{},"got":{},"want":{}}}"#,
+        case.line,
+        quoted(&case.expr),
+        quoted(&result.got),
+        quoted(&result.want)
+    )
+}
+
+fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
+    let results = testing::run(code, opt)?;
+    let failures: Vec<_> = code
+        .tests
+        .iter()
+        .zip(&results)
+        .filter(|(_, r)| !r.passed)
+        .collect();
+    let ok = failures.is_empty();
+    if opt.json {
+        let details = failures
+            .iter()
+            .map(|(c, r)| failure_json(c, r))
+            .collect::<Vec<_>>()
+            .join(",");
+        println!(
+            r#"{{"schema":1,"ok":{ok},"tests":{},"failures":[{details}]}}"#,
+            results.len()
+        );
+    } else {
+        for (case, result) in &failures {
+            println!(
+                "{}:{}: {} returned {}, expected {}",
+                opt.source.display(),
+                case.line,
+                case.expr,
+                result.got,
+                result.want
+            );
+        }
+        println!(
+            "{} passed, {} failed",
+            results.len() - failures.len(),
+            failures.len()
+        );
+    }
+    Ok(if ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
+
+// Compare individual outputs as well as pass counts. Agreement on a wrong
+// answer reproduces a bug, disagreement between targets blocks a proposal.
+fn cross_check(code: &Translation) -> Result<Vec<TestResult>, Failure> {
+    let mut opts = Options {
+        release: true,
+        ..Options::default()
+    };
+    let native = testing::run(code, &opts)?;
+    opts.target = Some("wasm32-wasip1".into());
+    let wasm = testing::run(code, &opts)?;
+    if native != wasm {
+        return Err(Failure::new(
+            "target_mismatch",
+            "native and WASI test results differ",
+        ));
+    }
+    Ok(native)
+}
+
+// Use a fixed, local Node script with piped data. No shell, user-supplied
+// code, file names or remote providers are passed to the JavaScript engine.
+fn proposal(source: &str, id: &str, path: Option<&Path>) -> Result<(String, String), Failure> {
+    let mut reply = String::new();
+    if let Some(file) = path {
+        const LIMIT: u64 = 16384;
+        fs::File::open(file)?
+            .take(LIMIT + 1)
+            .read_to_string(&mut reply)?;
+        if reply.len() as u64 > LIMIT {
+            return Err(Failure::new("reply", "reply exceeds 16 KiB"));
+        }
+    }
+    let mut child = testing::node_command()?
+        .args([
+            "--input-type=commonjs",
+            "-e",
+            include_str!("proposal.cjs"),
+            "--",
+        ])
+        .arg(source.len().to_string())
+        .arg(id)
+        .arg(if path.is_some() { "verify" } else { "request" })
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let mut input = child.stdin.take().expect("piped stdin");
+    let write = input
+        .write_all(source.as_bytes())
+        .and_then(|_| input.write_all(reply.as_bytes()));
+    drop(input);
+    let result = child.wait_with_output()?;
+    write?;
+    match result.status.code() {
+        Some(0) => (),
+        Some(2) => {
+            return Err(Failure::new(
+                "reply",
+                "expected a JSON object with only id, rev and replace strings",
+            ))
+        }
+        Some(3) => {
+            return Err(Failure::new(
+                "scope",
+                "reply targets a different expression",
+            ))
+        }
+        Some(4) => {
+            return Err(Failure::new(
+                "stale",
+                "source revision changed; request a new edit",
+            ))
+        }
+        _ => {
+            return Err(Failure::new(
+                "toolchain",
+                "cannot check the reply with Node.js",
+            ))
+        }
+    }
+    let response = String::from_utf8(result.stdout)
+        .map_err(|_| Failure::new("reply", "invalid response encoding"))?;
+    let (rev, edit) = response
+        .split_once('\n')
+        .ok_or_else(|| Failure::new("reply", "missing revision"))?;
+    Ok((rev.to_owned(), edit.to_owned()))
+}
+
+fn candidate(source: &str, function: &Function, edit: &str) -> Result<Translation, Failure> {
+    frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
+    let mut updated = source.to_string();
+    updated.replace_range(function.body.clone(), edit);
+    frontend::translate_tests(&updated).map_err(Into::into)
+}
+
+pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
+    let source = fs::read_to_string(&opt.source)?;
+    let code = frontend::translate_tests(&source)?;
+    let Some(name) = opt.function.as_deref() else {
+        return run_tests(opt, &code);
+    };
+    let function = code
+        .functions
+        .iter()
+        .find(|f| f.name == name && f.pure)
+        .ok_or_else(|| Failure::new("scope", "select a helper explicitly marked !pure"))?;
+    let id = format!("{name}.body");
+    let original = &source[function.body.clone()];
+    let (rev, edit) = proposal(&source, &id, opt.reply.as_deref())?;
+    let candidate = opt
+        .reply
+        .as_ref()
+        .map(|_| candidate(&source, function, &edit))
+        .transpose()?;
+    let baseline = cross_check(&code)?;
+    let (case, result) = code
+        .tests
+        .iter()
+        .zip(&baseline)
+        .find(|(_, r)| !r.passed)
+        .ok_or_else(|| Failure::new("no_failure", "no failing test to reproduce"))?;
+    if !opt.json {
+        println!(
+            "Reproduced {} returned {}, expected {}",
+            case.expr, result.got, result.want
+        );
+    }
+    if let Some(candidate) = candidate {
+        let verified = cross_check(&candidate)?;
+        if verified.len() != baseline.len()
+            || verified
+                .iter()
+                .zip(&baseline)
+                .any(|(r, b)| !r.passed || r.want != b.want)
+        {
+            return Err(Failure::new(
+                "regression",
+                "edit failed a test or changed an expected result",
+            ));
+        }
+    }
+    if fs::read(&opt.source)? != source.as_bytes() {
+        return Err(Failure::new(
+            "stale",
+            "source changed while checking the repair",
+        ));
+    }
+    let tests = baseline.len();
+    if opt.json {
+        let extra = if opt.reply.is_some() {
+            format!(
+                r#","ok":true,"replace":{},"tests":{tests},"targets":["native","wasm32-wasip1"],"applied":false"#,
+                quoted(&edit)
+            )
+        } else {
+            String::new()
+        };
+        println!(
+            r#"{{"schema":1,"id":{},"rev":{},"signature":{},"line":{},"expression":{},"failure":{}{extra}}}"#,
+            quoted(&id),
+            quoted(&rev),
+            quoted(&function.signature),
+            function.line,
+            quoted(original),
+            failure_json(case, result)
+        );
+    } else if opt.reply.is_some() {
+        println!(
+            "Review {id} at {}:{}\n- {original}\n+ {edit}",
+            opt.source.display(),
+            function.line
+        );
+        println!("Verified {tests}/{tests} native and {tests}/{tests} WASI. Source unchanged.");
+    } else {
+        println!("Scope {id} at {}:{}\nRevision {rev}\nUse --json for the request or --reply <file.json> to verify an edit.",opt.source.display(),function.line);
+    }
+    Ok(ExitCode::SUCCESS)
+}

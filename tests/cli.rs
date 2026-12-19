@@ -99,6 +99,56 @@ fn source_path_rejects_missing_input_and_extra_arguments() {
 }
 
 #[test]
+fn test_runs_checks_without_invoking_main() {
+    let work = Work::new();
+    let source = r#"fn main() {print("main")}
+test twice(5) == 10
+test twice(6) == 13
+fn twice(x:u8)->u8 !pure { x*2 }"#;
+    let path = work.0.join("cases.blasto");
+    fs::write(&path, source).unwrap();
+    assert_eq!(work.ok(&["cases.blasto"]), "main\n");
+    work.ok(&["check", "cases.blasto"]);
+    let fail = work.output(&["test", "cases.blasto", "--json"]);
+    assert!(!fail.status.success() && fail.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(fail.stdout).unwrap().trim(),
+        r#"{"schema":1,"ok":false,"tests":2,"failures":[{"line":3,"expr":"twice(6)","got":"12","want":"13"}]}"#
+    );
+    fs::write(&path, source.replace("== 13", "== 12")).unwrap();
+    assert_eq!(
+        work.ok(&["test", "cases.blasto", "--release"]),
+        "2 passed, 0 failed\n"
+    );
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
+fn test_requires_real_checks_and_rejects_incompatible_flags() {
+    let work = Work::new();
+    let file = "empty.blasto";
+    fs::write(work.0.join(file), "fn main() {}").unwrap();
+    for args in [
+        vec!["test", file],
+        vec!["test", file, "-o", file],
+        vec!["test", file, "--target", "other"],
+        vec!["replay", file],
+        vec!["replay", file, "--function", "main"],
+    ] {
+        assert!(!work.output(&args).status.success(), "{args:?}");
+    }
+    let missing_scope = work.output(&["replay", file, "--json"]);
+    assert!(!missing_scope.status.success() && missing_scope.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&missing_scope.stdout).contains(r#""code":"usage""#));
+    fs::write(work.0.join(file), "fn main() {} test 1 == \"wrong type\"").unwrap();
+    for command in ["test", "check"] {
+        let out = work.output(&[command, file, "--json"]);
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stdout).contains(r#""code":"compile""#));
+    }
+}
+
+#[test]
 fn reports_source_lines_in_json() {
     let work = Work::new();
     for (snippet, code) in [
@@ -219,4 +269,55 @@ fn accepts_only_blasto_and_protects_existing_sources() {
     let result = work.output(&["run"]);
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("main.blasto"));
+}
+
+#[test]
+fn doc_reads_the_default_file_without_running_the_program_or_tests() {
+    let work = Work::new();
+    let src = work.0.join("src");
+    fs::create_dir(&src).unwrap();
+    let input = concat!(
+        "/// Number of seats per table.\n",
+        "fn seats(n:u16)->u32 !pure { u32(n) * 4 }\n",
+        "test seats(2) == 0\n",
+        "fn main() { print(\"private implementation\") }\n"
+    );
+    fs::write(src.join("main.blasto"), input).unwrap();
+    let markdown = work.ok(&["doc"]);
+    assert!(markdown.starts_with("# Blasto API\n"));
+    assert!(markdown.contains("`fn seats(n: u16) -> u32 !pure`"));
+    assert!(markdown.contains("Number of seats per table."));
+    assert!(!markdown.contains("private implementation"));
+    let json = work.ok(&["doc", "src/main.blasto", "--json"]);
+    assert_eq!(
+        json.trim(),
+        concat!(
+            r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
+            r#"{"name":"seats","signature":"fn seats(n: u16) -> u32 !pure","line":2,"description":"Number of seats per table.","pure":true},"#,
+            r#"{"name":"main","signature":"fn main()","line":4,"description":"","pure":false}]}"#
+        )
+    );
+    assert_eq!(fs::read_to_string(src.join("main.blasto")).unwrap(), input);
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
+fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
+    let work = Work::new();
+    for snippet in [
+        "fn main(",
+        "fn main(){print(x)}",
+        "fn main(){} test 1 == \"a\"",
+    ] {
+        fs::write(work.0.join("invalid.blasto"), snippet).unwrap();
+        let result = work.output(&["doc", "invalid.blasto", "--json"]);
+        assert!(!result.status.success() && result.stderr.is_empty());
+        assert_eq!(
+            result.stdout,
+            work.output(&["check", "invalid.blasto", "--json"]).stdout
+        );
+    }
+    let bad_flag = work.output(&["doc", "--release", "--json"]);
+    assert!(!bad_flag.status.success() && bad_flag.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&bad_flag.stdout).contains(r#""code":"usage""#));
 }

@@ -11,11 +11,43 @@ pub struct Diagnostic {
 
 type Parsed<T> = Result<T, Diagnostic>;
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct TestCase {
+    pub line: usize,
+    /// Original left-hand expression, without surrounding trivia.
+    pub expr: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Function {
+    pub name: String,
+    pub signature: String,
+    /// Byte range of the final expression, excluding let bindings and surrounding comments.
+    pub body: std::ops::Range<usize>,
+    pub line: usize,
+    pub pure: bool,
+}
+
+/// Public documentation is built from parsed names and types, never body text.
+#[derive(Debug)]
+pub struct Declaration {
+    pub name: String,
+    pub signature: String,
+    pub line: usize,
+    pub description: String,
+    pub pure: bool,
+}
+
 #[derive(Debug, Default)]
 pub struct Translation {
     pub rust: String,
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
+    pub tests: Vec<TestCase>,
+    /// Helpers only. The entry point has no result expression.
+    pub functions: Vec<Function>,
+    /// All functions, including main, when generating documentation.
+    pub declarations: Vec<Declaration>,
 }
 
 impl Translation {
@@ -28,30 +60,100 @@ impl Translation {
 }
 
 pub fn translate(source: &str) -> Result<Translation, Diagnostic> {
-    let mut parser = Parser {
-        source,
-        rest: source,
-        newlines: source.match_indices('\n').map(|(pos, _)| pos).collect(),
-        terms: 0,
-        saw_main: false,
-    };
-    parser.skip();
+    program(source, Mode::Program)
+}
+
+pub fn translate_tests(source: &str) -> Result<Translation, Diagnostic> {
+    program(source, Mode::Tests)
+}
+
+pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
+    program(source, Mode::Documentation)
+}
+
+pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
+    let mut parser = Parser::new(expr, Mode::Replacement);
+    parser.expression(0)?;
+    if !parser.rest.is_empty() {
+        return parser.error("expected a single replacement expression");
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Program,
+    Tests,
+    Documentation,
+    Replacement,
+}
+
+fn program(source: &str, mode: Mode) -> Parsed<Translation> {
+    let mut parser = Parser::new(source, mode);
     let mut output = Translation::default();
     output.emit(1, "#![forbid(unsafe_code)]");
     output.emit(
         1,
         "#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]",
     );
+    let mut comparisons = Vec::new();
     while !parser.rest.is_empty() {
-        parser.function(&mut output)?;
+        let line = parser.line();
+        if parser.take("test") {
+            let start = parser.offset();
+            let got = parser.expression(0)?;
+            let expr = source[start..parser.token_end].to_owned();
+            parser.expect("==")?;
+            let want = parser.expression(0)?;
+            parser.take(";");
+            output.tests.push(TestCase { line, expr });
+            comparisons.push((got, want));
+        } else {
+            parser.function(&mut output)?;
+        }
     }
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
+    }
+    // Keep tests in their own scope. In ordinary builds rustc checks the
+    // comparisons in an uncalled function, with no reporting code.
+    if mode == Mode::Tests || !comparisons.is_empty() {
+        if mode == Mode::Tests {
+            output.emit(
+                1,
+                "fn blasto_report<T: PartialEq + std::fmt::Debug>(i: usize, got: T, want: T) {",
+            );
+            output.emit(
+                1,
+                r#"    println!("{}\t{}\t{:?}\t{:?}", i, got == want, got, want);"#,
+            );
+            output.emit(1, "}");
+            output.emit(1, "fn main() {");
+        } else {
+            output.emit(1, "fn blasto_check_tests() {");
+        }
+        for (index, (got, want)) in comparisons.into_iter().enumerate() {
+            let check = if mode == Mode::Tests {
+                format!("    blasto_report({index}, {got}, {want});")
+            } else {
+                format!("    let _ = ({got}) == ({want});")
+            };
+            output.emit(output.tests[index].line, &check);
+        }
+        output.emit(1, "}");
     }
     Ok(output)
 }
 
 const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
+
+fn rust_type(ty: &str) -> &str {
+    if ty == "str" {
+        "&'static str"
+    } else {
+        ty
+    }
+}
 
 fn conversion(name: &str) -> Option<&str> {
     let ty = name.strip_prefix("checked_").unwrap_or(name);
@@ -65,20 +167,40 @@ fn ident_char(c: char) -> bool {
 struct Parser<'a> {
     source: &'a str,
     rest: &'a str,
+    mode: Mode,
+    token_end: usize,
     newlines: Vec<usize>,
     terms: usize,
     saw_main: bool,
 }
 
 impl<'a> Parser<'a> {
+    fn new(source: &'a str, mode: Mode) -> Self {
+        let mut parser = Self {
+            source,
+            rest: source,
+            mode,
+            token_end: 0,
+            newlines: source.match_indices('\n').map(|(pos, _)| pos).collect(),
+            terms: 0,
+            saw_main: false,
+        };
+        parser.skip();
+        parser
+    }
+
+    fn offset(&self) -> usize {
+        self.source.len() - self.rest.len()
+    }
+
     fn line(&self) -> usize {
-        let offset = self.source.len() - self.rest.len();
+        let offset = self.offset();
         self.newlines.partition_point(|&newline| newline < offset) + 1
     }
 
     fn error<T>(&self, message: impl Into<String>) -> Parsed<T> {
         let line = self.line();
-        let offset = self.source.len() - self.rest.len();
+        let offset = self.offset();
         let start = if line == 1 {
             0
         } else {
@@ -92,8 +214,9 @@ impl<'a> Parser<'a> {
     }
 
     fn skip(&mut self) {
+        self.token_end = self.offset();
         self.rest = self.rest.trim_start();
-        while self.rest.starts_with("//") {
+        while self.mode != Mode::Replacement && self.rest.starts_with("//") {
             self.rest = self.rest.trim_start_matches(|c| c != '\n').trim_start();
         }
     }
@@ -150,28 +273,53 @@ impl<'a> Parser<'a> {
     fn ty(&mut self) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        match name {
-            "str" => Ok("&'static str"),
-            _ if INTEGERS.contains(&name) => Ok(name),
-            _ => {
-                self.rest = start;
-                self.error(format!("unsupported type `{name}`"))
-            }
+        if name == "str" || INTEGERS.contains(&name) {
+            Ok(name)
+        } else {
+            self.rest = start;
+            self.error(format!("unsupported type `{name}`"))
         }
+    }
+
+    fn description(&self, start: usize, line: usize) -> String {
+        if line == 1 {
+            return String::new();
+        }
+        let line_start = self.newlines[line - 2] + 1;
+        // A second declaration on the same line must not inherit the first one's docs.
+        if !self.source[line_start..start].trim().is_empty() {
+            return String::new();
+        }
+        let mut comments: Vec<_> = self.source[..line_start]
+            .lines()
+            .rev()
+            .map_while(|text| {
+                let comment = text.trim_start().strip_prefix("///")?;
+                (!comment.starts_with('/')).then(|| comment.trim())
+            })
+            .collect();
+        comments.reverse();
+        comments.join("\n")
     }
 
     fn function(&mut self, output: &mut Translation) -> Parsed<()> {
         let line = self.line();
+        let start = self.offset();
         self.expect("fn")?;
-        let main = self.take("main");
-        if main {
+        let mut doc_args = Vec::new();
+        let (name, result, pure) = if self.take("main") {
             if self.saw_main {
                 return self.error("duplicate main function");
             }
             self.saw_main = true;
             self.expect("(")?;
             self.expect(")")?;
-            output.emit(line, "fn main() {");
+            if self.mode == Mode::Tests {
+                output.emit(line, "fn blasto_original_main() {");
+            } else {
+                output.emit(line, "fn main() {");
+            }
+            ("main", None, false)
         } else {
             let name = self.name()?;
             self.expect("(")?;
@@ -181,7 +329,10 @@ impl<'a> Parser<'a> {
                     let param = self.name()?;
                     self.expect(":")?;
                     let ty = self.ty()?;
-                    args.push(format!("v_{param}: {ty}"));
+                    args.push(format!("v_{param}: {}", rust_type(ty)));
+                    if self.mode == Mode::Documentation {
+                        doc_args.push(format!("{param}: {ty}"));
+                    }
                     if self.take(")") {
                         break;
                     }
@@ -190,17 +341,36 @@ impl<'a> Parser<'a> {
             }
             self.expect("->")?;
             let ty = self.ty()?;
-            if self.take("!") {
+            let pure = self.take("!");
+            if pure {
                 self.expect("pure")?;
             }
             output.emit(
                 line,
-                &format!("fn f_{name}({}) -> {ty} {{", args.join(", ")),
+                &format!("fn f_{name}({}) -> {} {{", args.join(", "), rust_type(ty)),
             );
+            (name, Some(ty), pure)
+        };
+        if self.mode == Mode::Documentation {
+            let mut signature = format!("fn {name}({})", doc_args.join(", "));
+            if let Some(ty) = result {
+                signature.push_str(" -> ");
+                signature.push_str(ty);
+            }
+            if pure {
+                signature.push_str(" !pure");
+            }
+            output.declarations.push(Declaration {
+                name: name.to_owned(),
+                signature,
+                line,
+                description: self.description(start, line),
+                pure,
+            });
         }
+        let signature = &self.source[start..self.token_end];
         self.expect("{")?;
         loop {
-            self.terms = 0;
             let line = self.line();
             if self.take("let") {
                 let var = self.name()?;
@@ -208,7 +378,19 @@ impl<'a> Parser<'a> {
                 let value = self.expression(0)?;
                 self.expect(";")?;
                 output.emit(line, &format!("    let v_{var} = {value};"));
-            } else if main {
+            } else if result.is_some() {
+                let start = self.offset();
+                let value = self.expression(0)?;
+                output.functions.push(Function {
+                    name: name.to_owned(),
+                    signature: signature.to_owned(),
+                    body: start..self.token_end,
+                    line,
+                    pure,
+                });
+                output.emit(line, &format!("    {value}"));
+                break;
+            } else {
                 if self.rest.starts_with('}') {
                     break;
                 }
@@ -220,10 +402,6 @@ impl<'a> Parser<'a> {
                 if !self.take(";") {
                     break;
                 }
-            } else {
-                let value = self.expression(0)?;
-                output.emit(line, &format!("    {value}"));
-                break;
             }
         }
         output.emit(self.line(), "}");
@@ -233,6 +411,9 @@ impl<'a> Parser<'a> {
 
     // The five operators have the same precedence and associativity in Rust.
     fn expression(&mut self, depth: usize) -> Parsed<String> {
+        if depth == 0 {
+            self.terms = 0;
+        }
         let mut result = self.atom(depth)?;
         while let Some(op @ ('+' | '-' | '*' | '/' | '%')) = self.rest.chars().next() {
             self.rest = &self.rest[1..];
@@ -292,6 +473,10 @@ impl<'a> Parser<'a> {
         }
         if !self.take("(") {
             return Ok(format!("v_{name}"));
+        }
+        if self.mode == Mode::Replacement {
+            self.rest = start;
+            return self.error("only integer conversions can be called in a replacement");
         }
         let mut args = Vec::new();
         if !self.take(")") {
@@ -374,6 +559,80 @@ mod tests {
     }
 
     #[test]
+    fn tests_keep_source_order_and_run_separately_from_main() {
+        let source = r#"test blasto_report(2) + 1  // keep outside expr
+            == 1 + 2;
+            fn main() { print("not a test") }
+            test "a\tb" == "c\nd"
+            fn blasto_report(test: u8) -> u8 { test }"#;
+        let ordinary = translate(source).unwrap();
+        let harness = translate_tests(source).unwrap();
+        assert_eq!(ordinary.tests, harness.tests);
+        assert_eq!(ordinary.functions, harness.functions);
+        assert_eq!(ordinary.tests.len(), 2);
+        assert_eq!(ordinary.tests[0].line, 1);
+        assert_eq!(ordinary.tests[0].expr, "blasto_report(2) + 1");
+        assert_eq!(ordinary.tests[1].line, 4);
+        assert_eq!(ordinary.tests[1].expr, r#""a\tb""#);
+        assert!(!ordinary.functions[0].pure);
+        assert!(ordinary
+            .rust
+            .contains("let _ = (f_blasto_report(2) + 1) == (1 + 2);"));
+        assert!(!ordinary.rust.contains("fn blasto_report"));
+        assert!(harness.rust.contains("fn blasto_original_main() {"));
+        let (_, body) = harness.rust.split_once("fn main() {").unwrap();
+        assert_eq!(body, "\n    blasto_report(0, f_blasto_report(2) + 1, 1 + 2);\n    blasto_report(1, \"a\\tb\", \"c\\nd\");\n}\n");
+        for program in [ordinary, harness] {
+            assert_eq!(program.rust.lines().count(), program.lines.len());
+            assert_eq!(&program.lines[program.lines.len() - 3..], &[1, 4, 1]);
+        }
+    }
+
+    #[test]
+    fn helper_body_spans_only_the_final_expression() {
+        let source = "// π\r\nfn due(x:u32) -> u32 !pure // notes\r\n{\n  let y = x;\n  // μ\n  (y +\n   2) // final\n}\nfn main(){}";
+        let program = translate(source).unwrap();
+        assert_eq!(program.functions.len(), 1);
+        let function = &program.functions[0];
+        assert_eq!(function.name, "due");
+        assert_eq!(function.signature, "fn due(x:u32) -> u32 !pure");
+        assert!(function.pure);
+        assert_eq!(function.line, 6);
+        assert_eq!(&source[function.body.clone()], "(y +\n   2)");
+        let mut fixed = source.to_owned();
+        fixed.replace_range(function.body.clone(), "y");
+        assert!(fixed.contains("let y = x;\n  // μ\n  y // final"));
+    }
+
+    #[test]
+    fn replacements_are_single_expressions_without_calls_or_comments() {
+        for expr in [
+            " checked_u32(u64(cents) * (100 - u64(pct)) / 100) ",
+            "(-x + y) % 3",
+            r#""quoted // text""#,
+        ] {
+            validate_replacement(expr).unwrap();
+        }
+        for expr in [
+            "",
+            "x;",
+            "x y",
+            "x == y",
+            "x // comment",
+            "// comment\nx",
+            "a // x\n+ b",
+            "print(1)",
+            "helper()",
+            "u8(f(3))",
+            "let x = 2; x",
+            "x } fn main() {",
+            "std::process::exit(1)",
+        ] {
+            assert!(validate_replacement(expr).is_err(), "{expr}");
+        }
+    }
+
+    #[test]
     fn rejects_invalid_programs() {
         for source in [
             "fn helper()->u8 {1}",
@@ -388,6 +647,11 @@ mod tests {
             "fn f()->u32 !pure {print(4)} fn main(){}",
             "fn f()->u32 {main()} fn main(){}",
             "fn f()->u128 {0} fn main(){}",
+            "test 1 = 1 fn main(){}",
+            "test 1 == fn main(){}",
+            "fn main(){} test 1 == 1 == 1",
+            "fn main(){} test print(1) == 1",
+            "fn main(){test 1 == 1}",
         ] {
             assert!(translate(source).is_err(), "{source}");
         }

@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 mod backend;
+mod documentation;
 mod frontend;
+mod replay;
+mod testing;
 
 use backend::{compile, Emit, Scratch};
 use std::env;
@@ -18,10 +21,15 @@ Usage:
   blasto new <directory>                   Create a project with src/main.blasto
   blasto doctor                            Check the native compiler and linker
   blasto check [file] [--json]             Parse and type-check
+  blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
+  blasto test [file] [--json] [--release] [--target wasm32-wasip1]
+  blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto run [file] [--release]            Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
   blasto --version
 
+Tests skip main. Replay runs offline and never edits your source.
+Replay and WASI tests require Node.js 22+ and rustup target add wasm32-wasip1.
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
@@ -37,6 +45,8 @@ struct Options {
     release: bool,
     json: bool,
     emit: Emit,
+    function: Option<String>,
+    reply: Option<PathBuf>,
 }
 
 impl Options {
@@ -45,8 +55,21 @@ impl Options {
         let mut source = None;
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
-                ("check", "--json") => opt.json = true,
-                ("build" | "run", "--release") => opt.release = true,
+                ("check" | "doc" | "test" | "replay", "--json") => opt.json = true,
+                ("build" | "run" | "test", "--release") => opt.release = true,
+                ("test", "--target") if opt.target.is_none() => {
+                    if args.next().as_deref() != Some("wasm32-wasip1") {
+                        return Err("test supports only the host or --target wasm32-wasip1".into());
+                    }
+                    opt.target = Some("wasm32-wasip1".into());
+                }
+                ("replay", "--offline") => {} // Replay never contacts a provider.
+                ("replay", "--function") if opt.function.is_none() => {
+                    opt.function = Some(args.next().ok_or("missing function name")?);
+                }
+                ("replay", "--reply") if opt.reply.is_none() => {
+                    opt.reply = Some(args.next().ok_or("missing reply path")?.into());
+                }
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
@@ -78,6 +101,9 @@ impl Options {
             .into();
         if !is_source(&opt.source) {
             return Err("expected a .blasto source file".into());
+        }
+        if command == "replay" && opt.function.is_none() {
+            return Err("replay requires --function <name> to select an editable helper".into());
         }
         Ok(opt)
     }
@@ -153,8 +179,21 @@ fn cli() -> Result<ExitCode, String> {
             }
             new_project(Path::new(&path))?;
         }
-        "check" | "build" | "run" => {
-            let opt = Options::parse(&command, args)?;
+        "check" | "doc" | "build" | "run" | "test" | "replay" => {
+            let args: Vec<_> = args.collect();
+            let json = matches!(command.as_str(), "check" | "doc" | "test" | "replay")
+                && args.iter().any(|arg| arg == "--json");
+            let opt = match Options::parse(&command, args.into_iter()) {
+                Ok(opt) => opt,
+                Err(message) if json => {
+                    println!(
+                        r#"{{"ok":false,"code":"usage","message":{}}}"#,
+                        backend::quoted(&message)
+                    );
+                    return Ok(ExitCode::FAILURE);
+                }
+                Err(message) => return Err(message),
+            };
             return execute(&command, &opt);
         }
         _ => return Err(format!("unknown command {command:?}. See blasto --help")),
@@ -163,23 +202,32 @@ fn cli() -> Result<ExitCode, String> {
 }
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
-    let result = compile_and_run(command, opt);
-    if opt.json {
-        match result {
-            Ok(_) => println!("{{\"ok\":true}}"),
-            Err(error) => {
-                println!("{}", error.json(&opt.source));
-                return Ok(ExitCode::FAILURE);
+    let result = match command {
+        "test" | "replay" => replay::execute(opt),
+        _ => compile_and_run(command, opt),
+    };
+    match result {
+        Ok(status) => {
+            if command == "check" && opt.json {
+                println!("{{\"ok\":true}}");
             }
+            Ok(status)
         }
-        return Ok(ExitCode::SUCCESS);
+        Err(error) if opt.json => {
+            println!("{}", error.json(&opt.source));
+            Ok(ExitCode::FAILURE)
+        }
+        Err(error) => Err(error.display(&opt.source)),
     }
-    result.map_err(|e| e.display(&opt.source))
 }
 
 fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let code = frontend::translate(&source)?;
+    let code = if command == "doc" {
+        frontend::translate_docs(&source)?
+    } else {
+        frontend::translate(&source)?
+    };
     let dest = opt.destination();
     let build = command == "build";
     let scratch = if build {
@@ -201,8 +249,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    let artifact = compile(&scratch, &code, opt, command == "check")?;
+    let artifact = compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?;
     match command {
+        "doc" => documentation::print(&code.declarations, opt.json),
         "check" => {
             if !opt.json {
                 println!("Checked {}", opt.source.display())

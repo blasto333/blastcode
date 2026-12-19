@@ -18,7 +18,11 @@ That’s what we mean by **AI-native**. Blasto would give the AI the rules it ne
 
 ## What you can try today
 
-You can [run three small programs in your browser](https://blasto.dev/#examples) or [install the 0.2.0 preview](README.md) to build programs that run directly on your computer. The store search is an example of where we want to go. Automatic optimization and repair are still on the roadmap.
+[Run a program in your browser](https://blasto.dev/#examples) or [install the compiler](README.md). With [Blasto 0.2.1 from npm](https://www.npmjs.com/package/blasto/v/0.2.1), a single command runs your file. Type `blasto main.blasto`.
+
+The [language guide](https://blasto.dev/docs/) gives you and your coding agent the same working examples. In the source preview, write what a function does just above its code. Blasto can [turn that into documentation](docs/language/documentation.md) for you or a short description with the exact inputs and output for an agent. If you change a type, the next build picks it up.
+
+In the [source preview](examples/repair/), you can watch Blasto catch a mistake, try a saved AI suggestion and check that it works on your computer and in WebAssembly. You decide whether to keep the change. The store search and automatic fixes from a live model are still goals.
 
 ## Ideas we're borrowing from other languages
 
@@ -128,6 +132,8 @@ Consider a half-price sale on an item that costs 101 cents. Rounding the discoun
 2. The compiler supplies the model with the failing input, expected result, types and one editable expression. A pure calculation has no reason to receive network credentials or access to the checkout database.
 3. The model proposes rounding the final amount after multiplying in a wider integer type. Independent tests check odd prices, large values, zero and full discounts on native and WebAssembly builds.
 4. The model cannot edit the tests, relax permissions or approve its own release. A failed candidate is discarded. A passing candidate can be tried in development. Production changes follow the project's review and rollback policy.
+
+**Try it today from source.** The [offline example](examples/repair/) includes a deliberately wrong answer and a saved edit. Blasto rejects a suggestion that fixes just one price but gets other prices wrong. The wider calculation passed 606 independently generated cases on both targets. No customer data or model account is needed.
 
 The [Blasto Heal design](PLAN.md#blasto-heal) keeps recovery separate from repair. A service can return to a known good build immediately while a model investigates the failure in isolation.
 

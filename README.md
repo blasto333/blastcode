@@ -1,10 +1,16 @@
 # Blasto
 
-[Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md)
+[Language docs](https://blasto.dev/docs/) · [Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md)
 
 **An AI-native language built for speed.** We’re designing Blasto so you can give a coding agent a performance target, let it optimize one function and verify the speedup on your own hardware. Once compiled, the program runs without the model.
 
-**Try the compiler preview.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. Model-assisted optimization and repair are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
+**Try the compiler preview.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. The [source preview](#test-and-replay-a-saved-repair) verifies a saved AI edit offline. Live model integration and performance optimization are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
+
+**Available versions** · [npm 0.2.1](https://www.npmjs.com/package/blasto/v/0.2.1) · Cargo, Docker and Homebrew tap 0.2.0 · 0.3.0 in development on `main`
+
+## Learn Blasto
+
+Start with the [quick start](docs/language/), [syntax and grammar](docs/language/syntax.md) and [CLI guide](docs/language/cli.md). Give a coding agent [llms.txt](https://blasto.dev/llms.txt) to select just the chapters it needs or [llms-full.txt](https://blasto.dev/llms-full.txt) for the entire guide. The website build checks the documented programs against their expected output on native and WASI.
 
 ## Run a single file
 
@@ -20,7 +26,7 @@ fn main() {
 blasto main.blasto
 ```
 
-This compiles and runs the file without creating a project. Use `blasto main.blasto --release` for an optimized build. The longer form, `blasto run main.blasto`, also works on earlier versions.
+This compiles and runs the file without creating a project. Use `blasto main.blasto --release` to spend more compile time optimizing the program. Integer overflow checks stay enabled. For benchmarks, build once with `blasto build main.blasto --release` and time the executable. The longer form, `blasto run main.blasto`, also works on earlier versions.
 
 ## Install with Cargo
 
@@ -89,6 +95,42 @@ The last line prints `Hello, Blasto!`. If your shell cannot find `blasto`, add C
 
 The executable is **blasto**. Source files use the `.blasto` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
 
+## Generate docs from code
+
+**Source preview only.** Put `///` on the lines immediately above a function. The [doc command](docs/language/documentation.md) reads these comments and derives signatures from the type-checked code. From the repository root, try the [ticket example](examples/tickets.blasto).
+
+```sh
+cargo build --release --locked
+target/release/blasto doc examples/tickets.blasto
+target/release/blasto doc examples/tickets.blasto --json
+```
+
+The first format is Markdown. The [JSON output](https://blasto.dev/docs/tickets.json) lets agents look up a signature, description and source line without loading function bodies. Generating docs runs neither the program nor its tests.
+
+## Test and replay a saved repair
+
+**Source preview only.** In a checkout of `main`, put tests next to your functions. A test compares two expressions. On a normal run the compiler checks the tests and then runs only `main`. The test command runs only the tests.
+
+```text
+fn twice(n: u32) -> u32 !pure { n * 2 }
+test twice(21) == 42
+fn main() { print(twice(21)) }
+```
+
+Save this as `twice.blasto`. After `cargo build --release --locked`, run `./target/release/blasto test twice.blasto`. Native tests require only the normal build tools. Use `--json` for machine-readable failures.
+
+The [repair example](examples/repair/) also needs Node.js 22+ and the Rust WASI target. Run these commands from the checkout, using `blasto.exe` on Windows.
+
+```sh
+rustup target add wasm32-wasip1
+cargo build --release --locked
+./target/release/blasto test examples/repair/price.blasto
+./target/release/blasto replay examples/repair/price.blasto --function due --json
+./target/release/blasto replay examples/repair/price.blasto --function due --reply examples/repair/reply.json
+```
+
+The test deliberately fails with 51 cents instead of 50. Replay produces a request for one expression, then checks a saved reply against all five tests on native and WASI builds. It prints the proposed change and leaves the file untouched. This is a review tool for trusted programs. It has no live AI connection, production deployment or OS sandbox.
+
 ## Build and inspect
 
 ```text
@@ -130,7 +172,7 @@ Cross-compilation uses a built-in Rust target triple and requires the correspond
 - One file and one `fn main()`. Use immutable `let` bindings, `print(value)`, `//` comments and typed helper functions. A helper returns its final expression and cannot print. The optional `!pure` marker documents that restriction.
 - Literal strings of type `str`, fixed-width signed and unsigned integers from 8 to 64 bits, parentheses and integer arithmetic with `+ - * / %`. The backend infers unconstrained integers as i32. Both `u32(x)` and `checked_u32(x)` check the conversion. Overflow, division by zero and invalid conversions fail compilation or stop the program, including in release builds.
 - `check --json` returns a single JSON object and a failing exit status for errors. The parser reports source lines and columns. Backend diagnostics use the source line of the corresponding declaration or statement and can include generated identifiers.
-- This is an early compiler. There is no project dependency resolver, general ownership checker, web server, source importer or model-assisted repair engine yet. Treat source as trusted when running programs. See [PLAN.md](PLAN.md) for the longer-term design.
+- This is an early compiler. There is no project dependency resolver, general ownership checker, web server, source importer or live model provider yet. Treat source as trusted when running programs. See [PLAN.md](PLAN.md) for the longer-term design.
 
 ## Website
 
@@ -157,6 +199,10 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked
 node packaging/npm/smoke.mjs target/release/blasto
+rustup target add wasm32-wasip1
+node tests/repair.mjs target/release/blasto
+node website/build-docs.mjs
+node website/test-docs.mjs
 ```
 
 Tests include 606 discount calculations checked against an independent integer formula. The [migration example](examples/migration/) compares the same rule in PHP, native Blasto and WebAssembly. The [build workflow](.github/workflows/build.yml) prepares artifacts for review. Maintainers can [rehearse or publish a release](packaging/release/README.md) from GitHub Actions.

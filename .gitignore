@@ -6,3 +6,7 @@ node_modules/
 /website/public/demos/
 /website/.wrangler/
 /.wrangler/
+/website/public/docs/*.md
+/website/public/docs/tickets.json
+/website/public/llms.txt
+/website/public/llms-full.txt

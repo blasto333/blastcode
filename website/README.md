@@ -2,7 +2,21 @@
 
 Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), a minimal WASI Preview 1 host. No source code is sent to a compilation service.
 
-## Build the demos
+## CLI examples on the page
+
+The install panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
+
+The [offline repair example](../examples/repair/) requires the source checkout. After the build below, run the commands in the site's repair panel from the repository root. Expect `blasto test` to report the rounding bug. `blasto replay` checks a saved suggestion against native and WASI builds without contacting a model or editing the source. This example runs in a terminal, separate from the three browser demos.
+
+## Language reference and agent files
+
+The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. Generated files are ignored by Git.
+
+Each chapter uses one top-level title, subheadings, paragraphs, simple lists, inline code and absolute HTTPS links. Pair each fenced `blasto` program with a fenced `output` block after a blank line. Write the exact lines printed by the program. [test-docs.mjs](test-docs.mjs) checks the examples on native and WASI, runs their declared tests, and compares diagnostic and replay JSON to the CLI. Review the examples as executable code.
+
+The [Go specification](https://go.dev/ref/spec#Notation) informed the grammar notation. [Zig’s reference](https://ziglang.org/documentation/master/) pairs programs with output. [Rust documentation tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html) informed the regression checks. The [Javadoc comment specification](https://docs.oracle.com/en/java/javase/23/docs/specs/javadoc/doc-comment-spec.html) describes attaching `///` comments to declarations. Blasto uses plain text for descriptions. The [llms.txt proposal](https://llmstxt.org/) informed the agent index.
+
+## Build the demos and documentation
 
 Run all commands from the repository root. Use Rust 1.88 or newer with rustup, Cargo and a host linker, plus Node.js 22.19+ with npm.
 
@@ -11,6 +25,8 @@ cargo build --release --locked
 rustup target add wasm32-wasip1
 node website/build-demos.mjs
 node website/test-demos.mjs
+node website/build-docs.mjs
+node website/test-docs.mjs
 ```
 
 The script builds and runs the checked-in examples locally. It writes three `.wasm` files and an `index.json` with the source, generated Rust, and native output to `website/public/demos/`. This directory is ignored by Git. Regenerate it on a fresh checkout and after compiler or example changes.
@@ -29,7 +45,7 @@ To test the site with Cloudflare’s local asset server, run the following comma
 npx --yes wrangler@4.176.0 dev --local --config website/wrangler.jsonc
 ```
 
-Open the local URL printed by Wrangler. Run each example and compare its output to the corresponding `output` in `/demos/index.json`. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation through `'wasm-unsafe-eval'` and block inline scripts and styles.
+Open the local URL printed by Wrangler. Visit `/docs/` on desktop and mobile. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example and compare its output to the corresponding `output` in `/demos/index.json`. On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation through `'wasm-unsafe-eval'` and block inline scripts and styles.
 
 CI builds and tests the examples on Linux and archives the complete static site as `blasto-dev`. The checked-in Inter and Space Grotesk Latin variable fonts are distributed with their SIL Open Font Licenses in [public/fonts/](public/fonts/). The source for each example and matching native output are visible in the generated index.
 

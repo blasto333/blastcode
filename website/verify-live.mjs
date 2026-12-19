@@ -7,10 +7,13 @@ const origin = "https://blasto.dev/";
 const assets = [
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json",
+  "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt",
+  "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
+  "docs/documentation.md", "docs/tickets.md", "docs/tickets.json",
   "demos/hello.wasm", "demos/discount.wasm", "demos/rgb.wasm", "404.html"
 ];
 async function verify(file) {
-  const path = file === "index.html" ? "" : file === "404.html" ? "missing-page" : file;
+  const path = file === "404.html" ? "missing-page" : file.replace(/index\.html$/, "");
   const result = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(12000) });
   assert.equal(result.status, file === "404.html" ? 404 : 200, file + " status");
   if (!path) assert.match(result.headers.get("content-security-policy") || "", /wasm-unsafe-eval/);

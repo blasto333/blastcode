@@ -67,7 +67,7 @@ impl From<io::Error> for Failure {
     }
 }
 
-fn quoted(s: &str) -> String {
+pub(crate) fn quoted(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
         match c {
@@ -85,13 +85,16 @@ fn quoted(s: &str) -> String {
 }
 
 impl Failure {
-    pub fn io(message: &str) -> Self {
+    pub fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
-            code: "io",
+            code,
             line: None,
             column: None,
-            message: message.to_owned(),
+            message: message.into(),
         }
+    }
+    pub fn io(message: &str) -> Self {
+        Self::new("io", message)
     }
     pub fn json(&self, path: &Path) -> String {
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());

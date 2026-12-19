@@ -7,6 +7,7 @@
   <title>Blasto — An AI-native programming language built for speed</title>
   <meta name="description" content="Explore Blasto, an AI-native language built for speed. Run WebAssembly in your browser, inspect generated Rust and install the native compiler.">
   <link rel="canonical" href="https://blasto.dev/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
@@ -17,6 +18,8 @@
     <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
     <nav aria-label="Main">
       <a href="#examples">Examples</a>
+      <a href="/docs/">Docs</a>
+      <a href="#repair">Repair</a>
       <a href="#install">Install</a>
       <a href="https://github.com/blasto333/blasto/blob/main/PLAN.md">Roadmap</a>
     </nav>
@@ -28,7 +31,7 @@
   <main>
     <section class="wrap hero" aria-labelledby="title">
       <div>
-        <div class="eyebrow"><i></i> Compiler preview <span>/</span> v0.2.0</div>
+        <div class="eyebrow"><i></i> Compiler preview <span>/</span> Native + Wasm</div>
         <h1 id="title">AI-native.<br><em>Built for speed.</em></h1>
         <p>We’re building Blasto so AI agents can write, test and optimize your code. Compile to native executables or WebAssembly and run offline without a model. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
         <div class="actions">
@@ -74,20 +77,60 @@
       </div>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
     </section>
-    <section class="wrap block install" id="install" aria-labelledby="install-title">
+    <section class="wrap block split" id="repair" aria-labelledby="repair-title">
       <div>
-        <div class="eyebrow"><b>02</b> / Get started</div>
-        <h2 id="install-title">Install Blasto.</h2>
-        <p>Install Blasto from <a href="https://crates.io/crates/blasto">crates.io</a>. You’ll need <a href="https://rustup.rs/">Rust 1.88 or later</a>, Cargo and a native linker.</p>
-        <a class="textlink" href="https://github.com/blasto333/blasto#install-with-cargo">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+        <div class="eyebrow"><b>02</b> / Source only</div>
+        <h2 id="repair-title">Replay an AI fix offline.</h2>
+        <p>At 50% off, a 101¢ item should cost 50¢ after rounding down. <code>blasto test</code> catches the 51¢ result. <code>blasto replay</code> checks a saved AI suggestion on native and WebAssembly (WASI) builds. It never calls a model or edits your file.</p>
+        <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/examples/repair">Explore the repair example <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div class="commands">
-        <div class="pane-head"><span>Terminal</span><button data-copy="setup">Copy commands</button></div>
-        <pre id="setup" tabindex="0">cargo install blasto --locked
+        <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="replay">Copy commands</button></div>
+        <pre id="replay" tabindex="0">rustup target add wasm32-wasip1
+cargo build --release --locked
+./target/release/blasto test examples/repair/price.blasto
+./target/release/blasto replay examples/repair/price.blasto --function due --reply examples/repair/reply.json</pre>
+        <p>Requires Rust 1.88+, a linker and Node.js 22+. The first test fails on purpose.</p>
+      </div>
+    </section>
+    <section class="wrap block split" id="install" aria-labelledby="install-title">
+      <div>
+        <div class="eyebrow"><b>03</b> / Get started</div>
+        <h2 id="install-title">Install Blasto.</h2>
+        <p>Choose one option. Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
+        <a class="textlink" href="https://github.com/blasto333/blasto#install-with-cargo">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </div>
+      <div class="commands methods">
+        <details name="method" open>
+          <summary>Cargo <small>v0.2.0</small></summary>
+          <div class="pane-head"><a href="https://crates.io/crates/blasto">crates.io <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="setup">Copy commands</button></div>
+          <pre id="setup" tabindex="0">cargo install blasto@0.2.0 --locked
 blasto doctor
 blasto new hello
 cd hello
 blasto run</pre>
+        </details>
+        <details name="method">
+          <summary>npm <small>v0.2.1</small></summary>
+          <div class="pane-head"><a href="https://www.npmjs.com/package/blasto">npm registry <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="npm">Copy commands</button></div>
+          <pre id="npm" tabindex="0">npm install --global blasto@0.2.1
+blasto doctor
+blasto new hello
+blasto hello/src/main.blasto</pre>
+          <p>Use Node.js 22+ on Linux x64 (glibc), Apple Silicon or Windows x64. For a standalone file, run <code>blasto main.blasto</code> from its folder.</p>
+        </details>
+        <details name="method">
+          <summary>Homebrew <small>v0.2.0</small></summary>
+          <div class="pane-head"><span>macOS or Linux</span><button data-copy="brew">Copy commands</button></div>
+          <pre id="brew" tabindex="0">brew tap blasto333/tap https://github.com/blasto333/blasto.git
+brew install blasto333/tap/blasto
+blasto doctor</pre>
+        </details>
+        <details name="method">
+          <summary>Docker <small>v0.2.0</small></summary>
+          <div class="pane-head"><a href="https://hub.docker.com/r/blasto333/blasto">Linux amd64 and arm64 <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="docker">Copy command</button></div>
+          <pre id="docker" tabindex="0">docker run --rm --network none blasto333/blasto:0.2.0 doctor</pre>
+        </details>
       </div>
     </section>
   </main>

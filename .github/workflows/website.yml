@@ -34,12 +34,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 22
-      - name: Compile and check all WebAssembly demos
+      - name: Build and test WebAssembly demos and language documentation
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
           cargo build --release --locked
           node website/build-demos.mjs
           node website/test-demos.mjs
+          node website/build-docs.mjs
+          node website/test-docs.mjs
       - name: Check the static assets with pinned Wrangler
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cf" wrangler@4.176.0
