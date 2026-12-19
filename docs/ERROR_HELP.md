@@ -53,6 +53,22 @@ The source preview can suggest this edit for a single name at the end of a plain
 
 ## Missing semicolon
 
+Writing a card? To put the message below a name, use two `print` calls. End the first one with a semicolon.
+
+```blasto
+fn main() {
+    print("Sam");
+    print("Happy birthday!")
+}
+```
+
+```output
+Sam
+Happy birthday!
+```
+
+In the source preview, `check --json --suggest` can suggest the missing semicolon between consecutive `print` calls on separate lines in the same block. Comments stay in place. Blasto checks the whole copy before offering an edit.
+
 Look just before the reported position. End each `let`, assignment, `break` and `continue` with `;`. Put a semicolon between two `print` statements too. The last `print` in a block can omit it.
 
 ```blasto

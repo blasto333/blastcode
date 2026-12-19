@@ -1276,6 +1276,9 @@ impl<'a> Parser<'a> {
                 let values = parts.join(", ");
                 output.emit(line, &format!("{indent}println!(\"{format}\", {values});"));
                 if !self.take(";") {
+                    if self.collect_edits && self.suggest_print_separator() {
+                        continue;
+                    }
                     if self.next_statement() {
                         return self.error_with_hint("expected `}`", Hint::Semicolon);
                     }

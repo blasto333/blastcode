@@ -92,6 +92,7 @@ def main():
     compiler.add_argument("--rust", action="store_true")
     parser.add_argument("--reviewed", required=True, type=Path, help="Directory of manually reviewed replies")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--compose", action="store_true", help="Use the two-input text tasks")
     group.add_argument("--inputs", action="store_true", help="Use the multi-input tasks")
     group.add_argument("--spacing", action="store_true", help="Use the spacing tasks")
     group.add_argument("--mixed", action="store_true", help="Use the mixed writing tasks")
@@ -105,7 +106,7 @@ def main():
     group.add_argument("--fresh", action="store_true", help="Use the second set of 16 writing tasks")
     group.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
-    typed = (args.inputs or args.mixed or args.spacing or args.labels or args.fresh or args.blind or args.text
+    typed = (args.compose or args.inputs or args.mixed or args.spacing or args.labels or args.fresh or args.blind or args.text
              or args.transfer or args.paired or args.printing)
     if args.rust and typed:
         parser.error("this task set needs the Blasto compiler")
@@ -129,6 +130,8 @@ def main():
         tasks = HERE / "mixed-writing.json"
     if args.inputs:
         tasks = HERE / "header-writing.json"
+    if args.compose:
+        tasks = HERE / "compose-writing.json"
     reports = []
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()
@@ -153,7 +156,7 @@ def main():
         row["finish"] = reply["finish"]
         row["completion_tokens"] = reply["usage"]["completion_tokens"]
         row["prompt_tokens"] = reply["usage"]["prompt_tokens"]
-        if args.paired or args.printing or args.labels or args.spacing or args.mixed or args.inputs:
+        if args.paired or args.printing or args.labels or args.spacing or args.mixed or args.inputs or args.compose:
             row["reply_sha256"] = hashlib.sha256(reply["text"].encode()).hexdigest()
         reports.append(row)
     print(json.dumps(reports, indent=2))

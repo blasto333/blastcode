@@ -73,7 +73,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)
         require(all(reply[k] == result[k] for k in ("suite_sha256", "context_sha256")), path)
         require(all(reply["usage"][k] == row[k] and type(row[k]) is int and row[k] >= 0 for k in TOKENS), path)
-        if study in ("mixed", "header"):
+        if study in ("mixed", "header", "compose"):
             require(reply["finish"] in ("stop", "length"), path)
             require(row["completion_tokens"] <= (64 if reading else 384), path)
             if not reading:
@@ -107,7 +107,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         result["compiled_ids"] = [r["id"] for r in rows if r["compiled"]]
         result["edited_ids"] = edited
         result["target_disagreements"] = [r["id"] for r in rows if r.get("case_status_disagreement")]
-    if study in ("mixed", "header") and (not reading or reading_details):
+    if study in ("mixed", "header", "compose") and (not reading or reading_details):
         result["unfinished_ids"] = unfinished
     return result
 

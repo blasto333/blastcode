@@ -5,6 +5,7 @@ import re
 import tempfile
 import unittest
 
+import compose_summary
 import generate
 import labels_records
 import labels_summary
@@ -97,6 +98,30 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mixed_summary.study(root, reviews, plain=True)
 
+    def test_compose_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "trials"
+            records = HERE / "compose-records.jsonl"
+            with records.open("rb") as stream:
+                labels_records.unpack(stream, root, compose=True)
+            self.assertEqual(b"".join(labels_records.pack(root, compose=True)), records.read_bytes())
+            expected = json.loads((HERE / "compose-results.json").read_bytes())
+            self.assertEqual(compose_summary.study(root), expected)
+            for name in ("read", "write"):
+                first = root / ("read-named" if name == "read" else "write-text")
+                adapter = root / (name + "-adapter")
+                self.assertEqual((first / "llms.txt").read_bytes(), (adapter / "llms.txt").read_bytes())
+                for path in first.glob("*.json"):
+                    question = json.loads(path.read_bytes())["prompt_sha256"]
+                    self.assertEqual(question, json.loads((adapter / path.name).read_bytes())["prompt_sha256"])
+            # No compiler pass or second try is allowed in the recorded answers.
+            path = root / "write-adapter" / "ferrysign.json"
+            reply = json.loads(path.read_bytes())
+            for changes in ({"compiler_edits": []}, {"model": "other"}, {"finish": "length"}):
+                path.write_bytes(labels_records.encode(dict(reply, **changes)))
+                with self.assertRaises(ValueError):
+                    compose_summary.study(root)
+
     def test_typed_opening_line(self):
         task = {"task": "Give main town (str) then people (u32).",
                 "names": ["town", "people"], "params": ["str", "u32"]}
@@ -176,7 +201,8 @@ class Labels(unittest.TestCase):
     def test_distinct_programs(self):
         seen = set()
         for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing",
-                         "spacing-writing", "mixed-reading", "mixed-writing", "header-writing"):
+                         "spacing-writing", "mixed-reading", "mixed-writing", "header-writing",
+                         "compose-reading", "compose-writing"):
             for row in json.loads((HERE / (filename + ".json")).read_bytes()):
                 key = row["source"].strip()
                 self.assertNotIn(key, seen, filename)
@@ -187,7 +213,8 @@ class Labels(unittest.TestCase):
                         self.assertIn(f"{name} ({ty})", row["task"])
                     line = generate.writing_prompt(row, header=True).splitlines()[-1]
                     self.assertIn(line, row["source"].splitlines())
-                if filename in ("labels-writing", "spacing-writing", "mixed-writing", "header-writing"):
+                if filename in ("labels-writing", "spacing-writing", "mixed-writing",
+                                "header-writing", "compose-writing"):
                     self.assertEqual(len(row["cases"]), 5)
                     self.assertEqual(len({tuple(args) for args, _ in row["cases"]}), 5)
 
