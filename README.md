@@ -252,7 +252,7 @@ To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the
 
 Blasto runs the tests first. It checks the proposed change by running all three tests again, once as a native program and once in WebAssembly using WASI. The saved reply changes `price + quantity` to `price * quantity`. A live model may suggest something different.
 
-[Review the proposal](docs/language/fix.md). Blasto leaves the source untouched unless you add `--apply`, which saves a backup and writes the verified change. Use trusted programs and review the tests too. A passing test only covers the cases you wrote.
+[Review the proposal](docs/language/fix.md). Blasto leaves the source untouched unless you add `--apply`, which saves a backup and writes the verified change. Use trusted programs and review the tests too. A passing test only covers the cases you wrote. In the latest source, [see how an extra test catches a shortcut](docs/language/repair.md#catch-a-shortcut).
 
 You can also [reproduce the bug in Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix) and check a saved suggestion in a fresh container. The Linux x64 SDK checks the resource limits before sending the file. This mode cannot save an edit or call a model. In the latest source, [ask a local model between those checks](docs/language/repair.md#ask-for-a-suggestion-between-two-checks) with `blasto propose`. Read the failing test first. You choose when to send it.
 

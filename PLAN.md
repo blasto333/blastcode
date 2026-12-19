@@ -326,7 +326,9 @@ Report time to restore service separately from time to a verified patch. Track h
 
 ### First experiment
 
-Run 50 seeded bugs across three models with the same retry budget, examples and independent hidden tests. Compare whole-function edits with typed-hole patches on the same language. Separately compare compact and familiar spelling with identical semantics. Include hand-written Rust for runtime comparisons and model-edited Rust for development comparisons. Charge all context, tool responses and retries. Count failed attempts in total cost. Report results by model and bug category.
+**Offline check in the latest checkout.** [Run the repair benchmark](benchmarks/README.md#check-50-repairs-offline). It introduces five common mistakes into each of ten small calculations. Each program has one visible test. The checker tries a constant answer and a correct formula against that test and three additional inputs. Require 50 rejected shortcuts and 50 verified formulas, without changing any source. Use the five-case run in Linux CI.
+
+**Model experiment still open.** Run 50 seeded bugs across three models with the same retry budget, examples and independent hidden tests. Start each case in a fresh session without the other cases or answers. Keep the bug categories out of requests. The current script can export public inputs and score one saved formula per case. Add clearer task requirements, whole-function comparisons and provider usage records before comparing real models. Compare whole-function edits with typed-hole patches on the same language. Separately compare compact and familiar spelling with identical semantics. Include hand-written Rust for runtime comparisons and model-edited Rust for development comparisons. Charge all context, tool responses and retries. Count failed attempts in total cost. Report results by model and bug category.
 
 | Metric | Proposed decision rule |
 | --- | --- |

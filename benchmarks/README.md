@@ -36,3 +36,40 @@ python3 benchmarks/records.py --samples 31
 Run the same command with `--blasto PATH` to compare another compiler build. Use the same machine and Rust toolchain. Each row compares one name length, 4 or 4,096 bytes. A large gap for the longer name may mean the program is copying text it never reads.
 
 The script checks every answer, skips the warm-up pair and alternates which program runs first. It reports median elapsed time including startup, argument parsing and printing. Build time is excluded. The compiler can simplify the loop, and startup can dominate short runs. This measures a program that reuses one product. Creating many different products may give different results.
+
+## Check 50 repairs offline
+
+Three $7 mugs cost $21. A function that always returns `21` gets the first order right. Give it four $2 mugs and it still says $21. The correct formula, `price * count`, gives $8.
+
+The latest checkout after 0.4.0 includes [ten tasks](repair_cases.py). Each has five mistakes, one visible test and three more tests that stay out of the request. The [runner](repairs.py) compares a constant answer with the correct formula. It uses the real compiler and saved replies. It never calls a model or applies a change.
+
+Use Python 3.9+, Node.js 22+ and the [source build](../README.md#install-from-source) with `rustup target add wasm32-wasip1`. Run from the repository root.
+
+```sh
+python3 benchmarks/repairs.py --quick
+python3 benchmarks/repairs.py > target/repairs.json
+```
+
+- The first command tries five bugs, one per category. The full run should report 50 `hidden_regression` and 50 `verified` outcomes. Each original failure must reproduce on native and WASI. An unexpected decision stops the run.
+- Each case starts in its own temporary folder. `replay` reproduces the failure. `fix --reply --hidden-tests` checks each proposed formula. Changing the original source during verification fails the run.
+- The JSON report identifies the suite and compiler by their SHA-256 digests. It includes a category for each scored case, the outcome of each attempt and elapsed milliseconds for reproducing or checking the change. Times include compilation and running the tests. They exclude generating suggestions. Use the same host and record the source revision, Rust and Node versions when comparing runs.
+
+### Score saved suggestions
+
+Use a **new** folder for the public inputs. Keep the report outside the folder. Each case gets a folder with a short ID containing only `program.blasto` and `request.json`.
+
+```sh
+python3 benchmarks/repairs.py --quick --export target/questions > target/requests.json
+```
+
+Give a reviewer only one case at a time. The [local suggestion guide](../docs/language/repair.md#ask-for-a-suggestion-between-two-checks) explains the separate model step. Never give the reviewer the answer file, other tasks, benchmark code or repository access. The additional tests are public in this repository.
+
+For each case, put a saved [reply](../docs/language/repair.md#exchange-a-fix-with-an-agent) in a separate `target/answers` folder. Use the case folder's ID as the file name followed by `.json`. Keep the exact `id` and `rev` from the request inside the reply. Check only trusted replies on your machine. This script runs the host compiler without a sandbox.
+
+```sh
+python3 benchmarks/repairs.py --quick --replies target/answers > target/scores.json
+```
+
+Use the same selection for export and scoring. Omit `--quick` from both commands for all 50 cases. The report counts every case. Missing files, invalid replies, old revisions and failed tests all prevent a successful exit. It omits reply text and extra test values.
+
+The built-in controls test the checker. Ten tasks with five variations each are a small, related sample. A real model comparison needs clear requirements, independent sessions, a common retry budget and records of token use and costs. A single example can fit many formulas.

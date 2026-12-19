@@ -320,6 +320,14 @@ The optional Linux x64 SDK can run tests and verify a saved fix or generated exp
 
 The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
+## Check 50 repairs offline
+
+In the latest checkout after 0.4.0, [the repair benchmark](benchmarks/README.md#check-50-repairs-offline) runs ten small tasks with five mistakes each. One example asks how much three $7 items cost. The first test accepts both `21` and `price * count`. A different order separates them.
+
+- On Linux x64 with Rust 1.88.0 and Node 24, `replay` reproduced all 50 failures. With three extra tests per task, `fix` rejected all 50 constant answers with `hidden_regression` and verified all 50 correct formulas on native and WASI builds. The checker left the sources alone.
+- Export only the program and public replay report. Use an opaque folder name so the bug label stays out of the prompt. In a separate five-case run, the scorer distinguished a valid answer, a missing file, malformed JSON, a stale revision and a shortcut. All five stayed in the count.
+- These checks use known answers. Ten tasks with small variations cannot measure model quality. Anyone can read the extra cases in this repository. Keep agents away from the benchmark code during a trial. Next, supply complete requirements and record model usage and costs for each attempt. No paid calls were made.
+
 ## Design questions to review
 
 The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments and future designs. It records the Restless product pages consulted, the error sources under consideration and decisions about permissions, retention and human review. The source review used public documentation. No Restless service, private logs or external account was connected.

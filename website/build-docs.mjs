@@ -35,7 +35,7 @@ const chapters = [
   ["worker", "Try the live Blasto greeting on Cloudflare. Build a Worker with --emit=worker and run it locally. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["connect", "Save a model choice and open a verified draft PR in 0.4.0."],
-  ["repair", "Write tests and check a saved suggestion offline."],
+  ["repair", "Write tests and check a saved suggestion offline. Run python3 benchmarks/repairs.py --quick in the latest checkout to catch five shortcuts without a model."],
   ["generation", "Fill a missing expression with a saved reply or a model."],
   ["migration", "Translate one PHP calculation in 0.4.0. In the development checkout, select functions with their helpers, compare a repair in Chromium and keep a working cart open while you edit."],
 ];
