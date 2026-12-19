@@ -1,0 +1,422 @@
+{
+  "reading": {
+    "first": {
+      "pairs": 25,
+      "in": 7,
+      "of": 8,
+      "both": 7,
+      "neither": 17,
+      "gains": [
+        "fruitcups"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "in": {
+      "prompt_tokens": 7036,
+      "completion_tokens": 173,
+      "tokens_per_success": 1029.9,
+      "unfinished": [
+        "typeface"
+      ],
+      "index_eligible": 17,
+      "index_confusion": [
+        "steps"
+      ]
+    },
+    "of": {
+      "prompt_tokens": 7036,
+      "completion_tokens": 177,
+      "tokens_per_success": 901.6,
+      "unfinished": [
+        "typeface"
+      ],
+      "index_eligible": 17,
+      "index_confusion": [
+        "steps"
+      ]
+    },
+    "families": {
+      "break": 4,
+      "continue": 3,
+      "count": 3,
+      "fold": 6,
+      "lookup": 1,
+      "nested": 1,
+      "print": 6,
+      "reset": 1
+    },
+    "fold_count": {
+      "pairs": 9,
+      "in": 2,
+      "of": 2,
+      "both": 2,
+      "neither": 7,
+      "gains": [],
+      "losses": [],
+      "sign_p": null
+    },
+    "other_families": {
+      "pairs": 16,
+      "in": 5,
+      "of": 6,
+      "both": 5,
+      "neither": 10,
+      "gains": [
+        "fruitcups"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "inputs_per_arm": 25
+  },
+  "writing": {
+    "first": {
+      "pairs": 10,
+      "in": 2,
+      "of": 0,
+      "both": 0,
+      "neither": 8,
+      "gains": [],
+      "losses": [
+        "prices",
+        "readinglog"
+      ],
+      "sign_p": 0.5
+    },
+    "in": {
+      "prompt_tokens": 6974,
+      "completion_tokens": 685,
+      "tokens_per_success": 3829.5,
+      "unfinished": [],
+      "index_eligible": 10,
+      "index_confusion": [],
+      "tokens_per_corrected_success": 1914.8,
+      "compiler_copies": [
+        "freethrows",
+        "itinerary",
+        "warmdays"
+      ],
+      "first_inputs_passed": 8,
+      "first_target_disagreements": 0,
+      "corrected_inputs_passed": 22,
+      "corrected_target_disagreements": 0
+    },
+    "of": {
+      "prompt_tokens": 6974,
+      "completion_tokens": 685,
+      "tokens_per_success": null,
+      "unfinished": [],
+      "index_eligible": 10,
+      "index_confusion": [],
+      "tokens_per_corrected_success": null,
+      "compiler_copies": [
+        "itinerary"
+      ],
+      "first_inputs_passed": 0,
+      "first_target_disagreements": 0,
+      "corrected_inputs_passed": 4,
+      "corrected_target_disagreements": 0
+    },
+    "build": {
+      "pairs": 10,
+      "in": 2,
+      "of": 0,
+      "both": 0,
+      "neither": 8,
+      "gains": [],
+      "losses": [
+        "prices",
+        "readinglog"
+      ],
+      "sign_p": 0.5
+    },
+    "after_build": {
+      "pairs": 10,
+      "in": 5,
+      "of": 1,
+      "both": 1,
+      "neither": 5,
+      "gains": [],
+      "losses": [
+        "freethrows",
+        "prices",
+        "readinglog",
+        "warmdays"
+      ],
+      "sign_p": 0.125
+    },
+    "after": {
+      "pairs": 10,
+      "in": 4,
+      "of": 0,
+      "both": 0,
+      "neither": 6,
+      "gains": [],
+      "losses": [
+        "freethrows",
+        "prices",
+        "readinglog",
+        "warmdays"
+      ],
+      "sign_p": 0.125
+    },
+    "families": {
+      "break": 1,
+      "count": 5,
+      "fold": 3,
+      "print": 1
+    },
+    "fold_count": {
+      "pairs": 8,
+      "in": 2,
+      "of": 0,
+      "both": 0,
+      "neither": 6,
+      "gains": [],
+      "losses": [
+        "prices",
+        "readinglog"
+      ],
+      "sign_p": 0.5
+    },
+    "other_families": {
+      "pairs": 2,
+      "in": 0,
+      "of": 0,
+      "both": 0,
+      "neither": 2,
+      "gains": [],
+      "losses": [],
+      "sign_p": null
+    },
+    "inputs_per_arm": 47
+  },
+  "repair": {
+    "first": {
+      "pairs": 31,
+      "in": 31,
+      "of": 0,
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "bakery",
+        "bellnotes",
+        "birds",
+        "boats",
+        "bowling",
+        "bus",
+        "chores",
+        "daypack",
+        "drums",
+        "flowers",
+        "freethrows",
+        "frost",
+        "fruitcups",
+        "fuel",
+        "hillwalk",
+        "kites",
+        "market",
+        "mealprep",
+        "overtime",
+        "rain",
+        "readinglog",
+        "route",
+        "steps",
+        "tally",
+        "tips",
+        "trail",
+        "train",
+        "typeface",
+        "walking",
+        "warmdays",
+        "winstreak"
+      ],
+      "sign_p": 9.313225746154785e-10
+    },
+    "in": {
+      "prompt_tokens": 21268,
+      "completion_tokens": 1831,
+      "tokens_per_success": 745.1,
+      "unfinished": [],
+      "index_eligible": 31,
+      "index_confusion": [],
+      "wrong_word_only": [],
+      "protected_mismatch": [],
+      "first_inputs_passed": 55,
+      "first_target_disagreements": 0
+    },
+    "of": {
+      "prompt_tokens": 21268,
+      "completion_tokens": 1831,
+      "tokens_per_success": null,
+      "unfinished": [],
+      "index_eligible": 31,
+      "index_confusion": [],
+      "wrong_word_only": [
+        "bowling",
+        "typeface",
+        "fuel",
+        "rain",
+        "tally",
+        "bus",
+        "kites",
+        "market",
+        "mealprep",
+        "trail",
+        "overtime",
+        "flowers",
+        "route",
+        "frost",
+        "bellnotes",
+        "daypack",
+        "winstreak",
+        "steps",
+        "birds",
+        "hillwalk",
+        "freethrows",
+        "chores",
+        "tips",
+        "bakery",
+        "train",
+        "walking",
+        "readinglog",
+        "warmdays",
+        "drums",
+        "boats"
+      ],
+      "protected_mismatch": [
+        "fruitcups"
+      ],
+      "first_inputs_passed": 0,
+      "first_target_disagreements": 0
+    },
+    "raw_exact": {
+      "pairs": 31,
+      "in": 0,
+      "of": 0,
+      "both": 0,
+      "neither": 31,
+      "gains": [],
+      "losses": [],
+      "sign_p": null
+    },
+    "extracted_exact": {
+      "pairs": 31,
+      "in": 0,
+      "of": 0,
+      "both": 0,
+      "neither": 31,
+      "gains": [],
+      "losses": [],
+      "sign_p": null
+    },
+    "scope": {
+      "pairs": 31,
+      "in": 31,
+      "of": 0,
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "bakery",
+        "bellnotes",
+        "birds",
+        "boats",
+        "bowling",
+        "bus",
+        "chores",
+        "daypack",
+        "drums",
+        "flowers",
+        "freethrows",
+        "frost",
+        "fruitcups",
+        "fuel",
+        "hillwalk",
+        "kites",
+        "market",
+        "mealprep",
+        "overtime",
+        "rain",
+        "readinglog",
+        "route",
+        "steps",
+        "tally",
+        "tips",
+        "trail",
+        "train",
+        "typeface",
+        "walking",
+        "warmdays",
+        "winstreak"
+      ],
+      "sign_p": 9.313225746154785e-10
+    },
+    "families": {
+      "break": 5,
+      "continue": 3,
+      "count": 6,
+      "fold": 8,
+      "lookup": 1,
+      "nested": 1,
+      "print": 6,
+      "reset": 1
+    },
+    "fold_count": {
+      "pairs": 14,
+      "in": 14,
+      "of": 0,
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "bowling",
+        "drums",
+        "fuel",
+        "hillwalk",
+        "kites",
+        "overtime",
+        "rain",
+        "readinglog",
+        "steps",
+        "tally",
+        "tips",
+        "trail",
+        "walking",
+        "warmdays"
+      ],
+      "sign_p": 0.0001220703125
+    },
+    "other_families": {
+      "pairs": 17,
+      "in": 17,
+      "of": 0,
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "bakery",
+        "bellnotes",
+        "birds",
+        "boats",
+        "bus",
+        "chores",
+        "daypack",
+        "flowers",
+        "freethrows",
+        "frost",
+        "fruitcups",
+        "market",
+        "mealprep",
+        "route",
+        "train",
+        "typeface",
+        "winstreak"
+      ],
+      "sign_p": 1.52587890625e-05
+    },
+    "inputs_per_arm": 55
+  }
+}

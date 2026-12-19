@@ -1,0 +1,41 @@
+{
+  "records_sha256": "0f2c18f9b47f2b46b8b2f53fa44390cde3d787cdefbf1840045f6861e11c75c1",
+  "index": [],
+  "skip": {},
+  "value_traversal": [
+    "writing/rain/of",
+    "writing/rain/in",
+    "writing/tally/in",
+    "writing/tally/of",
+    "writing/hillwalk/of",
+    "writing/hillwalk/in",
+    "writing/freethrows/in",
+    "writing/freethrows/of",
+    "writing/bins/of",
+    "writing/bins/in",
+    "writing/tide/of",
+    "writing/tide/in",
+    "writing/readinglog/in",
+    "writing/readinglog/of",
+    "writing/warmdays/of",
+    "writing/warmdays/in",
+    "writing/prices/in",
+    "writing/prices/of"
+  ],
+  "notes": [
+    "All first writing replies inspected. Value traversal records the algorithm even when the spelling or program fails. Both itinerary answers use a range. No required helpers, inline tests or evidence of using the item as the traversal position.",
+    "Each extracted repair was compared to reviewed source. Only the assigned connector may change. Check the whole file before either build. bellnotes uses values to index another list.",
+    "Inspected four copies. The two count updates use full assignments. Both itinerary copies use len(stops) but still iterate over a range."
+  ],
+  "first_sha256": "3bedc47f390f740aa59f155409560cc932ec5cc23a2d6988e2c396372dc01e24",
+  "approved_copies": [
+    "writing/freethrows/in",
+    "writing/itinerary/in",
+    "writing/itinerary/of",
+    "writing/warmdays/in"
+  ],
+  "copy_value_traversal": [
+    "writing/freethrows/in",
+    "writing/warmdays/in"
+  ]
+}

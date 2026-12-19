@@ -10,9 +10,12 @@ from isolate import sandbox
 from study import ARMS, cases, source, vectors, verify
 
 TARGETS = {"native": (), "wasi": ("--target", "wasm32-wasip1")}
+LIMITS = {124: "timeout", 125: "output_limit"}
 
 
 def check(report):
+    if report.returncode in LIMITS:
+        return dict(ok=False, code=LIMITS[report.returncode], message=report.stderr.decode())
     obj = json.loads(report.stdout)
     if report.returncode != int(not obj["ok"]):
         raise RuntimeError(report)
@@ -31,6 +34,8 @@ def run_program(cli, code, task, *, suggest=False):
                 result["edits"] = info["edits"]
             return result
         doc = run("blasto", "doc", "main.blasto", "--json")
+        if doc.returncode in LIMITS:
+            return dict(result, error="doc_" + LIMITS[doc.returncode])
         if doc.returncode:
             raise RuntimeError(doc)
         main = next(f for f in json.loads(doc.stdout)["functions"] if f["name"] == "main")
@@ -54,7 +59,10 @@ def run_program(cli, code, task, *, suggest=False):
         result["outputs"] = all(all(result[t]) for t in TARGETS)
         if suggest or "test" in code:
             test = run("blasto", "test", "main.blasto", "--json")
-            if json.loads(test.stdout).get("code") != "no_tests":
+            if test.returncode in LIMITS:
+                result["tests"] = False
+                result["error"] = "test_" + LIMITS[test.returncode]
+            elif json.loads(test.stdout).get("code") != "no_tests":
                 wasm = run("blasto", "test", "main.blasto", *TARGETS["wasi"], "--json")
                 result["tests"] = test.returncode == wasm.returncode == 0
     return result
@@ -74,13 +82,14 @@ def references(clis):
             yield dict(id=name, arm=arm, inputs=len(vectors(task)), verified=True)
 
 
-def protected(code, correct, arm):
+def restored_word(code, correct, arm):
     # Anchor the edit to the first loop. Do not normalize the rest of the source.
     match = re.search(r"(?m)^ *for \w+( " + arm + " )", correct)
     start, end = match.span(1)
-    pattern = (re.escape(correct[:start]) + r"[ \t]+" + arm + r"[ \t]+" +
+    pattern = (re.escape(correct[:start]) + r"[ \t]+(\S+)[ \t]+" +
                re.escape(correct[end:].removesuffix("\n")) + r"\n?")
-    return bool(re.fullmatch(pattern, code))
+    edited = re.fullmatch(pattern, code)
+    return edited[1] if edited else None
 
 
 if __name__ == "__main__":

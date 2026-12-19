@@ -1,0 +1,132 @@
+{"skill": "reading", "id": "bowling", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "bowling", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "typeface", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "typeface", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "fuel", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "fuel", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "bus", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "bus", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "kites", "arm": "in", "success": true, "index": null}
+{"skill": "reading", "id": "kites", "arm": "of", "success": true, "index": null}
+{"skill": "reading", "id": "market", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "market", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "mealprep", "arm": "in", "success": true, "index": false}
+{"skill": "reading", "id": "mealprep", "arm": "of", "success": true, "index": false}
+{"skill": "reading", "id": "trail", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "trail", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "overtime", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "overtime", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "flowers", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "flowers", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "route", "arm": "in", "success": true, "index": false}
+{"skill": "reading", "id": "route", "arm": "of", "success": true, "index": false}
+{"skill": "reading", "id": "frost", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "frost", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "bellnotes", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "bellnotes", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "daypack", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "daypack", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "winstreak", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "winstreak", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "fruitcups", "arm": "of", "success": true, "index": false}
+{"skill": "reading", "id": "fruitcups", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "steps", "arm": "in", "success": false, "index": true}
+{"skill": "reading", "id": "steps", "arm": "of", "success": false, "index": true}
+{"skill": "reading", "id": "birds", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "birds", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "chores", "arm": "in", "success": true, "index": false}
+{"skill": "reading", "id": "chores", "arm": "of", "success": true, "index": false}
+{"skill": "reading", "id": "tips", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "tips", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "bakery", "arm": "in", "success": false, "index": null}
+{"skill": "reading", "id": "bakery", "arm": "of", "success": false, "index": null}
+{"skill": "reading", "id": "train", "arm": "of", "success": true, "index": null}
+{"skill": "reading", "id": "train", "arm": "in", "success": true, "index": null}
+{"skill": "reading", "id": "walking", "arm": "in", "success": true, "index": false}
+{"skill": "reading", "id": "walking", "arm": "of", "success": true, "index": false}
+{"skill": "reading", "id": "drums", "arm": "of", "success": false, "index": false}
+{"skill": "reading", "id": "drums", "arm": "in", "success": false, "index": false}
+{"skill": "reading", "id": "boats", "arm": "in", "success": true, "index": false}
+{"skill": "reading", "id": "boats", "arm": "of", "success": true, "index": false}
+{"skill": "writing", "id": "rain", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "writing", "id": "rain", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "compile", "message": "error[E0384]: cannot assign twice to immutable variable `v_count`: cannot assign twice to immutable variable"}, "after": false}
+{"skill": "writing", "id": "tally", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `;`"}, "after": false}
+{"skill": "writing", "id": "tally", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `;`"}, "after": false}
+{"skill": "writing", "id": "hillwalk", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "only a !pure helper can take a list. Use a single value for main or @GET"}, "after": false}
+{"skill": "writing", "id": "hillwalk", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "only a !pure helper can take a list. Use a single value for main or @GET"}, "after": false}
+{"skill": "writing", "id": "freethrows", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "write the full assignment instead of `+=` or `-=`", "edits": [{"start": 150, "end": 152, "replace": "= count +"}]}, "copy": "fn main(first: bool, second: bool, third: bool) {\n    let mut count = 0;\n    for shot in [first, second, third] {\n        if shot {\n            count = count + 1;\n        } else {\n            break;\n        }\n    }\n    print(count)\n}", "after": true, "corrected": {"built": true, "outputs": true, "params": ["bool", "bool", "bool"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "writing", "id": "freethrows", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "writing", "id": "bins", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "only a !pure helper can take a list. Use a single value for main or @GET"}, "after": false}
+{"skill": "writing", "id": "bins", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "only a !pure helper can take a list. Use a single value for main or @GET"}, "after": false}
+{"skill": "writing", "id": "itinerary", "arm": "in", "index": false, "loop": false, "success": false, "first": {"built": false, "outputs": false, "error": "compile", "message": "error[E0425]: cannot find function `stops.len` in this scope: not found in this scope", "edits": [{"start": 101, "end": 112, "replace": "len(stops)"}, {"start": 135, "end": 146, "replace": "len(stops)"}]}, "copy": "fn main(stop1: str, stop2: str, stop3: str) {\n    let stops = [stop1, stop2, stop3];\n    for i in 0..len(stops) {\n        print(stops[len(stops) - 1 - i])\n    }\n}", "after": false, "corrected": {"built": true, "outputs": true, "params": ["str", "str", "str"], "signature": true, "native": [true, true, true, true], "wasi": [true, true, true, true]}}
+{"skill": "writing", "id": "itinerary", "arm": "of", "index": false, "loop": false, "success": false, "first": {"built": false, "outputs": false, "error": "compile", "message": "error[E0425]: cannot find function `stops.len` in this scope: not found in this scope", "edits": [{"start": 101, "end": 112, "replace": "len(stops)"}, {"start": 135, "end": 146, "replace": "len(stops)"}]}, "copy": "fn main(stop1: str, stop2: str, stop3: str) {\n    let stops = [stop1, stop2, stop3];\n    for i in 0..len(stops) {\n        print(stops[len(stops) - 1 - i])\n    }\n}", "after": false, "corrected": {"built": true, "outputs": true, "params": ["str", "str", "str"], "signature": true, "native": [true, true, true, true], "wasi": [true, true, true, true]}}
+{"skill": "writing", "id": "tide", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "writing", "id": "tide", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `)`"}, "after": false}
+{"skill": "writing", "id": "readinglog", "arm": "in", "index": false, "loop": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32", "u32", "u32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}, "after": true}
+{"skill": "writing", "id": "readinglog", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "writing", "id": "warmdays", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "writing", "id": "warmdays", "arm": "in", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "write the full assignment instead of `+=` or `-=`", "edits": [{"start": 162, "end": 164, "replace": "= count +"}]}, "copy": "fn main(min: u32) {\n    let temperatures = [15, 19, 17, 21, 18];\n    let mut count = 0;\n    for temp in temperatures {\n        if temp >= min {\n            count = count + 1;\n        }\n    }\n    print(count)\n}", "after": true, "corrected": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "writing", "id": "prices", "arm": "in", "index": false, "loop": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true, true, true], "wasi": [true, true, true]}, "after": true}
+{"skill": "writing", "id": "prices", "arm": "of", "index": false, "loop": true, "success": false, "first": {"built": false, "outputs": false, "error": "parse", "message": "expected `of` for a list"}, "after": false}
+{"skill": "repair", "id": "bowling", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "bowling", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "typeface", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str", "str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "typeface", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "fuel", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "fuel", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "rain", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32", "u32", "u32", "u32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "rain", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "tally", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "tally", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str", "str"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "bus", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "bus", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "kites", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "kites", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "market", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "market", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "mealprep", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "mealprep", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str", "str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "trail", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["i32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "trail", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "overtime", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "overtime", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["i32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "flowers", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "flowers", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "route", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "route", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "frost", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["i32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "frost", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "bellnotes", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "bellnotes", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "daypack", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "daypack", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "winstreak", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "winstreak", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["bool"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "fruitcups", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "fruitcups", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": null, "scope": false, "success": false, "skipped": "protected text changed"}
+{"skill": "repair", "id": "steps", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "steps", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "birds", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str", "str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "birds", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "hillwalk", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "hillwalk", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["i32", "i32", "i32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "freethrows", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["bool", "bool", "bool"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "freethrows", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "chores", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "chores", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "tips", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "tips", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "bakery", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "bakery", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "train", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "train", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "walking", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "walking", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32", "u32", "u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "readinglog", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32", "u32", "u32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "readinglog", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "warmdays", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "warmdays", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true, true, true, true, true], "wasi": [true, true, true, true, true]}}
+{"skill": "repair", "id": "drums", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["u32"], "signature": true, "native": [true], "wasi": [true]}}
+{"skill": "repair", "id": "drums", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "boats", "arm": "of", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": false, "success": false, "skipped": "wrong connector"}
+{"skill": "repair", "id": "boats", "arm": "in", "index": false, "raw_exact": false, "extracted_exact": false, "word": "in", "scope": true, "success": true, "first": {"built": true, "outputs": true, "params": ["str", "str", "str"], "signature": true, "native": [true], "wasi": [true]}}
