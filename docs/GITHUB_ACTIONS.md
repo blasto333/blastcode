@@ -4,12 +4,25 @@
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
 
+| Choice | What to expect | Can it open a draft? |
+| --- | --- | --- |
+| `examples (WORKS)` | Five working examples. A failure here is unexpected. | Only for an eligible failure, after the owner selects **Try a fix**. |
+| `cart-demo (BROKEN)` | A deliberately wrong cart total. Tests alone fail. A verified fix can pass. | Never. Download the patch to see the change. |
+
 Only the `blasto333` account can run these jobs. GitHub may show the button to other users with write access. The workflow checks both the original actor and the user who requested a rerun. It skips other users, branches, tags and repositories. Normal PR checks still run independently.
+
+## From CI to a reviewed fix
+
+Pull requests and pushes to `main` run the five examples as a separate step in the Linux build. That step checks native and WebAssembly results without a model. A failing pull request shows the failed checks. On `main`, a failed calculation in `seats`, `checkout` or `price` can also show a link to the owner’s manual workflow. The link sends no code or logs.
+
+Open the link, check the commit and run `examples (WORKS)` on the current `main`. Select **Try a fix** to allow one model request. If the failure has already been fixed, Blasto skips the model. Use the regular build logs for compiler errors, platform disagreements and unrelated failures.
+
+Standard GitHub-hosted runners are free for this public repository. The default Qwen option runs on the Linux runner. Hosted providers can charge per request. Publishing packages, signing Windows downloads and deploying the website remain separate choices.
 
 ## See a fix without a paid API
 
 1. Select **Run workflow** on `main`.
-2. Choose `cart-demo` and check **Try a fix**.
+2. Choose `cart-demo (BROKEN)` and check **Try a fix**.
 3. Keep the provider set to `runner`. Leave **Model ID** blank.
 4. Run the workflow and open its summary.
 
@@ -66,17 +79,23 @@ Use the environment above to limit who can access the key. Avoid storing the sam
 
 ## Run with your provider
 
-Choose `cart-demo`, check **Try a fix** and choose your provider. Leave **Model ID** blank to use the saved variable. To override it for one run, enter the model ID only. Check the selected commit before approving the `blasto-models` job.
+Choose `cart-demo (BROKEN)`, check **Try a fix** and choose your provider. Leave **Model ID** blank to use the saved variable. To override it for one run, enter the model ID only. Check the selected commit before approving the `blasto-models` job.
 
 Blasto sends the selected function signature, calculation and one direct failing example with its expected and actual answers. It omits the project path, source revision, unrelated functions and extra test file. The runner makes at most one model request. It does not retry with another provider. A new run or rerun may cost money again.
 
 ## Open a draft PR for a real regression
 
-Choose `examples` on `main` and check **Try a fix**. **Auto PR** is already checked. Clear it for a downloadable patch only. The first checkbox controls whether Blasto can ask a model. Auto PR alone cannot trigger a model or a write. A passing suite skips the model and creates no branch. The intentionally broken `cart-demo` always stays a demonstration, even if you check both boxes.
+Choose `examples (WORKS)` on `main` and check **Try a fix**. **Auto PR** is already checked. Clear it for a downloadable patch only. The first checkbox controls whether Blasto can ask a model. Auto PR alone cannot trigger a model or a write. A passing suite skips the model and creates no branch. The intentionally broken `cart-demo` always stays a demonstration, even if you check both boxes.
 
 Suppose the ticket example starts multiplying guests and staff. The model can suggest addition. A fresh job runs that exact change against the original tests and an extra group, on native and WebAssembly builds. This second check uses no model key or API call. The job that asks the model has read-only access.
 
-Only the final job can create a branch and draft. It accepts a single changed calculation in an eligible example. It checks that `main` still points to the tested revision, uses a new branch and never overwrites a previous branch. The original regression keeps the run red. A failed Linux build links to the manual workflow. It passes no code or data from a public PR. Public comments and fork events cannot start this workflow. The draft links back to the evidence. No automated merge, signing or live hotfix follows.
+Only the final job can create a branch and draft. It accepts a single changed calculation in an eligible example. It checks that `main` still points to the tested revision, uses a new branch and never overwrites a previous branch. The original regression keeps the run red. The manual workflow reads the current checkout on `main`. It does not consume artifacts from a public PR. Public comments and fork events cannot start this workflow. The draft links back to the evidence. No automated merge, signing or live hotfix follows.
+
+**No extra environment, token or key is needed for Auto PR.** GitHub supplies a temporary `GITHUB_TOKEN`. Keep the default workflow permissions read-only. Only the draft job asks for write access to contents and pull requests. To inspect the setting with an administrator login, run the command below. A `true` result allows workflows with the right permissions to create PRs.
+
+```sh
+gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pull_request_reviews
+```
 
 - GitHub may block PR creation with the built-in token. Check the summary for a link to open the draft manually from the verified branch. To inspect the setting, open [Actions → General](https://github.com/blasto333/blasto/settings/actions) and look under **Workflow permissions**. **Allow GitHub Actions to create and approve pull requests** is repository-wide. You can leave it off and use the manual link. The workflow never approves a PR.
 - Require human approval for anything involving authentication, permissions, payments or other sensitive behavior. Inspect the one-line diff and select **Ready for review**. Approve any pending CI runs when prompted. If checks are missing, check the PR's Actions tab and follow GitHub's [workflow trigger rules](https://docs.github.com/actions/using-workflows/triggering-a-workflow). Require all checks and Codex review of the latest commit. Resolve every comment before merging.
