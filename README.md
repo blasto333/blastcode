@@ -147,7 +147,18 @@ Use [`blasto generate`](docs/language/generation.md) to request a missing expres
 target/release/blasto serve examples/web.blasto
 ```
 
-The first build may download additional Rust packages. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) to see `{"message":"Hello, Blasto!"}`. Stop the server with Ctrl+C. See the [web guide](docs/language/web.md) and [Docker example](examples/docker/) for packaging. The [Cloudflare Worker example](docs/language/worker.md) runs locally for testing.
+The first build may download additional Rust packages. Open [http://127.0.0.1:3000/](http://127.0.0.1:3000/) to see `{"message":"Hello, Blasto!"}`. Stop the server with Ctrl+C. See the [web guide](docs/language/web.md) and [Docker example](examples/docker/) for packaging. The [Worker guide](docs/language/worker.md) shows the same greeting in Cloudflare’s local development server.
+
+## Run the same cart in three places
+
+[One PHP function](examples/migration/cart.php) multiplies the item price by the quantity. Its [Blasto translation](examples/migration/cart.blasto) runs from a terminal, in a local server and in a Worker. Three $5 items should cost $15.
+
+```sh
+target/release/blasto run examples/migration/cart.blasto -- 5 3
+target/release/blasto build examples/migration/cart.blasto --emit=worker --release -o target/cart-worker
+```
+
+The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples).
 
 ## Generate docs from code
 

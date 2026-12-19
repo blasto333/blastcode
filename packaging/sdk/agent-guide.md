@@ -19,6 +19,10 @@ Four seats are free. A group of three fits, so the program prints `Alex`. Change
 
 To import a PHP addition function, run `./bin/blasto import php examples/migration/add.php`. Review the printed code before saving it to a new file. The importer reads PHP as text and needs no PHP installation. See `docs/language/migration.md`.
 
+## Build a local Worker
+
+Run `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o ./cart-worker` to create a new folder. Check `cart-worker/routes.json` for the path and allowed inputs. The build is offline. See `docs/language/worker.md` to run the Worker locally with Wrangler.
+
 ## When you need Node.js
 
 Normal builds, native tests, PHP imports and the local HTTP server work without Node.js. You can also build WebAssembly offline. Install Node.js 22+ separately for `test --target wasm32-wasip1`, `fix`, `generate` and `replay`.

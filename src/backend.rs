@@ -14,6 +14,7 @@ pub enum Emit {
     Asm,
     Rust,
     Server,
+    Worker,
 }
 
 // A fresh directory for every invocation also isolates failed and concurrent builds.

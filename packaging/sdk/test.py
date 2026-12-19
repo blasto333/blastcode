@@ -59,6 +59,13 @@ def verify(sdk, work):
     run("build", source, "--release", "--target", "wasm32-wasip1", "-o", "web.wasm")
     assert (work / "web.wasm").read_bytes()[:4] == b"\0asm"
 
+    run("build", sdk / "examples/migration/cart.blasto", "--release", "--emit=worker", "-o", "worker")
+    worker = work / "worker"
+    assert (worker / "program.wasm").read_bytes()[:4] == b"\0asm"
+    assert json.loads((worker / "routes.json").read_text())[0]["path"] == "/cart"
+    assert json.loads((worker / "wrangler.jsonc").read_text())["main"] == "worker.mjs"
+    assert (worker / "worker.mjs").is_file()
+
     run("build", source, "--emit=server", "--release", "-o", "web")
     # Launch the compiled application without any development tools on PATH.
     with subprocess.Popen([work / "web", "--port", "0"], stdout=subprocess.PIPE, **options) as server:

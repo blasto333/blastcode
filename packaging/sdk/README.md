@@ -40,4 +40,6 @@ curl -sS 'http://127.0.0.1:3000/'
 
 Expect `{"message":"Hello, Blasto!"}`. Stop the local server with Ctrl+C.
 
+Build the [cart Worker](../../docs/language/worker.md) offline with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Check `cart-worker/routes.json` for the `/cart` route. Use a separate installation of Wrangler to run it locally.
+
 The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests, `fix`, `generate` or `replay`. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.

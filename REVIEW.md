@@ -33,6 +33,12 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples readable for an intermediate programmer. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
 
+## One cart across five runtimes
+
+The [cart](examples/migration/cart.blasto) reuses the exact helper printed by the PHP importer. The [comparison](examples/migration/cart.py) checks five inputs against the original PHP, a native executable, WASI, a standalone HTTP server and local Wrangler. Three $5 items returned $15 everywhere. The empty cart returned zero. The [browser demo](https://blasto.dev/#examples) uses the same source.
+
+The Worker compiler reads the parsed `@GET` declarations and emits one WebAssembly module, a JavaScript adapter, route metadata and a local Wrangler configuration. The adapter validates each request and starts a fresh instance. The compiler generates the route list from the same declarations used by the native server. Tests with the greeting and pricing routes also passed 606 independent prices and malformed request checks. This verifies local behavior only. The experimental service has no public endpoint.
+
 ## First speed measurement
 
 One run of the [pricing benchmark](benchmarks/) compared 6,060,000 calculations per sample over 101 samples on a shared AMD EPYC 9V74 Linux x64 host with Rust 1.88.0. The median was **7.36 ms for generated Blasto code** and **7.05 ms for handwritten Rust**. Both used the same Rust compiler, driver and optimization settings. The numbers include the loop and checksum work. They exclude compilation, startup and model calls.
@@ -49,7 +55,7 @@ The public repository's [GitHub ruleset](https://github.com/blasto333/blasto/set
 
 - Isolate builds and tests with CPU, memory, disk and network limits before accepting untrusted programs. The current limits cover test time and output only.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
-- Reuse one imported function across a CLI, a native server and a Worker. Add more PHP fixtures, including unsupported cases.
+- Test a repair of an imported helper across all five runtimes. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)

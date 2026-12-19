@@ -47,13 +47,13 @@
           <div class="eyebrow"><b>01</b> / Examples</div>
           <h2 id="ex-title">Run Blasto in your browser.</h2>
         </div>
-        <p>Choose <code>gate.blasto</code> and press Run. Change the group size to 5 and run it again. Does everyone fit?</p>
+        <p>Choose <code>cart.blasto</code> and press Run. Three $5 items cost $15. Change the quantity and run it again.</p>
       </div>
       <form class="console" id="demo" autocomplete="off">
         <div class="files" role="group" aria-label="Select a program">
           <button type="button" data-file="hello" aria-pressed="true">hello.blasto</button>
           <button type="button" data-file="gate" aria-pressed="false">gate.blasto</button>
-          <button type="button" data-file="rgb" aria-pressed="false">rgb.blasto</button>
+          <button type="button" data-file="cart" aria-pressed="false">cart.blasto</button>
           <button type="submit" id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
         </div>
         <div class="panes">
@@ -75,6 +75,11 @@
               <label>Seats left<input id="gate-seats" type="number" inputmode="numeric" min="0" max="65535" required></label>
               <label>Group size<input id="gate-group" type="number" inputmode="numeric" min="1" max="65535" required></label>
             </fieldset>
+            <fieldset id="cart-inputs" aria-label="Shopping cart" aria-describedby="cart-note" hidden disabled>
+              <label>Price ($)<input id="cart-price" type="number" inputmode="numeric" min="0" max="65535" required></label>
+              <label>Quantity<input id="cart-quantity" type="number" inputmode="numeric" min="0" max="65535" required></label>
+              <p id="cart-note">This cart already uses the correct formula imported from PHP. The same function runs in your browser, in the CLI and in a Worker.</p>
+            </fieldset>
             <div class="pane-head"><span>Output</span><small id="status">WASM</small></div>
             <pre aria-live="polite" id="result">Press Run to start.</pre>
           </div>
@@ -86,8 +91,8 @@
       <div>
         <div class="eyebrow"><b>02</b> / Source preview</div>
         <h2 id="repair-title">Where does AI step in?</h2>
-        <p>Three items at $5 each should cost $15. Blasto’s tests catch an $8 total because the code adds 5 and 3.</p>
-        <p>With <code>--model</code>, Blasto asks a local AI for a fix when a test fails. Here, the saved suggestion replaces addition with multiplication. Blasto reruns all three tests on native code and WebAssembly.</p>
+        <p>In a separate example, a broken cart adds 5 and 3. A test catches the $8 total when it expects $15.</p>
+        <p>With <code>--model</code>, Blasto sends the calculation and failing test to a local AI model. The model suggests a change. Blasto checks it by running all three tests again on native code and WebAssembly.</p>
         <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">
@@ -96,7 +101,7 @@
             <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-10H6M9 11h10"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>cart.blasto</span>
             <div class="cart-switch">
               <label><input type="radio" name="cart" checked><span>Before</span></label>
-              <label><input type="radio" name="cart" id="cart-fix"><span>AI fix</span></label>
+              <label><input type="radio" name="cart" id="cart-fix"><span>Saved fix</span></label>
             </div>
           </div>
           <div aria-live="polite" aria-atomic="true">
@@ -110,9 +115,9 @@
             </div>
           </div>
         </div>
-        <div class="pane-head"><span>Try it offline</span><button data-copy="replay">Copy command</button></div>
+        <div class="pane-head"><span>Try the saved reply</span><button data-copy="replay">Copy command</button></div>
         <pre id="replay" tabindex="0">./target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json</pre>
-        <p>Run this after <a href="/docs/#try-it-without-installing-a-model">setting up the preview</a>. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
+        <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
     </section>
     <section class="wrap block split" id="server" aria-labelledby="server-title">
@@ -120,6 +125,7 @@
         <div class="eyebrow"><b>03</b> / Source only</div>
         <h2 id="server-title">Ship one web server.</h2>
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
+        <p>Use <code>--emit=worker</code> to build a <a href="/docs/#say-hello-with-a-local-worker">local Cloudflare Worker</a> from the same functions.</p>
         <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">

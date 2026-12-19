@@ -14,7 +14,7 @@ const chapters = [
   ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
   ["sdk", "Use the self-contained Linux x64 development kit offline. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
-  ["worker", "Run the greeting as a local Cloudflare Worker."],
+  ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
   ["fix", "Ask a local model for one change, verify it and optionally save it."],
   ["repair", "Write tests and check a saved suggestion offline."],
   ["generation", "Fill a missing expression with a saved reply or local model."],

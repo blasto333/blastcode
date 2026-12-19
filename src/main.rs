@@ -9,6 +9,7 @@ mod json;
 mod replay;
 mod testing;
 mod web;
+mod worker;
 
 use backend::{compile, Emit, Scratch};
 use std::env;
@@ -34,10 +35,11 @@ Usage:
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
   blasto run [file] [--release] [-- args...]      Compile and run on the host
-  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server] [--target triple]
+  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
   blasto --version
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
+Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Replay runs offline and never edits your source.
 Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 --model uses local Ollama. Use --provider openai for a local compatible server.
@@ -111,6 +113,7 @@ impl Options {
                 ("replay" | "generate" | "fix", "--reply") if opt.reply.is_none() => {
                     opt.reply = Some(args.next().ok_or("missing reply path")?.into());
                 }
+                ("build", "--emit=worker") => opt.emit = Emit::Worker,
                 ("build", "--emit=server") => opt.emit = Emit::Server,
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
@@ -161,6 +164,12 @@ impl Options {
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
         }
+        if matches!(opt.emit, Emit::Worker) {
+            if opt.target.as_deref().is_some_and(|t| t != "wasm32-wasip1") {
+                return Err("worker builds use wasm32-wasip1, omit --target".into());
+            }
+            opt.target = Some("wasm32-wasip1".into());
+        }
         if command == "replay" && opt.function.is_none() {
             return Err("replay requires --function <name> to select an editable helper".into());
         }
@@ -183,6 +192,7 @@ impl Options {
             Emit::Rust => ".rs",
             Emit::Server if cfg!(windows) => "-server.exe",
             Emit::Server => "-server",
+            Emit::Worker => "-worker",
             Emit::Bin if target.starts_with("wasm") => ".wasm",
             Emit::Bin if target.contains("windows") => ".exe",
             Emit::Bin => "",
@@ -332,6 +342,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let source = fs::read_to_string(&opt.source)?;
     let code = if command == "doc" {
         frontend::translate_docs(&source)?
+    } else if matches!(opt.emit, Emit::Worker) {
+        // Both HTTP targets keep main for type checking but supply their own entry point.
+        frontend::translate_server(&source)?
     } else {
         frontend::translate(&source)?
     };
@@ -356,10 +369,21 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    let artifact = if matches!(opt.emit, Emit::Server) {
-        if code.routes.is_empty() {
-            return Err(backend::Failure::new("route", "no @GET routes found"));
+    if matches!(opt.emit, Emit::Server | Emit::Worker) && code.routes.is_empty() {
+        return Err(backend::Failure::new("route", "no @GET routes found"));
+    }
+    if matches!(opt.emit, Emit::Worker) {
+        if dest.try_exists()? {
+            return Err(backend::Failure::io(
+                "choose a new directory for the Worker output",
+            ));
         }
+        let bundle = worker::compile(&scratch, code, opt)?;
+        fs::rename(bundle, &dest)?;
+        println!("Built {}", dest.display());
+        return Ok(ExitCode::SUCCESS);
+    }
+    let artifact = if matches!(opt.emit, Emit::Server) {
         // Report source-mapped errors before downloading or compiling any HTTP crates.
         compile(&scratch, &code, opt, true)?;
         web::compile(&scratch, frontend::translate_server(&source)?, opt)?

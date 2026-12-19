@@ -10,10 +10,13 @@ const demos = join(root, "website/public/demos");
 const index = {};
 mkdirSync(demos, { recursive: true });
 
-for (const input of ["examples/hello.blasto", "examples/gate.blasto", "website/demos/rgb.blasto"]) {
+for (const [input, args] of [
+  ["examples/hello.blasto", []],
+  ["examples/gate.blasto", ["Alex", "4", "3"]],
+  ["examples/migration/cart.blasto", ["5", "3"]],
+]) {
   const file = input.split("/").pop();
   const slug = file.slice(0, -".blasto".length);
-  const args = slug === "gate" ? ["Alex", "4", "3"] : [];
   const wasm = join(demos, slug + ".wasm");
   const rust = join(root, "target", slug + ".rs");
   blasto("build", input, "--release", "--target", "wasm32-wasip1", "-o", wasm);
