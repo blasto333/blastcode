@@ -1,0 +1,1813 @@
+{
+  "session": "01",
+  "shared_protocol_commit": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "compiler_and_data_commit": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-01",
+  "scope": "print(\"nonempty brace-free ordinary literal prefix\", simple_ascii_name)",
+  "selection_sha256": "2ccd0cbbe393135b0001940fcae00581246cf82398fd30e277d43af589d18a31",
+  "labels": {
+    "baseline": "print(\"Seat \", n)",
+    "alternative": "print(\"Seat {n}\")"
+  },
+  "population": "Existing public examples. Repair uses the writing references. Training rows excluded.",
+  "execution": {
+    "compiler": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+    "rust": "1.88.0",
+    "targets": [
+      "native Linux",
+      "WASI wasm32-wasip1"
+    ],
+    "policy": "Review source before compiling. Run in a disposable credential-free sandbox without network or repo mounts.",
+    "checks": "Verify both forms against frozen outputs and reject wrong or ambiguous spellings. Record target results separately."
+  },
+  "examples": {
+    "path": "benchmarks/open-model/contexts/cards.txt",
+    "sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c"
+  },
+  "model": {
+    "name": "qwen2.5-coder-1.5b-instruct",
+    "weights": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "runtime": "llama.cpp b8076",
+    "runtime_archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "context": 4096,
+    "threads": 4,
+    "parallel_slots": 1,
+    "gpu_layers": 0,
+    "seed": 42,
+    "temperature": 0,
+    "cache_prompt": false,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 384
+    }
+  },
+  "system_prompts": {
+    "baseline": "Use Blasto. Typed main parameters are the command-line arguments in order. Each print adds one newline after its values. Keep spaces and punctuation inside quotes. Use the shown spelling for a print with a literal prefix followed by a simple name. Other print calls work normally.\nGive the literal and the name as two arguments separated by a comma. Blasto joins the pieces with no added space.\n\n```blasto\nfn main(shop: str, code: str) {\n    print(text.trim(shop), \" #\", text.upper(code))\n}\n```\n\nEnd each print with a semicolon. Use two print calls for two lines.\n\n```blasto\nfn main(word: str, total: u32) {\n    print(\"Name \", text.lower(word));\n    print(\"Count \", total);\n}\n```\n\nFor a choice, use if and else.\n\n```blasto\nfn main(level: u32) {\n    print(if level >= 3 { \"Open\" } else { \"Closed\" })\n}\n```\n\nFor a helper, put the answer last without a semicolon. Call the helper inside main.\n\n```blasto\nfn pages(books: u32) -> u32 !pure {\n    books * 20\n}\n\nfn main(title: str, books: u32) {\n    print(title, \" \", pages(books))\n}\n```\n\nText functions take the text first. Use text.trim(s), text.lower(s), text.upper(s), text.replace(s, \"x\", \"y\"), text.starts_with(s, \"a\"), text.ends_with(s, \"b\"), text.contains(s, \"c\"). Nest calls like text.lower(text.trim(s)). Use == to compare. Write a variable like let clean = text.trim(s);\n",
+    "alternative": "Use Blasto. Typed main parameters are the command-line arguments in order. Each print adds one newline after its values. Keep spaces and punctuation inside quotes. Use the shown spelling for a print with a literal prefix followed by a simple name. Other print calls work normally.\nGive one string with the bare name in braces at its end. Blasto joins the pieces with no added space.\n\n```blasto\nfn main(shop: str, code: str) {\n    print(text.trim(shop), \" #\", text.upper(code))\n}\n```\n\nEnd each print with a semicolon. Use two print calls for two lines.\n\n```blasto\nfn main(word: str, total: u32) {\n    print(\"Name \", text.lower(word));\n    print(\"Count {total}\");\n}\n```\n\nFor a choice, use if and else.\n\n```blasto\nfn main(level: u32) {\n    print(if level >= 3 { \"Open\" } else { \"Closed\" })\n}\n```\n\nFor a helper, put the answer last without a semicolon. Call the helper inside main.\n\n```blasto\nfn pages(books: u32) -> u32 !pure {\n    books * 20\n}\n\nfn main(title: str, books: u32) {\n    print(title, \" \", pages(books))\n}\n```\n\nText functions take the text first. Use text.trim(s), text.lower(s), text.upper(s), text.replace(s, \"x\", \"y\"), text.starts_with(s, \"a\"), text.ends_with(s, \"b\"), text.contains(s, \"c\"). Nest calls like text.lower(text.trim(s)). Use == to compare. Write a variable like let clean = text.trim(s);\n"
+  },
+  "pairs": {
+    "reading": [
+      {
+        "id": "cards-reading/postcard",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "Lena",
+              "Cedar Bay"
+            ],
+            "expected": "To Cedar Bay\nFrom Lena\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(sender: str, town: str) {\n    print(\"To \", town);\n    print(\"From \", sender)\n}\n",
+            "source_sha256": "f12908211ce69d8e996b16373b113bbf0f17f0d9cfcd8edf263b2be4ef9fe71b",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Lena\", \"Cedar Bay\"]\n\nfn main(sender: str, town: str) {\n    print(\"To \", town);\n    print(\"From \", sender)\n}\n",
+            "request_sha256": "563e7ed48e1011ed2b75d0933eb37f345890bdc38b71ee5eb5b9bee1851f4a36"
+          },
+          "alternative": {
+            "reference": "fn main(sender: str, town: str) {\n    print(\"To {town}\");\n    print(\"From {sender}\")\n}\n",
+            "source_sha256": "dc85bdbaea4dd2d8509e45d67dd176b1568004a49a180c1ca0f1573943c9bd6a",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Lena\", \"Cedar Bay\"]\n\nfn main(sender: str, town: str) {\n    print(\"To {town}\");\n    print(\"From {sender}\")\n}\n",
+            "request_sha256": "ad25445b8a635f171e4a8699c209b33b94385f144c4f1e405fb28e65726cb838"
+          }
+        }
+      },
+      {
+        "id": "cards-reading/photos",
+        "family": "lines-in-loop",
+        "cases": [
+          {
+            "args": [
+              "2",
+              "4"
+            ],
+            "expected": "Photo 2\nPhoto 3\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(start: u32, end: u32) {\n    for number in start..end {\n        print(\"Photo \", number);\n    }\n}\n",
+            "source_sha256": "912dea17dc156f8a77f89c41b582f13e7c09460d670f4f3358bdf5c0c02f94cb",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"2\", \"4\"]\n\nfn main(start: u32, end: u32) {\n    for number in start..end {\n        print(\"Photo \", number);\n    }\n}\n",
+            "request_sha256": "2026ea3ff7d89a0f1449307bd1c0a731bddb67e7a6bb84b2c303a3c9811e69b7"
+          },
+          "alternative": {
+            "reference": "fn main(start: u32, end: u32) {\n    for number in start..end {\n        print(\"Photo {number}\");\n    }\n}\n",
+            "source_sha256": "5736f703a373e1ef3bc3b07d3ec766790d8e54f50a2b0d84b60d68ed7bef7faa",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"2\", \"4\"]\n\nfn main(start: u32, end: u32) {\n    for number in start..end {\n        print(\"Photo {number}\");\n    }\n}\n",
+            "request_sha256": "922cb0bc31f1d2a713ec939dce7b20a202d986fd68746e55cf73c84ccfd97bd5"
+          }
+        }
+      },
+      {
+        "id": "compose-reading/lockerkey",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              "purple",
+              "19"
+            ],
+            "expected": "Locker 19\nSide hall\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(band: str, number: u32) {\n    print(\"Locker \", number);\n    if band == \"gold\" {\n        print(\"Main hall\")\n    } else {\n        print(\"Side hall\")\n    }\n}\n",
+            "source_sha256": "4170b24d61f018f2c19e3ac599cc7043cc7311fe3a200340a09d322e1198c418",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"purple\", \"19\"]\n\nfn main(band: str, number: u32) {\n    print(\"Locker \", number);\n    if band == \"gold\" {\n        print(\"Main hall\")\n    } else {\n        print(\"Side hall\")\n    }\n}\n",
+            "request_sha256": "451d011adcc2509539352c85a465df4c3d9a1d25de3084fb8bcb3f02a1f721bb"
+          },
+          "alternative": {
+            "reference": "fn main(band: str, number: u32) {\n    print(\"Locker {number}\");\n    if band == \"gold\" {\n        print(\"Main hall\")\n    } else {\n        print(\"Side hall\")\n    }\n}\n",
+            "source_sha256": "8fea14fa3beaaceff5fc4a9761b08e237416d32540bcbdae1651612fdd18cbc6",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"purple\", \"19\"]\n\nfn main(band: str, number: u32) {\n    print(\"Locker {number}\");\n    if band == \"gold\" {\n        print(\"Main hall\")\n    } else {\n        print(\"Side hall\")\n    }\n}\n",
+            "request_sha256": "532fbfb7b5737d1411d0caf80a5c93377e0441b9d6d41974d1e4396ef5dc9c96"
+          }
+        }
+      },
+      {
+        "id": "compose-reading/cushions",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "12",
+              "17"
+            ],
+            "expected": "Area 204\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn area(width: u32, height: u32) -> u32 {\n    width * height\n}\n\nfn main(width: u32, height: u32) {\n    let fabric = area(width, height);\n    print(\"Area \", fabric)\n}\n",
+            "source_sha256": "cf536d495cc804424bcee3271ba56a221fe2fa71c4bb40b7b3e2e07795ea4b04",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"12\", \"17\"]\n\nfn area(width: u32, height: u32) -> u32 {\n    width * height\n}\n\nfn main(width: u32, height: u32) {\n    let fabric = area(width, height);\n    print(\"Area \", fabric)\n}\n",
+            "request_sha256": "a3c637db244db48b6123dccc176d7f6f16906a5afd4091d930228a57fcb8ca3f"
+          },
+          "alternative": {
+            "reference": "fn area(width: u32, height: u32) -> u32 {\n    width * height\n}\n\nfn main(width: u32, height: u32) {\n    let fabric = area(width, height);\n    print(\"Area {fabric}\")\n}\n",
+            "source_sha256": "f89c3a04b494b4fec90a9e39f2e470f91d37d2b9295aeccc08cea9a5ab4d8003",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"12\", \"17\"]\n\nfn area(width: u32, height: u32) -> u32 {\n    width * height\n}\n\nfn main(width: u32, height: u32) {\n    let fabric = area(width, height);\n    print(\"Area {fabric}\")\n}\n",
+            "request_sha256": "bd9575997eb877cc427c434a94b5d0f3c0acf066b8ca9547b36d7b7719930e44"
+          }
+        }
+      },
+      {
+        "id": "compose-reading/mealprep",
+        "family": "lines-in-loop",
+        "cases": [
+          {
+            "args": [
+              "pasta",
+              "salad"
+            ],
+            "expected": "Pack pasta\nPack salad\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(lunch: str, dinner: str) {\n    for dish in [lunch, dinner] {\n        print(\"Pack \", dish);\n    }\n}\n",
+            "source_sha256": "18308b088403bf2697dfa790406251db3e82bfb8056504d0c103a36343720341",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"pasta\", \"salad\"]\n\nfn main(lunch: str, dinner: str) {\n    for dish in [lunch, dinner] {\n        print(\"Pack \", dish);\n    }\n}\n",
+            "request_sha256": "7ff91c348680844787d83bd0391250dece19aef2ba9d533b7e6d960ad5416d18"
+          },
+          "alternative": {
+            "reference": "fn main(lunch: str, dinner: str) {\n    for dish in [lunch, dinner] {\n        print(\"Pack {dish}\");\n    }\n}\n",
+            "source_sha256": "3e162c2ddef48ed3b22e07799fadbf6344213a3cf34098d95155c21eca77e881",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"pasta\", \"salad\"]\n\nfn main(lunch: str, dinner: str) {\n    for dish in [lunch, dinner] {\n        print(\"Pack {dish}\");\n    }\n}\n",
+            "request_sha256": "b51f7ae4172eaf6886d041b88b4c9cb8290408df3ca5c1945c238416444e62fb"
+          }
+        }
+      },
+      {
+        "id": "compose-reading/drumroll",
+        "family": "lines-in-loop",
+        "cases": [
+          {
+            "args": [
+              "2"
+            ],
+            "expected": "Beat 1\nBeat 2\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(beats: u32) {\n    for beat in 1..=beats {\n        print(\"Beat \", beat);\n    }\n}\n",
+            "source_sha256": "e1ac97bcbe7eeaa20d24941c8f1aed6a71d3d460e22a8c5ddc7946d4f69fe233",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"2\"]\n\nfn main(beats: u32) {\n    for beat in 1..=beats {\n        print(\"Beat \", beat);\n    }\n}\n",
+            "request_sha256": "8079a919a91885c83ced7d2e37c7122efd41cc99d7a18a4486628b7303754a2b"
+          },
+          "alternative": {
+            "reference": "fn main(beats: u32) {\n    for beat in 1..=beats {\n        print(\"Beat {beat}\");\n    }\n}\n",
+            "source_sha256": "caf0fa50c5ce9d9658cbbbda7f013d80c26983a7ad5283928ff01dfaae35a6d5",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"2\"]\n\nfn main(beats: u32) {\n    for beat in 1..=beats {\n        print(\"Beat {beat}\");\n    }\n}\n",
+            "request_sha256": "678ad300a762fc387636425ca26ce04023e560cf44f96666b6afea0a748a03c0"
+          }
+        }
+      },
+      {
+        "id": "focus-reading/locker",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              " 12 "
+            ],
+            "expected": "Locker 12\nEven\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker \", number);\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n",
+            "source_sha256": "b82ef61146b90ce7f9e14266df4c6de74d2b9144da762c858ed969a56f171255",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\" 12 \"]\n\nfn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker \", number);\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n",
+            "request_sha256": "017a6f5df362db2986255101aef87deed8b926d84dd949d9b7b408363f7a6c36"
+          },
+          "alternative": {
+            "reference": "fn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker {number}\");\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n",
+            "source_sha256": "07f33c7fe90d808c75b975997ee495e7217743dc5acbc97d64acbef76464bda7",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\" 12 \"]\n\nfn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker {number}\");\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n",
+            "request_sha256": "5e74890be337e1e0f7647377c3cabc5321126e03db159d1ccc6824aa12291b4b"
+          }
+        }
+      },
+      {
+        "id": "focus-reading/flowers",
+        "family": "lines-in-loop",
+        "cases": [
+          {
+            "args": [
+              "Lily"
+            ],
+            "expected": "Found Lily\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(wanted: str) {\n    for flower in [\"Rose\", \"Lily\", \"Iris\"] {\n        if flower == wanted {\n            print(\"Found \", flower);\n            break;\n        }\n    }\n}\n",
+            "source_sha256": "555881115bc72854366fe57a1fd5ac04ac6d9a2c25d9d3ab2a4b81543dd37d18",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Lily\"]\n\nfn main(wanted: str) {\n    for flower in [\"Rose\", \"Lily\", \"Iris\"] {\n        if flower == wanted {\n            print(\"Found \", flower);\n            break;\n        }\n    }\n}\n",
+            "request_sha256": "920c0ce93ed9f95e2558cf442dd64d9856270b112895d80c4588f79e3096faaa"
+          },
+          "alternative": {
+            "reference": "fn main(wanted: str) {\n    for flower in [\"Rose\", \"Lily\", \"Iris\"] {\n        if flower == wanted {\n            print(\"Found {flower}\");\n            break;\n        }\n    }\n}\n",
+            "source_sha256": "cd1dab63742df34aa667357e67c67a6fa64134f6f8c32e8300e49bd9250cf3a8",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Lily\"]\n\nfn main(wanted: str) {\n    for flower in [\"Rose\", \"Lily\", \"Iris\"] {\n        if flower == wanted {\n            print(\"Found {flower}\");\n            break;\n        }\n    }\n}\n",
+            "request_sha256": "edcd5fcfd2a27151d2fabe3f9e8c385bf179e07a11dfe4686fa995ab558265ca"
+          }
+        }
+      },
+      {
+        "id": "fresh-reading-v2/pancakes",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "7",
+              "0"
+            ],
+            "expected": "Per plate: 0\nLeft: 7\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    print(\"Per plate: \", each);\n    print(\"Left: \", pancakes - each * plates)\n}\n",
+            "source_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"7\", \"0\"]\n\nfn main(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    print(\"Per plate: \", each);\n    print(\"Left: \", pancakes - each * plates)\n}\n",
+            "request_sha256": "0f5fd041acbc43ace5804748c539a2f3792882188b4468ae626b833e2e92ec31"
+          },
+          "alternative": {
+            "reference": "fn main(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    print(\"Per plate: {each}\");\n    print(\"Left: \", pancakes - each * plates)\n}\n",
+            "source_sha256": "6854812c6436e502126f9d8a9c90159a89148bd518b5191f70c8b9a226ed6799",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"7\", \"0\"]\n\nfn main(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    print(\"Per plate: {each}\");\n    print(\"Left: \", pancakes - each * plates)\n}\n",
+            "request_sha256": "18402ae3bdfe6631b5712c4e0b017478db175bd394e2ac575ec36714a384202a"
+          }
+        }
+      },
+      {
+        "id": "fresh-reading-v2/earbuds",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              "6",
+              "true"
+            ],
+            "expected": "Volume 6\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    print(\"Volume \", volume);\n    if audible {\n        print(\"Playing\")\n    }\n}\n",
+            "source_sha256": "11ac279a086a0c6274c6cc53672b51d855197685022d2c1f4f9ca8353e4c5e6c",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"6\", \"true\"]\n\nfn main(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    print(\"Volume \", volume);\n    if audible {\n        print(\"Playing\")\n    }\n}\n",
+            "request_sha256": "04d5f25fec80d2b658de0c3b640d4db74d90a9804e7098b365a370397168cebf"
+          },
+          "alternative": {
+            "reference": "fn main(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    print(\"Volume {volume}\");\n    if audible {\n        print(\"Playing\")\n    }\n}\n",
+            "source_sha256": "d1375ba49bdbc2a2980595caff63119eb70f76749ea7f486e3ffea7d3d706cc7",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"6\", \"true\"]\n\nfn main(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    print(\"Volume {volume}\");\n    if audible {\n        print(\"Playing\")\n    }\n}\n",
+            "request_sha256": "b4da06c2b087f4a4701725e238331ec59ad6f3152e5084fba3eb6869fe1937e8"
+          }
+        }
+      },
+      {
+        "id": "fresh-reading-v2/nursedesk",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              "3",
+              "Mia"
+            ],
+            "expected": "West desk\nNurse Mia\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(hour: u32, nurse: str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    print(desk, \" desk\");\n    print(\"Nurse \", nurse)\n}\n",
+            "source_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"3\", \"Mia\"]\n\nfn main(hour: u32, nurse: str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    print(desk, \" desk\");\n    print(\"Nurse \", nurse)\n}\n",
+            "request_sha256": "058bd47797d4a724f87b1d98230ca4b57386932dc561d2d92a9b9f61da37d837"
+          },
+          "alternative": {
+            "reference": "fn main(hour: u32, nurse: str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    print(desk, \" desk\");\n    print(\"Nurse {nurse}\")\n}\n",
+            "source_sha256": "1630a70546bd4da3b224839b1a0ffc584bf1d882bb4e187da1f27d028fe1605c",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"3\", \"Mia\"]\n\nfn main(hour: u32, nurse: str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    print(desk, \" desk\");\n    print(\"Nurse {nurse}\")\n}\n",
+            "request_sha256": "39ea56919e810e8222f1f55dfcf0bb560bc7789b7d6b1be2666a6a0bd4952756"
+          }
+        }
+      },
+      {
+        "id": "labels-reading/handle",
+        "family": "transformed-text",
+        "cases": [
+          {
+            "args": [
+              "SkyFox7"
+            ],
+            "expected": "@skyfox7\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@\", handle)\n}\n",
+            "source_sha256": "03e41ddd0a8812393f08621d7391387753f7f7d7a825770cd64db71cd04df22f",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"SkyFox7\"]\n\nfn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@\", handle)\n}\n",
+            "request_sha256": "70b7b0aaa575178cdafe9491102bcf2da28cf586f67c69d420b2818da8e4fe0b"
+          },
+          "alternative": {
+            "reference": "fn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@{handle}\")\n}\n",
+            "source_sha256": "bf6d8fc55ad5bbcfc4e298b02ddd9124310445ca7504bbb25cf64c82bcc0a3e0",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"SkyFox7\"]\n\nfn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@{handle}\")\n}\n",
+            "request_sha256": "5b856e922006925ab8a68e4879dceeb06721e10231bd6370e6c3feb497161066"
+          }
+        }
+      },
+      {
+        "id": "labels-reading/parcel",
+        "family": "transformed-text",
+        "cases": [
+          {
+            "args": [
+              "  Kai Lee  "
+            ],
+            "expected": "For Kai Lee\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For \", recipient)\n}\n",
+            "source_sha256": "ef56e3c94edbfb7fbff4c9ee1dde9807f3773c2349b74ac2cd36d0c6bfd60f71",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"  Kai Lee  \"]\n\nfn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For \", recipient)\n}\n",
+            "request_sha256": "1fefa1792ca39a9d0a5acf80da96eb1c68a0333befd20e485213e38b752c83b4"
+          },
+          "alternative": {
+            "reference": "fn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For {recipient}\")\n}\n",
+            "source_sha256": "dcd1608969b0bd243346b1c796c6ab837bcbd3847e5262ff919687d698a0fbeb",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"  Kai Lee  \"]\n\nfn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For {recipient}\")\n}\n",
+            "request_sha256": "84e6bf2eb073412e2807c67ded27bc7c27d4445031f2a5099405cef555474501"
+          }
+        }
+      },
+      {
+        "id": "mixed-reading/parcel",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              "Kai",
+              "true",
+              "false"
+            ],
+            "expected": "For Kai\nRing the bell\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(name: str, home: bool, asleep: bool) {\n    print(\"For \", name);\n    if home && !asleep {\n        print(\"Ring the bell\")\n    } else {\n        print(\"Leave on porch\")\n    }\n}\n",
+            "source_sha256": "b5e25a31b56fbbd784f368185e3e2b8d6c61f5637d1d24e594e7b48ffc887d1c",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Kai\", \"true\", \"false\"]\n\nfn main(name: str, home: bool, asleep: bool) {\n    print(\"For \", name);\n    if home && !asleep {\n        print(\"Ring the bell\")\n    } else {\n        print(\"Leave on porch\")\n    }\n}\n",
+            "request_sha256": "637d335156f44c62fd0c77facc19763fb69bf06f826fbc68f6b6ec3e14cb125d"
+          },
+          "alternative": {
+            "reference": "fn main(name: str, home: bool, asleep: bool) {\n    print(\"For {name}\");\n    if home && !asleep {\n        print(\"Ring the bell\")\n    } else {\n        print(\"Leave on porch\")\n    }\n}\n",
+            "source_sha256": "787a6742855cf5f357997cf4227e68b811cca7c15736e1ae16d11faa0f2857f3",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Kai\", \"true\", \"false\"]\n\nfn main(name: str, home: bool, asleep: bool) {\n    print(\"For {name}\");\n    if home && !asleep {\n        print(\"Ring the bell\")\n    } else {\n        print(\"Leave on porch\")\n    }\n}\n",
+            "request_sha256": "e99a1ad38984105a0eb7910fce7b4554edf861d6a812794ae7565d76a84e3c66"
+          }
+        }
+      },
+      {
+        "id": "mixed-reading/choir",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "3",
+              "4",
+              "2"
+            ],
+            "expected": "Chorus: 12\nTotal: 14\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn choir_size(rows: u32, width: u32) -> u32 {\n    rows * width\n}\n\nfn main(rows: u32, width: u32, soloists: u32) {\n    let chorus = choir_size(rows, width);\n    print(\"Chorus: \", chorus);\n    print(\"Total: \", chorus + soloists)\n}\n",
+            "source_sha256": "f2d9dda73ef9890b2392f26800f7cb9f4ae12a522f24e495562209abeaa9426b",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"3\", \"4\", \"2\"]\n\nfn choir_size(rows: u32, width: u32) -> u32 {\n    rows * width\n}\n\nfn main(rows: u32, width: u32, soloists: u32) {\n    let chorus = choir_size(rows, width);\n    print(\"Chorus: \", chorus);\n    print(\"Total: \", chorus + soloists)\n}\n",
+            "request_sha256": "c6d9c288c1eb5299d2f17faa936fb810a4b8efe78b29b3598adb8ee65d60fa73"
+          },
+          "alternative": {
+            "reference": "fn choir_size(rows: u32, width: u32) -> u32 {\n    rows * width\n}\n\nfn main(rows: u32, width: u32, soloists: u32) {\n    let chorus = choir_size(rows, width);\n    print(\"Chorus: {chorus}\");\n    print(\"Total: \", chorus + soloists)\n}\n",
+            "source_sha256": "4c39a6375c6f8af66a13e5e5414f9b4c74e76da6685c9edb5a353c94f68ab831",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"3\", \"4\", \"2\"]\n\nfn choir_size(rows: u32, width: u32) -> u32 {\n    rows * width\n}\n\nfn main(rows: u32, width: u32, soloists: u32) {\n    let chorus = choir_size(rows, width);\n    print(\"Chorus: {chorus}\");\n    print(\"Total: \", chorus + soloists)\n}\n",
+            "request_sha256": "332729118cb6f5d9f92331b291a511e41934abd3bd5d2b16763670095dc1f601"
+          }
+        }
+      },
+      {
+        "id": "mixed-reading/rental",
+        "family": "choice-and-label",
+        "cases": [
+          {
+            "args": [
+              "Boat",
+              "false"
+            ],
+            "expected": "Boat\nReturn by sunset\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn deadline(overnight: bool) -> str {\n    if overnight { \"noon tomorrow\" } else { \"sunset\" }\n}\n\nfn main(gear: str, overnight: bool) {\n    let time = deadline(overnight);\n    print(gear);\n    print(\"Return by \", time)\n}\n",
+            "source_sha256": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Boat\", \"false\"]\n\nfn deadline(overnight: bool) -> str {\n    if overnight { \"noon tomorrow\" } else { \"sunset\" }\n}\n\nfn main(gear: str, overnight: bool) {\n    let time = deadline(overnight);\n    print(gear);\n    print(\"Return by \", time)\n}\n",
+            "request_sha256": "8029fb385cad52b8a4a4e4b28182055e8fac409dc64997e4994bd1b5277fbb90"
+          },
+          "alternative": {
+            "reference": "fn deadline(overnight: bool) -> str {\n    if overnight { \"noon tomorrow\" } else { \"sunset\" }\n}\n\nfn main(gear: str, overnight: bool) {\n    let time = deadline(overnight);\n    print(gear);\n    print(\"Return by {time}\")\n}\n",
+            "source_sha256": "e70186e1038dca43515eff3c011e41cb4d4455a20cc9e98edc83b82f406b591e",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"Boat\", \"false\"]\n\nfn deadline(overnight: bool) -> str {\n    if overnight { \"noon tomorrow\" } else { \"sunset\" }\n}\n\nfn main(gear: str, overnight: bool) {\n    let time = deadline(overnight);\n    print(gear);\n    print(\"Return by {time}\")\n}\n",
+            "request_sha256": "e10fa5e32f527fb3cd6b52b1dd5fe00f4031bb2d05aaa7b15dd741e6b21cbc52"
+          }
+        }
+      },
+      {
+        "id": "mixed-reading/tips",
+        "family": "loop-accumulator",
+        "cases": [
+          {
+            "args": [
+              "5"
+            ],
+            "expected": "$14\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(start: u32) {\n    let mut jar = start;\n    for tip in [2, 4, 3] {\n        jar = jar + tip;\n    }\n    print(\"$\", jar)\n}\n",
+            "source_sha256": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"5\"]\n\nfn main(start: u32) {\n    let mut jar = start;\n    for tip in [2, 4, 3] {\n        jar = jar + tip;\n    }\n    print(\"$\", jar)\n}\n",
+            "request_sha256": "e3b64aca6d492cd97fc367479ede35402ff20d6d644c1fe8d830085b66dc03af"
+          },
+          "alternative": {
+            "reference": "fn main(start: u32) {\n    let mut jar = start;\n    for tip in [2, 4, 3] {\n        jar = jar + tip;\n    }\n    print(\"${jar}\")\n}\n",
+            "source_sha256": "e187b1a1111024fe58ae91aaa8d48a137c942b1cc0de98425fc0c3dfa2142eab",
+            "user_prompt": "Read this Blasto program. What does it print? Return only the exact output, without Markdown or explanation. Command-line arguments in order as JSON: [\"5\"]\n\nfn main(start: u32) {\n    let mut jar = start;\n    for tip in [2, 4, 3] {\n        jar = jar + tip;\n    }\n    print(\"${jar}\")\n}\n",
+            "request_sha256": "1ca2fb468b10bd73a8688970cc49e91368816ba4bcf78cf00f71b9721dc718fa"
+          }
+        }
+      }
+    ],
+    "writing": [
+      {
+        "id": "cards-writing/boarding",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "8",
+              "Wren"
+            ],
+            "expected": "Wren\nPier 8\n"
+          },
+          {
+            "args": [
+              "4A",
+              "Stella"
+            ],
+            "expected": "Stella\nPier 4A\n"
+          },
+          {
+            "args": [
+              "East",
+              "Ô"
+            ],
+            "expected": "Ô\nPier East\n"
+          },
+          {
+            "args": [
+              "C",
+              "New Star"
+            ],
+            "expected": "New Star\nPier C\n"
+          },
+          {
+            "args": [
+              "01",
+              "blue"
+            ],
+            "expected": "blue\nPier 01\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier \", pier)\n}\n",
+            "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking pier (str) then boat (str). Print exactly two lines. On the first line print boat unchanged. On the second print \"Pier\", one space and pier unchanged.",
+            "request_sha256": "6b401228310ad20637d315736aeddd27f33d1375272b2b269441bc21589b6cec"
+          },
+          "alternative": {
+            "reference": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier {pier}\")\n}\n",
+            "source_sha256": "a0d6d958a6543f001edcf29e1f1e4b3582d7cd164d6d755abd72a024a706dd8d",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking pier (str) then boat (str). Print exactly two lines. On the first line print boat unchanged. On the second print \"Pier\", one space and pier unchanged.",
+            "request_sha256": "0464b7ae5b377d13624114631b6fc20ddfe9ddfab848ae4cad44cfd0d955ad53"
+          }
+        },
+        "main_parameters": "pier: str, boat: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "cards-writing/supper",
+        "family": "uppercase-and-label",
+        "cases": [
+          {
+            "args": [
+              "soup",
+              "1"
+            ],
+            "expected": "SOUP\nServes 1\n"
+          },
+          {
+            "args": [
+              "crêpes",
+              "2"
+            ],
+            "expected": "CRêPES\nServes 2\n"
+          },
+          {
+            "args": [
+              "Mac Pie",
+              "3"
+            ],
+            "expected": "MAC PIE\nServes 3\n"
+          },
+          {
+            "args": [
+              "BBQ",
+              "12"
+            ],
+            "expected": "BBQ\nServes 12\n"
+          },
+          {
+            "args": [
+              "米",
+              "4"
+            ],
+            "expected": "米\nServes 4\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves \", portions)\n}\n",
+            "source_sha256": "faa5247f09d1dd15ad953eb25f12362b88566f16fa0c080b846ceeccd14eb69e",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking dish (str) then portions (u32). Print exactly two lines. First print dish with letters a through z in uppercase. Then print \"Serves\", one space and portions.",
+            "request_sha256": "a529f771e95ae270ef0e1168ef8474d06958fe4c9761acb0c999b0dc5f140c63"
+          },
+          "alternative": {
+            "reference": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves {portions}\")\n}\n",
+            "source_sha256": "7e32e814e8782ea26b47702f93ea857b5c239f838840b94d554780ac5aac2c5d",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking dish (str) then portions (u32). Print exactly two lines. First print dish with letters a through z in uppercase. Then print \"Serves\", one space and portions.",
+            "request_sha256": "4274a7a2277fadbdf6b09602b0317b4c145f01eb4dac8b5191f6ea71d94cb9c9"
+          }
+        },
+        "main_parameters": "dish: str, portions: u32",
+        "parameter_types": [
+          "str",
+          "u32"
+        ]
+      },
+      {
+        "id": "cards-writing/locker",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "1"
+            ],
+            "expected": "Keep this key\n#1\n"
+          },
+          {
+            "args": [
+              "18"
+            ],
+            "expected": "Keep this key\n#18\n"
+          },
+          {
+            "args": [
+              "60"
+            ],
+            "expected": "Keep this key\n#60\n"
+          },
+          {
+            "args": [
+              "209"
+            ],
+            "expected": "Keep this key\n#209\n"
+          },
+          {
+            "args": [
+              "5000"
+            ],
+            "expected": "Keep this key\n#5000\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#\", number)\n}\n",
+            "source_sha256": "d0c96260d9e878160b8f68af4ef6e98ad535f68d255af1d75c15f8df7269ea06",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking number (u32). Print exactly two lines. First print the exact words \"Keep this key\". Then print a number sign immediately followed by number.",
+            "request_sha256": "98813bb599613836cfa8c3ddaac4142b136154e1e47e8834a78878746aafa693"
+          },
+          "alternative": {
+            "reference": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#{number}\")\n}\n",
+            "source_sha256": "267fc53ecc3deb0257689a139c60671b9b1da3ea7140a55dbc5633e2a665ac47",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking number (u32). Print exactly two lines. First print the exact words \"Keep this key\". Then print a number sign immediately followed by number.",
+            "request_sha256": "53c5dc93b9bfd6c10e7731d894f7fa9bce6a94a05be7eae32a74c01cbdc53752"
+          }
+        },
+        "main_parameters": "number: u32",
+        "parameter_types": [
+          "u32"
+        ]
+      },
+      {
+        "id": "cards-writing/timetable",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "8",
+              "A"
+            ],
+            "expected": "Room A\n8:00\n"
+          },
+          {
+            "args": [
+              "12",
+              "Blue Hall"
+            ],
+            "expected": "Room Blue Hall\n12:00\n"
+          },
+          {
+            "args": [
+              "1",
+              "Ö"
+            ],
+            "expected": "Room Ö\n1:00\n"
+          },
+          {
+            "args": [
+              "19",
+              "4"
+            ],
+            "expected": "Room 4\n19:00\n"
+          },
+          {
+            "args": [
+              "23",
+              "West"
+            ],
+            "expected": "Room West\n23:00\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(hour: u32, room: str) {\n    print(\"Room \", room);\n    print(hour, \":00\")\n}\n",
+            "source_sha256": "f863ea9ababb0b60460d1eecf915c7c1ae291db11f5f6fd86e4be4a8c18e65cf",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking hour (u32) then room (str). Print exactly two lines. First print \"Room\", one space and room unchanged. Then print hour followed immediately by a colon and two zeros.",
+            "request_sha256": "d96c7fa6892c86454647c4a5d741081c267d60522ab4ea7edf507495f35d346d"
+          },
+          "alternative": {
+            "reference": "fn main(hour: u32, room: str) {\n    print(\"Room {room}\");\n    print(hour, \":00\")\n}\n",
+            "source_sha256": "58171d1bfd2cd2884a925236877e76ee71f4edf25202ff6ca1fed8ea64e6133c",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking hour (u32) then room (str). Print exactly two lines. First print \"Room\", one space and room unchanged. Then print hour followed immediately by a colon and two zeros.",
+            "request_sha256": "8220209d26a29d7144ccf3043dca790ae24fc28bb5659ee5769d99ccccf903cb"
+          }
+        },
+        "main_parameters": "hour: u32, room: str",
+        "parameter_types": [
+          "u32",
+          "str"
+        ]
+      },
+      {
+        "id": "cards-writing/inventory",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "2",
+              "1"
+            ],
+            "expected": "Sold 1\nLeft 1\n"
+          },
+          {
+            "args": [
+              "9",
+              "9"
+            ],
+            "expected": "Sold 9\nLeft 0\n"
+          },
+          {
+            "args": [
+              "10",
+              "2"
+            ],
+            "expected": "Sold 2\nLeft 8\n"
+          },
+          {
+            "args": [
+              "31",
+              "4"
+            ],
+            "expected": "Sold 4\nLeft 27\n"
+          },
+          {
+            "args": [
+              "120",
+              "20"
+            ],
+            "expected": "Sold 20\nLeft 100\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(stock: u32, sold: u32) {\n    print(\"Sold \", sold);\n    print(\"Left \", stock - sold)\n}\n",
+            "source_sha256": "ec732dbbd64e344c1fa59a0d6dd9b9ccb0dea02d1045f4e7bf09fd147fc1b387",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking stock (u32) then sold (u32). Print exactly two lines. The sold count never exceeds stock. First print \"Sold\", one space and sold. Then print \"Left\", one space and the number left after subtracting sold from stock.",
+            "request_sha256": "15903b8fdebf76f7ba6b6b91b0af9bbb00739299c85148ae923a4d67111233b7"
+          },
+          "alternative": {
+            "reference": "fn main(stock: u32, sold: u32) {\n    print(\"Sold {sold}\");\n    print(\"Left \", stock - sold)\n}\n",
+            "source_sha256": "02f421a4cde814077a41ae67e7cf43063281cafb834e30d0825e450808705cd1",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking stock (u32) then sold (u32). Print exactly two lines. The sold count never exceeds stock. First print \"Sold\", one space and sold. Then print \"Left\", one space and the number left after subtracting sold from stock.",
+            "request_sha256": "067fcad9cbfcb84c4d94c9855a31b9db5baa244e1b00ded1ed0c8927547cf45b"
+          }
+        },
+        "main_parameters": "stock: u32, sold: u32",
+        "parameter_types": [
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "id": "focus-writing/playbill",
+        "family": "uppercase-and-label",
+        "cases": [
+          {
+            "args": [
+              "Moon",
+              "Ali"
+            ],
+            "expected": "MOON\nStarring Ali\n"
+          },
+          {
+            "args": [
+              "Act One",
+              "Bea L."
+            ],
+            "expected": "ACT ONE\nStarring Bea L.\n"
+          },
+          {
+            "args": [
+              "run!",
+              "Kit"
+            ],
+            "expected": "RUN!\nStarring Kit\n"
+          },
+          {
+            "args": [
+              "Up & Away",
+              "DJ Max"
+            ],
+            "expected": "UP & AWAY\nStarring DJ Max\n"
+          },
+          {
+            "args": [
+              "NOON",
+              "ria"
+            ],
+            "expected": "NOON\nStarring ria\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring \", actor)\n}\n",
+            "source_sha256": "15b036da1fa7544c8cf6c600de1cd8f8c580f2dcb51634e336ec8840b3fdd294",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(show: str, actor: str). Print the show in uppercase on the first line. On the second line print \"Starring \" followed by the actor exactly as given.",
+            "request_sha256": "03d37155690484b4dfdbb7ec8205fe1781a496ce9b7fbe41d66b780d90e7cc4a"
+          },
+          "alternative": {
+            "reference": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring {actor}\")\n}\n",
+            "source_sha256": "b5c1737da9b6cbd4abfb5ea494399d5c064d0870d50b1b85eefeed9ac5b76a72",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(show: str, actor: str). Print the show in uppercase on the first line. On the second line print \"Starring \" followed by the actor exactly as given.",
+            "request_sha256": "3493e11ddb1a62660bc5a1192bc146ec3cc43549e2ee9e6b4137aa1b250b7218"
+          }
+        },
+        "main_parameters": "show: str, actor: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "focus-writing/backlog",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "0",
+              "9"
+            ],
+            "expected": "Before 0\nAfter 9\n"
+          },
+          {
+            "args": [
+              "13",
+              "0"
+            ],
+            "expected": "Before 13\nAfter 13\n"
+          },
+          {
+            "args": [
+              "8",
+              "7"
+            ],
+            "expected": "Before 8\nAfter 15\n"
+          },
+          {
+            "args": [
+              "120",
+              "42"
+            ],
+            "expected": "Before 120\nAfter 162\n"
+          },
+          {
+            "args": [
+              "1",
+              "1"
+            ],
+            "expected": "Before 1\nAfter 2\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(pending: u32, added: u32) {\n    print(\"Before \", pending);\n    print(\"After \", pending + added)\n}\n",
+            "source_sha256": "c5a412ceb65ae3654877a51643253ae7224c7804261103f71321e04c43b6bcf8",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(pending: u32, added: u32). Print \"Before \" and pending on the first line. Print \"After \" and the sum of pending and added on the second.",
+            "request_sha256": "6357fc8aba9ae084f7826d29e52fe0e14d4bc680deb534f29fa3e57f3d94691c"
+          },
+          "alternative": {
+            "reference": "fn main(pending: u32, added: u32) {\n    print(\"Before {pending}\");\n    print(\"After \", pending + added)\n}\n",
+            "source_sha256": "48d30b0756aa7e36868c19199ff64b523235577d71306c1ae8b66150f1166dfa",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(pending: u32, added: u32). Print \"Before \" and pending on the first line. Print \"After \" and the sum of pending and added on the second.",
+            "request_sha256": "eef112992c6d48ecbc3c2ea6b68f3a7277eb2dc6e093dd3c955237801f403799"
+          }
+        },
+        "main_parameters": "pending: u32, added: u32",
+        "parameter_types": [
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "id": "focus-writing/wardrobe",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "1",
+              "rust"
+            ],
+            "expected": "Coat = rust\nHook #1\n"
+          },
+          {
+            "args": [
+              "19",
+              "Blue wool"
+            ],
+            "expected": "Coat = Blue wool\nHook #19\n"
+          },
+          {
+            "args": [
+              "104",
+              "S-4"
+            ],
+            "expected": "Coat = S-4\nHook #104\n"
+          },
+          {
+            "args": [
+              "8",
+              "Denim"
+            ],
+            "expected": "Coat = Denim\nHook #8\n"
+          },
+          {
+            "args": [
+              "62",
+              "RED"
+            ],
+            "expected": "Coat = RED\nHook #62\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(hook: u32, coat: str) {\n    print(\"Coat = \", coat);\n    print(\"Hook #\", hook)\n}\n",
+            "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(hook: u32, coat: str). Print \"Coat = \" followed by coat on line one. Print \"Hook #\" followed by the hook number on line two.",
+            "request_sha256": "3e4a635e0ee76abad22de8064eaa5eb1fd2ed3c55a4d12a65fa468abc041bbef"
+          },
+          "alternative": {
+            "reference": "fn main(hook: u32, coat: str) {\n    print(\"Coat = {coat}\");\n    print(\"Hook #{hook}\")\n}\n",
+            "source_sha256": "0470485555e8c28d58bbaff7440669e4b856ceb57c7739bd07d1350676d660ad",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main(hook: u32, coat: str). Print \"Coat = \" followed by coat on line one. Print \"Hook #\" followed by the hook number on line two.",
+            "request_sha256": "df7467601581e2fec8ca035cad7fba15fdc84e948e176bf83baddb7b749d7912"
+          }
+        },
+        "main_parameters": "hook: u32, coat: str",
+        "parameter_types": [
+          "u32",
+          "str"
+        ]
+      },
+      {
+        "id": "fresh-writing-v2/flashcard",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "4",
+              "2 + 2?"
+            ],
+            "expected": "Q. 2 + 2?\nA. 4\n"
+          },
+          {
+            "args": [
+              "Paris",
+              "Capital of France?"
+            ],
+            "expected": "Q. Capital of France?\nA. Paris\n"
+          },
+          {
+            "args": [
+              "hot",
+              "Opposite of cold?"
+            ],
+            "expected": "Q. Opposite of cold?\nA. hot\n"
+          },
+          {
+            "args": [
+              "New York",
+              "The Big Apple"
+            ],
+            "expected": "Q. The Big Apple\nA. New York\n"
+          },
+          {
+            "args": [
+              "sí",
+              "Yes in Spanish?"
+            ],
+            "expected": "Q. Yes in Spanish?\nA. sí\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(answer: str, question: str) {\n    print(\"Q. \", question);\n    print(\"A. \", answer)\n}\n",
+            "source_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking answer (str) then question (str). Print a flashcard on two lines. On the first line print \"Q.\", one space and question. On the second print \"A.\", one space and answer. Keep both inputs unchanged.",
+            "request_sha256": "7ed63187a521310b9eade2bb91dab5695f8a18678351b1c9d62013a2e9f69cdf"
+          },
+          "alternative": {
+            "reference": "fn main(answer: str, question: str) {\n    print(\"Q. {question}\");\n    print(\"A. {answer}\")\n}\n",
+            "source_sha256": "6220cd47d32a5e07a2128dfa59522ce4c03dc76baa1cdcb25be5c830c12478df",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nWrite a Blasto program with main taking answer (str) then question (str). Print a flashcard on two lines. On the first line print \"Q.\", one space and question. On the second print \"A.\", one space and answer. Keep both inputs unchanged.",
+            "request_sha256": "85b97b5a143c2f4715f0a843e22dbb09298dd8bf4c28214e8e0782f979616bb8"
+          }
+        },
+        "main_parameters": "answer: str, question: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "mixed-writing/byline",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "Clouds",
+              "Ina"
+            ],
+            "expected": "Clouds\nby Ina\n"
+          },
+          {
+            "args": [
+              "Lost Keys",
+              "Al Fox"
+            ],
+            "expected": "Lost Keys\nby Al Fox\n"
+          },
+          {
+            "args": [
+              "Where?",
+              "M. Wood"
+            ],
+            "expected": "Where?\nby M. Wood\n"
+          },
+          {
+            "args": [
+              "9 Lives",
+              "Nia"
+            ],
+            "expected": "9 Lives\nby Nia\n"
+          },
+          {
+            "args": [
+              "Ice & Snow",
+              "Zoé Green"
+            ],
+            "expected": "Ice & Snow\nby Zoé Green\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by \", author)\n}\n",
+            "source_sha256": "df379254672c92058222332ea1b201dc4218303fa096de454b3959641d0ce93d",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nGive main a title (str) and an author (str). Print the title on one line. On the next line print \"by \" followed by the author.",
+            "request_sha256": "5df715b3ea44af3825eab36d911c0fd83c066b54cafeea378a6e5bcbea5cb611"
+          },
+          "alternative": {
+            "reference": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by {author}\")\n}\n",
+            "source_sha256": "fdd8543556a8404d45cfe5188c25730d0e75e689d096470f5e0bb230ce5dfb73",
+            "user_prompt": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown, tests or explanation. Use the shown spelling for at least one print that joins a literal prefix and a simple name.\n\nGive main a title (str) and an author (str). Print the title on one line. On the next line print \"by \" followed by the author.",
+            "request_sha256": "8079947f85b5d5338a990c484c4fe880d9ededd00f30bad2bc1db82f6049361a"
+          }
+        },
+        "main_parameters": "title: str, author: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      }
+    ],
+    "repair": [
+      {
+        "id": "cards-writing/boarding",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "8",
+              "Wren"
+            ],
+            "expected": "Wren\nPier 8\n"
+          },
+          {
+            "args": [
+              "4A",
+              "Stella"
+            ],
+            "expected": "Stella\nPier 4A\n"
+          },
+          {
+            "args": [
+              "East",
+              "Ô"
+            ],
+            "expected": "Ô\nPier East\n"
+          },
+          {
+            "args": [
+              "C",
+              "New Star"
+            ],
+            "expected": "New Star\nPier C\n"
+          },
+          {
+            "args": [
+              "01",
+              "blue"
+            ],
+            "expected": "blue\nPier 01\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier \", pier)\n}\n",
+            "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier \", pier\n}\n",
+            "request_sha256": "7eb649f74c35a5d2f104b9dbb2c990f6313e2970df7e30773b0573281d2c7b7a",
+            "damaged_source": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier \", pier\n}\n",
+            "editable_span": [
+              53,
+              72
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier {pier}\")\n}\n",
+            "source_sha256": "a0d6d958a6543f001edcf29e1f1e4b3582d7cd164d6d755abd72a024a706dd8d",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier {pier}\"\n}\n",
+            "request_sha256": "7e33db7b8c65c7258c73b86be12b42357034f73b1971e9272a14999a652a808a",
+            "damaged_source": "fn main(pier: str, boat: str) {\n    print(boat);\n    print(\"Pier {pier}\"\n}\n",
+            "editable_span": [
+              53,
+              72
+            ]
+          }
+        },
+        "main_parameters": "pier: str, boat: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "cards-writing/supper",
+        "family": "uppercase-and-label",
+        "cases": [
+          {
+            "args": [
+              "soup",
+              "1"
+            ],
+            "expected": "SOUP\nServes 1\n"
+          },
+          {
+            "args": [
+              "crêpes",
+              "2"
+            ],
+            "expected": "CRêPES\nServes 2\n"
+          },
+          {
+            "args": [
+              "Mac Pie",
+              "3"
+            ],
+            "expected": "MAC PIE\nServes 3\n"
+          },
+          {
+            "args": [
+              "BBQ",
+              "12"
+            ],
+            "expected": "BBQ\nServes 12\n"
+          },
+          {
+            "args": [
+              "米",
+              "4"
+            ],
+            "expected": "米\nServes 4\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves \", portions)\n}\n",
+            "source_sha256": "faa5247f09d1dd15ad953eb25f12362b88566f16fa0c080b846ceeccd14eb69e",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves \", portions\n}\n",
+            "request_sha256": "254e21b47232cdac82c2469a4d4ffc0ec760123812e8f54c04a8a21846e5506a",
+            "damaged_source": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves \", portions\n}\n",
+            "editable_span": [
+              69,
+              94
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves {portions}\")\n}\n",
+            "source_sha256": "7e32e814e8782ea26b47702f93ea857b5c239f838840b94d554780ac5aac2c5d",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves {portions}\"\n}\n",
+            "request_sha256": "b8cfa7da200113f635f11edb32f4dbdaf019ecde4ddaa3caee4c0a03f80b1b46",
+            "damaged_source": "fn main(dish: str, portions: u32) {\n    print(text.upper(dish));\n    print(\"Serves {portions}\"\n}\n",
+            "editable_span": [
+              69,
+              94
+            ]
+          }
+        },
+        "main_parameters": "dish: str, portions: u32",
+        "parameter_types": [
+          "str",
+          "u32"
+        ]
+      },
+      {
+        "id": "cards-writing/locker",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "1"
+            ],
+            "expected": "Keep this key\n#1\n"
+          },
+          {
+            "args": [
+              "18"
+            ],
+            "expected": "Keep this key\n#18\n"
+          },
+          {
+            "args": [
+              "60"
+            ],
+            "expected": "Keep this key\n#60\n"
+          },
+          {
+            "args": [
+              "209"
+            ],
+            "expected": "Keep this key\n#209\n"
+          },
+          {
+            "args": [
+              "5000"
+            ],
+            "expected": "Keep this key\n#5000\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#\", number)\n}\n",
+            "source_sha256": "d0c96260d9e878160b8f68af4ef6e98ad535f68d255af1d75c15f8df7269ea06",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#\", number\n}\n",
+            "request_sha256": "830a698ae90f371caa0f4dea9ca0f379accb9894ff8338623f6d94b4ad20e09a",
+            "damaged_source": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#\", number\n}\n",
+            "editable_span": [
+              55,
+              72
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#{number}\")\n}\n",
+            "source_sha256": "267fc53ecc3deb0257689a139c60671b9b1da3ea7140a55dbc5633e2a665ac47",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#{number}\"\n}\n",
+            "request_sha256": "fa60f1c07e2455219bfc36175501022395023d5b2964dfd5d41461fc92457b31",
+            "damaged_source": "fn main(number: u32) {\n    print(\"Keep this key\");\n    print(\"#{number}\"\n}\n",
+            "editable_span": [
+              55,
+              72
+            ]
+          }
+        },
+        "main_parameters": "number: u32",
+        "parameter_types": [
+          "u32"
+        ]
+      },
+      {
+        "id": "cards-writing/timetable",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "8",
+              "A"
+            ],
+            "expected": "Room A\n8:00\n"
+          },
+          {
+            "args": [
+              "12",
+              "Blue Hall"
+            ],
+            "expected": "Room Blue Hall\n12:00\n"
+          },
+          {
+            "args": [
+              "1",
+              "Ö"
+            ],
+            "expected": "Room Ö\n1:00\n"
+          },
+          {
+            "args": [
+              "19",
+              "4"
+            ],
+            "expected": "Room 4\n19:00\n"
+          },
+          {
+            "args": [
+              "23",
+              "West"
+            ],
+            "expected": "Room West\n23:00\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(hour: u32, room: str) {\n    print(\"Room \", room);\n    print(hour, \":00\")\n}\n",
+            "source_sha256": "f863ea9ababb0b60460d1eecf915c7c1ae291db11f5f6fd86e4be4a8c18e65cf",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(hour: u32, room: str) {\n    print(\"Room \", room;\n    print(hour, \":00\")\n}\n",
+            "request_sha256": "73c03a5b39638c8252c30ef496b9581999564a1ec2cb742eeaed08d8b64f6eab",
+            "damaged_source": "fn main(hour: u32, room: str) {\n    print(\"Room \", room;\n    print(hour, \":00\")\n}\n",
+            "editable_span": [
+              36,
+              55
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(hour: u32, room: str) {\n    print(\"Room {room}\");\n    print(hour, \":00\")\n}\n",
+            "source_sha256": "58171d1bfd2cd2884a925236877e76ee71f4edf25202ff6ca1fed8ea64e6133c",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(hour: u32, room: str) {\n    print(\"Room {room}\";\n    print(hour, \":00\")\n}\n",
+            "request_sha256": "908ab5fdfa61473166e6e51e6d15659fde36744b16129ab41d373e10683d59e5",
+            "damaged_source": "fn main(hour: u32, room: str) {\n    print(\"Room {room}\";\n    print(hour, \":00\")\n}\n",
+            "editable_span": [
+              36,
+              55
+            ]
+          }
+        },
+        "main_parameters": "hour: u32, room: str",
+        "parameter_types": [
+          "u32",
+          "str"
+        ]
+      },
+      {
+        "id": "cards-writing/inventory",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "2",
+              "1"
+            ],
+            "expected": "Sold 1\nLeft 1\n"
+          },
+          {
+            "args": [
+              "9",
+              "9"
+            ],
+            "expected": "Sold 9\nLeft 0\n"
+          },
+          {
+            "args": [
+              "10",
+              "2"
+            ],
+            "expected": "Sold 2\nLeft 8\n"
+          },
+          {
+            "args": [
+              "31",
+              "4"
+            ],
+            "expected": "Sold 4\nLeft 27\n"
+          },
+          {
+            "args": [
+              "120",
+              "20"
+            ],
+            "expected": "Sold 20\nLeft 100\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(stock: u32, sold: u32) {\n    print(\"Sold \", sold);\n    print(\"Left \", stock - sold)\n}\n",
+            "source_sha256": "ec732dbbd64e344c1fa59a0d6dd9b9ccb0dea02d1045f4e7bf09fd147fc1b387",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(stock: u32, sold: u32) {\n    print(\"Sold \", sold;\n    print(\"Left \", stock - sold)\n}\n",
+            "request_sha256": "d4668cac715eb3edbc410242688676ea5df210049737913376815c54e9dc215b",
+            "damaged_source": "fn main(stock: u32, sold: u32) {\n    print(\"Sold \", sold;\n    print(\"Left \", stock - sold)\n}\n",
+            "editable_span": [
+              37,
+              56
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(stock: u32, sold: u32) {\n    print(\"Sold {sold}\");\n    print(\"Left \", stock - sold)\n}\n",
+            "source_sha256": "02f421a4cde814077a41ae67e7cf43063281cafb834e30d0825e450808705cd1",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(stock: u32, sold: u32) {\n    print(\"Sold {sold}\";\n    print(\"Left \", stock - sold)\n}\n",
+            "request_sha256": "75050bfc1f9afa76ab463de8d947cab44c7815586007c1db1e7404aa650d4f12",
+            "damaged_source": "fn main(stock: u32, sold: u32) {\n    print(\"Sold {sold}\";\n    print(\"Left \", stock - sold)\n}\n",
+            "editable_span": [
+              37,
+              56
+            ]
+          }
+        },
+        "main_parameters": "stock: u32, sold: u32",
+        "parameter_types": [
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "id": "focus-writing/playbill",
+        "family": "uppercase-and-label",
+        "cases": [
+          {
+            "args": [
+              "Moon",
+              "Ali"
+            ],
+            "expected": "MOON\nStarring Ali\n"
+          },
+          {
+            "args": [
+              "Act One",
+              "Bea L."
+            ],
+            "expected": "ACT ONE\nStarring Bea L.\n"
+          },
+          {
+            "args": [
+              "run!",
+              "Kit"
+            ],
+            "expected": "RUN!\nStarring Kit\n"
+          },
+          {
+            "args": [
+              "Up & Away",
+              "DJ Max"
+            ],
+            "expected": "UP & AWAY\nStarring DJ Max\n"
+          },
+          {
+            "args": [
+              "NOON",
+              "ria"
+            ],
+            "expected": "NOON\nStarring ria\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring \", actor)\n}\n",
+            "source_sha256": "15b036da1fa7544c8cf6c600de1cd8f8c580f2dcb51634e336ec8840b3fdd294",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring \", actor\n}\n",
+            "request_sha256": "8bc49815d39d16ea864fb627ebf098c67c9901ef5dd80245d7d7b9ce43c356c7",
+            "damaged_source": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring \", actor\n}\n",
+            "editable_span": [
+              66,
+              90
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring {actor}\")\n}\n",
+            "source_sha256": "b5c1737da9b6cbd4abfb5ea494399d5c064d0870d50b1b85eefeed9ac5b76a72",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring {actor}\"\n}\n",
+            "request_sha256": "d9521c40b1d4f9ff2edbba66a4c39d7d8345fbeb8dd6e28e8329e91d7a48669a",
+            "damaged_source": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring {actor}\"\n}\n",
+            "editable_span": [
+              66,
+              90
+            ]
+          }
+        },
+        "main_parameters": "show: str, actor: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "focus-writing/backlog",
+        "family": "arithmetic-and-label",
+        "cases": [
+          {
+            "args": [
+              "0",
+              "9"
+            ],
+            "expected": "Before 0\nAfter 9\n"
+          },
+          {
+            "args": [
+              "13",
+              "0"
+            ],
+            "expected": "Before 13\nAfter 13\n"
+          },
+          {
+            "args": [
+              "8",
+              "7"
+            ],
+            "expected": "Before 8\nAfter 15\n"
+          },
+          {
+            "args": [
+              "120",
+              "42"
+            ],
+            "expected": "Before 120\nAfter 162\n"
+          },
+          {
+            "args": [
+              "1",
+              "1"
+            ],
+            "expected": "Before 1\nAfter 2\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(pending: u32, added: u32) {\n    print(\"Before \", pending);\n    print(\"After \", pending + added)\n}\n",
+            "source_sha256": "c5a412ceb65ae3654877a51643253ae7224c7804261103f71321e04c43b6bcf8",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(pending: u32, added: u32) {\n    print(\"Before \", pending;\n    print(\"After \", pending + added)\n}\n",
+            "request_sha256": "06089844b474d2aa5a6e5bc848a57d1ce2a60d6708f0336f40fdc9aa849d02c4",
+            "damaged_source": "fn main(pending: u32, added: u32) {\n    print(\"Before \", pending;\n    print(\"After \", pending + added)\n}\n",
+            "editable_span": [
+              40,
+              64
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(pending: u32, added: u32) {\n    print(\"Before {pending}\");\n    print(\"After \", pending + added)\n}\n",
+            "source_sha256": "48d30b0756aa7e36868c19199ff64b523235577d71306c1ae8b66150f1166dfa",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(pending: u32, added: u32) {\n    print(\"Before {pending}\";\n    print(\"After \", pending + added)\n}\n",
+            "request_sha256": "ec7d4af7570c3600b5b078319c994bab0ffeccd8c7f40067073acbad27b3f842",
+            "damaged_source": "fn main(pending: u32, added: u32) {\n    print(\"Before {pending}\";\n    print(\"After \", pending + added)\n}\n",
+            "editable_span": [
+              40,
+              64
+            ]
+          }
+        },
+        "main_parameters": "pending: u32, added: u32",
+        "parameter_types": [
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "id": "focus-writing/wardrobe",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "1",
+              "rust"
+            ],
+            "expected": "Coat = rust\nHook #1\n"
+          },
+          {
+            "args": [
+              "19",
+              "Blue wool"
+            ],
+            "expected": "Coat = Blue wool\nHook #19\n"
+          },
+          {
+            "args": [
+              "104",
+              "S-4"
+            ],
+            "expected": "Coat = S-4\nHook #104\n"
+          },
+          {
+            "args": [
+              "8",
+              "Denim"
+            ],
+            "expected": "Coat = Denim\nHook #8\n"
+          },
+          {
+            "args": [
+              "62",
+              "RED"
+            ],
+            "expected": "Coat = RED\nHook #62\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(hook: u32, coat: str) {\n    print(\"Coat = \", coat);\n    print(\"Hook #\", hook)\n}\n",
+            "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(hook: u32, coat: str) {\n    print(\"Coat = \", coat;\n    print(\"Hook #\", hook)\n}\n",
+            "request_sha256": "b1ab10a1ef51fd0d083cf3b72565a091c0f5b70e09ea8043bf90a1a1cac84a26",
+            "damaged_source": "fn main(hook: u32, coat: str) {\n    print(\"Coat = \", coat;\n    print(\"Hook #\", hook)\n}\n",
+            "editable_span": [
+              36,
+              57
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(hook: u32, coat: str) {\n    print(\"Coat = {coat}\");\n    print(\"Hook #{hook}\")\n}\n",
+            "source_sha256": "0470485555e8c28d58bbaff7440669e4b856ceb57c7739bd07d1350676d660ad",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(hook: u32, coat: str) {\n    print(\"Coat = {coat}\";\n    print(\"Hook #{hook}\")\n}\n",
+            "request_sha256": "947a40079d2f11f7e78f812a632a1262b56d473a4de4c8fd3b0ceb343a8af872",
+            "damaged_source": "fn main(hook: u32, coat: str) {\n    print(\"Coat = {coat}\";\n    print(\"Hook #{hook}\")\n}\n",
+            "editable_span": [
+              36,
+              57
+            ]
+          }
+        },
+        "main_parameters": "hook: u32, coat: str",
+        "parameter_types": [
+          "u32",
+          "str"
+        ]
+      },
+      {
+        "id": "fresh-writing-v2/flashcard",
+        "family": "two-labels",
+        "cases": [
+          {
+            "args": [
+              "4",
+              "2 + 2?"
+            ],
+            "expected": "Q. 2 + 2?\nA. 4\n"
+          },
+          {
+            "args": [
+              "Paris",
+              "Capital of France?"
+            ],
+            "expected": "Q. Capital of France?\nA. Paris\n"
+          },
+          {
+            "args": [
+              "hot",
+              "Opposite of cold?"
+            ],
+            "expected": "Q. Opposite of cold?\nA. hot\n"
+          },
+          {
+            "args": [
+              "New York",
+              "The Big Apple"
+            ],
+            "expected": "Q. The Big Apple\nA. New York\n"
+          },
+          {
+            "args": [
+              "sí",
+              "Yes in Spanish?"
+            ],
+            "expected": "Q. Yes in Spanish?\nA. sí\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(answer: str, question: str) {\n    print(\"Q. \", question);\n    print(\"A. \", answer)\n}\n",
+            "source_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(answer: str, question: str) {\n    print(\"Q. \", question;\n    print(\"A. \", answer)\n}\n",
+            "request_sha256": "758b3ead8e3f627d77726c3108ba9a39c3147c3330162e69266065dc583166e1",
+            "damaged_source": "fn main(answer: str, question: str) {\n    print(\"Q. \", question;\n    print(\"A. \", answer)\n}\n",
+            "editable_span": [
+              42,
+              63
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(answer: str, question: str) {\n    print(\"Q. {question}\");\n    print(\"A. {answer}\")\n}\n",
+            "source_sha256": "6220cd47d32a5e07a2128dfa59522ce4c03dc76baa1cdcb25be5c830c12478df",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(answer: str, question: str) {\n    print(\"Q. {question}\";\n    print(\"A. {answer}\")\n}\n",
+            "request_sha256": "fab9e55d556112499d33e2c014eb8cccd5d5bd10de86f7a62d5a629dbdabb2bb",
+            "damaged_source": "fn main(answer: str, question: str) {\n    print(\"Q. {question}\";\n    print(\"A. {answer}\")\n}\n",
+            "editable_span": [
+              42,
+              63
+            ]
+          }
+        },
+        "main_parameters": "answer: str, question: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "id": "mixed-writing/byline",
+        "family": "plain-line-and-label",
+        "cases": [
+          {
+            "args": [
+              "Clouds",
+              "Ina"
+            ],
+            "expected": "Clouds\nby Ina\n"
+          },
+          {
+            "args": [
+              "Lost Keys",
+              "Al Fox"
+            ],
+            "expected": "Lost Keys\nby Al Fox\n"
+          },
+          {
+            "args": [
+              "Where?",
+              "M. Wood"
+            ],
+            "expected": "Where?\nby M. Wood\n"
+          },
+          {
+            "args": [
+              "9 Lives",
+              "Nia"
+            ],
+            "expected": "9 Lives\nby Nia\n"
+          },
+          {
+            "args": [
+              "Ice & Snow",
+              "Zoé Green"
+            ],
+            "expected": "Ice & Snow\nby Zoé Green\n"
+          }
+        ],
+        "arms": {
+          "baseline": {
+            "reference": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by \", author)\n}\n",
+            "source_sha256": "df379254672c92058222332ea1b201dc4218303fa096de454b3959641d0ce93d",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(title: str, author: str) {\n    print(title);\n    print(\"by \", author\n}\n",
+            "request_sha256": "f54d6dc620df683a46fe22478c698565d27afbdabdf51fce801ce80dea7b9ab8",
+            "damaged_source": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by \", author\n}\n",
+            "editable_span": [
+              57,
+              76
+            ]
+          },
+          "alternative": {
+            "reference": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by {author}\")\n}\n",
+            "source_sha256": "fdd8543556a8404d45cfe5188c25730d0e75e689d096470f5e0bb230ce5dfb73",
+            "user_prompt": "The first print that joins a literal prefix and a simple name is missing its closing parenthesis. Restore that one character. Return the complete Blasto source without Markdown or explanation. Preserve all other code and whitespace.\n\nfn main(title: str, author: str) {\n    print(title);\n    print(\"by {author}\"\n}\n",
+            "request_sha256": "12dcd6a43a83222c82b1c365579787839ed9bee079e88aa6ed8f9192e28a719b",
+            "damaged_source": "fn main(title: str, author: str) {\n    print(title);\n    print(\"by {author}\"\n}\n",
+            "editable_span": [
+              57,
+              76
+            ]
+          }
+        },
+        "main_parameters": "title: str, author: str",
+        "parameter_types": [
+          "str",
+          "str"
+        ]
+      }
+    ]
+  },
+  "scoring": {
+    "reading": "Stopped, exact UTF-8 output with one optional final LF. No fence removal.",
+    "writing": "Stopped, at least one exercised label-plus-name output uses the required spelling, safe inspection, native and WASI first-answer build and exit zero with exact stdout including final LF for every saved input, exact main signature and required helper/loop behavior. Builds and complete programs counted separately.",
+    "repair": "Remove the last ')' at the first eligible call in both versions. Ask once to restore it. Protect every byte outside that call, require the replacement span to be one eligible print call, and require safe inspection and every saved output exactly on native and WASI. Record exact restoration both raw and after the same optional outer-fence removal as writing.",
+    "extract": "Remove at most one complete bare or blasto Markdown fence on lines of its own for program replies, preserving interior bytes.",
+    "spacing": "For reading, compare after removal of at most one final LF from the reply. For writing and repair, compare each available successful target execution independently. Pair ordered lines with identical non-space bytes and count missing ASCII spaces in corresponding byte gaps. This is a lower bound when characters other than spaces also differ.",
+    "lines": "Count surplus LF-delimited physical lines per target. Empty stdout has zero lines. One trailing LF terminates the last line.",
+    "pairing": "All selected IDs remain in the denominator, including missing, truncated, unsafe and failed replies. Count baseline-only and alternative-only successes, both and neither. Report prompt and completion tokens and their combined total per successful task, and family counts. Use the exact two-sided sign test on discordant pairs descriptively.",
+    "compiler_correction": "No compiler correction or model retry is planned. Lower only the alternative spelling to the pinned compiler form.",
+    "decision": "Keep for a clear overall lack of improvement or consequential regressions. Advance only for independent confirmation if both reading and writing improve with no loss in safe repair or verified behavior. Defer for conflicting evidence or an execution blocker. Shared public families limit inference. The first run is exploratory and is never repeated to improve scores."
+  }
+}

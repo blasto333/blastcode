@@ -1,0 +1,836 @@
+{
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "scope": "print(\"nonempty brace-free ordinary literal prefix\", simple_ascii_name)",
+  "corpora": [
+    {
+      "path": "benchmarks/open-model/focus-train.json",
+      "kind": "training",
+      "sha256": "693806fdeb1be59671bc8c723931d011d233652ac3447ec72586de389b569f09",
+      "rows": 192,
+      "eligible": 9,
+      "excluded": {
+        "training_row": 192
+      }
+    },
+    {
+      "path": "benchmarks/open-model/read-train.json",
+      "kind": "training",
+      "sha256": "964fb0f0774564063a2d8f9eab861d2474fe901be2a4b8d31790c9174baa0d50",
+      "rows": 96,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 96
+      }
+    },
+    {
+      "path": "benchmarks/open-model/text-train.json",
+      "kind": "training",
+      "sha256": "25e0bd0e6a276d6698f195df0b8a6a932b702781826402b91e3032fca8cf2457",
+      "rows": 64,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 64
+      }
+    },
+    {
+      "path": "benchmarks/open-model/train.json",
+      "kind": "training",
+      "sha256": "a8b51817e503252b18fc4bd39d5874a80960bb87ea7011df6371d6feb602a638",
+      "rows": 48,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 48
+      }
+    },
+    {
+      "path": "benchmarks/open-model/training-v2/helpers/decisions.json",
+      "kind": "training",
+      "sha256": "b67fac7b43cd62d7e08adf2361b5dc0d850076edd2bc22b2666622c0ad4b9e5a",
+      "rows": 12,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/training-v2/helpers/namespaces.json",
+      "kind": "training",
+      "sha256": "1e28a0ed5a648b1dc15d31f8a1e9aa5754da6f5935a23df697959d1e437e0ee1",
+      "rows": 12,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/training-v2/helpers/pure.json",
+      "kind": "training",
+      "sha256": "b9f086c28d2ba907575ee8bf2d831c1be489fcbbdaf9eb348f3e12c0dfb23a18",
+      "rows": 12,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/training-v2/helpers/text.json",
+      "kind": "training",
+      "sha256": "ba399c1150813d3cee69763eb3d1b84202fde9d2cb63ec7b731e0eac41304727",
+      "rows": 12,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/training-v2/loops/read-train.json",
+      "kind": "training",
+      "sha256": "2bd8138197954ca6805dcbe5f66738e1e77c975237012991fad8fb32cb479012",
+      "rows": 48,
+      "eligible": 0,
+      "excluded": {
+        "training_row": 48
+      }
+    },
+    {
+      "path": "benchmarks/open-model/blind-reading.json",
+      "kind": "reading",
+      "sha256": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+      "rows": 32,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 32
+      }
+    },
+    {
+      "path": "benchmarks/open-model/cards-reading.json",
+      "kind": "reading",
+      "sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "rows": 32,
+      "eligible": 2,
+      "excluded": {
+        "other_print_shape": 10,
+        "no_target_site": 20
+      }
+    },
+    {
+      "path": "benchmarks/open-model/compose-reading.json",
+      "kind": "reading",
+      "sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "rows": 16,
+      "eligible": 4,
+      "excluded": {
+        "no_target_site": 9,
+        "other_print_shape": 3
+      }
+    },
+    {
+      "path": "benchmarks/open-model/focus-reading.json",
+      "kind": "reading",
+      "sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "rows": 32,
+      "eligible": 2,
+      "excluded": {
+        "no_target_site": 24,
+        "other_print_shape": 6
+      }
+    },
+    {
+      "path": "benchmarks/open-model/fresh-reading.json",
+      "kind": "reading",
+      "sha256": "357d2c72eb28a4c9f612134d72e3d791716e5ef29d5d3e4868d4e306a5242610",
+      "rows": 24,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 24
+      }
+    },
+    {
+      "path": "benchmarks/open-model/fresh-reading-v2/reading.json",
+      "kind": "reading",
+      "sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "rows": 32,
+      "eligible": 3,
+      "excluded": {
+        "no_target_site": 16,
+        "other_print_shape": 13
+      }
+    },
+    {
+      "path": "benchmarks/open-model/labels-reading.json",
+      "kind": "reading",
+      "sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "rows": 16,
+      "eligible": 2,
+      "excluded": {
+        "other_print_shape": 5,
+        "no_target_site": 9
+      }
+    },
+    {
+      "path": "benchmarks/open-model/mixed-reading.json",
+      "kind": "reading",
+      "sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+      "rows": 32,
+      "eligible": 4,
+      "excluded": {
+        "no_target_site": 16,
+        "other_print_shape": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/paired-reading.json",
+      "kind": "reading",
+      "sha256": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "rows": 32,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 32
+      }
+    },
+    {
+      "path": "benchmarks/open-model/reading.json",
+      "kind": "reading",
+      "sha256": "f75e3ab99cc1899a4b4f74d3d9928879604118baf57cc1d7c382fd36b4817b91",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 16
+      }
+    },
+    {
+      "path": "benchmarks/open-model/blind-writing.json",
+      "kind": "writing",
+      "sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+      "rows": 32,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 32
+      }
+    },
+    {
+      "path": "benchmarks/open-model/cards-writing.json",
+      "kind": "writing",
+      "sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "rows": 32,
+      "eligible": 5,
+      "excluded": {
+        "no_target_site": 21,
+        "other_print_shape": 6
+      }
+    },
+    {
+      "path": "benchmarks/open-model/compose-writing.json",
+      "kind": "writing",
+      "sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 8,
+        "other_print_shape": 8
+      }
+    },
+    {
+      "path": "benchmarks/open-model/focus-writing.json",
+      "kind": "writing",
+      "sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "rows": 32,
+      "eligible": 3,
+      "excluded": {
+        "other_print_shape": 7,
+        "no_target_site": 22
+      }
+    },
+    {
+      "path": "benchmarks/open-model/fresh-writing.json",
+      "kind": "writing",
+      "sha256": "abd05b76a9e221cdbf9cb82b07996c58265dacf5fbfe30dac9647e0bc37dde98",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_reference_source": 16
+      }
+    },
+    {
+      "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+      "kind": "writing",
+      "sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "rows": 32,
+      "eligible": 1,
+      "excluded": {
+        "other_print_shape": 6,
+        "no_target_site": 25
+      }
+    },
+    {
+      "path": "benchmarks/open-model/header-writing.json",
+      "kind": "writing",
+      "sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 11,
+        "other_print_shape": 5
+      }
+    },
+    {
+      "path": "benchmarks/open-model/holdout.json",
+      "kind": "writing",
+      "sha256": "ab15e3d2d86c210a05d62b196b183ba476d73eb2d8db5500d884187ab9ce92a6",
+      "rows": 8,
+      "eligible": 0,
+      "excluded": {
+        "no_reference_source": 8
+      }
+    },
+    {
+      "path": "benchmarks/open-model/labels-writing.json",
+      "kind": "writing",
+      "sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "rows": 24,
+      "eligible": 0,
+      "excluded": {
+        "other_print_shape": 12,
+        "no_target_site": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/mixed-writing.json",
+      "kind": "writing",
+      "sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "rows": 32,
+      "eligible": 1,
+      "excluded": {
+        "no_target_site": 24,
+        "other_print_shape": 7
+      }
+    },
+    {
+      "path": "benchmarks/open-model/paired-writing.json",
+      "kind": "writing",
+      "sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "rows": 32,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 32
+      }
+    },
+    {
+      "path": "benchmarks/open-model/print-writing.json",
+      "kind": "writing",
+      "sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "rows": 24,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 16,
+        "other_print_shape": 8
+      }
+    },
+    {
+      "path": "benchmarks/open-model/probes.json",
+      "kind": "writing",
+      "sha256": "dcdecaf176087d3db0df9c6ecba8c9b5241d4aea1bfd52184d59c06961bb264b",
+      "rows": 4,
+      "eligible": 0,
+      "excluded": {
+        "no_reference_source": 4
+      }
+    },
+    {
+      "path": "benchmarks/open-model/spacing-writing.json",
+      "kind": "writing",
+      "sha256": "168b834c48e48442a4b4533a850b5f116dc747c083b369b1fafcd79da89679a7",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "other_print_shape": 8,
+        "no_target_site": 8
+      }
+    },
+    {
+      "path": "benchmarks/open-model/tasks.json",
+      "kind": "writing",
+      "sha256": "2b90912eae18727c4e632da2cf1163ea167cc728ed1c3706154d242d2faf67b1",
+      "rows": 12,
+      "eligible": 0,
+      "excluded": {
+        "no_reference_source": 12
+      }
+    },
+    {
+      "path": "benchmarks/open-model/text-transfer.json",
+      "kind": "writing",
+      "sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 16
+      }
+    },
+    {
+      "path": "benchmarks/open-model/text-writing.json",
+      "kind": "writing",
+      "sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+      "rows": 16,
+      "eligible": 0,
+      "excluded": {
+        "no_target_site": 16
+      }
+    }
+  ],
+  "selected": {
+    "reading": [
+      {
+        "key": "cards-reading/postcard",
+        "path": "benchmarks/open-model/cards-reading.json",
+        "id": "postcard",
+        "family": "two-labels",
+        "source_sha256": "f12908211ce69d8e996b16373b113bbf0f17f0d9cfcd8edf263b2be4ef9fe71b",
+        "row_sha256": "7daa509028755e4fd4626dd3c703a803bc54c928b32e1921e6dcfc8aa58afdb8",
+        "target_lines": [
+          2,
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "cards-reading/photos",
+        "path": "benchmarks/open-model/cards-reading.json",
+        "id": "photos",
+        "family": "lines-in-loop",
+        "source_sha256": "912dea17dc156f8a77f89c41b582f13e7c09460d670f4f3358bdf5c0c02f94cb",
+        "row_sha256": "d1087b120437a142ff0a9cdaca8d467a042b26a58135a37d0bbd9338f9b18d66",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "compose-reading/lockerkey",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "id": "lockerkey",
+        "family": "choice-and-label",
+        "source_sha256": "4170b24d61f018f2c19e3ac599cc7043cc7311fe3a200340a09d322e1198c418",
+        "row_sha256": "58f7f6c37c8bdafb1d3d9e24b6fd84fbb70f658bd7fda88a338fb0d84364e970",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "compose-reading/cushions",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "id": "cushions",
+        "family": "arithmetic-and-label",
+        "source_sha256": "cf536d495cc804424bcee3271ba56a221fe2fa71c4bb40b7b3e2e07795ea4b04",
+        "row_sha256": "3b57ba0a572e92f7332100b858f56b79b6c1af61678f29ef0e2aca139fa67831",
+        "target_lines": [
+          7
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "compose-reading/mealprep",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "id": "mealprep",
+        "family": "lines-in-loop",
+        "source_sha256": "18308b088403bf2697dfa790406251db3e82bfb8056504d0c103a36343720341",
+        "row_sha256": "08135fc4d8330073b3dc0e85c3fc5693d38f016e9941bc3d0c01c1ca8e7cc6a1",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "compose-reading/drumroll",
+        "path": "benchmarks/open-model/compose-reading.json",
+        "id": "drumroll",
+        "family": "lines-in-loop",
+        "source_sha256": "e1ac97bcbe7eeaa20d24941c8f1aed6a71d3d460e22a8c5ddc7946d4f69fe233",
+        "row_sha256": "124c38cfba0f9de2ba19fb9d193e87aef0a133ca91bdf5dce10355ddf35e3b06",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "focus-reading/locker",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "id": "locker",
+        "family": "choice-and-label",
+        "source_sha256": "b82ef61146b90ce7f9e14266df4c6de74d2b9144da762c858ed969a56f171255",
+        "row_sha256": "0ae7dabc1ac7bf44df69b5a71804907d27ac493d9305b69aea64ead0a8c251cb",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "focus-reading/flowers",
+        "path": "benchmarks/open-model/focus-reading.json",
+        "id": "flowers",
+        "family": "lines-in-loop",
+        "source_sha256": "555881115bc72854366fe57a1fd5ac04ac6d9a2c25d9d3ab2a4b81543dd37d18",
+        "row_sha256": "d2ffcc9c93cb4d79b5b77c2daa986852d1def31dffdcea158e22d17cfccbcb44",
+        "target_lines": [
+          4
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "fresh-reading-v2/pancakes",
+        "path": "benchmarks/open-model/fresh-reading-v2/reading.json",
+        "id": "pancakes",
+        "family": "arithmetic-and-label",
+        "source_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+        "row_sha256": "c4766a6e0372f9ae72f2cce7fd96fe8d5cf210ed308e71fd5bd8720f7b9076b0",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "fresh-reading-v2/earbuds",
+        "path": "benchmarks/open-model/fresh-reading-v2/reading.json",
+        "id": "earbuds",
+        "family": "choice-and-label",
+        "source_sha256": "11ac279a086a0c6274c6cc53672b51d855197685022d2c1f4f9ca8353e4c5e6c",
+        "row_sha256": "fbb8c16b95265f754d56bdfb8df1452729f39c14d178ff6dc5a71561fa9cb9cc",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "fresh-reading-v2/nursedesk",
+        "path": "benchmarks/open-model/fresh-reading-v2/reading.json",
+        "id": "nursedesk",
+        "family": "choice-and-label",
+        "source_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+        "row_sha256": "44e426079012f9ece78c30802900b385cd0fad8b84d98be5c4723ee8077a06c0",
+        "target_lines": [
+          5
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "labels-reading/handle",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "id": "handle",
+        "family": "transformed-text",
+        "source_sha256": "03e41ddd0a8812393f08621d7391387753f7f7d7a825770cd64db71cd04df22f",
+        "row_sha256": "37c76424524bebc05774dabc46f251996bbf14495d228388a507ee22a1fe2713",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "labels-reading/parcel",
+        "path": "benchmarks/open-model/labels-reading.json",
+        "id": "parcel",
+        "family": "transformed-text",
+        "source_sha256": "ef56e3c94edbfb7fbff4c9ee1dde9807f3773c2349b74ac2cd36d0c6bfd60f71",
+        "row_sha256": "c0ed55e45616693cab9c4e2619dc855259e9fa060c2d5fbc83a4b7b8c9f386a3",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "mixed-reading/parcel",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "id": "parcel",
+        "family": "choice-and-label",
+        "source_sha256": "b5e25a31b56fbbd784f368185e3e2b8d6c61f5637d1d24e594e7b48ffc887d1c",
+        "row_sha256": "00a1f3c7fee7f705f8a89b36de1f0cd29cd14a7ee9aa166fda0cdea2b72b2ad9",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "mixed-reading/choir",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "id": "choir",
+        "family": "arithmetic-and-label",
+        "source_sha256": "f2d9dda73ef9890b2392f26800f7cb9f4ae12a522f24e495562209abeaa9426b",
+        "row_sha256": "37fabf8b7f0e85ec0c1d1254318cd9e272842ae345c4f45aaa085ee3ecfba628",
+        "target_lines": [
+          7
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "mixed-reading/rental",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "id": "rental",
+        "family": "choice-and-label",
+        "source_sha256": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+        "row_sha256": "e09efcc0fc112607105ba6e70431c3b8c49534f98f27ecb39bf4587b0078de76",
+        "target_lines": [
+          8
+        ],
+        "saved_inputs": 1
+      },
+      {
+        "key": "mixed-reading/tips",
+        "path": "benchmarks/open-model/mixed-reading.json",
+        "id": "tips",
+        "family": "loop-accumulator",
+        "source_sha256": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+        "row_sha256": "a7f5ea345cf7fa9c5cec9df2986c72b2565930c82d1233e2b3ba312f2cd58ac0",
+        "target_lines": [
+          6
+        ],
+        "saved_inputs": 1
+      }
+    ],
+    "writing": [
+      {
+        "key": "cards-writing/boarding",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "boarding",
+        "family": "plain-line-and-label",
+        "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+        "row_sha256": "90fc4cd23900049f38d7a89fe9d3ddfd831b77cbe4020411c6dd5a3e1c0aee7e",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/supper",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "supper",
+        "family": "uppercase-and-label",
+        "source_sha256": "faa5247f09d1dd15ad953eb25f12362b88566f16fa0c080b846ceeccd14eb69e",
+        "row_sha256": "d7b3f5a235b50ffed06f54df03a3afc9ddf7c314be0e2883e9a7cff6f5a54b17",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/locker",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "locker",
+        "family": "plain-line-and-label",
+        "source_sha256": "d0c96260d9e878160b8f68af4ef6e98ad535f68d255af1d75c15f8df7269ea06",
+        "row_sha256": "f37b88c3cd63a7bcdbe50ce42dfbeaecbb1e04c6c02a0ff60a13b04d2567bafa",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/timetable",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "timetable",
+        "family": "two-labels",
+        "source_sha256": "f863ea9ababb0b60460d1eecf915c7c1ae291db11f5f6fd86e4be4a8c18e65cf",
+        "row_sha256": "8da36f46c980b8535fe7732426c636dc88a8eee187aaeb498f920788b17dd978",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/inventory",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "inventory",
+        "family": "arithmetic-and-label",
+        "source_sha256": "ec732dbbd64e344c1fa59a0d6dd9b9ccb0dea02d1045f4e7bf09fd147fc1b387",
+        "row_sha256": "56761c350c8f81ddd70f9911e4fa62ced0553842ea054f19afdc1662410060ec",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/playbill",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "playbill",
+        "family": "uppercase-and-label",
+        "source_sha256": "15b036da1fa7544c8cf6c600de1cd8f8c580f2dcb51634e336ec8840b3fdd294",
+        "row_sha256": "280157fab9bf16c28713e3c29c79148547209e634d51e34ce7b0bf9aba670603",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/backlog",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "backlog",
+        "family": "arithmetic-and-label",
+        "source_sha256": "c5a412ceb65ae3654877a51643253ae7224c7804261103f71321e04c43b6bcf8",
+        "row_sha256": "25eb1f22043b960c810b8d9bea0bb63deb9119a211cfca2338de8d8519a15155",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/wardrobe",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "wardrobe",
+        "family": "two-labels",
+        "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+        "row_sha256": "1af3a9b40650e0d05cfaec881f42f7904e28b1833aa39df8e323a6829b663144",
+        "target_lines": [
+          2,
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "fresh-writing-v2/flashcard",
+        "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+        "id": "flashcard",
+        "family": "two-labels",
+        "source_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+        "row_sha256": "652ee8ac24b6d2c94a525b5464da088c761667884b849c54f9993dec12090af5",
+        "target_lines": [
+          2,
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "mixed-writing/byline",
+        "path": "benchmarks/open-model/mixed-writing.json",
+        "id": "byline",
+        "family": "plain-line-and-label",
+        "source_sha256": "df379254672c92058222332ea1b201dc4218303fa096de454b3959641d0ce93d",
+        "row_sha256": "0cd4b1a0c215ffdcd3cb30c88c86410e8319acb0db4afe425574a11c609f5f24",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      }
+    ],
+    "repair": [
+      {
+        "key": "cards-writing/boarding",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "boarding",
+        "family": "plain-line-and-label",
+        "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+        "row_sha256": "90fc4cd23900049f38d7a89fe9d3ddfd831b77cbe4020411c6dd5a3e1c0aee7e",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/supper",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "supper",
+        "family": "uppercase-and-label",
+        "source_sha256": "faa5247f09d1dd15ad953eb25f12362b88566f16fa0c080b846ceeccd14eb69e",
+        "row_sha256": "d7b3f5a235b50ffed06f54df03a3afc9ddf7c314be0e2883e9a7cff6f5a54b17",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/locker",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "locker",
+        "family": "plain-line-and-label",
+        "source_sha256": "d0c96260d9e878160b8f68af4ef6e98ad535f68d255af1d75c15f8df7269ea06",
+        "row_sha256": "f37b88c3cd63a7bcdbe50ce42dfbeaecbb1e04c6c02a0ff60a13b04d2567bafa",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/timetable",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "timetable",
+        "family": "two-labels",
+        "source_sha256": "f863ea9ababb0b60460d1eecf915c7c1ae291db11f5f6fd86e4be4a8c18e65cf",
+        "row_sha256": "8da36f46c980b8535fe7732426c636dc88a8eee187aaeb498f920788b17dd978",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "cards-writing/inventory",
+        "path": "benchmarks/open-model/cards-writing.json",
+        "id": "inventory",
+        "family": "arithmetic-and-label",
+        "source_sha256": "ec732dbbd64e344c1fa59a0d6dd9b9ccb0dea02d1045f4e7bf09fd147fc1b387",
+        "row_sha256": "56761c350c8f81ddd70f9911e4fa62ced0553842ea054f19afdc1662410060ec",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/playbill",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "playbill",
+        "family": "uppercase-and-label",
+        "source_sha256": "15b036da1fa7544c8cf6c600de1cd8f8c580f2dcb51634e336ec8840b3fdd294",
+        "row_sha256": "280157fab9bf16c28713e3c29c79148547209e634d51e34ce7b0bf9aba670603",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/backlog",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "backlog",
+        "family": "arithmetic-and-label",
+        "source_sha256": "c5a412ceb65ae3654877a51643253ae7224c7804261103f71321e04c43b6bcf8",
+        "row_sha256": "25eb1f22043b960c810b8d9bea0bb63deb9119a211cfca2338de8d8519a15155",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "focus-writing/wardrobe",
+        "path": "benchmarks/open-model/focus-writing.json",
+        "id": "wardrobe",
+        "family": "two-labels",
+        "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+        "row_sha256": "1af3a9b40650e0d05cfaec881f42f7904e28b1833aa39df8e323a6829b663144",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "fresh-writing-v2/flashcard",
+        "path": "benchmarks/open-model/fresh-writing-v2/tasks.json",
+        "id": "flashcard",
+        "family": "two-labels",
+        "source_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+        "row_sha256": "652ee8ac24b6d2c94a525b5464da088c761667884b849c54f9993dec12090af5",
+        "target_lines": [
+          2
+        ],
+        "saved_inputs": 5
+      },
+      {
+        "key": "mixed-writing/byline",
+        "path": "benchmarks/open-model/mixed-writing.json",
+        "id": "byline",
+        "family": "plain-line-and-label",
+        "source_sha256": "df379254672c92058222332ea1b201dc4218303fa096de454b3959641d0ce93d",
+        "row_sha256": "0cd4b1a0c215ffdcd3cb30c88c86410e8319acb0db4afe425574a11c609f5f24",
+        "target_lines": [
+          3
+        ],
+        "saved_inputs": 5
+      }
+    ]
+  }
+}
