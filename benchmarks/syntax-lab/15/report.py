@@ -9,7 +9,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from execute import cases, edited, proposal, validated
+from execute import cases, declarations, edited, proposal, validated
 from study import ARMS, digest, exercises
 
 
@@ -51,7 +51,7 @@ def behavior(run, source, row):
 def signatures(source):
     # Compare complete declarations in these reviewed, simple single-file replies.
     return {name: re.sub(r"\s+", "", signature) for name, signature in
-            re.findall(r"\bfn\s+(\w+)\s*(\([^)]*\)[^{]*)\{", source)}
+            re.findall(r"\bfn\s+(\w+)\s*(\([^)]*\)[^{]*)\{", declarations(source))}
 
 
 def complete(src, row, execution, review):
@@ -137,8 +137,10 @@ def pairs(rows, metric):
             (wins if b else losses).append(key)
     n = len(wins) + len(losses)
     tail = sum(math.comb(n, k) for k in range(min(len(wins), len(losses)) + 1))
-    return dict(both=both, neither=neither, gains=wins, losses=losses,
-                two_sided_sign_p=min(1, 2*tail/2**n))
+    result = dict(both=both, neither=neither, two_sided_sign_p=min(1, 2*tail/2**n))
+    if metric == "collateral":
+        return dict(result, expression_only=wins, function_only=losses)
+    return dict(result, gains=wins, losses=losses)
 
 
 def summarize(rows):
@@ -176,6 +178,14 @@ def repeat_due(summary):
         b["success"] > 0 and b["tokens"] * a["success"] < a["tokens"] * b["success"])
 
 
+def repair_result(entry):
+    if entry["reason"] != "in bounds":
+        return entry["reason"]
+    if entry["success"]:
+        return "exact" if entry["exact"] else "behavior"
+    return "wrong output or failed run" if entry["built"] else "build failure"
+
+
 def compute(data, primary_only):
     tasks = {k: row for k, _, _, _, row in exercises()}
     families = {k: family for k, _, family, _, _ in exercises()}
@@ -183,6 +193,8 @@ def compute(data, primary_only):
     primary = summarize(rows)
     due = repeat_due(primary)
     result = dict(repeat_due=due, primary_pairs=len(rows))
+    if not due:
+        result["decision"] = "keep whole-function replies for this setup"
     if not primary_only:
         result["references"] = check_references(data, tasks)
         if due:
@@ -197,15 +209,17 @@ def compute(data, primary_only):
             selected = {k: v for k, v in controls.items() if k.startswith(skill + "/")}
             result[skill] = summarize(selected)
             result[skill]["families"] = by_family(selected, families)
+            for arm in ARMS:
+                result[skill][arm]["first_pass_ids"] = [k for k, v in selected.items() if v[arm]["success"]]
+                if skill == "writing":
+                    result[skill][arm]["after_pass_ids"] = [k for k, v in selected.items() if v[arm]["after_success"]]
     result["repair"] = summarize(rows)
     result["repair"]["families"] = by_family(rows, families)
     result["repair"]["compiler_only_fixes"] = 0
     reduced = summarize({k: v for k, v in rows.items() if k != "repair/fresh:league"})
     result["repair"]["without_league"] = {arm: reduced[arm]["success"] for arm in ARMS}
-    result["repair"]["by_id"] = {k: {arm: v[arm]["reason"] if v[arm]["reason"] != "in bounds"
-                                      else "exact" if v[arm]["exact"] else "behavior" if v[arm]["success"]
-                                      else "wrong output or failed run" if v[arm]["built"] else "build failure"
-                                      for arm in ARMS} for k, v in rows.items()}
+    result["repair"]["by_id"] = {k: {arm: repair_result(v[arm]) for arm in ARMS}
+                                    for k, v in rows.items()}
     result["protocol_sha256"] = digest((HERE/"protocol.json").read_bytes())
     return result
 

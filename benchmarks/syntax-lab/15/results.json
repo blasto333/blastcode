@@ -1,6 +1,278 @@
 {
   "repeat_due": false,
   "primary_pairs": 21,
+  "decision": "keep whole-function replies for this setup",
+  "references": {
+    "rows": 96,
+    "inputs": 352,
+    "distinct_sources": 88
+  },
+  "excluded_repeat": [
+    "repair/cards:headline",
+    "repair/cards:notes",
+    "repair/focus:birdcall",
+    "repair/focus:attic",
+    "repair/focus:fabric",
+    "repair/mixed:nickname",
+    "repair/mixed:surnames",
+    "repair/fresh:billboard",
+    "repair/fresh:coinflip",
+    "repair/fresh:crossword",
+    "repair/fresh:birdcall"
+  ],
+  "reading": {
+    "pairs": 32,
+    "function": {
+      "prompt": 9007,
+      "completion": 275,
+      "unfinished": 1,
+      "success": 10,
+      "tokens": 9282,
+      "wilson95": [
+        0.1795,
+        0.4857
+      ],
+      "tokens_per_success": 928.2,
+      "first_pass_ids": [
+        "reading/fresh:thereandback",
+        "reading/fresh:deli",
+        "reading/fresh:deskplate",
+        "reading/fresh:crosswalk",
+        "reading/fresh:pancakes",
+        "reading/fresh:nursedesk",
+        "reading/fresh:doorbell",
+        "reading/fresh:wakealarm",
+        "reading/fresh:bookstack",
+        "reading/fresh:fruitcups"
+      ]
+    },
+    "expression": {
+      "prompt": 9007,
+      "completion": 275,
+      "unfinished": 1,
+      "success": 10,
+      "tokens": 9282,
+      "wilson95": [
+        0.1795,
+        0.4857
+      ],
+      "tokens_per_success": 928.2,
+      "first_pass_ids": [
+        "reading/fresh:thereandback",
+        "reading/fresh:deli",
+        "reading/fresh:deskplate",
+        "reading/fresh:crosswalk",
+        "reading/fresh:pancakes",
+        "reading/fresh:nursedesk",
+        "reading/fresh:doorbell",
+        "reading/fresh:wakealarm",
+        "reading/fresh:bookstack",
+        "reading/fresh:fruitcups"
+      ]
+    },
+    "paired": {
+      "success": {
+        "both": 10,
+        "neither": 22,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      }
+    },
+    "families": {
+      "choices": {
+        "pairs": 8,
+        "function": 3,
+        "expression": 3
+      },
+      "helpers": {
+        "pairs": 8,
+        "function": 2,
+        "expression": 2
+      },
+      "loops": {
+        "pairs": 8,
+        "function": 2,
+        "expression": 2
+      },
+      "words": {
+        "pairs": 8,
+        "function": 3,
+        "expression": 3
+      }
+    }
+  },
+  "writing": {
+    "pairs": 32,
+    "function": {
+      "prompt": 14166,
+      "completion": 1589,
+      "unfinished": 0,
+      "native": 17,
+      "wasi": 17,
+      "built": 17,
+      "inputs": 45,
+      "behavior": 8,
+      "disagreement": 0,
+      "success": 7,
+      "corrected": 3,
+      "after_native": 20,
+      "after_wasi": 20,
+      "after_built": 20,
+      "after_inputs": 60,
+      "after_behavior": 11,
+      "after_disagreement": 0,
+      "after_success": 9,
+      "tokens": 15755,
+      "wilson95": [
+        0.1102,
+        0.3875
+      ],
+      "tokens_per_success": 2250.71,
+      "after_wilson95": [
+        0.1556,
+        0.4537
+      ],
+      "after_tokens_per_success": 1750.56,
+      "first_pass_ids": [
+        "writing/fresh:trios",
+        "writing/fresh:chapter",
+        "writing/fresh:crossing",
+        "writing/fresh:bouquet",
+        "writing/fresh:chant",
+        "writing/fresh:league",
+        "writing/fresh:daychange"
+      ],
+      "after_pass_ids": [
+        "writing/fresh:groceries",
+        "writing/fresh:trios",
+        "writing/fresh:chapter",
+        "writing/fresh:crossing",
+        "writing/fresh:bouquet",
+        "writing/fresh:chant",
+        "writing/fresh:watercan",
+        "writing/fresh:league",
+        "writing/fresh:daychange"
+      ]
+    },
+    "expression": {
+      "prompt": 14166,
+      "completion": 1589,
+      "unfinished": 0,
+      "native": 17,
+      "wasi": 17,
+      "built": 17,
+      "inputs": 45,
+      "behavior": 8,
+      "disagreement": 0,
+      "success": 7,
+      "corrected": 3,
+      "after_native": 20,
+      "after_wasi": 20,
+      "after_built": 20,
+      "after_inputs": 60,
+      "after_behavior": 11,
+      "after_disagreement": 0,
+      "after_success": 9,
+      "tokens": 15755,
+      "wilson95": [
+        0.1102,
+        0.3875
+      ],
+      "tokens_per_success": 2250.71,
+      "after_wilson95": [
+        0.1556,
+        0.4537
+      ],
+      "after_tokens_per_success": 1750.56,
+      "first_pass_ids": [
+        "writing/fresh:trios",
+        "writing/fresh:chapter",
+        "writing/fresh:crossing",
+        "writing/fresh:bouquet",
+        "writing/fresh:chant",
+        "writing/fresh:league",
+        "writing/fresh:daychange"
+      ],
+      "after_pass_ids": [
+        "writing/fresh:groceries",
+        "writing/fresh:trios",
+        "writing/fresh:chapter",
+        "writing/fresh:crossing",
+        "writing/fresh:bouquet",
+        "writing/fresh:chant",
+        "writing/fresh:watercan",
+        "writing/fresh:league",
+        "writing/fresh:daychange"
+      ]
+    },
+    "paired": {
+      "success": {
+        "both": 7,
+        "neither": 25,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      },
+      "built": {
+        "both": 17,
+        "neither": 15,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      },
+      "behavior": {
+        "both": 8,
+        "neither": 24,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      },
+      "after_built": {
+        "both": 20,
+        "neither": 12,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      },
+      "after_behavior": {
+        "both": 11,
+        "neither": 21,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      },
+      "after_success": {
+        "both": 9,
+        "neither": 23,
+        "two_sided_sign_p": 1,
+        "gains": [],
+        "losses": []
+      }
+    },
+    "families": {
+      "conditions": {
+        "pairs": 8,
+        "function": 4,
+        "expression": 4
+      },
+      "formatting": {
+        "pairs": 8,
+        "function": 0,
+        "expression": 0
+      },
+      "helpers": {
+        "pairs": 8,
+        "function": 2,
+        "expression": 2
+      },
+      "loops": {
+        "pairs": 8,
+        "function": 1,
+        "expression": 1
+      }
+    }
+  },
   "repair": {
     "pairs": 21,
     "function": {
@@ -55,6 +327,7 @@
       "success": {
         "both": 0,
         "neither": 2,
+        "two_sided_sign_p": 3.814697265625e-06,
         "gains": [],
         "losses": [
           "repair/cards:tiles",
@@ -76,12 +349,12 @@
           "repair/fresh:woodshop",
           "repair/fresh:daychange",
           "repair/fresh:donations"
-        ],
-        "two_sided_sign_p": 3.814697265625e-06
+        ]
       },
       "exact": {
         "both": 0,
         "neither": 8,
+        "two_sided_sign_p": 0.000244140625,
         "gains": [],
         "losses": [
           "repair/cards:tiles",
@@ -97,13 +370,13 @@
           "repair/fresh:league",
           "repair/fresh:woodshop",
           "repair/fresh:daychange"
-        ],
-        "two_sided_sign_p": 0.000244140625
+        ]
       },
       "collateral": {
         "both": 0,
         "neither": 9,
-        "gains": [
+        "two_sided_sign_p": 0.00048828125,
+        "expression_only": [
           "repair/cards:tiles",
           "repair/cards:rides",
           "repair/cards:receipt",
@@ -117,12 +390,12 @@
           "repair/fresh:league",
           "repair/fresh:donations"
         ],
-        "losses": [],
-        "two_sided_sign_p": 0.00048828125
+        "function_only": []
       },
       "built": {
         "both": 0,
         "neither": 0,
+        "two_sided_sign_p": 9.5367431640625e-07,
         "gains": [],
         "losses": [
           "repair/cards:tiles",
@@ -146,12 +419,12 @@
           "repair/fresh:woodshop",
           "repair/fresh:daychange",
           "repair/fresh:donations"
-        ],
-        "two_sided_sign_p": 9.5367431640625e-07
+        ]
       },
       "behavior": {
         "both": 0,
         "neither": 2,
+        "two_sided_sign_p": 3.814697265625e-06,
         "gains": [],
         "losses": [
           "repair/cards:tiles",
@@ -173,8 +446,7 @@
           "repair/fresh:woodshop",
           "repair/fresh:daychange",
           "repair/fresh:donations"
-        ],
-        "two_sided_sign_p": 3.814697265625e-06
+        ]
       }
     },
     "families": {

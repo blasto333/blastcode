@@ -23,6 +23,16 @@ def code(answer):
     return fence[1].strip() if fence else text
 
 
+def declarations(src):
+    """Ignore quoted examples and line comments when checking declarations."""
+    return re.sub(r'"""[\s\S]*?"""|"(?:[^"\\]|\\.)*"|//[^\r\n]*', ' ', src)
+
+
+def submitted_test(src):
+    # A top-level test can follow a closing brace on the same line.
+    return re.search(r"\btest\b", declarations(src)) is not None
+
+
 def validated(stage, records):
     for (key, arm, request), record in zip(requests(stage), records, strict=True):
         if (record["id"], record["arm"], record["request"]) != (key, arm, digest(request)):
@@ -36,7 +46,7 @@ def proposal(record, row):
     src = code(record["answer"])
     if record["id"].startswith("repair/"):
         gate = evaluate(damage(row), record["arm"], src)
-    elif not src or re.search(r"(?m)^\s*test\b", src):
+    elif not src or submitted_test(src):
         gate = dict(candidate=None, collateral=False, reason="empty or tests")
     else:
         gate = dict(candidate=src, collateral=False, reason="first answer")

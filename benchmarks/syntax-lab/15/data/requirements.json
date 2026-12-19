@@ -1,0 +1,106 @@
+{
+  "chant": {
+    "007353104ec38e31eec45f7dea4cee8b9718de7b8cb25c84adc7f186f3270f23": {
+      "meets_requirement": true,
+      "evidence": "The 0..rounds loop prints both strings in order. The final cheer follows the loop."
+    }
+  },
+  "clap": {
+    "7d888e3f5fca352045ae4f64028fefdb1665650cbac29581eb0a24e7e66d7534": {
+      "meets_requirement": true,
+      "evidence": "The loop counts 1 through beats and checks multiples of three. A separate print adds unwanted newlines."
+    }
+  },
+  "folds": {
+    "a363631356641fe08e69c6ea7bccbc04b118b45efccd9f70cfcc28e9d108ff15": {
+      "meets_requirement": true,
+      "evidence": "The loop attempts one doubling per fold. A compound assignment still has to pass the compiler."
+    }
+  },
+  "watercan": {
+    "90366b545de3b7a4acf400f801f14c782ca5187b7e65890eac33894a0df490a8": {
+      "meets_requirement": true,
+      "evidence": "The required while loop adds size until the total reaches ten."
+    },
+    "a723bbd19e8d5a1bb4ee177ad3f623dc82ce641fca0abd0c555333adbf741e37": {
+      "meets_requirement": true,
+      "evidence": "The required while loop adds size until the total reaches ten."
+    }
+  },
+  "hatrow": {
+    "977a9e8d29c50aa78b446da835759f2e8606ab3f0f7edcabe9f6b5e530a90a24": {
+      "meets_requirement": true,
+      "evidence": "The loop compares each hat in order and tries to stop on the first match. Syntax and behavior are scored separately."
+    }
+  },
+  "hillwalk": {
+    "348079d3620cee0c1397537c32e75db8bec0267b593e5fe43d8a80487779f954": {
+      "meets_requirement": true,
+      "evidence": "The loop visits the three heights in order and adds only positive changes. The main parameter names are wrong."
+    },
+    "e9993e968f1901d04f4ae1c338fdf3de63def1e5cf40365181c8a17e6c1f8975": {
+      "meets_requirement": true,
+      "evidence": "The loop visits the three heights in order and adds only positive changes. The main parameter names are wrong."
+    }
+  },
+  "freethrows": {
+    "4893a8964911eb6d133cbce6c5dcfae1c65df6ef582dd30d3c8fe50a95a82f6e": {
+      "meets_requirement": false,
+      "evidence": "The proposed loop repeats the three hard-coded checks if only the last shot misses. It does not traverse shots up to the first miss."
+    }
+  },
+  "seedtrays": {
+    "e3a84c10c207b189af01666de2b32e1c15db602b9f874c78dad500299de47728": {
+      "meets_requirement": true,
+      "evidence": "The nested loops enumerate rows and pots from one. A separate print adds unwanted newlines."
+    }
+  },
+  "league": {
+    "25343bde0478d613216aef7be913ffa35c7916b3455da648e39d13e34991e977": {
+      "meets_requirement": true,
+      "evidence": "Main prints the value from the required pure points helper called with wins then draws."
+    }
+  },
+  "woodshop": {
+    "5a698a1b8a6e6559f0e02ed66b4e027e6c8e2bca83ae1b2625fd8930096c8cb4": {
+      "meets_requirement": false,
+      "evidence": "Main uses can_split, but the helper lacks the required !pure marking."
+    }
+  },
+  "daychange": {
+    "2422444c407a9d225a6299721fc5623a2301568da663d2bde25e74d0f797f27e": {
+      "meets_requirement": true,
+      "evidence": "Main prints the signed result of the pure rise helper called with dawn then noon."
+    }
+  },
+  "billboard": {
+    "ccab94daadcccc354920984a3a2b84635ced9bb97c8d257bb21bc984621c4cf0": {
+      "meets_requirement": false,
+      "evidence": "Main calls expand. Its purity marking is wrong and it removes surrounding spaces."
+    }
+  },
+  "coinflip": {
+    "33a7c8e8a90e41f5bf892dc235f85a620787ae10b22f016d26cbb4373d8789e2": {
+      "meets_requirement": false,
+      "evidence": "The local order variable does not define or call the required helper."
+    }
+  },
+  "crossword": {
+    "65899e7c00f78e15a5f3cbf1ff04189cbd5d3ccfae0ddf7b68cb1101070d033f": {
+      "meets_requirement": false,
+      "evidence": "The local boxes counter does not define or call the required helper."
+    }
+  },
+  "donations": {
+    "30a14feb962341b38f60d6b9edc09164badbf2d822f7bfaff6c5f2b4f1cd2f95": {
+      "meets_requirement": false,
+      "evidence": "The reply declares main twice. The gift variable is not the required helper."
+    }
+  },
+  "birdcall": {
+    "c35b26ebe46ccd50bf87135c7c8bafa48ac437e2939ab9293bb1245de3e45b87": {
+      "meets_requirement": false,
+      "evidence": "The two calls use the correct argument order, but chirp lacks the required !pure marking."
+    }
+  }
+}

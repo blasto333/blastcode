@@ -63,6 +63,25 @@ class ScoringTests(unittest.TestCase):
         for reply in ("```rust\nx\n```", "here\n```\nx\n```"):
             self.assertNotEqual(execute.code(reply), "x")
 
+    def test_same_line_check_is_protected(self):
+        # Existing fixture from src/frontend.rs.
+        src = "fn f()->u8 {1} test f() == 1 fn main() { print(f()) }"
+        record = dict(id="writing/fresh:download", finish="stop", answer=src)
+        self.assertIsNone(execute.proposal(record, {})["candidate"])
+        self.assertFalse(execute.submitted_test('print("test") // test'))
+        self.assertTrue(execute.submitted_test('print("test") } test f() == 1'))
+        self.assertFalse(execute.submitted_test('print("""test""")'))
+
+    def test_behavior_cannot_override_signature_or_required_work(self):
+        row = next(row for key, *_, row in study.exercises() if key == "writing/fresh:league")
+        src = row["source"]
+        passed = {"behavior": True}
+        for wrong in (src.replace("wins", "victories"), src.replace(" !pure", ""),
+                      src.replace("points", "other"), src.replace("u32", "i32")):
+            self.assertFalse(score.complete(wrong, row, passed, {}))
+        review = {"league": {study.digest(src): {"meets_requirement": False}}}
+        self.assertFalse(score.complete(src, row, passed, review))
+
     def test_simultaneous_utf8_edits(self):
         edits = [dict(start=3, end=4, replace="B"), dict(start=2, end=3, replace="one")]
         self.assertEqual(execute.edited("πab", edits), "πoneB")
@@ -93,6 +112,12 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(summary["paired"]["success"]["losses"], ["a"])
         self.assertEqual(summary["function"]["tokens_per_success"], 14)
         self.assertIsNone(summary["expression"]["tokens_per_success"])
+
+    def test_collateral_is_not_a_gain(self):
+        rows = {"a": {"function": {"collateral": False}, "expression": {"collateral": True}}}
+        pair = score.pairs(rows, "collateral")
+        self.assertEqual(pair["expression_only"], ["a"])
+        self.assertEqual(pair["function_only"], [])
 
 
 if __name__ == "__main__":
