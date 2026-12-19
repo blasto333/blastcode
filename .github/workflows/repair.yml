@@ -12,9 +12,9 @@ on:
         type: boolean
         default: false
       open_pr:
-        description: Open a draft PR for a verified fix (examples only, requires Try a fix)
+        description: Auto PR — open a draft for a verified fix (examples only, requires Try a fix)
         type: boolean
-        default: false
+        default: true
       provider:
         description: Model for a failed test (runner uses Qwen, hosted APIs may charge)
         type: choice

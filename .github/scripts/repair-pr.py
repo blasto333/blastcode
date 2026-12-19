@@ -70,6 +70,8 @@ def main():
     body = (f"[Blasto run]({URL}/actions/runs/{run}/attempts/{attempt}) checked this "
             f"one-line suggestion against {base} on native and WASI, including one extra case. "
             "The original failure remains visible.\n\n"
+            "**Human review required.** Check for sensitive changes including payments, authentication "
+            "and permissions. Never deploy a sensitive change without a human approval.\n\n"
             "Inspect the change and mark it ready for review. Confirm Codex reviewed the latest "
             "commit, resolve every conversation and wait for all required checks before merging.")
 

@@ -109,7 +109,7 @@ Failures in `examples` still fail the run, even if a suggested patch passes. Onl
 
 ## Send a fix for review on GitHub
 
-For a real failure in `examples`, the owner can check **Try a fix** and **Open a draft PR**. Both options start off. A fresh job rechecks the same answer on both targets without asking the model again. A separate job can propose a single calculation on a new branch. The draft needs review and CI. The workflow never merges or deploys it.
+Only the owner can check **Try a fix**. It starts off. **Auto PR** starts on for a real failure in `examples`. Clear it for a patch only. With the defaults, the workflow just runs tests. A fresh job rechecks the same answer on both targets without asking the model again. A separate job can propose a single calculation on a new branch. Review the draft and wait for CI. Require human approval for sensitive changes, including payments, authentication and permissions. The workflow never merges or deploys a fix.
 
 If GitHub blocks draft creation, check the job summary for a manual link. The [setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) covers permissions and reviews. The deliberate `cart-demo` bug stays in place and cannot create a PR.
 

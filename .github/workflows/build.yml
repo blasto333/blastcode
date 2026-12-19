@@ -108,6 +108,10 @@ jobs:
           name: blasto-dev
           path: website/public/
           if-no-files-found: error
+      - name: Show the owner how to investigate a failed example
+        if: failure() && runner.os == 'Linux'
+        run: |
+          echo 'Check the failing step first. For a bundled example on main, the owner can [run the example tests](https://github.com/blasto333/blasto/actions/workflows/repair.yml) and choose **Try a fix**. Auto PR proposes a draft only. No model or write access is triggered by this link.' >> "$GITHUB_STEP_SUMMARY"
       - name: Test Homebrew source installation
         if: runner.os == 'macOS'
         env:

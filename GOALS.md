@@ -19,7 +19,7 @@ You can also [check a saved suggestion inside Docker](docs/language/sdk.md#check
 
 Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. We want the same care for larger changes, with a way to restore the last working version if a problem appears.
 
-We also use Blasto to check its own examples. The [manual GitHub action](docs/GITHUB_ACTIONS.md) tests the code first. When the owner requests a fix, the model can propose a calculation. The original tests stay in place. The owner can request a draft pull request for a real failure. Blasto double-checks the fix without calling the model again. The original failure stays visible and someone reviews the change before it can go live.
+We also use Blasto to check its own examples. The [manual GitHub action](docs/GITHUB_ACTIONS.md) tests the code first. When the owner requests a fix, the model can propose a calculation. The original tests stay in place. When the owner chooses **Try a fix**, a verified correction to a real failure goes to a draft pull request by default. Blasto double-checks the fix without calling the model again. The original failure stays visible. Live hotfixes require separate opt-in. Changes to payments, login and permissions need human approval.
 
 ## How Blasto helps AI write faster code
 
