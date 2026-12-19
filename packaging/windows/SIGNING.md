@@ -71,7 +71,9 @@ Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/ac
 
 The job builds and tests the exact commit, records the unsigned EXE hash and pauses at the protected environment for signing approval. Check the workflow commit, hash, profile, expected name and any Azure signing costs before approving. The real test signs and timestamps one Windows executable, verifies trust and the publisher, then removes the executable. Only the unsigned input is stored temporarily as a workflow artifact. GitHub job logs are public. The test does not sign an installer, upload signed files, create tags or publish releases.
 
-If login fails, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails, compare `AZURE_SIGNER_NAME` to the certificate’s common name. Keep the check enabled.
+If login reports `AADSTS70025`, Azure found the application but it has no federated credential. Open **App registrations → All applications** and select the app whose Application (client) ID matches `AZURE_CLIENT_ID`. Under **Manage → Certificates & secrets → Federated credentials**, select **Add credential → Other issuer**. Use the exact [issuer, subject and audience](#protect-github-access). Select **Add**. Allow time for the change to propagate before retrying the failed job.
+
+For other login failures, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails, compare `AZURE_SIGNER_NAME` to the certificate’s common name. Keep the check enabled.
 
 ## Coordinated release
 

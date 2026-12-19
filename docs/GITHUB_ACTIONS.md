@@ -19,7 +19,31 @@ When the fix passes, open **Artifacts → verified-repair**. Read `suggestion.pa
 
 This uses [standard GitHub-hosted Linux runners for public repositories](https://docs.github.com/billing/concepts/product-billing/github-actions). The workflow downloads pinned copies of llama.cpp and Qwen2.5-Coder 1.5B from their public publishers and checks their hashes. No paid inference API, GitHub Models subscription or local model installation is needed. The [GitHub Models API](https://docs.github.com/en/github-models) has retired.
 
-## Set up Claude, OpenAI or Gemini
+## Use the setup script
+
+Use [Blasto-Models.py](../.github/Blasto-Models.py) on your own computer to set both model IDs and API keys. It requires Python 3.9+ and the [GitHub CLI](https://cli.github.com/). On a Mac, install a missing GitHub CLI with `brew install gh`. Use `gh auth login` if you have not signed in as `blasto333`.
+
+From a current checkout of `main`, open a private terminal and run the following command.
+
+```sh
+python3 .github/Blasto-Models.py
+```
+
+- Answer `y` to create `blasto-models` if needed. The script sets the owner as reviewer and allows the `main` branch only. If GitHub allows administrators to bypass review, use the link it prints to disable bypass and save, then continue in the terminal.
+- Choose the providers you want. Press Enter to skip a provider. For a selected provider, press Enter at the model prompt to accept the suggestion, or type a different model ID. Enter `-` to skip setting that variable.
+- Paste a key only at its **hidden** API key prompt. Nothing appears as you type. Press Enter to skip. Existing settings stay in place unless you choose to replace them.
+
+The script passes each key to `gh secret set` over standard input. It writes no key file and makes no model calls. Run `python3 .github/Blasto-Models.py --check` to see which names are saved. This checks configuration only. A live request is needed to verify account access and billing.
+
+The defaults favor small, low-cost models for short calculations. The project has yet to compare their accuracy. You can change them at any time.
+
+| Provider | Suggested model ID | Provider documentation |
+| --- | --- | --- |
+| Claude | `claude-haiku-5-5` | [Anthropic models](https://platform.claude.com/docs/en/about-claude/models/overview) |
+| OpenAI | `gpt-6-luna` | [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) |
+| Google Gemini | `gemini-3.5-flash-lite` | [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) |
+
+## Set up Claude, OpenAI or Gemini manually
 
 Choose only the provider you want. You need API access and a model ID available to that account. A chat subscription may have separate billing. A hosted suggestion can incur charges even if verification later rejects it.
 
@@ -36,7 +60,7 @@ Choose only the provider you want. You need API access and a model ID available 
 | `gemini` | `GEMINI_MODEL` | JSON-capable model ID from [Google](https://ai.google.dev/gemini-api/docs/models), without `models/` | `GEMINI_API_KEY` |
 | `runner` for Qwen | None | Built in | None |
 
-**For example, to use Claude** add just `ANTHROPIC_MODEL` under variables and `ANTHROPIC_API_KEY` under secrets. Use the exact model ID your account can call. An ID such as `claude-sonnet-4-6` is a model name. It is safe to display. Keep the key private.
+**For example, to use Claude** add just `ANTHROPIC_MODEL` under variables and `ANTHROPIC_API_KEY` under secrets. Use the exact model ID your account can call. An ID such as `claude-haiku-5-5` is a model name. It is safe to display. Keep the key private.
 
 Use the environment above to limit who can access the key. Avoid storing the same key as a repository-wide secret. Never put keys into variables, workflow inputs, screenshots, source files or comments. Use a separate low-budget API project when available.
 

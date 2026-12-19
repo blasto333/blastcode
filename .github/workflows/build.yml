@@ -75,6 +75,7 @@ jobs:
           node tests/hidden.mjs "$CLI"
           node tests/remote.mjs "$CLI"
           python3 .github/scripts/test-repair.py
+          python3 .github/test-blasto-setup.py
       - name: Test the local Worker and benchmark harness
         if: runner.os == 'Linux'
         run: |
