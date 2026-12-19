@@ -101,6 +101,30 @@ jobs:
         shell: bash
         run: |
           integrity="sha512-$(openssl dgst -sha512 -binary "$ARCHIVE" | openssl base64 -A)"
-          curl -fsS --retry 5 --retry-all-errors "${NPM_CONFIG_REGISTRY}blasto/$VERSION" |
-            jq -e --arg hash "$integrity" '.dist.integrity == $hash'
-          echo "Verified [blasto@$VERSION](https://www.npmjs.com/package/blasto/v/$VERSION) on npm." >> "$GITHUB_STEP_SUMMARY"
+          receipt="$RUNNER_TEMP/npm-receipt.json"
+          deadline=$((SECONDS + 480))
+          while true; do
+            remaining=$((deadline - SECONDS))
+            (( remaining > 0 )) || break
+            status=$(curl -sS --max-time "$((remaining < 20 ? remaining : 20))" -o "$receipt" \
+              -w '%{http_code}' "${NPM_CONFIG_REGISTRY}blasto/$VERSION") || status=network-error
+            case "$status" in
+              200)
+                if ! jq -e --arg hash "$integrity" '.dist.integrity == $hash' "$receipt" >/dev/null; then
+                  echo "::error::The public SHA-512 integrity for blasto@$VERSION differs from the tested tarball or is missing."
+                  exit 1
+                fi
+                echo "Verified [blasto@$VERSION](https://www.npmjs.com/package/blasto/v/$VERSION) on npm." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              404|429|5??|network-error) echo "Waiting for npm verification of blasto@$VERSION ($status)." ;;
+              *) echo "::error::Unexpected npm verification response (HTTP $status)"; exit 1 ;;
+            esac
+            remaining=$((deadline - SECONDS))
+            (( remaining > 0 )) || break
+            sleep "$((remaining < 10 ? remaining : 10))"
+          done
+          message="npm accepted blasto@$VERSION, but verification timed out after 8 minutes. Do not repeat the publish. Check the registry first with npm view blasto@$VERSION dist.integrity and compare it with $integrity."
+          echo "::error::$message"
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          exit 1

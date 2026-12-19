@@ -26,10 +26,10 @@ node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```
 
-Copy both archives from `dist/npm` to a separate npm project and install them together. These filenames assume Linux x64 and version 0.2.1. Use the names printed by the build for your host.
+Copy both archives from `dist/npm` to a separate npm project and install them together. These filenames assume Linux x64 and version 0.3.0. Use the names printed by the build for your host.
 
 ```sh
-npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.2.1.tgz ./blasto-0.2.1.tgz
+npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.3.0.tgz ./blasto-0.3.0.tgz
 ./node_modules/.bin/blasto --version
 ./node_modules/.bin/blasto new hello
 ./node_modules/.bin/blasto hello/src/main.blasto
@@ -43,10 +43,10 @@ Stage the three tested native binaries as `dist/linux-x64/blasto`, `dist/darwin-
 
 ```sh
 node packaging/npm/pack.mjs --standalone dist dist/standalone
-node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.2.1.tgz
+node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.3.0.tgz
 ```
 
-Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.2.1.tgz`.
+Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.3.0.tgz`.
 
 **Split release** keeps downloads smaller by using exact optional dependencies on `@blasto333/blasto-<platform>`. Generate all four tarballs with `node packaging/npm/pack.mjs dist dist/npm`. This format requires npm optional dependencies enabled. Verify scope ownership and publish the three platform packages before the unscoped launcher.
 
@@ -58,3 +58,5 @@ In the [npm package settings](https://www.npmjs.com/package/blasto/access), add 
 Run the [release workflow](https://github.com/blasto333/blasto/actions/workflows/release.yml) on `main` with npm selected. Rehearse first with publication disabled. The [npm workflow](https://github.com/blasto333/blasto/blob/main/.github/workflows/npm.yml) checks the version against Cargo and npm, inspects the standalone archive built in the same run and tests an offline installation. An existing version skips publication. A dry run cannot confirm npm authorization.
 
 When publication is enabled, a separate job uses GitHub OIDC to publish the exact tested tarball with provenance and verifies its SHA-512 integrity on npm. Both the calling job and the publishing job need `id-token: write`. Only the standalone package is published.
+
+npm can take several minutes to make an accepted version visible. The workflow retries only the registry lookup for up to eight minutes. A missing or mismatched integrity value on a successful response fails immediately. If verification times out, **do not repeat the publish**. Run `npm view blasto@<version> dist.integrity` with the release version and compare it with the expected value in the run summary.
