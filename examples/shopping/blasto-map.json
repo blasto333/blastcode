@@ -1,0 +1,127 @@
+{
+  "checksum": "4e76c624447ffd6a",
+  "files": 2,
+  "generated_by": "blasto map --save",
+  "matches": [
+    {
+      "fields": [
+        {
+          "name": "name",
+          "type": "str"
+        },
+        {
+          "name": "bought",
+          "type": "bool"
+        }
+      ],
+      "file": "list.blasto",
+      "kind": "record",
+      "line": 1,
+      "name": "Item"
+    },
+    {
+      "file": "list.blasto",
+      "kind": "function",
+      "line": 4,
+      "name": "grocery",
+      "related": {
+        "callers": [
+          "item",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          13,
+          14
+        ]
+      },
+      "signature": "fn grocery(name: str, bought: bool) -> Item !pure"
+    },
+    {
+      "file": "list.blasto",
+      "kind": "function",
+      "line": 9,
+      "name": "item",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "grocery"
+        ],
+        "routes": [],
+        "tests": [
+          13,
+          14
+        ]
+      },
+      "signature": "fn item(name: str, bought: bool) -> str !pure"
+    },
+    {
+      "file": "list.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "item"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main()"
+    },
+    {
+      "file": "page.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "heading",
+          "market_bag"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(head: bool)"
+    },
+    {
+      "file": "page.blasto",
+      "kind": "function",
+      "line": 41,
+      "name": "heading",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn heading(title: str) -> str"
+    },
+    {
+      "file": "page.blasto",
+      "kind": "function",
+      "line": 50,
+      "name": "market_bag",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn market_bag() -> str"
+    }
+  ],
+  "ok": true,
+  "revision": "fb1b3380cd3cb72d",
+  "schema": "blasto.map.v1",
+  "skipped": []
+}

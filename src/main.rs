@@ -64,6 +64,8 @@ Usage:
   blasto check [file] [--json]             Parse and type-check
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
+  blasto map [directory] [--save | --check]
+    Save blasto-map.json for agents that read files, or check that it is current.
   blasto map [directory] [--find name [--file path] [--source] [--notes]] [--json]
     Look up functions and records offline. Only --source shows the selected code.
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON

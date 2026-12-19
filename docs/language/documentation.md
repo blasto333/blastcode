@@ -81,6 +81,21 @@ For tools, check `ok` and the `blasto.map.v1` schema.
 - Check `skipped` for the `file` and `line` of each parse failure before assuming a name is missing.
 - Each entry in `matches` gives `file`, `line`, `kind` and `name`. Records include `fields`. Functions include a `signature` and, with `--find`, may include `related` lists of `calls`, `callers`, `tests` and `routes`.
 
+## Share a map with a file-only agent
+
+An assistant that can read files can open [blasto-map.json](https://github.com/blasto333/blasto/blob/main/examples/shopping/blasto-map.json). Search for `grocery`. The entry points to line 4 of `list.blasto` and tests on lines 13 and 14. Read those lines to see the code. A chat without file access needs an upload.
+
+In a source build after 0.4.0, run these from the repository root.
+
+```sh
+target/release/blasto map examples/shopping --save
+target/release/blasto map examples/shopping --check
+```
+
+For your own project, replace `examples/shopping` with its folder. Tell your agent in `AGENTS.md` or `CLAUDE.md` to start with `blasto-map.json`. Save again after changes. Use `--check` in CI to catch a missing, edited or stale file. It reads the sources without writing anything. Both modes need every file to parse and work without a home cache. An unfinished program can still be searched with `--find` in other files.
+
+The snapshot contains relative paths, names, signatures, record fields, routes, calls and test locations. It excludes code bodies, notes, comments and test answers. Review these names before sharing. A revision tracks the exact source bytes, including line endings. The checksum detects accidental edits. Neither proves who made the file. Only an intact generated map can be refreshed. Move a hand-edited file first. Choose a smaller folder if the export exceeds 1 MiB or one file has more than 512 functions.
+
 ## Add a project rule
 
 The map can also show a short note you maintain. Try the shopping example.

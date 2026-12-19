@@ -56,7 +56,7 @@ What if a test in Chrome finds the mistake first? In the latest development chec
 
 ## Give AI just the code it needs
 
-If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) in the development checkout after 0.4.0 can find a function or record across files. Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
+If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) in the development checkout after 0.4.0 can find a function or record across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
 
 ## How a fix can help the next developer
 

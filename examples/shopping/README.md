@@ -21,6 +21,8 @@ Local file storage varies by browser. For a consistent address, you can serve th
 
 ## Find the code that cleans up a name
 
+If your assistant can only read files, start with [blasto-map.json](blasto-map.json). Search for `grocery`, then open `list.blasto` at the listed line. After source edits run `blasto map --save` from this folder and verify it with `blasto map --check`.
+
 From this folder in a source build after 0.4.0, run `blasto map --find grocery --notes`. The [local map](../../docs/language/documentation.md#find-a-function-in-a-project) finds `grocery` in `list.blasto` and shows its rule from `blasto.context.json`. Use `--source` to see the function. The browser runs the compiled code and never needs the notes.
 
 ## Where the code runs

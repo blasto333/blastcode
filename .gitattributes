@@ -12,3 +12,6 @@ verification/rattle/*.antt text eol=lf
 benchmarks/open-model/contexts/*.txt text eol=lf
 benchmarks/open-model/*.json text eol=lf
 benchmarks/open-model/*.jsonl text eol=lf
+# Keep the example map and source revision identical on all platforms.
+examples/shopping/*.blasto text eol=lf
+examples/shopping/blasto-map.json text eol=lf

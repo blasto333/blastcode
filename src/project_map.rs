@@ -1,5 +1,6 @@
 //! An offline directory of declarations. No source paths come from the cache.
 mod cache;
+mod export;
 mod notes;
 mod symbols;
 
@@ -14,7 +15,7 @@ use std::process::ExitCode;
 
 const SCHEMA: &str = "blasto.map.v1";
 const USAGE: &str =
-    "usage: blasto map [directory] [--find name [--file path] [--source] [--notes]] [--json]";
+    "usage: blasto map [directory] [--find name [--file path] [--source] [--notes] | --save | --check] [--json]";
 const MAX_FILE: u64 = 1024 * 1024;
 const MAX_PROJECT: usize = 32 * 1024 * 1024;
 const LIMIT: &str = "choose a smaller directory (up to 4096 Blasto files, 32 MiB total)";
@@ -26,6 +27,7 @@ struct Query {
     file: Option<String>,
     source: bool,
     notes: bool,
+    export: Option<bool>,
 }
 
 fn arguments(args: Vec<String>) -> Result<Query, String> {
@@ -51,6 +53,9 @@ fn arguments(args: Vec<String>) -> Result<Query, String> {
                 query.file = Some(key);
             }
             "--json" if !json => json = true,
+            "--save" | "--check" if query.export.is_none() => {
+                query.export = Some(flag == "--check")
+            }
             "--source" if !query.source => query.source = true,
             "--notes" if !query.notes => query.notes = true,
             _ if !flag.starts_with('-')
@@ -62,7 +67,9 @@ fn arguments(args: Vec<String>) -> Result<Query, String> {
             _ => return Err(USAGE.into()),
         }
     }
-    if query.name.is_none() && (query.source || query.file.is_some() || query.notes) {
+    if query.export.is_some() && query.name.is_some()
+        || query.name.is_none() && (query.source || query.file.is_some() || query.notes)
+    {
         return Err(USAGE.into());
     }
     if query.root.as_os_str().is_empty() {
@@ -236,6 +243,9 @@ fn index(
 }
 
 fn search(query: Query) -> Result<Value, String> {
+    if let Some(check) = query.export {
+        return export::run(&query.root, check);
+    }
     let paths = discover(&query.root)?;
     let (files, refreshed) = index(&query.root, &paths)?;
     let mut skipped = Vec::new();
@@ -301,6 +311,11 @@ fn search(query: Query) -> Result<Value, String> {
 }
 
 fn display(report: &Value) {
+    if let Some(check) = report["checked"].as_bool() {
+        let status = if check { "is current" } else { "saved" };
+        println!("{} {status} ({} files)", export::NAME, report["files"]);
+        return;
+    }
     println!(
         "{} files, {} refreshed",
         report["files"], report["refreshed"]
