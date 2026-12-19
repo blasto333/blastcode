@@ -54,5 +54,267 @@
       }
     },
     "records_sha256": "99b6c2c2692d460d573fb857828d652c280754920bf9a34457dfc9569ff20185"
+  },
+  "write": {
+    "n": 32,
+    "paired": {
+      "both": 12,
+      "neither": 17,
+      "gains": [
+        "mixed-writing/fare"
+      ],
+      "losses": [
+        "fresh-writing-v2/tasks/windowseat",
+        "header-writing/lostscarf"
+      ],
+      "exact_two_sided_p": 1.0
+    },
+    "builds_paired": {
+      "both": 23,
+      "neither": 7,
+      "gains": [
+        "mixed-writing/fare"
+      ],
+      "losses": [
+        "mixed-writing/closedgate"
+      ],
+      "exact_two_sided_p": 1.0
+    },
+    "bare": {
+      "success": 14,
+      "wilson95": [
+        0.2817,
+        0.6067
+      ],
+      "prompt_tokens": 13796,
+      "completion_tokens": 1732,
+      "tokens_per_success": 1109.14,
+      "unfinished": 0,
+      "compiled": 24,
+      "passed_inputs": 95,
+      "inputs": 160,
+      "target_mismatches": 1,
+      "failures": {
+        "output": 8,
+        "parse": 8,
+        "signature": 2
+      }
+    },
+    "paren": {
+      "success": 13,
+      "wilson95": [
+        0.2552,
+        0.5774
+      ],
+      "prompt_tokens": 13924,
+      "completion_tokens": 1830,
+      "tokens_per_success": 1211.85,
+      "unfinished": 0,
+      "compiled": 24,
+      "passed_inputs": 91,
+      "inputs": 160,
+      "target_mismatches": 1,
+      "failures": {
+        "output": 9,
+        "parse": 4,
+        "spelling gate": 4,
+        "signature": 2
+      }
+    },
+    "families": {
+      "choices": {
+        "n": 20,
+        "bare": 14,
+        "paren": 12
+      },
+      "helpers": {
+        "n": 6,
+        "bare": 0,
+        "paren": 1
+      },
+      "loops": {
+        "n": 6,
+        "bare": 0,
+        "paren": 0
+      }
+    },
+    "records_sha256": "a73ade186eb7bd03db312e97ac69d1dd530900b8f8bc0bf563890a0f3919e218"
+  },
+  "after_compiler": {
+    "n": 32,
+    "paired": {
+      "both": 12,
+      "neither": 17,
+      "gains": [
+        "mixed-writing/fare"
+      ],
+      "losses": [
+        "fresh-writing-v2/tasks/windowseat",
+        "header-writing/lostscarf"
+      ],
+      "exact_two_sided_p": 1.0
+    },
+    "builds_paired": {
+      "both": 23,
+      "neither": 6,
+      "gains": [
+        "mixed-writing/fare"
+      ],
+      "losses": [
+        "mixed-writing/closedgate",
+        "mixed-writing/warmdays"
+      ],
+      "exact_two_sided_p": 1.0
+    },
+    "bare": {
+      "success": 14,
+      "wilson95": [
+        0.2817,
+        0.6067
+      ],
+      "prompt_tokens": 13796,
+      "completion_tokens": 1732,
+      "tokens_per_success": 1109.14,
+      "unfinished": 0,
+      "compiled": 25,
+      "passed_inputs": 100,
+      "inputs": 160,
+      "target_mismatches": 1,
+      "failures": {
+        "output": 8,
+        "parse": 7,
+        "signature": 3
+      },
+      "suggestion_batches": 1
+    },
+    "paren": {
+      "success": 13,
+      "wilson95": [
+        0.2552,
+        0.5774
+      ],
+      "prompt_tokens": 13924,
+      "completion_tokens": 1830,
+      "tokens_per_success": 1211.85,
+      "unfinished": 0,
+      "compiled": 24,
+      "passed_inputs": 91,
+      "inputs": 160,
+      "target_mismatches": 1,
+      "failures": {
+        "output": 9,
+        "parse": 4,
+        "spelling gate": 4,
+        "signature": 2
+      },
+      "suggestion_batches": 0
+    },
+    "families": {
+      "choices": {
+        "n": 20,
+        "bare": 14,
+        "paren": 12
+      },
+      "helpers": {
+        "n": 6,
+        "bare": 0,
+        "paren": 1
+      },
+      "loops": {
+        "n": 6,
+        "bare": 0,
+        "paren": 0
+      }
+    }
+  },
+  "repair": {
+    "n": 32,
+    "paired": {
+      "both": 1,
+      "neither": 29,
+      "gains": [
+        "fresh-writing-v2/tasks/trios",
+        "fresh-writing-v2/tasks/chapter"
+      ],
+      "losses": [],
+      "exact_two_sided_p": 0.5
+    },
+    "builds_paired": {
+      "both": 1,
+      "neither": 29,
+      "gains": [
+        "fresh-writing-v2/tasks/trios",
+        "fresh-writing-v2/tasks/chapter"
+      ],
+      "losses": [],
+      "exact_two_sided_p": 0.5
+    },
+    "exact_paired": {
+      "both": 1,
+      "neither": 29,
+      "gains": [
+        "fresh-writing-v2/tasks/trios",
+        "fresh-writing-v2/tasks/chapter"
+      ],
+      "losses": [],
+      "exact_two_sided_p": 0.5
+    },
+    "bare": {
+      "success": 1,
+      "wilson95": [
+        0.0055,
+        0.1574
+      ],
+      "prompt_tokens": 4727,
+      "completion_tokens": 648,
+      "tokens_per_success": 5375.0,
+      "unfinished": 0,
+      "compiled": 1,
+      "passed_inputs": 5,
+      "inputs": 160,
+      "target_mismatches": 0,
+      "failures": {
+        "unsafe header": 31
+      },
+      "exact": 1
+    },
+    "paren": {
+      "success": 3,
+      "wilson95": [
+        0.0324,
+        0.2422
+      ],
+      "prompt_tokens": 4800,
+      "completion_tokens": 737,
+      "tokens_per_success": 1845.67,
+      "unfinished": 1,
+      "compiled": 3,
+      "passed_inputs": 15,
+      "inputs": 160,
+      "target_mismatches": 0,
+      "failures": {
+        "unsafe header": 28,
+        "unfinished": 1
+      },
+      "exact": 3
+    },
+    "families": {
+      "choices": {
+        "n": 20,
+        "bare": 1,
+        "paren": 3
+      },
+      "helpers": {
+        "n": 6,
+        "bare": 0,
+        "paren": 0
+      },
+      "loops": {
+        "n": 6,
+        "bare": 0,
+        "paren": 0
+      }
+    },
+    "records_sha256": "0a13adb613bebcec1e7c6ef120d9ae73794f080e1b22d158c78def818bd3c7c4"
   }
 }

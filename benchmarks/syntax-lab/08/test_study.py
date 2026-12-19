@@ -68,5 +68,4 @@ class Reporting(unittest.TestCase):
     def test_saved_counts(self):
         root = Path(__file__).resolve().parent
         results = json.loads((root / "results.json").read_bytes())
-        skills = [skill for skill in study.LIMIT if skill in results]
-        self.assertEqual(summarize.aggregate("primary", root / "primary", skills), results)
+        self.assertEqual(summarize.aggregate("primary", root / "primary", study.LIMIT), results)
