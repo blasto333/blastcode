@@ -28,7 +28,8 @@ try {
     'math.abs': '3', 'math.clamp': '10', 'math.max': '7', 'math.min': '4',
     'text.bytes': '5', 'text.chars': '4', 'text.contains': 'true', 'text.ends_with': 'true',
     'text.join': 'Tea time', 'text.lower': 'tea', 'text.repeat': 'HiHi', 'text.replace': 'Coffee',
-    'text.slice': 'fé', 'text.split': '2', 'text.starts_with': 'true', 'text.trim': 'Tea', 'text.upper': 'TEA',
+    'text.slice': 'fé', 'text.split': '2', 'text.starts_with': 'true',
+    'text.strip_prefix': 'tea', 'text.strip_suffix': 'Iced', 'text.trim': 'Tea', 'text.upper': 'TEA',
   }
   assert.deepEqual(catalog.functions.map(f => f.name), Object.keys(expected).sort())
   const lines = catalog.functions.map(({ name, example }) => {

@@ -939,6 +939,8 @@ Check the list and separator.
 - `text.upper` and `text.lower` change ASCII letters. Other characters keep their original form. They correspond to PHP 8.2+ `strtoupper` and `strtolower`.
 - `text.trim` removes spaces, tabs, line feeds, carriage returns, NUL and vertical tabs from both ends, like PHP’s default `trim`.
 - `text.contains`, `text.starts_with` and `text.ends_with` each take two strings and return a boolean. Searches are case-sensitive. They correspond to `str_contains`, `str_starts_with` and `str_ends_with`.
+- `text.strip_prefix("Café au lait", "Café ")` returns `"au lait"`. It removes one exact match at the start.
+- `text.strip_suffix("menu.txt.txt", ".txt")` returns `"menu.txt"`. It removes one exact match at the end. Both functions keep the original text if the match is missing or the second string is empty.
 - `math.clamp(12, 0, 10)` returns `10`. It keeps the value between the two limits, inclusive. All three numbers are `i64`. Putting the higher limit first stops the calculation.
 - `math.min` and `math.max` compare two `i64` numbers. `math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](https://blasto.dev/docs/migration.md) only when these limits fit your data.
 

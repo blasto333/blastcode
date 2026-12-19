@@ -223,6 +223,20 @@ fn blasto_text_ends_with(value: String, suffix: String) -> bool {
     value.ends_with(&suffix)
 }
 
+fn blasto_text_strip_prefix(value: String, prefix: String) -> String {
+    match value.strip_prefix(&prefix) {
+        Some(rest) => rest.to_owned(),
+        None => value,
+    }
+}
+
+fn blasto_text_strip_suffix(value: String, suffix: String) -> String {
+    match value.strip_suffix(&suffix) {
+        Some(rest) => rest.to_owned(),
+        None => value,
+    }
+}
+
 fn blasto_math_abs(n: i64) -> i64 {
     n.checked_abs().expect("absolute value exceeds i64")
 }

@@ -235,7 +235,7 @@ target/release/blasto doc --builtins
 target/release/blasto doc --builtins --json
 ```
 
-The [online catalog](https://blasto.dev/docs/builtins.json) lists 22 functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
+The [online catalog](https://blasto.dev/docs/builtins.json) lists 24 functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
 
 For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in `functions` and read `inputs`, `result`, `description` and `example`. The examples for `json.decode` and `text.split` include the required list declaration. `[T]` means a list whose items share a type. `value` stands for any input supported by `json.encode`.
 
