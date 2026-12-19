@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Keep one way to write a text operation
+
+The source preview accepts `let count: u32 = 3;` and infers a type when you leave it off. Existing programs and [core syntax v1](verification/syntax/) keep their meaning. The optional type checks a value without converting it. It works for integers, text and booleans. The list rules stay the same.
+
+When an agent mixes familiar Python, Rust or TypeScript methods into a program, [check a copy](docs/language/cli.md#save-a-suggested-fix). The compiler can translate a short list of calls into Blasto text functions and suggest missing semicolons after ordinary local bindings. Declared helpers keep their meaning. Only a requested new file can receive a copy. A failed original check stays visible. The copy still needs a behavior check. The [four-example guide](https://blasto.dev/llms-examples.txt) now ships with the development compiler.
+
+All 226 Rust tests and all 12 syntax v1 checks passed locally. Calls to a declared helper leave the full eight-edit budget available. A failed save reports its path and keeps the original diagnostic. The [function test](tests/functions.mjs) checks the exact source of a five-edit copy before running it with two names on native Linux and WASI. One contains an accented letter. Both outputs matched. The test for a failing inline expectation confirms that saving a suggestion leaves the test unchanged.
+
 ## Check four writing examples and split the reading comparison
 
 We [checked 32 new programs and 32 new writing requests](benchmarks/open-model/CARDS.md). The public guide led to seven exact predictions. The shorter reading guide alone led to six. Naming the inputs as well raised that to eleven. Qwen often got the wrong number even when it chose the right words. Run trusted code to check predictions.

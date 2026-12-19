@@ -20,6 +20,8 @@ Our top priority is helping small, open models **read and write Blasto**. Can a 
 
 Try [four short examples](https://blasto.dev/llms-examples.txt) for writing and [input names beside their values](docs/language/cli.md#ask-what-a-program-prints) for reading. Both [Qwen and SmolLM2](benchmarks/open-model/SMOL.md) benefited from shorter guides on an earlier test. A small model add-on called LoRA helped with [some text programs](benchmarks/open-model/COMPOSE.md) and hurt other tasks. We keep it optional.
 
+**Keep the rules simple.** Use `let` for local values. [Add a type](docs/language/syntax.md#give-a-local-value-a-type) when it matters. If a coding assistant writes `name.strip()`, the development compiler can [save a checked copy](docs/language/cli.md#save-a-suggested-fix) using `text.trim(name)`. You can review it before you run it.
+
 We want everyday programs to be easy to write. [Check amounts from a file](examples/expenses.blasto), [count guests](examples/guests.blasto), [number seats](examples/seat-numbers.blasto), [pass a list to a function](examples/prices.blasto) or look up [22 library functions](https://blasto.dev/docs/builtins.json). Rust supplies the underlying tools. You write Blasto. We [check old programs](verification/syntax/) on every compiler change so common forms stay familiar.
 
 The development checkout also lets you [keep an item’s name and price together](examples/products.blasto) in a record. You can [pass the whole item to a function](examples/tea.blasto), add up a list of prices or turn the items into JSON for another app. A function that just checks the price can [avoid copying a long name](benchmarks/README.md#does-passing-a-whole-product-cost-more).

@@ -67,7 +67,7 @@ Sam
 Happy birthday!
 ```
 
-In the source preview, `check --json --suggest` can suggest the missing semicolon between consecutive `print` calls on separate lines in the same block. Comments stay in place. Blasto checks the whole copy before offering an edit.
+In the source preview, `check --json --suggest` can suggest the missing semicolon between consecutive `print` calls on separate lines in the same block. It can also finish a `let` before another `let` or a `print` on the next line. Comments stay in place. Blasto checks the whole copy before offering an edit. You can [save the suggestion in a new file](https://blasto.dev/docs/#save-a-suggested-fix).
 
 Look just before the reported position. End each `let`, assignment, `break` and `continue` with `;`. Put a semicolon between two `print` statements too. The last `print` in a block can omit it.
 
@@ -117,7 +117,7 @@ fn main() {
 
 To turn `"Jo"` into `"JO"`, use `text.upper(name)`. For `"jo"`, use `text.lower(name)`. These functions change the letters A through Z and leave accented letters alone. Use `text.trim(name)` to remove spaces at either end.
 
-A call such as `name.upper()` looks for a separate function in a namespace. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.
+A call such as `name.upper()` looks for a separate function in a namespace. Blasto can recognize [several familiar spellings](https://blasto.dev/docs/#preview-a-compiler-suggestion), including `name.strip()` and `name.startsWith("A")`. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.
 
 Use `text.replace(name, "_", " ")` to turn `"Blue_Sky"` into `"Blue Sky"`. If a model writes `name.replace('_', ' ')`, the preview can suggest the corrected call. Blasto still requires double quotes for text.
 
