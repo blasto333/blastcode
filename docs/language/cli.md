@@ -12,7 +12,7 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
-## Try the 0.4.0 source preview
+## Try the guest list in 0.4.0
 
 From the [repository](https://github.com/blasto333/blasto) root, build the preview and try the guest list. The `--` separates compiler options from your program's arguments.
 
@@ -35,7 +35,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
 - [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
 - [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
-- In the latest development checkout, add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
+- In Blasto 0.4.0, add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
 - [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs a current source build, an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
@@ -46,7 +46,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 
 ## See which helpers ran
 
-**0.4.0 source preview.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
+**Blasto 0.4.0.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
 
 ```sh
 cargo build --release --locked

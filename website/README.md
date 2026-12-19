@@ -22,7 +22,7 @@ The build uses Blasto's Rust output and the same checked release settings as ord
 
 ## CLI examples on the page
 
-The installation section links directly to the signed Windows installer, ZIP and checksums. The package manager panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
+The installation section links directly to the signed Windows installer, Windows ZIP, Linux x64 and Apple silicon archives and checksums. Verify the download names and checksums against the public release. The package manager panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
 
 The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` function imported from [PHP](../examples/migration/cart.php). The browser runs the compiled WebAssembly on your device. The CLI command `target/release/blasto run examples/migration/cart.blasto -- 5 3` prints the same total of `15`. The [local HTTP guide](../docs/language/web.md) covers the native server. With `--emit=worker`, Blasto builds a [local Cloudflare Worker](../docs/language/worker.md) from the same route functions. The website serves static documentation and demos without exposing these local endpoints.
 

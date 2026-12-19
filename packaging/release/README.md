@@ -4,17 +4,17 @@ Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/wo
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
-## Prepare 0.4.0
+## Release checklist using 0.4.0 as an example
 
-1. Check that `Cargo.toml` and `Cargo.lock` both say `0.4.0`. Rehearse `all` from the reviewed commit on `main`.
+1. Use a fresh version for each release. Check that `Cargo.toml` and `Cargo.lock` both match the requested version. Rehearse `all` from the reviewed commit on `main`.
 2. For a staged release, publish `github` first to include Linux, macOS and signed Windows downloads. Verify the four downloads against `SHA256SUMS`. Choosing `windows` alone uses the same tag and leaves out Linux and macOS.
-3. Publish `crates`, `npm`, `docker` and `homebrew` from the same commit. Check each registry independently. The Homebrew change reaches users after the tap PR merges.
+3. Publish `crates`, `npm`, `docker` and `homebrew` from the same commit. Check each registry independently. The Homebrew change reaches users after the tap PR merges. If GitHub denies the workflow permission to open a PR, check the branch in the job summary. Confirm the reviewed source commit, version and digest, then open the PR manually with only `Formula/blasto.rb` changed.
 4. Run `winget` against the public signed installer. If the first Blasto package is still under review, the workflow links to the open PR and defers submission. Once Microsoft resolves it, review the outcome and rerun only `winget` for `0.4.0`. Confirm which version the catalog lists before announcing availability.
 5. Update installation instructions for verified channels and run `website` last. In an `all` run the website can deploy while the packages are still building.
 
 ## Check the Windows installation
 
-While [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276), use the [signed 0.3.0 MSI for Windows x64](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi). Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
+While [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276), use the [signed 0.4.0 MSI for Windows x64](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi). Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
 
 **Only after the catalog lists Blasto**, test installation in PowerShell on a clean Windows x64 machine.
 

@@ -18,7 +18,7 @@ Check the installed version against the [formula on main](https://github.com/bla
 
 ## Using Windows x64?
 
-[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) and follow the [Windows guide](../windows/README.md). [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the catalog**, you can use PowerShell instead.
+[Download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) and follow the [Windows guide](../windows/README.md). [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the catalog**, you can use PowerShell instead.
 
 ```powershell
 winget install --id Blasto333.Blasto --exact --source winget
@@ -32,7 +32,7 @@ With **Publish** checked, the workflow reproduces the tested formula and verifie
 
 If GitHub blocks automatic PR creation, the job fails with a comparison link in its summary. Check for an existing PR first, then use that link to open one if needed. No extra token or repository permission change is required.
 
-**The tap updates when the PR merges.** Check that only `Formula/blasto.rb` changed and that its version, source commit and checksum match the tested candidate. Approve any pending PR workflow runs after review. Wait for required checks and approvals, then merge into `main`. The workflow never merges for you. Homebrew Core requires a separate submission.
+**The tap updates when the PR merges.** Check that the automation changed only `Formula/blasto.rb` and that its version, source commit and checksum match the tested candidate. Review any later installation guide and website updates separately in the same PR. Approve any pending PR workflow runs after review. Wait for required checks and approvals, then merge into `main`. The workflow never merges for you. Homebrew Core requires a separate submission.
 
 ## Try a pull request before merge
 

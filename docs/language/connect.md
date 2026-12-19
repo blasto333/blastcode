@@ -2,7 +2,7 @@
 
 Two staff members arrive before the guests. The ticket app crashes when it tries to count their seats. Blasto can ask AI for one change, test it and open a draft pull request (PR) on GitHub. You decide whether to merge it.
 
-**0.4.0 source preview.** Use Rust 1.88+, a native linker and Node.js 22+. In the [Blasto source folder](https://github.com/blasto333/blasto), build the CLI and put it first in this terminal’s search path. These commands use Bash.
+**Blasto 0.4.0.** Use Rust 1.88+, a native linker and Node.js 22+. In the [Blasto source folder](https://github.com/blasto333/blasto), build the CLI and put it first in this terminal’s search path. These commands use Bash.
 
 ```sh
 cargo build --release --locked

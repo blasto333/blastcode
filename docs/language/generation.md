@@ -1,6 +1,6 @@
 # Fill a missing expression
 
-Use `blasto generate` in the 0.4.0 source preview to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
+Use `blasto generate` in Blasto 0.4.0 to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
 
 ## Describe the result
 
@@ -69,7 +69,7 @@ Blasto checks every original test on native and WASI builds. Success adds `ok: t
 
 To try a local model in the preview, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
 
-With the 0.4.0 source preview you can also use [your saved model](https://blasto.dev/docs/connect.md) with `--configured`. A hosted model may incur charges.
+With Blasto 0.4.0 you can also use [your saved model](https://blasto.dev/docs/connect.md) with `--configured`. A hosted model may incur charges.
 
 For [a hosted model](https://blasto.dev/docs/fix.md), replace the saved reply option with `--remote openai --model MODEL_ID`, `--remote anthropic --model MODEL_ID` or `--remote gemini --model MODEL_ID`. Blasto sends the signature, blank calculation and direct examples for the selected function once. API charges may apply. Add `--hidden-tests examples/generation/quote.tests` to check four $5 tickets locally without including that example in the request.
 

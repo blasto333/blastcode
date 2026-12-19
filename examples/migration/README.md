@@ -1,6 +1,6 @@
 # Import and compare PHP functions
 
-Try the [addition example](add.php) with the **0.3.0 source preview**. From the repository root, use Rust 1.88+, Cargo and a native linker.
+Try the [addition example](add.php) with **Blasto 0.4.0**. From the repository root, use Rust 1.88+, Cargo and a native linker.
 
 ```sh
 cargo build --release --locked

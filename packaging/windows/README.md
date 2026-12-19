@@ -1,6 +1,6 @@
 # Windows x64 installer
 
-[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS).
+[Download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS).
 
 [Microsoft is reviewing the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). Use the MSI above for now. To check the catalog, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
 
