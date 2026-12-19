@@ -22,6 +22,12 @@ The [second set](benchmarks/open-model/REPEAT.md) uses the same guides, reading 
 
 All 192 reference cases matched on native Linux and WASI. We reviewed 96 original programs and 15 changed copies. The compiler reproduced every edit and all six writing score files. We checked the requested helper calls and loops in 16 distinct passing replies. The [offline audit](benchmarks/open-model/test_fresh_v2.py) checks the 224 original replies, scores and review decisions without running generated code. It also checks for repeated sources in the training sets. This is one model and two small samples.
 
+## Give a small model the function headers
+
+In a [writing experiment](benchmarks/syntax-lab/headers/REVIEW.md), the local model server required the two function headers specified in each task. The model chose what the functions did. On 16 new tasks, Qwen went from 3 complete programs to 5 and SmolLM2 from 0 to 1. Neither completed a text-input task. Qwen lost one correct program when it printed the right hour but skipped the required helper.
+
+Both rounds replayed identically on native Linux and WASI. All 160 reference inputs and 52 documented programs passed on both targets. The models used the same four examples in each pair. The next experiment should check whether requiring a helper call helps on new tasks. The language, guides, website and packages are unchanged.
+
 ## Check a larger reading adapter and shorter writing guides
 
 The [new experiment](benchmarks/open-model/FOCUS.md) uses one local Qwen model. Its reading LoRA trained for 144 steps on 576 input and output pairs from 192 programs. All 768 reference cases, including 32 new predictions and 160 writing inputs, matched on native Linux and WASI. The adapter gained six answers but lost three with identical instructions. The untuned model with the named reading guide answered 19 of 32 correctly, ahead of the adapter’s 15.

@@ -1,0 +1,115 @@
+{
+  "sha256": {
+    "protocol.json": "ed02c0a66288d784ac8f4ad966c7484ad31690972ae76214f8d47d58b95ca3f6",
+    "records.jsonl": "ab7ebea9c191957a2ddf2f59ed1b31f70984a83cc7adf8ec34e1ae49380ecbbc",
+    "runs.jsonl": "95f3976a61a29b848272bf091a2e99748960ff58684224c264023ecdde4a8814",
+    "review.json": "a2835b8aca0489126b10e645c5ef571c339f459c6399b11dbe6bb6b1add9e181"
+  },
+  "models": {
+    "qwen": {
+      "gains": [
+        "focus-writing.json-fence",
+        "focus-writing.json-hiking",
+        "fresh-writing-v2-woodshop"
+      ],
+      "losses": [],
+      "free": {
+        "finished": 16,
+        "built": 4,
+        "input_types": 4,
+        "helper": 4,
+        "signatures": 4,
+        "prints_call": 4,
+        "both_cases": 20,
+        "all_outputs": 4,
+        "complete": 4,
+        "disagreements": 0,
+        "completion_tokens": 868,
+        "prompt_tokens": 7309,
+        "total_tokens": 8177,
+        "attempts": 16,
+        "tokens_per_complete": 2044.25,
+        "complete_by_group": {
+          "focus": 2,
+          "fresh": 2
+        },
+        "complete_with_text_input": 0
+      },
+      "headers": {
+        "finished": 16,
+        "built": 7,
+        "input_types": 7,
+        "helper": 7,
+        "signatures": 7,
+        "prints_call": 7,
+        "both_cases": 35,
+        "all_outputs": 7,
+        "complete": 7,
+        "disagreements": 0,
+        "completion_tokens": 1007,
+        "prompt_tokens": 7309,
+        "total_tokens": 8316,
+        "attempts": 16,
+        "tokens_per_complete": 1188.0,
+        "complete_by_group": {
+          "focus": 4,
+          "fresh": 3
+        },
+        "complete_with_text_input": 0
+      }
+    },
+    "smol": {
+      "gains": [
+        "focus-writing.json-fence",
+        "focus-writing.json-tally",
+        "fresh-writing-v2-league",
+        "fresh-writing-v2-woodshop"
+      ],
+      "losses": [],
+      "free": {
+        "finished": 15,
+        "built": 1,
+        "input_types": 1,
+        "helper": 0,
+        "signatures": 0,
+        "prints_call": 0,
+        "both_cases": 1,
+        "all_outputs": 0,
+        "complete": 0,
+        "disagreements": 0,
+        "completion_tokens": 1256,
+        "prompt_tokens": 8361,
+        "total_tokens": 9617,
+        "attempts": 16,
+        "tokens_per_complete": null,
+        "complete_by_group": {
+          "focus": 0,
+          "fresh": 0
+        },
+        "complete_with_text_input": 0
+      },
+      "headers": {
+        "finished": 15,
+        "built": 8,
+        "input_types": 8,
+        "helper": 8,
+        "signatures": 8,
+        "prints_call": 5,
+        "both_cases": 34,
+        "all_outputs": 6,
+        "complete": 4,
+        "disagreements": 0,
+        "completion_tokens": 1370,
+        "prompt_tokens": 8361,
+        "total_tokens": 9731,
+        "attempts": 16,
+        "tokens_per_complete": 2432.75,
+        "complete_by_group": {
+          "focus": 2,
+          "fresh": 2
+        },
+        "complete_with_text_input": 0
+      }
+    }
+  }
+}

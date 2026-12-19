@@ -1,0 +1,86 @@
+{
+  "qwen/headers/focus-writing.json-fence": {
+    "source_sha256": "0dcd11a3681ac140f8a1fdd7b3fba322511fb69552f797b7d9af9a209c94c0b7",
+    "prints_call": true
+  },
+  "qwen/free/focus-writing.json-tally": {
+    "source_sha256": "45e3862ac1010ab457832d8f3b15155538aa11e95c722d9472543f35d7c800a8",
+    "prints_call": true
+  },
+  "qwen/headers/focus-writing.json-tally": {
+    "source_sha256": "45e3862ac1010ab457832d8f3b15155538aa11e95c722d9472543f35d7c800a8",
+    "prints_call": true
+  },
+  "qwen/headers/focus-writing.json-hiking": {
+    "source_sha256": "a5d6143de9f624c012ecad97062d46df72763469b87ef3983a5ccef93aa71c79",
+    "prints_call": true
+  },
+  "qwen/free/focus-writing.json-sail": {
+    "source_sha256": "fbe41ff74e294c215e1e78db7132af1e589314ce280fd1db2d236fdadc878a55",
+    "prints_call": true
+  },
+  "qwen/headers/focus-writing.json-sail": {
+    "source_sha256": "fbe41ff74e294c215e1e78db7132af1e589314ce280fd1db2d236fdadc878a55",
+    "prints_call": true
+  },
+  "qwen/free/fresh-writing-v2-league": {
+    "source_sha256": "25343bde0478d613216aef7be913ffa35c7916b3455da648e39d13e34991e977",
+    "prints_call": true
+  },
+  "qwen/headers/fresh-writing-v2-league": {
+    "source_sha256": "25343bde0478d613216aef7be913ffa35c7916b3455da648e39d13e34991e977",
+    "prints_call": true
+  },
+  "qwen/headers/fresh-writing-v2-woodshop": {
+    "source_sha256": "8fa0741469a72daea3a3d33500310faa5b337c949ca62e51cb53509846b39654",
+    "prints_call": true
+  },
+  "qwen/free/fresh-writing-v2-daychange": {
+    "source_sha256": "2422444c407a9d225a6299721fc5623a2301568da663d2bde25e74d0f797f27e",
+    "prints_call": true
+  },
+  "qwen/headers/fresh-writing-v2-daychange": {
+    "source_sha256": "14a7f0cdf69b35987c8efaec6d25e5cef9b99c1829d435738be8ee58007a4644",
+    "prints_call": true
+  },
+  "smol/headers/focus-writing.json-fence": {
+    "source_sha256": "33028bcd7f47d41e0c019363d692e76b984dc4ca7f57e7a2d6c3d6fdc4d1ebec",
+    "prints_call": true
+  },
+  "smol/headers/focus-writing.json-tally": {
+    "source_sha256": "b5e7617b361a0c79e020649cc4c3f0a217253ba222003a0f7245503852734263",
+    "prints_call": true
+  },
+  "smol/headers/focus-writing.json-hiking": {
+    "source_sha256": "5952f2242124a1c0beee4effbe65e01d1e0781563d8358645b1ecc9800b87c87",
+    "prints_call": false,
+    "reason": "Prints labels instead of the result."
+  },
+  "smol/headers/focus-writing.json-sail": {
+    "source_sha256": "a71c2dd3d97032f19307ce11ef8fca225ef891a6dd10fd036866ee7a3f9bf3ec",
+    "prints_call": true
+  },
+  "smol/headers/fresh-writing-v2-league": {
+    "source_sha256": "25343bde0478d613216aef7be913ffa35c7916b3455da648e39d13e34991e977",
+    "prints_call": true
+  },
+  "smol/headers/fresh-writing-v2-woodshop": {
+    "source_sha256": "599bdae3dc3eff70da9f3c6ede29cbbc1328d63b20a65f589a7f0d2774733a19",
+    "prints_call": true
+  },
+  "smol/free/fresh-writing-v2-daychange": {
+    "source_sha256": "eac02956dc2870d7fae8db1462b65935308311e53026893274fc37c9b6ed0304",
+    "prints_call": false,
+    "reason": "Prints down - up directly."
+  },
+  "smol/headers/fresh-writing-v2-daychange": {
+    "source_sha256": "8b2c7c53492208cf63559d73b013e2b712c81e6d4dea8397ff7760f562d58184",
+    "prints_call": false,
+    "reason": "Prints noon - dawn directly."
+  },
+  "smol/headers/fresh-writing-v2-donations": {
+    "source_sha256": "ac8d9e6bce759f1b9a268b8c27deb95cc8fadd9190e049f8dbd9f9c3aa75cb4c",
+    "prints_call": false,
+    "reason": "Repeats the calculation in main."
+  }
+}

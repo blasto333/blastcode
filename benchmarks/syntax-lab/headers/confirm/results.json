@@ -1,0 +1,114 @@
+{
+  "sha256": {
+    "protocol.json": "171502dc1d8c8154cd9bda75461e6e48539adc55d91adbf01e314b84ae8f5cff",
+    "records.jsonl": "3a952c4516f50ee4e466c5caf00bdd0cd7169f43d1613f7d55a00bfd4237ae8a",
+    "runs.jsonl": "857a7027a11a6c7733d169eeffec95be530eb10438e6ba592f01137705fd7721",
+    "review.json": "8d12406a5447d2885c3a54bf706d72bbe99007d2e64fb9443bf420629d69a6ab"
+  },
+  "models": {
+    "qwen": {
+      "gains": [
+        "a-clubfloat",
+        "b-b07",
+        "b-b08"
+      ],
+      "losses": [
+        "b-b06"
+      ],
+      "free": {
+        "finished": 16,
+        "built": 5,
+        "input_types": 5,
+        "helper": 3,
+        "signatures": 3,
+        "prints_call": 3,
+        "both_cases": 23,
+        "all_outputs": 4,
+        "complete": 3,
+        "disagreements": 0,
+        "completion_tokens": 902,
+        "prompt_tokens": 7431,
+        "total_tokens": 8333,
+        "attempts": 16,
+        "tokens_per_complete": 2777.67,
+        "complete_by_group": {
+          "a": 1,
+          "b": 2
+        },
+        "complete_with_text_input": 0
+      },
+      "headers": {
+        "finished": 16,
+        "built": 8,
+        "input_types": 8,
+        "helper": 8,
+        "signatures": 8,
+        "prints_call": 5,
+        "both_cases": 36,
+        "all_outputs": 6,
+        "complete": 5,
+        "disagreements": 0,
+        "completion_tokens": 1042,
+        "prompt_tokens": 7431,
+        "total_tokens": 8473,
+        "attempts": 16,
+        "tokens_per_complete": 1694.6,
+        "complete_by_group": {
+          "a": 2,
+          "b": 3
+        },
+        "complete_with_text_input": 0
+      }
+    },
+    "smol": {
+      "gains": [
+        "b-b08"
+      ],
+      "losses": [],
+      "free": {
+        "finished": 16,
+        "built": 1,
+        "input_types": 1,
+        "helper": 0,
+        "signatures": 0,
+        "prints_call": 1,
+        "both_cases": 0,
+        "all_outputs": 0,
+        "complete": 0,
+        "disagreements": 0,
+        "completion_tokens": 1182,
+        "prompt_tokens": 8516,
+        "total_tokens": 9698,
+        "attempts": 16,
+        "tokens_per_complete": null,
+        "complete_by_group": {
+          "a": 0,
+          "b": 0
+        },
+        "complete_with_text_input": 0
+      },
+      "headers": {
+        "finished": 15,
+        "built": 4,
+        "input_types": 4,
+        "helper": 4,
+        "signatures": 4,
+        "prints_call": 3,
+        "both_cases": 9,
+        "all_outputs": 1,
+        "complete": 1,
+        "disagreements": 0,
+        "completion_tokens": 1639,
+        "prompt_tokens": 8516,
+        "total_tokens": 10155,
+        "attempts": 16,
+        "tokens_per_complete": 10155.0,
+        "complete_by_group": {
+          "a": 0,
+          "b": 1
+        },
+        "complete_with_text_input": 0
+      }
+    }
+  }
+}

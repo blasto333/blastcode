@@ -100,7 +100,7 @@ def manifest(confirm=False):
         raise ValueError("Expected 16 distinct exercises")
     return {
         "fixtures": files if confirm else {
-            path: digest((BENCH / path).read_bytes()) for path in (*SUITES, GUIDE)
+            path: digest((BENCH / path).read_bytes().replace(b"\r\n", b"\n")) for path in (*SUITES, GUIDE)
         },
         "requests": {
             model: {pair: {arm: digest(request(model, task["task"], arm == "headers"))

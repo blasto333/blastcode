@@ -26,10 +26,10 @@ def run(source, cases):
         for args in cases:
             result = call(*program, *args)
             outputs.append([result.returncode, result.stdout.decode("utf-8")])
-        tests = json.loads(call("blasto", "test", path, *flags, "--json").stdout)
-        if tests.get("code") != "no_tests":
-            raise ValueError("Unexpected inline test in the reviewed sample")
+        tests = call("blasto", "test", path, *flags, "--json")
         builds[name] = {"outputs": outputs}
+        if json.loads(tests.stdout).get("code") != "no_tests":
+            builds[name]["inline_pass"] = tests.returncode == 0
     if "outputs" in builds["native"] and "outputs" in builds["wasi"]:
         docs = json.loads(call("blasto", "doc", path, "--json").stdout)
         builds["functions"] = {fn["name"]: fn["signature"] for fn in docs["functions"]}

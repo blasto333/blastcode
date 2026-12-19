@@ -1,0 +1,80 @@
+{
+  "qwen/free/a-seedcalendar": {
+    "source_sha256": "03c1ab783137d991095b4b9876f4738079e564a3972e93289c6e15ed4f098b4a",
+    "prints_call": true
+  },
+  "qwen/headers/a-seedcalendar": {
+    "source_sha256": "c2cfdb99bdabeff9b9df141a20744db15946863c7356299e9b2261094bffed45",
+    "prints_call": true
+  },
+  "qwen/headers/a-clubfloat": {
+    "source_sha256": "627a2d5aa4bc9bf5eeb7706868a820e78521727ee56951fdfb8d822628b224a2",
+    "prints_call": true
+  },
+  "qwen/free/a-washline": {
+    "source_sha256": "18a906338a59f0391a3725f0c8d241af0483a99f736e61cbfe1a14a28849508a",
+    "prints_call": false,
+    "reason": "No helper."
+  },
+  "qwen/headers/a-washline": {
+    "source_sha256": "31cb2927d5f3ef9d0e07bfc5766f6ecd24536f67f013068725cdebe7cf3fafe5",
+    "prints_call": false,
+    "reason": "Repeats the condition in main."
+  },
+  "qwen/free/b-b01": {
+    "source_sha256": "7ccad0923a3b540fdbc7ee72b6c61ed76265b866ad750fe891ec0cbd3b18ca97",
+    "prints_call": false,
+    "reason": "No helper."
+  },
+  "qwen/headers/b-b04": {
+    "source_sha256": "6e5d975a0e3688295624d67c2782dda0b03ab2123fc2e7eb5b32f9bd652e80f7",
+    "prints_call": false,
+    "reason": "Repeats the text work in main."
+  },
+  "qwen/free/b-b05": {
+    "source_sha256": "c9fd6889db3172c6bab28faf6a870333d97a95c1c2169daac19ebeb2e55cf62a",
+    "prints_call": true
+  },
+  "qwen/headers/b-b05": {
+    "source_sha256": "3de499e224ed673e195dc5c55c6b2ca7874852bfef531c267a87793e4680c943",
+    "prints_call": true
+  },
+  "qwen/free/b-b06": {
+    "source_sha256": "c0aabe630886d923df00fb91f5f59fa0f1cd30844c943e8d397fb7872cf0dc22",
+    "prints_call": true
+  },
+  "qwen/headers/b-b06": {
+    "source_sha256": "be8512da9c46c832da8e49401e4882c1ab2a5405e66e8a48926bd3803e72f66a",
+    "prints_call": false,
+    "reason": "Calculates hours % 24 in main."
+  },
+  "qwen/headers/b-b07": {
+    "source_sha256": "8e807726921a9990694db9d7152a844d5ce1ce454310c6c91a09f25406442523",
+    "prints_call": true
+  },
+  "qwen/headers/b-b08": {
+    "source_sha256": "ca05e0acc2d413b59143a781d07a1eb849cdfba6200a1827c61f7125735e03ec",
+    "prints_call": true
+  },
+  "smol/headers/a-washline": {
+    "source_sha256": "d91fd02da5e4f2c67f3e94872dfee3552378f701277755cc09816ee3b8470730",
+    "prints_call": true
+  },
+  "smol/headers/b-b05": {
+    "source_sha256": "e10ecb5ec5f4f262da696775de78a8da3a01871c518e39f980dd4d0e2b89d966",
+    "prints_call": true
+  },
+  "smol/free/b-b06": {
+    "source_sha256": "65b6f1609c2674e851a53795538ea3c54b5603bd9f9ed44ae3da02f543984c3b",
+    "prints_call": true
+  },
+  "smol/headers/b-b07": {
+    "source_sha256": "64566f955bf14a19d1d92940c46934b259f1ef6b9fd147c6b7a3fcb5b25ac850",
+    "prints_call": false,
+    "reason": "Prints labels without calling pet_boarding."
+  },
+  "smol/headers/b-b08": {
+    "source_sha256": "e989543d40df464e5848df50aee4310c10d6fc001b157b3ca7cdfae0765ba6b3",
+    "prints_call": true
+  }
+}

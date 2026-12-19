@@ -37,15 +37,31 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--confirm", action="store_true")
     parser.add_argument("--blasto", type=Path, required=True)
-    parser.add_argument("--reviewed", type=Path, required=True, help="Reviewed records.jsonl")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--reviewed", type=Path, help="Reviewed records.jsonl")
+    mode.add_argument("--references", action="store_true", help="Verify trusted reference programs only")
+    parser.add_argument("--rebuilt", action="store_true",
+                        help="Allow an independently built compiler after verifying its source")
     args = parser.parse_args()
     EXP["check"](args.confirm)
     folder = HERE / "confirm" if args.confirm else HERE
     blasto = args.blasto.resolve(strict=True)
+    pin = json.loads((folder / "protocol.json").read_bytes())["binary_sha256"]
+    if EXP["digest"](blasto.read_bytes()) != pin and not args.rebuilt:
+        parser.error("Compiler digest differs. Check the source and build before using --rebuilt")
+    tasks = dict(EXP["tasks"](args.confirm))
+    if args.references:
+        for pair, task in tasks.items():
+            run = isolate(blasto, task["source"], task["cases"])
+            expected = [[0, want + "\n"] for _, want in task["cases"]]
+            for target in ("native", "wasi"):
+                if run[target].get("outputs") != expected or not run[target].get("inline_pass", True):
+                    raise ValueError(f"Reference mismatch: {target} {pair}")
+            print("passed", pair, flush=True)
+        return
     reviewed = args.reviewed.read_bytes()
     if EXP["digest"](reviewed) != (folder / "reviewed.sha256").read_text().strip():
         parser.error("Review the exact answers before replay")
-    tasks = dict(EXP["tasks"](args.confirm))
     for row in map(json.loads, reviewed.splitlines()):
         pair = row["pair"]
         code = SOURCE(row["answer"]["text"])
