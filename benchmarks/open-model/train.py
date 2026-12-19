@@ -28,11 +28,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--reading", action="store_true", help="Train a separate output predictor")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--text", action="store_true", help="Train the text writer")
+    mode.add_argument("--reading", action="store_true", help="Train a separate output predictor")
     args = parser.parse_args()
     filename, digest = ("train.json", "a8b51817e503252b18fc4bd39d5874a80960bb87ea7011df6371d6feb602a638")
     if args.reading:
         filename, digest = ("read-train.json", "964fb0f0774564063a2d8f9eab861d2474fe901be2a4b8d31790c9174baa0d50")
+    if args.text:
+        filename, digest = ("text-train.json", "25e0bd0e6a276d6698f195df0b8a6a932b702781826402b91e3032fca8cf2457")
     data = Path(__file__).with_name(filename).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Training file differs from the verified pilot")
@@ -59,7 +63,7 @@ def main():
     model.train()
     model.print_trainable_parameters()
     trainable = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.AdamW(trainable, lr=0.0002 if args.reading else 0.0005, weight_decay=0)
+    optimizer = torch.optim.AdamW(trainable, lr=0.0002 if args.reading or args.text else 0.0005, weight_decay=0)
     start = time.monotonic()
     for epoch in range(1 if args.reading else 2):
         rng.shuffle(examples)

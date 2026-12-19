@@ -1,0 +1,1624 @@
+[
+  {
+    "id": "txtparcel",
+    "kind": "write",
+    "task": "Read a parcel label (str) and a bin name (str). Print the label trimmed on both ends, a slash, then the trimmed bin name.",
+    "source": "fn main(label: str, bin: str) {\n    print(text.join([text.trim(label), \"/\", text.trim(bin)]))\n}\n",
+    "cases": [
+      [
+        [
+          "  Zone  7 ",
+          " 2 "
+        ],
+        "Zone  7/2"
+      ],
+      [
+        [
+          "\tFragile\t",
+          "B 2 "
+        ],
+        "Fragile/B 2"
+      ],
+      [
+        [
+          "Books",
+          "A"
+        ],
+        "Books/A"
+      ]
+    ]
+  },
+  {
+    "id": "txtstation",
+    "kind": "write",
+    "task": "Take command-line arguments station (str) then platform (str). Print the station in ASCII uppercase, a slash and the trimmed platform on one line.",
+    "source": "fn main(station: str, platform: str) {\n    let place = text.upper(station);\n    print(text.join([place, \"/\", text.trim(platform)]))\n}\n",
+    "cases": [
+      [
+        [
+          "Leeds",
+          " 2b "
+        ],
+        "LEEDS/2b"
+      ],
+      [
+        [
+          "café",
+          "North"
+        ],
+        "CAFé/North"
+      ]
+    ]
+  },
+  {
+    "id": "txtalias",
+    "kind": "write",
+    "task": "Read a chat alias (str) from the command line. Print it with only ASCII capitals changed to lowercase.",
+    "source": "fn main(alias: str) {\n    print(text.lower(alias))\n}\n",
+    "cases": [
+      [
+        [
+          "KiT_93"
+        ],
+        "kit_93"
+      ],
+      [
+        [
+          "ÖST"
+        ],
+        "Öst"
+      ]
+    ]
+  },
+  {
+    "id": "txtticket",
+    "kind": "write",
+    "task": "Read a ticket (str) and a required length (u8) from the command line in order. Remove all dashes. Print valid if the remaining character count matches that length, otherwise print retry.",
+    "source": "fn main(ticket: str, length: u8) {\n    let code = text.replace(ticket, \"-\", \"\");\n    print(if text.chars(code) == i64(length) { \"valid\" } else { \"retry\" })\n}\n",
+    "cases": [
+      [
+        [
+          "T-83-A",
+          "4"
+        ],
+        "valid"
+      ],
+      [
+        [
+          "Q-51",
+          "4"
+        ],
+        "retry"
+      ],
+      [
+        [
+          "鮎-2",
+          "2"
+        ],
+        "valid"
+      ]
+    ]
+  },
+  {
+    "id": "txtsize",
+    "kind": "write",
+    "task": "Take a message (str) on the command line. Print how many UTF-8 bytes trimming the message removes.",
+    "source": "fn main(message: str) {\n    let clean = text.trim(message);\n    print(text.bytes(message) - text.bytes(clean))\n}\n",
+    "cases": [
+      [
+        [
+          "  記 事\t"
+        ],
+        "3"
+      ],
+      [
+        [
+          "one two"
+        ],
+        "0"
+      ],
+      [
+        [
+          "  "
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "txtinitial",
+    "kind": "write",
+    "task": "Read a product code (str) from the command line. Skip its first two characters and print up to four more characters in ASCII lowercase.",
+    "source": "fn main(code: str) {\n    let model = text.slice(code, 2, 4);\n    print(text.lower(model))\n}\n",
+    "cases": [
+      [
+        [
+          "USAX24-8"
+        ],
+        "ax24"
+      ],
+      [
+        [
+          "法国T9"
+        ],
+        "t9"
+      ]
+    ]
+  },
+  {
+    "id": "txtapplause",
+    "kind": "write",
+    "task": "Take a cheer (str) then a count (u8) on the command line. Trim the cheer and add an exclamation mark. Print count copies of that result with no separator.",
+    "source": "fn main(cheer: str, count: u8) {\n    let shout = text.join([text.trim(cheer), \"!\"]);\n    print(text.repeat(shout, i64(count)))\n}\n",
+    "cases": [
+      [
+        [
+          " Go ",
+          "2"
+        ],
+        "Go!Go!"
+      ],
+      [
+        [
+          "Yes",
+          "3"
+        ],
+        "Yes!Yes!Yes!"
+      ]
+    ]
+  },
+  {
+    "id": "txtdate",
+    "kind": "write",
+    "task": "Take a date (str) from the command line. Print it with every slash replaced by a dash.",
+    "source": "fn main(date: str) {\n    print(text.replace(date, \"/\", \"-\"))\n}\n",
+    "cases": [
+      [
+        [
+          "03/14/26"
+        ],
+        "03-14-26"
+      ],
+      [
+        [
+          "June 7"
+        ],
+        "June 7"
+      ]
+    ]
+  },
+  {
+    "id": "txtsearch",
+    "kind": "write",
+    "task": "Read subject (str), body (str) and phrase (str) from the command line in order. Print true if both subject and body contain the exact phrase, false otherwise.",
+    "source": "fn main(subject: str, body: str, phrase: str) {\n    let in_subject = text.contains(subject, phrase);\n    print(in_subject && text.contains(body, phrase))\n}\n",
+    "cases": [
+      [
+        [
+          "Book club",
+          "Join the club",
+          "club"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Rain",
+          "rain today",
+          "rain"
+        ],
+        "false"
+      ],
+      [
+        [
+          "New post",
+          "News",
+          "post"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtroute",
+    "kind": "write",
+    "task": "Take route (str) then prefix (str) as command-line arguments. If the route begins with that exact prefix, print the number of characters after the prefix. Otherwise print unknown.",
+    "source": "fn main(route: str, prefix: str) {\n    if text.starts_with(route, prefix) {\n        print(text.chars(route) - text.chars(prefix))\n    } else {\n        print(\"unknown\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "北12",
+          "北"
+        ],
+        "2"
+      ],
+      [
+        [
+          "235A",
+          "A"
+        ],
+        "unknown"
+      ],
+      [
+        [
+          "EX",
+          "EX"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "txtreceipt",
+    "kind": "write",
+    "task": "Accept a filename (str) as a command-line argument. Print true if it ends in lowercase .pdf, false otherwise.",
+    "source": "fn main(filename: str) {\n    print(text.ends_with(filename, \".pdf\"))\n}\n",
+    "cases": [
+      [
+        [
+          "bill.pdf"
+        ],
+        "true"
+      ],
+      [
+        [
+          "bill.pdf.old"
+        ],
+        "false"
+      ],
+      [
+        [
+          "bill.PDF"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtupdate",
+    "kind": "write",
+    "task": "Read template (str) then customer (str) from the command line. Trim the customer name and print the template with each literal {name} replaced by that name.",
+    "source": "fn main(template: str, customer: str) {\n    let name = text.trim(customer);\n    print(text.replace(template, \"{name}\", name))\n}\n",
+    "cases": [
+      [
+        [
+          "Hi {name}!",
+          " Tara "
+        ],
+        "Hi Tara!"
+      ],
+      [
+        [
+          "{name}/{name}",
+          "Ed"
+        ],
+        "Ed/Ed"
+      ],
+      [
+        [
+          "Welcome",
+          "Lee"
+        ],
+        "Welcome"
+      ]
+    ]
+  },
+  {
+    "id": "txtwindow",
+    "kind": "write",
+    "task": "Read a message (str), start (i64) and count (i64) from the command line. Both numbers are nonnegative. Print up to count characters from zero-based start.",
+    "source": "fn main(message: str, start: i64, count: i64) {\n    print(text.slice(message, start, count))\n}\n",
+    "cases": [
+      [
+        [
+          "mañana",
+          "2",
+          "3"
+        ],
+        "ñan"
+      ],
+      [
+        [
+          "summer",
+          "4",
+          "9"
+        ],
+        "er"
+      ],
+      [
+        [
+          "rain",
+          "0",
+          "1"
+        ],
+        "r"
+      ]
+    ]
+  },
+  {
+    "id": "txtsender",
+    "kind": "write",
+    "task": "Use command-line arguments last name (str) then first name (str). Print the first name, a space and the last name on one line.",
+    "source": "fn main(last: str, first: str) {\n    print(text.join([first, \" \", last]))\n}\n",
+    "cases": [
+      [
+        [
+          "Day",
+          "Nora"
+        ],
+        "Nora Day"
+      ],
+      [
+        [
+          "Cruz",
+          "Ana María"
+        ],
+        "Ana María Cruz"
+      ]
+    ]
+  },
+  {
+    "id": "txtsandwich",
+    "kind": "write",
+    "task": "Take a command-line argument filling (str). Print it between square brackets with no added spaces.",
+    "source": "fn main(filling: str) {\n    print(text.join([\"[\", filling, \"]\"]))\n}\n",
+    "cases": [
+      [
+        [
+          "cream cheese"
+        ],
+        "[cream cheese]"
+      ],
+      [
+        [
+          ""
+        ],
+        "[]"
+      ]
+    ]
+  },
+  {
+    "id": "txtflight",
+    "kind": "write",
+    "task": "Read origin (str), destination (str) and separator (str) as command-line arguments in that order. Print the two cities in order with just that separator between them.",
+    "source": "fn main(origin: str, destination: str, separator: str) {\n    print(text.join([origin, separator, destination]))\n}\n",
+    "cases": [
+      [
+        [
+          "York",
+          "Leeds",
+          " to "
+        ],
+        "York to Leeds"
+      ],
+      [
+        [
+          "Bath",
+          "Hull",
+          "/"
+        ],
+        "Bath/Hull"
+      ]
+    ]
+  },
+  {
+    "id": "txtreply",
+    "kind": "write",
+    "task": "Read a reply (str) from the command line. Trim it and print true if it equals yes ignoring ASCII case, false otherwise.",
+    "source": "fn main(reply: str) {\n    let answer = text.lower(text.trim(reply));\n    print(answer == \"yes\")\n}\n",
+    "cases": [
+      [
+        [
+          "\tYeS "
+        ],
+        "true"
+      ],
+      [
+        [
+          "yesterday"
+        ],
+        "false"
+      ],
+      [
+        [
+          " no "
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtlost",
+    "kind": "write",
+    "task": "Take a notice (str) as a command-line argument. Print FOUND if it contains missing anywhere, ignoring ASCII case. Otherwise print CLEAR.",
+    "source": "fn main(notice: str) {\n    let found = text.contains(text.lower(notice), \"missing\");\n    print(if found { \"FOUND\" } else { \"CLEAR\" })\n}\n",
+    "cases": [
+      [
+        [
+          "Key MISSING!"
+        ],
+        "FOUND"
+      ],
+      [
+        [
+          "Returned key"
+        ],
+        "CLEAR"
+      ]
+    ]
+  },
+  {
+    "id": "txtphoto",
+    "kind": "write",
+    "task": "Read a filename (str) from the command line. Print true if it ends with .png or .jpg ignoring ASCII case, false otherwise.",
+    "source": "fn main(filename: str) {\n    let name = text.lower(filename);\n    print(text.ends_with(name, \".png\") || text.ends_with(name, \".jpg\"))\n}\n",
+    "cases": [
+      [
+        [
+          "lake.JPG"
+        ],
+        "true"
+      ],
+      [
+        [
+          "sun.PnG"
+        ],
+        "true"
+      ],
+      [
+        [
+          "lake.png.bak"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtquote",
+    "kind": "write",
+    "task": "Take a command-line argument line (str). After trimming, print true if it starts and ends with a double quote and has at least two characters. Otherwise print false.",
+    "source": "fn main(line: str) {\n    let s = text.trim(line);\n    print(text.chars(s) >= 2 && text.starts_with(s, \"\\\"\") && text.ends_with(s, \"\\\"\"))\n}\n",
+    "cases": [
+      [
+        [
+          " \"hi\" "
+        ],
+        "true"
+      ],
+      [
+        [
+          "\""
+        ],
+        "false"
+      ],
+      [
+        [
+          "\"hi"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtseats",
+    "kind": "write",
+    "task": "Use a seat code (str) then a row (str) as command-line arguments. Print IN if the code starts with that exact row followed by a dash. Otherwise print OUT.",
+    "source": "fn main(code: str, row: str) {\n    let prefix = text.join([row, \"-\"]);\n    print(if text.starts_with(code, prefix) { \"IN\" } else { \"OUT\" })\n}\n",
+    "cases": [
+      [
+        [
+          "B-12",
+          "B"
+        ],
+        "IN"
+      ],
+      [
+        [
+          "BA-9",
+          "B"
+        ],
+        "OUT"
+      ],
+      [
+        [
+          "D-1",
+          "d"
+        ],
+        "OUT"
+      ]
+    ]
+  },
+  {
+    "id": "txtblank",
+    "kind": "write",
+    "task": "Read a nickname (str) then a fallback (str) from the command line. Print the trimmed nickname or, if blank, the fallback unchanged.",
+    "source": "fn main(nickname: str, fallback: str) {\n    let name = text.trim(nickname);\n    print(if name == \"\" { fallback } else { name })\n}\n",
+    "cases": [
+      [
+        [
+          " Tia  ",
+          "Guest"
+        ],
+        "Tia"
+      ],
+      [
+        [
+          "\t  ",
+          "Visitor"
+        ],
+        "Visitor"
+      ]
+    ]
+  },
+  {
+    "id": "txtkey",
+    "kind": "write",
+    "task": "Read two command-line arguments, left (str) then right (str). Print true if they match after trimming both and ignoring ASCII case, false otherwise.",
+    "source": "fn main(left: str, right: str) {\n    let a = text.lower(text.trim(left));\n    let b = text.lower(text.trim(right));\n    print(a == b)\n}\n",
+    "cases": [
+      [
+        [
+          " blue   ",
+          "BLUE"
+        ],
+        "true"
+      ],
+      [
+        [
+          "blue car",
+          "bluecar"
+        ],
+        "false"
+      ],
+      [
+        [
+          "É",
+          "é"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txthandle",
+    "kind": "write",
+    "task": "Take a username (str) from the command line. Trim it. Print true if the result has 3 to 12 characters inclusive and contains no space, false otherwise.",
+    "source": "fn main(username: str) {\n    let name = text.trim(username);\n    let n = text.chars(name);\n    print(n >= 3 && n <= 12 && !text.contains(name, \" \"))\n}\n",
+    "cases": [
+      [
+        [
+          " max "
+        ],
+        "true"
+      ],
+      [
+        [
+          "A B"
+        ],
+        "false"
+      ],
+      [
+        [
+          "bo"
+        ],
+        "false"
+      ],
+      [
+        [
+          "123456789012"
+        ],
+        "true"
+      ],
+      [
+        [
+          "1234567890123"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtslug",
+    "kind": "write",
+    "task": "Read an account (str) then a domain (str) as command-line arguments. Remove every space from the account. Print it followed by @ and the ASCII lowercase domain.",
+    "source": "fn main(account: str, domain: str) {\n    let user = text.replace(account, \" \", \"\");\n    print(text.join([user, \"@\", text.lower(domain)]))\n}\n",
+    "cases": [
+      [
+        [
+          "Sam C",
+          "MAIL.ORG"
+        ],
+        "SamC@mail.org"
+      ],
+      [
+        [
+          "A  B ",
+          "Shop.CO"
+        ],
+        "AB@shop.co"
+      ]
+    ]
+  },
+  {
+    "id": "txtbadge",
+    "kind": "write",
+    "task": "Read a badge (str) then a department (str) from the command line. Print true if the first two badge characters equal the whole department ignoring ASCII case, false otherwise.",
+    "source": "fn main(badge: str, department: str) {\n    let code = text.slice(badge, 0, 2);\n    print(text.upper(code) == text.upper(department))\n}\n",
+    "cases": [
+      [
+        [
+          "hr123",
+          "HR"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Wd5",
+          "W"
+        ],
+        "false"
+      ],
+      [
+        [
+          "aa56",
+          "bb"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "txtphone",
+    "kind": "write",
+    "task": "Take a phone number (str) as a command-line argument. Print it with all spaces and dashes removed. Keep other punctuation.",
+    "source": "fn main(phone: str) {\n    let compact = text.replace(phone, \" \", \"\");\n    print(text.replace(compact, \"-\", \"\"))\n}\n",
+    "cases": [
+      [
+        [
+          " 123-456 7"
+        ],
+        "1234567"
+      ],
+      [
+        [
+          "(01) 2-3"
+        ],
+        "(01)23"
+      ]
+    ]
+  },
+  {
+    "id": "txtinvite",
+    "kind": "write",
+    "task": "Read a guest (str) and a venue (str) in that order from the command line. Trim both and print 'Meet GUEST at VENUE.' with the two values filled in.",
+    "source": "fn main(guest: str, venue: str) {\n    let who = text.trim(guest);\n    let where = text.trim(venue);\n    print(text.join([\"Meet \", who, \" at \", where, \".\"]))\n}\n",
+    "cases": [
+      [
+        [
+          "Uma ",
+          " Pier 6"
+        ],
+        "Meet Uma at Pier 6."
+      ],
+      [
+        [
+          " Al",
+          "home"
+        ],
+        "Meet Al at home."
+      ]
+    ]
+  },
+  {
+    "id": "txttheme",
+    "kind": "write",
+    "task": "Take name (str) then loud (bool) from the command line. Print the name in ASCII uppercase if loud is true, otherwise in ASCII lowercase.",
+    "source": "fn main(name: str, loud: bool) {\n    print(if loud { text.upper(name) } else { text.lower(name) })\n}\n",
+    "cases": [
+      [
+        [
+          "Lea",
+          "true"
+        ],
+        "LEA"
+      ],
+      [
+        [
+          "Lea",
+          "false"
+        ],
+        "lea"
+      ]
+    ]
+  },
+  {
+    "id": "txtdot",
+    "kind": "write",
+    "task": "Accept a sentence (str) on the command line. Trim it, append a period unless it already ends in one, then print the result.",
+    "source": "fn main(sentence: str) {\n    let s = text.trim(sentence);\n    print(if text.ends_with(s, \".\") { s } else { text.join([s, \".\"]) })\n}\n",
+    "cases": [
+      [
+        [
+          " All done. "
+        ],
+        "All done."
+      ],
+      [
+        [
+          "Now "
+        ],
+        "Now."
+      ],
+      [
+        [
+          ""
+        ],
+        "."
+      ]
+    ]
+  },
+  {
+    "id": "txtfiletag",
+    "kind": "write",
+    "task": "Read a filename (str) from the command line. Print it after removing a single leading 'tmp_' if present. Match case exactly.",
+    "source": "fn main(filename: str) {\n    if text.starts_with(filename, \"tmp_\") {\n        print(text.slice(filename, 4, text.chars(filename)))\n    } else {\n        print(filename)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "tmp_log"
+        ],
+        "log"
+      ],
+      [
+        [
+          "tmp_tmp_data"
+        ],
+        "tmp_data"
+      ],
+      [
+        [
+          "TMP_note"
+        ],
+        "TMP_note"
+      ]
+    ]
+  },
+  {
+    "id": "txtrename",
+    "kind": "write",
+    "task": "Take a name (str) and extension (str) as command-line arguments in order. Print the trimmed name, a dot, then the ASCII lowercase extension without trimming it, all on one line.",
+    "source": "fn main(name: str, extension: str) {\n    let parts = [text.trim(name), \".\", text.lower(extension)];\n    print(text.join(parts))\n}\n",
+    "cases": [
+      [
+        [
+          " Report ",
+          "CSV"
+        ],
+        "Report.csv"
+      ],
+      [
+        [
+          "Lake 9",
+          "JpG"
+        ],
+        "Lake 9.jpg"
+      ]
+    ]
+  },
+  {
+    "id": "txtcaption",
+    "kind": "write",
+    "task": "Use a command-line argument caption (str). Print its character count, then its UTF-8 byte count on a new line.",
+    "source": "fn main(caption: str) {\n    print(text.chars(caption));\n    print(text.bytes(caption))\n}\n",
+    "cases": [
+      [
+        [
+          "bird"
+        ],
+        "4\n4"
+      ],
+      [
+        [
+          "水❄"
+        ],
+        "2\n6"
+      ],
+      [
+        [
+          "😁!"
+        ],
+        "2\n5"
+      ]
+    ]
+  },
+  {
+    "id": "txtbudget",
+    "kind": "write",
+    "task": "Read a note (str) then a nonnegative byte limit (i64) from the command line. Print the number of UTF-8 bytes left, negative if over the limit.",
+    "source": "fn main(note: str, limit: i64) {\n    print(limit - text.bytes(note))\n}\n",
+    "cases": [
+      [
+        [
+          "hello",
+          "9"
+        ],
+        "4"
+      ],
+      [
+        [
+          "naïve",
+          "5"
+        ],
+        "-1"
+      ],
+      [
+        [
+          "🚣",
+          "4"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "txtspaces",
+    "kind": "write",
+    "task": "Accept a command-line argument address (str). Print how many ordinary spaces it contains, counting leading and trailing spaces too.",
+    "source": "fn main(address: str) {\n    let packed = text.replace(address, \" \", \"\");\n    print(text.chars(address) - text.chars(packed))\n}\n",
+    "cases": [
+      [
+        [
+          " 42  City St "
+        ],
+        "5"
+      ],
+      [
+        [
+          "line\t2"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "txtlonger",
+    "kind": "write",
+    "task": "Take two command-line arguments, first (str) then second (str). Print whichever has more characters. Print the first on a tie.",
+    "source": "fn main(first: str, second: str) {\n    let keep = text.chars(first) >= text.chars(second);\n    print(if keep { first } else { second })\n}\n",
+    "cases": [
+      [
+        [
+          "äö",
+          "abc"
+        ],
+        "abc"
+      ],
+      [
+        [
+          "oak",
+          "ash"
+        ],
+        "oak"
+      ],
+      [
+        [
+          "ocean",
+          "sea"
+        ],
+        "ocean"
+      ]
+    ]
+  },
+  {
+    "id": "txtlatin",
+    "kind": "write",
+    "task": "Read a word (str) from the command line. Print true if all its characters are ASCII, false otherwise.",
+    "source": "fn main(word: str) {\n    print(text.bytes(word) == text.chars(word))\n}\n",
+    "cases": [
+      [
+        [
+          "yes!"
+        ],
+        "true"
+      ],
+      [
+        [
+          "piñata"
+        ],
+        "false"
+      ],
+      [
+        [
+          ""
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "txtdots",
+    "kind": "write",
+    "task": "Take a code (str) as a command-line argument. Print one dot per character after trimming the code.",
+    "source": "fn main(code: str) {\n    let count = text.chars(text.trim(code));\n    print(text.repeat(\".\", count))\n}\n",
+    "cases": [
+      [
+        [
+          " a 5 "
+        ],
+        "..."
+      ],
+      [
+        [
+          "🍇y"
+        ],
+        ".."
+      ]
+    ]
+  },
+  {
+    "id": "txtbanner",
+    "kind": "write",
+    "task": "Use command-line arguments title (str) then mark (str). Print the title, then on the next line repeat the mark once per character in the title.",
+    "source": "fn main(title: str, mark: str) {\n    print(title);\n    print(text.repeat(mark, text.chars(title)))\n}\n",
+    "cases": [
+      [
+        [
+          "Zoë",
+          "="
+        ],
+        "Zoë\n==="
+      ],
+      [
+        [
+          "Hi",
+          "<>"
+        ],
+        "Hi\n<><>"
+      ]
+    ]
+  },
+  {
+    "id": "txtpostage",
+    "kind": "write",
+    "task": "Read two command-line arguments, message (str) then capacity (u16). Print fits if the trimmed message uses at most capacity UTF-8 bytes, otherwise print big.",
+    "source": "fn main(message: str, capacity: u16) {\n    let size = text.bytes(text.trim(message));\n    print(if size <= i64(capacity) { \"fits\" } else { \"big\" })\n}\n",
+    "cases": [
+      [
+        [
+          "  hi  ",
+          "2"
+        ],
+        "fits"
+      ],
+      [
+        [
+          "é",
+          "1"
+        ],
+        "big"
+      ],
+      [
+        [
+          "abc",
+          "9"
+        ],
+        "fits"
+      ]
+    ]
+  },
+  {
+    "id": "txttail",
+    "kind": "write",
+    "task": "Take a tracking code (str) then a nonnegative length (i64) from the command line. Print that many characters from the end, or the whole code if shorter.",
+    "source": "fn main(code: str, length: i64) {\n    let start = math.max(0, text.chars(code) - length);\n    print(text.slice(code, start, length))\n}\n",
+    "cases": [
+      [
+        [
+          "XY-845",
+          "3"
+        ],
+        "845"
+      ],
+      [
+        [
+          "茶屋",
+          "6"
+        ],
+        "茶屋"
+      ]
+    ]
+  },
+  {
+    "id": "txttrimend",
+    "kind": "write",
+    "task": "Read a word (str) from the command line. Print it without its last character. An empty word stays empty.",
+    "source": "fn main(word: str) {\n    let count = math.max(0, text.chars(word) - 1);\n    print(text.slice(word, 0, count))\n}\n",
+    "cases": [
+      [
+        [
+          "cafés"
+        ],
+        "café"
+      ],
+      [
+        [
+          "a!"
+        ],
+        "a"
+      ],
+      [
+        [
+          ""
+        ],
+        ""
+      ]
+    ]
+  },
+  {
+    "id": "txtrotate",
+    "kind": "write",
+    "task": "Take a trail code (str) of at least two characters on the command line. Print it with a slash inserted before its last two characters.",
+    "source": "fn main(code: str) {\n    let cut = text.chars(code) - 2;\n    let path = text.slice(code, 0, cut);\n    let zone = text.slice(code, cut, 2);\n    print(text.join([path, \"/\", zone]))\n}\n",
+    "cases": [
+      [
+        [
+          "Hike28"
+        ],
+        "Hike/28"
+      ],
+      [
+        [
+          "北AZ"
+        ],
+        "北/AZ"
+      ],
+      [
+        [
+          "XY"
+        ],
+        "/XY"
+      ]
+    ]
+  },
+  {
+    "id": "txtpreview",
+    "kind": "write",
+    "task": "Take headline (str) then limit (nonnegative i64) as command-line arguments. Print the first limit characters followed by three dots if the headline exceeds that length. Otherwise print it unchanged.",
+    "source": "fn main(headline: str, limit: i64) {\n    if text.chars(headline) > limit {\n        let part = text.slice(headline, 0, limit);\n        print(text.join([part, \"...\"]))\n    } else {\n        print(headline)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Summer",
+          "3"
+        ],
+        "Sum..."
+      ],
+      [
+        [
+          "Lake",
+          "4"
+        ],
+        "Lake"
+      ],
+      [
+        [
+          "fog",
+          "0"
+        ],
+        "..."
+      ]
+    ]
+  },
+  {
+    "id": "txtcenter",
+    "kind": "write",
+    "task": "Read a nonempty word (str) as a command-line argument. Print its middle character, choosing the one on the right for even lengths.",
+    "source": "fn main(word: str) {\n    let middle = text.chars(word) / 2;\n    print(text.slice(word, middle, 1))\n}\n",
+    "cases": [
+      [
+        [
+          "boats"
+        ],
+        "a"
+      ],
+      [
+        [
+          "café"
+        ],
+        "f"
+      ],
+      [
+        [
+          "é"
+        ],
+        "é"
+      ]
+    ]
+  },
+  {
+    "id": "txtpad",
+    "kind": "write",
+    "task": "Take a room code (str) and width (u8) in order from the command line. Print the code padded on the left with zeros to at least width characters.",
+    "source": "fn main(room: str, width: u8) {\n    let missing = math.max(0, i64(width) - text.chars(room));\n    print(text.join([text.repeat(\"0\", missing), room]))\n}\n",
+    "cases": [
+      [
+        [
+          "7A",
+          "4"
+        ],
+        "007A"
+      ],
+      [
+        [
+          "B12",
+          "2"
+        ],
+        "B12"
+      ],
+      [
+        [
+          "6",
+          "1"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "txtmeter",
+    "kind": "write",
+    "task": "Read score (i64, 0 through 10) on the command line. Print a ten-character bar of score hash marks followed by dots.",
+    "source": "fn main(score: i64) {\n    let full = text.repeat(\"#\", score);\n    let empty = text.repeat(\".\", 10 - score);\n    print(text.join([full, empty]))\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "###......."
+      ],
+      [
+        [
+          "10"
+        ],
+        "##########"
+      ],
+      [
+        [
+          "0"
+        ],
+        ".........."
+      ]
+    ]
+  },
+  {
+    "id": "txtcover",
+    "kind": "write",
+    "task": "Read a name (str) from the command line. Print the first character followed by one star for each remaining character. An empty string stays empty.",
+    "source": "fn main(name: str) {\n    let head = text.slice(name, 0, 1);\n    let rest = math.max(0, text.chars(name) - 1);\n    print(text.join([head, text.repeat(\"*\", rest)]))\n}\n",
+    "cases": [
+      [
+        [
+          "River"
+        ],
+        "R****"
+      ],
+      [
+        [
+          "Éva"
+        ],
+        "É**"
+      ],
+      [
+        [
+          "R"
+        ],
+        "R"
+      ]
+    ]
+  },
+  {
+    "id": "txtstops",
+    "kind": "write",
+    "task": "Take a route (str) on the command line. Split it at each slash and print the number of parts, counting empty parts.",
+    "source": "fn main(route: str) {\n    let mut stops: [str] = text.split(route, \"/\");\n    print(len(stops))\n}\n",
+    "cases": [
+      [
+        [
+          "Park/Mall/Pool"
+        ],
+        "3"
+      ],
+      [
+        [
+          "A//B/"
+        ],
+        "4"
+      ],
+      [
+        [
+          ""
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "txthost",
+    "kind": "write",
+    "task": "Read an address (str) from the command line. Print the text before the first colon or the whole address if there is no colon.",
+    "source": "fn main(address: str) {\n    let mut parts: [str] = text.split(address, \":\");\n    print(parts[0])\n}\n",
+    "cases": [
+      [
+        [
+          "server:8020"
+        ],
+        "server"
+      ],
+      [
+        [
+          "station"
+        ],
+        "station"
+      ],
+      [
+        [
+          "a:b:c"
+        ],
+        "a"
+      ]
+    ]
+  },
+  {
+    "id": "txtlast",
+    "kind": "write",
+    "task": "Take a list of names separated by commas (str) on the command line. Print the trimmed last name in the list.",
+    "source": "fn main(names: str) {\n    let mut parts: [str] = text.split(names, \",\");\n    let last = parts[len(parts) - 1];\n    print(text.trim(last))\n}\n",
+    "cases": [
+      [
+        [
+          "Luke, Ada,  Jin "
+        ],
+        "Jin"
+      ],
+      [
+        [
+          "  Sol "
+        ],
+        "Sol"
+      ]
+    ]
+  },
+  {
+    "id": "txtfield",
+    "kind": "write",
+    "task": "Read a row (str) and position (u32) in order from the command line. Print the field at that zero-based position, splitting on pipes. Print missing if out of range.",
+    "source": "fn main(row: str, position: u32) {\n    let mut fields: [str] = text.split(row, \"|\");\n    if let field = fields[position] {\n        print(field)\n    } else {\n        print(\"missing\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "tea|jam|cake",
+          "1"
+        ],
+        "jam"
+      ],
+      [
+        [
+          "one",
+          "1"
+        ],
+        "missing"
+      ],
+      [
+        [
+          "a||c",
+          "2"
+        ],
+        "c"
+      ]
+    ]
+  },
+  {
+    "id": "txtcount",
+    "kind": "write",
+    "task": "Take a line (str) and separator (str) from the command line, in order. Print the number of fields including empty ones. Print error if splitting fails, including for an empty separator.",
+    "source": "fn main(line: str, separator: str) {\n    if let fields: [str] = text.split(line, separator) {\n        print(len(fields))\n    } else {\n        print(\"error\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "a::b::c",
+          "::"
+        ],
+        "3"
+      ],
+      [
+        [
+          "hello",
+          ""
+        ],
+        "error"
+      ],
+      [
+        [
+          "a,,",
+          ","
+        ],
+        "3"
+      ]
+    ]
+  },
+  {
+    "id": "txtweld",
+    "kind": "write",
+    "task": "Read a chain (str) of short codes separated by plus signs from the command line. Split it on plus signs and print the codes joined without gaps.",
+    "source": "fn main(chain: str) {\n    let mut codes: [str] = text.split(chain, \"+\");\n    print(text.join(codes))\n}\n",
+    "cases": [
+      [
+        [
+          "A+B+C"
+        ],
+        "ABC"
+      ],
+      [
+        [
+          "sun++rise"
+        ],
+        "sunrise"
+      ],
+      [
+        [
+          "NY"
+        ],
+        "NY"
+      ]
+    ]
+  },
+  {
+    "id": "txtchecklist",
+    "kind": "write",
+    "task": "Take a semicolon-separated list (str) on the command line. Print how many entries remain after trimming each and dropping blank entries.",
+    "source": "fn main(list: str) {\n    let mut entries: [str] = text.split(list, \";\");\n    let mut count = 0;\n    for item in entries {\n        if text.trim(item) != \"\" {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "water; ;hat;;sun cream"
+        ],
+        "3"
+      ],
+      [
+        [
+          ";;;"
+        ],
+        "0"
+      ],
+      [
+        [
+          " tea "
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "txtunpack",
+    "kind": "write",
+    "task": "Read a comma-separated row (str) from the command line. Print its fields as a compact JSON array of strings, keeping empty fields and spaces.",
+    "source": "fn main(row: str) {\n    let mut fields: [str] = text.split(row, \",\");\n    print(json.encode(fields))\n}\n",
+    "cases": [
+      [
+        [
+          "red,, gold"
+        ],
+        "[\"red\",\"\",\" gold\"]"
+      ],
+      [
+        [
+          "max"
+        ],
+        "[\"max\"]"
+      ],
+      [
+        [
+          "a,b,"
+        ],
+        "[\"a\",\"b\",\"\"]"
+      ]
+    ]
+  },
+  {
+    "id": "txtcopies",
+    "kind": "write",
+    "task": "Read a count (str) then a mark (str) from the command line. Trim the count and parse it as a u8. Print that many copies of the mark together, or invalid if parsing fails.",
+    "source": "fn main(count: str, mark: str) {\n    if let n = u8(text.trim(count)) {\n        print(text.repeat(mark, i64(n)))\n    } else {\n        print(\"invalid\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          " 03 ",
+          "x"
+        ],
+        "xxx"
+      ],
+      [
+        [
+          "256",
+          "+"
+        ],
+        "invalid"
+      ],
+      [
+        [
+          "two",
+          "ab"
+        ],
+        "invalid"
+      ]
+    ]
+  },
+  {
+    "id": "txtqueue",
+    "kind": "write",
+    "task": "Take a ticket (str) on the command line. Trim it, parse it as a u16, then print the next number. Print bad if parsing fails.",
+    "source": "fn main(ticket: str) {\n    if let number = u16(text.trim(ticket)) {\n        print(u32(number) + 1)\n    } else {\n        print(\"bad\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          " 012 "
+        ],
+        "13"
+      ],
+      [
+        [
+          "A9"
+        ],
+        "bad"
+      ],
+      [
+        [
+          "65535"
+        ],
+        "65536"
+      ]
+    ]
+  },
+  {
+    "id": "txtpairs",
+    "kind": "write",
+    "task": "Read a player (str) and points (u16) in order. Print the name, a colon and a space, then the score as a number.",
+    "source": "fn main(player: str, points: u16) {\n    let digits = json.encode(points);\n    print(text.join([player, \": \", digits]))\n}\n",
+    "cases": [
+      [
+        [
+          "Meg",
+          "5"
+        ],
+        "Meg: 5"
+      ],
+      [
+        [
+          "Sam",
+          "0"
+        ],
+        "Sam: 0"
+      ],
+      [
+        [
+          "Player 2",
+          "21"
+        ],
+        "Player 2: 21"
+      ]
+    ]
+  },
+  {
+    "id": "txtcost",
+    "kind": "write",
+    "task": "Take a product (str) then a price (u32) as command-line arguments. Print the trimmed product, a space, a dollar sign and the price on one line.",
+    "source": "fn main(product: str, price: u32) {\n    print(text.join([text.trim(product), \" $\", json.encode(price)]))\n}\n",
+    "cases": [
+      [
+        [
+          " Candle ",
+          "7"
+        ],
+        "Candle $7"
+      ],
+      [
+        [
+          "Ice cream",
+          "12"
+        ],
+        "Ice cream $12"
+      ]
+    ]
+  },
+  {
+    "id": "txtspell",
+    "kind": "write",
+    "task": "Take a nonempty word (str) on the command line. Print each character on its own line in order.",
+    "source": "fn main(word: str) {\n    let n = text.chars(word);\n    for i in 0..n {\n        print(text.slice(word, i, 1));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "boat"
+        ],
+        "b\no\na\nt"
+      ],
+      [
+        [
+          "月🌙"
+        ],
+        "月\n🌙"
+      ]
+    ]
+  },
+  {
+    "id": "txtecho",
+    "kind": "write",
+    "task": "Read a sound (str) and height (u8, 1 to 20) in order on the command line. Print a line with one copy of the sound, then two together, and so on through height copies.",
+    "source": "fn main(sound: str, height: u8) {\n    for n in 1..=height {\n        print(text.repeat(sound, i64(n)));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "na",
+          "3"
+        ],
+        "na\nnana\nnanana"
+      ],
+      [
+        [
+          "#",
+          "1"
+        ],
+        "#"
+      ]
+    ]
+  },
+  {
+    "id": "txtstaff",
+    "kind": "write",
+    "task": "Read comma-separated names (str) then a prefix (str) from the command line. Print the first trimmed name starting with that exact prefix, or none if absent.",
+    "source": "fn main(names: str, prefix: str) {\n    let mut staff: [str] = text.split(names, \",\");\n    let mut result = \"none\";\n    for raw in staff {\n        let name = text.trim(raw);\n        if text.starts_with(name, prefix) {\n            result = name;\n            break;\n        }\n    }\n    print(result)\n}\n",
+    "cases": [
+      [
+        [
+          "Luis,   Eva ,Evan",
+          "Ev"
+        ],
+        "Eva"
+      ],
+      [
+        [
+          "Sue,Tom",
+          "su"
+        ],
+        "none"
+      ]
+    ]
+  },
+  {
+    "id": "txtvowels",
+    "kind": "write",
+    "task": "Read a word (str) from the command line. Print how many letters are a, e, i, o or u ignoring ASCII case.",
+    "source": "fn main(word: str) {\n    let s = text.lower(word);\n    let mut total = 0;\n    for i in 0..text.chars(s) {\n        let letter = text.slice(s, i, 1);\n        if text.contains(\"aeiou\", letter) {\n            total = total + 1;\n        }\n    }\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "OCEAN"
+        ],
+        "3"
+      ],
+      [
+        [
+          "myth"
+        ],
+        "0"
+      ],
+      [
+        [
+          "RésUmé"
+        ],
+        "1"
+      ]
+    ]
+  }
+]

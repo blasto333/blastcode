@@ -1,0 +1,135 @@
+{
+  "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "seed": 42,
+  "temperature": 0,
+  "training_sha256": "25e0bd0e6a276d6698f195df0b8a6a932b702781826402b91e3032fca8cf2457",
+  "adapter_gguf_sha256": "2a0d7b9e6b5552a8615285386fcbcd2fd8b65e4d76a5b14d30955a457f476355",
+  "transfer": {
+    "suite_sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+    "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+    "untuned": {
+      "prompt_tokens": 7545,
+      "completion_tokens": 555,
+      "compiled": 6,
+      "passed": 17,
+      "cases": 80,
+      "success": 3,
+      "signature_pass": 3,
+      "checked_pass": 3,
+      "correct_ids": [
+        "dial",
+        "pathcode",
+        "parcel"
+      ]
+    },
+    "lora": {
+      "prompt_tokens": 7545,
+      "completion_tokens": 705,
+      "compiled": 9,
+      "passed": 30,
+      "cases": 80,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 6,
+      "correct_ids": [
+        "dial",
+        "pathcode",
+        "datestamp",
+        "bin",
+        "parcel",
+        "route"
+      ]
+    },
+    "gained": [
+      "datestamp",
+      "bin",
+      "route"
+    ],
+    "lost": []
+  },
+  "replay": {
+    "suite_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+    "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+    "untuned": {
+      "prompt_tokens": 7595,
+      "completion_tokens": 551,
+      "compiled": 6,
+      "passed": 25,
+      "cases": 80,
+      "success": 5,
+      "signature_pass": 5,
+      "checked_pass": 5,
+      "correct_ids": [
+        "payload",
+        "banner",
+        "padding",
+        "lookup",
+        "overhead"
+      ]
+    },
+    "lora": {
+      "prompt_tokens": 7595,
+      "completion_tokens": 777,
+      "compiled": 11,
+      "passed": 35,
+      "cases": 80,
+      "success": 7,
+      "signature_pass": 7,
+      "checked_pass": 7,
+      "correct_ids": [
+        "payload",
+        "caption",
+        "banner",
+        "preview",
+        "route",
+        "lookup",
+        "overhead"
+      ]
+    },
+    "gained": [
+      "caption",
+      "preview",
+      "route"
+    ],
+    "lost": [
+      "padding"
+    ]
+  },
+  "reading_replay": {
+    "suite_sha256": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+    "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+    "untuned": {
+      "prompt_tokens": 8961,
+      "completion_tokens": 193,
+      "success": 8,
+      "correct_ids": [
+        "memo",
+        "carwash",
+        "antenna",
+        "theater",
+        "hike",
+        "folder",
+        "locker",
+        "chess"
+      ]
+    },
+    "lora": {
+      "prompt_tokens": 8961,
+      "completion_tokens": 138,
+      "success": 4,
+      "correct_ids": [
+        "memo",
+        "antenna",
+        "theater",
+        "chess"
+      ]
+    },
+    "gained": [],
+    "lost": [
+      "carwash",
+      "hike",
+      "folder",
+      "locker"
+    ]
+  }
+}

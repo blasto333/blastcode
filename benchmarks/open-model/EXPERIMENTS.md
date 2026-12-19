@@ -1,8 +1,8 @@
 # Help a small model read and write Blasto
 
-**Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** We tried two small LoRA adapters. Neither beat the best untuned setup on its primary evaluation. Both stay experimental.
+**Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** Our [text adapter](#text-adapter) improved writing on a small set of text requests but made reading worse. Keep all three LoRA adapters experimental.
 
-Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v2.txt) offline. The measurements below use the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v2.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
 ## Writing
 
@@ -70,6 +70,27 @@ Both solved `payload`. The text guide also solved `banner`, `padding`, `lookup` 
 
 Use `target/release/blasto doc --agent=text` for the text prompt, or `doc --agent=read` for the named-input reading prompt below. Both work offline. [Results by task](text-trial.json) include the measured context and suite hashes.
 
+## Text adapter
+
+**Keep the plain model for reading.** Training a small add-on called a LoRA helped Qwen write some text programs. It also cut correct output predictions from eight to four on the same 32 reading questions.
+
+For example, we asked for a bin label in capitals with extra spaces removed. Given `"  b37  "` the plain model left spaces around `B37`. The trained model wrote `text.upper(text.trim(bin))` and got `B37`. The guide already shows this pattern. On a different request to remove spaces, the trained model kept only the first character.
+
+| Requests | Setup | Compiled | Correct inputs | Complete programs | Prompt tokens | Answer tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [New 16](text-transfer.json) | Text guide | 6 | 17/80 | 3 | 7,545 | 555 |
+| New 16 | Same guide with LoRA | 9 | 30/80 | 6 | 7,545 | 705 |
+| [Earlier 16](text-writing.json) | Text guide | 6 | 25/80 | 5 | 7,595 | 551 |
+| Earlier 16 | Same guide with LoRA | 11 | 35/80 | 7 | 7,595 | 777 |
+
+We fixed the [guide](contexts/text.txt), settings and training plan before scoring. Only the task and guide went into each request. The main comparison uses 16 new requests with five inputs each. We checked the first reply by hand for safety, then required a working build, every expected line on native Linux and WASI, matching input types and passing inline tests. No compiler edits or retries. We used the [compiler from PR 61](https://github.com/blasto333/blasto/pull/61) for the new answers. We reused the earlier untuned replies for both replays.
+
+- On new requests the adapter gained `bin`, `datestamp` and `route` and lost none. Ten programs still failed. A solution that compiles can still be wrong. The gate program printed two versions of a gate code instead of adding the word “Gate”.
+- On earlier requests it gained `caption`, `preview` and `route` and lost `padding`. The two suites use `route` for different requests. The adapter repeated code up to the 384-token limit on `lettering` and `rotation`. Both counted as failures.
+- As a separate regression check, we reused the [32 reading questions](blind-reading.json) with named inputs and the same reading guide. Each run used 8,961 prompt tokens. Answer tokens went from 193 to 138. The adapter lost `carwash`, `hike`, `folder` and `locker` and gained none. [Full counts and fingerprints](text-adapter.json) keep the three comparisons separate.
+
+The examples cover familiar text operations. The guide shows how to trim and capitalize a label and how to check a prefix. Training includes replacing characters and repeating text. Several questions use the same pattern with different words. This small result says little about unfamiliar programs. Test new combinations and another model before recommending a default. Keep the adapter off when predicting output.
+
 ## Reading
 
 We gave the model a complete program and its arguments. It predicted the printed lines without executing the source. We scored exact text, allowing one optional final newline. A code fence, changed line break or truncated answer fails. The expected output was checked independently on Linux and WASI.
@@ -91,14 +112,15 @@ An untuned model with no guide and one with the original link index each got 5/1
 
 ## How we tested LoRA
 
-LoRA trains a small set of extra weights with the base weights held fixed. We trained locally on CPU, without external inference or automatic uploads. Both runs changed 311,296 parameters in the last eight attention layers. Both used rank 8, alpha 16, query and value projections, batch size four, seed 42 and loss only on the model answer. No guide was included in training. Each run started from the same untouched base model.
+LoRA trains a small set of extra weights with the base weights held fixed. We trained locally on CPU, without external inference or automatic uploads. Each run changed 311,296 parameters in the last eight attention layers. We used rank 8, alpha 16, query and value projections, batch size four, seed 42 and loss only on the model answer. No guide was included in training. Each run started from the same untouched base model.
 
 | Trial | Verified training data | Steps | Learning rate |
 | --- | --- | ---: | ---: |
 | Mixed | [30 writing and 18 reading tasks](train.json), two passes | 24 | 0.0005 |
 | Reading | [96 reading tasks](read-train.json) from 32 patterns, one pass | 24 | 0.0002 |
+| Text | [64 writing tasks](text-train.json), two passes | 32 | 0.0002 |
 
-A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files, the reading sets and the writing references with saved source, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
+Separate authors drafted the training and evaluation examples. Before training the text adapter we replaced overlapping tasks and checked both sets again. We froze the data before scoring any replies. [Check the data](verify_data.py) rejects duplicate source across those files, the reading sets and the writing references with saved source, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
 
 ## Repeat the measurements
 
@@ -149,6 +171,8 @@ python3 -I "$bench/generate.py" --text --model "$model" --context "$bench/contex
 python3 -I "$bench/score.py" --text --blasto target/release/blasto --reviewed "$out/text"
 ```
 
+For the [text adapter comparison](#text-adapter), substitute `--transfer` for `--text` in **both** commands above. Keep `contexts/text.txt` for both models. Run once with the server as shown in the original study, then again with the adapter. Use separate directories. Repeat with `--text` for the earlier questions. For the reading check use `--read --blind --bind` with `contexts/reading.txt` and the reading scorer above.
+
 For a training run, use a separate environment with PyTorch 2.8.0 CPU, Transformers 4.57.3, PEFT 0.17.1, Accelerate 1.11.0 and gguf 0.17.1. Download the [pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/tree/2e1fd397ee46e1388853d2af2c993145b0f1098a) into `base`. Include `config.json`, `tokenizer.json`, `tokenizer_config.json`, the license and `model.safetensors`. The weights have SHA-256 `c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8`. Use a CPU with bfloat16 support and enough memory for the full checkpoint and training activations.
 
 ```sh
@@ -156,4 +180,4 @@ HF_HUB_OFFLINE=1 python3 -B "$bench/train.py" --reading base "$out/adapter"
 python3 -B "$bench/export.py" "$out/adapter" "$out/reader.gguf"
 ```
 
-Omit `--reading` for the mixed experiment. Restart the same llama.cpp server with `--lora "$out/reader.gguf"` added to the command. Repeat generation and scoring into fresh directories. The adapter is optional and stays outside Blasto. The compiler has no Python or model dependency for `doc --agent`.
+Omit `--reading` for the mixed experiment. For the text trial use `--text` in place of `--reading` and a new output path. Restart the same llama.cpp server with `--lora "$out/reader.gguf"` added to the command. Repeat generation and scoring into fresh directories. The adapter is optional and stays outside Blasto. The compiler has no Python or model dependency for `doc --agent`.
