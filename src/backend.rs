@@ -25,13 +25,13 @@ impl Scratch {
             .unwrap_or_default()
             .as_nanos();
         let path = parent.join(format!(".blast-{}-{nonce}", std::process::id()));
-        let mut dir = fs::DirBuilder::new();
         #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;
-            dir.mode(0o700);
+            fs::DirBuilder::new().mode(0o700).create(&path)?;
         }
-        dir.create(&path)?;
+        #[cfg(not(unix))]
+        fs::create_dir(&path)?;
         Ok(Self(path))
     }
 }

@@ -1,7 +1,8 @@
 # Blastcode · Language and compiler plan
 
-**Proposal for [blasto333/blastcode](https://github.com/blasto333/blastcode)**  
-Starting point · [Initial README](https://github.com/blasto333/blastcode/commit/b05c75482d67452a4f60af9ea1d74dfafc328eef). All syntax, commands, and performance targets below are proposed.
+**Proposal for [blasto333/blasto](https://github.com/blasto333/blasto)**
+
+Starting point · [Initial README](https://github.com/blasto333/blasto/commit/b05c75482d67452a4f60af9ea1d74dfafc328eef). All syntax, commands, and performance targets below are proposed.
 
 [Blast Heal and the worked repair example](#blast-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 

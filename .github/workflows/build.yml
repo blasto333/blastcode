@@ -50,12 +50,12 @@ jobs:
           "$CLI" run examples/hello.blast | tr -d '\r' | grep -Fx 'Hello, Blastcode!'
           node packaging/npm/smoke.mjs "$CLI"
           python packaging/release/package.py stage "${{ matrix.host }}" "$CLI" dist
-      - name: Compile WASI example
+      - name: Compile and run WASI example
         if: runner.os == 'Linux'
         run: |
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
-          test -s target/hello.wasm
+          node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blastcode!'
       - name: Build and test unsigned MSI
         if: runner.os == 'Windows'
         shell: pwsh

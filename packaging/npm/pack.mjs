@@ -27,7 +27,7 @@ function archive(output, metadata, files) {
     const manifest = {
       version,
       files: Object.keys(files),
-      repository: { type: 'git', url: 'git+https://github.com/blasto333/blastcode.git' },
+      repository: { type: 'git', url: 'git+https://github.com/blasto333/blasto.git' },
       ...metadata,
     }
     writeFileSync(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')

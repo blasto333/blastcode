@@ -27,7 +27,7 @@ try {
 }
 
 $id = 'Blasto333.Blastcode'
-$repo = 'https://github.com/blasto333/blastcode'
+$repo = 'https://github.com/blasto333/blasto'
 $sha = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
 $productCode = Get-ProductCode
 $dir = "$outDir/winget/$version"
