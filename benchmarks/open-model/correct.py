@@ -1,4 +1,4 @@
-"""Request one local correction for each compile failure. Never run a new reply."""
+"""Try one local correction per failure. Never execute a reply or overwrite it."""
 import argparse
 import hashlib
 import http.client
@@ -12,29 +12,53 @@ PROMPT = ("Write a complete Blasto program in a single .blasto file. "
           "Return only source code, without Markdown or explanation. ")
 
 
+def apply_edits(code, edits):
+    # Compiler ranges are UTF-8 byte offsets in the unchanged file.
+    data = code.encode()
+    result = bytearray()
+    offset = 0
+    for edit in edits:
+        start, end = edit["start"], edit["end"]
+        if not offset <= start < end <= len(data):
+            raise ValueError("Invalid or overlapping suggestion")
+        result.extend(data[offset:start])
+        result.extend(edit["replace"].encode())
+        offset = end
+    result.extend(data[offset:])
+    return result.decode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", required=True, type=Path)
     parser.add_argument("--reviewed", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--port", type=int, default=18437)
-    parser.add_argument("--restart", action="store_true", help="Retry with the diagnostic and no failed answer")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--suggest", action="store_true", help="Use only compiler edits, without a model")
+    mode.add_argument("--restart", action="store_true", help="Retry with the diagnostic and no failed answer")
+    parser.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
     context = (args.reviewed / "llms.txt").read_bytes()
     digest = hashlib.sha256(context).hexdigest()
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "llms.txt").write_bytes(context)
     from score import source
-    for task in json.loads((HERE / "fresh-writing.json").read_text(encoding="utf-8")):
+    tasks = (HERE / ("blind-writing.json" if args.blind else "fresh-writing.json")).read_bytes()
+    suite = hashlib.sha256(tasks).hexdigest()
+    for task in json.loads(tasks):
         name = task["id"] + ".json"
         raw = (args.reviewed / name).read_bytes()
         first = json.loads(raw)
-        if first["id"] != task["id"] or first["context_sha256"] != digest:
+        if (first["id"] != task["id"] or first["context_sha256"] != digest
+                or first.get("suite_sha256", suite) != suite):
             raise ValueError("Wrong task or context")
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "main.blasto"
-            file.write_text(source(first["text"]), encoding="utf-8")
-            check = subprocess.run([args.blasto.resolve(), "check", file, "--json"],
+            code = source(first["text"])
+            file.write_bytes(code.encode())
+            flags = ["--suggest"] if args.suggest else []
+            check = subprocess.run([args.blasto.resolve(), "check", file, "--json", *flags],
                                    cwd=tmp, capture_output=True, timeout=30)
             info = json.loads(check.stdout)
         if not check.returncode and info["ok"]:
@@ -42,6 +66,15 @@ def main():
             continue
         if info.get("code") not in ("parse", "compile"):
             raise RuntimeError(f"Unexpected compiler error in {name}")
+        if args.suggest:
+            edits = info.get("edits")
+            if edits:
+                first["text"] = apply_edits(code, edits)
+                first["compiler_edits"] = edits
+                raw = (json.dumps(first, ensure_ascii=False) + "\n").encode()
+                print(task["id"], len(edits), "edits")
+            (args.out / name).write_bytes(raw)
+            continue
         diagnostic = {k: info[k] for k in ("line", "column", "message", "hint") if k in info}
         messages = [
             {"role": "system", "content": context.decode()},

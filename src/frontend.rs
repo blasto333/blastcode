@@ -2,6 +2,8 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+mod edits;
+pub(crate) use edits::{suggest_edits, Edit};
 mod growable;
 mod guards;
 mod loops;
@@ -92,6 +94,7 @@ pub struct Translation {
     pub reads_stdin: bool,
     pub handles_failure: bool,
     pub(crate) owned_text: bool,
+    edits: Vec<Edit>,
 }
 
 impl Translation {
@@ -232,6 +235,7 @@ pub(crate) fn check_calls(code: &mut Translation, calls: &[String]) -> Parsed<()
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Program,
+    Edits,
     Tests { coverage: bool },
     Documentation,
     Browser,
@@ -337,7 +341,9 @@ fn generate_with_text(
         } else {
             let start = parser.offset();
             let index = output.functions.len();
+            parser.collect_edits = mode == Mode::Edits;
             parser.function(&mut output, replacement)?;
+            parser.collect_edits = false;
             if doc_tests {
                 let comments = parser.doc_lines(start, line);
                 let first = line - comments.len();
@@ -489,6 +495,9 @@ fn generate_with_text(
         for line in include_str!("ranges.rs.template").lines() {
             output.emit(1, line);
         }
+    }
+    if mode == Mode::Edits {
+        output.edits = parser.edits;
     }
     Ok(output)
 }
@@ -657,6 +666,8 @@ struct Parser<'a> {
     owned: bool,
     needs_text: bool,
     saw_main: bool,
+    collect_edits: bool,
+    edits: Vec<Edit>,
     calls: Vec<String>,
 }
 
@@ -697,6 +708,8 @@ impl<'a> Parser<'a> {
             owned: false,
             needs_text: false,
             saw_main: false,
+            collect_edits: false,
+            edits: Vec::new(),
             calls: Vec::new(),
         };
         parser.skip();
@@ -1257,6 +1270,9 @@ impl<'a> Parser<'a> {
                 let saved = (self.rest, self.token_end);
                 let head = self.ident()?;
                 if self.rest.starts_with("+=") || self.rest.starts_with("-=") {
+                    if self.collect_edits && self.suggest_assignment(head) {
+                        continue;
+                    }
                     return self.error_with_hint(
                         "write the full assignment instead of `+=` or `-=`",
                         Hint::Assignment,
@@ -1651,6 +1667,9 @@ impl<'a> Parser<'a> {
                 }
                 self.expect(",")?;
             }
+        }
+        if self.collect_edits && builtin.is_none() && name.contains('.') {
+            self.suggest_call(name, self.source.len() - start.len());
         }
         if let Some(entry) = builtin {
             if entry.inputs.len() != args.len() {

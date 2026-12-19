@@ -1,4 +1,4 @@
-"""Check the reviewed training and reading examples. Never run model replies."""
+"""Check reviewed training examples and reference programs. Never run model replies."""
 import argparse
 import json
 from pathlib import Path
@@ -41,7 +41,8 @@ if __name__ == "__main__":
     parser.add_argument("--blasto", type=Path, required=True)
     args = parser.parse_args()
     seen = set()
-    for file in ("reading.json", "fresh-reading.json", "blind-reading.json", "train.json", "read-train.json"):
+    for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
+                 "blind-writing.json", "train.json", "read-train.json"):
         tasks = rows(file)
         count = 0
         for task in tasks:

@@ -62,9 +62,11 @@ def score(cli, task, reply, work):
         args = functions["main"]["signature"].split("(", 1)[1].split(")", 1)[0]
         types = [param.split(":")[-1].strip() for param in args.split(",") if param.strip()]
         report["params_match"] = task["params"] == types
-        if re.search(r"(?m)^\s*test\s", code):
-            report["inline_tests"] = all(run(work, cli, "test", path, *flag).returncode == 0
-                                         for flag in ([], ["--target", "wasm32-wasip1"]))
+        # Ask the compiler, since a test may share a line with a function.
+        native_test = run(work, cli, "test", path, "--json")
+        if json.loads(native_test.stdout).get("code") != "no_tests":
+            wasm_test = run(work, cli, "test", path, "--target", "wasm32-wasip1", "--json")
+            report["inline_tests"] = native_test.returncode == 0 and wasm_test.returncode == 0
         if task.get("helper"):
             report["declares_helper"] = task["helper"] in functions
     if task["id"] == "tests":
@@ -93,18 +95,24 @@ def main():
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
     group.add_argument("--fresh", action="store_true", help="Use the second set of 16 writing tasks")
+    group.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
-    if args.rust and args.fresh:
-        parser.error("--fresh needs the Blasto compiler")
+    if args.rust and (args.fresh or args.blind):
+        parser.error("--fresh and --blind need the Blasto compiler")
     digest = hashlib.sha256((args.reviewed / "llms.txt").read_bytes()).hexdigest()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
     if args.fresh:
         tasks = HERE / "fresh-writing.json"
+    if args.blind:
+        tasks = HERE / "blind-writing.json"
     reports = []
-    for task in json.loads(tasks.read_text(encoding="utf-8")):
+    data = tasks.read_bytes()
+    suite = hashlib.sha256(data).hexdigest()
+    for task in json.loads(data):
         path = args.reviewed / (task["id"] + ".json")
         reply = json.loads(path.read_text(encoding="utf-8"))
-        if task["id"] != reply["id"] or reply["context_sha256"] != digest:
+        if (task["id"] != reply["id"] or reply["context_sha256"] != digest
+                or reply.get("suite_sha256", suite) != suite):
             raise SystemExit(f"Wrong task or context for {path}")
         with tempfile.TemporaryDirectory() as tmp:
             try:
@@ -113,9 +121,11 @@ def main():
                 row = {"id": task["id"], "compiled": False, "error": "timeout",
                        "passed": 0, "cases": len(task["cases"])}
         row["success"] = row["compiled"] and row["passed"] == row["cases"] and row.get("tests", True)
-        if args.fresh:
+        if args.fresh or args.blind:
             row["signature_pass"] = row["success"] and row["params_match"] and row.get("declares_helper", True)
             row["checked_pass"] = row["signature_pass"] and row.get("inline_tests", True)
+            if task.get("loop") or task.get("helper"):
+                row["needs_source_review"] = True
         row["finish"] = reply["finish"]
         row["completion_tokens"] = reply["usage"]["completion_tokens"]
         row["prompt_tokens"] = reply["usage"]["prompt_tokens"]

@@ -1,0 +1,114 @@
+//! Collect possible edits from actual parser tokens in function bodies only.
+//! Never compile this recovery pass. Reparse its proposed text as a normal program.
+use super::{ident_char, ident_start, program, reserved, Mode, Parser};
+use serde::Serialize;
+use std::collections::HashSet;
+
+const LIMIT: usize = 8;
+
+#[derive(Debug, Serialize)]
+pub(crate) struct Edit {
+    start: usize,
+    end: usize,
+    replace: String,
+    #[serde(skip)]
+    call: Option<String>,
+}
+
+pub(crate) fn suggest_edits(source: &str, check: impl FnOnce(&str) -> bool) -> Option<Vec<Edit>> {
+    let recovery = program(source, Mode::Edits).ok()?;
+    if recovery.edits.len() > LIMIT {
+        return None;
+    }
+    let helpers: HashSet<_> = recovery.functions.iter().map(|f| f.name.as_str()).collect();
+    let mut edits = recovery.edits;
+    // A later declaration can make a method-shaped call valid. Even plain
+    // len can be a local helper with completely different behavior.
+    edits.retain(|edit| match edit.call.as_deref() {
+        Some(name) => {
+            !(helpers.contains(name) || (name.ends_with(".len") && helpers.contains("len")))
+        }
+        None => true,
+    });
+    if edits.is_empty() {
+        return None;
+    }
+    edits.sort_by_key(|edit| edit.start);
+    let mut copy = String::with_capacity(source.len());
+    let mut offset = 0;
+    for edit in &edits {
+        copy.push_str(source.get(offset..edit.start)?);
+        copy.push_str(&edit.replace);
+        offset = edit.end;
+    }
+    copy.push_str(source.get(offset..)?);
+    check(&copy).then_some(edits)
+}
+
+impl Parser<'_> {
+    // Only expand a simple operand. Dropping parentheses around a more
+    // complicated right hand side could change operator precedence.
+    pub(super) fn suggest_assignment(&mut self, name: &str) -> bool {
+        if reserved(name) || self.edits.len() >= LIMIT {
+            return false;
+        }
+        let start = self.offset();
+        let op = &self.rest[..1]; // caller matched += or -=
+        self.rest = &self.rest[2..];
+        self.skip();
+        if self.rest.starts_with(ident_start) {
+            if self.name().is_err() {
+                return false;
+            }
+        } else if self.consume_while(|c| c.is_ascii_digit()).is_empty() {
+            return false;
+        }
+        if !self.take(";") {
+            return false;
+        }
+        self.edits.push(Edit {
+            start,
+            end: start + 2,
+            replace: format!("= {name} {op}"),
+            call: None,
+        });
+        true
+    }
+
+    pub(super) fn suggest_call(&mut self, name: &str, start: usize) {
+        // One extra candidate marks an over-budget file. The whole
+        // proposal still has to pass type checking after filtering.
+        if self.edits.len() > LIMIT {
+            return;
+        }
+        let Some((receiver, method)) = name.split_once('.') else {
+            return;
+        };
+        // Deliberately skip comments, string literals and nested arguments.
+        let Some(arg) = self.source[start..self.token_end]
+            .strip_prefix(name)
+            .and_then(|s| s.strip_prefix('('))
+            .and_then(|s| s.strip_suffix(')'))
+        else {
+            return;
+        };
+        let replace = match method {
+            "len" if arg.is_empty() => format!("len({receiver})"),
+            "trim" if arg.is_empty() => format!("text.trim({receiver})"),
+            "ends_with" | "starts_with"
+                if arg.starts_with(ident_start)
+                    && arg.chars().all(ident_char)
+                    && !reserved(arg) =>
+            {
+                format!("text.{method}({receiver}, {arg})")
+            }
+            _ => return,
+        };
+        self.edits.push(Edit {
+            start,
+            end: self.token_end,
+            replace,
+            call: Some(name.to_owned()),
+        });
+    }
+}

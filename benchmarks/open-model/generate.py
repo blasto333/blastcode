@@ -36,7 +36,7 @@ def main():
     group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
-    parser.add_argument("--blind", action="store_true", help="Use the third reading set")
+    parser.add_argument("--blind", action="store_true", help="Use the 32-task reading or writing set")
     parser.add_argument("--fresh", action="store_true", help="Use second reading or writing set")
     parser.add_argument("--context", type=Path, help="Public llms.txt, read verbatim")
     parser.add_argument("--model", required=True)
@@ -58,15 +58,17 @@ def main():
             parser.error("--fresh uses its own Blasto tasks")
         tasks = HERE / ("fresh-reading.json" if args.read else "fresh-writing.json")
     if args.blind:
-        if not args.read or args.fresh:
-            parser.error("--blind requires --read without --fresh")
-        tasks = HERE / "blind-reading.json"
+        if args.probes or args.holdout or args.rust or args.fresh:
+            parser.error("--blind uses its own Blasto tasks")
+        tasks = HERE / ("blind-reading.json" if args.read else "blind-writing.json")
     if args.bind and (not args.read or args.trace):
         parser.error("--bind requires a direct reading task")
     digest = hashlib.sha256(context).hexdigest()
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "llms.txt").write_bytes(context)
-    for task in json.loads(tasks.read_text(encoding="utf-8")):
+    data = tasks.read_bytes()
+    suite = hashlib.sha256(data).hexdigest()
+    for task in json.loads(data):
         prompt = reading_prompt(task["source"], task["args"]) if args.read else INSTRUCTION + task["task"]
         if args.bind:
             prompt = bound_prompt(task["source"], task["args"])
@@ -100,7 +102,7 @@ def main():
         record = {
             "id": task["id"], "context_sha256": digest, "model": args.model,
             "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-            "suite_sha256": hashlib.sha256(tasks.read_bytes()).hexdigest(),
+            "suite_sha256": suite,
             "seconds": round(time.monotonic() - start, 3), "usage": result["usage"],
             "finish": answer["finish_reason"], "text": answer["message"]["content"],
         }

@@ -1,0 +1,174 @@
+//! Apply check's suggestions in a test client without running any program.
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::fs;
+use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+fn check(source: &str, suggest: bool, status: i32) -> Value {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "blasto edits {} {}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir(&dir).unwrap();
+    let path = dir.join("cart.blasto");
+    fs::write(&path, source).unwrap();
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_blasto"));
+    cmd.current_dir(&dir).arg("check");
+    if suggest {
+        cmd.arg("--suggest");
+    }
+    let output = cmd.args(["--json", "cart.blasto"]).output().unwrap();
+    let contents = fs::read_to_string(&path).unwrap();
+    fs::remove_file(path).unwrap();
+    fs::remove_dir(dir).unwrap();
+    assert_eq!(contents, source);
+    assert_eq!(output.status.code(), Some(status), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[derive(Deserialize)]
+struct Edit {
+    start: usize,
+    end: usize,
+    replace: String,
+}
+
+fn suggestions(source: &str) -> Vec<Edit> {
+    let ordinary = check(source, false, 1);
+    assert!(ordinary.get("edits").is_none());
+    let mut suggested = check(source, true, 1);
+    let edits = suggested.as_object_mut().unwrap().remove("edits");
+    assert_eq!(suggested, ordinary);
+    serde_json::from_value(edits.unwrap_or_else(|| json!([]))).unwrap()
+}
+
+fn assert_rewrite(source: &str, expected: &str, count: usize) {
+    let mut edits = suggestions(source);
+    assert_eq!(edits.len(), count);
+    edits.sort_by_key(|edit| edit.start);
+    let mut fixed = String::new();
+    let mut cursor = 0;
+    for edit in edits {
+        assert!(cursor <= edit.start && edit.start <= edit.end);
+        // Every span refers to the original UTF-8 bytes, even after a longer replacement.
+        fixed.push_str(&source[cursor..edit.start]);
+        fixed.push_str(&edit.replace);
+        cursor = edit.end;
+    }
+    fixed.push_str(&source[cursor..]);
+    assert_eq!(fixed, expected);
+    assert_eq!(check(&fixed, false, 0), json!({"ok": true}));
+}
+
+#[test]
+fn updates_preserve_utf8_crlf_comments_and_strings() {
+    let source = concat!(
+        "fn main() {\r\n",
+        "    let mut total = 5;\r\n",
+        "    let price = 3;\r\n",
+        "    print(\"café total += 8; name.trim()\"); // total -= 2; prices.len()\r\n",
+        "    total += price;\r\n",
+        "    total -= 1;\r\n",
+        "    print(total)\r\n",
+        "}\r\n",
+    );
+    let expected = source
+        .replace("total += price;", "total = total + price;")
+        .replace("total -= 1;", "total = total - 1;");
+    assert_rewrite(source, &expected, 2);
+}
+
+#[test]
+fn suggest_functions_only_for_unknown_methods() {
+    let source = r#"fn menu.trim() -> str { "Tea" }
+fn main() {
+    let name = menu.trim();
+    let suffix = "ea";
+    let prices = [3, 4];
+    print(name.trim());
+    print(name.ends_with(suffix));
+    print(prices.len())
+}"#;
+    let expected = source
+        .replace("name.trim()", "text.trim(name)")
+        .replace("name.ends_with(suffix)", "text.ends_with(name, suffix)")
+        .replace("prices.len()", "len(prices)");
+    assert_rewrite(source, &expected, 3);
+    assert_eq!(check(&expected, true, 0), json!({"ok": true}));
+}
+
+#[test]
+fn withhold_all_edits_when_the_whole_file_would_still_fail() {
+    for source in [
+        "fn main() { let total = 2; total += 1; }",
+        "fn main() { let mut n = 1; n += 1; print(missing) }",
+        "fn main() { let price = 1; print(price.trim()) }",
+        "fn main() { let mut n = 1; n -= 1; let m = 2; m += 1; }",
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
+fn preserve_declared_functions_and_leave_tests_alone() {
+    let code = r#"fn main() {
+    let name = menu.trim();
+    let prefix = "T";
+    print(name.starts_with(prefix))
+}
+fn menu.trim() -> str { "Tea" }"#;
+    assert_rewrite(
+        code,
+        &code.replace("name.starts_with(prefix)", "text.starts_with(name, prefix)"),
+        1,
+    );
+    for code in [
+        "fn main() { let prices = [1, 2]; print(prices.len()) } fn len(values: [i32]) -> u32 !pure { 77 }",
+        "test item.trim() == \"Tea\" fn main() { let item = \"Tea\"; print(item.trim()) }",
+        "fn main() { let mut x = 9; x -= 2 + 3; print(x) }",
+        "fn main() { let x = \"A\"; print(x.ends_with(\"A\")) }",
+    ] {
+        assert!(suggestions(code).is_empty(), "{code}");
+    }
+}
+
+#[test]
+fn bound_the_number_of_changes_and_support_same_line_edits() {
+    let program = |times| {
+        format!(
+            "fn main() {{ print(\"茶\"); let mut x = 0; {}print(x) }}",
+            "x += 1; ".repeat(times)
+        )
+    };
+    let eight = program(8);
+    assert_rewrite(&eight, &eight.replace("x +=", "x = x +"), 8);
+    assert!(suggestions(&program(9)).is_empty());
+}
+
+#[test]
+fn require_opt_in_and_json() {
+    for flags in [
+        &["check", "--suggest"][..],
+        &["check", "--json", "--suggest", "--suggest"],
+        &["run", "--suggest"],
+        &["test", "--json", "--suggest"],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .args(flags)
+            .output()
+            .unwrap();
+        assert!(!output.status.success(), "{flags:?}");
+        if flags.contains(&"--json") {
+            assert_eq!(
+                serde_json::from_slice::<Value>(&output.stdout).unwrap()["code"],
+                "usage"
+            );
+        } else {
+            assert!(String::from_utf8_lossy(&output.stderr).contains("--suggest"));
+        }
+    }
+}

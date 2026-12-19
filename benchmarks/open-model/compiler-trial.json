@@ -1,0 +1,206 @@
+{
+  "base": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "suite_sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+  "runs": {
+    "updated": {
+      "context_sha256": "ef6086bd049e0f2d57ce684e9226bc328f06b46975c9c04eb07258552522b2bf",
+      "prompt_tokens": 73744,
+      "completion_tokens": 1805,
+      "first": {
+        "compiled": 13,
+        "passed": 56,
+        "cases": 179,
+        "success": 8,
+        "signature_pass": 8,
+        "checked_pass": 8,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "archive",
+          "rollover",
+          "patio",
+          "score",
+          "postage"
+        ],
+        "edit_counts": {}
+      },
+      "after_suggestions": {
+        "compiled": 14,
+        "passed": 61,
+        "cases": 179,
+        "success": 9,
+        "signature_pass": 9,
+        "checked_pass": 9,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "ferry",
+          "archive",
+          "rollover",
+          "patio",
+          "score",
+          "postage"
+        ],
+        "edit_counts": {
+          "ferry": 1
+        }
+      }
+    },
+    "short": {
+      "context_sha256": "73dbeededad718790fa530da79a78d5483082a11c6df8d4dd81640c4841f50e3",
+      "prompt_tokens": 21648,
+      "completion_tokens": 1881,
+      "first": {
+        "compiled": 16,
+        "passed": 65,
+        "cases": 179,
+        "success": 8,
+        "signature_pass": 8,
+        "checked_pass": 8,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "archive",
+          "rollover",
+          "patio",
+          "postage",
+          "signal"
+        ],
+        "edit_counts": {}
+      },
+      "after_suggestions": {
+        "compiled": 17,
+        "passed": 68,
+        "cases": 179,
+        "success": 8,
+        "signature_pass": 8,
+        "checked_pass": 8,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "archive",
+          "rollover",
+          "patio",
+          "postage",
+          "signal"
+        ],
+        "edit_counts": {
+          "ferry": 2
+        }
+      }
+    },
+    "short-builtins": {
+      "context_sha256": "8c2dc906bf479b5159198fb63991b0335f6d9e4fc1136a9a8eacf026e1e221ee",
+      "prompt_tokens": 30768,
+      "completion_tokens": 1903,
+      "first": {
+        "compiled": 15,
+        "passed": 64,
+        "cases": 179,
+        "success": 9,
+        "signature_pass": 9,
+        "checked_pass": 9,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "archive",
+          "rollover",
+          "patio",
+          "postage",
+          "shelf",
+          "signal"
+        ],
+        "edit_counts": {}
+      },
+      "after_suggestions": {
+        "compiled": 17,
+        "passed": 68,
+        "cases": 179,
+        "success": 9,
+        "signature_pass": 9,
+        "checked_pass": 9,
+        "correct_ids": [
+          "mural",
+          "ledger",
+          "duration",
+          "archive",
+          "rollover",
+          "patio",
+          "postage",
+          "shelf",
+          "signal"
+        ],
+        "edit_counts": {
+          "ferry": 2,
+          "stock": 3
+        }
+      }
+    }
+  },
+  "reading_input_placement": {
+    "baseline": {
+      "correct": [
+        7,
+        8
+      ],
+      "total_right": 15,
+      "numeric_right": 5,
+      "prompt_tokens": 11130,
+      "completion_tokens": 186
+    },
+    "before": {
+      "correct": [
+        8,
+        6
+      ],
+      "total_right": 14,
+      "numeric_right": 2,
+      "prompt_tokens": 11130,
+      "completion_tokens": 175
+    },
+    "comments": {
+      "correct": [
+        8,
+        5
+      ],
+      "total_right": 13,
+      "numeric_right": 3,
+      "prompt_tokens": 11248,
+      "completion_tokens": 183
+    },
+    "literal": {
+      "correct": [
+        6,
+        6
+      ],
+      "total_right": 12,
+      "numeric_right": 3,
+      "prompt_tokens": 11211,
+      "completion_tokens": 175
+    },
+    "configuration": {
+      "model": "qwen2.5-coder-1.5b-instruct",
+      "guide_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "temperature": 0,
+      "seed": 42,
+      "max_tokens": 64,
+      "suites": [
+        "reading",
+        "fresh-reading"
+      ],
+      "sizes": [
+        16,
+        24
+      ],
+      "numeric_count": 21,
+      "source": "development tasks only",
+      "baseline": "existing read-bound and fresh-read-bound",
+      "score": "exact stdout with optional final newline, finish reason stop"
+    }
+  }
+}

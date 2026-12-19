@@ -23,7 +23,27 @@ On the [earlier eight tasks](holdout.json) the short guide and the previous guid
 
 We took the eight short-guide programs that failed compilation. We sent each first error, its position and any compiler hint to the original untuned model. We used the [new diagnostics](https://github.com/blasto333/blasto/commit/00697ed35c797174676ed30cfb94547d46087317). The model saw no expected outputs. With the rejected answer in its history, it repeated all eight replies exactly. In a separate trial without the failed answer it changed six. **Neither approach rescued a program.** Each trial starts from the same eight failures. Programs that compiled on the first attempt are carried forward untouched.
 
-The first retry used 6,470 extra prompt tokens and 564 answer tokens. Starting fresh used 5,866 and 512. Next, try a compiler-supplied suggested edit for known mistakes and a much smaller model task. Keep tests fixed. Never apply an unverified change.
+The first retry used 6,470 extra prompt tokens and 564 answer tokens. Starting fresh used 5,866 and 512. We then tried compiler suggestions without a second model request.
+
+## Compiler suggestions
+
+A model wrote `distance += 250;`. Blasto suggested `distance = distance + 250;`. It checked the types on a copy. We reviewed the copy and ran it on the same inputs. No tests or model weights changed.
+
+On the original 16 short-guide answers, the compiler suggested changes to four of eight rejected files. All four then passed every input. The overall count went from 32 to 50 of 73 individual cases and from 6 to 10 complete sets of outputs. We rejected the bin counter because it used four separate checks despite the request for a list and loop. The film program still failed its own test. **Five complete solutions became eight.** The three additions were `filecheck`, `markers` and `itinerary`. These examples informed the rules, so this replay measures how the rules work on known mistakes.
+
+A separate author wrote [32 new tasks](blind-writing.json) after we fixed the rules and guides. Each group of eight covers one area, in order, arithmetic, decisions, text and working with several values. Only the task text went to the model. We checked all 179 cases for the reference answers on native Linux and WASI. The score counts a complete task only if the answer builds on both targets, gives every expected output, takes the requested argument types in order and passes any inline tests it includes. These tasks allow any implementation.
+
+| Guide | Compiled before / after | Individual cases before / after | Complete tasks before / after | Prompt tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Previous | 13 / 14 | 56 / 61 | 8 / 9 | 73,744 |
+| Short | 16 / 17 | 65 / 68 | 8 / 8 | 21,648 |
+| Short plus library examples | 15 / 17 | 64 / 68 | 9 / 9 | 30,768 |
+
+Each pair shows the first answer and the score after one local suggestion pass. See [task IDs, token counts and input hashes](compiler-trial.json). The last row is exploratory. After seeing the first two runs, we appended [one example for each built-in](contexts/short-builtins.txt) to the short guide. It helped on `shelf`, where both identical titles must print. All three prompts missed every task in the text group. A catalog alone was little help. The next experiment should test smaller examples focused on the requested operation, with new independent tasks.
+
+The previous guide produced eight complete solutions with 73,744 prompt tokens. The short guide used 21,648, about 71% fewer. It solved `signal` and missed `score`, which the previous guide got right. With the previous guide, the ferry code used division and a remainder. The compiler corrected the increment, raising its complete solution count to nine.
+
+The short guide gave 16 programs that compiled and eight complete solutions. The compiler edits brought the compile count to 17. The ferry program then passed three more inputs, but subtracting the full capacity on a partially loaded trip can make an unsigned count go below zero. It still failed the task. Keep the original test cases and look at the outputs even after a successful check.
 
 ## Reading
 
@@ -40,6 +60,8 @@ The first 16 and next 24 helped us explore prompts. A separate author then wrote
 
 For a text argument, show `name = "Jo"` beside the program. For an integer, show `count = 3`. Each print writes one line. This takes less space than the previous guide. On the blind set it used 8,961 input tokens instead of 73,331.
 
+We also moved the named inputs around on the first 40 development programs. Keeping the labels after the program scored 15/40. Placing them before `main` scored 14/40. Putting them inside `main` as comments scored 13/40. Replacing the parameters with literal bindings and keeping the types as comments scored 12/40. These were prompt variations only. We kept the original named format for the recommendation.
+
 An untuned model with no guide and one with the original link index each got 5/16 on the first set. The mixed adapter got 6/16 with the previous guide and 6/16 without it. Asking for an execution table and a final `OUTPUT` section with the short writing guide got 4/16 and used 1,559 output tokens. Predicting the lines directly used 64 output tokens in total.
 
 ## How we tested LoRA
@@ -51,17 +73,18 @@ LoRA trains a small set of extra weights with the base weights held fixed. We tr
 | Mixed | [30 writing and 18 reading tasks](train.json), two passes | 24 | 0.0005 |
 | Reading | [96 reading tasks](read-train.json) from 32 patterns, one pass | 24 | 0.0002 |
 
-A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files and the reading sets, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
+A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files, the reading sets and the 32 writing references, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
 
 ## Repeat the measurements
 
-Use Linux, Python 3.12, the [pinned compiler and local server](README.md#how-to-repeat-the-run) and the same model file. Use the scripts from the current checkout. No model runs in CI. Set `cli` to the executable built at `e932b5d`. Run from the repository root.
+Use Linux, Python 3.12, the [pinned compiler and local server](README.md#how-to-repeat-the-run) and the same model file. Use the scripts from the current checkout. No model runs in CI. Set `cli` to the executable built at `e932b5d` for the original pilot. Use the current development build to check the reference data, since some examples use newer library calls. Run from the repository root.
 
 ```sh
 bench=benchmarks/open-model
 out=$(mktemp -d)
 model=qwen2.5-coder-1.5b-instruct
-python3 -I "$bench/verify_data.py" --blasto "$cli"
+cargo build --release --locked
+python3 -I "$bench/verify_data.py" --blasto target/release/blasto
 python3 -I "$bench/generate.py" --model "$model" --read --blind --bind --context "$bench/contexts/reading.txt" --out "$out/reading"
 python3 -I "$bench/read_score.py" --blind "$out/reading"
 python3 -I "$bench/generate.py" --model "$model" --fresh --context "$bench/contexts/short.txt" --out "$out/writing"
@@ -79,6 +102,18 @@ To repeat one correction, set `new_cli` to a build of `00697ed`. Keep the first 
 
 ```sh
 python3 -B "$bench/correct.py" --blasto "$new_cli" --reviewed "$out/writing" --out "$out/retry"
+```
+
+To repeat the compiler trial use the development compiler with `check --suggest` throughout. Substitute `contexts/updated.txt` or `contexts/short-builtins.txt` and new directories for the other prompts. For the older 16-task replay, omit `--blind` from `correct.py` and use `--fresh` with `generate.py` and `score.py`. For those 16 tasks also review each mandatory loop and helper call by hand. The `checked_pass` field covers the automated checks only. The correction script copies the input token counts and records `compiler_edits` on changed answers. It never sends a model request with `--suggest`.
+
+```sh
+dev=target/release/blasto
+python3 -I "$bench/generate.py" --model "$model" --blind --context "$bench/contexts/short.txt" --out "$out/first"
+# Read every answer before continuing.
+python3 -I "$bench/score.py" --blasto "$dev" --blind --reviewed "$out/first"
+python3 -B "$bench/correct.py" --blasto "$dev" --blind --suggest --reviewed "$out/first" --out "$out/copies"
+# Review the changed copies before running them.
+python3 -I "$bench/score.py" --blasto "$dev" --blind --reviewed "$out/copies"
 ```
 
 For a training run, use a separate environment with PyTorch 2.8.0 CPU, Transformers 4.57.3, PEFT 0.17.1, Accelerate 1.11.0 and gguf 0.17.1. Download the [pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/tree/2e1fd397ee46e1388853d2af2c993145b0f1098a) into `base`. Include `config.json`, `tokenizer.json`, `tokenizer_config.json`, the license and `model.safetensors`. The weights have SHA-256 `c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8`. Use a CPU with bfloat16 support and enough memory for the full checkpoint and training activations.
