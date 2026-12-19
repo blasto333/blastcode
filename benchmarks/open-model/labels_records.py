@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from correct import apply_edits
+from generate import suite_path
 from score import source
 
 HERE = Path(__file__).resolve().parent
@@ -31,11 +32,12 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=False, cards=False, focus=False):
+def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=False, cards=False,
+         focus=False, fresh_v2=False):
     mixed = mixed or mixed_plain
     study = "mixed" if mixed else "spacing" if spacing else "labels"
-    if focus:
-        study, guides = "focus", FOCUS
+    if focus or fresh_v2:
+        study, guides = ("fresh-v2" if fresh_v2 else "focus"), FOCUS
     elif cards:
         study, guides = "cards", CARDS
     elif compose:
@@ -47,13 +49,13 @@ def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=Fa
     else:
         guides = dict.fromkeys(SPACING, "text-v2") if spacing else GUIDES
     for run, context in guides.items():
-        suite = HERE / (study + ("-reading.json" if run.startswith("read-") else "-writing.json"))
+        suite = suite_path(study, run.startswith("read-"))
         ids = [task["id"] for task in json.loads(suite.read_bytes())]
         if not all(re.fullmatch("[a-z0-9_-]+", key) for key in ids):
             raise ValueError("Invalid fixture ID")
         guide = (HERE / "contexts" / (context + ".txt")).read_bytes()
         versions = ["after", "preview"] if spacing else []
-        if (mixed or cards or focus) and run.startswith("write-"):
+        if (mixed or cards or focus or fresh_v2) and run.startswith("write-"):
             versions = ["after"]
         elif run in ("write-baseline", "write-guide", "write-quoted"):
             versions = ["before", "after"]
@@ -141,6 +143,7 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("dest", type=Path)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--fresh-v2", action="store_true", help="Use the independent follow-up study")
     group.add_argument("--focus", action="store_true", help="Use the focused guides study")
     group.add_argument("--cards", action="store_true", help="Use the short examples study")
     group.add_argument("--compose", action="store_true", help="Use the two-input text and reading study")
@@ -150,7 +153,8 @@ if __name__ == "__main__":
     group.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
     options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain,
-                   inputs=args.inputs, compose=args.compose, cards=args.cards, focus=args.focus)
+                   inputs=args.inputs, compose=args.compose, cards=args.cards, focus=args.focus,
+                   fresh_v2=args.fresh_v2)
     if args.action == "pack":
         data = b"".join(pack(args.src, **options))
         with args.dest.open("xb") as stream:

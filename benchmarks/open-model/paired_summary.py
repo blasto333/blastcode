@@ -39,7 +39,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     folder = root / name
     report = json.loads((root / f"{name}.json").read_bytes())
     reading = name.startswith("read-")
-    suite = HERE / (study + ("-reading.json" if reading else "-writing.json"))
+    suite = generate.suite_path(study, reading)
     if named is None:
         named = name == "read-named"
     data = suite.read_bytes()
@@ -58,7 +58,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     else:
         rows = report
         metrics = ("compiled", "cases", "passed", "success", "signature_pass", "checked_pass")
-    strict = study in ("cards", "focus")
+    strict = study in ("cards", "focus", "fresh-v2")
     detailed = strict or study in ("mixed", "header", "compose")
     edited, unfinished = [], []
     before = json.loads((root / f"{original}.json").read_bytes()) if original else None
@@ -149,7 +149,7 @@ def verify_prompts(blasto, study="paired"):
     guide = (HERE / "contexts/reading.txt").read_bytes().decode()
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "sample.blasto"
-        for task in json.loads((HERE / (study + "-reading.json")).read_bytes()):
+        for task in json.loads(generate.suite_path(study, reading=True).read_bytes()):
             source.write_bytes(task["source"].encode())
             cmd = [blasto, "doc", "--read-prompt", source, "--json", "--", *task["args"]]
             result = json.loads(subprocess.check_output(cmd, cwd=folder, timeout=60))

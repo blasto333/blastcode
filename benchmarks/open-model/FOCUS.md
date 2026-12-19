@@ -4,6 +4,8 @@ A sign should say `WEST exit`. Qwen guessed `WEST EXIT` with the public guide an
 
 **For now, give Qwen the input names and the reading guide. For writing, give it [four examples](contexts/cards.txt) and test the result.** On these 32 new writing requests the four examples used 84% fewer prompt tokens than the public guide. They led to 22 complete programs on the first try and 23 with one compiler pass. The public guide gave 16 and 19.
 
+[See the repeat on 64 new tasks](REPEAT.md). The same reading adapter helped again with identical prompts. The writing guides tied on the first try this time.
+
 ## Reading
 
 We asked Qwen to predict [32 outputs](focus-reading.json) without running the code. Each group has eight questions. The last two rows use identical messages. Only the adapter changes.

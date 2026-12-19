@@ -40,9 +40,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, required=True)
     suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--fresh-v2", action="store_true", help="Check the independent follow-up on both targets")
     suite.add_argument("--focus", action="store_true", help="Check new training and evaluation data on both targets")
     suite.add_argument("--cards", action="store_true", help="Run only the short examples and check all sets for overlap")
     args = parser.parse_args()
+    fresh_v2 = ("fresh-reading-v2/reading.json", "fresh-writing-v2/tasks.json")
     seen = set()
     for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
                  "blind-writing.json", "text-writing.json", "text-transfer.json",
@@ -51,9 +53,10 @@ if __name__ == "__main__":
                  "mixed-reading.json", "mixed-writing.json", "header-writing.json",
                  "compose-reading.json", "compose-writing.json", "cards-reading.json", "cards-writing.json",
                  "focus-train.json", "focus-reading.json", "focus-writing.json",
-                 "train.json", "read-train.json", "text-train.json"):
+                 "train.json", "read-train.json", "text-train.json", *fresh_v2):
         tasks = rows(file)
-        selected = (file.startswith("focus-") if args.focus else not args.cards or file.startswith("cards-"))
+        selected = (file in fresh_v2 if args.fresh_v2 else
+                    file.startswith("focus-") if args.focus else not args.cards or file.startswith("cards-"))
         count = 0
         for task in tasks:
             key = task["source"].strip()
