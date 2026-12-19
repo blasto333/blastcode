@@ -1886,6 +1886,10 @@ fn focused_guides_are_available_offline_in_both_formats() {
             include_str!("../benchmarks/open-model/contexts/text-v2.txt"),
         ),
         (
+            "--agent=examples",
+            include_str!("../benchmarks/open-model/contexts/cards.txt"),
+        ),
+        (
             "--agent=read",
             include_str!("../benchmarks/open-model/contexts/reading.txt"),
         ),
@@ -1929,6 +1933,8 @@ fn agent_guide_rejects_project_and_catalog_options() {
         &["doc", "--agent=read", "--agent=text"],
         &["doc", "--agent=text", "--builtins"],
         &["doc", "--agent=read", "main.blasto"],
+        &["doc", "--agent=examples", "--agent=read"],
+        &["doc", "--agent=examples", "main.blasto"],
         &["doc", "--agent=unknown"],
         &["check", "--agent=text", "main.blasto"],
     ] {
@@ -3329,5 +3335,111 @@ fn print_checks_each_value_and_rejects_empty_or_excess_arguments() {
         if broken == too_many {
             assert!(info["message"].as_str().unwrap().contains("64"));
         }
+    }
+}
+
+#[test]
+fn typed_locals_work_with_main_inputs_and_pure_helpers() {
+    let work = Work::new();
+    let file = "total.blasto";
+    let source = r#"fn total(count: u32) -> u32 !pure {
+    let price: u32 = 3;
+    let mut sum: u32 = 0;
+    for i in 0..count {
+        sum = sum + price;
+    }
+    sum
+}
+test total(2) == 6
+fn main(name: str, count: u32) {
+    let amount: u32 = total(count);
+    let ready: bool = amount > 0;
+    let label: str = if ready { name } else { "Empty" };
+    print(label, " ", amount, " ", ready)
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&["run", file, "--", "茶", "4"]), "茶 12 true\n");
+    assert_eq!(
+        work.ok(&["run", file, "--release", "--", "Tea", "0"]),
+        "Empty 0 false\n"
+    );
+    assert_eq!(work.ok(&["test", file]), "1 passed, 0 failed\n");
+}
+
+#[test]
+fn typed_locals_allow_shadowing_reuse_and_both_kinds_of_list() {
+    let work = Work::new();
+    let source = r#"fn main() {
+    let mut = 3;
+    let mut: u16 = mut + 1;
+    let mut prices: [u16] = [];
+    prices.push(mut);
+    let fixed = [mut, prices[0]];
+    let mut name: str = text.trim(" Tea ");
+    let original: str = name;
+    let mut changed: bool = false;
+    if name == "Tea" {
+        name = text.upper(name);
+        changed = name != original;
+    }
+    if changed {
+        let name: u16 = fixed[0] + fixed[1];
+        print(name)
+    }
+    print(original, " ", name)
+}"#;
+    fs::write(work.0.join("prices.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["prices.blasto"]), "8\nTea TEA\n");
+}
+
+#[test]
+fn typed_locals_constrain_integer_literals_at_each_width() {
+    let work = Work::new();
+    let source = r#"fn main() {
+    let a: u8 = 255;
+    let b: u16 = 65535;
+    let c: u32 = 4294967295;
+    let d: u64 = 18446744073709551615;
+    let e: i8 = -128;
+    let f: i16 = -32768;
+    let g: i32 = -2147483648;
+    let h: i64 = -9223372036854775808;
+    print(a, " ", b, " ", c, " ", d);
+    print(e, " ", f, " ", g, " ", h)
+}"#;
+    fs::write(work.0.join("limits.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["limits.blasto"]),
+        "255 65535 4294967295 18446744073709551615\n-128 -32768 -2147483648 -9223372036854775808\n"
+    );
+}
+
+#[test]
+fn typed_locals_reject_unsupported_types_mismatches_and_out_of_range_values() {
+    let work = Work::new();
+    for (body, code, line) in [
+        ("let x: f64 = 1;", "parse", 3),
+        ("let x: Item = Item(price: 1);", "parse", 3),
+        ("let mut x: Item = Item(price: 1);", "parse", 3),
+        ("let x: [u8] = [1];", "parse", 3),
+        ("let x: u8 = [1];", "compile", 3),
+        ("let x: str = false;", "compile", 3),
+        ("let mut x: bool = 1;", "compile", 3),
+        (r#"let x: u8 = "3";"#, "compile", 3),
+        ("let x: u16 = n;", "compile", 3),
+        ("let x: u8 = 256;", "compile", 3),
+        ("let mut x: i8 = -129;", "compile", 3),
+        ("let x: u32 = -1;", "compile", 3),
+        ("let x: u8 = 1;\nlet y: u16 = x;", "compile", 4),
+        ("let mut x: u8 = 1;\nx = 256;", "compile", 4),
+        ("let x: bool = true;\nx = false;", "compile", 4),
+    ] {
+        let source = format!("record Item {{ price: u8 }}\nfn main(n: u8) {{\n{body}\n}}");
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        assert!(!result.status.success(), "{body}");
+        let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(error["code"], code, "{body}: {error}");
+        assert_eq!(error["line"], line, "{body}: {error}");
     }
 }

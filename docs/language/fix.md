@@ -87,6 +87,8 @@ What if the compiler adds the numbers by mistake? We change the Rust calculation
 
 What if the total gets too large? The math model returns the exact total up to the limit and no answer above it. Trying to return zero instead fails a proof. Imagine a display that can show only one digit. Four $3 mugs cost $12. Showing just the last digit would charge $2. The model detects the extra digit and reports that the total is too large. We proved this check agrees with comparing the full price against the display limit.
 
+Can we tell before multiplying? With four mugs and a display that stops at $9, each mug can cost at most $2. At $3 each, the total no longer fits. We proved that checking the price this way gives the same answer as checking the total for 32-bit inputs in the model.
+
 For the real program, we check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
 
 A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).

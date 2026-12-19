@@ -337,6 +337,20 @@ fn one_join_respects_the_list_literal_limit() {
 }
 
 #[test]
+fn declared_helpers_do_not_spend_the_edit_budget() {
+    let program = |n| {
+        format!(
+            "fn main() {{ let mut count = 0; {}{}print(count) }} fn city.strip() -> str {{ \"Tea\" }}",
+            "print(city.strip()); ".repeat(12),
+            "count += 1; ".repeat(n)
+        )
+    };
+    let eight = program(8);
+    assert_rewrite(&eight, &eight.replace("count +=", "count = count +"), 8);
+    assert!(suggestions(&program(9)).is_empty());
+}
+
+#[test]
 fn bound_the_number_of_changes_and_support_same_line_edits() {
     let program = |times| {
         format!(
@@ -460,4 +474,194 @@ fn require_opt_in_and_json() {
             assert!(String::from_utf8_lossy(&output.stderr).contains("--suggest"));
         }
     }
+}
+
+fn check_copy(
+    source: &str,
+    flags: &[&str],
+    before: Option<&str>,
+    after: Option<&str>,
+) -> std::process::Output {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "blasto copies {} {}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir(&dir).unwrap();
+    let input = dir.join("cart.blasto");
+    let copy = dir.join("fixed.blasto");
+    fs::write(&input, source).unwrap();
+    if let Some(contents) = before {
+        fs::write(&copy, contents).unwrap();
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(&dir)
+        .args(["check", "cart.blasto"])
+        .args(flags)
+        .output()
+        .unwrap();
+    assert_eq!(fs::read_to_string(&input).unwrap(), source);
+    if let Some(expected) = after {
+        assert_eq!(fs::read_to_string(&copy).unwrap(), expected);
+        fs::remove_file(copy).unwrap();
+    }
+    fs::remove_file(input).unwrap();
+    // No other files, even when a destination with the wrong extension was requested.
+    fs::remove_dir(dir).unwrap();
+    output
+}
+
+fn save_suggestion(source: &str, before: Option<&str>, after: Option<&str>, status: i32) -> Value {
+    let flags = ["--json", "--suggest", "--save-as", "fixed.blasto"];
+    let output = check_copy(source, &flags, before, after);
+    assert_eq!(output.status.code(), Some(status), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+#[test]
+fn save_as_keeps_the_original_error_and_saves_only_the_checked_source() {
+    // Neither the deliberately failing test nor main should run during check.
+    let source = r#"fn total(price: u32, count: u32) -> u32 !pure { price * count }
+test total(3, 2) == 5
+fn main() {
+    let name = " Café ";
+    let shop = name.strip()
+    print(shop, " $", total(3, 2));
+    fail("Do not run")
+}"#;
+    let fixed = source.replace("name.strip()", "text.trim(name);");
+    let mut report = save_suggestion(source, None, Some(&fixed), 1);
+    assert_eq!(report["saved_copy"], "fixed.blasto");
+    report.as_object_mut().unwrap().remove("saved_copy");
+    assert_eq!(report, check(source, true, 1));
+    assert_eq!(report["edits"].as_array().unwrap().len(), 2);
+    report.as_object_mut().unwrap().remove("edits");
+    assert_eq!(report, check(source, false, 1));
+    assert_eq!(check(&fixed, false, 0), json!({"ok": true}));
+}
+
+#[test]
+fn save_as_only_checks_the_destination_for_a_valid_suggestion() {
+    for (source, status) in [
+        ("fn main() { print(3) }", 0),
+        ("fn main() { print(missing) }", 1),
+        ("fn main(name: u32) { print(name.strip()) }", 1),
+    ] {
+        let original = check(source, false, status);
+        for before in [None, Some("keep this file")] {
+            assert_eq!(save_suggestion(source, before, before, status), original);
+        }
+    }
+    let source = "fn main(name: str) { print(name.strip()) }";
+    let before = Some("keep this file");
+    let error = save_suggestion(source, before, before, 1);
+    assert_eq!(error["code"], "save");
+    assert_eq!(error["file"], "fixed.blasto");
+    assert_eq!(error["original"], check(source, false, 1));
+    assert!(error.get("saved_copy").is_none());
+    assert!(error.get("edits").is_none());
+
+    let flags = ["--json", "--suggest", "--save-as", "missing/file.blasto"];
+    let output = check_copy(source, &flags, None, None);
+    assert!(!output.status.success());
+    let io_error: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(io_error["file"], "missing/file.blasto");
+    assert_eq!(io_error["original"], error["original"]);
+    assert!(io_error.get("saved_copy").is_none());
+
+    let flags = ["--json", "--suggest", "--save-as", "cart.blasto"];
+    let output = check_copy(source, &flags, None, None);
+    assert!(!output.status.success());
+    let error: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(error["code"], "save");
+}
+
+#[test]
+fn save_as_requires_json_suggest_and_a_new_blasto_path() {
+    let source = "fn main(name: str) { print(name.strip()) }";
+    for flags in [
+        &["--json", "--save-as", "fixed.blasto"][..],
+        &["--suggest", "--save-as", "fixed.blasto"],
+        &["--json", "--suggest", "--save-as", "fixed.tests"],
+        &["--json", "--suggest", "--save-as"],
+    ] {
+        let output = check_copy(source, flags, None, None);
+        assert!(!output.status.success(), "{flags:?}");
+        if flags.contains(&"--json") {
+            let error: Value = serde_json::from_slice(&output.stdout).unwrap();
+            assert_eq!(error["code"], "usage", "{flags:?}");
+        } else {
+            assert!(String::from_utf8_lossy(&output.stderr).contains("--json"));
+        }
+    }
+}
+
+#[test]
+fn familiar_text_calls_use_one_blasto_spelling() {
+    for (method, builtin, arg) in [
+        ("strip", "trim", ""),
+        ("to_ascii_uppercase", "upper", ""),
+        ("to_ascii_lowercase", "lower", ""),
+        ("startsWith", "starts_with", "\"A\""),
+        ("startswith", "starts_with", "\"A\""),
+        ("endsWith", "ends_with", "\"Z\""),
+        ("endswith", "ends_with", "\"Z\""),
+        ("includes", "contains", "\"i\""),
+    ] {
+        let call = format!("city.{method}({arg})");
+        let code = format!("fn main(city: str) {{ print({call}) }}");
+        let comma = if arg.is_empty() { "" } else { ", " };
+        let correct = format!("text.{builtin}(city{comma}{arg})");
+        assert_rewrite(&code, &code.replace(&call, &correct), 1);
+    }
+    // Preserve later namespace declarations even beside another error.
+    let code = r#"fn main(city: str) { print(city.strip(), city.includes("a")) }
+fn city.strip() -> str { "Town" }"#;
+    assert_rewrite(
+        code,
+        &code.replace("city.includes(\"a\")", "text.contains(city, \"a\")"),
+        1,
+    );
+    for program in [
+        "fn main(city: str) { print(city.strip(\"!\")) }",
+        "fn main(city: str) { print(city.startsWith(\"A\", 1)) }",
+        "fn main(city: str) { print(city.toUpperCase()) }",
+        "fn main(city: str) { print(city.includes()) }",
+        "fn main(city: str) { print(city.endswith(text.lower(city))) }",
+        "test city.strip() == \"A\" fn main(city: str) {}",
+    ] {
+        assert!(suggestions(program).is_empty(), "{program}");
+    }
+}
+
+#[test]
+fn missing_let_separator_preserves_comments_and_the_next_statement() {
+    for gap in ["\n", "\r\n", "// café\n", "\u{2003}// Tea\n    "] {
+        let source =
+            format!("fn main(s: str) {{ let a: str = s.strip(){gap}let b = a{gap}print(b) }}");
+        let expected = source
+            .replace("s.strip()", "text.trim(s);")
+            .replace("b = a", "b = a;");
+        assert_rewrite(&source, &expected, 3);
+    }
+    let source =
+        "fn plus(n: u32) -> u32 { let first = n\nlet step = 2; first + step } fn main() {}";
+    assert_rewrite(source, &source.replace("n\nlet", "n;\nlet"), 1);
+    for program in [
+        "fn main() { let n = 3 print(n) }",
+        "fn main() { let n = 3\nprint(missing) }",
+        "fn main() { let n: bool = 3\nprint(n) }",
+        "fn main() { let n = 3\nletdown = 2; }",
+        "fn main() { let mut n = 3\nn = 4; }",
+        "fn main() { let n = 3\n}",
+        "fn main() { let mut rows: [u32] = []\nprint(len(rows)) }",
+        "test true == false\nlet x = 1\nprint(x)",
+    ] {
+        assert!(suggestions(program).is_empty(), "{program}");
+    }
+    let code = |n| format!("fn main() {{ {}print(2) }}", "let n = 2\n".repeat(n));
+    assert_rewrite(&code(8), &code(8).replace("2\n", "2;\n"), 8);
+    assert!(suggestions(&code(9)).is_empty());
 }
