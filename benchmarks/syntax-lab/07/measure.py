@@ -19,6 +19,8 @@ def extract(text):
 
 def candidate(row, arm, reply):
     """Apply only the allowed extraction and splice. Always diagnose the proposal."""
+    if reply["finish"] == "interrupted":
+        return {"rejection": "interrupted"}, None
     text = extract(reply["text"])
     problem = None
     info = {}
@@ -29,6 +31,8 @@ def candidate(row, arm, reply):
         line = text.removesuffix("\n")
         if "\n" in line or "\r" in line:
             problem = "outside one-line edit"
+            # Descriptive only. Never salvage a line from a full-file response.
+            info["whole_copy"] = line == original.removesuffix("\n")
         else:
             try:
                 if Line(line).form() not in STATEMENTS:
@@ -58,6 +62,8 @@ def validate(plan, task, arm, reply, model=PRIMARY):
         raise ValueError("answer identity")
     if reply["request_sha256"] != digest(encode(request(plan, task, arm, model))):
         raise ValueError("request hash")
+    if reply.get("finish") == "interrupted" and reply["text"] is None and reply["usage"] is None:
+        return
     usage = reply["usage"]
     if usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]:
         raise ValueError("token counts")
@@ -69,6 +75,9 @@ def batch(plan, directory, skill, arm):
         if task["skill"] == skill:
             path = directory / f"{skill}-{arm}-{task['id']}.json"
             reply = json.loads(path.read_text())
+            # A reservation without a reply is a spent attempt. Never resubmit it.
+            if not {"text", "usage", "finish"}.intersection(reply):
+                reply.update(finish="interrupted", text=None, usage=None)
             validate(plan, task, arm, reply)
             replies.append(reply)
     return replies

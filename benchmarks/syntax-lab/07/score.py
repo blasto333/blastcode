@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter
 import json
-from math import comb
+from math import comb, sqrt
 from pathlib import Path
 import sys
 
@@ -30,7 +30,15 @@ def outputs(row, code, execution):
             raise ValueError("unchecked build")
     ok = [all(target["runs"][i] == {"exit": 0, "out": want + "\n"}
               for target in (native, wasi)) for i, (_, want) in enumerate(cases)] if built else []
+    # Supplemental output symptom. This is independent of the frozen source
+    # boundary counts and does not change correctness or the decision.
+    joined = []
+    if built and native == wasi:
+        for i, (run, (_, want)) in enumerate(zip(native["runs"], cases, strict=True)):
+            if run["exit"] == 0 and "\n" in want and run["out"] == want.replace("\n", "") + "\n":
+                joined.append(i + 1)
     return {"built": built, "checked": execution["check"], "error": execution["error"],
+            "collapsed_output_inputs": joined,
             "disagreement": native != wasi, "cases_passed": sum(ok), "all_outputs": built and all(ok)}
 
 
@@ -69,7 +77,8 @@ def evaluate(plan, row, arm, record):
     execution = record["execution"]
     info.update(outputs(row, code, execution))
     info["signature"] = signature(row, execution)
-    info["passed"] = (info["all_outputs"] and info["signature"] and verdict["structure"]
+    info["structure"] = verdict["structure"]
+    info["passed"] = (info["all_outputs"] and info["signature"] and info["structure"]
                       and not info["disagreement"])
     return info
 
@@ -83,6 +92,25 @@ def paired(ids, scores, field):
     return {"both": len(stock & new), "neither": len(ids) - len(stock | new),
             "gains": gains, "losses": losses, "net": len(gains) - len(losses),
             "paired_p": min(1, round(2 * tail / 2**n, 6))}
+
+
+def wilson(passed, n):
+    """Descriptive 95% task-level interval. Related tasks are not independent."""
+    z = 1.95996398454
+    center = (passed + z**2 / 2) / (n + z**2)
+    half = z * sqrt(passed * (n - passed) / n + z**2 / 4) / (n + z**2)
+    return [round(max(0, center - half), 4), round(min(1, center + half), 4)]
+
+
+def failure(info):
+    if "rejection" in info:
+        return info["rejection"]
+    if info["disagreement"]:
+        return "targets disagree"
+    if not info["built"]:
+        return info["error"] or "build"
+    return ", ".join(label for key, label in [("signature", "signature"), ("structure", "structure"),
+                                              ("all_outputs", "output")] if not info[key])
 
 
 def summarize(rows, records, scores):
@@ -102,19 +130,39 @@ def summarize(rows, records, scores):
         answers = [records[name, arm]["answer"] for name in ids]
         totals = {f: sum(s.get(f, 0) for s in group) for f in fields}
         totals["unfinished"] = sum(r["finish"] != "stop" for r in answers)
-        for key in ("prompt_tokens", "completion_tokens"):
-            totals[key] = sum(r["usage"][key] for r in answers)
-        cost = totals["prompt_tokens"] + totals["completion_tokens"]
-        totals["tokens_per_success"] = round(cost / totals["passed"], 2) if totals["passed"] else None
+        if any(r["usage"] is None for r in answers):
+            totals.update(prompt_tokens=None, completion_tokens=None, tokens_per_success=None)
+        else:
+            token_cost(answers, totals)
         totals["successes"] = [name for name in ids if scores[name, arm]["passed"]]
+        totals["wilson95"] = wilson(totals["passed"], len(ids))
         if skill != "reading":
+            totals["collapsed_output_inputs"] = {
+                name: scores[name, arm]["collapsed_output_inputs"] for name in ids
+                if scores[name, arm].get("collapsed_output_inputs")}
+            totals["failures"] = {name: failure(scores[name, arm]) for name in ids
+                                  if not scores[name, arm]["passed"]}
             totals["delimiter_events"] = {
                 name: {key: scores[name, arm][key] for key in
                        ("missing_delimiters", "line_joins", "unexpected_semicolons")}
-                for name in ids if any(scores[name, arm][k] for k in
+                for name in ids if any(scores[name, arm].get(k) for k in
                                        ("missing_delimiters", "line_joins", "unexpected_semicolons"))}
+        if skill == "repair":
+            totals["outside_region"] = [name for name in ids
+                                        if scores[name, arm].get("rejection") == "outside one-line edit"]
+            totals["whole_copy_ignored"] = [name for name in ids if scores[name, arm].get("whole_copy")]
+            totals["one_line_missing_delimiters"] = sum(
+                scores[name, arm].get("missing_delimiters", 0) for name in ids
+                if name not in totals["outside_region"])
         result[arm] = totals
     return result
+
+
+def token_cost(answers, totals):
+    for key in ("prompt_tokens", "completion_tokens"):
+        totals[key] = sum(r["usage"][key] for r in answers)
+    cost = totals["prompt_tokens"] + totals["completion_tokens"]
+    totals["tokens_per_success"] = round(cost / totals["passed"], 2) if totals["passed"] else None
 
 
 def read_lines(path):
@@ -186,6 +234,14 @@ def compute(plan, rows, directory, skills):
                         raise ValueError("adjudication mismatch")
         scores = {(r["id"], a): evaluate(plan, r, a, records[r["id"], a]) for r in subset for a in ARMS}
         report[skill] = summarize(subset, records, scores)
+    if skills == SKILLS:
+        gains = [report[s]["paired"]["passed"]["net"] for s in skills]
+        target = all(report[s]["newline"]["passed"] >= 26 for s in ("reading", "writing"))
+        candidate = target and min(gains) >= 0 and max(gains) >= 3
+        incomplete = any(report[s][a].get("disagreement") or report[s][a]["prompt_tokens"] is None
+                         for s in skills for a in ARMS)
+        report["decision"] = "defer" if incomplete else ("repeat required" if candidate else "keep")
+        report["repeat_triggered"] = candidate and not incomplete
     return report
 
 
@@ -199,13 +255,19 @@ if __name__ == "__main__":
     plan = frozen()
     rows, _ = select()
     skills = ("reading",) if args.reading_only else SKILLS
+    output = args.directory / "results.json"
+    if args.collect and args.reading_only and output.exists() and "writing" in json.loads(output.read_text()):
+        parser.error("use a fresh directory for partial results")
     if args.collect:
         collect(plan, rows, args.collect, args.runs, args.directory, skills)
     result = compute(plan, rows, args.directory, skills)
-    output = args.directory / "results.json"
     if args.collect:
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    elif result != json.loads(output.read_text()):
-        raise ValueError("saved totals differ")
+    else:
+        saved = json.loads(output.read_text())
+        if args.reading_only:
+            saved = {key: saved[key] for key in result}
+        if result != saved:
+            raise ValueError("saved totals differ")
     for skill in skills:
         print(skill, *(result[skill][arm]["passed"] for arm in ARMS), result[skill]["paired"]["passed"])

@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from experiment import ARMS, digest, encode, frozen, request, select
 from measure import candidate
-from score import outputs, paired, reading, signature
+from score import outputs, paired, reading, signature, summarize, wilson
 
 
 def answer(text, finish="stop"):
@@ -57,6 +57,10 @@ class Scoring(unittest.TestCase):
                         line + " print(word)", row["source"]):
                 self.assertIsNone(candidate(row, arm, answer(bad))[1])
             self.assertIsNone(candidate(row, arm, answer(line, "length"))[1])
+        copy, code = candidate(row, "semicolon", answer(row["source"]))
+        self.assertTrue(copy["whole_copy"])
+        self.assertFalse(copy["exact"])
+        self.assertIsNone(code)
         self.assertEqual(candidate(row, "semicolon", answer("print(word)"))[0]["missing_delimiters"], 1)
         self.assertEqual(candidate(row, "newline", answer("print(word);"))[0]["unexpected_semicolons"], 1)
 
@@ -70,6 +74,11 @@ class Scoring(unittest.TestCase):
                      "native": {"build": True, "runs": runs}, "wasi": {"build": True, "runs": runs[:]}}
         self.assertTrue(signature(row, execution))
         self.assertTrue(outputs(row, row["source"], execution)["all_outputs"])
+        joined = {"exit": 0, "out": row["cases"][0][1].replace("\n", "") + "\n"}
+        for target in ("native", "wasi"):
+            execution[target]["runs"][0] = joined
+        self.assertEqual(outputs(row, row["source"], execution)["collapsed_output_inputs"], [1])
+        self.assertFalse(outputs(row, row["source"], execution)["all_outputs"])
         functions[1]["signature"] = "fn chirp(sound: str) -> str"
         self.assertFalse(signature(row, execution))
         functions.pop()
@@ -80,6 +89,22 @@ class Scoring(unittest.TestCase):
         self.assertTrue(result["disagreement"])
         with self.assertRaises(ValueError):
             outputs(row, row["source"] + " ", execution)
+
+    def test_interrupted(self):
+        reply = {"finish": "interrupted", "text": None, "usage": None}
+        self.assertFalse(reading(reply, ""))
+        row = self.rows["proof"]
+        info, code = candidate(row, "newline", reply)
+        self.assertIsNone(code)
+        records = {(row["id"], arm): {"answer": reply} for arm in ARMS}
+        report = summarize([row], records, {key: dict(info, passed=False) for key in records})
+        self.assertEqual(report["paired"]["passed"]["neither"], 1)
+        self.assertEqual(report["newline"]["unfinished"], 1)
+        self.assertIsNone(report["semicolon"]["tokens_per_success"])
+
+    def test_zero_success_uncertainty(self):
+        self.assertEqual(wilson(0, 32), [0, 0.1072])
+        self.assertEqual(wilson(32, 32), [0.8928, 1])
 
     def test_pairs(self):
         data = {(i, a): {"passed": i in wins} for i in range(5)

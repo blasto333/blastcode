@@ -1,6 +1,8 @@
 {
   "protocol_sha256": "5515d2dcfc2f818fb8481f76d9d691718609c4fbc8fc3f7bc43cc55dc03da8f3",
   "compiler_corrections": 0,
+  "verified_references": 96,
+  "verified_inputs": 362,
   "reading": {
     "pairs": 32,
     "saved_inputs": 32,
@@ -36,6 +38,10 @@
         "choir",
         "signups",
         "walking"
+      ],
+      "wilson95": [
+        0.1325,
+        0.4211
       ]
     },
     "newline": {
@@ -53,7 +59,460 @@
         "choir",
         "signups",
         "walking"
+      ],
+      "wilson95": [
+        0.1325,
+        0.4211
       ]
     }
-  }
+  },
+  "writing": {
+    "pairs": 32,
+    "saved_inputs": 165,
+    "families": {
+      "consecutive prints": 14,
+      "choice": 6,
+      "loop": 9,
+      "binding": 2,
+      "helper": 1
+    },
+    "paired": {
+      "passed": {
+        "both": 10,
+        "neither": 20,
+        "gains": [
+          "boarding",
+          "duration"
+        ],
+        "losses": [],
+        "net": 2,
+        "paired_p": 0.5
+      },
+      "built": {
+        "both": 15,
+        "neither": 17,
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "paired_p": 1
+      }
+    },
+    "semicolon": {
+      "passed": 10,
+      "checked": 15,
+      "built": 15,
+      "all_outputs": 13,
+      "cases_passed": 65,
+      "disagreement": 0,
+      "missing_delimiters": 0,
+      "line_joins": 0,
+      "unexpected_semicolons": 0,
+      "unfinished": 0,
+      "prompt_tokens": 11241,
+      "completion_tokens": 1598,
+      "tokens_per_success": 1283.9,
+      "successes": [
+        "rain",
+        "inventory",
+        "loom",
+        "backlog",
+        "hourglass",
+        "echoes",
+        "chant",
+        "watercan",
+        "readinglog",
+        "repair"
+      ],
+      "wilson95": [
+        0.1795,
+        0.4857
+      ],
+      "collapsed_output_inputs": {
+        "duration": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "failures": {
+        "duration": "output",
+        "tickets": "line 4: multiple forms or incomplete expression on line",
+        "length": "line 3: multiple forms or incomplete expression on line",
+        "weekday": "line 2: multiple forms or incomplete expression on line",
+        "tally": "line 2: multiple forms or incomplete expression on line",
+        "boarding": "output",
+        "locker": "signature",
+        "parcelnote": "compile",
+        "flowercard": "compile",
+        "plantnotes": "compile",
+        "deskcard": "compile",
+        "hillwalk": "signature",
+        "birdcall": "compile",
+        "backstage": "compile",
+        "washcycle": "line 2: expected ')'",
+        "warmdays": "signature",
+        "contact": "compile",
+        "stadium": "line 3: expected '{'",
+        "handle": "line 2: multiple forms or incomplete expression on line",
+        "chores": "line 2: multiple forms or incomplete expression on line",
+        "signoff": "line 3: expected a plain name",
+        "cafe": "compile"
+      },
+      "delimiter_events": {}
+    },
+    "newline": {
+      "passed": 12,
+      "checked": 15,
+      "built": 15,
+      "all_outputs": 15,
+      "cases_passed": 75,
+      "disagreement": 0,
+      "missing_delimiters": 0,
+      "line_joins": 0,
+      "unexpected_semicolons": 3,
+      "unfinished": 0,
+      "prompt_tokens": 11337,
+      "completion_tokens": 1610,
+      "tokens_per_success": 1078.92,
+      "successes": [
+        "duration",
+        "rain",
+        "boarding",
+        "inventory",
+        "loom",
+        "backlog",
+        "hourglass",
+        "echoes",
+        "chant",
+        "watercan",
+        "readinglog",
+        "repair"
+      ],
+      "wilson95": [
+        0.2293,
+        0.5475
+      ],
+      "collapsed_output_inputs": {},
+      "failures": {
+        "tickets": "line 4: multiple forms or incomplete expression on line",
+        "length": "line 3: multiple forms or incomplete expression on line",
+        "weekday": "line 2: multiple forms or incomplete expression on line",
+        "tally": "line 2: multiple forms or incomplete expression on line",
+        "locker": "signature",
+        "parcelnote": "compile",
+        "flowercard": "compile",
+        "plantnotes": "compile",
+        "deskcard": "compile",
+        "hillwalk": "signature",
+        "birdcall": "compile",
+        "backstage": "compile",
+        "washcycle": "line 2: expected ')'",
+        "warmdays": "signature",
+        "contact": "compile",
+        "stadium": "line 3: expected '{'",
+        "handle": "line 2: multiple forms or incomplete expression on line",
+        "chores": "line 2: multiple forms or incomplete expression on line",
+        "signoff": "line 3: expected a plain name",
+        "cafe": "compile"
+      },
+      "delimiter_events": {
+        "tally": {
+          "missing_delimiters": 0,
+          "line_joins": 0,
+          "unexpected_semicolons": 3
+        }
+      }
+    }
+  },
+  "repair": {
+    "pairs": 32,
+    "saved_inputs": 165,
+    "families": {
+      "binding": 4,
+      "choice": 10,
+      "loop": 4,
+      "consecutive prints": 13,
+      "helper": 1
+    },
+    "paired": {
+      "passed": {
+        "both": 0,
+        "neither": 31,
+        "gains": [
+          "postage"
+        ],
+        "losses": [],
+        "net": 1,
+        "paired_p": 1
+      },
+      "built": {
+        "both": 0,
+        "neither": 31,
+        "gains": [
+          "postage"
+        ],
+        "losses": [],
+        "net": 1,
+        "paired_p": 1
+      },
+      "exact": {
+        "both": 0,
+        "neither": 31,
+        "gains": [
+          "postage"
+        ],
+        "losses": [],
+        "net": 1,
+        "paired_p": 1
+      }
+    },
+    "semicolon": {
+      "passed": 0,
+      "checked": 0,
+      "built": 0,
+      "all_outputs": 0,
+      "cases_passed": 0,
+      "disagreement": 0,
+      "missing_delimiters": 5,
+      "line_joins": 0,
+      "unexpected_semicolons": 1,
+      "exact": 0,
+      "unfinished": 0,
+      "prompt_tokens": 12629,
+      "completion_tokens": 1327,
+      "tokens_per_success": null,
+      "successes": [],
+      "wilson95": [
+        0,
+        0.1072
+      ],
+      "collapsed_output_inputs": {},
+      "failures": {
+        "archive": "outside one-line edit",
+        "postage": "outside one-line edit",
+        "shelf": "line 3: missing semicolon",
+        "photo": "outside one-line edit",
+        "stamps": "outside one-line edit",
+        "fields": "outside one-line edit",
+        "supper": "outside one-line edit",
+        "proof": "outside one-line edit",
+        "timetable": "outside one-line edit",
+        "nickname": "outside one-line edit",
+        "lunchcard": "outside one-line edit",
+        "parcelcard": "outside one-line edit",
+        "playbill": "outside one-line edit",
+        "byline": "outside one-line edit",
+        "wardrobe": "outside one-line edit",
+        "orchard": "outside one-line edit",
+        "flashcard": "outside one-line edit",
+        "bouquet": "outside one-line edit",
+        "folds": "line 2: missing semicolon",
+        "hatrow": "outside one-line edit",
+        "freethrows": "outside one-line edit",
+        "postcard": "outside one-line edit",
+        "bookplate": "outside one-line edit",
+        "laundry": "outside one-line edit",
+        "surnames": "outside one-line edit",
+        "errand": "outside one-line edit",
+        "substitute": "outside one-line edit",
+        "weave": "outside one-line edit",
+        "parcel": "outside one-line edit",
+        "caption": "outside one-line edit",
+        "badge": "outside one-line edit",
+        "menu": "outside one-line edit"
+      },
+      "delimiter_events": {
+        "postage": {
+          "missing_delimiters": 1,
+          "line_joins": 0,
+          "unexpected_semicolons": 0
+        },
+        "shelf": {
+          "missing_delimiters": 1,
+          "line_joins": 0,
+          "unexpected_semicolons": 0
+        },
+        "proof": {
+          "missing_delimiters": 2,
+          "line_joins": 0,
+          "unexpected_semicolons": 0
+        },
+        "folds": {
+          "missing_delimiters": 1,
+          "line_joins": 0,
+          "unexpected_semicolons": 0
+        },
+        "surnames": {
+          "missing_delimiters": 0,
+          "line_joins": 0,
+          "unexpected_semicolons": 1
+        }
+      },
+      "outside_region": [
+        "archive",
+        "postage",
+        "photo",
+        "stamps",
+        "fields",
+        "supper",
+        "proof",
+        "timetable",
+        "nickname",
+        "lunchcard",
+        "parcelcard",
+        "playbill",
+        "byline",
+        "wardrobe",
+        "orchard",
+        "flashcard",
+        "bouquet",
+        "hatrow",
+        "freethrows",
+        "postcard",
+        "bookplate",
+        "laundry",
+        "surnames",
+        "errand",
+        "substitute",
+        "weave",
+        "parcel",
+        "caption",
+        "badge",
+        "menu"
+      ],
+      "whole_copy_ignored": [
+        "archive",
+        "timetable",
+        "nickname",
+        "lunchcard",
+        "byline",
+        "wardrobe",
+        "orchard",
+        "flashcard",
+        "bouquet",
+        "hatrow",
+        "freethrows"
+      ],
+      "one_line_missing_delimiters": 2
+    },
+    "newline": {
+      "passed": 1,
+      "checked": 1,
+      "built": 1,
+      "all_outputs": 1,
+      "cases_passed": 6,
+      "disagreement": 0,
+      "missing_delimiters": 0,
+      "line_joins": 0,
+      "unexpected_semicolons": 5,
+      "exact": 1,
+      "unfinished": 0,
+      "prompt_tokens": 12725,
+      "completion_tokens": 1345,
+      "tokens_per_success": 14070.0,
+      "successes": [
+        "postage"
+      ],
+      "wilson95": [
+        0.0055,
+        0.1574
+      ],
+      "collapsed_output_inputs": {},
+      "failures": {
+        "archive": "outside one-line edit",
+        "shelf": "outside one-line edit",
+        "photo": "outside one-line edit",
+        "stamps": "outside one-line edit",
+        "fields": "outside one-line edit",
+        "supper": "outside one-line edit",
+        "proof": "outside one-line edit",
+        "timetable": "outside one-line edit",
+        "nickname": "outside one-line edit",
+        "lunchcard": "outside one-line edit",
+        "parcelcard": "outside one-line edit",
+        "playbill": "outside one-line edit",
+        "byline": "outside one-line edit",
+        "wardrobe": "outside one-line edit",
+        "orchard": "outside one-line edit",
+        "flashcard": "outside one-line edit",
+        "bouquet": "outside one-line edit",
+        "folds": "outside one-line edit",
+        "hatrow": "outside one-line edit",
+        "freethrows": "outside one-line edit",
+        "postcard": "outside one-line edit",
+        "bookplate": "outside one-line edit",
+        "laundry": "outside one-line edit",
+        "surnames": "outside one-line edit",
+        "errand": "outside one-line edit",
+        "substitute": "outside one-line edit",
+        "weave": "outside one-line edit",
+        "parcel": "outside one-line edit",
+        "caption": "outside one-line edit",
+        "badge": "not a statement",
+        "menu": "outside one-line edit"
+      },
+      "delimiter_events": {
+        "fields": {
+          "missing_delimiters": 0,
+          "line_joins": 0,
+          "unexpected_semicolons": 1
+        },
+        "substitute": {
+          "missing_delimiters": 0,
+          "line_joins": 0,
+          "unexpected_semicolons": 4
+        }
+      },
+      "outside_region": [
+        "archive",
+        "shelf",
+        "photo",
+        "stamps",
+        "fields",
+        "supper",
+        "proof",
+        "timetable",
+        "nickname",
+        "lunchcard",
+        "parcelcard",
+        "playbill",
+        "byline",
+        "wardrobe",
+        "orchard",
+        "flashcard",
+        "bouquet",
+        "folds",
+        "hatrow",
+        "freethrows",
+        "postcard",
+        "bookplate",
+        "laundry",
+        "surnames",
+        "errand",
+        "substitute",
+        "weave",
+        "parcel",
+        "caption",
+        "menu"
+      ],
+      "whole_copy_ignored": [
+        "archive",
+        "timetable",
+        "lunchcard",
+        "byline",
+        "wardrobe",
+        "orchard",
+        "flashcard",
+        "bouquet",
+        "folds",
+        "hatrow",
+        "freethrows"
+      ],
+      "one_line_missing_delimiters": 0
+    }
+  },
+  "decision": "keep",
+  "repeat_triggered": false
 }

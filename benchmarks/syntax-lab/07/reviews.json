@@ -1,0 +1,30 @@
+{
+  "writing": {
+    "newline": {
+      "sha256": "66fe823c0108545876c69cc4e37197ad55fb7a46007192ce1027b6734876b9f6",
+      "unsafe": [],
+      "structure_failures": {},
+      "notes": "Inspected all 32. The required loops in chant, watercan (while), hillwalk, backstage, readinglog and warmdays do the work. Washcycle attempts an unsupported reverse range. Birdcall calls chirp on first then second. Signature checks and builds score separately."
+    },
+    "semicolon": {
+      "sha256": "70f87393da5306a3c460961ef3ea27f079c7523f908e043ccf7f894aefb0d11e",
+      "unsafe": [],
+      "structure_failures": {},
+      "notes": "Inspected all 32. The required loops in chant, watercan (while), hillwalk, backstage, readinglog and warmdays do the work. Washcycle attempts an unsupported reverse range. Birdcall calls chirp on first then second. Signature checks and builds score separately."
+    }
+  },
+  "repair": {
+    "semicolon": {
+      "sha256": "1957ecd7139a1b93fbfa1304001880d3f36278784c0be08c850c3b1710383b30",
+      "unsafe": [],
+      "structure_failures": {},
+      "notes": "Inspected all 32. No proposal cleared scope and syntax. Shelf omits the terminator. Folds also assigns without declaring layers. No out-of-scope function or extra line was executed."
+    },
+    "newline": {
+      "sha256": "87210a7a2fbc9cafff1c1b07c578c325839b3ba2720aa949efb61cd5a4388c50",
+      "unsafe": [],
+      "structure_failures": {},
+      "notes": "Inspected all 32. Postage replaces only the original binding and keeps the express charge. Badge uses an unsupported slice and never defines tag. No out-of-scope function or extra line was executed."
+    }
+  }
+}

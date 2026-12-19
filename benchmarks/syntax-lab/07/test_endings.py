@@ -91,6 +91,12 @@ fn main() {
                 with self.subTest(tail=tail, arm=arm), self.assertRaises(ValueError):
                     lower("fn f() -> i32 {\n" + tail + "\n}\nfn main() {\nprint(f())\n}", arm)
 
+    def test_no_phantom_missing_endings_on_unsupported_calls(self):
+        for line in ('let x = std::min(3, n);', 'let n = s.as_bytes().len();',
+                     'print(foo(";").unsupported()); // ;'):
+            self.assertEqual(diagnostics(line, "semicolon")["missing_delimiters"], 0)
+            self.assertEqual(diagnostics(line, "newline")["unexpected_semicolons"], 1)
+
     def test_diagnostics_even_on_rejections(self):
         answer = '''fn main() {
     let x = 1; print(x) print("a; print(y)") // let y = 2;

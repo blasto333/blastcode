@@ -307,12 +307,24 @@ def diagnostics(source, arm):
     """
     if arm not in ("semicolon", "newline"):
         raise ValueError("unknown arm")
-    forms = _forms(source.split("\n"), strict=False)
+    lines = source.split("\n")
+    forms = _forms(lines, strict=False)
     missing = joins = unexpected = 0
+    if arm == "newline":
+        # A token can still be visible after a call outside the subset. Do
+        # not lose the terminator just because the expression did not parse.
+        for line in lines:
+            try:
+                unexpected += sum(token[0] == ";" for token in Line(line).tokens)
+            except ValueError:
+                continue  # Cannot reliably separate an unfinished string from code.
     for form, following in zip(forms, forms[1:] + [None]):
-        if form.semi and (arm == "newline" or form.kind not in STATEMENTS):
+        if form.semi and arm == "semicolon" and form.kind not in STATEMENTS:
             unexpected += 1
-        if _required(form, following) and not form.semi:
+        # Never classify an unparsed suffix (e.g. a chained call) as an
+        # omitted delimiter at the end of its valid prefix.
+        partial = following and following.line == form.line and following.kind == "unknown"
+        if _required(form, following) and not form.semi and not partial:
             missing += 1
         if (form.kind in STATEMENTS and following and following.line == form.line
                 and following.kind in STATEMENTS | {"if", "for", "while", "result"}):
