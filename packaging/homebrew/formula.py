@@ -42,8 +42,8 @@ def main():
   end
 
   test do
-    (testpath/"hello.blast").write('fn main() {{ print("Hello, Blasto!") }}')
-    assert_equal "Hello, Blasto!", shell_output("#{{bin}}/blasto run hello.blast").strip
+    (testpath/"hello.blasto").write('fn main() {{ print("Hello, Blasto!") }}')
+    assert_equal "Hello, Blasto!", shell_output("#{{bin}}/blasto run hello.blasto").strip
   end
 end''')
 

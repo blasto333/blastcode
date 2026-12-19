@@ -5,7 +5,7 @@ FROM toolchain AS builder
 WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY src/ src/
-COPY examples/hello.blast examples/
+COPY examples/hello.blasto examples/
 RUN cargo build --release --locked --offline
 
 # Blasto invokes rustc and the system linker when compiling user programs.

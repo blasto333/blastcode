@@ -9,7 +9,7 @@ python3 packaging/release/package.py bundle dist
 (cd dist/downloads && sha256sum -c SHA256SUMS)
 tar xzf dist/downloads/*-linux-x64.tar.gz -C dist
 dist/blasto doctor
-dist/blasto run examples/hello.blast
+dist/blasto run examples/hello.blasto
 ```
 
 The host label identifies the machine **running the compiler**. Use the matching native build for each host. Existing archives in the output directory block a new bundle. The archive includes the compiler CLI. To compile applications, users also need a compatible Rust toolchain and linker.
@@ -24,7 +24,7 @@ The host label identifies the machine **running the compiler**. Use the matching
 
 The [build workflow](../../.github/workflows/build.yml) checks the CLI and a local npm installation on each host. It merges the three staging directories and runs `bundle --complete`. The `downloads` artifact holds native archives and SHA-256 checksums. The `package-candidates` artifact holds the [Homebrew formula](../homebrew/) and [npm tarballs](../npm/). The unscoped standalone npm preview under `standalone/` bundles all three compilers. The alternative split packages are in `npm/`. Choose one format for a release. The unsigned [Windows installer](../windows/) is a separate test artifact.
 
-Only a push of a tag matching `v<version>` from Cargo.toml can create a draft GitHub Release. Manual runs, branches and pull requests only produce CI artifacts. No workflow publishes to registries, submits WinGet manifests or makes a release public.
+Only a push of a tag matching `v<version>` from Cargo.toml can create a draft GitHub Release. Manual runs, branches and pull requests only produce CI artifacts. Publishing to crates.io or Docker Hub requires a separate manual workflow. The build workflow never submits WinGet manifests or makes a release public.
 
 Review platform test results and provenance before publishing. The initial workflow does not sign or notarize binaries. If adding signatures or otherwise changing files, stage the final files again and regenerate every archive, checksum, package and formula before release. Verify installers and the final asset URLs before distributing the package-manager metadata.
 
@@ -40,4 +40,4 @@ cargo publish --locked --dry-run
 
 For the first release, sign in to crates.io and verify an email address. Use a short-lived token with permission to publish new crates. Store it as the GitHub Actions repository secret `CARGO_REGISTRY_TOKEN`. Run [Publish Blasto to crates.io](../../.github/workflows/crates.yml) manually from main with the exact version. The publish step receives the credential only after verification. Remove the temporary secret and revoke the token after the release.
 
-Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. Verify the published crate in a clean directory using `cargo install --locked blasto --version 0.1.0`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
+Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. Verify the published crate in a clean directory using `cargo install --locked blasto --version 0.2.0`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.

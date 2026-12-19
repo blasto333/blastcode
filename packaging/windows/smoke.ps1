@@ -17,7 +17,7 @@ try {
         throw 'Installed CLI version check failed.'
     }
     Invoke-Installer /fa
-    if ((& $installed run "$root/examples/hello.blast") -ne 'Hello, Blasto!' -or $LASTEXITCODE) {
+    if ((& $installed run "$root/examples/hello.blasto") -ne 'Hello, Blasto!' -or $LASTEXITCODE) {
         throw 'Sample program failed after repair.'
     }
 } finally {

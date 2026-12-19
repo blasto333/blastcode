@@ -38,7 +38,7 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 
 ## Rehearse, approve and stage
 
-1. In **Actions → Prepare Blasto for Windows signing**, run from `main` with the numeric version (for example, `0.1.0`) and signing unchecked. Review the tag commit, build, test and installer results. A rehearsal exercises packaging without testing Azure access or signatures.
+1. In **Actions → Prepare Blasto for Windows signing**, run from `main` with the numeric version (for example, `0.2.0`) and signing unchecked. The matching tag must point to a commit in the history of `main`. The Cargo files, license, source, examples and WiX definition must match `main`. Review the tag commit, build, test and installer results. A rehearsal exercises packaging without testing Azure access or signatures.
 2. Run again with signing checked. Review the workflow revision, tag commit, compiler SHA-256, publisher settings and disclosure before approving the pending deployment. The workflow requests signatures and timestamps for the EXE and then the MSI. It checks the expected publisher, embedded compiler and installer behavior, then computes package hashes.
 3. Download `signed-windows-<version>` from the successful run. Review both signatures and timestamps on Windows. Check the Windows ZIP and MSI against `dist/downloads/SHA256SUMS`. Stage those files in the matching **draft** release and replace any unsigned Windows candidates there.
 4. Merge the two Windows checksum entries into the draft's `SHA256SUMS`, replacing prior entries by filename. Preserve other platforms, remove duplicates and verify every final asset. Never silently replace a published artifact.

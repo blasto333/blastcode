@@ -8,7 +8,7 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## Recommended first end-to-end demonstration
 
-**Build on the preview's [pricing example](examples/discount.blast).** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
+**Build on the preview's [pricing example](examples/discount.blasto).** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
 
 ### Build in this order
 
@@ -463,7 +463,7 @@ In phase 0 define a target capability matrix. In phase 1 emit native assembly an
 
 ## 11. Installation and package manager rollout
 
-**Available now from source.** Start in a checkout of [blasto333/blasto](https://github.com/blasto333/blasto) with Rust 1.88 or newer, Cargo and a [host linker](README.md#install-from-source). The preview uses Rust to compile `.blast` programs, even when the CLI comes prebuilt.
+**Available now from source.** Start in a checkout of [blasto333/blasto](https://github.com/blasto333/blasto) with Rust 1.88 or newer, Cargo and a [host linker](README.md#install-from-source). The preview uses Rust to compile `.blasto` programs, even when the CLI comes prebuilt.
 
 ```sh
 cargo install --locked --path .
@@ -475,7 +475,7 @@ blasto build
 blasto run
 ```
 
-The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Version 0.1.0 is on [crates.io](https://crates.io/crates/blasto) and [npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
+The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Use the source install above for this preview. The [packaging tools](packaging/) prepare local test artifacts. The older 0.1.0 preview is on [crates.io](https://crates.io/crates/blasto) and [npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
 
 ### Distribution priorities
 

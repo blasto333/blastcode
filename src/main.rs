@@ -8,20 +8,20 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-const HELLO: &str = include_str!("../examples/hello.blast");
+const HELLO: &str = include_str!("../examples/hello.blasto");
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
 Blasto compiler
 
 Usage:
-  blasto new <directory>                   Create a project with src/main.blast
+  blasto new <directory>                   Create a project with src/main.blasto
   blasto doctor                            Check the native compiler and linker
   blasto check [file] [--json]             Parse and type-check
   blasto run [file] [--release]            Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
   blasto --version
 
-Default source: src/main.blast. Outputs: target/blasto/[target/]<debug|release>/.
+Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
 #[derive(Default)]
@@ -68,9 +68,11 @@ impl Options {
                 }
             }
         }
-        opt.source = source.unwrap_or_else(|| "src/main.blast".to_owned()).into();
-        if opt.source.extension().is_none_or(|ext| ext != "blast") {
-            return Err("expected a .blast source file".into());
+        opt.source = source
+            .unwrap_or_else(|| "src/main.blasto".to_owned())
+            .into();
+        if opt.source.extension().is_none_or(|ext| ext != "blasto") {
+            return Err("expected a .blasto source file".into());
         }
         Ok(opt)
     }
@@ -102,7 +104,7 @@ fn new_project(path: &Path) -> Result<(), String> {
     fs::create_dir(path).map_err(|e| format!("cannot create {}: {e}", path.display()))?;
     let src = path.join("src");
     fs::create_dir(&src)
-        .and_then(|_| fs::write(src.join("main.blast"), HELLO))
+        .and_then(|_| fs::write(src.join("main.blasto"), HELLO))
         .and_then(|_| fs::write(path.join(".gitignore"), "/target/\n"))
         .map_err(|e| e.to_string())?;
     println!(
@@ -173,12 +175,11 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let dest = opt.destination();
     let build = command == "build";
     let scratch = if build {
-        if dest
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("blast"))
-            || dest
-                .canonicalize()
-                .is_ok_and(|p| opt.source.canonicalize().is_ok_and(|s| s == p))
+        if dest.extension().is_some_and(|ext| {
+            ext.eq_ignore_ascii_case("blasto") || ext.eq_ignore_ascii_case("blast")
+        }) || dest
+            .canonicalize()
+            .is_ok_and(|p| opt.source.canonicalize().is_ok_and(|s| s == p))
         {
             return Err(backend::Failure::io("refusing to replace a source file"));
         }

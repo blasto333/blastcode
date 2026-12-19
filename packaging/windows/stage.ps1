@@ -10,11 +10,7 @@ $manifest = @{
     CompilerSha256 = $exeSha
     GenerateOnly = $true
 }
-if ($Rehearse) {
-    if ($version -eq '0.1.0') {
-        & "$PSScriptRoot/winget.ps1" @manifest -AllowUnsignedPreview
-    }
-} else {
+if (!$Rehearse) {
     & "$PSScriptRoot/verify-publisher.ps1" -Path $compiler
     & "$PSScriptRoot/verify-publisher.ps1" -Path $msi
     $thumbprint = (Get-AuthenticodeSignature -LiteralPath $compiler).SignerCertificate.Thumbprint

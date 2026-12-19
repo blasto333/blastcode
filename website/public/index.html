@@ -28,9 +28,9 @@
   <main>
     <section class="wrap hero" aria-labelledby="title">
       <div>
-        <div class="eyebrow"><i></i> Compiler preview <span>/</span> v0.1.0</div>
+        <div class="eyebrow"><i></i> Compiler preview <span>/</span> v0.2.0</div>
         <h1 id="title">Small syntax.<br><em>Native code.</em></h1>
-        <p>Blasto is a typed programming language that compiles to native executables and WebAssembly through safe Rust.</p>
+        <p>Write typed programs in Blasto. The compiler turns your code into Rust, then builds a native executable or WebAssembly.</p>
         <div class="actions">
           <a class="button primary" href="#install">Install Blasto <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#examples"><svg viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg> Try in browser</a>
@@ -48,9 +48,9 @@
       </div>
       <div class="console">
         <div class="files" role="group" aria-label="Select a program">
-          <button data-file="hello" aria-pressed="true">hello.blast</button>
-          <button data-file="discount" aria-pressed="false">discount.blast</button>
-          <button data-file="rgb" aria-pressed="false">rgb.blast</button>
+          <button data-file="hello" aria-pressed="true">hello.blasto</button>
+          <button data-file="discount" aria-pressed="false">discount.blasto</button>
+          <button data-file="rgb" aria-pressed="false">rgb.blasto</button>
           <button id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
         </div>
         <div class="panes">
@@ -78,12 +78,12 @@
       <div>
         <div class="eyebrow"><b>02</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p>Install the preview from <a href="https://crates.io/crates/blasto">crates.io</a>. You’ll need <a href="https://rustup.rs/">Rust 1.88 or later</a>, Cargo and a native linker.</p>
+        <p>Install the .blasto preview from <a href="https://github.com/blasto333/blasto">GitHub</a>. You’ll need <a href="https://rustup.rs/">Rust 1.88 or later</a>, Cargo and a native linker.</p>
         <a class="textlink" href="https://github.com/blasto333/blasto#install-with-cargo">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div class="commands">
         <div class="pane-head"><span>Terminal</span><button data-copy="setup">Copy commands</button></div>
-        <pre id="setup" tabindex="0">cargo install blasto --locked
+        <pre id="setup" tabindex="0">cargo install --git https://github.com/blasto333/blasto --locked
 blasto doctor
 blasto new hello
 cd hello

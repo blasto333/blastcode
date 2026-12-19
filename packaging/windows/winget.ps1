@@ -1,10 +1,9 @@
-[CmdletBinding(DefaultParameterSetName = 'Signed')]
+[CmdletBinding()]
 param(
     [string] $MsiPath,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string] $ExpectedSha256,
-    [Parameter(Mandatory, ParameterSetName = 'Signed')]
+    [Parameter(Mandatory)]
     [ValidatePattern('^[0-9a-fA-F]{40}$')][string] $SignerThumbprint,
-    [Parameter(Mandatory, ParameterSetName = 'Preview')][switch] $AllowUnsignedPreview,
     [ValidatePattern('^[0-9a-fA-F]{64}$')][string] $CompilerSha256,
     [switch] $GenerateOnly
 )
@@ -13,14 +12,8 @@ param(
 if ($MsiPath) { $msi = (Resolve-Path -LiteralPath $MsiPath).Path }
 $sha = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
 if ($sha -ne $ExpectedSha256) { throw 'MSI does not match the approved release SHA-256.' }
-if ($AllowUnsignedPreview) {
-    if ($version -ne '0.1.0') { throw 'Unsigned preview is only supported for Blasto 0.1.0.' }
-    Write-Warning 'Verifying the pinned unsigned 0.1.0 preview. Authenticode identity is unavailable.'
-}
-
 function Assert-ReleaseSignature([string] $Path) {
     $sig = Get-AuthenticodeSignature -LiteralPath $Path
-    if ($AllowUnsignedPreview -and $sig.Status -eq 'NotSigned') { return }
     if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Thumbprint -ne $SignerThumbprint) {
         throw "Expected the trusted release signature on $Path."
     }
@@ -69,7 +62,7 @@ PackageUrl: $repo
 License: MIT
 LicenseUrl: $repo/blob/v$version/LICENSE
 ShortDescription: Compiler and command-line tools for Blasto.
-Description: Blasto compiles .blast programs using Rust. Native builds require a compatible Rust toolchain, MSVC build tools and the Windows SDK.
+Description: Blasto compiles .blasto programs using Rust. Native builds require a compatible Rust toolchain, MSVC build tools and the Windows SDK.
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
 "@ | Set-Content "$dir/$id.locale.en-US.yaml" -Encoding utf8NoBOM

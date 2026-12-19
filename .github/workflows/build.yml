@@ -48,14 +48,14 @@ jobs:
           cargo build --release --locked
       - name: Verify native CLI and offline npm installation
         run: |
-          "$CLI" run examples/hello.blast | tr -d '\r' | grep -Fx 'Hello, Blasto!'
+          "$CLI" run examples/hello.blasto | tr -d '\r' | grep -Fx 'Hello, Blasto!'
           node packaging/npm/smoke.mjs "$CLI"
           python packaging/release/package.py stage "${{ matrix.host }}" "$CLI" dist
       - name: Compile and run WASI example
         if: runner.os == 'Linux'
         run: |
           rustup target add wasm32-wasip1
-          "$CLI" build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
+          "$CLI" build examples/hello.blasto --target wasm32-wasip1 --release -o target/hello.wasm
           node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
       - name: Build and test website demos
         if: runner.os == 'Linux'
@@ -85,21 +85,6 @@ jobs:
           dotnet tool install wix --version 5.0.2 --tool-path .wix
           ./packaging/windows/build.ps1
           ./packaging/windows/smoke.ps1
-      - name: Prepare WinGet manifests for the 0.1.0 preview
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $msi = 'target/windows/Blasto-0.1.0-x64.msi'
-          if (Test-Path $msi) {
-            $sha = (Get-FileHash $msi -Algorithm SHA256).Hash
-            ./packaging/windows/winget.ps1 -MsiPath $msi -ExpectedSha256 $sha -AllowUnsignedPreview -GenerateOnly
-          }
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: runner.os == 'Windows'
-        with:
-          name: winget-manifests
-          path: target/windows/winget/
-          if-no-files-found: ignore
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Windows'
         with:

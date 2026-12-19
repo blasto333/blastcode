@@ -1,0 +1,124 @@
+# Blasto registry copy
+
+## Project overview
+
+Blasto is a programming language for building native applications and WebAssembly programs. Its compiler is written in Rust.
+
+The 0.2.0 source preview accepts single-file `.blasto` programs. The original 0.1.0 packages require the old extension. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
+
+[Source and installation guide](https://github.com/blasto333/blasto#readme) · [Examples](https://github.com/blasto333/blasto/tree/main/examples) · [Report an issue](https://github.com/blasto333/blasto/issues) · [MIT license](https://github.com/blasto333/blasto/blob/main/LICENSE)
+
+### GitHub About
+
+A typed programming language for native applications and WebAssembly, with a compiler written in Rust.
+
+**Topics**
+
+`programming-language` `compiler` `rust` `cli` `native-code` `webassembly` `wasi`
+
+### [Docker Hub](https://hub.docker.com/r/blasto333/blasto)
+
+**Short description**
+
+Compile and run Blasto programs on Linux amd64 and arm64 with Rust and a native linker included.
+
+**Overview**
+
+Try Blasto 0.1.0 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
+
+Check the bundled toolchain with one command.
+
+```sh
+docker run --rm --network none blasto333/blasto:0.1.0 doctor
+```
+
+### [npm](https://www.npmjs.com/package/blasto)
+
+Install the Blasto compiler and CLI with npm. The 0.1.0 package bundles native compilers for Linux x64 with glibc, Apple Silicon Macs and Windows x64. Use Node.js 22 or newer. To build programs, keep [Rust](https://rustup.rs/) 1.88 or newer and a native linker installed.
+
+```sh
+npm install --global blasto@0.1.0
+blasto doctor
+```
+
+### [crates.io](https://crates.io/crates/blasto)
+
+Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
+
+```sh
+cargo install blasto --version 0.1.0 --locked
+blasto doctor
+```
+
+### [Homebrew tap](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb)
+
+Install Blasto from the project's own tap on macOS or Linux. Homebrew verifies the source archive and supplies Rust. Native builds also need the system linker.
+
+```sh
+brew tap blasto333/tap https://github.com/blasto333/blasto.git
+brew install blasto333/tap/blasto
+blasto doctor
+```
+
+### First program
+
+After installing with npm, Cargo or Homebrew, run these commands in a directory without an existing `hello` folder.
+
+```sh
+blasto new hello
+cd hello
+blasto run
+```
+
+The program prints `Hello, Blasto!`.
+
+## Suggested metadata for the next release
+
+These snippets are proposals for future package updates. They do not change existing releases.
+
+### npm package.json
+
+```json
+{
+  "description": "Blasto compiler and CLI for native programs and WASI WebAssembly commands",
+  "keywords": ["blasto", "compiler", "programming-language", "rust", "cli", "webassembly", "wasi"],
+  "homepage": "https://github.com/blasto333/blasto#readme",
+  "bugs": "https://github.com/blasto333/blasto/issues"
+}
+```
+
+### crates.io Cargo.toml
+
+```toml
+description = "Compiler and CLI for Blasto, a typed language for native code and WASI WebAssembly"
+keywords = ["compiler", "language", "cli", "webassembly", "wasi"]
+categories = ["compilers", "command-line-utilities"]
+repository = "https://github.com/blasto333/blasto"
+```
+
+### Homebrew formula
+
+```ruby
+desc "Blasto compiler for native code and WebAssembly"
+```
+
+### WinGet submission draft
+
+The proposed ID `Blasto333.Blasto` is pending a public signed installer and registry review. Use the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for the release checks. Add an installation command only after acceptance.
+
+```yaml
+PackageName: Blasto
+PackageUrl: https://github.com/blasto333/blasto
+License: MIT
+ShortDescription: Blasto compiler for native code and WebAssembly
+Description: >-
+  Compile and run typed .blasto programs from the command line.
+  The Windows x64 installer adds blasto to PATH.
+  Native builds require Rust 1.88 or newer, MSVC C++ build tools and the Windows SDK.
+Tags:
+  - compiler
+  - programming-language
+  - rust
+  - webassembly
+  - wasi
+```

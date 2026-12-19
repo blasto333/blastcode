@@ -1,6 +1,6 @@
 # Blasto
 
-**Compiler preview · 0.1.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blasto` CLI parses Blasto and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
+**Compiler preview · 0.2.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blasto` CLI parses Blasto and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
 
 ```text
 fn due(cents: u32, pct: u8) -> u32 !pure {
@@ -12,14 +12,16 @@ fn main() {
 }
 ```
 
-This prints `50`. The [full example](examples/discount.blast) also tests a price large enough to overflow a 32-bit multiplication.
+This prints `50`. The [full example](examples/discount.blasto) also tests a price large enough to overflow a 32-bit multiplication.
 
 ## Install with Cargo
 
-The [Blasto crate](https://crates.io/crates/blasto) contains the compiler, CLI and examples. With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
+This preview accepts only `.blasto` files. Rename older `.blast` sources, including `src/main.blast`, to use the new extension. The original 0.1.0 packages cannot open the new files.
+
+With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
 
 ```sh
-cargo install blasto --locked
+cargo install --git https://github.com/blasto333/blasto --locked
 blasto doctor
 blasto new hello
 cd hello
@@ -47,17 +49,18 @@ blasto doctor
 
 ## Run with Docker
 
-The [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
+The original 0.1.0 [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
 
 ```sh
 docker run --rm --network none blasto333/blasto:0.1.0 doctor
 ```
 
-To run the sample from this checkout in a Linux or macOS shell, mount the project at `/work`. Blasto writes build outputs into the mounted directory. Only mount trusted projects.
+For the new `.blasto` examples, build this checkout and mount it read-only at `/work` in a Linux or macOS shell.
 
 ```sh
+docker build -t blasto:local .
 docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -v "$PWD:/work" blasto333/blasto:0.1.0 run examples/hello.blast
+  -v "$PWD:/work:ro" blasto:local run examples/hello.blasto
 ```
 
 Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
@@ -77,27 +80,27 @@ blasto run
 
 The last line prints `Hello, Blasto!`. If your shell cannot find `blasto`, add Cargo's bin directory to PATH. A compiled native application runs without Cargo or rustc, subject to the usual system libraries.
 
-The executable is **blasto**. Source files use the `.blast` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
+The executable is **blasto**. Source files use the `.blasto` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
 
 ## Build and inspect
 
 From the repository root after installation:
 
 ```sh
-blasto check examples/discount.blast --json
-blasto run examples/discount.blast --release
-blasto build examples/discount.blast --release
-blasto build examples/discount.blast --release --emit=asm -o target/discount.s
-blasto build examples/discount.blast --emit=rust -o target/discount.rs
+blasto check examples/discount.blasto --json
+blasto run examples/discount.blasto --release
+blasto build examples/discount.blasto --release
+blasto build examples/discount.blasto --release --emit=asm -o target/discount.s
+blasto build examples/discount.blasto --emit=rust -o target/discount.rs
 ```
 
-Without a filename the CLI reads `src/main.blast`. By default, builds go to `target/blasto/[target/]<debug|release>/`. Use `-o` to choose an output file. Successful builds replace the previous output. Failed builds leave it intact. Rust source emission stops before type checking. Use `check` to run the backend checks.
+Without a filename the CLI reads `src/main.blasto`. By default, builds go to `target/blasto/[target/]<debug|release>/`. Use `-o` to choose an output file. Successful builds replace the previous output. Failed builds leave it intact. Rust source emission stops before type checking. Use `check` to run the backend checks.
 
 For a WebAssembly command with WASI Preview 1, install the target and run the module under a compatible runtime such as Wasmtime.
 
 ```sh
 rustup target add wasm32-wasip1
-blasto build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
+blasto build examples/hello.blasto --target wasm32-wasip1 --release -o target/hello.wasm
 wasmtime target/hello.wasm
 ```
 
@@ -116,12 +119,12 @@ The [blasto.dev site](website/) runs three Blasto examples in the browser and sh
 
 ## Installers and testing
 
-Release tools and current installation options are listed below.
+See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package details.
 
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --locked` |
+| [crates.io](https://crates.io/crates/blasto) | Original 0.1.0 preview. Use the Git install above for `.blasto`. |
 | [npm](packaging/npm/) | Install the public standalone package with `npm install -g blasto` |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |

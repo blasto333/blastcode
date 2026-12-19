@@ -46,6 +46,8 @@ fn fresh_project_build_run_and_rebuild() {
     work.ok(&["new", "project"]);
     assert!(!work.output(&["new", "project"]).status.success());
     work.0.push("project");
+    assert!(work.0.join("src/main.blasto").is_file());
+    assert!(!work.0.join("src/main.blast").exists());
     assert_eq!(work.ok(&["check", "--json"]).trim(), r#"{"ok":true}"#);
     assert_eq!(work.ok(&["run"]), "Hello, Blasto!\n");
     work.ok(&["build", "--release"]);
@@ -54,7 +56,7 @@ fn fresh_project_build_run_and_rebuild() {
         std::env::consts::EXE_SUFFIX
     ));
     let good = fs::read(&exe).unwrap();
-    fs::write(work.0.join("src/main.blast"), "fn main(){print(unknown)}").unwrap();
+    fs::write(work.0.join("src/main.blasto"), "fn main(){print(unknown)}").unwrap();
     assert!(!work.output(&["build", "--release"]).status.success());
     assert_eq!(fs::read(&exe).unwrap(), good);
     assert_eq!(
@@ -75,11 +77,11 @@ fn reports_source_lines_in_json() {
         ("print(1+\"a\")", "compile"),
     ] {
         fs::write(
-            work.0.join("bad.blast"),
+            work.0.join("bad.blasto"),
             format!("fn main(){{\n  {snippet}\n}}"),
         )
         .unwrap();
-        let output = work.output(&["check", "--json", "bad.blast"]);
+        let output = work.output(&["check", "--json", "bad.blasto"]);
         let json = String::from_utf8(output.stdout).unwrap();
         assert!(!output.status.success() && output.stderr.is_empty());
         assert!(json.contains(&format!(r#""code":"{code}""#)), "{json}");
@@ -90,22 +92,22 @@ fn reports_source_lines_in_json() {
 #[test]
 fn emits_source_and_assembly_without_overwriting_input() {
     let work = Work::new();
-    let program = include_str!("../examples/discount.blast");
-    fs::write(work.0.join("price.blast"), program).unwrap();
+    let program = include_str!("../examples/discount.blasto");
+    fs::write(work.0.join("price.blasto"), program).unwrap();
     assert_eq!(
-        work.ok(&["run", "price.blast", "--release"]),
+        work.ok(&["run", "price.blasto", "--release"]),
         "50\n3000000000\n"
     );
     for (kind, name) in [("--emit=asm", "price.s"), ("--emit=rust", "price.rs")] {
-        work.ok(&["build", "price.blast", kind, "-o", name]);
+        work.ok(&["build", "price.blasto", kind, "-o", name]);
         assert!(fs::metadata(work.0.join(name)).unwrap().len() > 50);
     }
     assert!(!work
-        .output(&["build", "price.blast", "-o", "price.blast"])
+        .output(&["build", "price.blasto", "-o", "price.blasto"])
         .status
         .success());
     assert_eq!(
-        fs::read_to_string(work.0.join("price.blast")).unwrap(),
+        fs::read_to_string(work.0.join("price.blasto")).unwrap(),
         program
     );
 }
@@ -117,9 +119,9 @@ fn overflow_and_narrowing_fail_even_in_release() {
         "fn next(n:u8)->u8 {n+1} fn main(){ print(next(255)) }",
         "fn main(){print(checked_u8(256))}",
     ] {
-        fs::write(work.0.join("fail.blast"), program).unwrap();
-        work.ok(&["check", "fail.blast"]);
-        let output = work.output(&["run", "--release", "fail.blast"]);
+        fs::write(work.0.join("fail.blasto"), program).unwrap();
+        work.ok(&["check", "fail.blasto"]);
+        let output = work.output(&["run", "--release", "fail.blasto"]);
         assert!(!output.status.success());
         assert!(output.stdout.is_empty());
     }
@@ -128,7 +130,7 @@ fn overflow_and_narrowing_fail_even_in_release() {
 #[test]
 fn discount_agrees_with_independent_integer_reference() {
     let work = Work::new();
-    let source = include_str!("../examples/discount.blast");
+    let source = include_str!("../examples/discount.blasto");
     let (header, _) = source.split_once("fn main()").unwrap();
     let mut program = format!("{header}fn main() {{\n");
     let mut expected = String::new();
@@ -140,8 +142,8 @@ fn discount_agrees_with_independent_integer_reference() {
         }
     }
     program.push('}');
-    fs::write(work.0.join("discount.blast"), program).unwrap();
-    assert_eq!(work.ok(&["run", "discount.blast"]), expected);
+    fs::write(work.0.join("discount.blasto"), program).unwrap();
+    assert_eq!(work.ok(&["run", "discount.blasto"]), expected);
 }
 
 #[test]
@@ -155,4 +157,35 @@ fn doctor_reports_a_missing_rust_compiler() {
         .unwrap();
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("rustc"));
+}
+
+#[test]
+fn accepts_only_blasto_and_protects_existing_sources() {
+    let work = Work::new();
+    let sample = include_str!("../examples/hello.blasto");
+    fs::write(work.0.join("hello.blasto"), sample).unwrap();
+    assert_eq!(work.ok(&["run", "hello.blasto"]), "Hello, Blasto!\n");
+    for file in ["hello.blast", "hello.BLASTO", "hello.blasto.txt", "hello"] {
+        fs::write(work.0.join(file), sample).unwrap();
+        for command in ["check", "build", "run"] {
+            let result = work.output(&[command, file]);
+            assert!(!result.status.success());
+            assert!(
+                String::from_utf8_lossy(&result.stderr).contains("expected a .blasto source file")
+            );
+        }
+    }
+    for file in ["hello.blast", "hello.BLASTO", "other.blasto"] {
+        fs::write(work.0.join(file), sample).unwrap();
+        assert!(!work
+            .output(&["build", "hello.blasto", "-o", file])
+            .status
+            .success());
+        assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), sample);
+    }
+    fs::create_dir(work.0.join("src")).unwrap();
+    fs::write(work.0.join("src/main.blast"), sample).unwrap();
+    let result = work.output(&["run"]);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("main.blasto"));
 }

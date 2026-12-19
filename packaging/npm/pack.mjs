@@ -86,7 +86,10 @@ export function packLauncher(output, standaloneRoot) {
   }
   return archive(output, {
     name,
-    description: 'Blasto compiler CLI',
+    description: 'Blasto compiler and CLI for native programs and WASI WebAssembly commands',
+    keywords: ['blasto', 'compiler', 'programming-language', 'rust', 'cli', 'webassembly', 'wasi'],
+    homepage: 'https://github.com/blasto333/blasto#readme',
+    bugs: 'https://github.com/blasto333/blasto/issues',
     engines: { node: '>=22' },
     bin: { blasto: 'blasto.cjs' },
     ...(standaloneRoot

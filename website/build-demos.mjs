@@ -10,9 +10,9 @@ const demos = join(root, "website/public/demos");
 const index = {};
 mkdirSync(demos, { recursive: true });
 
-for (const input of ["examples/hello.blast", "examples/discount.blast", "website/demos/rgb.blast"]) {
+for (const input of ["examples/hello.blasto", "examples/discount.blasto", "website/demos/rgb.blasto"]) {
   const file = input.split("/").pop();
-  const slug = file.slice(0, -".blast".length);
+  const slug = file.slice(0, -".blasto".length);
   const wasm = join(demos, slug + ".wasm");
   const rust = join(root, "target", slug + ".rs");
   blasto("build", input, "--release", "--target", "wasm32-wasip1", "-o", wasm);

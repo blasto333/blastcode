@@ -52,8 +52,8 @@ jobs:
           docker run --rm --network none --entrypoint cat "$IMAGE:$VERSION-$ARCH" /usr/local/share/doc/blasto/LICENSE | cmp LICENSE -
           run_blasto doctor
           run_blasto new hello
-          test "$(run_blasto run hello/src/main.blast)" = "Hello, Blasto!"
-          run_blasto build hello/src/main.blast --release -o hello-app
+          test "$(run_blasto run hello/src/main.blasto)" = "Hello, Blasto!"
+          run_blasto build hello/src/main.blasto --release -o hello-app
           test "$("$RUNNER_TEMP/example/hello-app")" = "Hello, Blasto!"
       - name: Publish architecture and record digest
         if: inputs.publish
