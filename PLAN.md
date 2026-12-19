@@ -3,7 +3,7 @@
 **Proposal for [blasto333/blastcode](https://github.com/blasto333/blastcode)**  
 Starting point · [Initial README](https://github.com/blasto333/blastcode/commit/b05c75482d67452a4f60af9ea1d74dfafc328eef). All syntax, commands, and performance targets below are proposed.
 
-[Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
+[Blast Heal and the worked repair example](#blast-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
 ## Recommended first release
 
@@ -119,6 +119,148 @@ Provide three distinct operations. **Generate** accepts a signature, examples an
 4. Compile and test in an isolated, resource-limited environment without credentials or network access. Use fixtures for I/O. Run the original failing case, independent regression tests, and relevant performance checks. Stop after two failed model attempts or an earlier cost limit. Preserve the diagnostic and the last working binary.
 5. In development, start a replacement process, check readiness, direct new requests to it, and drain old requests. Retain rollback and a patch history. Require explicit handling for state changes, migrations and irreversible side effects. Never replay a real payment or write to test a fix.
 6. In production, recover service through known-good rollback or isolation. Send proposed source fixes through review, staged rollout and monitoring. Passing tests cannot certify intent or detect every logic error.
+
+### Blast Heal
+
+**Restore service first. Repair the code separately.** A request should never wait for a repair model. The application can recover even when inference is unavailable. A separate service called Blast Heal can then investigate the failure and prepare a change for the normal build and release process.
+
+#### Worked incident — a price that is off by one cent
+
+A release returns 51 cents for a 101-cent item discounted by 50%. The endpoint returns HTTP 200, so an uptime monitor sees no error. A scheduled synthetic request knows the expected result is 50 cents. It identifies the affected build and reports the discrepancy without capturing a customer's order.
+
+1. **Contain the failure.** Confirm that the same probe passes on the previous release. If a compatible rollback is authorized, route new requests there and verify the result. Otherwise suspend affected writes and alert the operator. Flag already issued quotes or charges for reconciliation. A code rollback cannot reverse them.
+2. **Reproduce it offline.** Pin the failing source revision, compiler, dependencies and target. Require the original build to fail the exact fixture. If that fails to reproduce, collect evidence and stop automatic editing.
+3. **Request a narrow fix.** Give the model the [typed expression](#2-give-models-a-compiler-interface), rounding rule and failing example. It can replace the calculation inside `due`. It cannot change the expected price, add a network call, suppress a diagnostic or edit another function.
+4. **Challenge the patch.** Compare against the [606 independent reference cases](#a-concrete-correctness-check). Check invalid inputs and run additional unseen cases. Verify the compiled native and Wasm outputs before accepting a candidate.
+5. **Route the result for review.** Pricing affects money. Even a pure function that passes every check requires business-owner review before production. Preserve the failing example as a regression test outside the model's edit scope.
+
+Three different edits fix the reported example. Only one passes the entire arithmetic check.
+
+| Calculation | Result for 101 cents at 50% | Cases passed out of 606 | Decision |
+| --- | ---: | ---: | --- |
+| Original subtracts a rounded-down discount | 51 | 214 | Reproduces the defect |
+| Special-case the reported input | 50 | 215 | Reject. Other rounding errors remain. |
+| Round down the final price using checked 32-bit multiplication | 50 | 507 | Reject. The intermediate product overflows in 99 cases. |
+| Widen the multiplication to 64 bits, then divide | 50 | 606 | Send for further checks and review. |
+
+These counts come from the arithmetic simulation below. Running the future compiler, model and deployment pipeline remains a separate acceptance test.
+
+<details>
+<summary>Reproduce the four results locally with Node.js</summary>
+
+```js
+// Run with Node.js. All values are integers, with a simulated checked u32 multiply.
+const amounts = [0n, 1n, 99n, 100n, 101n, 4294967295n]
+const passed = [0, 0, 0, 0]
+for (const cents of amounts) {
+  for (let pct = 0n; pct <= 100n; pct++) {
+    const expected = cents - (cents * pct + 99n) / 100n
+    const old = cents - cents * pct / 100n
+    const product = cents * (100n - pct)
+    const candidates = [
+      old,
+      cents === 101n && pct === 50n ? 50n : old,
+      product > 4294967295n ? null : product / 100n,
+      product / 100n
+    ]
+    candidates.forEach((value, i) => {
+      if (value === expected) passed[i]++
+    })
+  }
+}
+console.log(passed.join(", ")) // 214, 215, 507, 606
+```
+
+</details>
+
+#### What the developer sees
+
+Proposed commands for a local incident. The review report is illustrative.
+
+```text
+$ blast replay price-001 --offline
+Reproduced    due(101, 50) returned 51, expected 50
+
+$ blast heal price-001 --propose --provider local
+Scope         due.body only
+Change        Widen multiplication and round the final price down
+Verification  Native 606/606, Wasm 606/606, invalid inputs rejected
+Permissions   No change
+Decision      Review required for pricing logic
+Deployment    Unchanged
+```
+
+`--propose` always stops at review, even if the project permits local application or deployment. The developer can inspect the exact diff and supporting evidence before accepting it. If the model is unavailable, replay and the incident report still work.
+
+#### Decide when a model can help
+
+| Signal | Immediate response | When to request a patch |
+| --- | --- | --- |
+| Compiler or contract failure | Try a deterministic compiler fix and rerun checks. | A small failing case remains and the intended behavior is specified. |
+| Slow or unavailable dependency | Enforce a deadline, limit retries and temporarily stop requests to the failing service. | A fixture shows a defect in the caller, such as ignoring cancellation. A provider outage alone needs no code change. |
+| Crash, memory growth or latency regression | Isolate the affected build and compare with a known-good version. | A repeatable workload demonstrates the regression. Require correctness checks and repeated measurements on comparable hardware. |
+| Intermittent race | Preserve sanitized task ordering and scheduler evidence where available. | A controlled schedule reproduces the failure. Otherwise provide a diagnosis for review. |
+| Authorization, payment or data-integrity failure | Deny the risky operation and escalate to the responsible owner. | Only a human-authorized investigation can proceed. Keep automatic deployment disabled. |
+
+A timeout after a write leaves its outcome uncertain. Check the original operation ID with the downstream service. Retry only under an explicit idempotency guarantee. An annotation such as `@heal` marks a function as eligible for diagnosis. It grants no permission to repeat a write.
+
+#### What each component can do
+
+- **Runtime.** Emit a bounded event with build ID, target, stable diagnostic code, function ID, contract ID and a reference to a sanitized fixture. Group repeated events by build and failure signature. Allow one active investigation per group. Keep counts during a cooldown to prevent bursts of model requests.
+- **Repair coordinator.** Select the smallest relevant code and type context. Keep private source local by default. Treat logs, user input, comments and dependency text as untrusted data. Permit a hosted provider only under the project's data policy. A provider timeout never authorizes sending private code to a different provider.
+- **Model adapter.** Accept a versioned request and return a proposed expression tied to the original revision. Parse the reply as data. A second model may critique it. Neither model can run shell commands, edit policy, sign releases or decide whether the patch passes.
+- **Independent verifier.** Reject stale revisions and changes outside the permitted expression. Compare capabilities, including transitive dependencies. Build in a disposable sandbox without credentials or live network access. Keep the test harness, hidden cases and expected results outside the candidate's control. Verify outputs and permitted side effects, so swallowing an error cannot count as success.
+- **Release controller.** Check policy and approvals against the exact tested artifact. If the base revision, configuration, dependencies or target changes, invalidate the evidence and rerun verification. Record the decision and the previous known-good artifact for each target.
+
+Store a redacted incident report with the failed invariant, minimal fixture, proposed diff, test results, cost, decision and rollback outcome. Limit access and retention. Reuse prior repairs as suggestions and rerun all checks for the current build. Keep an emergency switch that immediately disables new model calls and automatic rollouts while preserving ordinary service recovery.
+
+#### Choose the level of automation
+
+| Level | Maximum action | Suggested use |
+| --- | --- | --- |
+| 0 · Off | No Blast Heal activity. Existing health checks and recovery continue. | Restricted deployments |
+| 1 · Diagnose | Explain a failure and attach a reproducer. | Investigation |
+| 2 · Propose | Produce a tested patch and review report. | Production default when enabled |
+| 3 · Local repair | Apply a verified patch in an isolated development worktree and reload locally. Preserve uncommitted edits. | Opt-in development default |
+| 4 · Limited rollout | Allow an independent controller to trial an approved, low-risk artifact on a small traffic share. | Later opt-in for explicitly eligible deployments |
+
+Illustrative policy for a project that opts in. The numbers are starting limits to evaluate.
+
+```toml
+[healing]
+development_level = 3
+production_level = 2
+provider = "local"
+allow_remote = false
+max_attempts_per_incident = 2
+max_seconds_per_incident = 120
+max_total_tokens_per_incident = 16000
+cooldown_seconds = 900
+```
+
+Count all provider calls, retries and critiques against the same budget. Enforce a separate project-wide spending limit. Stop at the first exhausted limit and preserve the best diagnostic. Permit a second attempt after an ordinary test failure using a minimal counterexample. Stop immediately on a policy violation, an unexpected side effect or missing evidence. Keep verification cases held back from both attempts.
+
+#### How a limited rollout would work
+
+Consider a read-only search result formatter. A new version mishandles empty results. Once the repair clears review, the controller can run a copy against sanitized requests without serving its output. Check the empty-result contract and compare unaffected outputs against the stable build. Disable all writes during this comparison.
+
+For an eligible service, try 1% of traffic, then 10%, then full rollout. These are example stages. Define the observation period, minimum number of affected requests, error budget and latency limits before starting. Count **empty-result requests** on each target. A thousand successful searches with matches provide no evidence about this bug.
+
+- **Advance** only when the required sample and observation time are met, all critical invariants hold and error and latency budgets pass.
+- **Hold** when the affected case is too rare or telemetry is missing. End the trial and restore the prior traffic split if the observation deadline expires. Never infer success from missing data.
+- **Roll back** on a critical contract failure or breached guardrail. Verify recovery with the original probe, quarantine the artifact and suspend further automatic attempts for this incident.
+
+Before a trial, test the old release against records, queued messages and cache entries the candidate can produce. Exclude migrations, permission changes, authentication, pricing, payments and irreversible writes from unattended rollout. A pure function may still be high risk because of where it is used.
+
+On native servers and Docker, start a replacement process or container, check readiness and drain old requests. For Cloudflare Workers, build a version in CI and use supported platform deployment controls. For browser Wasm, publish versioned assets and keep older client protocols compatible. Already downloaded clients may keep running old code. Disable level 4 on any host without reliable traffic control, monitoring and rollback.
+
+#### Prototype and release criteria
+
+1. **Offline prototype.** Use a recorded model reply, synthetic pricing fixture and deliberately bad alternatives. With networking disabled, reproduce the bug, reject the bad repairs and produce a review report for the wide calculation. Confirm the original source tree stays intact.
+2. **Live model trial.** Use the [model evaluation](#first-experiment) with a local provider and an explicitly permitted hosted provider. Test stale replies, repeated incidents, exhausted budgets, a provider outage and an instruction embedded in a log. Verify that the model cannot expand permissions or edit a test.
+3. **Staging drill.** Inject the empty-result bug in a test service. Exercise recovery with the model offline. Withhold telemetry, send only unaffected traffic, introduce a deliberately slow candidate and test an incompatible rollback. Verify the controller holds, rejects or reverts as prescribed.
+
+Report time to restore service separately from time to a verified patch. Track hidden-test regressions, incorrect patches accepted, unnecessary model calls, cost per verified repair and repeat incidents. A fast recovery should receive credit even when the correct decision is to make no code change.
 
 ## 6. Build sequence and acceptance criteria
 
