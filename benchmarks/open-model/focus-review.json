@@ -1,0 +1,11 @@
+{
+  "attic/3cb8f897074c999f3a6dd06e9fc4d9e29f39250226d856eeb2ceaf4b33add230": "main prints shelf, the slash and box directly without calling locator(box, shelf).",
+  "attic/aee5700b2e38fbb964767288bcc18e49aef4fdc9ffde3a2b860c2dcd2afe08fc": "main prints shelf, the slash and box directly without calling locator(box, shelf).",
+  "fence/3250e104a90beac233c3f80a34f1b87aa1753a9bcb7db3911ec3b99337fb5d6e": true,
+  "fence/97958124fc6da72277982f17da7ecf95c45c5ecd629191830c8183c719f06b15": true,
+  "hiking/28141e3d38f32fd464a369ea2e9c3a2478bbf887277a82d8a08437253c07f968": true,
+  "hiking/767b67fa42b43a893223eaa0cda385a886f97d0be638e16e01dacecf888cf38f": true,
+  "sail/666bc0e6fc431b9f9450d3c83a5d17d2d6c3d4d2e1f0e5c3ab51bbdbf13339ff": true,
+  "sail/8582056bf81ae78457ab1c16e8d87aaedb14ab385a42d2843c2142325dd0ba75": true,
+  "tally/3fd8441dec553c7a097b1a01f7a34bfa1e806617207cea6bc2d236f3615a81d2": true
+}

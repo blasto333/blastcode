@@ -1,0 +1,304 @@
+[
+  {
+    "id": "tunnel",
+    "group": "words",
+    "source": "fn main(side: str) {\n    let sign = text.trim(side);\n    print(text.upper(sign), \" exit\")\n}\n",
+    "args": [
+      " west "
+    ],
+    "expected": "WEST exit"
+  },
+  {
+    "id": "poster",
+    "group": "words",
+    "source": "fn main(title: str) {\n    let words = text.lower(title);\n    print(text.replace(words, \" \", \"-\"))\n}\n",
+    "args": [
+      "Jazz Night"
+    ],
+    "expected": "jazz-night"
+  },
+  {
+    "id": "suitcase",
+    "group": "words",
+    "source": "fn main(first: str, last: str) {\n    print(text.slice(first, 0, 1), text.slice(last, 0, 1))\n}\n",
+    "args": [
+      "Mina",
+      "Fox"
+    ],
+    "expected": "MF"
+  },
+  {
+    "id": "aisle",
+    "group": "words",
+    "source": "fn main(row: str, shelf: u8) {\n    print(text.upper(row), \"-\", shelf)\n}\n",
+    "args": [
+      "b",
+      "7"
+    ],
+    "expected": "B-7"
+  },
+  {
+    "id": "crossword",
+    "group": "words",
+    "source": "fn main(answer: str) {\n    let word = text.trim(answer);\n    print(word);\n    print(text.chars(word))\n}\n",
+    "args": [
+      "  comet "
+    ],
+    "expected": "comet\n5"
+  },
+  {
+    "id": "station",
+    "group": "words",
+    "source": "fn main(here: str, next: str) {\n    let notice = text.join([\"Next \", next]);\n    print(here);\n    print(notice)\n}\n",
+    "args": [
+      "Old Mill",
+      "Pine"
+    ],
+    "expected": "Old Mill\nNext Pine"
+  },
+  {
+    "id": "stamp",
+    "group": "words",
+    "source": "fn main(mark: str) {\n    print(text.upper(mark));\n    print(text.repeat(\"-\", text.chars(mark)))\n}\n",
+    "args": [
+      "oak"
+    ],
+    "expected": "OAK\n---"
+  },
+  {
+    "id": "album",
+    "group": "words",
+    "source": "fn main(photo: str) {\n    let name = text.lower(photo);\n    print(name);\n    print(text.ends_with(name, \".png\"))\n}\n",
+    "args": [
+      "SUN.PNG"
+    ],
+    "expected": "sun.png\ntrue"
+  },
+  {
+    "id": "picnic",
+    "group": "choices",
+    "source": "fn main(raining: bool) {\n    print(if raining { \"Porch\" } else { \"Lawn\" })\n}\n",
+    "args": [
+      "true"
+    ],
+    "expected": "Porch"
+  },
+  {
+    "id": "basket",
+    "group": "choices",
+    "source": "fn main(limit: u32, weight: u32) {\n    if weight <= limit {\n        print(\"Fits\")\n    } else {\n        print(\"Too heavy\")\n    }\n}\n",
+    "args": [
+      "6",
+      "8"
+    ],
+    "expected": "Too heavy"
+  },
+  {
+    "id": "crossing",
+    "group": "choices",
+    "source": "fn main(light: str) {\n    if light == \"Green\" {\n        print(\"Go\")\n    } else if light == \"Amber\" {\n        print(\"Slow\")\n    } else {\n        print(\"Stop\")\n    }\n}\n",
+    "args": [
+      "Amber"
+    ],
+    "expected": "Slow"
+  },
+  {
+    "id": "lease",
+    "group": "choices",
+    "source": "fn main(age: u8, with_parent: bool) {\n    let allowed = age >= 18 || with_parent;\n    print(allowed)\n}\n",
+    "args": [
+      "17",
+      "false"
+    ],
+    "expected": "false"
+  },
+  {
+    "id": "ferry",
+    "group": "choices",
+    "source": "fn main(route: str, delay: u16) {\n    print(route);\n    if delay > 0 {\n        print(delay, \" min late\")\n    } else {\n        print(\"On time\")\n    }\n}\n",
+    "args": [
+      "Bay",
+      "0"
+    ],
+    "expected": "Bay\nOn time"
+  },
+  {
+    "id": "seed",
+    "group": "choices",
+    "source": "fn main(seeds: u32, sprouts: u32) {\n    print(sprouts, \" sprouts\");\n    let note = if sprouts == seeds { \"All grew\" } else { \"Check soil\" };\n    print(note)\n}\n",
+    "args": [
+      "4",
+      "4"
+    ],
+    "expected": "4 sprouts\nAll grew"
+  },
+  {
+    "id": "rental",
+    "group": "choices",
+    "source": "fn main(hours: u32, member: bool) {\n    let rate = if member { 4 } else { 5 };\n    print(rate);\n    print(hours * rate)\n}\n",
+    "args": [
+      "3",
+      "false"
+    ],
+    "expected": "5\n15"
+  },
+  {
+    "id": "locker",
+    "group": "choices",
+    "source": "fn main(label: str) {\n    if let number = u32(text.trim(label)) {\n        print(\"Locker \", number);\n        print(if number % 2 == 0 { \"Even\" } else { \"Odd\" })\n    } else {\n        print(\"Invalid\")\n    }\n}\n",
+    "args": [
+      " 12 "
+    ],
+    "expected": "Locker 12\nEven"
+  },
+  {
+    "id": "window",
+    "group": "helpers",
+    "source": "fn frame(width: u32, height: u32) -> u32 {\n    (width + height) * 2\n}\n\nfn main(w: u32, h: u32) {\n    print(frame(w, h))\n}\n",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "14"
+  },
+  {
+    "id": "medal",
+    "group": "helpers",
+    "source": "fn main(name: str) {\n    print(\"Winner \", badge(name))\n}\n\nfn badge(winner: str) -> str {\n    text.upper(winner)\n}\n",
+    "args": [
+      "Ivy"
+    ],
+    "expected": "Winner IVY"
+  },
+  {
+    "id": "tide",
+    "group": "helpers",
+    "source": "fn gap(a: i64, b: i64) -> i64 !pure {\n    math.abs(b - a)\n}\n\nfn main(high: i64, low: i64) {\n    print(gap(high, low))\n}\n",
+    "args": [
+      "6",
+      "2"
+    ],
+    "expected": "4"
+  },
+  {
+    "id": "flight",
+    "group": "helpers",
+    "source": "fn airline(name: str) -> str {\n    let code = text.slice(name, 0, 2);\n    text.upper(code)\n}\n\nfn main(company: str, number: u16) {\n    print(airline(company), number)\n}\n",
+    "args": [
+      "sky",
+      "9"
+    ],
+    "expected": "SK9"
+  },
+  {
+    "id": "bridge",
+    "group": "helpers",
+    "source": "fn toll(cars: u16) -> u16 {\n    cars * 2\n}\n\nfn main(east: u16, west: u16) {\n    print(toll(east));\n    print(toll(west))\n}\n",
+    "args": [
+      "2",
+      "5"
+    ],
+    "expected": "4\n10"
+  },
+  {
+    "id": "dimmer",
+    "group": "helpers",
+    "source": "fn level(n: i64) -> i64 {\n    math.clamp(n, 0, 10)\n}\n\nfn main(requested: i64) {\n    print(requested);\n    print(level(requested))\n}\n",
+    "args": [
+      "12"
+    ],
+    "expected": "12\n10"
+  },
+  {
+    "id": "bakery",
+    "group": "helpers",
+    "source": "fn remaining(sold: u32) -> u32 {\n    9 - sold\n}\n\nfn main(item: str, count: u32) {\n    print(item);\n    print(remaining(count), \" left\")\n}\n",
+    "args": [
+      "Muffin",
+      "3"
+    ],
+    "expected": "Muffin\n6 left"
+  },
+  {
+    "id": "race",
+    "group": "helpers",
+    "source": "fn qualifies(seconds: u32) -> bool !pure {\n    seconds <= 10\n}\n\nfn main(first: u32, second: u32) {\n    print(qualifies(first));\n    print(qualifies(second))\n}\n",
+    "args": [
+      "8",
+      "11"
+    ],
+    "expected": "true\nfalse"
+  },
+  {
+    "id": "trail",
+    "group": "loops",
+    "source": "fn main(walked: i32) {\n    let mut distance = walked;\n    for leg in [3, 1, 4] {\n        distance = distance + leg;\n    }\n    print(distance, \" km\")\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "10 km"
+  },
+  {
+    "id": "overtime",
+    "group": "loops",
+    "source": "fn main(limit: i32) {\n    let shifts = [6, 5, 8];\n    let mut long = 0;\n    for hours in shifts {\n        if hours > limit {\n            long = long + 1;\n        }\n    }\n    print(long)\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "2"
+  },
+  {
+    "id": "flowers",
+    "group": "loops",
+    "source": "fn main(wanted: str) {\n    for flower in [\"Rose\", \"Lily\", \"Iris\"] {\n        if flower == wanted {\n            print(\"Found \", flower);\n            break;\n        }\n    }\n}\n",
+    "args": [
+      "Lily"
+    ],
+    "expected": "Found Lily"
+  },
+  {
+    "id": "tower",
+    "group": "loops",
+    "source": "fn main(floors: u32) {\n    let mut steps = 0;\n    for floor in 1..=floors {\n        steps = steps + 4;\n    }\n    print(steps)\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "12"
+  },
+  {
+    "id": "route",
+    "group": "loops",
+    "source": "fn main(kind: str) {\n    let lines = [3, 7];\n    for line in lines {\n        print(kind, \" \", line);\n    }\n}\n",
+    "args": [
+      "Bus"
+    ],
+    "expected": "Bus 3\nBus 7"
+  },
+  {
+    "id": "pantry",
+    "group": "loops",
+    "source": "fn main(count: u32) {\n    let foods = [\"rice\", \"oats\", \"beans\"];\n    for i in 0..count {\n        print(foods[i]);\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "rice\noats"
+  },
+  {
+    "id": "frost",
+    "group": "loops",
+    "source": "fn main(cold: i32) {\n    for degrees in [3, 1, 6] {\n        if degrees <= cold {\n            continue;\n        }\n        print(degrees);\n    }\n}\n",
+    "args": [
+      "1"
+    ],
+    "expected": "3\n6"
+  },
+  {
+    "id": "candles",
+    "group": "loops",
+    "source": "fn main(start: i32) {\n    let mut lit = start;\n    while lit > 0 {\n        print(lit, \" lit\");\n        lit = lit - 2;\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "4 lit\n2 lit"
+  }
+]

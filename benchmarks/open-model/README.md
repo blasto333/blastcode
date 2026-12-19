@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Check the guide before training](FOCUS.md)**. The named reading guide beat a new LoRA on 32 unseen programs. Four writing examples and one compiler pass produced 23 complete answers on 32 separate requests. Rebuild the report offline from the saved replies.
+
 **[Give a model four examples](CARDS.md)**. Check 32 predictions and 32 programs with the public guide, shorter prompts, compiler help and LoRA. See what changed when we named the inputs.
 
 **[Put two pieces of text together](COMPOSE.md)**. Compare the public guide, two shorter guides and LoRA. Check whether the same adapter changes a model’s reading.

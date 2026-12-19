@@ -1,0 +1,1 @@
+Predict exactly what main prints. Work from the named inputs. Use the final expression as a function's result. Each print joins its pieces with no added spaces and ends one line. Reply with the output alone, without quotes or Markdown.

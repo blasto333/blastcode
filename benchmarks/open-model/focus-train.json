@@ -1,0 +1,5246 @@
+[
+  {
+    "id": "text_trim_thanks",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(label: str) {\n    print(\"Thanks, \", text.trim(label), \"!\")\n}\n",
+    "cases": [
+      [
+        [
+          " Bea"
+        ],
+        "Thanks, Bea!"
+      ],
+      [
+        [
+          "Mo  "
+        ],
+        "Thanks, Mo!"
+      ],
+      [
+        [
+          "  Jin Park "
+        ],
+        "Thanks, Jin Park!"
+      ]
+    ]
+  },
+  {
+    "id": "text_trim_locker",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(label: str) {\n    print(\"Locker [\", text.trim(label), \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          " b7 "
+        ],
+        "Locker [b7]"
+      ],
+      [
+        [
+          " A-01"
+        ],
+        "Locker [A-01]"
+      ],
+      [
+        [
+          "T9 "
+        ],
+        "Locker [T9]"
+      ]
+    ]
+  },
+  {
+    "id": "text_trim_note",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(label: str) {\n    print(\"Note (\", text.trim(label), \").\")\n}\n",
+    "cases": [
+      [
+        [
+          "  Blue pen"
+        ],
+        "Note (Blue pen)."
+      ],
+      [
+        [
+          "Wet ink "
+        ],
+        "Note (Wet ink)."
+      ],
+      [
+        [
+          " Left  side "
+        ],
+        "Note (Left  side)."
+      ]
+    ]
+  },
+  {
+    "id": "text_trim_pickup",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(label: str) {\n    print(\"Ready for \", text.trim(label), \" at noon.\")\n}\n",
+    "cases": [
+      [
+        [
+          "Lee "
+        ],
+        "Ready for Lee at noon."
+      ],
+      [
+        [
+          " Ada "
+        ],
+        "Ready for Ada at noon."
+      ],
+      [
+        [
+          "  Jo Kim"
+        ],
+        "Ready for Jo Kim at noon."
+      ]
+    ]
+  },
+  {
+    "id": "text_upper_row",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(code: str, number: u32) {\n    let tag = text.upper(code);\n    print(\"Row \", tag, \" seat \", number)\n}\n",
+    "cases": [
+      [
+        [
+          "b",
+          "7"
+        ],
+        "Row B seat 7"
+      ],
+      [
+        [
+          "AA",
+          "1"
+        ],
+        "Row AA seat 1"
+      ],
+      [
+        [
+          "k",
+          "14"
+        ],
+        "Row K seat 14"
+      ]
+    ]
+  },
+  {
+    "id": "text_upper_route",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(code: str, number: u32) {\n    let tag = text.upper(code);\n    print(\"Line \", tag, \"/\", number)\n}\n",
+    "cases": [
+      [
+        [
+          "Red",
+          "5"
+        ],
+        "Line RED/5"
+      ],
+      [
+        [
+          "nW",
+          "12"
+        ],
+        "Line NW/12"
+      ],
+      [
+        [
+          "east",
+          "3"
+        ],
+        "Line EAST/3"
+      ]
+    ]
+  },
+  {
+    "id": "text_upper_bag",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(code: str, number: u32) {\n    let tag = text.upper(code);\n    print(\"Bag #\", tag, \"-\", number)\n}\n",
+    "cases": [
+      [
+        [
+          "jp",
+          "10"
+        ],
+        "Bag #JP-10"
+      ],
+      [
+        [
+          "oak",
+          "8"
+        ],
+        "Bag #OAK-8"
+      ],
+      [
+        [
+          "Ny",
+          "32"
+        ],
+        "Bag #NY-32"
+      ]
+    ]
+  },
+  {
+    "id": "text_upper_team",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(code: str, number: u32) {\n    let tag = text.upper(code);\n    print(\"Team \", tag, \" scored \", number)\n}\n",
+    "cases": [
+      [
+        [
+          "hats",
+          "8"
+        ],
+        "Team HATS scored 8"
+      ],
+      [
+        [
+          "Blue",
+          "0"
+        ],
+        "Team BLUE scored 0"
+      ],
+      [
+        [
+          "Fox",
+          "17"
+        ],
+        "Team FOX scored 17"
+      ]
+    ]
+  },
+  {
+    "id": "text_parking",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(plate: str) {\n    let key = text.replace(text.upper(plate), \"-\", \"\");\n    print(\"Permit \", key)\n}\n",
+    "cases": [
+      [
+        [
+          "k-92"
+        ],
+        "Permit K92"
+      ],
+      [
+        [
+          "a-b-4"
+        ],
+        "Permit AB4"
+      ],
+      [
+        [
+          "W2"
+        ],
+        "Permit W2"
+      ]
+    ]
+  },
+  {
+    "id": "text_file_list",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str) {\n    let stem = text.replace(text.lower(title), \" \", \"_\");\n    print(stem, \".txt\")\n}\n",
+    "cases": [
+      [
+        [
+          "My List"
+        ],
+        "my_list.txt"
+      ],
+      [
+        [
+          "Cat"
+        ],
+        "cat.txt"
+      ],
+      [
+        [
+          "Red AND Blue"
+        ],
+        "red_and_blue.txt"
+      ]
+    ]
+  },
+  {
+    "id": "text_file_music",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str) {\n    let stem = text.replace(text.lower(title), \" \", \".\");\n    print(stem, \".wav\")\n}\n",
+    "cases": [
+      [
+        [
+          "Jazz Trio"
+        ],
+        "jazz.trio.wav"
+      ],
+      [
+        [
+          "Tape A 3"
+        ],
+        "tape.a.3.wav"
+      ],
+      [
+        [
+          "LIVE"
+        ],
+        "live.wav"
+      ]
+    ]
+  },
+  {
+    "id": "text_file_report",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str) {\n    let stem = text.replace(text.lower(title), \" \", \"\");\n    print(stem, \".pdf\")\n}\n",
+    "cases": [
+      [
+        [
+          "Sales May"
+        ],
+        "salesmay.pdf"
+      ],
+      [
+        [
+          "Q2 Plan"
+        ],
+        "q2plan.pdf"
+      ],
+      [
+        [
+          "One Two Three"
+        ],
+        "onetwothree.pdf"
+      ]
+    ]
+  },
+  {
+    "id": "text_slice_shelf",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    print(\"Shelf \", text.slice(value, 1, 2))\n}\n",
+    "cases": [
+      [
+        [
+          "B14c"
+        ],
+        "Shelf 14"
+      ],
+      [
+        [
+          "A03a"
+        ],
+        "Shelf 03"
+      ],
+      [
+        [
+          "D19b"
+        ],
+        "Shelf 19"
+      ]
+    ]
+  },
+  {
+    "id": "text_slice_date",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    print(\"Month=\", text.slice(value, 5, 2))\n}\n",
+    "cases": [
+      [
+        [
+          "2025-06-14"
+        ],
+        "Month=06"
+      ],
+      [
+        [
+          "2024-12-31"
+        ],
+        "Month=12"
+      ],
+      [
+        [
+          "2023-01-02"
+        ],
+        "Month=01"
+      ]
+    ]
+  },
+  {
+    "id": "text_slice_town",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    print(\"Code \", text.slice(value, 0, 3))\n}\n",
+    "cases": [
+      [
+        [
+          "OSLO"
+        ],
+        "Code OSL"
+      ],
+      [
+        [
+          "ROME"
+        ],
+        "Code ROM"
+      ],
+      [
+        [
+          "LA"
+        ],
+        "Code LA"
+      ]
+    ]
+  },
+  {
+    "id": "text_slice_tag",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    print(\"Tag #\", text.slice(value, 3, 4))\n}\n",
+    "cases": [
+      [
+        [
+          "id:0791"
+        ],
+        "Tag #0791"
+      ],
+      [
+        [
+          "id:34"
+        ],
+        "Tag #34"
+      ],
+      [
+        [
+          "id:12345"
+        ],
+        "Tag #1234"
+      ]
+    ]
+  },
+  {
+    "id": "text_short_name",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: str, second: str) {\n    let a = text.slice(first, 0, 1);\n    let b = text.slice(second, 0, 1);\n    print(text.upper(a), \".\", text.upper(b))\n}\n",
+    "cases": [
+      [
+        [
+          "Mar",
+          "low"
+        ],
+        "M.L"
+      ],
+      [
+        [
+          "to",
+          "Wang"
+        ],
+        "T.W"
+      ],
+      [
+        [
+          "Dee",
+          "park"
+        ],
+        "D.P"
+      ]
+    ]
+  },
+  {
+    "id": "text_short_stock",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: str, second: str) {\n    let a = text.slice(first, 0, 2);\n    let b = text.slice(second, 0, 1);\n    print(text.upper(a), \"-\", text.upper(b))\n}\n",
+    "cases": [
+      [
+        [
+          "book",
+          "Slim"
+        ],
+        "BO-S"
+      ],
+      [
+        [
+          "Ink",
+          "Blue"
+        ],
+        "IN-B"
+      ],
+      [
+        [
+          "pen",
+          "red"
+        ],
+        "PE-R"
+      ]
+    ]
+  },
+  {
+    "id": "text_short_city",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: str, second: str) {\n    let a = text.slice(first, 0, 3);\n    let b = text.slice(second, 0, 3);\n    print(text.upper(a), \"/\", text.upper(b))\n}\n",
+    "cases": [
+      [
+        [
+          "Paris",
+          "Oslo"
+        ],
+        "PAR/OSL"
+      ],
+      [
+        [
+          "Rome",
+          "Nice"
+        ],
+        "ROM/NIC"
+      ],
+      [
+        [
+          "Lima",
+          "Dakar"
+        ],
+        "LIM/DAK"
+      ]
+    ]
+  },
+  {
+    "id": "text_short_group",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: str, second: str) {\n    let a = text.slice(first, 0, 1);\n    let b = text.slice(second, 0, 2);\n    print(text.upper(a), \"\", text.upper(b))\n}\n",
+    "cases": [
+      [
+        [
+          "West",
+          "Team"
+        ],
+        "WTE"
+      ],
+      [
+        [
+          "east",
+          "club"
+        ],
+        "ECL"
+      ],
+      [
+        [
+          "hill",
+          "Band"
+        ],
+        "HBA"
+      ]
+    ]
+  },
+  {
+    "id": "text_replace_route",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(raw: str) {\n    print(raw);\n    print(\"Trip: \", text.replace(raw, \"/\", \" to \"))\n}\n",
+    "cases": [
+      [
+        [
+          "Port/Hill"
+        ],
+        "Port/Hill\nTrip: Port to Hill"
+      ],
+      [
+        [
+          "Pier/Inn/Sea"
+        ],
+        "Pier/Inn/Sea\nTrip: Pier to Inn to Sea"
+      ],
+      [
+        [
+          "Oak"
+        ],
+        "Oak\nTrip: Oak"
+      ]
+    ]
+  },
+  {
+    "id": "text_replace_phrase",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(raw: str) {\n    print(raw);\n    print(\"Title: \", text.replace(raw, \"_\", \" \"))\n}\n",
+    "cases": [
+      [
+        [
+          "Blue_Sky"
+        ],
+        "Blue_Sky\nTitle: Blue Sky"
+      ],
+      [
+        [
+          "A_Big_Day"
+        ],
+        "A_Big_Day\nTitle: A Big Day"
+      ],
+      [
+        [
+          "Stars"
+        ],
+        "Stars\nTitle: Stars"
+      ]
+    ]
+  },
+  {
+    "id": "text_replace_shop",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(raw: str) {\n    print(raw);\n    print(\"New: \", text.replace(raw, \"red\", \"blue\"))\n}\n",
+    "cases": [
+      [
+        [
+          "red pen"
+        ],
+        "red pen\nNew: blue pen"
+      ],
+      [
+        [
+          "Red cap"
+        ],
+        "Red cap\nNew: Red cap"
+      ],
+      [
+        [
+          "red or red"
+        ],
+        "red or red\nNew: blue or blue"
+      ]
+    ]
+  },
+  {
+    "id": "text_replace_phone",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(raw: str) {\n    print(raw);\n    print(\"Digits: \", text.replace(raw, \"-\", \"\"))\n}\n",
+    "cases": [
+      [
+        [
+          "12-34"
+        ],
+        "12-34\nDigits: 1234"
+      ],
+      [
+        [
+          "88-3-15"
+        ],
+        "88-3-15\nDigits: 88315"
+      ],
+      [
+        [
+          "7089"
+        ],
+        "7089\nDigits: 7089"
+      ]
+    ]
+  },
+  {
+    "id": "text_repeat_rating",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(count: i64) {\n    let marks = text.repeat(\"*\", count);\n    print(\"Rated [\", marks, \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "Rated [****]"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Rated [*]"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Rated []"
+      ]
+    ]
+  },
+  {
+    "id": "text_repeat_meter",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(count: i64) {\n    let marks = text.repeat(\"=\", count);\n    print(\"Power |\", marks, \"|\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Power ||"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Power |==|"
+      ],
+      [
+        [
+          "6"
+        ],
+        "Power |======|"
+      ]
+    ]
+  },
+  {
+    "id": "text_repeat_lap",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(count: i64) {\n    let marks = text.repeat(\"+\", count);\n    print(\"Laps (\", marks, \")\")\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "Laps (++)"
+      ],
+      [
+        [
+          "5"
+        ],
+        "Laps (+++++)"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Laps (+)"
+      ]
+    ]
+  },
+  {
+    "id": "text_repeat_bowls",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(count: i64) {\n    let marks = text.repeat(\"o\", count);\n    print(\"Bowls [\", marks, \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "Bowls [ooo]"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Bowls []"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Bowls [oo]"
+      ]
+    ]
+  },
+  {
+    "id": "text_length_name",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(word: str) {\n    print(\"Name length \", text.chars(word));\n    print(\"Bytes \", text.bytes(word))\n}\n",
+    "cases": [
+      [
+        [
+          "Iris"
+        ],
+        "Name length 4\nBytes 4"
+      ],
+      [
+        [
+          "Noël"
+        ],
+        "Name length 4\nBytes 5"
+      ],
+      [
+        [
+          "André"
+        ],
+        "Name length 5\nBytes 6"
+      ]
+    ]
+  },
+  {
+    "id": "text_length_menu",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(word: str) {\n    print(\"Chars=\", text.chars(word));\n    print(\"Bytes=\", text.bytes(word))\n}\n",
+    "cases": [
+      [
+        [
+          "café"
+        ],
+        "Chars=4\nBytes=5"
+      ],
+      [
+        [
+          "soup"
+        ],
+        "Chars=4\nBytes=4"
+      ],
+      [
+        [
+          "thé"
+        ],
+        "Chars=3\nBytes=4"
+      ]
+    ]
+  },
+  {
+    "id": "text_length_city",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(word: str) {\n    print(\"Letters: \", text.chars(word));\n    print(\"Storage: \", text.bytes(word))\n}\n",
+    "cases": [
+      [
+        [
+          "Zürich"
+        ],
+        "Letters: 6\nStorage: 7"
+      ],
+      [
+        [
+          "Malmö"
+        ],
+        "Letters: 5\nStorage: 6"
+      ],
+      [
+        [
+          "Berlin"
+        ],
+        "Letters: 6\nStorage: 6"
+      ]
+    ]
+  },
+  {
+    "id": "text_length_item",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(word: str) {\n    print(\"Size \", text.chars(word));\n    print(\"UTF-8 \", text.bytes(word))\n}\n",
+    "cases": [
+      [
+        [
+          "cup"
+        ],
+        "Size 3\nUTF-8 3"
+      ],
+      [
+        [
+          "piñata"
+        ],
+        "Size 6\nUTF-8 7"
+      ],
+      [
+        [
+          "茶"
+        ],
+        "Size 1\nUTF-8 3"
+      ]
+    ]
+  },
+  {
+    "id": "text_contains_sale",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    print(\"On sale? \", text.contains(line, \"SALE\"))\n}\n",
+    "cases": [
+      [
+        [
+          "SALE today"
+        ],
+        "On sale? true"
+      ],
+      [
+        [
+          "Sale now"
+        ],
+        "On sale? false"
+      ],
+      [
+        [
+          "End of SALE"
+        ],
+        "On sale? true"
+      ]
+    ]
+  },
+  {
+    "id": "text_contains_mail",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    print(\"Has @: \", text.contains(line, \"@\"))\n}\n",
+    "cases": [
+      [
+        [
+          "joe"
+        ],
+        "Has @: false"
+      ],
+      [
+        [
+          "jo@shop"
+        ],
+        "Has @: true"
+      ],
+      [
+        [
+          "staff@desk"
+        ],
+        "Has @: true"
+      ]
+    ]
+  },
+  {
+    "id": "text_contains_weather",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    print(\"Rain=\", text.contains(line, \"rain\"))\n}\n",
+    "cases": [
+      [
+        [
+          "rainy"
+        ],
+        "Rain=true"
+      ],
+      [
+        [
+          "Rain"
+        ],
+        "Rain=false"
+      ],
+      [
+        [
+          "sun and wind"
+        ],
+        "Rain=false"
+      ]
+    ]
+  },
+  {
+    "id": "text_contains_room",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    print(\"Room B2: \", text.contains(line, \"B2\"))\n}\n",
+    "cases": [
+      [
+        [
+          "B1, B2"
+        ],
+        "Room B2: true"
+      ],
+      [
+        [
+          "b2"
+        ],
+        "Room B2: false"
+      ],
+      [
+        [
+          "A1/B2/C3"
+        ],
+        "Room B2: true"
+      ]
+    ]
+  },
+  {
+    "id": "text_prefix_order",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tag: str) {\n    let kind = if text.starts_with(tag, \"P-\") { \"Pick up\" } else { \"Ship\" };\n    print(tag, \" - \", kind)\n}\n",
+    "cases": [
+      [
+        [
+          "P-129"
+        ],
+        "P-129 - Pick up"
+      ],
+      [
+        [
+          "S-12"
+        ],
+        "S-12 - Ship"
+      ],
+      [
+        [
+          "AP-2"
+        ],
+        "AP-2 - Ship"
+      ]
+    ]
+  },
+  {
+    "id": "text_prefix_seat",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tag: str) {\n    let kind = if text.starts_with(tag, \"VIP\") { \"Front\" } else { \"Main\" };\n    print(tag, \" - \", kind)\n}\n",
+    "cases": [
+      [
+        [
+          "vip7"
+        ],
+        "vip7 - Main"
+      ],
+      [
+        [
+          "VIP5"
+        ],
+        "VIP5 - Front"
+      ],
+      [
+        [
+          "VIP-2"
+        ],
+        "VIP-2 - Front"
+      ]
+    ]
+  },
+  {
+    "id": "text_prefix_tool",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tag: str) {\n    let kind = if text.starts_with(tag, \"R/\") { \"Return\" } else { \"Store\" };\n    print(tag, \" - \", kind)\n}\n",
+    "cases": [
+      [
+        [
+          "A/R/1"
+        ],
+        "A/R/1 - Store"
+      ],
+      [
+        [
+          "R/09"
+        ],
+        "R/09 - Return"
+      ],
+      [
+        [
+          "r/11"
+        ],
+        "r/11 - Store"
+      ]
+    ]
+  },
+  {
+    "id": "text_prefix_ticket",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tag: str) {\n    let kind = if text.starts_with(tag, \"Kid\") { \"Child\" } else { \"Adult\" };\n    print(tag, \" - \", kind)\n}\n",
+    "cases": [
+      [
+        [
+          "Kid12"
+        ],
+        "Kid12 - Child"
+      ],
+      [
+        [
+          "BigKid"
+        ],
+        "BigKid - Adult"
+      ],
+      [
+        [
+          "Kid03"
+        ],
+        "Kid03 - Child"
+      ]
+    ]
+  },
+  {
+    "id": "text_suffix_song",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(file: str) {\n    let ok = text.ends_with(text.lower(file), \".mp3\");\n    print(file);\n    print(\"Song? \", ok)\n}\n",
+    "cases": [
+      [
+        [
+          "solo.MP3"
+        ],
+        "solo.MP3\nSong? true"
+      ],
+      [
+        [
+          "band.mp3.old"
+        ],
+        "band.mp3.old\nSong? false"
+      ],
+      [
+        [
+          "Rain.mp3"
+        ],
+        "Rain.mp3\nSong? true"
+      ]
+    ]
+  },
+  {
+    "id": "text_suffix_print",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(file: str) {\n    let ok = text.ends_with(text.lower(file), \".pdf\");\n    print(file);\n    print(\"Document? \", ok)\n}\n",
+    "cases": [
+      [
+        [
+          "Book.Pdf"
+        ],
+        "Book.Pdf\nDocument? true"
+      ],
+      [
+        [
+          "log.txt"
+        ],
+        "log.txt\nDocument? false"
+      ],
+      [
+        [
+          "pdf"
+        ],
+        "pdf\nDocument? false"
+      ]
+    ]
+  },
+  {
+    "id": "text_suffix_art",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(file: str) {\n    let ok = text.ends_with(text.lower(file), \".png\");\n    print(file);\n    print(\"Image? \", ok)\n}\n",
+    "cases": [
+      [
+        [
+          "photo.jpg"
+        ],
+        "photo.jpg\nImage? false"
+      ],
+      [
+        [
+          "fish.pNg"
+        ],
+        "fish.pNg\nImage? true"
+      ],
+      [
+        [
+          "Moon.PNG"
+        ],
+        "Moon.PNG\nImage? true"
+      ]
+    ]
+  },
+  {
+    "id": "text_suffix_sheet",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(file: str) {\n    let ok = text.ends_with(text.lower(file), \".csv\");\n    print(file);\n    print(\"Table? \", ok)\n}\n",
+    "cases": [
+      [
+        [
+          "data.csv"
+        ],
+        "data.csv\nTable? true"
+      ],
+      [
+        [
+          "CSV.txt"
+        ],
+        "CSV.txt\nTable? false"
+      ],
+      [
+        [
+          "count.CSV"
+        ],
+        "count.CSV\nTable? true"
+      ]
+    ]
+  },
+  {
+    "id": "text_split_train",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    let mut parts: [str] = text.split(line, \"/\");\n    print(\"Stops: \", len(parts));\n    print(\"First: \", parts[0])\n}\n",
+    "cases": [
+      [
+        [
+          "Hill/Elm/Park"
+        ],
+        "Stops: 3\nFirst: Hill"
+      ],
+      [
+        [
+          "Bay"
+        ],
+        "Stops: 1\nFirst: Bay"
+      ],
+      [
+        [
+          "Lake/Home"
+        ],
+        "Stops: 2\nFirst: Lake"
+      ]
+    ]
+  },
+  {
+    "id": "text_split_team",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    let mut parts: [str] = text.split(line, \",\");\n    print(\"Players: \", len(parts));\n    print(\"First: \", parts[0])\n}\n",
+    "cases": [
+      [
+        [
+          "Sam,Max"
+        ],
+        "Players: 2\nFirst: Sam"
+      ],
+      [
+        [
+          "Eve,Ben,Jo,Kay"
+        ],
+        "Players: 4\nFirst: Eve"
+      ],
+      [
+        [
+          "Kim"
+        ],
+        "Players: 1\nFirst: Kim"
+      ]
+    ]
+  },
+  {
+    "id": "text_split_folder",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    let mut parts: [str] = text.split(line, \" > \");\n    print(\"Levels: \", len(parts));\n    print(\"First: \", parts[0])\n}\n",
+    "cases": [
+      [
+        [
+          "Food > Bread"
+        ],
+        "Levels: 2\nFirst: Food"
+      ],
+      [
+        [
+          "Tools"
+        ],
+        "Levels: 1\nFirst: Tools"
+      ],
+      [
+        [
+          "Art > Ink > Red"
+        ],
+        "Levels: 3\nFirst: Art"
+      ]
+    ]
+  },
+  {
+    "id": "text_split_menu",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(line: str) {\n    let mut parts: [str] = text.split(line, \"|\");\n    print(\"Dishes: \", len(parts));\n    print(\"First: \", parts[0])\n}\n",
+    "cases": [
+      [
+        [
+          "Rice|Peas|Pie"
+        ],
+        "Dishes: 3\nFirst: Rice"
+      ],
+      [
+        [
+          "Soup|Roll"
+        ],
+        "Dishes: 2\nFirst: Soup"
+      ],
+      [
+        [
+          "Pasta"
+        ],
+        "Dishes: 1\nFirst: Pasta"
+      ]
+    ]
+  },
+  {
+    "id": "text_swap_game",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(a: str, b: str) {\n    let first = text.join([a, \" vs \", b]);\n    let second = text.join([b, \" vs \", a]);\n    print(\"Match 1: \", first);\n    print(\"Match 2: \", second)\n}\n",
+    "cases": [
+      [
+        [
+          "Red",
+          "Blue"
+        ],
+        "Match 1: Red vs Blue\nMatch 2: Blue vs Red"
+      ],
+      [
+        [
+          "Lions",
+          "Cats"
+        ],
+        "Match 1: Lions vs Cats\nMatch 2: Cats vs Lions"
+      ],
+      [
+        [
+          "A",
+          "B"
+        ],
+        "Match 1: A vs B\nMatch 2: B vs A"
+      ]
+    ]
+  },
+  {
+    "id": "text_swap_trip",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(a: str, b: str) {\n    let first = text.join([a, \" -> \", b]);\n    let second = text.join([b, \" -> \", a]);\n    print(\"Shuttle 1: \", first);\n    print(\"Shuttle 2: \", second)\n}\n",
+    "cases": [
+      [
+        [
+          "Zoo",
+          "Hall"
+        ],
+        "Shuttle 1: Zoo -> Hall\nShuttle 2: Hall -> Zoo"
+      ],
+      [
+        [
+          "East",
+          "West"
+        ],
+        "Shuttle 1: East -> West\nShuttle 2: West -> East"
+      ],
+      [
+        [
+          "Hill",
+          "Mill"
+        ],
+        "Shuttle 1: Hill -> Mill\nShuttle 2: Mill -> Hill"
+      ]
+    ]
+  },
+  {
+    "id": "text_swap_pair",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(a: str, b: str) {\n    let first = text.join([a, \" & \", b]);\n    let second = text.join([b, \" & \", a]);\n    print(\"Dance 1: \", first);\n    print(\"Dance 2: \", second)\n}\n",
+    "cases": [
+      [
+        [
+          "Kay",
+          "Bo"
+        ],
+        "Dance 1: Kay & Bo\nDance 2: Bo & Kay"
+      ],
+      [
+        [
+          "Lee",
+          "Mia"
+        ],
+        "Dance 1: Lee & Mia\nDance 2: Mia & Lee"
+      ],
+      [
+        [
+          "Rob",
+          "May"
+        ],
+        "Dance 1: Rob & May\nDance 2: May & Rob"
+      ]
+    ]
+  },
+  {
+    "id": "text_swap_shift",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(a: str, b: str) {\n    let first = text.join([a, \" / \", b]);\n    let second = text.join([b, \" / \", a]);\n    print(\"Shifts 1: \", first);\n    print(\"Shifts 2: \", second)\n}\n",
+    "cases": [
+      [
+        [
+          "Ben",
+          "Eli"
+        ],
+        "Shifts 1: Ben / Eli\nShifts 2: Eli / Ben"
+      ],
+      [
+        [
+          "Jo",
+          "Ari"
+        ],
+        "Shifts 1: Jo / Ari\nShifts 2: Ari / Jo"
+      ],
+      [
+        [
+          "Uma",
+          "Max"
+        ],
+        "Shifts 1: Uma / Max\nShifts 2: Max / Uma"
+      ]
+    ]
+  },
+  {
+    "id": "text_match_fare",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(choice: str) {\n    let option = text.lower(text.trim(choice));\n    print(if option == \"child\" { \"$2\" } else { \"$5\" })\n}\n",
+    "cases": [
+      [
+        [
+          " Child "
+        ],
+        "$2"
+      ],
+      [
+        [
+          "adult"
+        ],
+        "$5"
+      ],
+      [
+        [
+          "CHILD"
+        ],
+        "$2"
+      ]
+    ]
+  },
+  {
+    "id": "text_match_cup",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(choice: str) {\n    let option = text.lower(text.trim(choice));\n    print(if option == \"large\" { \"16 oz\" } else { \"8 oz\" })\n}\n",
+    "cases": [
+      [
+        [
+          "small "
+        ],
+        "8 oz"
+      ],
+      [
+        [
+          "LaRge"
+        ],
+        "16 oz"
+      ],
+      [
+        [
+          " mini"
+        ],
+        "8 oz"
+      ]
+    ]
+  },
+  {
+    "id": "text_match_plan",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(choice: str) {\n    let option = text.lower(text.trim(choice));\n    print(if option == \"basic\" { \"One desk\" } else { \"Two desks\" })\n}\n",
+    "cases": [
+      [
+        [
+          "BASIC"
+        ],
+        "One desk"
+      ],
+      [
+        [
+          " Basic"
+        ],
+        "One desk"
+      ],
+      [
+        [
+          "team "
+        ],
+        "Two desks"
+      ]
+    ]
+  },
+  {
+    "id": "text_match_bin",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(choice: str) {\n    let option = text.lower(text.trim(choice));\n    print(if option == \"glass\" { \"Green\" } else { \"Blue\" })\n}\n",
+    "cases": [
+      [
+        [
+          " paper"
+        ],
+        "Blue"
+      ],
+      [
+        [
+          "Glass "
+        ],
+        "Green"
+      ],
+      [
+        [
+          "tin"
+        ],
+        "Blue"
+      ]
+    ]
+  },
+  {
+    "id": "text_case_food",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str, loud: bool) {\n    let sign = if loud { text.upper(title) } else { text.lower(title) };\n    print(\"Order: \", sign, \"!\")\n}\n",
+    "cases": [
+      [
+        [
+          "Soup",
+          "false"
+        ],
+        "Order: soup!"
+      ],
+      [
+        [
+          "Pita",
+          "true"
+        ],
+        "Order: PITA!"
+      ],
+      [
+        [
+          "Jam",
+          "true"
+        ],
+        "Order: JAM!"
+      ]
+    ]
+  },
+  {
+    "id": "text_case_event",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str, loud: bool) {\n    let sign = if loud { text.upper(title) } else { text.lower(title) };\n    print(\"Next: \", sign, \".\")\n}\n",
+    "cases": [
+      [
+        [
+          "Jazz",
+          "true"
+        ],
+        "Next: JAZZ."
+      ],
+      [
+        [
+          "Open Mic",
+          "false"
+        ],
+        "Next: open mic."
+      ],
+      [
+        [
+          "Solo",
+          "false"
+        ],
+        "Next: solo."
+      ]
+    ]
+  },
+  {
+    "id": "text_case_shop",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str, loud: bool) {\n    let sign = if loud { text.upper(title) } else { text.lower(title) };\n    print(\"Store [\", sign, \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          "Big Hut",
+          "false"
+        ],
+        "Store [big hut]"
+      ],
+      [
+        [
+          "Pine",
+          "true"
+        ],
+        "Store [PINE]"
+      ],
+      [
+        [
+          "Books",
+          "true"
+        ],
+        "Store [BOOKS]"
+      ]
+    ]
+  },
+  {
+    "id": "text_case_ride",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(title: str, loud: bool) {\n    let sign = if loud { text.upper(title) } else { text.lower(title) };\n    print(\"Bus to \", sign, \"!\")\n}\n",
+    "cases": [
+      [
+        [
+          "Rock Hill",
+          "true"
+        ],
+        "Bus to ROCK HILL!"
+      ],
+      [
+        [
+          "Town",
+          "false"
+        ],
+        "Bus to town!"
+      ],
+      [
+        [
+          "Bay",
+          "false"
+        ],
+        "Bus to bay!"
+      ]
+    ]
+  },
+  {
+    "id": "text_limit_badge",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    let extra = if text.chars(value) > 4 { \".\" } else { \"\" };\n    print(\"Name: \", text.slice(value, 0, 4), extra)\n}\n",
+    "cases": [
+      [
+        [
+          "May"
+        ],
+        "Name: May"
+      ],
+      [
+        [
+          "Rosie"
+        ],
+        "Name: Rosi."
+      ],
+      [
+        [
+          "Anne"
+        ],
+        "Name: Anne"
+      ]
+    ]
+  },
+  {
+    "id": "text_limit_title",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    let extra = if text.chars(value) > 8 { \"...\" } else { \"\" };\n    print(\"Book: \", text.slice(value, 0, 8), extra)\n}\n",
+    "cases": [
+      [
+        [
+          "The Snow"
+        ],
+        "Book: The Snow"
+      ],
+      [
+        [
+          "One Fine Day"
+        ],
+        "Book: One Fine..."
+      ],
+      [
+        [
+          "Sun"
+        ],
+        "Book: Sun"
+      ]
+    ]
+  },
+  {
+    "id": "text_limit_label",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    let extra = if text.chars(value) > 3 { \"*\" } else { \"\" };\n    print(\"Bin \", text.slice(value, 0, 3), extra)\n}\n",
+    "cases": [
+      [
+        [
+          "Paper"
+        ],
+        "Bin Pap*"
+      ],
+      [
+        [
+          "ID"
+        ],
+        "Bin ID"
+      ],
+      [
+        [
+          "Ink"
+        ],
+        "Bin Ink"
+      ]
+    ]
+  },
+  {
+    "id": "text_limit_preview",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(value: str) {\n    let extra = if text.chars(value) > 6 { \"...\" } else { \"\" };\n    print(\"Note: \", text.slice(value, 0, 6), extra)\n}\n",
+    "cases": [
+      [
+        [
+          "Come by"
+        ],
+        "Note: Come b..."
+      ],
+      [
+        [
+          "Wait"
+        ],
+        "Note: Wait"
+      ],
+      [
+        [
+          "At six"
+        ],
+        "Note: At six"
+      ]
+    ]
+  },
+  {
+    "id": "flow_wind",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(wind: u32) {\n    if wind > 20 {\n        print(\"Stay ashore\")\n    } else {\n        print(\"Sail\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "17"
+        ],
+        "Sail"
+      ],
+      [
+        [
+          "22"
+        ],
+        "Stay ashore"
+      ],
+      [
+        [
+          "20"
+        ],
+        "Sail"
+      ]
+    ]
+  },
+  {
+    "id": "flow_noise",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(noise: u32) {\n    if noise > 65 {\n        print(\"Lower the volume\")\n    } else {\n        print(\"Keep playing\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "62"
+        ],
+        "Keep playing"
+      ],
+      [
+        [
+          "67"
+        ],
+        "Lower the volume"
+      ],
+      [
+        [
+          "65"
+        ],
+        "Keep playing"
+      ]
+    ]
+  },
+  {
+    "id": "flow_height",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(height: u32) {\n    if height > 12 {\n        print(\"Use the tunnel bypass\")\n    } else {\n        print(\"Enter the tunnel\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "9"
+        ],
+        "Enter the tunnel"
+      ],
+      [
+        [
+          "14"
+        ],
+        "Use the tunnel bypass"
+      ],
+      [
+        [
+          "12"
+        ],
+        "Enter the tunnel"
+      ]
+    ]
+  },
+  {
+    "id": "flow_pages",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(pages: u32) {\n    if pages > 30 {\n        print(\"Use a binder\")\n    } else {\n        print(\"Staple\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "27"
+        ],
+        "Staple"
+      ],
+      [
+        [
+          "32"
+        ],
+        "Use a binder"
+      ],
+      [
+        [
+          "30"
+        ],
+        "Staple"
+      ]
+    ]
+  },
+  {
+    "id": "flow_beads",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(beads: u32) {\n    let missing = if beads < 18 { 18 - beads } else { 0 };\n    print(\"Beads needed\");\n    print(missing)\n}\n",
+    "cases": [
+      [
+        [
+          "18"
+        ],
+        "Beads needed\n0"
+      ],
+      [
+        [
+          "14"
+        ],
+        "Beads needed\n4"
+      ],
+      [
+        [
+          "19"
+        ],
+        "Beads needed\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_signatures",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(signatures: u32) {\n    let missing = if signatures < 25 { 25 - signatures } else { 0 };\n    print(\"Signatures left\");\n    print(missing)\n}\n",
+    "cases": [
+      [
+        [
+          "25"
+        ],
+        "Signatures left\n0"
+      ],
+      [
+        [
+          "21"
+        ],
+        "Signatures left\n4"
+      ],
+      [
+        [
+          "26"
+        ],
+        "Signatures left\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_stamps",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(stamps: u32) {\n    let missing = if stamps < 10 { 10 - stamps } else { 0 };\n    print(\"Stamps to collect\");\n    print(missing)\n}\n",
+    "cases": [
+      [
+        [
+          "10"
+        ],
+        "Stamps to collect\n0"
+      ],
+      [
+        [
+          "6"
+        ],
+        "Stamps to collect\n4"
+      ],
+      [
+        [
+          "11"
+        ],
+        "Stamps to collect\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_volunteers",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(volunteers: u32) {\n    let missing = if volunteers < 8 { 8 - volunteers } else { 0 };\n    print(\"Open slots\");\n    print(missing)\n}\n",
+    "cases": [
+      [
+        [
+          "8"
+        ],
+        "Open slots\n0"
+      ],
+      [
+        [
+          "4"
+        ],
+        "Open slots\n4"
+      ],
+      [
+        [
+          "9"
+        ],
+        "Open slots\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_route",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(route: str) {\n    let platform = if route == \"Blue\" { 2 } else { 5 };\n    print(platform)\n}\n",
+    "cases": [
+      [
+        [
+          "Blue"
+        ],
+        "2"
+      ],
+      [
+        [
+          "Green"
+        ],
+        "5"
+      ],
+      [
+        [
+          "blue"
+        ],
+        "5"
+      ]
+    ]
+  },
+  {
+    "id": "flow_size",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(size: str) {\n    let scoops = if size == \"Large\" { 3 } else { 1 };\n    print(scoops)\n}\n",
+    "cases": [
+      [
+        [
+          "Large"
+        ],
+        "3"
+      ],
+      [
+        [
+          "Small"
+        ],
+        "1"
+      ],
+      [
+        [
+          "large"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "flow_edition",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(edition: str) {\n    let tracks = if edition == \"Deluxe\" { 16 } else { 10 };\n    print(tracks)\n}\n",
+    "cases": [
+      [
+        [
+          "Deluxe"
+        ],
+        "16"
+      ],
+      [
+        [
+          "Basic"
+        ],
+        "10"
+      ],
+      [
+        [
+          "deluxe"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "flow_day",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(day: str) {\n    let opening_hour = if day == \"Sunday\" { 11 } else { 9 };\n    print(opening_hour)\n}\n",
+    "cases": [
+      [
+        [
+          "Sunday"
+        ],
+        "11"
+      ],
+      [
+        [
+          "Friday"
+        ],
+        "9"
+      ],
+      [
+        [
+          "sunday"
+        ],
+        "9"
+      ]
+    ]
+  },
+  {
+    "id": "flow_prints",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(prints: u32, glossy: bool) {\n    let rate = if glossy { 5 } else { 3 };\n    print(prints * rate)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "false"
+        ],
+        "9"
+      ],
+      [
+        [
+          "3",
+          "true"
+        ],
+        "15"
+      ],
+      [
+        [
+          "5",
+          "true"
+        ],
+        "25"
+      ]
+    ]
+  },
+  {
+    "id": "flow_laps",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(laps: u32, short_course: bool) {\n    let rate = if short_course { 25 } else { 50 };\n    print(laps * rate)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "false"
+        ],
+        "150"
+      ],
+      [
+        [
+          "3",
+          "true"
+        ],
+        "75"
+      ],
+      [
+        [
+          "5",
+          "true"
+        ],
+        "125"
+      ]
+    ]
+  },
+  {
+    "id": "flow_nights",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(nights: u32, camping: bool) {\n    let rate = if camping { 15 } else { 40 };\n    print(nights * rate)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "false"
+        ],
+        "120"
+      ],
+      [
+        [
+          "3",
+          "true"
+        ],
+        "45"
+      ],
+      [
+        [
+          "5",
+          "true"
+        ],
+        "75"
+      ]
+    ]
+  },
+  {
+    "id": "flow_trips",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(trips: u32, student: bool) {\n    let rate = if student { 2 } else { 4 };\n    print(trips * rate)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "false"
+        ],
+        "12"
+      ],
+      [
+        [
+          "3",
+          "true"
+        ],
+        "6"
+      ],
+      [
+        [
+          "5",
+          "true"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "flow_cups",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cups: u32, runners: u32) {\n    if cups >= runners {\n        print(\"Extra cups\");\n        print(cups - runners)\n    } else {\n        print(\"Bring more cups\");\n        print(runners - cups)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "9"
+        ],
+        "Bring more cups\n3"
+      ],
+      [
+        [
+          "12",
+          "10"
+        ],
+        "Extra cups\n2"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "Extra cups\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_desks",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(desks: u32, students: u32) {\n    if desks >= students {\n        print(\"Empty desks\");\n        print(desks - students)\n    } else {\n        print(\"Missing desks\");\n        print(students - desks)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "9"
+        ],
+        "Missing desks\n3"
+      ],
+      [
+        [
+          "12",
+          "10"
+        ],
+        "Empty desks\n2"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "Empty desks\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_cash",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cash: u32, bill: u32) {\n    if cash >= bill {\n        print(\"Change\");\n        print(cash - bill)\n    } else {\n        print(\"Balance due\");\n        print(bill - cash)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "9"
+        ],
+        "Balance due\n3"
+      ],
+      [
+        [
+          "12",
+          "10"
+        ],
+        "Change\n2"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "Change\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_beds",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(beds: u32, guests: u32) {\n    if beds >= guests {\n        print(\"Vacancies\");\n        print(beds - guests)\n    } else {\n        print(\"Guests without beds\");\n        print(guests - beds)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "9"
+        ],
+        "Guests without beds\n3"
+      ],
+      [
+        [
+          "12",
+          "10"
+        ],
+        "Vacancies\n2"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "Vacancies\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_raining",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(raining: bool, heat: u32) {\n    let special = raining || heat >= 32;\n    print(if special { \"Practice indoors\" } else { \"Use the field\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "30"
+        ],
+        "Practice indoors"
+      ],
+      [
+        [
+          "false",
+          "32"
+        ],
+        "Practice indoors"
+      ],
+      [
+        [
+          "false",
+          "31"
+        ],
+        "Use the field"
+      ]
+    ]
+  },
+  {
+    "id": "flow_fragile",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(fragile: bool, weight: u32) {\n    let special = fragile || weight >= 15;\n    print(if special { \"Hand carry\" } else { \"Use conveyor\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "13"
+        ],
+        "Hand carry"
+      ],
+      [
+        [
+          "false",
+          "15"
+        ],
+        "Hand carry"
+      ],
+      [
+        [
+          "false",
+          "14"
+        ],
+        "Use conveyor"
+      ]
+    ]
+  },
+  {
+    "id": "flow_sold_out",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(sold_out: bool, hour: u32) {\n    let special = sold_out || hour >= 18;\n    print(if special { \"Close the stand\" } else { \"Keep selling\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "16"
+        ],
+        "Close the stand"
+      ],
+      [
+        [
+          "false",
+          "18"
+        ],
+        "Close the stand"
+      ],
+      [
+        [
+          "false",
+          "17"
+        ],
+        "Keep selling"
+      ]
+    ]
+  },
+  {
+    "id": "flow_holiday",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(holiday: bool, group_size: u32) {\n    let special = holiday || group_size >= 6;\n    print(if special { \"Book ahead\" } else { \"Walk in\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "4"
+        ],
+        "Book ahead"
+      ],
+      [
+        [
+          "false",
+          "6"
+        ],
+        "Book ahead"
+      ],
+      [
+        [
+          "false",
+          "5"
+        ],
+        "Walk in"
+      ]
+    ]
+  },
+  {
+    "id": "flow_score",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(name: str, auditioned: bool, score: u32) {\n    if auditioned && score >= 75 {\n        print(name)\n    } else {\n        print(\"Try again\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Mila",
+          "true",
+          "74"
+        ],
+        "Try again"
+      ],
+      [
+        [
+          "Tao",
+          "true",
+          "75"
+        ],
+        "Tao"
+      ],
+      [
+        [
+          "Iris",
+          "false",
+          "78"
+        ],
+        "Try again"
+      ]
+    ]
+  },
+  {
+    "id": "flow_age",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(name: str, registered: bool, age: u32) {\n    if registered && age >= 16 {\n        print(name)\n    } else {\n        print(\"Check entry\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Mila",
+          "true",
+          "15"
+        ],
+        "Check entry"
+      ],
+      [
+        [
+          "Tao",
+          "true",
+          "16"
+        ],
+        "Tao"
+      ],
+      [
+        [
+          "Iris",
+          "false",
+          "19"
+        ],
+        "Check entry"
+      ]
+    ]
+  },
+  {
+    "id": "flow_lessons",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(name: str, paid: bool, lessons: u32) {\n    if paid && lessons >= 5 {\n        print(name)\n    } else {\n        print(\"Pending\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Mila",
+          "true",
+          "4"
+        ],
+        "Pending"
+      ],
+      [
+        [
+          "Tao",
+          "true",
+          "5"
+        ],
+        "Tao"
+      ],
+      [
+        [
+          "Iris",
+          "false",
+          "8"
+        ],
+        "Pending"
+      ]
+    ]
+  },
+  {
+    "id": "flow_hours",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(name: str, available: bool, hours: u32) {\n    if available && hours >= 4 {\n        print(name)\n    } else {\n        print(\"Find another guide\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Mila",
+          "true",
+          "3"
+        ],
+        "Find another guide"
+      ],
+      [
+        [
+          "Tao",
+          "true",
+          "4"
+        ],
+        "Tao"
+      ],
+      [
+        [
+          "Iris",
+          "false",
+          "7"
+        ],
+        "Find another guide"
+      ]
+    ]
+  },
+  {
+    "id": "flow_eggs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(eggs: u32) {\n    let result = if eggs % 6 == 0 { \"Full cartons\" } else { \"Loose eggs\" };\n    print(result);\n    print(eggs / 6)\n}\n",
+    "cases": [
+      [
+        [
+          "18"
+        ],
+        "Full cartons\n3"
+      ],
+      [
+        [
+          "7"
+        ],
+        "Loose eggs\n1"
+      ],
+      [
+        [
+          "12"
+        ],
+        "Full cartons\n2"
+      ]
+    ]
+  },
+  {
+    "id": "flow_players",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(players: u32) {\n    let result = if players % 2 == 0 { \"All paired\" } else { \"One waiting\" };\n    print(result);\n    print(players / 2)\n}\n",
+    "cases": [
+      [
+        [
+          "6"
+        ],
+        "All paired\n3"
+      ],
+      [
+        [
+          "3"
+        ],
+        "One waiting\n1"
+      ],
+      [
+        [
+          "4"
+        ],
+        "All paired\n2"
+      ]
+    ]
+  },
+  {
+    "id": "flow_cards",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cards: u32) {\n    let result = if cards % 4 == 0 { \"Even deal\" } else { \"Cards left\" };\n    print(result);\n    print(cards / 4)\n}\n",
+    "cases": [
+      [
+        [
+          "12"
+        ],
+        "Even deal\n3"
+      ],
+      [
+        [
+          "5"
+        ],
+        "Cards left\n1"
+      ],
+      [
+        [
+          "8"
+        ],
+        "Even deal\n2"
+      ]
+    ]
+  },
+  {
+    "id": "flow_flowers",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(flowers: u32) {\n    let result = if flowers % 5 == 0 { \"Complete bouquets\" } else { \"Spare stems\" };\n    print(result);\n    print(flowers / 5)\n}\n",
+    "cases": [
+      [
+        [
+          "15"
+        ],
+        "Complete bouquets\n3"
+      ],
+      [
+        [
+          "6"
+        ],
+        "Spare stems\n1"
+      ],
+      [
+        [
+          "10"
+        ],
+        "Complete bouquets\n2"
+      ]
+    ]
+  },
+  {
+    "id": "flow_taxi_fare",
+    "kind": "read",
+    "task": "",
+    "source": "fn taxi_fare(count: u32, rate: u32) -> u32 !pure {\n    let subtotal = count * rate;\n    subtotal + 4\n}\n\nfn main(miles: u32, per_mile: u32) {\n    print(taxi_fare(miles, per_mile))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "6"
+        ],
+        "16"
+      ],
+      [
+        [
+          "5",
+          "3"
+        ],
+        "19"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "12"
+      ]
+    ]
+  },
+  {
+    "id": "flow_rental_cost",
+    "kind": "read",
+    "task": "",
+    "source": "fn rental_cost(count: u32, rate: u32) -> u32 !pure {\n    let subtotal = count * rate;\n    subtotal + 12\n}\n\nfn main(days: u32, daily_rate: u32) {\n    print(rental_cost(days, daily_rate))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "6"
+        ],
+        "24"
+      ],
+      [
+        [
+          "5",
+          "3"
+        ],
+        "27"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "20"
+      ]
+    ]
+  },
+  {
+    "id": "flow_ticket_total",
+    "kind": "read",
+    "task": "",
+    "source": "fn ticket_total(count: u32, rate: u32) -> u32 !pure {\n    let subtotal = count * rate;\n    subtotal + 3\n}\n\nfn main(tickets: u32, price: u32) {\n    print(ticket_total(tickets, price))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "6"
+        ],
+        "15"
+      ],
+      [
+        [
+          "5",
+          "3"
+        ],
+        "18"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "11"
+      ]
+    ]
+  },
+  {
+    "id": "flow_print_bill",
+    "kind": "read",
+    "task": "",
+    "source": "fn print_bill(count: u32, rate: u32) -> u32 !pure {\n    let subtotal = count * rate;\n    subtotal + 6\n}\n\nfn main(copies: u32, unit_cost: u32) {\n    print(print_bill(copies, unit_cost))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "6"
+        ],
+        "18"
+      ],
+      [
+        [
+          "5",
+          "3"
+        ],
+        "21"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "14"
+      ]
+    ]
+  },
+  {
+    "id": "flow_can_bake",
+    "kind": "read",
+    "task": "",
+    "source": "fn can_bake(stock: u32, count: u32) -> bool !pure {\n    stock >= count * 3\n}\n\nfn main(cakes: u32, eggs: u32) {\n    let enough = can_bake(eggs, cakes);\n    print(enough)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "5"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3",
+          "9"
+        ],
+        "true"
+      ],
+      [
+        [
+          "1",
+          "5"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "flow_can_pack",
+    "kind": "read",
+    "task": "",
+    "source": "fn can_pack(stock: u32, count: u32) -> bool !pure {\n    stock >= count * 4\n}\n\nfn main(kits: u32, pencils: u32) {\n    let enough = can_pack(pencils, kits);\n    print(enough)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "7"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3",
+          "12"
+        ],
+        "true"
+      ],
+      [
+        [
+          "1",
+          "6"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "flow_can_plant",
+    "kind": "read",
+    "task": "",
+    "source": "fn can_plant(stock: u32, count: u32) -> bool !pure {\n    stock >= count * 6\n}\n\nfn main(rows: u32, seeds: u32) {\n    let enough = can_plant(seeds, rows);\n    print(enough)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "11"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3",
+          "18"
+        ],
+        "true"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "flow_can_print",
+    "kind": "read",
+    "task": "",
+    "source": "fn can_print(stock: u32, count: u32) -> bool !pure {\n    stock >= count * 2\n}\n\nfn main(brochures: u32, sheets: u32) {\n    let enough = can_print(sheets, brochures);\n    print(enough)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "3"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3",
+          "6"
+        ],
+        "true"
+      ],
+      [
+        [
+          "1",
+          "4"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "flow_announce",
+    "kind": "read",
+    "task": "",
+    "source": "fn announce(name: str) -> str !pure {\n    text.join([\"Now playing \", name, \"!\"])\n}\n\nfn main(band: str) {\n    print(announce(band))\n}\n",
+    "cases": [
+      [
+        [
+          "Ember"
+        ],
+        "Now playing Ember!"
+      ],
+      [
+        [
+          "Sunlit"
+        ],
+        "Now playing Sunlit!"
+      ],
+      [
+        [
+          "Oak"
+        ],
+        "Now playing Oak!"
+      ]
+    ]
+  },
+  {
+    "id": "flow_greet",
+    "kind": "read",
+    "task": "",
+    "source": "fn greet(name: str) -> str !pure {\n    text.join([\"Welcome, \", name, \".\"])\n}\n\nfn main(guest: str) {\n    print(greet(guest))\n}\n",
+    "cases": [
+      [
+        [
+          "Nina"
+        ],
+        "Welcome, Nina."
+      ],
+      [
+        [
+          "Ali"
+        ],
+        "Welcome, Ali."
+      ],
+      [
+        [
+          "Jo"
+        ],
+        "Welcome, Jo."
+      ]
+    ]
+  },
+  {
+    "id": "flow_mark_case",
+    "kind": "read",
+    "task": "",
+    "source": "fn mark_case(name: str) -> str !pure {\n    text.join([\"Pack \", name, \" here\"])\n}\n\nfn main(instrument: str) {\n    print(mark_case(instrument))\n}\n",
+    "cases": [
+      [
+        [
+          "flute"
+        ],
+        "Pack flute here"
+      ],
+      [
+        [
+          "oboe"
+        ],
+        "Pack oboe here"
+      ],
+      [
+        [
+          "cello"
+        ],
+        "Pack cello here"
+      ]
+    ]
+  },
+  {
+    "id": "flow_signpost",
+    "kind": "read",
+    "task": "",
+    "source": "fn signpost(name: str) -> str !pure {\n    text.join([\"Next stop \", name, \" Station\"])\n}\n\nfn main(town: str) {\n    print(signpost(town))\n}\n",
+    "cases": [
+      [
+        [
+          "Cedar"
+        ],
+        "Next stop Cedar Station"
+      ],
+      [
+        [
+          "Aspen"
+        ],
+        "Next stop Aspen Station"
+      ],
+      [
+        [
+          "Elm"
+        ],
+        "Next stop Elm Station"
+      ]
+    ]
+  },
+  {
+    "id": "flow_delay",
+    "kind": "read",
+    "task": "",
+    "source": "fn delay(current: i32, baseline: i32) -> i32 !pure {\n    current - baseline\n}\n\nfn main(scheduled: i32, arrival: i32) {\n    print(\"Minutes late\");\n    print(delay(arrival, scheduled))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "12"
+        ],
+        "Minutes late\n4"
+      ],
+      [
+        [
+          "16",
+          "11"
+        ],
+        "Minutes late\n-5"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "Minutes late\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_profit",
+    "kind": "read",
+    "task": "",
+    "source": "fn profit(current: i32, baseline: i32) -> i32 !pure {\n    current - baseline\n}\n\nfn main(expenses: i32, income: i32) {\n    print(\"Net earnings\");\n    print(profit(income, expenses))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "12"
+        ],
+        "Net earnings\n4"
+      ],
+      [
+        [
+          "16",
+          "11"
+        ],
+        "Net earnings\n-5"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "Net earnings\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_rise",
+    "kind": "read",
+    "task": "",
+    "source": "fn rise(current: i32, baseline: i32) -> i32 !pure {\n    current - baseline\n}\n\nfn main(start: i32, finish: i32) {\n    print(\"Elevation change\");\n    print(rise(finish, start))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "12"
+        ],
+        "Elevation change\n4"
+      ],
+      [
+        [
+          "16",
+          "11"
+        ],
+        "Elevation change\n-5"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "Elevation change\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_swing",
+    "kind": "read",
+    "task": "",
+    "source": "fn swing(current: i32, baseline: i32) -> i32 !pure {\n    current - baseline\n}\n\nfn main(morning: i32, evening: i32) {\n    print(\"Temperature change\");\n    print(swing(evening, morning))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "12"
+        ],
+        "Temperature change\n4"
+      ],
+      [
+        [
+          "16",
+          "11"
+        ],
+        "Temperature change\n-5"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "Temperature change\n0"
+      ]
+    ]
+  },
+  {
+    "id": "flow_route_sign",
+    "kind": "read",
+    "task": "",
+    "source": "fn route_sign(flag: bool) -> str !pure {\n    if flag { \"Closed\" } else { \"Open\" }\n}\n\nfn main(trail: str, icy: bool) {\n    print(trail);\n    print(route_sign(icy))\n}\n",
+    "cases": [
+      [
+        [
+          "Ridge",
+          "true"
+        ],
+        "Ridge\nClosed"
+      ],
+      [
+        [
+          "Falls",
+          "false"
+        ],
+        "Falls\nOpen"
+      ],
+      [
+        [
+          "Gorge",
+          "false"
+        ],
+        "Gorge\nOpen"
+      ]
+    ]
+  },
+  {
+    "id": "flow_care",
+    "kind": "read",
+    "task": "",
+    "source": "fn care(flag: bool) -> str !pure {\n    if flag { \"Hand wash\" } else { \"Machine wash\" }\n}\n\nfn main(fabric: str, delicate: bool) {\n    print(fabric);\n    print(care(delicate))\n}\n",
+    "cases": [
+      [
+        [
+          "Silk",
+          "true"
+        ],
+        "Silk\nHand wash"
+      ],
+      [
+        [
+          "Cotton",
+          "false"
+        ],
+        "Cotton\nMachine wash"
+      ],
+      [
+        [
+          "Denim",
+          "false"
+        ],
+        "Denim\nMachine wash"
+      ]
+    ]
+  },
+  {
+    "id": "flow_status",
+    "kind": "read",
+    "task": "",
+    "source": "fn status(flag: bool) -> str !pure {\n    if flag { \"On loan\" } else { \"On shelf\" }\n}\n\nfn main(book: str, loaned: bool) {\n    print(book);\n    print(status(loaned))\n}\n",
+    "cases": [
+      [
+        [
+          "Voyage",
+          "true"
+        ],
+        "Voyage\nOn loan"
+      ],
+      [
+        [
+          "Sands",
+          "false"
+        ],
+        "Sands\nOn shelf"
+      ],
+      [
+        [
+          "Clouds",
+          "false"
+        ],
+        "Clouds\nOn shelf"
+      ]
+    ]
+  },
+  {
+    "id": "flow_review",
+    "kind": "read",
+    "task": "",
+    "source": "fn review(flag: bool) -> str !pure {\n    if flag { \"Publish\" } else { \"Revise\" }\n}\n\nfn main(project: str, ready: bool) {\n    print(project);\n    print(review(ready))\n}\n",
+    "cases": [
+      [
+        [
+          "Atlas",
+          "true"
+        ],
+        "Atlas\nPublish"
+      ],
+      [
+        [
+          "Beacon",
+          "false"
+        ],
+        "Beacon\nRevise"
+      ],
+      [
+        [
+          "Cove",
+          "false"
+        ],
+        "Cove\nRevise"
+      ]
+    ]
+  },
+  {
+    "id": "flow_minutes",
+    "kind": "read",
+    "task": "",
+    "source": "fn minutes(amount: u32) -> u32 !pure {\n    amount * 60\n}\n\nfn main(study_hours: u32, work_hours: u32) {\n    print(minutes(study_hours));\n    print(minutes(work_hours))\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1"
+        ],
+        "180\n60"
+      ],
+      [
+        [
+          "2",
+          "4"
+        ],
+        "120\n240"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "300\n120"
+      ]
+    ]
+  },
+  {
+    "id": "flow_inches",
+    "kind": "read",
+    "task": "",
+    "source": "fn inches(amount: u32) -> u32 !pure {\n    amount * 12\n}\n\nfn main(width_ft: u32, height_ft: u32) {\n    print(inches(width_ft));\n    print(inches(height_ft))\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1"
+        ],
+        "36\n12"
+      ],
+      [
+        [
+          "2",
+          "4"
+        ],
+        "24\n48"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "60\n24"
+      ]
+    ]
+  },
+  {
+    "id": "flow_days",
+    "kind": "read",
+    "task": "",
+    "source": "fn days(amount: u32) -> u32 !pure {\n    amount * 7\n}\n\nfn main(term_weeks: u32, break_weeks: u32) {\n    print(days(term_weeks));\n    print(days(break_weeks))\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1"
+        ],
+        "21\n7"
+      ],
+      [
+        [
+          "2",
+          "4"
+        ],
+        "14\n28"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "35\n14"
+      ]
+    ]
+  },
+  {
+    "id": "flow_ounces",
+    "kind": "read",
+    "task": "",
+    "source": "fn ounces(amount: u32) -> u32 !pure {\n    amount * 16\n}\n\nfn main(flour_lb: u32, sugar_lb: u32) {\n    print(ounces(flour_lb));\n    print(ounces(sugar_lb))\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1"
+        ],
+        "48\n16"
+      ],
+      [
+        [
+          "2",
+          "4"
+        ],
+        "32\n64"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "80\n32"
+      ]
+    ]
+  },
+  {
+    "id": "flow_ride_time",
+    "kind": "read",
+    "task": "",
+    "source": "fn ride_time(base: u32, include_extra: bool) -> u32 !pure {\n    let extra = if include_extra { 8 } else { 0 };\n    base + extra\n}\n\nfn main(minutes: u32, detour: bool) {\n    let total = ride_time(minutes, detour);\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "15",
+          "false"
+        ],
+        "15"
+      ],
+      [
+        [
+          "11",
+          "true"
+        ],
+        "19"
+      ],
+      [
+        [
+          "15",
+          "true"
+        ],
+        "23"
+      ]
+    ]
+  },
+  {
+    "id": "flow_order_total",
+    "kind": "read",
+    "task": "",
+    "source": "fn order_total(base: u32, include_extra: bool) -> u32 !pure {\n    let extra = if include_extra { 5 } else { 0 };\n    base + extra\n}\n\nfn main(bill: u32, delivery: bool) {\n    let total = order_total(bill, delivery);\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "15",
+          "false"
+        ],
+        "15"
+      ],
+      [
+        [
+          "11",
+          "true"
+        ],
+        "16"
+      ],
+      [
+        [
+          "15",
+          "true"
+        ],
+        "20"
+      ]
+    ]
+  },
+  {
+    "id": "flow_final_score",
+    "kind": "read",
+    "task": "",
+    "source": "fn final_score(base: u32, include_extra: bool) -> u32 !pure {\n    let extra = if include_extra { 10 } else { 0 };\n    base + extra\n}\n\nfn main(points: u32, bonus: bool) {\n    let total = final_score(points, bonus);\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "15",
+          "false"
+        ],
+        "15"
+      ],
+      [
+        [
+          "11",
+          "true"
+        ],
+        "21"
+      ],
+      [
+        [
+          "15",
+          "true"
+        ],
+        "25"
+      ]
+    ]
+  },
+  {
+    "id": "flow_cut_length",
+    "kind": "read",
+    "task": "",
+    "source": "fn cut_length(base: u32, include_extra: bool) -> u32 !pure {\n    let extra = if include_extra { 2 } else { 0 };\n    base + extra\n}\n\nfn main(width: u32, hem: bool) {\n    let total = cut_length(width, hem);\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "15",
+          "false"
+        ],
+        "15"
+      ],
+      [
+        [
+          "11",
+          "true"
+        ],
+        "13"
+      ],
+      [
+        [
+          "15",
+          "true"
+        ],
+        "17"
+      ]
+    ]
+  },
+  {
+    "id": "flow_vans_needed",
+    "kind": "read",
+    "task": "",
+    "source": "fn vans_needed(count: u32) -> u32 !pure {\n    let full = count / 8;\n    if count % 8 == 0 { full } else { full + 1 }\n}\n\nfn main(passengers: u32) {\n    print(vans_needed(passengers))\n}\n",
+    "cases": [
+      [
+        [
+          "9"
+        ],
+        "2"
+      ],
+      [
+        [
+          "24"
+        ],
+        "3"
+      ],
+      [
+        [
+          "7"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "flow_trays_needed",
+    "kind": "read",
+    "task": "",
+    "source": "fn trays_needed(count: u32) -> u32 !pure {\n    let full = count / 12;\n    if count % 12 == 0 { full } else { full + 1 }\n}\n\nfn main(muffins: u32) {\n    print(trays_needed(muffins))\n}\n",
+    "cases": [
+      [
+        [
+          "13"
+        ],
+        "2"
+      ],
+      [
+        [
+          "36"
+        ],
+        "3"
+      ],
+      [
+        [
+          "11"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "flow_pages_needed",
+    "kind": "read",
+    "task": "",
+    "source": "fn pages_needed(count: u32) -> u32 !pure {\n    let full = count / 6;\n    if count % 6 == 0 { full } else { full + 1 }\n}\n\nfn main(photos: u32) {\n    print(pages_needed(photos))\n}\n",
+    "cases": [
+      [
+        [
+          "7"
+        ],
+        "2"
+      ],
+      [
+        [
+          "18"
+        ],
+        "3"
+      ],
+      [
+        [
+          "5"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "flow_racks_needed",
+    "kind": "read",
+    "task": "",
+    "source": "fn racks_needed(count: u32) -> u32 !pure {\n    let full = count / 5;\n    if count % 5 == 0 { full } else { full + 1 }\n}\n\nfn main(bikes: u32) {\n    print(racks_needed(bikes))\n}\n",
+    "cases": [
+      [
+        [
+          "6"
+        ],
+        "2"
+      ],
+      [
+        [
+          "15"
+        ],
+        "3"
+      ],
+      [
+        [
+          "4"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "loop_visitors",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(adults: i32, children: i32) {\n    let mut visitors = 0;\n    for part in [adults, 3, children] {\n        visitors = visitors + part;\n    }\n    print(visitors)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2"
+        ],
+        "6"
+      ],
+      [
+        [
+          "4",
+          "0"
+        ],
+        "7"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "13"
+      ]
+    ]
+  },
+  {
+    "id": "loop_pages",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(intro: i32, appendix: i32) {\n    let mut pages = 0;\n    for part in [intro, 18, appendix] {\n        pages = pages + part;\n    }\n    print(pages)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2"
+        ],
+        "21"
+      ],
+      [
+        [
+          "19",
+          "0"
+        ],
+        "37"
+      ],
+      [
+        [
+          "5",
+          "20"
+        ],
+        "43"
+      ]
+    ]
+  },
+  {
+    "id": "loop_seats",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(front: i32, back: i32) {\n    let mut seats = 0;\n    for part in [front, 6, back] {\n        seats = seats + part;\n    }\n    print(seats)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2"
+        ],
+        "9"
+      ],
+      [
+        [
+          "7",
+          "0"
+        ],
+        "13"
+      ],
+      [
+        [
+          "5",
+          "8"
+        ],
+        "19"
+      ]
+    ]
+  },
+  {
+    "id": "loop_miles",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(morning: i32, evening: i32) {\n    let mut miles = 0;\n    for part in [morning, 4, evening] {\n        miles = miles + part;\n    }\n    print(miles)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2"
+        ],
+        "7"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "9"
+      ],
+      [
+        [
+          "5",
+          "6"
+        ],
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": "loop_runs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(goal: i32) {\n    let runs = [2, 5, 3, 5];\n    let mut count = 0;\n    for miles in runs {\n        if miles >= goal {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "4"
+      ],
+      [
+        [
+          "5"
+        ],
+        "2"
+      ],
+      [
+        [
+          "6"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_rooms",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(group: i32) {\n    let rooms = [6, 3, 8, 4];\n    let mut count = 0;\n    for seats in rooms {\n        if seats >= group {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "4"
+      ],
+      [
+        [
+          "8"
+        ],
+        "1"
+      ],
+      [
+        [
+          "9"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_trees",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(minimum: i32) {\n    let trees = [9, 12, 7];\n    let mut count = 0;\n    for height in trees {\n        if height >= minimum {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "7"
+        ],
+        "3"
+      ],
+      [
+        [
+          "12"
+        ],
+        "1"
+      ],
+      [
+        [
+          "13"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_jars",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(needed: i32) {\n    let jars = [1, 4, 4, 2, 3];\n    let mut count = 0;\n    for cups in jars {\n        if cups >= needed {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "5"
+      ],
+      [
+        [
+          "4"
+        ],
+        "2"
+      ],
+      [
+        [
+          "5"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_race",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(laps: i32) {\n    let mut most = laps;\n    for previous in [4, 7, 3] {\n        if previous > most {\n            most = previous;\n        }\n    }\n    print(most);\n    print(laps == most)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "7\nfalse"
+      ],
+      [
+        [
+          "7"
+        ],
+        "7\ntrue"
+      ],
+      [
+        [
+          "9"
+        ],
+        "9\ntrue"
+      ]
+    ]
+  },
+  {
+    "id": "loop_orchard",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(harvest: i32) {\n    let mut largest = harvest;\n    for previous in [12, 8, 9] {\n        if previous > largest {\n            largest = previous;\n        }\n    }\n    print(largest);\n    print(harvest == largest)\n}\n",
+    "cases": [
+      [
+        [
+          "7"
+        ],
+        "12\nfalse"
+      ],
+      [
+        [
+          "12"
+        ],
+        "12\ntrue"
+      ],
+      [
+        [
+          "14"
+        ],
+        "14\ntrue"
+      ]
+    ]
+  },
+  {
+    "id": "loop_class",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(score: i32) {\n    let mut best = score;\n    for previous in [6, 5, 8] {\n        if previous > best {\n            best = previous;\n        }\n    }\n    print(best);\n    print(score == best)\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "8\nfalse"
+      ],
+      [
+        [
+          "8"
+        ],
+        "8\ntrue"
+      ],
+      [
+        [
+          "10"
+        ],
+        "10\ntrue"
+      ]
+    ]
+  },
+  {
+    "id": "loop_weather",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(today: i32) {\n    let mut warmest = today;\n    for previous in [18, 22, 20] {\n        if previous > warmest {\n            warmest = previous;\n        }\n    }\n    print(warmest);\n    print(today == warmest)\n}\n",
+    "cases": [
+      [
+        [
+          "17"
+        ],
+        "22\nfalse"
+      ],
+      [
+        [
+          "22"
+        ],
+        "22\ntrue"
+      ],
+      [
+        [
+          "24"
+        ],
+        "24\ntrue"
+      ]
+    ]
+  },
+  {
+    "id": "loop_fare",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(adult: i32) {\n    let tickets = [2, 1, 3];\n    let rates = [1, adult, 3];\n    let mut fare = 0;\n    for i in 0..len(tickets) {\n        fare = fare + tickets[i] * rates[i];\n    }\n    print(fare)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "13"
+      ],
+      [
+        [
+          "5"
+        ],
+        "16"
+      ],
+      [
+        [
+          "11"
+        ],
+        "22"
+      ]
+    ]
+  },
+  {
+    "id": "loop_pay",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(hourly: i32) {\n    let hours = [1, 3, 2];\n    let rates = [1, hourly, 2];\n    let mut pay = 0;\n    for i in 0..len(hours) {\n        pay = pay + hours[i] * rates[i];\n    }\n    print(pay)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "8"
+      ],
+      [
+        [
+          "7"
+        ],
+        "26"
+      ],
+      [
+        [
+          "10"
+        ],
+        "35"
+      ]
+    ]
+  },
+  {
+    "id": "loop_points",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(bonus: i32) {\n    let hits = [3, 2, 1];\n    let rates = [1, bonus, 4];\n    let mut points = 0;\n    for i in 0..len(hits) {\n        points = points + hits[i] * rates[i];\n    }\n    print(points)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "13"
+      ],
+      [
+        [
+          "6"
+        ],
+        "19"
+      ],
+      [
+        [
+          "9"
+        ],
+        "25"
+      ]
+    ]
+  },
+  {
+    "id": "loop_weight",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(parcel: i32) {\n    let counts = [2, 2, 4];\n    let rates = [1, parcel, 3];\n    let mut weight = 0;\n    for i in 0..len(counts) {\n        weight = weight + counts[i] * rates[i];\n    }\n    print(weight)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "18"
+      ],
+      [
+        [
+          "6"
+        ],
+        "26"
+      ],
+      [
+        [
+          "12"
+        ],
+        "38"
+      ]
+    ]
+  },
+  {
+    "id": "loop_drink",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(drink: str) {\n    let mut matches = 0;\n    for choice in [\"tea\", \"milk\", \"tea\"] {\n        if choice == drink {\n            matches = matches + 1;\n        }\n    }\n    print(drink);\n    print(matches)\n}\n",
+    "cases": [
+      [
+        [
+          "milk"
+        ],
+        "milk\n1"
+      ],
+      [
+        [
+          "water"
+        ],
+        "water\n0"
+      ],
+      [
+        [
+          "tea"
+        ],
+        "tea\n2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_color",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(color: str) {\n    let mut matches = 0;\n    for choice in [\"red\", \"blue\", \"red\"] {\n        if choice == color {\n            matches = matches + 1;\n        }\n    }\n    print(color);\n    print(matches)\n}\n",
+    "cases": [
+      [
+        [
+          "blue"
+        ],
+        "blue\n1"
+      ],
+      [
+        [
+          "green"
+        ],
+        "green\n0"
+      ],
+      [
+        [
+          "red"
+        ],
+        "red\n2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_vote",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(vote: str) {\n    let mut matches = 0;\n    for choice in [\"park\", \"lake\", \"park\"] {\n        if choice == vote {\n            matches = matches + 1;\n        }\n    }\n    print(vote);\n    print(matches)\n}\n",
+    "cases": [
+      [
+        [
+          "lake"
+        ],
+        "lake\n1"
+      ],
+      [
+        [
+          "pool"
+        ],
+        "pool\n0"
+      ],
+      [
+        [
+          "park"
+        ],
+        "park\n2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_size",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(size: str) {\n    let mut matches = 0;\n    for choice in [\"small\", \"large\", \"small\"] {\n        if choice == size {\n            matches = matches + 1;\n        }\n    }\n    print(size);\n    print(matches)\n}\n",
+    "cases": [
+      [
+        [
+          "large"
+        ],
+        "large\n1"
+      ],
+      [
+        [
+          "medium"
+        ],
+        "medium\n0"
+      ],
+      [
+        [
+          "small"
+        ],
+        "small\n2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_plants",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rows: i32) {\n    let mut plants = 0;\n    for row in 0..rows {\n        plants = plants + 3 + row;\n    }\n    print(plants)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "3"
+        ],
+        "12"
+      ],
+      [
+        [
+          "5"
+        ],
+        "25"
+      ]
+    ]
+  },
+  {
+    "id": "loop_savings",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(weeks: i32) {\n    let mut savings = 0;\n    for week in 0..weeks {\n        savings = savings + 5 + week;\n    }\n    print(savings)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "5"
+        ],
+        "35"
+      ],
+      [
+        [
+          "7"
+        ],
+        "56"
+      ]
+    ]
+  },
+  {
+    "id": "loop_reps",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rounds: i32) {\n    let mut reps = 0;\n    for round in 0..rounds {\n        reps = reps + 2 + round;\n    }\n    print(reps)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "2"
+        ],
+        "5"
+      ],
+      [
+        [
+          "4"
+        ],
+        "14"
+      ]
+    ]
+  },
+  {
+    "id": "loop_blocks",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(layers: i32) {\n    let mut blocks = 0;\n    for layer in 0..layers {\n        blocks = blocks + 1 + layer;\n    }\n    print(blocks)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "3"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "loop_breaks",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(hours: u32) {\n    let mut breaks = 0;\n    for hour in 1..=hours {\n        if hour % 2 == 0 {\n            breaks = breaks + 1;\n        }\n    }\n    print(breaks)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "0"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "5"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_free",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(coffees: u32) {\n    let mut free = 0;\n    for cup in 1..=coffees {\n        if cup % 6 == 0 {\n            free = free + 1;\n        }\n    }\n    print(free)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6"
+        ],
+        "1"
+      ],
+      [
+        [
+          "13"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_stops",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(miles: u32) {\n    let mut stops = 0;\n    for mile in 1..=miles {\n        if mile % 4 == 0 {\n            stops = stops + 1;\n        }\n    }\n    print(stops)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4"
+        ],
+        "1"
+      ],
+      [
+        [
+          "9"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_prizes",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tickets: u32) {\n    let mut prizes = 0;\n    for ticket in 1..=tickets {\n        if ticket % 5 == 0 {\n            prizes = prizes + 1;\n        }\n    }\n    print(prizes)\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "0"
+      ],
+      [
+        [
+          "5"
+        ],
+        "1"
+      ],
+      [
+        [
+          "11"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "loop_bought",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cash: i32) {\n    let mut left = cash;\n    let mut bought = 0;\n    for price in [3, 5, 2] {\n        if price > left {\n            break;\n        }\n        left = left - price;\n        bought = bought + 1;\n    }\n    print(bought);\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "0\n2"
+      ],
+      [
+        [
+          "7"
+        ],
+        "1\n4"
+      ],
+      [
+        [
+          "10"
+        ],
+        "3\n0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_songs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(minutes: i32) {\n    let mut left = minutes;\n    let mut songs = 0;\n    for duration in [4, 3, 5] {\n        if duration > left {\n            break;\n        }\n        left = left - duration;\n        songs = songs + 1;\n    }\n    print(songs);\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "0\n3"
+      ],
+      [
+        [
+          "6"
+        ],
+        "1\n2"
+      ],
+      [
+        [
+          "12"
+        ],
+        "3\n0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_seated",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(seats: i32) {\n    let mut left = seats;\n    let mut seated = 0;\n    for group in [2, 4, 1] {\n        if group > left {\n            break;\n        }\n        left = left - group;\n        seated = seated + 1;\n    }\n    print(seated);\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "0\n1"
+      ],
+      [
+        [
+          "5"
+        ],
+        "1\n3"
+      ],
+      [
+        [
+          "7"
+        ],
+        "3\n0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_copies",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(paper: i32) {\n    let mut left = paper;\n    let mut copies = 0;\n    for pages in [6, 6, 6] {\n        if pages > left {\n            break;\n        }\n        left = left - pages;\n        copies = copies + 1;\n    }\n    print(copies);\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "0\n5"
+      ],
+      [
+        [
+          "11"
+        ],
+        "1\n5"
+      ],
+      [
+        [
+          "18"
+        ],
+        "3\n0"
+      ]
+    ]
+  },
+  {
+    "id": "loop_flowers_bouquets",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(flowers: u32) {\n    let bouquets = flowers / 5;\n    print(bouquets);\n    print(flowers % 5)\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "0\n4"
+      ],
+      [
+        [
+          "10"
+        ],
+        "2\n0"
+      ],
+      [
+        [
+          "16"
+        ],
+        "3\n1"
+      ]
+    ]
+  },
+  {
+    "id": "loop_eggs_cartons",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(eggs: u32) {\n    let cartons = eggs / 12;\n    print(cartons);\n    print(eggs % 12)\n}\n",
+    "cases": [
+      [
+        [
+          "11"
+        ],
+        "0\n11"
+      ],
+      [
+        [
+          "24"
+        ],
+        "2\n0"
+      ],
+      [
+        [
+          "37"
+        ],
+        "3\n1"
+      ]
+    ]
+  },
+  {
+    "id": "loop_photos_pages",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(photos: u32) {\n    let pages = photos / 4;\n    print(pages);\n    print(photos % 4)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "0\n3"
+      ],
+      [
+        [
+          "8"
+        ],
+        "2\n0"
+      ],
+      [
+        [
+          "13"
+        ],
+        "3\n1"
+      ]
+    ]
+  },
+  {
+    "id": "loop_runners_teams",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(runners: u32) {\n    let teams = runners / 3;\n    print(teams);\n    print(runners % 3)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "0\n2"
+      ],
+      [
+        [
+          "6"
+        ],
+        "2\n0"
+      ],
+      [
+        [
+          "10"
+        ],
+        "3\n1"
+      ]
+    ]
+  },
+  {
+    "id": "loop_kids_vans",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(kids: u32) {\n    let vans = (kids + 5) / 6;\n    print(vans * 9)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6"
+        ],
+        "9"
+      ],
+      [
+        [
+          "13"
+        ],
+        "27"
+      ]
+    ]
+  },
+  {
+    "id": "loop_guests_tables",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(guests: u32) {\n    let tables = (guests + 7) / 8;\n    print(tables * 5)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "8"
+        ],
+        "5"
+      ],
+      [
+        [
+          "17"
+        ],
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": "loop_jars_boxes",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(jars: u32) {\n    let boxes = (jars + 2) / 3;\n    print(boxes * 2)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "3"
+        ],
+        "2"
+      ],
+      [
+        [
+          "7"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "loop_plants_trays",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(plants: u32) {\n    let trays = (plants + 3) / 4;\n    print(trays * 3)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4"
+        ],
+        "3"
+      ],
+      [
+        [
+          "9"
+        ],
+        "9"
+      ]
+    ]
+  },
+  {
+    "id": "loop_bill",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(meals: u16, drinks: u16) {\n    let bill = meals * 5 + drinks;\n    print(2 + bill)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "1"
+        ],
+        "13"
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        "4"
+      ],
+      [
+        [
+          "3",
+          "2"
+        ],
+        "19"
+      ]
+    ]
+  },
+  {
+    "id": "loop_score",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(wins: u16, draws: u16) {\n    let score = wins * 3 + draws;\n    print(1 + score)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "1"
+        ],
+        "8"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "2"
+      ],
+      [
+        [
+          "3",
+          "2"
+        ],
+        "12"
+      ]
+    ]
+  },
+  {
+    "id": "loop_pencils",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(packs: u16, singles: u16) {\n    let pencils = packs * 6 + singles;\n    print(4 + pencils)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "1"
+        ],
+        "17"
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        "8"
+      ],
+      [
+        [
+          "3",
+          "2"
+        ],
+        "24"
+      ]
+    ]
+  },
+  {
+    "id": "loop_minutes",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(sessions: u16, extra: u16) {\n    let minutes = sessions * 10 + extra;\n    print(5 + minutes)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "1"
+        ],
+        "26"
+      ],
+      [
+        [
+          "0",
+          "5"
+        ],
+        "10"
+      ],
+      [
+        [
+          "3",
+          "2"
+        ],
+        "37"
+      ]
+    ]
+  },
+  {
+    "id": "loop_volume",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(volume: i64, change: i64) {\n    let target = volume + change;\n    print(math.clamp(target, 0, 10))\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "-3"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4",
+          "-1"
+        ],
+        "3"
+      ],
+      [
+        [
+          "8",
+          "5"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "loop_temperature",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(temperature: i64, offset: i64) {\n    let target = temperature + offset;\n    print(math.clamp(target, 16, 25))\n}\n",
+    "cases": [
+      [
+        [
+          "17",
+          "-3"
+        ],
+        "16"
+      ],
+      [
+        [
+          "20",
+          "-1"
+        ],
+        "19"
+      ],
+      [
+        [
+          "23",
+          "5"
+        ],
+        "25"
+      ]
+    ]
+  },
+  {
+    "id": "loop_speed",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(speed: i64, step: i64) {\n    let target = speed + step;\n    print(math.clamp(target, 1, 8))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "-3"
+        ],
+        "1"
+      ],
+      [
+        [
+          "5",
+          "-1"
+        ],
+        "4"
+      ],
+      [
+        [
+          "6",
+          "5"
+        ],
+        "8"
+      ]
+    ]
+  },
+  {
+    "id": "loop_brightness",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(brightness: i64, shift: i64) {\n    let target = brightness + shift;\n    print(math.clamp(target, 0, 100))\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "-3"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4",
+          "-1"
+        ],
+        "3"
+      ],
+      [
+        [
+          "98",
+          "5"
+        ],
+        "100"
+      ]
+    ]
+  },
+  {
+    "id": "loop_express",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(fare: u32, express: bool) {\n    let mut due = fare;\n    if express {\n        due = due + 4;\n    }\n    print(due)\n}\n",
+    "cases": [
+      [
+        [
+          "7",
+          "true"
+        ],
+        "11"
+      ],
+      [
+        [
+          "7",
+          "false"
+        ],
+        "7"
+      ],
+      [
+        [
+          "9",
+          "true"
+        ],
+        "13"
+      ]
+    ]
+  },
+  {
+    "id": "loop_delivery",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(subtotal: u32, delivery: bool) {\n    let mut due = subtotal;\n    if delivery {\n        due = due + 6;\n    }\n    print(due)\n}\n",
+    "cases": [
+      [
+        [
+          "9",
+          "true"
+        ],
+        "15"
+      ],
+      [
+        [
+          "9",
+          "false"
+        ],
+        "9"
+      ],
+      [
+        [
+          "11",
+          "true"
+        ],
+        "17"
+      ]
+    ]
+  },
+  {
+    "id": "loop_parking",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rent: u32, parking: bool) {\n    let mut due = rent;\n    if parking {\n        due = due + 15;\n    }\n    print(due)\n}\n",
+    "cases": [
+      [
+        [
+          "18",
+          "true"
+        ],
+        "33"
+      ],
+      [
+        [
+          "18",
+          "false"
+        ],
+        "18"
+      ],
+      [
+        [
+          "20",
+          "true"
+        ],
+        "35"
+      ]
+    ]
+  },
+  {
+    "id": "loop_gift_wrap",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cost: u32, gift_wrap: bool) {\n    let mut due = cost;\n    if gift_wrap {\n        due = due + 2;\n    }\n    print(due)\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "true"
+        ],
+        "7"
+      ],
+      [
+        [
+          "5",
+          "false"
+        ],
+        "5"
+      ],
+      [
+        [
+          "7",
+          "true"
+        ],
+        "9"
+      ]
+    ]
+  },
+  {
+    "id": "loop_cart",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(shelf: i32, books: i32) {\n    let mut remaining = shelf;\n    let mut cart = 2;\n    remaining = remaining - books;\n    cart = cart + books;\n    print(remaining);\n    print(cart)\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "1"
+        ],
+        "3\n3"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "5\n2"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0\n6"
+      ]
+    ]
+  },
+  {
+    "id": "loop_plate",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tray: i32, cookies: i32) {\n    let mut remaining = tray;\n    let mut plate = 1;\n    remaining = remaining - cookies;\n    plate = plate + cookies;\n    print(remaining);\n    print(plate)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1"
+        ],
+        "2\n2"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "5\n1"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0\n5"
+      ]
+    ]
+  },
+  {
+    "id": "loop_team",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(pool: i32, players: i32) {\n    let mut remaining = pool;\n    let mut team = 5;\n    remaining = remaining - players;\n    team = team + players;\n    print(remaining);\n    print(team)\n}\n",
+    "cases": [
+      [
+        [
+          "7",
+          "1"
+        ],
+        "6\n6"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "5\n5"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0\n9"
+      ]
+    ]
+  },
+  {
+    "id": "loop_jar",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(wallet: i32, coins: i32) {\n    let mut remaining = wallet;\n    let mut jar = 8;\n    remaining = remaining - coins;\n    jar = jar + coins;\n    print(remaining);\n    print(jar)\n}\n",
+    "cases": [
+      [
+        [
+          "10",
+          "1"
+        ],
+        "9\n9"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "5\n8"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0\n12"
+      ]
+    ]
+  },
+  {
+    "id": "loop_orders_list",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(replacement: str, position: u32) {\n    let mut orders: [str] = [];\n    orders.push(\"Soup\");\n    orders.push(\"Pie\");\n    orders.push(\"Tea\");\n    orders.set(position, replacement);\n    orders.remove(0);\n    print(orders[0]);\n    print(orders[1])\n}\n",
+    "cases": [
+      [
+        [
+          "Rice",
+          "0"
+        ],
+        "Pie\nTea"
+      ],
+      [
+        [
+          "Stew",
+          "1"
+        ],
+        "Stew\nTea"
+      ],
+      [
+        [
+          "Cake",
+          "2"
+        ],
+        "Pie\nCake"
+      ]
+    ]
+  },
+  {
+    "id": "loop_stops_list",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(replacement: str, position: u32) {\n    let mut stops: [str] = [];\n    stops.push(\"Bank\");\n    stops.push(\"Mill\");\n    stops.push(\"Park\");\n    stops.set(position, replacement);\n    stops.remove(0);\n    print(stops[0]);\n    print(stops[1])\n}\n",
+    "cases": [
+      [
+        [
+          "Hill",
+          "0"
+        ],
+        "Mill\nPark"
+      ],
+      [
+        [
+          "Lake",
+          "1"
+        ],
+        "Lake\nPark"
+      ],
+      [
+        [
+          "Zoo",
+          "2"
+        ],
+        "Mill\nZoo"
+      ]
+    ]
+  },
+  {
+    "id": "loop_guests_list",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(replacement: str, position: u32) {\n    let mut guests: [str] = [];\n    guests.push(\"Eva\");\n    guests.push(\"Jo\");\n    guests.push(\"Sue\");\n    guests.set(position, replacement);\n    guests.remove(0);\n    print(guests[0]);\n    print(guests[1])\n}\n",
+    "cases": [
+      [
+        [
+          "Kai",
+          "0"
+        ],
+        "Jo\nSue"
+      ],
+      [
+        [
+          "Mia",
+          "1"
+        ],
+        "Mia\nSue"
+      ],
+      [
+        [
+          "Jim",
+          "2"
+        ],
+        "Jo\nJim"
+      ]
+    ]
+  },
+  {
+    "id": "loop_jobs_list",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(replacement: str, position: u32) {\n    let mut jobs: [str] = [];\n    jobs.push(\"Wash\");\n    jobs.push(\"Dry\");\n    jobs.push(\"Fold\");\n    jobs.set(position, replacement);\n    jobs.remove(0);\n    print(jobs[0]);\n    print(jobs[1])\n}\n",
+    "cases": [
+      [
+        [
+          "Iron",
+          "0"
+        ],
+        "Dry\nFold"
+      ],
+      [
+        [
+          "Pack",
+          "1"
+        ],
+        "Pack\nFold"
+      ],
+      [
+        [
+          "Sort",
+          "2"
+        ],
+        "Dry\nSort"
+      ]
+    ]
+  },
+  {
+    "id": "loop_bid",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(bid: i32) {\n    let mut cheapest = 15;\n    let mut highest = bid;\n    if cheapest > highest {\n        let saved = cheapest;\n        cheapest = highest;\n        highest = saved;\n    }\n    print(cheapest);\n    print(highest)\n}\n",
+    "cases": [
+      [
+        [
+          "12"
+        ],
+        "12\n15"
+      ],
+      [
+        [
+          "15"
+        ],
+        "15\n15"
+      ],
+      [
+        [
+          "17"
+        ],
+        "15\n17"
+      ]
+    ]
+  },
+  {
+    "id": "loop_time",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(time: i32) {\n    let mut fastest = 8;\n    let mut slowest = time;\n    if fastest > slowest {\n        let saved = fastest;\n        fastest = slowest;\n        slowest = saved;\n    }\n    print(fastest);\n    print(slowest)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "5\n8"
+      ],
+      [
+        [
+          "8"
+        ],
+        "8\n8"
+      ],
+      [
+        [
+          "10"
+        ],
+        "8\n10"
+      ]
+    ]
+  },
+  {
+    "id": "loop_reading",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(reading: i32) {\n    let mut minimum = 22;\n    let mut maximum = reading;\n    if minimum > maximum {\n        let saved = minimum;\n        minimum = maximum;\n        maximum = saved;\n    }\n    print(minimum);\n    print(maximum)\n}\n",
+    "cases": [
+      [
+        [
+          "19"
+        ],
+        "19\n22"
+      ],
+      [
+        [
+          "22"
+        ],
+        "22\n22"
+      ],
+      [
+        [
+          "24"
+        ],
+        "22\n24"
+      ]
+    ]
+  },
+  {
+    "id": "loop_height",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(height: i32) {\n    let mut shorter = 6;\n    let mut taller = height;\n    if shorter > taller {\n        let saved = shorter;\n        shorter = taller;\n        taller = saved;\n    }\n    print(shorter);\n    print(taller)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "3\n6"
+      ],
+      [
+        [
+          "6"
+        ],
+        "6\n6"
+      ],
+      [
+        [
+          "8"
+        ],
+        "6\n8"
+      ]
+    ]
+  }
+]

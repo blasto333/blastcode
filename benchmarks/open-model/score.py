@@ -92,6 +92,7 @@ def main():
     compiler.add_argument("--rust", action="store_true")
     parser.add_argument("--reviewed", required=True, type=Path, help="Directory of manually reviewed replies")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--focus", action="store_true", help="Use the focused guides writing tasks")
     group.add_argument("--cards", action="store_true", help="Use the short examples writing tasks")
     group.add_argument("--compose", action="store_true", help="Use the two-input text tasks")
     group.add_argument("--inputs", action="store_true", help="Use the multi-input tasks")
@@ -108,7 +109,7 @@ def main():
     group.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
     record_hash = (args.paired or args.printing or args.labels or args.spacing or args.mixed
-                   or args.inputs or args.compose or args.cards)
+                   or args.inputs or args.compose or args.cards or args.focus)
     typed = record_hash or args.fresh or args.blind or args.text or args.transfer
     if args.rust and typed:
         parser.error("this task set needs the Blasto compiler")
@@ -136,6 +137,8 @@ def main():
         tasks = HERE / "compose-writing.json"
     if args.cards:
         tasks = HERE / "cards-writing.json"
+    if args.focus:
+        tasks = HERE / "focus-writing.json"
     reports = []
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()

@@ -58,7 +58,8 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     else:
         rows = report
         metrics = ("compiled", "cases", "passed", "success", "signature_pass", "checked_pass")
-    detailed = study in ("mixed", "header", "compose", "cards")
+    strict = study in ("cards", "focus")
+    detailed = strict or study in ("mixed", "header", "compose")
     edited, unfinished = [], []
     before = json.loads((root / f"{original}.json").read_bytes()) if original else None
     for index, (task, row) in enumerate(zip(tasks, rows, strict=True)):
@@ -87,12 +88,16 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
                         require(type(row.get("declares_helper")) is bool, path)
             if reply["finish"] != "stop":
                 unfinished.append(task["id"])
-        if study == "cards":
+        if strict:
             # The generator has one text-only turn. Copies may only add byte edits.
             fields = {"id", "model", "prompt_sha256", "context_sha256", "suite_sha256", "usage", "finish", "text"}
             require(reply.keys() - {"seconds", "compiler_edits"} == fields, path)
             require(reply["usage"].get("total_tokens") == sum(row[k] for k in TOKENS), path)
             if not reading:
+                # These studies have no dedicated tests task. Only compiled
+                # helper answers have a declaration check in the saved score.
+                require("tests" not in row, path)
+                require(("declares_helper" in row) == (row["compiled"] and bool(task.get("helper"))), path)
                 require(all(type(row[k]) is bool for k in ("success", "signature_pass", "checked_pass")), path)
                 require(row.get("needs_source_review", False) is bool(task.get("helper") or task.get("loop")), path)
                 require(not row.get("case_status_disagreement") or row["passed"] < row["cases"], path)
@@ -103,7 +108,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
             if "compiler_edits" in reply:
                 edits = reply["compiler_edits"]
                 code = score.source(first["text"])
-                if study == "cards":
+                if strict:
                     require(isinstance(edits, list) and 1 <= len(edits) <= 8, path)
                     for edit in edits:
                         require(edit.keys() == {"start", "end", "replace"}

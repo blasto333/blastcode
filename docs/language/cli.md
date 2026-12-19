@@ -124,6 +124,8 @@ If an agent swaps two inputs, give it the first line too. For a podcast, try `fn
 
 To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See what changed when we named the inputs](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).
 
+In a [second set of exercises](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/FOCUS.md), Qwen got 19 of 32 predictions right with the reading guide and named inputs. Four examples helped it write 22 of 32 programs correctly. One compiler pass fixed one more. Check what the code does, especially when you asked for a helper.
+
 ## Pick a guide for a specific task
 
 **Source preview after 0.4.0.** If you want a program that cleans up names, give your coding assistant the [text guide](https://blasto.dev/llms-text.txt) and one request. Try “Take a name, remove spaces at both ends and print it in uppercase.” The first command below gives you the guide offline.

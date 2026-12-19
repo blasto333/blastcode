@@ -1,0 +1,1460 @@
+[
+  {
+    "id": "ribbon",
+    "group": "labels",
+    "task": "Write a Blasto program with main(winner: str). Print \"Bravo, \" followed by winner in uppercase and a final exclamation mark on one line.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(winner: str) {\n    print(\"Bravo, \", text.upper(winner), \"!\")\n}\n",
+    "cases": [
+      [
+        [
+          "Kori"
+        ],
+        "Bravo, KORI!"
+      ],
+      [
+        [
+          "ReD Fox"
+        ],
+        "Bravo, RED FOX!"
+      ],
+      [
+        [
+          "B-7"
+        ],
+        "Bravo, B-7!"
+      ],
+      [
+        [
+          "ivy"
+        ],
+        "Bravo, IVY!"
+      ],
+      [
+        [
+          "O'Neal"
+        ],
+        "Bravo, O'NEAL!"
+      ]
+    ]
+  },
+  {
+    "id": "fieldguide",
+    "group": "labels",
+    "task": "Write a Blasto program with main(plant: str, page: u32). Print the page number in square brackets, one space, then plant in lowercase. Use a single line.",
+    "params": [
+      "str",
+      "u32"
+    ],
+    "source": "fn main(plant: str, page: u32) {\n    print(\"[\", page, \"] \", text.lower(plant))\n}\n",
+    "cases": [
+      [
+        [
+          "MINT",
+          "12"
+        ],
+        "[12] mint"
+      ],
+      [
+        [
+          "Blue Sage",
+          "8"
+        ],
+        "[8] blue sage"
+      ],
+      [
+        [
+          "fern",
+          "101"
+        ],
+        "[101] fern"
+      ],
+      [
+        [
+          "Wild-Rose",
+          "22"
+        ],
+        "[22] wild-rose"
+      ],
+      [
+        [
+          "Pea 9",
+          "1"
+        ],
+        "[1] pea 9"
+      ]
+    ]
+  },
+  {
+    "id": "airway",
+    "group": "labels",
+    "task": "Write a Blasto program with main(origin: str, destination: str). Print origin and destination in uppercase on one line with \" -> \" between them.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(origin: str, destination: str) {\n    print(text.upper(origin), \" -> \", text.upper(destination))\n}\n",
+    "cases": [
+      [
+        [
+          "abc",
+          "def"
+        ],
+        "ABC -> DEF"
+      ],
+      [
+        [
+          "North",
+          "Bay"
+        ],
+        "NORTH -> BAY"
+      ],
+      [
+        [
+          "ISLE",
+          "Port b"
+        ],
+        "ISLE -> PORT B"
+      ],
+      [
+        [
+          "h2",
+          "X9"
+        ],
+        "H2 -> X9"
+      ],
+      [
+        [
+          "Oak",
+          "oak"
+        ],
+        "OAK -> OAK"
+      ]
+    ]
+  },
+  {
+    "id": "catalog",
+    "group": "labels",
+    "task": "Write a Blasto program with main(series: str, issue: u32). Trim the spaces from both ends of series. Print the trimmed series followed immediately by a slash and the issue number on one line.",
+    "params": [
+      "str",
+      "u32"
+    ],
+    "source": "fn main(series: str, issue: u32) {\n    print(text.trim(series), \"/\", issue)\n}\n",
+    "cases": [
+      [
+        [
+          " Sun",
+          "5"
+        ],
+        "Sun/5"
+      ],
+      [
+        [
+          "New Age  ",
+          "12"
+        ],
+        "New Age/12"
+      ],
+      [
+        [
+          "  MAPS ",
+          "0"
+        ],
+        "MAPS/0"
+      ],
+      [
+        [
+          "Q",
+          "29"
+        ],
+        "Q/29"
+      ],
+      [
+        [
+          "  A  B  ",
+          "112"
+        ],
+        "A  B/112"
+      ]
+    ]
+  },
+  {
+    "id": "recording",
+    "group": "labels",
+    "task": "Write a Blasto program with main(artist: str, title: str). Print the title surrounded by double quotes, then \" by \" and the unchanged artist on the same line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(artist: str, title: str) {\n    print(\"\\\"\", title, \"\\\" by \", artist)\n}\n",
+    "cases": [
+      [
+        [
+          "Violet",
+          "Ivy"
+        ],
+        "\"Ivy\" by Violet"
+      ],
+      [
+        [
+          "The Notes",
+          "On Cue"
+        ],
+        "\"On Cue\" by The Notes"
+      ],
+      [
+        [
+          "RJ",
+          "Where?"
+        ],
+        "\"Where?\" by RJ"
+      ],
+      [
+        [
+          "G + H",
+          "Solo 2"
+        ],
+        "\"Solo 2\" by G + H"
+      ],
+      [
+        [
+          "Dot",
+          "u & me"
+        ],
+        "\"u & me\" by Dot"
+      ]
+    ]
+  },
+  {
+    "id": "spine",
+    "group": "labels",
+    "task": "Write a Blasto program with main(section: str, volume: str). Print section in uppercase, a period and volume in lowercase, all on one line with no added spaces.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(section: str, volume: str) {\n    print(text.upper(section), \".\", text.lower(volume))\n}\n",
+    "cases": [
+      [
+        [
+          "bio",
+          "East"
+        ],
+        "BIO.east"
+      ],
+      [
+        [
+          "art",
+          "BOOK2"
+        ],
+        "ART.book2"
+      ],
+      [
+        [
+          "F",
+          "Ab-C"
+        ],
+        "F.ab-c"
+      ],
+      [
+        [
+          "garden",
+          "field"
+        ],
+        "GARDEN.field"
+      ],
+      [
+        [
+          "r3",
+          "NORTH"
+        ],
+        "R3.north"
+      ]
+    ]
+  },
+  {
+    "id": "exhibit",
+    "group": "labels",
+    "task": "Write a Blasto program with main(room: str). Replace every underscore in room with a space. Print \"Visit \" followed by the result and a period on one line.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(room: str) {\n    print(\"Visit \", text.replace(room, \"_\", \" \"), \".\")\n}\n",
+    "cases": [
+      [
+        [
+          "Glass_Hall"
+        ],
+        "Visit Glass Hall."
+      ],
+      [
+        [
+          "Garden"
+        ],
+        "Visit Garden."
+      ],
+      [
+        [
+          "A_B_C"
+        ],
+        "Visit A B C."
+      ],
+      [
+        [
+          "level_3_west"
+        ],
+        "Visit level 3 west."
+      ],
+      [
+        [
+          "Sky__Deck"
+        ],
+        "Visit Sky  Deck."
+      ]
+    ]
+  },
+  {
+    "id": "mailbox",
+    "group": "labels",
+    "task": "Write a Blasto program with main(alias: str, domain: str). Print the lowercase alias, an @ sign and the domain as given. Put them on one line with no spaces added.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(alias: str, domain: str) {\n    print(text.lower(alias), \"@\", domain)\n}\n",
+    "cases": [
+      [
+        [
+          "TESS",
+          "North"
+        ],
+        "tess@North"
+      ],
+      [
+        [
+          "R.Lane",
+          "relay.lab"
+        ],
+        "r.lane@relay.lab"
+      ],
+      [
+        [
+          "mint",
+          "Work"
+        ],
+        "mint@Work"
+      ],
+      [
+        [
+          "UP_2",
+          "EDGE"
+        ],
+        "up_2@EDGE"
+      ],
+      [
+        [
+          "Max+Art",
+          "field"
+        ],
+        "max+art@field"
+      ]
+    ]
+  },
+  {
+    "id": "loom",
+    "group": "lines",
+    "task": "Write a Blasto program with main(width: u32, height: u32). Print exactly two lines. First print the width and height separated by \" x \". Then print their product alone.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(width: u32, height: u32) {\n    print(width, \" x \", height);\n    print(width * height)\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "7"
+        ],
+        "4 x 7\n28"
+      ],
+      [
+        [
+          "12",
+          "3"
+        ],
+        "12 x 3\n36"
+      ],
+      [
+        [
+          "0",
+          "8"
+        ],
+        "0 x 8\n0"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "5 x 5\n25"
+      ],
+      [
+        [
+          "11",
+          "1"
+        ],
+        "11 x 1\n11"
+      ]
+    ]
+  },
+  {
+    "id": "playbill",
+    "group": "lines",
+    "task": "Write a Blasto program with main(show: str, actor: str). Print the show in uppercase on the first line. On the second line print \"Starring \" followed by the actor exactly as given.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(show: str, actor: str) {\n    print(text.upper(show));\n    print(\"Starring \", actor)\n}\n",
+    "cases": [
+      [
+        [
+          "Moon",
+          "Ali"
+        ],
+        "MOON\nStarring Ali"
+      ],
+      [
+        [
+          "Act One",
+          "Bea L."
+        ],
+        "ACT ONE\nStarring Bea L."
+      ],
+      [
+        [
+          "run!",
+          "Kit"
+        ],
+        "RUN!\nStarring Kit"
+      ],
+      [
+        [
+          "Up & Away",
+          "DJ Max"
+        ],
+        "UP & AWAY\nStarring DJ Max"
+      ],
+      [
+        [
+          "NOON",
+          "ria"
+        ],
+        "NOON\nStarring ria"
+      ]
+    ]
+  },
+  {
+    "id": "backlog",
+    "group": "lines",
+    "task": "Write a Blasto program with main(pending: u32, added: u32). Print \"Before \" and pending on the first line. Print \"After \" and the sum of pending and added on the second.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(pending: u32, added: u32) {\n    print(\"Before \", pending);\n    print(\"After \", pending + added)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "9"
+        ],
+        "Before 0\nAfter 9"
+      ],
+      [
+        [
+          "13",
+          "0"
+        ],
+        "Before 13\nAfter 13"
+      ],
+      [
+        [
+          "8",
+          "7"
+        ],
+        "Before 8\nAfter 15"
+      ],
+      [
+        [
+          "120",
+          "42"
+        ],
+        "Before 120\nAfter 162"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "Before 1\nAfter 2"
+      ]
+    ]
+  },
+  {
+    "id": "byline",
+    "group": "lines",
+    "task": "Write a Blasto program with main(given: str, family: str). Print two lines. First print given, one space and family. Then print family, a comma, one space and given.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(given: str, family: str) {\n    print(given, \" \", family);\n    print(family, \", \", given)\n}\n",
+    "cases": [
+      [
+        [
+          "Pia",
+          "Dale"
+        ],
+        "Pia Dale\nDale, Pia"
+      ],
+      [
+        [
+          "Jon",
+          "Fox"
+        ],
+        "Jon Fox\nFox, Jon"
+      ],
+      [
+        [
+          "May Lin",
+          "Stone"
+        ],
+        "May Lin Stone\nStone, May Lin"
+      ],
+      [
+        [
+          "Al",
+          "Le-Clair"
+        ],
+        "Al Le-Clair\nLe-Clair, Al"
+      ],
+      [
+        [
+          "J.",
+          "de May"
+        ],
+        "J. de May\nde May, J."
+      ]
+    ]
+  },
+  {
+    "id": "hourglass",
+    "group": "lines",
+    "task": "Write a Blasto program with main(minutes: u32). Print the number of complete hours in minutes followed by \" h\" on the first line. Print the leftover minutes followed by \" min\" on the second.",
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(minutes: u32) {\n    print(minutes / 60, \" h\");\n    print(minutes % 60, \" min\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0 h\n0 min"
+      ],
+      [
+        [
+          "59"
+        ],
+        "0 h\n59 min"
+      ],
+      [
+        [
+          "60"
+        ],
+        "1 h\n0 min"
+      ],
+      [
+        [
+          "61"
+        ],
+        "1 h\n1 min"
+      ],
+      [
+        [
+          "247"
+        ],
+        "4 h\n7 min"
+      ]
+    ]
+  },
+  {
+    "id": "wardrobe",
+    "group": "lines",
+    "task": "Write a Blasto program with main(hook: u32, coat: str). Print \"Coat = \" followed by coat on line one. Print \"Hook #\" followed by the hook number on line two.",
+    "params": [
+      "u32",
+      "str"
+    ],
+    "source": "fn main(hook: u32, coat: str) {\n    print(\"Coat = \", coat);\n    print(\"Hook #\", hook)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "rust"
+        ],
+        "Coat = rust\nHook #1"
+      ],
+      [
+        [
+          "19",
+          "Blue wool"
+        ],
+        "Coat = Blue wool\nHook #19"
+      ],
+      [
+        [
+          "104",
+          "S-4"
+        ],
+        "Coat = S-4\nHook #104"
+      ],
+      [
+        [
+          "8",
+          "Denim"
+        ],
+        "Coat = Denim\nHook #8"
+      ],
+      [
+        [
+          "62",
+          "RED"
+        ],
+        "Coat = RED\nHook #62"
+      ]
+    ]
+  },
+  {
+    "id": "echoes",
+    "group": "lines",
+    "task": "Write a Blasto program with main(sound: str). Print sound once on the first line. On the second line print three copies of sound with no separators.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(sound: str) {\n    print(sound);\n    print(text.repeat(sound, 3))\n}\n",
+    "cases": [
+      [
+        [
+          "la"
+        ],
+        "la\nlalala"
+      ],
+      [
+        [
+          "!"
+        ],
+        "!\n!!!"
+      ],
+      [
+        [
+          "Ho!"
+        ],
+        "Ho!\nHo!Ho!Ho!"
+      ],
+      [
+        [
+          "Tic"
+        ],
+        "Tic\nTicTicTic"
+      ],
+      [
+        [
+          "z2"
+        ],
+        "z2\nz2z2z2"
+      ]
+    ]
+  },
+  {
+    "id": "orchard",
+    "group": "lines",
+    "task": "Write a Blasto program with main(crop: str, trees: u32, yieldper: u32). Print the crop name alone on line one. On line two print \"Harvest \" followed by the number of trees times the yield per tree.",
+    "params": [
+      "str",
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(crop: str, trees: u32, yieldper: u32) {\n    print(crop);\n    print(\"Harvest \", trees * yieldper)\n}\n",
+    "cases": [
+      [
+        [
+          "Plum",
+          "3",
+          "8"
+        ],
+        "Plum\nHarvest 24"
+      ],
+      [
+        [
+          "Fig",
+          "0",
+          "9"
+        ],
+        "Fig\nHarvest 0"
+      ],
+      [
+        [
+          "Crab apple",
+          "2",
+          "12"
+        ],
+        "Crab apple\nHarvest 24"
+      ],
+      [
+        [
+          "Pear",
+          "14",
+          "1"
+        ],
+        "Pear\nHarvest 14"
+      ],
+      [
+        [
+          "Lime",
+          "7",
+          "0"
+        ],
+        "Lime\nHarvest 0"
+      ]
+    ]
+  },
+  {
+    "id": "laundry",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(socks: u32). Print \"Paired\" if the number of socks is even, including zero. Otherwise print \"Spare\".",
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(socks: u32) {\n    print(if socks % 2 == 0 { \"Paired\" } else { \"Spare\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Paired"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Spare"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Paired"
+      ],
+      [
+        [
+          "17"
+        ],
+        "Spare"
+      ],
+      [
+        [
+          "32"
+        ],
+        "Paired"
+      ]
+    ]
+  },
+  {
+    "id": "lighthouse",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(foggy: bool, hour: u32). Print \"Light on\" if it is foggy or the hour is at least 18. Otherwise print \"Light off\".",
+    "params": [
+      "bool",
+      "u32"
+    ],
+    "source": "fn main(foggy: bool, hour: u32) {\n    print(if foggy || hour >= 18 { \"Light on\" } else { \"Light off\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "21"
+        ],
+        "Light on"
+      ],
+      [
+        [
+          "false",
+          "0"
+        ],
+        "Light off"
+      ],
+      [
+        [
+          "true",
+          "14"
+        ],
+        "Light on"
+      ],
+      [
+        [
+          "false",
+          "18"
+        ],
+        "Light on"
+      ],
+      [
+        [
+          "false",
+          "17"
+        ],
+        "Light off"
+      ]
+    ]
+  },
+  {
+    "id": "crane",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(load: u32, limit: u32). Print \"Lift\" if the load is at most the limit. Print \"Too heavy\" otherwise.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(load: u32, limit: u32) {\n    print(if load <= limit { \"Lift\" } else { \"Too heavy\" })\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "9"
+        ],
+        "Lift"
+      ],
+      [
+        [
+          "10",
+          "9"
+        ],
+        "Too heavy"
+      ],
+      [
+        [
+          "9",
+          "9"
+        ],
+        "Lift"
+      ],
+      [
+        [
+          "1",
+          "0"
+        ],
+        "Too heavy"
+      ],
+      [
+        [
+          "0",
+          "45"
+        ],
+        "Lift"
+      ]
+    ]
+  },
+  {
+    "id": "archive",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(rolls: u32, frames: u32). Each roll of film holds 24 frames. Print \"Fits\" if the rolls can hold all the frames. Otherwise print \"More film\".",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(rolls: u32, frames: u32) {\n    print(if frames <= rolls * 24 { \"Fits\" } else { \"More film\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "1"
+        ],
+        "More film"
+      ],
+      [
+        [
+          "1",
+          "23"
+        ],
+        "Fits"
+      ],
+      [
+        [
+          "2",
+          "48"
+        ],
+        "Fits"
+      ],
+      [
+        [
+          "2",
+          "49"
+        ],
+        "More film"
+      ],
+      [
+        [
+          "4",
+          "72"
+        ],
+        "Fits"
+      ]
+    ]
+  },
+  {
+    "id": "paintbox",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(cans: u32). Print \"Empty\" for zero cans, \"Low\" for one or two cans, and \"Stocked\" for three or more.",
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(cans: u32) {\n    if cans == 0 {\n        print(\"Empty\")\n    } else if cans < 3 {\n        print(\"Low\")\n    } else {\n        print(\"Stocked\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Empty"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Low"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Low"
+      ],
+      [
+        [
+          "3"
+        ],
+        "Stocked"
+      ],
+      [
+        [
+          "70"
+        ],
+        "Stocked"
+      ]
+    ]
+  },
+  {
+    "id": "relay",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(lap: u32, goal: u32). If lap is less than goal, print the number of laps left to reach goal. Otherwise print \"Done\".",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(lap: u32, goal: u32) {\n    if lap < goal {\n        print(goal - lap)\n    } else {\n        print(\"Done\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "5"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "8",
+          "6"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "0",
+          "7"
+        ],
+        "7"
+      ],
+      [
+        [
+          "19",
+          "20"
+        ],
+        "1"
+      ],
+      [
+        [
+          "13",
+          "26"
+        ],
+        "13"
+      ]
+    ]
+  },
+  {
+    "id": "studio",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(booked: bool, minutes: u32). Print \"Admit\" only if booked is true and minutes is greater than zero. In every other case print \"Wait\".",
+    "params": [
+      "bool",
+      "u32"
+    ],
+    "source": "fn main(booked: bool, minutes: u32) {\n    print(if booked && minutes > 0 { \"Admit\" } else { \"Wait\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "0"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "false",
+          "0"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "true",
+          "1"
+        ],
+        "Admit"
+      ],
+      [
+        [
+          "false",
+          "45"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "true",
+          "12"
+        ],
+        "Admit"
+      ]
+    ]
+  },
+  {
+    "id": "greenhouse",
+    "group": "decisions",
+    "task": "Write a Blasto program with main(humidity: u32). Print \"Ideal\" for humidity from 40 through 65 inclusive. Otherwise print \"Adjust\".",
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(humidity: u32) {\n    print(if humidity >= 40 && humidity <= 65 { \"Ideal\" } else { \"Adjust\" })\n}\n",
+    "cases": [
+      [
+        [
+          "39"
+        ],
+        "Adjust"
+      ],
+      [
+        [
+          "40"
+        ],
+        "Ideal"
+      ],
+      [
+        [
+          "58"
+        ],
+        "Ideal"
+      ],
+      [
+        [
+          "65"
+        ],
+        "Ideal"
+      ],
+      [
+        [
+          "66"
+        ],
+        "Adjust"
+      ]
+    ]
+  },
+  {
+    "id": "fence",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(length: u32, width: u32). Define one !pure helper named perimeter with parameters length: u32, width: u32 in the same order and result type u32. Have it return the perimeter of a rectangle with that length and width. In main, call perimeter with the inputs in order and print its result alone.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn perimeter(length: u32, width: u32) -> u32 !pure {\n    2 * (length + width)\n}\n\nfn main(length: u32, width: u32) {\n    print(perimeter(length, width))\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "4"
+        ],
+        "20"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "4"
+      ],
+      [
+        [
+          "14",
+          "2"
+        ],
+        "32"
+      ],
+      [
+        [
+          "3",
+          "11"
+        ],
+        "28"
+      ],
+      [
+        [
+          "25",
+          "25"
+        ],
+        "100"
+      ]
+    ],
+    "helper": "perimeter"
+  },
+  {
+    "id": "tally",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(wins: u32, draws: u32). Define one !pure helper named score with parameters wins: u32, draws: u32 in the same order and result type u32. Have it return the total points at three per win and one per draw. In main, call score with the inputs in order and print its result alone.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn score(wins: u32, draws: u32) -> u32 !pure {\n    wins * 3 + draws\n}\n\nfn main(wins: u32, draws: u32) {\n    print(score(wins, draws))\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "2"
+        ],
+        "14"
+      ],
+      [
+        [
+          "0",
+          "7"
+        ],
+        "7"
+      ],
+      [
+        [
+          "3",
+          "0"
+        ],
+        "9"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "4"
+      ],
+      [
+        [
+          "2",
+          "4"
+        ],
+        "10"
+      ]
+    ],
+    "helper": "score"
+  },
+  {
+    "id": "birdcall",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(bird: str). Define one !pure helper named call with parameters bird: str in the same order and result type str. Have it return the bird name in uppercase followed immediately by an exclamation mark. In main, call call with the inputs in order and print its result alone.",
+    "params": [
+      "str"
+    ],
+    "source": "fn call(bird: str) -> str !pure {\n    text.join([text.upper(bird), \"!\"])\n}\n\nfn main(bird: str) {\n    print(call(bird))\n}\n",
+    "cases": [
+      [
+        [
+          "wren"
+        ],
+        "WREN!"
+      ],
+      [
+        [
+          "Jay"
+        ],
+        "JAY!"
+      ],
+      [
+        [
+          "Gull 2"
+        ],
+        "GULL 2!"
+      ],
+      [
+        [
+          "MUD-HEN"
+        ],
+        "MUD-HEN!"
+      ],
+      [
+        [
+          "gray duck"
+        ],
+        "GRAY DUCK!"
+      ]
+    ],
+    "helper": "call"
+  },
+  {
+    "id": "attic",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(box: str, shelf: str). Define one !pure helper named locator with parameters box: str, shelf: str in the same order and result type str. Have it return the shelf, a slash and the box with no extra spaces. In main, call locator with the inputs in order and print its result alone.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn locator(box: str, shelf: str) -> str !pure {\n    text.join([shelf, \"/\", box])\n}\n\nfn main(box: str, shelf: str) {\n    print(locator(box, shelf))\n}\n",
+    "cases": [
+      [
+        [
+          "Tiles",
+          "A3"
+        ],
+        "A3/Tiles"
+      ],
+      [
+        [
+          "Spare key",
+          "north"
+        ],
+        "north/Spare key"
+      ],
+      [
+        [
+          "9",
+          "3"
+        ],
+        "3/9"
+      ],
+      [
+        [
+          "X",
+          "Y"
+        ],
+        "Y/X"
+      ],
+      [
+        [
+          "old-books",
+          "Room 2"
+        ],
+        "Room 2/old-books"
+      ]
+    ],
+    "helper": "locator"
+  },
+  {
+    "id": "hiking",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(walked: u32, target: u32). Define one !pure helper named reached with parameters walked: u32, target: u32 in the same order and result type bool. Have it return true if walked is at least target and false otherwise. In main, call reached with the inputs in order and print its result alone.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn reached(walked: u32, target: u32) -> bool !pure {\n    walked >= target\n}\n\nfn main(walked: u32, target: u32) {\n    print(reached(walked, target))\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "1"
+        ],
+        "false"
+      ],
+      [
+        [
+          "7",
+          "7"
+        ],
+        "true"
+      ],
+      [
+        [
+          "12",
+          "9"
+        ],
+        "true"
+      ],
+      [
+        [
+          "41",
+          "42"
+        ],
+        "false"
+      ],
+      [
+        [
+          "2",
+          "0"
+        ],
+        "true"
+      ]
+    ],
+    "helper": "reached"
+  },
+  {
+    "id": "elevator",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(start: u32, finish: u32). Define one !pure helper named distance with parameters start: u32, finish: u32 in the same order and result type u32. Have it return the number of floors between start and finish as an absolute difference. In main, call distance with the inputs in order and print its result alone.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn distance(start: u32, finish: u32) -> u32 !pure {\n    if start >= finish { start - finish } else { finish - start }\n}\n\nfn main(start: u32, finish: u32) {\n    print(distance(start, finish))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "11"
+        ],
+        "9"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0"
+      ],
+      [
+        [
+          "8",
+          "3"
+        ],
+        "5"
+      ],
+      [
+        [
+          "0",
+          "15"
+        ],
+        "15"
+      ],
+      [
+        [
+          "16",
+          "0"
+        ],
+        "16"
+      ]
+    ],
+    "helper": "distance"
+  },
+  {
+    "id": "fabric",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(pattern: str). Define one !pure helper named swatch with parameters pattern: str in the same order and result type str. Have it return the first three characters of pattern, or the entire pattern if shorter. In main, call swatch with the inputs in order and print its result alone.",
+    "params": [
+      "str"
+    ],
+    "source": "fn swatch(pattern: str) -> str !pure {\n    text.slice(pattern, 0, 3)\n}\n\nfn main(pattern: str) {\n    print(swatch(pattern))\n}\n",
+    "cases": [
+      [
+        [
+          "plaid"
+        ],
+        "pla"
+      ],
+      [
+        [
+          "XO"
+        ],
+        "XO"
+      ],
+      [
+        [
+          "RAY"
+        ],
+        "RAY"
+      ],
+      [
+        [
+          "A-7B"
+        ],
+        "A-7"
+      ],
+      [
+        [
+          "s"
+        ],
+        "s"
+      ]
+    ],
+    "helper": "swatch"
+  },
+  {
+    "id": "sail",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(wind: u32). Define one !pure helper named advice with parameters wind: u32 in the same order and result type str. Have it return \"Dock\" for wind above 15 and \"Sail\" otherwise. In main, call advice with the inputs in order and print its result alone.",
+    "params": [
+      "u32"
+    ],
+    "source": "fn advice(wind: u32) -> str !pure {\n    if wind > 15 { \"Dock\" } else { \"Sail\" }\n}\n\nfn main(wind: u32) {\n    print(advice(wind))\n}\n",
+    "cases": [
+      [
+        [
+          "14"
+        ],
+        "Sail"
+      ],
+      [
+        [
+          "15"
+        ],
+        "Sail"
+      ],
+      [
+        [
+          "16"
+        ],
+        "Dock"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Sail"
+      ],
+      [
+        [
+          "30"
+        ],
+        "Dock"
+      ]
+    ],
+    "helper": "advice"
+  }
+]

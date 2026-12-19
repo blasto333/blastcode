@@ -24,15 +24,32 @@ def messages(row, reading):
     return [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
 
 
+def focus_pairs(rows):
+    # Keep related inputs together in the data split. Train on every case
+    # with exactly the same system message used for the untuned comparison.
+    guide = Path(__file__).with_name("contexts").joinpath("focus.txt").read_bytes()
+    if hashlib.sha256(guide).hexdigest() != "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab":
+        raise ValueError("Reading guide differs from the verified trial")
+    system = {"role": "system", "content": guide.decode()}
+    for row in rows:
+        for args, answer in row["cases"]:
+            question = bound_prompt(row["source"], args)
+            yield [system, {"role": "user", "content": question},
+                   {"role": "assistant", "content": answer}]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--focus", action="store_true", help="Train on each case of the varied reading set")
     mode.add_argument("--text", action="store_true", help="Train the text writer")
     mode.add_argument("--reading", action="store_true", help="Train a separate output predictor")
     args = parser.parse_args()
     filename, digest = ("train.json", "a8b51817e503252b18fc4bd39d5874a80960bb87ea7011df6371d6feb602a638")
+    if args.focus:
+        filename, digest = ("focus-train.json", "693806fdeb1be59671bc8c723931d011d233652ac3447ec72586de389b569f09")
     if args.reading:
         filename, digest = ("read-train.json", "964fb0f0774564063a2d8f9eab861d2474fe901be2a4b8d31790c9174baa0d50")
     if args.text:
@@ -46,11 +63,13 @@ def main():
     rng = random.Random(42)
     tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True)
     examples = []
-    for row in json.loads(data):
-        pair = messages(row, args.reading)
-        prefix = tokenizer.apply_chat_template(pair[:1], add_generation_prompt=True)
+    rows = json.loads(data)
+    pairs = focus_pairs(rows) if args.focus else (messages(row, args.reading) for row in rows)
+    for pair in pairs:
+        prefix = tokenizer.apply_chat_template(pair[:-1], add_generation_prompt=True)
         tokens = tokenizer.apply_chat_template(pair, add_generation_prompt=False)
-        assert tokens[:len(prefix)] == prefix and len(prefix) < len(tokens) <= 256
+        if tokens[:len(prefix)] != prefix or not len(prefix) < len(tokens) <= 256:
+            raise ValueError("Invalid answer boundary or context length")
         examples.append((tokens, [-100] * len(prefix) + tokens[len(prefix):]))
     base = AutoModelForCausalLM.from_pretrained(
         args.base, dtype=torch.bfloat16, use_safetensors=True, local_files_only=True,
@@ -63,12 +82,18 @@ def main():
     model.train()
     model.print_trainable_parameters()
     trainable = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.AdamW(trainable, lr=0.0002 if args.reading or args.text else 0.0005, weight_decay=0)
+    reader = args.reading or args.focus
+    optimizer = torch.optim.AdamW(trainable, lr=0.0002 if reader or args.text else 0.0005, weight_decay=0)
     start = time.monotonic()
-    for epoch in range(1 if args.reading else 2):
+    for epoch in range(1 if reader else 2):
         rng.shuffle(examples)
-        for i in range(0, len(examples), 4):
-            batch = examples[i:i+4]
+        if args.focus:
+            # Minimize padding on CPU, then randomize the order of batches.
+            examples.sort(key=lambda pair: len(pair[0]))
+        batches = [examples[i:i+4] for i in range(0, len(examples), 4)]
+        if args.focus:
+            rng.shuffle(batches)
+        for step, batch in enumerate(batches, start=1):
             width = max(len(x) for x, _ in batch)
             ids = torch.full((len(batch), width), tokenizer.pad_token_id)
             labels = torch.full_like(ids, -100)
@@ -78,11 +103,18 @@ def main():
                 labels[j, :len(x)] = torch.tensor(y)
                 mask[j, :len(x)] = 1
             optimizer.zero_grad(set_to_none=True)
-            loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+            if args.focus:
+                # Qwen predicts each answer token from its predecessor.
+                # Skip the large vocabulary projection over the masked prefix.
+                start_at = int((labels != -100).any(dim=0).nonzero()[0, 0]) - 1
+                loss = model(input_ids=ids, attention_mask=mask, labels=labels[:, start_at:],
+                             logits_to_keep=width - start_at).loss
+            else:
+                loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
             loss.backward()
             torch.nn.utils.clip_grad_norm_(trainable, 1.0, error_if_nonfinite=True)
             optimizer.step()
-            print(epoch + 1, i // 4 + 1, round(loss.item(), 4), round(time.monotonic() - start, 1), flush=True)
+            print(epoch + 1, step, round(loss.item(), 4), round(time.monotonic() - start, 1), flush=True)
             del loss
     model.save_pretrained(args.output, safe_serialization=True, save_embedding_layers=False)
 

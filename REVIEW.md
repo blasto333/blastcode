@@ -10,6 +10,12 @@ When an agent mixes familiar Python, Rust or TypeScript methods into a program, 
 
 All 226 Rust tests and all 12 syntax v1 checks passed locally. Calls to a declared helper leave the full eight-edit budget available. A failed save reports its path and keeps the original diagnostic. The [function test](tests/functions.mjs) checks the exact source of a five-edit copy before running it with two names on native Linux and WASI. One contains an accented letter. Both outputs matched. The test for a failing inline expectation confirms that saving a suggestion leaves the test unchanged.
 
+## Check a larger reading adapter and shorter writing guides
+
+The [new experiment](benchmarks/open-model/FOCUS.md) uses one local Qwen model. Its reading LoRA trained for 144 steps on 576 input and output pairs from 192 programs. All 768 reference cases, including 32 new predictions and 160 writing inputs, matched on native Linux and WASI. The adapter gained six answers but lost three with identical instructions. The untuned model with the named reading guide answered 19 of 32 correctly, ahead of the adapter’s 15.
+
+Four writing examples produced 22 complete answers, or 23 with one compiler pass. The public guide gave 16 and 19. The revised examples lost two decisions compared with the original four. We checked the 96 original answers and nine edited copies before running them, then repeated the checks with the reviewed compiler. Two otherwise passing copies skipped a requested helper. The [offline test](benchmarks/open-model/test_focus.py) checks the evidence without a model. It relies on saved execution outcomes and run labels. Repeat on independent tasks with loops before recommending new defaults.
+
 ## Check four writing examples and split the reading comparison
 
 We [checked 32 new programs and 32 new writing requests](benchmarks/open-model/CARDS.md). The public guide led to seven exact predictions. The shorter reading guide alone led to six. Naming the inputs as well raised that to eleven. Qwen often got the wrong number even when it chose the right words. Run trusted code to check predictions.
