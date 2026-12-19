@@ -34,7 +34,7 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
-assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v2.txt"));
+assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v3.txt"));
 assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
   { cwd: root, encoding: "utf8" })).guide);
 const reading = JSON.parse(execFileSync(compiler,
@@ -222,6 +222,8 @@ try {
   }
   assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
   assert.ok(programs.some(([, code]) => code === read("examples/seat-numbers.blasto")));
+  assert.ok(grammar.includes('print   = "print" "(" expr { "," expr } ")"'));
+  assert.ok(asset("llms.txt").includes('print("Stop ", number)'));
   assert.ok(grammar.includes('range_op = "..=" | ".."'));
   for (const guide of ["llms.txt", "llms-short.txt"]) assert.ok(asset(guide).includes("1..=3"));
   assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
@@ -306,14 +308,14 @@ try {
       ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
   }
 
-  for (const [name, file] of [["text", "text"], ["read", "reading"]]) {
+  for (const [name, file] of [["text", "text-v2"], ["read", "reading"]]) {
     const guide = asset("llms-" + name + ".txt");
     assert.equal(guide, read("benchmarks/open-model/contexts/" + file + ".txt"));
     assert.equal(guide, JSON.parse(blasto("doc", "--agent=" + name, "--json")).guide);
   }
   const textExamples = [...asset("llms-text.txt").matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
   const textInputs = [
-    [[" osLo "], "OSLO\n"], [["SAM", "Lee"], "sam Lee\n"],
+    [[" osLo "], "OSLO\n"], [["Oslo", "7"], "OSLO stop 7\n"],
     [["Blue Sky", "Sky"], "true\n"], [["/shop"], "Yes\n"],
     [["Red tea", "Red", "Green"], "Green tea\n"], [["Two words"], "2\n"],
   ];

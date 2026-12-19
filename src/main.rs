@@ -40,8 +40,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
-const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v2.txt");
-const TEXT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/text.txt");
+const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v3.txt");
+const TEXT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/text-v2.txt");
 const READING_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/reading.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));

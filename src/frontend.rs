@@ -1253,9 +1253,19 @@ impl<'a> Parser<'a> {
                 break;
             } else if main && self.take("print") {
                 self.expect("(")?;
-                let value = self.expression(0)?;
+                // Only compiler-generated placeholders enter the format string.
+                // Rust evaluates the arguments in order before writing the line.
+                let mut parts = vec![self.expression(0)?];
+                while self.take(",") {
+                    if parts.len() == 64 {
+                        return self.error("print accepts at most 64 values");
+                    }
+                    parts.push(self.expression(0)?);
+                }
                 self.expect(")")?;
-                output.emit(line, &format!("{indent}println!(\"{{}}\", {value});"));
+                let format = "{}".repeat(parts.len());
+                let values = parts.join(", ");
+                output.emit(line, &format!("{indent}println!(\"{format}\", {values});"));
                 if !self.take(";") {
                     if self.next_statement() {
                         return self.error_with_hint("expected `}`", Hint::Semicolon);

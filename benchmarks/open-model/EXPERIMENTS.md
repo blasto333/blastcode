@@ -2,7 +2,9 @@
 
 **Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** Our [text adapter](#text-adapter) improved writing on a small set of text requests but made reading worse. Keep all three LoRA adapters experimental.
 
-Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v2.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v3.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+
+[Printing a label and a number](PRINT.md) compares 24 new writing requests and checks for regressions on the prior text tasks. The latest `doc --agent=text` uses the [updated guide](contexts/text-v2.txt). Keep the older files for the studies below.
 
 [A follow-up with 64 new tasks](PAIRED.md) compares the published `llms.txt` with shorter guides, the named-input format and one compiler correction. It includes the command for preparing reading questions locally.
 

@@ -1,0 +1,301 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "public-before": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "a6bb60fea876bf50ff839b9946feec72b502a4b66cf3a06dec89778fec774fc4",
+      "total": 24,
+      "compiled": 4,
+      "cases": 120,
+      "passed": 0,
+      "success": 0,
+      "signature_pass": 0,
+      "checked_pass": 0,
+      "prompt_tokens": 60447,
+      "completion_tokens": 906,
+      "correct_ids": [],
+      "compiled_ids": [
+        "playbill",
+        "kiln",
+        "knitting",
+        "chimes"
+      ],
+      "target_disagreements": []
+    },
+    "public-after": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "a6bb60fea876bf50ff839b9946feec72b502a4b66cf3a06dec89778fec774fc4",
+      "total": 24,
+      "compiled": 9,
+      "cases": 120,
+      "passed": 5,
+      "success": 1,
+      "signature_pass": 1,
+      "checked_pass": 1,
+      "prompt_tokens": 60447,
+      "completion_tokens": 906,
+      "correct_ids": [
+        "birdwatch"
+      ],
+      "compiled_ids": [
+        "barter",
+        "playbill",
+        "monogram",
+        "birdwatch",
+        "kiln",
+        "knitting",
+        "turnstile",
+        "chimes",
+        "microfilm"
+      ],
+      "target_disagreements": []
+    },
+    "text-before": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "total": 24,
+      "compiled": 4,
+      "cases": 120,
+      "passed": 5,
+      "success": 1,
+      "signature_pass": 1,
+      "checked_pass": 1,
+      "prompt_tokens": 11775,
+      "completion_tokens": 849,
+      "correct_ids": [
+        "bookplate"
+      ],
+      "compiled_ids": [
+        "bookplate",
+        "terrarium",
+        "monogram",
+        "birdwatch"
+      ],
+      "target_disagreements": []
+    },
+    "text-after": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "total": 24,
+      "compiled": 8,
+      "cases": 120,
+      "passed": 20,
+      "success": 4,
+      "signature_pass": 4,
+      "checked_pass": 4,
+      "prompt_tokens": 11775,
+      "completion_tokens": 849,
+      "correct_ids": [
+        "bookplate",
+        "barter",
+        "fundraiser",
+        "repair"
+      ],
+      "compiled_ids": [
+        "bookplate",
+        "terrarium",
+        "barter",
+        "monogram",
+        "birdwatch",
+        "odometer",
+        "fundraiser",
+        "repair"
+      ],
+      "target_disagreements": []
+    },
+    "lines-before": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 0,
+      "cases": 120,
+      "passed": 0,
+      "success": 0,
+      "signature_pass": 0,
+      "checked_pass": 0,
+      "prompt_tokens": 12471,
+      "completion_tokens": 787,
+      "correct_ids": [],
+      "compiled_ids": [],
+      "target_disagreements": []
+    },
+    "lines-after": {
+      "suite_sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 19,
+      "cases": 120,
+      "passed": 60,
+      "success": 12,
+      "signature_pass": 12,
+      "checked_pass": 12,
+      "prompt_tokens": 12471,
+      "completion_tokens": 787,
+      "correct_ids": [
+        "bookplate",
+        "cloakroom",
+        "barter",
+        "teablend",
+        "birdwatch",
+        "kiln",
+        "odometer",
+        "knitting",
+        "fundraiser",
+        "repair",
+        "postcard",
+        "chalkboard"
+      ],
+      "compiled_ids": [
+        "bookplate",
+        "terrarium",
+        "cloakroom",
+        "barter",
+        "playbill",
+        "monogram",
+        "teablend",
+        "birdwatch",
+        "kiln",
+        "odometer",
+        "knitting",
+        "turnstile",
+        "chimes",
+        "fundraiser",
+        "pigeon",
+        "district",
+        "repair",
+        "postcard",
+        "chalkboard"
+      ],
+      "target_disagreements": []
+    }
+  },
+  "changes": {
+    "public-before to public-after": {
+      "gained": [
+        "birdwatch"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "barter",
+        "birdwatch",
+        "microfilm",
+        "monogram",
+        "turnstile"
+      ],
+      "stopped_compiling": []
+    },
+    "text-before to text-after": {
+      "gained": [
+        "barter",
+        "fundraiser",
+        "repair"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "barter",
+        "fundraiser",
+        "odometer",
+        "repair"
+      ],
+      "stopped_compiling": []
+    },
+    "lines-before to lines-after": {
+      "gained": [
+        "barter",
+        "birdwatch",
+        "bookplate",
+        "chalkboard",
+        "cloakroom",
+        "fundraiser",
+        "kiln",
+        "knitting",
+        "odometer",
+        "postcard",
+        "repair",
+        "teablend"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "barter",
+        "birdwatch",
+        "bookplate",
+        "chalkboard",
+        "chimes",
+        "cloakroom",
+        "district",
+        "fundraiser",
+        "kiln",
+        "knitting",
+        "monogram",
+        "odometer",
+        "pigeon",
+        "playbill",
+        "postcard",
+        "repair",
+        "teablend",
+        "terrarium",
+        "turnstile"
+      ],
+      "stopped_compiling": []
+    },
+    "public-after to lines-after": {
+      "gained": [
+        "barter",
+        "bookplate",
+        "chalkboard",
+        "cloakroom",
+        "fundraiser",
+        "kiln",
+        "knitting",
+        "odometer",
+        "postcard",
+        "repair",
+        "teablend"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "bookplate",
+        "chalkboard",
+        "cloakroom",
+        "district",
+        "fundraiser",
+        "odometer",
+        "pigeon",
+        "postcard",
+        "repair",
+        "teablend",
+        "terrarium"
+      ],
+      "stopped_compiling": [
+        "microfilm"
+      ]
+    },
+    "text-after to lines-after": {
+      "gained": [
+        "birdwatch",
+        "chalkboard",
+        "cloakroom",
+        "kiln",
+        "knitting",
+        "odometer",
+        "postcard",
+        "teablend"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "chalkboard",
+        "chimes",
+        "cloakroom",
+        "district",
+        "kiln",
+        "knitting",
+        "pigeon",
+        "playbill",
+        "postcard",
+        "teablend",
+        "turnstile"
+      ],
+      "stopped_compiling": []
+    }
+  }
+}

@@ -26,6 +26,7 @@ With no arguments use `fn main() { print("Ready") }`. Use `str` for text and `bo
 
 In the development checkout after 0.4.0, use these forms.
 
+- `print("Stop ", number)` writes the text and number together, then a newline. Spaces go inside the quotes.
 - `let mut n = 0;` then `n = n + 1;`. Loop with `for i in 0..end { n = n + 1; }`. The end is excluded. Use `1..=3` for 1, 2 and 3 in `for` and `test for`.
 - `let names = ["A", "B"];` then `for name in names { print(name); }`. Use `len(names)` and `if let name = names[i] { print(name); } else { print("None"); }`.
 - `record Book { title: str, pages: u32 }` then `let b = Book(title: "Sky", pages: 8);` and `print(b.title)`.

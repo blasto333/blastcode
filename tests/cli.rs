@@ -1854,7 +1854,7 @@ fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
 #[test]
 fn agent_guide_is_embedded_and_works_outside_a_project() {
     let work = Work::new();
-    let expected = include_str!("../benchmarks/open-model/contexts/short-v2.txt");
+    let expected = include_str!("../benchmarks/open-model/contexts/short-v3.txt");
     assert!(work.ok(&["--help"]).contains("blasto doc --agent [--json]"));
     let plain = Command::new(env!("CARGO_BIN_EXE_blasto"))
         .current_dir(&work.0)
@@ -1879,7 +1879,7 @@ fn focused_guides_are_available_offline_in_both_formats() {
     for (option, expected) in [
         (
             "--agent=text",
-            include_str!("../benchmarks/open-model/contexts/text.txt"),
+            include_str!("../benchmarks/open-model/contexts/text-v2.txt"),
         ),
         (
             "--agent=read",
@@ -3274,5 +3274,56 @@ fn reading_prompt_rejects_bad_inputs_and_incompatible_modes() {
         let out = work.output(args);
         assert!(!out.status.success(), "{args:?}");
         assert!(String::from_utf8_lossy(&out.stdout).contains("usage") || !out.stderr.is_empty());
+    }
+}
+
+#[test]
+fn print_keeps_spaces_literal_braces_and_argument_order() {
+    let work = Work::new();
+    let source = r#"fn next(n: u32) -> u32 { n + 1 }
+fn main(name: str, stop: u32) {
+    print(text.trim(name), ": ", next(stop), "/", stop, " ", stop > 0);
+    print(name, name);
+    print("{", "{}", "}", "🚲", "");
+    print("done")
+}"#;
+    fs::write(work.0.join("main.blasto"), source).unwrap();
+    let expected = "Bus: 4/3 true\n Bus  Bus \n{{}}🚲\ndone\n";
+    for flags in [&[][..], &["--release"][..]] {
+        let mut args = vec!["run", "main.blasto"];
+        args.extend_from_slice(flags);
+        args.extend(["--", " Bus ", "3"]);
+        assert_eq!(work.ok(&args), expected);
+    }
+    let repeated = vec!["1"; 64].join(", ");
+    let many = format!("fn main() {{ print({repeated}) }}");
+    fs::write(work.0.join("main.blasto"), many).unwrap();
+    assert_eq!(work.ok(&["run", "main.blasto"]), "1".repeat(64) + "\n");
+}
+
+#[test]
+fn print_checks_each_value_and_rejects_empty_or_excess_arguments() {
+    let work = Work::new();
+    let too_many = vec!["1"; 65].join(", ");
+    for broken in [
+        "",
+        ", 1",
+        "1,",
+        "1,,2",
+        "1 2",
+        "1, missing",
+        "1, [1, 2]",
+        &too_many,
+    ] {
+        let source = format!("fn main() {{\n    print({broken})\n}}");
+        fs::write(work.0.join("main.blasto"), &source).unwrap();
+        let result = work.output(&["check", "main.blasto", "--json", "--suggest"]);
+        assert!(!result.status.success(), "{broken}");
+        let info: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(info["ok"], false);
+        assert!(info.get("edits").is_none(), "{info}");
+        if broken == too_many {
+            assert!(info["message"].as_str().unwrap().contains("64"));
+        }
     }
 }

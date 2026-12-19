@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Printing text and numbers](PRINT.md)** compares the same first answers on two compiler versions, then tests a guide with a new example.
+
 **[New paired study](PAIRED.md)** compares the published guide, named inputs and one pass of compiler suggestions on 64 more tasks.
 
 **Follow-up.** [Reading, shorter guides and LoRA](EXPERIMENTS.md) compares exact predictions and checked programs on additional tasks. The [text comparison](EXPERIMENTS.md#working-with-text) measures 16 new requests using a focused guide. The [text adapter](EXPERIMENTS.md#text-adapter) uses another 16 requests to check what training adds. The sections below preserve the first experiment.
