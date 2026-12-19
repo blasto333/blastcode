@@ -4,7 +4,7 @@
 
 Blasto is a programming language for building native applications and WebAssembly programs. Its compiler is written in Rust.
 
-The 0.2.0 source preview accepts single-file `.blasto` programs. The original 0.1.0 packages require the old extension. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
+The 0.2.0 preview accepts single-file `.blasto` programs. The original 0.1.0 packages require the old extension. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
 
 [Source and installation guide](https://github.com/blasto333/blasto#readme) · [Examples](https://github.com/blasto333/blasto/tree/main/examples) · [Report an issue](https://github.com/blasto333/blasto/issues) · [MIT license](https://github.com/blasto333/blasto/blob/main/LICENSE)
 
@@ -24,12 +24,12 @@ Compile and run Blasto programs on Linux amd64 and arm64 with Rust and a native 
 
 **Overview**
 
-Try Blasto 0.1.0 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
+Try Blasto 0.2.0 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
 
 Check the bundled toolchain with one command.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.1.0 doctor
+docker run --rm --network none blasto333/blasto:0.2.0 doctor
 ```
 
 ### [npm](https://www.npmjs.com/package/blasto)
@@ -46,7 +46,7 @@ blasto doctor
 Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
 
 ```sh
-cargo install blasto --version 0.1.0 --locked
+cargo install blasto --version 0.2.0 --locked
 blasto doctor
 ```
 

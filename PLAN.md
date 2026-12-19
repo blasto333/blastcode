@@ -475,7 +475,7 @@ blasto build
 blasto run
 ```
 
-The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Use the source install above for this preview. The [packaging tools](packaging/) prepare local test artifacts. The older 0.1.0 preview is on [crates.io](https://crates.io/crates/blasto) and [npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
+The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). The [npm package](https://www.npmjs.com/package/blasto) remains on 0.1.0 and uses the old extension. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
 
 ### Distribution priorities
 

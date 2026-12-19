@@ -21,7 +21,7 @@ This preview accepts only `.blasto` files. Rename older `.blast` sources, includ
 With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
 
 ```sh
-cargo install --git https://github.com/blasto333/blasto --locked
+cargo install blasto --version 0.2.0 --locked
 blasto doctor
 blasto new hello
 cd hello
@@ -49,18 +49,17 @@ blasto doctor
 
 ## Run with Docker
 
-The original 0.1.0 [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
+The 0.2.0 [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.1.0 doctor
+docker run --rm --network none blasto333/blasto:0.2.0 doctor
 ```
 
-For the new `.blasto` examples, build this checkout and mount it read-only at `/work` in a Linux or macOS shell.
+From a checkout of this repository, use a Linux or macOS shell to mount the examples read-only at `/work`.
 
 ```sh
-docker build -t blasto:local .
 docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -v "$PWD:/work:ro" blasto:local run examples/hello.blasto
+  -v "$PWD:/work:ro" blasto333/blasto:0.2.0 run examples/hello.blasto
 ```
 
 Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
@@ -115,7 +114,7 @@ Cross-compilation uses a built-in Rust target triple and requires the correspond
 
 ## Website
 
-The [blasto.dev site](website/) runs three Blasto examples in the browser and shows their generated Rust. The [Cloudflare configuration](website/wrangler.jsonc) targets Workers Static Assets. Follow the [local build guide](website/README.md) to generate and verify the WebAssembly files before deployment.
+The [blasto.dev site](https://blasto.dev/) runs three Blasto examples in the browser and shows their generated Rust. The [Cloudflare configuration](website/wrangler.jsonc) targets Workers Static Assets. Follow the [local build guide](website/README.md) to generate and verify the WebAssembly files before deployment.
 
 ## Installers and testing
 
@@ -124,8 +123,8 @@ See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [crates.io](https://crates.io/crates/blasto) | Original 0.1.0 preview. Use the Git install above for `.blasto`. |
-| [npm](packaging/npm/) | Install the public standalone package with `npm install -g blasto` |
+| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.0 --locked`. |
+| [npm](packaging/npm/) | Version 0.1.0 uses the original file extension. Use Cargo or Homebrew for `.blasto`. |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
 | [MSI and WinGet](packaging/windows/) | WiX installer and manifest generator. [Windows signing](packaging/windows/SIGNING.md) requires a verified individual profile before public release. |
