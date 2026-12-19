@@ -46,9 +46,10 @@ def load_programs():
     return rows
 
 
-def check_cases(command, cases, target):
+def check_cases(command, cases, target, folder):
     for args, output in cases:
-        run = subprocess.run([*command, *args], capture_output=True, timeout=10)
+        run = subprocess.run([*command, *args], cwd=folder, stdin=subprocess.DEVNULL,
+                             capture_output=True, timeout=10)
         expected = (output + "\n").encode("utf-8")
         if run.returncode or run.stderr or run.stdout != expected:
             raise ValueError(f"{target} {args!r}: expected {expected!r}, got {run.stdout!r}, "
@@ -57,7 +58,8 @@ def check_cases(command, cases, target):
 
 def verify(blasto, row, folder):
     def compile_step(*args):
-        subprocess.run([blasto, *args], check=True, stdout=subprocess.DEVNULL, timeout=60)
+        subprocess.run([blasto, *args], check=True, cwd=folder, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.DEVNULL, timeout=60)
 
     source = folder / "main.blasto"
     source.write_text(row["source"], encoding="utf-8")
@@ -65,12 +67,12 @@ def verify(blasto, row, folder):
 
     native = folder / "main"
     compile_step("build", source, "-o", native)
-    check_cases([native], row["cases"], "native")
+    check_cases([native], row["cases"], "native", folder)
 
     wasm = folder / "main.wasm"
     compile_step("build", source, "--target", "wasm32-wasip1", "-o", wasm)
     runner = ["node", "--no-warnings", ROOT / "tests/wasi.mjs", wasm]
-    check_cases(runner, row["cases"], "WASI")
+    check_cases(runner, row["cases"], "WASI", folder)
 
 
 def main():
@@ -81,7 +83,7 @@ def main():
     for row in rows:
         try:
             with TemporaryDirectory() as folder:
-                verify(args.blasto, row, Path(folder))
+                verify(args.blasto.resolve(), row, Path(folder))
         except (OSError, subprocess.SubprocessError, ValueError) as error:
             raise SystemExit(f"{row['id']}: {error}") from error
     cases = sum(len(row["cases"]) for row in rows)
