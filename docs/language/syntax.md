@@ -114,7 +114,7 @@ Inside a `for` or `while` loop, `continue;` skips to the next turn and `break;` 
 
 ### Fixed lists
 
-Each list holds 1 to 64 values of the same type. Use integers of the same type, strings, booleans or records of one type. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
+A fixed list such as `let prices = [4, 5, 6];` holds 1 to 64 values of the same type. A file can use up to 1,024 items across all fixed list literals. Use a fixed list when the items stay the same. For a list that starts empty, see **Grow a shopping list** below.
 
 If an `if` expression chooses between two list literals, give the result a name with `let` before using `len` or reading a position.
 
@@ -123,7 +123,7 @@ Positions and lengths use `u32`. Check `i < len(prices)` before using a position
 ### Ranges and assignments
 
 - A `for` loop reads its list or range once. Both ends of a range must have the same integer type. Blasto reads them left to right. Equal or reversed ends give an empty range.
-- End assignments with `;` and keep the same type. Plain `let` names, parameters, loop positions and list items are read-only. Names declared in a loop or branch stay inside it. A `!pure` helper can update its own locals.
+- End assignments with `;` and keep the same type. Plain `let` names, parameters and loop variables are read-only. Use `set` to replace an item in a growable list. Names declared in a loop or branch stay inside it. A `!pure` helper can update its own locals.
 
 ### Loop limits
 
@@ -163,7 +163,7 @@ fn main() {
 ```
 
 - `Product` describes the two fields. Give each field a value exactly once, in either order. Read `tea.name` to get `"Tea"` or `tea.price` to get `4`.
-- You can loop over a fixed list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `let first = menu[0];` and then use `first.price`.
+- You can loop over a fixed or growable list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `let first = menu[0];` and then use `first.price`.
 - For HTML, give the field a local name first. Write `let label = tea.name;` and use `html.template("<p>{{ label }}</p>")`.
 
 ### Pass a record to a helper
@@ -206,6 +206,49 @@ Tea
 Start each record type name with `A` through `Z`. Give it a different name from any helper. A file can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. Records cannot contain other records.
 
 For `suggest-tests`, choose a helper that takes individual values and returns one. You can write tests for record helpers directly, as in `test price(tea()) == 4`. Automatic repair is unavailable in files that declare records.
+
+## Grow a shopping list
+
+**Latest source after 0.4.0 only.** You put two cartons of milk on your [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto). You check off the second carton and remove the first. Is the remaining carton checked off? The program prints `true`.
+
+```blasto
+record Item { name: str, bought: bool }
+
+/// Check off the second carton and remove the first.
+fn milk_bought() -> bool !pure {
+    let mut cart: [Item] = [];
+    let milk = Item(name: "Milk", bought: false);
+    cart.push(milk);
+    cart.push(milk);
+    cart.set(1, Item(name: "Milk", bought: true));
+    cart.remove(0);
+    let remaining = cart[0];
+    remaining.bought
+}
+
+test milk_bought() == true
+
+fn main() {
+    print(milk_bought())
+}
+```
+
+```output
+true
+```
+
+- `let mut cart: [Item] = [];` starts an empty list. The brackets around `Item` tell Blasto what the list can hold.
+- `push` adds one item at the end. The two cartons have the same name, so use their positions to tell them apart. Positions start at zero.
+- `set(1, ...)` replaces the second item with a checked one. Each record stays read-only.
+- `remove(0)` takes out the first carton. The second carton moves to position `0`.
+
+### Growable list limits
+
+- Use one item type per list. Choose an integer type, `str`, `bool` or a record. Both fixed and growable lists stay inside a function. You cannot nest lists or use a list as a function input or result.
+- Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. Exceeding a limit stops the calculation.
+- Read `len(cart)` for the current count. Reading, replacing or removing an item requires an existing position of type `u32`. An invalid position stops the calculation.
+- Use `for` or `json.encode` with either kind of list. A list of strings also works with `text.join` and template loops.
+- `let view = cart;` gives you a read-only view. Finish using it before changing `cart`. Finish a loop over the list before changing its contents.
 
 ## Names and strings
 
@@ -416,7 +459,7 @@ fn main() {
 [4,3,2]
 ```
 
-`json.encode` accepts a string, integer, boolean or fixed list of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Floating point numbers and custom encoding options are unavailable.
+`json.encode` accepts strings, integers and booleans. It can also encode fixed and growable lists of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Floating point numbers and custom encoding options are unavailable.
 
 **Latest source after 0.4.0 only.** You can also send a record or a list of records. The fields appear in the order you declared them. Here, `name` still comes first in the JSON even though we filled in the price first.
 
@@ -491,7 +534,7 @@ fn main() {
 </ul>
 ```
 
-Use the name of a fixed list after `in`. The current item, `shop`, is available inside the loop. Each item counts toward the shared limit of 1,000,000 iterations. Files with template loops have the same AI repair restrictions as files with range loops.
+Use the name of a fixed or growable list after `in`. The current item, `shop`, is available inside the loop. Each item counts toward the shared limit of 1,000,000 iterations. Files with template loops have the same AI repair restrictions as files with range loops.
 
 ### Template limits
 
@@ -517,7 +560,7 @@ fn main() {
 <h1>Tea &amp; Cake</h1>
 ```
 
-`text.join` combines a fixed list of strings. Use it when you need to combine complete sections. For quoted attributes outside a template, `html.escape` handles special characters. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
+`text.join` combines a fixed or growable list of strings. Use it when you need to combine complete sections. For quoted attributes outside a template, `html.escape` handles special characters. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
 
 For a section of fixed HTML, use three double quotes at each end. Everything between them is literal text, including spaces, backslashes, quotes and line breaks. Windows line endings become a single newline. There is no interpolation. The closing three quotes end the block. Use ordinary quoted strings with escapes when you need those three characters in the output.
 
@@ -573,11 +616,14 @@ pure_type = type | record_name
 query   = name ":" query_type
 query_type = "u8" | "u16" | "u32"
 block   = "{" { statement | print ";" } [ print ] "}"
-statement = binding | assign | branch | loop | ("break" | "continue") ";"
+statement = binding | assign | list_change | branch | loop | ("break" | "continue") ";"
+list_change = name "." ("push" | "remove") "(" expr ")" ";"
+            | name "." "set" "(" expr "," expr ")" ";"
 branch  = "if" expr block { "else" "if" expr block } [ "else" block ]
 loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
+        | "let" "mut" name ":" "[" (type | record_name) "]" "=" "[" "]" ";"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ]
 side    = side_and { "||" side_and }
@@ -601,4 +647,4 @@ primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix plain helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, resizable lists, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, import statements or package calls.

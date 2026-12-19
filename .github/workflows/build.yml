@@ -80,6 +80,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node tests/browser.mjs "$CLI"
+          node tests/growable.mjs "$CLI"
           python3 examples/browser/test-hosting.py --blasto "$CLI"
           export PATH="$PWD/target/release:$PATH"
           cd examples/shopping

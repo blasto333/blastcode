@@ -16,6 +16,8 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 The development checkout also lets you [keep an item’s name and price together](examples/products.blasto) in a record. You can [pass the whole item to a function](examples/tea.blasto), add up a list of prices or turn the items into JSON for another app. A function that just checks the price can [avoid copying a long name](benchmarks/README.md#does-passing-a-whole-product-cost-more).
 
+A list can now [start empty and grow](examples/groceries.blasto) in the source preview. Two cartons of milk can have different check marks. Change one by its position and the other stays the same.
+
 Try the [shopping list](examples/shopping/). Blasto runs in the browser and makes each item. JavaScript saves the list so you can close the page and pick up where you left off. A Blasto program that manages its own storage is still a goal.
 
 As a program grows, give related functions a shared name. In the latest checkout, [`cart.total` and `invoice.total`](examples/totals.blasto) keep the price of the books separate from the price with delivery. A small program can still use a plain `total`.

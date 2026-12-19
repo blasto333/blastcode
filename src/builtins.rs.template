@@ -1,5 +1,5 @@
 // Only types emitted by the compiler can implement this private trait.
-// Append directly to one buffer, including when encoding a fixed list.
+// Append directly to one buffer, including when encoding a list.
 // Keep a loop that repeats a string from doubling it without a bound.
 // This is a limit per operation, not an overall application memory quota.
 const BLASTO_MAX_TEXT: usize = 1024 * 1024;
@@ -59,6 +59,12 @@ impl BlastoJson for String {
 
 impl<T: BlastoJson, const N: usize> BlastoJson for &[T; N] {
     fn append_json(&self, out: &mut String) {
+        self.as_slice().append_json(out);
+    }
+}
+
+impl<T: BlastoJson> BlastoJson for &[T] {
+    fn append_json(&self, out: &mut String) {
         out.push('[');
         for (index, item) in self.iter().enumerate() {
             if index != 0 {
@@ -77,7 +83,7 @@ fn blasto_json_encode(value: impl BlastoJson) -> String {
     out
 }
 
-fn blasto_text_join<const N: usize>(parts: &[String; N]) -> String {
+fn blasto_text_join(parts: &[String]) -> String {
     let len = parts
         .iter()
         .fold(0usize, |size, part| size.saturating_add(part.len()));
