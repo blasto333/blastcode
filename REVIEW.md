@@ -320,6 +320,14 @@ The optional Linux x64 SDK can run tests and verify a saved fix or generated exp
 
 The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
+## Run the cart from assembly
+
+[The Linux check](tests/assembly.py) uses two programs. The cart reads the price and quantity at runtime. The discount example has fixed inputs. On x86-64 Linux with Rust 1.88.0, the optimized cart uses `imull` for the total. The discount program already contains the two answers. Timing the latter would mostly measure startup and printing.
+
+- Use `cc` to assemble the emitted text and `ar` to package each object. A small Rust file with no entry point lets `rustc` link the existing program with the matching standard library. The ordinary native and WASI builds are separate checks.
+- The three builds agreed on 100 orders, including 65,535 × 65,535, and both discount results. They rejected the same 9 invalid commands with matching output, error text and exit status. This is evidence of correct execution on this host. It does not measure speed.
+- The optional `--cross` check looks for ARM64 instructions and a RISC-V architecture attribute in fresh listings. The Linux workflow runs it with the matching Rust targets installed. Next, test object files, linking and execution for each additional system. The offline SDK has a smaller target set.
+
 ## Check 50 repairs offline
 
 In the latest checkout after 0.4.0, [the repair benchmark](benchmarks/README.md#check-50-repairs-offline) runs ten small tasks with five mistakes each. One example asks how much three $7 items cost. The first test accepts both `21` and `price * count`. A different order separates them.

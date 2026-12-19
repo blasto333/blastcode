@@ -508,11 +508,19 @@ blasto serve --mode=async-pool --threads=4 --listen=127.0.0.1:3000
 blasto package docker --platform=linux/amd64,linux/arm64
 blasto build --target=cloudflare-workers
 blasto build --target=browser
-blasto build --target=wasm32-wasip1
-blasto build --release --target=x86_64-unknown-linux-gnu --emit=asm
-blasto build --release --target=aarch64-unknown-linux-gnu --emit=asm
-blasto build --release --target=riscv64gc-unknown-linux-gnu --emit=asm
 ```
+
+### Check assembly for three Linux targets
+
+The [assembly check](tests/assembly.py) in the source preview after 0.4.0 uses the regular source compiler. On x86-64 Linux with Rust 1.88.0, [run the cart from assembly](docs/language/cli.md#run-the-cart-from-assembly). To also check the output for two other processors, use these commands.
+
+```sh
+rustup target add wasm32-wasip1 aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu
+python3 tests/assembly.py --blasto target/release/blasto --cross
+```
+
+- On x86-64, emit assembly, assemble it into an object and link an executable. Compare both programs with normal native and WASI builds. Include invalid inputs and check the exit status.
+- For ARM64 and 64-bit RISC-V, use `--target aarch64-unknown-linux-gnu` or `--target riscv64gc-unknown-linux-gnu` with `--emit=asm` on the cart. Check for an entry point and a marker of the selected architecture. Assembling, linking and executing these two listings remain separate acceptance tests.
 
 ### Docker multi-architecture builds
 
