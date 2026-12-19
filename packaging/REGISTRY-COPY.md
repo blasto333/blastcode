@@ -4,7 +4,7 @@
 
 Blasto is a programming language for building native applications and WebAssembly programs. Its compiler is written in Rust.
 
-The 0.2.0 preview accepts single-file `.blasto` programs. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
+The preview accepts single-file `.blasto` programs. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
 
 [Source and installation guide](https://github.com/blasto333/blasto#readme) · [Examples](https://github.com/blasto333/blasto/tree/main/examples) · [Report an issue](https://github.com/blasto333/blasto/issues) · [MIT license](https://github.com/blasto333/blasto/blob/main/LICENSE)
 
@@ -34,10 +34,10 @@ docker run --rm --network none blasto333/blasto:0.2.0 doctor
 
 ### [npm](https://www.npmjs.com/package/blasto)
 
-Install the Blasto compiler and CLI with npm. The 0.1.0 package bundles native compilers for Linux x64 with glibc, Apple Silicon Macs and Windows x64. Use Node.js 22 or newer. To build programs, keep [Rust](https://rustup.rs/) 1.88 or newer and a native linker installed.
+Install the Blasto compiler and CLI with npm. The package bundles native compilers for Linux x64 with glibc, Apple Silicon Macs and Windows x64. Use Node.js 22 or newer. To build programs, keep [Rust](https://rustup.rs/) 1.88 or newer and a native linker installed.
 
 ```sh
-npm install --global blasto@0.1.0
+npm install --global blasto
 blasto doctor
 ```
 

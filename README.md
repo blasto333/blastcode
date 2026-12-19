@@ -4,11 +4,11 @@
 
 **An AI-native language built for speed.** We’re designing Blasto so you can give a coding agent a performance target, let it optimize one function and verify the speedup on your own hardware. Once compiled, the program runs without the model.
 
-**Try the 0.2.0 compiler.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. Model-assisted optimization and repair are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
+**Try the compiler preview.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. Model-assisted optimization and repair are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
 
 ## Run a single file
 
-With the [compiler built from source](#install-from-source), save this as `main.blasto` in any directory.
+With Blasto 0.2.1 or later, save this as `main.blasto` in any directory.
 
 ```text
 fn main() {
@@ -20,7 +20,7 @@ fn main() {
 blasto main.blasto
 ```
 
-This compiles and runs the file without creating a project. Use `blasto main.blasto --release` for an optimized build. Published versions through 0.2.0 use `blasto run main.blasto`. Both forms work in the source build.
+This compiles and runs the file without creating a project. Use `blasto main.blasto --release` for an optimized build. The longer form, `blasto run main.blasto`, also works on earlier versions.
 
 ## Install with Cargo
 
@@ -40,7 +40,7 @@ The program prints `Hello, Blasto!`. The CLI uses Rust to compile user programs.
 
 ## Install with npm or Homebrew
 
-Blasto [0.1.0 is on npm](https://www.npmjs.com/package/blasto). Use Node.js 22+ on Linux x64 with glibc, macOS Apple Silicon or Windows x64. Install Rust and the linker described below to build programs.
+The [npm package](https://www.npmjs.com/package/blasto) supports Node.js 22+ on Linux x64 with glibc, macOS Apple Silicon or Windows x64. Install Rust and the linker described below to build programs.
 
 ```sh
 npm install --global blasto
@@ -144,7 +144,7 @@ See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
 | [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.0 --locked`. |
-| [npm](packaging/npm/) | The npm release is still at 0.1.0. Use Cargo or Homebrew for 0.2.0. |
+| [npm](packaging/npm/) | Install the bundled CLI with `npm install --global blasto`. Check the published version with `npm view blasto version`. |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
 | [MSI and WinGet](packaging/windows/) | WiX installer and manifest generator. [Windows signing](packaging/windows/SIGNING.md) requires a verified individual profile before public release. |

@@ -1,8 +1,21 @@
 # Blasto for npm
 
-The [public blasto package](https://www.npmjs.com/package/blasto) exposes the **blasto** command. Install it with `npm install --global blasto`. The 0.2.0 source preview accepts only `.blasto` files. Check the version on npm before installing.
+Blasto compiles small, typed programs to native executables and WebAssembly. [Try it in your browser](https://blasto.dev/#examples) or install the CLI to run a `.blasto` file locally.
 
-Use Node.js 22 or newer. Supported hosts are Linux x64 (glibc), macOS ARM64 and Windows x64. The launcher needs no install scripts or runtime downloads. Building Blasto programs still requires a working Rust toolchain and system linker.
+Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blasto333/blasto#install-from-source).
+
+## Run your first program
+
+```sh
+npm install --global blasto
+blasto doctor
+blasto new hello
+blasto hello/src/main.blasto
+```
+
+You should see `Hello, Blasto!`. Starting in 0.2.1 you can also run any standalone file with `blasto main.blasto`. Add `--release` for an optimized build. Earlier versions require `blasto run main.blasto`.
+
+[Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 
 ## Local development
 
@@ -13,13 +26,13 @@ node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```
 
-Copy both archives from `dist/npm` to a separate npm project and install them together. These filenames assume Linux x64 and version 0.2.0. Use the names printed by the build for your host.
+Copy both archives from `dist/npm` to a separate npm project and install them together. These filenames assume Linux x64 and version 0.2.1. Use the names printed by the build for your host.
 
 ```sh
-npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.2.0.tgz ./blasto-0.2.0.tgz
+npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.2.1.tgz ./blasto-0.2.1.tgz
 ./node_modules/.bin/blasto --version
 ./node_modules/.bin/blasto new hello
-./node_modules/.bin/blasto run hello/src/main.blasto
+./node_modules/.bin/blasto hello/src/main.blasto
 ```
 
 ## Release packaging
@@ -30,10 +43,10 @@ Stage the three tested native binaries as `dist/linux-x64/blasto`, `dist/darwin-
 
 ```sh
 node packaging/npm/pack.mjs --standalone dist dist/standalone
-node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.2.0.tgz
+node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.2.1.tgz
 ```
 
-Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.2.0.tgz`.
+Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.2.1.tgz`.
 
 **Split release** keeps downloads smaller by using exact optional dependencies on `@blasto333/blasto-<platform>`. Generate all four tarballs with `node packaging/npm/pack.mjs dist dist/npm`. This format requires npm optional dependencies enabled. Verify scope ownership and publish the three platform packages before the unscoped launcher.
 
@@ -42,6 +55,6 @@ Install the standalone archive directly in a separate npm project with `npm inst
 
 In the [npm package settings](https://www.npmjs.com/package/blasto/access), add **GitHub Actions** as a [trusted publisher](https://docs.npmjs.com/trusted-publishers/). Use owner `blasto333`, repository `blasto`, and workflow filename **`release.yml`**. Leave the environment blank and allow **npm publish**. npm checks the calling workflow's filename for reusable workflows. No npm token is needed.
 
-Run the [release workflow](../../.github/workflows/release.yml) on `main` with npm selected. Rehearse first with publication disabled. The [npm workflow](../../.github/workflows/npm.yml) checks the version against Cargo and npm, inspects the standalone archive built in the same run and tests an offline installation. An existing version skips publication. A dry run cannot confirm npm authorization.
+Run the [release workflow](https://github.com/blasto333/blasto/actions/workflows/release.yml) on `main` with npm selected. Rehearse first with publication disabled. The [npm workflow](https://github.com/blasto333/blasto/blob/main/.github/workflows/npm.yml) checks the version against Cargo and npm, inspects the standalone archive built in the same run and tests an offline installation. An existing version skips publication. A dry run cannot confirm npm authorization.
 
 When publication is enabled, a separate job uses GitHub OIDC to publish the exact tested tarball with provenance and verifies its SHA-512 integrity on npm. Both the calling job and the publishing job need `id-token: write`. Only the standalone package is published.
