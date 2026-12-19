@@ -296,7 +296,16 @@ The [cart walkthrough](docs/language/sdk.md#reproduce-the-bug-before-asking-for-
 
 - Keep the existing bounded input format. Send only the selected source on the first run. After the worker confirms its limits, a second run can also receive a reply. Neither run accepts hidden tests, model credentials or permission to edit files. Review the returned example and expression before sharing them.
 - [Worker tests](tests/isolated.mjs) cover missing function names, extra flags and unexpected input bytes. The [SDK acceptance check](packaging/sdk/test.py) compares the exact JSON and rejects an old revision, an incorrect constant, an extra test and a print call. It also checks that the source and saved answer stay unchanged.
-- Next, support a separate host adapter that uses a reviewed report. Keep extra checks private and reject a changed revision before requesting a suggestion or trusting its result.
+- [The Linux SDK run](https://github.com/blasto333/blasto/actions/runs/50478200890) passed the isolated request, reply and rejection cases.
+
+### Read the report before asking a model
+
+[Use `propose`](docs/language/repair.md#ask-for-a-suggestion-between-two-checks) between the two checks. Only this command uses a model. It asks one local Ollama or OpenAI-compatible endpoint. It parses the selected file and compares the report with its revision, signature, formula and direct integer test. It checks the source and report again before returning a suggestion.
+
+- Keep the response in the saved reply format. A valid formula can still be wrong. The [loopback test](tests/propose.mjs) accepts `15` as a proposal, then rejects it during replay. Only Node.js is on the proposal command's search path. Neither the compiler toolchain nor Docker is needed for that step.
+- Test both providers with simulated responses. Check the exact fields sent, reject a changed source or report, and refuse a stale revision or an unrelated example before contacting the model. A report can misstate the observed result. Review it and require independent verification. Only use a trusted local endpoint.
+- Serde and serde_json were already locked for build tools. The compiler now uses them directly to read the report and reject duplicate or extra fields. The dependency versions and registry releases are unchanged.
+- Keep hosted requests, automatic file edits and PR creation outside this command. Live model quality and support for more kinds of examples remain open.
 
 The optional Linux x64 SDK can run tests and verify a saved fix or generated expression with `--isolate`, including extra cases from `--hidden-tests`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.
 

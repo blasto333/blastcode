@@ -39,7 +39,9 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 
 **Documentation roadmap.** Connect each example to the function it exercises. Add per-function selection and structured parameter, result and error fields when the language can represent them. For larger programs, let agents request only the changed declarations. Test that changing a type updates the output and that broken examples fail CI.
 
-**Next milestone.** Let a host adapter ask a model about a reviewed failure report and pass only the proposed edit into a fresh verifier. Keep live inference outside the container. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
+**Development preview.** [Separate the model call from verification](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). For a direct integer example, `propose` checks the report against the source and sends one request to a local Ollama or OpenAI-compatible server. It cannot run the program. Verify the saved JSON reply with `replay --isolate`. Reject changed inputs, requests for another function and edits outside the expression. Test both adapters with simulated replies and the Linux SDK with Docker.
+
+**Next milestone.** Keep the same review boundary when considering hosted services. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
 
 **Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 

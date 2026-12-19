@@ -97,6 +97,10 @@ def verify_isolation(sdk, work):
         for args, expected in ((replay, request), (with_reply, verified)):
             direct = subprocess.check_output([cli, *args, "--json"], cwd=work, timeout=90)
             assert json.loads(direct) == expected
+        # Only the host adapter gets a simulated loopback model. Both
+        # reproduction and verification use fresh isolated SDK workers.
+        bridge = Path(__file__).resolve().parents[2] / "tests/propose.mjs"
+        subprocess.run([node, bridge, cli, "--isolate"], cwd=work, check=True, timeout=720)
     stale = work / "stale.json"
     different_rev = sha256(original + b"\n").hexdigest()
     stale_bytes = json.dumps({**json.loads(original_reply), "rev": different_rev}).encode()

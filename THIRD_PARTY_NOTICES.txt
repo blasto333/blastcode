@@ -26,6 +26,12 @@ tree-sitter-php 0.25.2
 Copyright (c) 2017 Josh Vera, GitHub
 Copyright (c) 2019 Max Brunsfeld, Amaan Qureshi, Christian Frøystad, Caleb White
 
+itoa 1.0.19
+serde 1.0.230
+serde_core 1.0.230
+serde_json 1.0.157
+zmij 1.0.23
+
 Build tools and other locked dependencies
 
 cc 1.15.0
@@ -45,16 +51,11 @@ Copyright (c) 2016 Amanieu d'Antras
 indexmap 2.15.0
 Copyright (c) 2016--2017
 
-itoa 1.0.19
 proc-macro2 1.0.107
 quote 1.0.47
-serde 1.0.230
-serde_core 1.0.230
 serde_derive 1.0.230
-serde_json 1.0.157
 syn 3.0.10
 unicode-ident 1.0.27
-zmij 1.0.23
 
 shlex 2.0.1
 Copyright (c) 2015 Nicholas Allegra (comex).

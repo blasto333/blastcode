@@ -95,6 +95,7 @@ jobs:
           node tests/suggest.mjs "$CLI"
           node tests/isolated.mjs
           node tests/fix.mjs "$CLI"
+          node tests/propose.mjs "$CLI"
           node tests/generate.mjs "$CLI"
           node tests/hidden.mjs "$CLI"
           node tests/remote.mjs "$CLI"
