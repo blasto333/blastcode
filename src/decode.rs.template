@@ -1,0 +1,162 @@
+// Read one typed array directly into a private list. Only the compiler can
+// supply a decoder. Record fields are always scalar, so nesting is bounded.
+trait BlastoDecode: Sized {
+    fn decode(r: &mut BlastoReader<'_>) -> Option<Self>;
+}
+
+struct BlastoReader<'a> {
+    rest: &'a str,
+}
+
+impl<'a> BlastoReader<'a> {
+    fn space(&mut self) {
+        self.rest = self.rest.trim_start_matches([' ', '\n', '\r', '\t']);
+    }
+
+    fn take(&mut self, token: u8) -> bool {
+        self.space();
+        if let Some(rest) = self.rest.strip_prefix(char::from(token)) {
+            self.rest = rest;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn sequence(
+        &mut self,
+        start: u8,
+        end: u8,
+        mut item: impl FnMut(&mut Self) -> Option<()>,
+    ) -> Option<()> {
+        self.take(start).then_some(())?;
+        if !self.take(end) {
+            loop {
+                item(self)?;
+                if self.take(end) {
+                    break;
+                }
+                self.take(b',').then_some(())?;
+            }
+        }
+        Some(())
+    }
+
+    // The generated record reader checks for unknown, repeated or missing keys.
+    fn object(&mut self, mut field: impl FnMut(&str, &mut Self) -> Option<()>) -> Option<()> {
+        self.sequence(b'{', b'}', |r| {
+            let key = r.string()?;
+            r.take(b':').then_some(())?;
+            field(&key, r)
+        })
+    }
+
+    fn integer(&mut self) -> Option<&'a str> {
+        self.space();
+        let start = self.rest;
+        let digits = start.strip_prefix('-').unwrap_or(start);
+        let rest = digits.trim_start_matches(|c: char| c.is_ascii_digit());
+        let count = digits.len() - rest.len();
+        if count == 0 || (count > 1 && digits.starts_with('0')) {
+            return None;
+        }
+        self.rest = rest;
+        Some(&start[..start.len() - rest.len()])
+    }
+
+    fn next_char(&mut self) -> Option<char> {
+        let mut chars = self.rest.chars();
+        let c = chars.next()?;
+        self.rest = chars.as_str();
+        Some(c)
+    }
+
+    fn unit(&mut self) -> Option<u16> {
+        let hex = self.rest.get(..4)?;
+        if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return None;
+        }
+        self.rest = &self.rest[4..];
+        u16::from_str_radix(hex, 16).ok()
+    }
+
+    fn unicode(&mut self) -> Option<char> {
+        let first = self.unit()?;
+        if (0xd800..=0xdbff).contains(&first) {
+            self.rest = self.rest.strip_prefix("\\u")?;
+            char::decode_utf16([first, self.unit()?]).next()?.ok()
+        } else {
+            char::from_u32(u32::from(first))
+        }
+    }
+
+    fn string(&mut self) -> Option<String> {
+        self.take(b'"').then_some(())?;
+        let mut out = String::new();
+        loop {
+            out.push(match self.next_char()? {
+                '"' => return Some(out),
+                '\\' => match self.next_char()? {
+                    c @ ('"' | '\\' | '/') => c,
+                    'b' => '\x08',
+                    'f' => '\x0c',
+                    'n' => '\n',
+                    'r' => '\r',
+                    't' => '\t',
+                    'u' => self.unicode()?,
+                    _ => return None,
+                },
+                '\0'..='\x1f' => return None,
+                c => c,
+            });
+        }
+    }
+
+    fn list<T: BlastoItem + BlastoDecode>(&mut self) -> Option<BlastoList<T>> {
+        let mut result = BlastoList::new();
+        self.sequence(b'[', b']', |r| {
+            result.blasto_push(T::decode(r)?);
+            Some(())
+        })?;
+        self.space();
+        self.rest.is_empty().then_some(result)
+    }
+}
+
+macro_rules! blasto_decode_numbers {
+    ($($ty:ty),+) => {$(
+        impl BlastoDecode for $ty {
+            fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
+                r.integer()?.parse().ok()
+            }
+        }
+    )+};
+}
+blasto_decode_numbers!(i8, i16, i32, i64, u8, u16, u32, u64);
+
+impl BlastoDecode for String {
+    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
+        r.string()
+    }
+}
+
+impl BlastoDecode for bool {
+    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {
+        r.space();
+        if let Some(rest) = r.rest.strip_prefix("true") {
+            r.rest = rest;
+            Some(true)
+        } else {
+            r.rest = r.rest.strip_prefix("false")?;
+            Some(false)
+        }
+    }
+}
+
+#[track_caller]
+fn blasto_json_decode<T: BlastoItem + BlastoDecode>(input: String) -> BlastoList<T> {
+    assert!(input.len() <= 1024 * 1024, "JSON input exceeds 1 MiB");
+    BlastoReader { rest: &input }
+        .list()
+        .expect("invalid JSON list for the declared type")
+}

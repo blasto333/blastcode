@@ -12,6 +12,35 @@ pub struct Record {
 }
 
 impl Record {
+    // Each field needs one value of its declared type. Only checked field
+    // names from the source program enter Rust code. JSON stays runtime data.
+    pub(super) fn emit_decoder(&self, output: &mut Translation) {
+        let mut emit = |code: &str| output.emit(self.line, code);
+        emit(&format!("impl BlastoDecode for Record_{} {{", self.name));
+        emit("    fn decode(r: &mut BlastoReader<'_>) -> Option<Self> {");
+        for (field, _) in &self.fields {
+            emit(&format!("        let mut field_{field} = None;"));
+        }
+        emit("        r.object(|key, r| {");
+        emit("            match key {");
+        for (field, _) in &self.fields {
+            emit(&format!(
+                "                {field:?} if field_{field}.is_none() => field_{field} = Some(BlastoDecode::decode(r)?),"
+            ));
+        }
+        emit("                _ => return None,");
+        emit("            }");
+        emit("            Some(())");
+        emit("        })?;");
+        emit("        Some(Self {");
+        for (field, _) in &self.fields {
+            emit(&format!("            field_{field}: field_{field}?,"));
+        }
+        emit("        })");
+        emit("    }");
+        emit("}");
+    }
+
     // Field names are checked ASCII identifiers, so object keys can be
     // prepared at compile time. Values use the same encoder as scalar calls.
     pub(super) fn emit_json(&self, output: &mut Translation) {

@@ -86,7 +86,7 @@ With the latest source after 0.4.0, [two menu items](https://github.com/blasto33
 
 ## Check off the milk
 
-**Latest source after 0.4.0 only.** Run `target/release/blasto examples/groceries.blasto`. The [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto) starts empty. Add two cartons of milk, check off the second and remove the first. The program prints `true` because the remaining carton is checked off.
+**Latest source after 0.4.0 only.** Run `target/release/blasto examples/groceries.blasto`. [Reopen a saved list](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) with `json.decode` or start an empty [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto). Add two cartons of milk, check off the second and remove the first. The program prints `true` because the remaining carton is checked off.
 
 ## Before generating code
 
