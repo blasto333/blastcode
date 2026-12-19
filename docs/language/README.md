@@ -49,6 +49,10 @@ blasto run main.blasto
 
 `doctor` checks your tools. A successful `check` prints `{"ok":true}`. The last command prints `2`. Change `guests` to `5` and run it again. You should see `1`.
 
+## Where can I run it?
+
+You just ran a command-line program. You can also [package a program in Docker](https://github.com/blasto333/blasto/tree/main/examples/docker) or [start a web server](https://blasto.dev/docs/#start-the-server). The [project goals](https://github.com/blasto333/blasto/blob/main/GOALS.md#one-codebase-optimized-for-each-target) cover phone apps and embedded devices, which are still planned.
+
 ## Get the preview
 
 Blasto 0.2.0 supports `blasto run main.blasto`. Version 0.2.1 adds the shortcut `blasto main.blasto`.

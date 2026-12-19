@@ -2,6 +2,8 @@
 
 **Build with AI. Run fast.** Ask for help with a bug and [watch a fix in 24 seconds](https://blasto.dev/#film). Your app can run on its own, even offline.
 
+Blasto is a **general-purpose programming language**. Our goal is to let you build any kind of software and run it in any environment. That could be a command-line tool on your laptop, a website running in Docker, a phone app or the embedded software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
+
 We want the [language to stay small](PLAN.md#keep-the-language-small). One clear way to do a job makes code easier to learn and easier for AI to check. A first program should fit in one file. Larger projects can add structure when they need it.
 
 Imagine a cashier searching for a blue mug while the store’s internet connection is down. With the catalog on the laptop, the cashier should still see the right products and prices as they type. The store search is a goal for Blasto. The compiler and smaller examples are available today.
@@ -28,7 +30,7 @@ Three items at $5 each should cost $15. The [cart example](examples/cart.blasto)
 
 In 0.4.0, `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
-One rule can cover many examples. In the source preview after 0.4.0, [check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check.
+One rule can cover many examples. In the source preview after 0.4.0, [check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
 
 The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. When you’re ready, [ask a local model for one suggestion](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). A fresh container checks the answer without external network access.
 
@@ -56,9 +58,20 @@ Compare the same task on the same machine. Measure how long it takes and how muc
 
 ## One codebase, optimized for each target
 
-A laptop, a phone and a website need different interfaces. We want all three to use the same search rules. Blasto already builds native executables and WebAssembly programs. On x86-64 Linux, you can [assemble the cart program yourself](docs/language/cli.md#run-the-cart-from-assembly) and compare the result with WebAssembly. A [cart calculation imported from PHP](examples/migration/) already runs on the command line, in your browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). The [repair check](docs/language/migration.md#check-the-repaired-cart-in-a-browser) can now compare the fixed code with PHP in a real browser. A [local cart preview](docs/language/migration.md#keep-the-cart-open-while-you-edit) keeps the last working version open while you test a change. Phone integration and production hosting need more work.
+Imagine writing the price calculation for a shop once. Use it at the checkout counter, on the website and in a phone app. Each device gets its own build and its own controls. The same tests check the price everywhere.
 
-In the development checkout, [call Blasto from JavaScript](examples/browser/) with `shop.seating(5)`. A [Blasto template](examples/browser/page.blasto) builds the page. The browser works out how many rows you need. Only the server sets the ticket price. With the same price function, you can [prepare files for a shared host that supports CGI](examples/browser/cgi/) or [run a server behind Apache or Nginx](examples/browser/proxy/).
+**What you can run today**
+
+- **Command line (CLI).** Build a native program on Linux, macOS or Windows. You can also run a WebAssembly command with WASI. On x86-64 Linux, [assemble the cart yourself](docs/language/cli.md#run-the-cart-from-assembly).
+- **Docker.** [Package your app](examples/docker/) for Linux on Intel or AMD (x64) and Arm (64-bit).
+- **Web.** [Start a local server](docs/language/web.md), [try the cart in your browser](https://blasto.dev/#examples) or [see Blasto run on Cloudflare](https://blasto.dev/cloudflare/).
+
+In the source preview after 0.4.0, [one cart calculation imported from PHP](examples/migration/) runs on the command line, in a browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). You can also [call Blasto from JavaScript](examples/browser/), [use CGI on a shared host](examples/browser/cgi/) or [put a server behind Apache or Nginx](examples/browser/proxy/).
+
+**Where we want to go next**
+
+- **Desktop and mobile apps.** Share the same logic with a Windows, Mac, Linux, iPhone or Android app. Each app should use the buttons and menus people expect on that device.
+- **Embedded devices.** A tiny sensor should be able to turn on a warning light even without an operating system. We still need to build and [test this on a real device](PLAN.md#processor-coverage).
 
 ## How Docker picks the right binary
 
@@ -78,7 +91,7 @@ Keep a working checkout system. Move one calculation into Blasto, compare the an
 
 ## What can realistically be converted?
 
-Blasto 0.4.0 [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`json.encode`](docs/language/syntax.md#built-in-functions) for supported values.
+Blasto 0.4.0 [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. In the source preview you can [check the fix against PHP in a browser](docs/language/migration.md#check-the-repaired-cart-in-a-browser) and [keep the last working cart open while you edit](docs/language/migration.md#keep-the-cart-open-while-you-edit). An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`json.encode`](docs/language/syntax.md#built-in-functions) for supported values.
 
 ## Can Blasto build a real website?
 

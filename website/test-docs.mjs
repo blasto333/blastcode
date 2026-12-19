@@ -114,10 +114,27 @@ try {
   for (const text of ["Blasto vs. Rattle", "https://github.com/anthropics/rattle#overview"]) {
     assert.ok(rendered.includes(text) && read("README.md").includes(text));
   }
+  const readme = read("README.md");
+  assert.ok(readme.includes('href="#blasto-vs-rattle"') && readme.includes("## Blasto vs. Rattle"));
+  assert.ok(rendered.includes('href="#rattle"') && rendered.includes('id="rattle"'));
+  const comparison = rendered.match(/<section [^>]*id="rattle"[\s\S]*?<\/section>/)[0];
+  const comparisonRows = readme.split("## Blasto vs. Rattle\n")[1].split("\n## ")[0].split("\n")
+    .filter(line => line.startsWith("| ")).slice(2);
+  assert.equal(comparisonRows.length, 4);
+  for (const row of comparisonRows) {
+    const [topic, rattle, blasto] = row.split("|").slice(1, -1).map(cell => cell.trim());
+    const start = comparison.indexOf('<th scope="row">' + topic + '</th>');
+    assert.ok(start >= 0, topic);
+    const answers = comparison.slice(start, comparison.indexOf("</tr>", start));
+    assert.ok(answers.indexOf(rattle) >= 0 && answers.indexOf(blasto) > answers.indexOf(rattle), topic);
+  }
+  assert.ok(rendered.includes('href="https://github.com/blasto333/blasto/blob/main/GOALS.md"'));
+  assert.ok(full.includes("GOALS.md#one-codebase-optimized-for-each-target"));
   for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix"]) {
     assert.ok(rendered.includes('href="/docs/#' + section + '"'));
     assert.ok(full.toLowerCase().replaceAll(" ", "-").includes("##-" + section + "\n"));
   }
+  assert.ok(full.includes("### Put a price in a table"));
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]

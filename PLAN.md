@@ -365,7 +365,7 @@ These are targets for deciding what to keep. A [first arithmetic benchmark](REVI
 
 **Keep the library small.** Use one reviewed Blasto name per operation. Implement it with Rust where the behavior matches, including timing and failure modes that matter to the caller. Test the same code on native and WASI. A PHP name is an importer rule. It does not add a second spelling in Blasto. Do not expose arbitrary Rust symbols. Keep a short compatibility list in the [language guide](docs/language/migration.md).
 
-**Try each feature in our own software.** The [homepage](website/home.blasto) builds navigation, section markup, provider choices and package commands using block strings, functions, `text.join`, `html.escape` and [HTML templates](docs/language/syntax.md#html-templates). Keep [HTML generation in the build](docs/CLOUDFLARE.md). The [ticket page](examples/browser/page.blasto) uses the same template syntax to choose a CGI or Worker price path without rewriting JavaScript. Check both pages on native and WASI builds. Test the prebuilt browser demos, mobile layout and links separately. Next measure binary size and allocations when building larger pages, then compare the cost of reusing the same headings across larger sites.
+**Try each feature in our own software.** The [homepage](website/home.blasto) builds navigation, section markup, provider choices and package commands using block strings, functions, `text.join`, `html.escape` and [HTML templates](docs/language/syntax.md#html-templates). The [Rattle comparison](https://blasto.dev/#rattle) uses one [table row template](docs/language/syntax.md#put-a-price-in-a-table) for all four questions. Check that text stays inside its cell and fixed headers agree with the README. Keep [HTML generation in the build](docs/CLOUDFLARE.md). The [ticket page](examples/browser/page.blasto) uses the same template syntax to choose a CGI or Worker price path without rewriting JavaScript. Check both pages on native and WASI builds. Test the prebuilt browser demos, mobile layout and links separately. Next measure binary size and allocations when building larger pages, then compare the cost of reusing the same headings across larger sites.
 
 **Keep templates small.** The development compiler checks `html.template` while building the program. A literal fragment can display a name, choose a branch with a boolean or repeat a fixed or growable list. Use Blasto helpers for calculations. Keep values out of tags, links, scripts and styles. Reject malformed blocks and unrecognized markup. Verify both output targets with special characters, nested branches and the existing loop and text limits. Consider reusable page layouts only when another real page needs them.
 
@@ -474,8 +474,12 @@ Generate request parsing and response serialization from the types. Define query
 
 ### Build outputs
 
+Blasto is a general-purpose language. The goal is to share a program’s logic across environments, building separately for each target. The [deployment goals](GOALS.md#one-codebase-optimized-for-each-target) distinguish working examples from proposed targets.
+
 | Deployment | Proposed output | Who runs it |
 | --- | --- | --- |
+| Command line (CLI) | Native executable for the target OS and processor | A terminal, a script or a scheduled job |
+| Embedded device (planned) | A small firmware image for one supported board | A microcontroller with no operating system |
 | Desktop | Native executable or library for Windows, macOS and Linux with a stable C interface | A CLI, a native UI toolkit or an existing desktop application |
 | iOS | Ahead-of-time compiled library in an XCFramework for devices and simulators | An app built in Xcode with a Swift or Objective-C interface |
 | Android | Native library per supported Android ABI, packaged with JNI bindings | A Kotlin or Java app built with the Android SDK and NDK |
@@ -552,6 +556,8 @@ Configure TLS, trusted proxy addresses, header sanitization, timeouts and body l
 A target includes an instruction set, OS, ABI and enabled CPU features. Use the Rust toolchain's LLVM backends initially. Track assembly emission, object generation, linking and tested execution as separate support levels. Building a fully linked executable may require a target standard library, linker, sysroot and compatible versions of every native dependency. An assembly listing alone proves none of those runtime requirements.
 
 Start with Linux x86-64 and ARM64. Add RISC-V 64 as the first portability check. Expand to Windows and macOS with platform-specific CI. For microcontrollers, plan a separate freestanding subset with explicit startup, memory layout and device support. Default distributed builds to a portable CPU baseline within each architecture. Reserve host-specific tuning for known hardware. WebAssembly provides a fallback where a suitable runtime exists. A new instruction set without a supported backend still needs a compiler port.
+
+**First embedded test (planned).** Start with a temperature warning light. Check that it stays off at 29°C and turns on at 30°C and 31°C. Run the same function on the command line and on one named microcontroller. Record the board, boot steps, flash use and peak RAM. Check the output pin after a cold boot without a computer attached. Reject unsupported file or network calls at build time. List the board as supported only after those checks pass on hardware.
 
 ### Release tests
 

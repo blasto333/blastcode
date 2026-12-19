@@ -74,10 +74,35 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 #result{color:#bfc0ba;white-space:pre-wrap;overflow-wrap:anywhere}
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
 .split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
-.comparison{border-top:1px solid var(--line);padding-block:clamp(34px,4vw,52px);row-gap:18px}
-.comparison h2{font-size:clamp(30px,3.2vw,42px);margin:0 0 12px}
-.comparison strong{color:var(--ink)}
-.comparison p+p{margin-top:12px}
+.hero .compare-link{display:inline-block;margin-top:17px}
+.comparison{border-top:1px solid var(--line);padding-block:clamp(36px,5vw,64px)}
+.comparison h2{font-size:clamp(32px,4vw,48px);margin:0 0 14px}
+.comparison p{max-width:78ch}
+.comparison .comparison-lead{font-size:clamp(18px,1.55vw,21px)}
+.comparison strong,.comparison th{color:var(--ink)}
+.comparison p a{text-decoration:underline;text-underline-offset:4px}
+.comparison .textlink{display:inline-block;margin-top:10px}
+.comparison table{width:100%;margin:22px 0 26px;border-collapse:collapse;text-align:left;color:var(--muted)}
+.comparison th,.comparison td{vertical-align:top;padding:15px 20px;border-bottom:1px solid var(--line)}
+.comparison th{font-weight:610}
+.comparison tr>:first-child{width:22%;padding-left:0}
+.comparison td{width:39%}
+.comparison thead th{font:700 22px/1.2 Space,Arial,sans-serif;letter-spacing:-.04em}
+.comparison tr>:last-child{background:#fff1e6}
+.comparison thead th:last-child{color:#ae3409;border-radius:10px 10px 0 0}
+.comparison td span{display:none}
+@media(max-width:700px){
+ .comparison thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .comparison tbody,.comparison tr{display:block}
+ .comparison tr{border-top:1px solid var(--line);padding-block:16px}
+ .comparison tr:last-child{border-bottom:1px solid var(--line)}
+ .comparison tbody tr>:first-child,.comparison tbody td{width:auto;border:0;padding:0}
+ .comparison tbody th{display:block;font-size:18px}
+ .comparison tbody td{display:grid;grid-template-columns:58px 1fr;margin-top:8px;line-height:1.45}
+ .comparison td span{display:inline;font-weight:610;color:var(--ink)}
+ .comparison tr>:last-child{background:transparent}
+ .comparison td:last-child span{color:#ae3409}
+}
 .film video{display:block;width:100%;height:auto;border-radius:16px;background:#0b0b0f;box-shadow:0 12px 30px #22211114}
 .hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
 p code{font:500 .88em var(--mono);color:var(--ink)}
