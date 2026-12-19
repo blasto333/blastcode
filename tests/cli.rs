@@ -417,6 +417,49 @@ fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
 }
 
 #[test]
+fn live_hotfix_requires_a_complete_offline_request_and_an_interactive_terminal() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("web.blasto"),
+        include_str!("../examples/web.blasto"),
+    )
+    .unwrap();
+    let trial = [
+        "--live-hotfix",
+        "--function",
+        "price",
+        "--reply",
+        "reply.json",
+        "--hidden-tests",
+        "extra.tests",
+    ];
+    for missing in [0..1, 1..3, 3..5, 5..7] {
+        let mut args = trial.to_vec();
+        args.drain(missing);
+        let result = work.output(&[&["serve", "web.blasto"][..], &args].concat());
+        assert!(!result.status.success() && result.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("requires --live-hotfix"));
+    }
+    for invalid in [
+        "--live-hotfix",
+        "--apply",
+        "--remote",
+        "--model",
+        "--isolate",
+        "--json",
+    ] {
+        let args = [&["serve", "web.blasto"][..], &trial, &[invalid]].concat();
+        let result = work.output(&args);
+        assert!(!result.status.success() && result.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("unexpected argument"));
+    }
+    let result = work.output(&[&["serve", "web.blasto"][..], &trial].concat());
+    assert!(!result.status.success() && result.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("interactive terminal"));
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
 fn worker_build_rejects_invalid_inputs_without_overwriting_files() {
     let work = Work::new();
     fs::write(work.0.join("empty.blasto"), "fn main() {}").unwrap();

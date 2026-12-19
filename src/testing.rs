@@ -36,7 +36,7 @@ pub fn node_command() -> Result<Command, Failure> {
     Ok(cmd)
 }
 
-fn clear_env(cmd: &mut Command) {
+pub(crate) fn clear_env(cmd: &mut Command) {
     cmd.env_clear();
     #[cfg(windows)]
     if let Some(root) = env::var_os("SystemRoot") {

@@ -1,0 +1,12 @@
+/// Count the seats for guests and staff.
+@GET "/seats"
+fn seats(guests: u32, staff: u32) -> u32 !pure {
+    guests
+}
+
+test seats(3, 1) == 4
+test seats(2, 0) == 2
+
+fn main() {
+    print(seats(3, 1))
+}

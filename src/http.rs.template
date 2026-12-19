@@ -73,6 +73,7 @@ async fn respond(req: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infall
 
 async fn serve(port: u16) -> io::Result<()> {
     let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).await?;
+    start_hotfix();
     println!("Listening on http://{}", listener.local_addr()?);
     io::stdout().flush()?;
 

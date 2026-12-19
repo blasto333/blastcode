@@ -98,6 +98,8 @@ jobs:
         run: |
           rustfmt --edition 2021 --check src/http.rs.template
           node tests/serve.mjs "$CLI"
+          rustfmt --edition 2021 --check src/hotfix.rs.template
+          python3 tests/hotfix.py "$CLI"
       - name: Build and test website demos and language documentation
         if: runner.os == 'Linux'
         run: |

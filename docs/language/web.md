@@ -53,6 +53,35 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 ./target/greeting --port 3000
 ```
 
+## Try a fix on your computer
+
+**Local experiment in the latest source checkout.** The signed Windows 0.3.0 download and earlier packages do not include this option. Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
+
+Three guests and one staff member need four seats. The [example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the guests. A saved reply suggests `guests + staff`. Start the experiment from the repository root.
+
+```sh
+rustup target add wasm32-wasip1
+cargo build --release --locked
+target/release/blasto serve examples/repair/seats.blasto --live-hotfix \
+  --function seats --reply examples/repair/seats-reply.json \
+  --hidden-tests examples/repair/seats.tests
+```
+
+Blasto reproduces the failure and checks the saved change with the original tests and an extra group on native and WebAssembly builds. No model is called. The terminal shows the calculation before and after. The server starts with the original, incorrect count.
+
+1. Review the change. Type `approve` in the server terminal to try it on every twentieth valid request for `/seats`.
+2. From a second Bash terminal, send twenty requests with the command below. Expect nineteen answers of `3` followed by one answer of `4`.
+3. Check the answer yourself. Type `promote` in the first terminal to use the fix on all requests to this route. Run the same command again to see twenty answers of `4`.
+4. Type `rollback` to return to the original three seats. Stop with Ctrl+C. Your source file stays unchanged.
+
+```sh
+for i in {1..20}; do
+  curl -sS 'http://127.0.0.1:3000/seats?guests=3&staff=1'
+done
+```
+
+Only the terminal can control this experiment. Promotion requires at least one successful response from the new calculation. If the new calculation panics or returns a server error, Blasto switches back to the original and retries the request there. A wrong answer can still look like a successful response. A slow calculation can still block the server. Other routes keep their original code. Keep real users, payments, authentication and permissions out of this experiment.
+
 ## Inspect routes as JSON
 
 Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `hello` and read its `route` object. This route takes no inputs.
