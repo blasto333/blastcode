@@ -15,6 +15,12 @@ blasto doctor
 
 For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
 
+## Publish the tap
+
+Choose Homebrew in the [release workflow](../../.github/workflows/release.yml) on `main`. A dry run pins the selected commit's GitHub source archive, checks its commit ID, computes SHA-256, then installs and tests the candidate on macOS. An existing version is skipped only if its compiler sources and archive checksum still match. Changed sources require a new version.
+
+Publishing uses the repository's built-in Actions token to commit only `Formula/blasto.rb`. The caller must grant this job `contents: write`, and branch rules must allow the push. If `main` moves during testing, review the new commit and rerun. This updates the project tap. Homebrew Core requires a separate submission.
+
 ## Try a pull request before merge
 
 From the root of a Git checkout on the pull request branch, use a separate local tap. Homebrew clones the checked-out commit. The formula still builds the pinned source archive. Start without another installation of Blasto.

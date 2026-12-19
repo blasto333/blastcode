@@ -1,5 +1,13 @@
 name: Publish blasto.dev
 on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       publish:

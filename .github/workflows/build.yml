@@ -1,6 +1,7 @@
 name: Test and package Blasto
 
 on:
+  workflow_call:
   push:
     branches: ['**']
     tags: ['v*']

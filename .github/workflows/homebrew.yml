@@ -1,0 +1,86 @@
+name: Publish the Blasto Homebrew tap
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  check:
+    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.formula.outputs.digest }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Pin the verified source archive
+        id: formula
+        run: |
+          python3 packaging/homebrew/source.py "$VERSION" "$GITHUB_SHA" "$RUNNER_TEMP/blasto.rb"
+          if cmp -s Formula/blasto.rb "$RUNNER_TEMP/blasto.rb"; then
+            echo "Homebrew tap already matches $VERSION. Verified the source and checksum." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "digest=$(shasum -a 256 "$RUNNER_TEMP/blasto.rb" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install and test the candidate without push credentials
+        if: steps.formula.outputs.digest != ''
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_ANALYTICS: '1'
+        run: |
+          brew tap blasto333/preview "$GITHUB_WORKSPACE"
+          cp "$RUNNER_TEMP/blasto.rb" "$(brew --repo blasto333/preview)/Formula/blasto.rb"
+          brew install --build-from-source blasto333/preview/blasto
+          test "$(blasto --version)" = "blasto $VERSION"
+          brew test blasto333/preview/blasto
+          brew uninstall blasto333/preview/blasto
+          echo "Homebrew tap candidate $VERSION passed installation and tests on macOS." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: check
+    if: inputs.publish && needs.check.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Reproduce the exact tested formula
+        env:
+          EXPECTED: ${{ needs.check.outputs.digest }}
+        run: |
+          python3 packaging/homebrew/source.py "$VERSION" "$GITHUB_SHA" Formula/blasto.rb
+          echo "$EXPECTED  Formula/blasto.rb" | sha256sum -c -
+      - name: Fast-forward main with the formula update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || {
+            echo "::error::main changed during release. Recheck the new commit before retrying."
+            exit 1
+          }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Blasto Homebrew tap to $VERSION" -- Formula/blasto.rb
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/main
+          echo "Published blasto333/tap/blasto $VERSION at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"

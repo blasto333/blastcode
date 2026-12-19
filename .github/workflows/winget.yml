@@ -1,0 +1,119 @@
+name: Submit Blasto to WinGet
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+    secrets:
+      # The protected signing environment supplies this secret and takes precedence.
+      AZURE_SIGNER_NAME:
+        required: false
+      WINGET_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version, without the v
+        type: string
+        required: true
+      publish:
+        description: Create a manifest pull request after checking the public installer
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency: blasto-winget
+env:
+  VERSION_INPUT: ${{ inputs.version }}
+
+jobs:
+  check:
+    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - id: check
+        name: Check public release and existing WinGet submissions
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: python3 packaging/windows/submit-winget.py check
+
+  validate:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: windows-2025
+    environment: blasto-windows-signing
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Validate and install the signed release through WinGet
+        shell: pwsh
+        env:
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+        run: |
+          . ./packaging/windows/common.ps1
+          if ($version -cne $env:VERSION_INPUT) { throw 'Unexpected release version.' }
+          if (!$env:PUBLISHER) { throw 'Configure AZURE_SIGNER_NAME in blasto-windows-signing.' }
+          $base = "https://github.com/blasto333/blasto/releases/download/v$version"
+          $file = Split-Path -Leaf $msi
+          New-Item -ItemType Directory -Force $outDir | Out-Null
+          Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$outDir/SHA256SUMS"
+          $pattern = '^([0-9a-fA-F]{64})  ' + [regex]::Escape($file) + '$'
+          $entries = @(Select-String -LiteralPath "$outDir/SHA256SUMS" -Pattern $pattern -CaseSensitive)
+          if ($entries.Count -ne 1) { throw 'Expected one checksum for the release MSI.' }
+          $sha = $entries[0].Matches[0].Groups[1].Value
+          Invoke-WebRequest "$base/$file" -OutFile $msi
+          if ((Get-FileHash $msi -Algorithm SHA256).Hash -ne $sha) { throw 'MSI hash mismatch.' }
+          & "./packaging/windows/verify-publisher.ps1" -Path $msi
+          $thumbprint = (Get-AuthenticodeSignature -LiteralPath $msi).SignerCertificate.Thumbprint
+          $options = @{ MsiPath = $msi; ExpectedSha256 = $sha; SignerThumbprint = $thumbprint }
+          & "./packaging/windows/winget.ps1" @options
+
+          $installed = Join-Path $env:ProgramFiles 'Blasto/blasto.exe'
+          if (Test-Path $installed) { throw 'Expected a clean test host.' }
+          winget settings --enable LocalManifestFiles
+          if ($LASTEXITCODE) { throw 'Could not enable local manifest testing.' }
+          try {
+            winget install --manifest "$outDir/winget/$version" --silent --disable-interactivity
+            if ($LASTEXITCODE) { throw 'WinGet install failed.' }
+            & "./packaging/windows/verify-publisher.ps1" -Path $installed
+            if ((& $installed --version) -ne "blasto $version" -or $LASTEXITCODE) { throw 'Wrong installed version.' }
+          } finally {
+            if (Test-Path $installed) { Invoke-Installer /x }
+          }
+          "Validated and installed Blasto $version from the public MSI with WinGet." >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-winget-${{ inputs.version }}
+          path: target/windows/winget/${{ inputs.version }}/*.yaml
+          if-no-files-found: error
+
+  submit:
+    needs: validate
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-winget-${{ inputs.version }}
+          path: verified-manifests
+      - name: Submit only the verified manifests from the Blasto fork
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: python3 packaging/windows/submit-winget.py submit

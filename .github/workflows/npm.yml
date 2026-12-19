@@ -1,0 +1,106 @@
+name: Release Blasto on npm
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+concurrency: blasto-npm-release
+env:
+  VERSION: ${{ inputs.version }}
+  ARCHIVE: candidates/standalone/blasto-${{ inputs.version }}.tgz
+  NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+jobs:
+  check:
+    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      available: ${{ steps.registry.outputs.available }}
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Check the requested version against Cargo and the npm registry
+        id: registry
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION" = "$(python3 packaging/release/package.py --version)"
+          status=$(curl -sS --retry 3 -o "$RUNNER_TEMP/npm.json" -w '%{http_code}' "${NPM_CONFIG_REGISTRY}blasto/$VERSION")
+          case "$status" in
+            200)
+              jq -e --arg v "$VERSION" '.name == "blasto" and .version == $v and .repository.url == "git+https://github.com/blasto333/blasto.git"' "$RUNNER_TEMP/npm.json"
+              echo "npm blasto@$VERSION already exists. Skipping publication." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              jq -e --arg v "$VERSION" '. == ("version not found: " + $v)' "$RUNNER_TEMP/npm.json"
+              echo "available=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *) echo "::error::Unexpected npm response (HTTP $status)"; exit 1 ;;
+          esac
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: package-candidates
+          path: candidates
+      - name: Inspect and test the standalone package from this run
+        shell: bash
+        id: verify
+        run: |
+          tar -xOzf "$ARCHIVE" package/package.json | jq -e --arg v "$VERSION" '
+            .name == "blasto" and .version == $v and .bin.blasto == "blasto.cjs" and
+            .repository.url == "git+https://github.com/blasto333/blasto.git" and
+            .blastoBundled == ["linux-x64", "darwin-arm64", "win32-x64"] and
+            (.scripts == null and .dependencies == null and .optionalDependencies == null and .publishConfig == null)'
+          tar -tzf "$ARCHIVE" | sort > "$RUNNER_TEMP/npm-files"
+          printf '%s\n' package/{LICENSE,README.md,blasto.cjs,package.json,native/{linux-x64/blasto,darwin-arm64/blasto,win32-x64/blasto.exe}} |
+            sort | diff -u - "$RUNNER_TEMP/npm-files"
+          node packaging/npm/smoke.mjs --standalone "$ARCHIVE"
+          echo "digest=$(sha512sum "$ARCHIVE" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Rehearse a public publish without credentials
+        if: steps.registry.outputs.available == 'true'
+        run: |
+          npm publish "$ARCHIVE" --access public --ignore-scripts --dry-run
+          echo "npm blasto@$VERSION passed the publish dry run." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: check
+    if: inputs.publish && needs.check.outputs.available == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: package-candidates
+          path: candidates
+      - name: Publish the tested tarball using the trusted publisher for release.yml
+        env:
+          EXPECTED: ${{ needs.check.outputs.digest }}
+        run: |
+          echo "$EXPECTED  $ARCHIVE" | sha512sum --check
+          npm publish "$ARCHIVE" --access public --ignore-scripts --provenance
+          echo "Published npm blasto@$VERSION." >> "$GITHUB_STEP_SUMMARY"
+      - name: Match the public package integrity to the tested tarball
+        shell: bash
+        run: |
+          integrity="sha512-$(openssl dgst -sha512 -binary "$ARCHIVE" | openssl base64 -A)"
+          curl -fsS --retry 5 --retry-all-errors "${NPM_CONFIG_REGISTRY}blasto/$VERSION" |
+            jq -e --arg hash "$integrity" '.dist.integrity == $hash'
+          echo "Verified [blasto@$VERSION](https://www.npmjs.com/package/blasto/v/$VERSION) on npm." >> "$GITHUB_STEP_SUMMARY"

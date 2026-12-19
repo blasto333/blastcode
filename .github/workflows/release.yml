@@ -1,0 +1,211 @@
+name: Release Blasto
+run-name: ${{ inputs.publish && 'Publish' || 'Rehearse' }} Blasto ${{ inputs.version }} · ${{ inputs.channel }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version from Cargo.toml without the v
+        type: string
+        required: true
+      channel:
+        description: Destination
+        type: choice
+        options: [all, crates, docker, npm, homebrew, github, winget, website]
+        default: all
+      publish:
+        description: Publish selected destinations, including any required signed release and public PR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: blasto-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      released: ${{ steps.github.outputs.released }}
+    steps:
+      - name: Require the upstream main branch
+        run: test "$GITHUB_REPOSITORY" = blasto333/blasto && test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Match the requested version to the reviewed source
+        env:
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.channel }}
+          PUBLISH: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION" = "$(python3 packaging/release/package.py --version)"
+          [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|winget|website)$ ]]
+          echo "Blasto $VERSION from $GITHUB_SHA · $CHANNEL · publish = $PUBLISH" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check for an existing GitHub release
+        id: github
+        if: inputs.channel == 'all' || inputs.channel == 'github'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          status=$(curl -sS --retry 3 -o release.json -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION")
+          case "$status" in
+            200)
+              jq -e --arg tag "v$VERSION" '.tag_name == $tag and .draft == false' release.json
+              echo "released=true" >> "$GITHUB_OUTPUT"
+              echo "GitHub release v$VERSION is public. Leaving it unchanged." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404) echo "No public GitHub release for v$VERSION." >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "::error::GitHub returned HTTP $status"; exit 1 ;;
+          esac
+
+  build:
+    needs: plan
+    if: contains(fromJSON('["all","npm","github"]'), inputs.channel)
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+
+  crates:
+    needs: plan
+    if: inputs.channel == 'all' || inputs.channel == 'crates'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/crates.yml
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ inputs.publish }}
+    secrets:
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  docker:
+    needs: plan
+    if: inputs.channel == 'all' || inputs.channel == 'docker'
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: ${{ inputs.publish }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  homebrew:
+    needs: plan
+    if: inputs.channel == 'all' || inputs.channel == 'homebrew'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/homebrew.yml
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ inputs.publish }}
+
+  npm:
+    needs: build
+    if: inputs.channel == 'all' || inputs.channel == 'npm'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/npm.yml
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ inputs.publish }}
+
+  website:
+    needs: plan
+    if: inputs.channel == 'all' || inputs.channel == 'website'
+    uses: ./.github/workflows/website.yml
+    with:
+      publish: ${{ inputs.publish }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  windows:
+    needs: [plan, build]
+    if: (inputs.channel == 'all' || inputs.channel == 'github') && needs.plan.outputs.released != 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/windows-sign.yml
+    with:
+      version: ${{ inputs.version }}
+      sign: ${{ inputs.publish }}
+      use_release_commit: true
+
+  github:
+    needs: [plan, build, windows]
+    if: inputs.publish && needs.plan.outputs.released != 'true' && (inputs.channel == 'all' || inputs.channel == 'github')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: downloads
+          path: native
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: signed-windows-${{ inputs.version }}
+          path: signed
+      - name: Combine the signed Windows files and tested archives
+        shell: bash
+        run: |
+          (cd native && sha256sum -c SHA256SUMS)
+          (cd signed/dist/downloads && sha256sum -c SHA256SUMS)
+          mkdir release
+          cp "native/blasto-$VERSION-linux-x64.tar.gz" "native/blasto-$VERSION-darwin-arm64.tar.gz" release/
+          cp "signed/dist/downloads/blasto-$VERSION-win32-x64.zip" "signed/dist/downloads/Blasto-$VERSION-x64.msi" release/
+          cd release
+          sha256sum ./*.tar.gz ./*.zip ./*.msi | sed 's|  \./|  |' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish the signed release without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          tags=$(git ls-remote "$repo" "refs/tags/$tag" "refs/tags/$tag^{}")
+          if [[ -n "$tags" ]]; then
+            test "$(printf '%s\n' "$tags" | tail -1 | cut -f1)" = "$GITHUB_SHA" || {
+              echo "::error::Release tag points to another commit"; exit 1
+            }
+          fi
+          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Blasto $VERSION" --generate-notes
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets | jq -e '.isDraft == false and (.assets | length == 5)'
+          echo "Published [Blasto $VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) with signed Windows files." >> "$GITHUB_STEP_SUMMARY"
+
+  winget:
+    needs: [plan, github]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (inputs.channel == 'winget' ||
+       (inputs.channel == 'all' && (!inputs.publish || needs.plan.outputs.released == 'true' || needs.github.result == 'success')))
+    uses: ./.github/workflows/winget.yml
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ inputs.publish }}
+    secrets:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+
+  report:
+    if: always()
+    needs: [plan, build, crates, docker, homebrew, npm, website, windows, github, winget]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Show per-channel results
+        env:
+          JOBS: ${{ toJSON(needs) }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$PUBLISH" != true ]]; then
+            echo "Rehearsal only. No packages, tags, domains or PRs changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo 'See individual job summaries for existing versions, prerequisites and release links.' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Job | Result |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | --- |' >> "$GITHUB_STEP_SUMMARY"
+          jq -r 'to_entries[] | "| " + .key + " | " + .value.result + " |"' <<< "$JOBS" >> "$GITHUB_STEP_SUMMARY"

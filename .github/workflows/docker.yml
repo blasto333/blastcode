@@ -1,5 +1,16 @@
 name: Blasto on Docker Hub
 on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        required: true
+      username:
+        type: string
+        default: blasto333
+    secrets:
+      DOCKERHUB_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       publish:
@@ -19,8 +30,40 @@ env:
 concurrency: blasto-dockerhub
 
 jobs:
+  registry:
+    if: github.ref == 'refs/heads/main' && github.repository == 'blasto333/blasto'
+    runs-on: ubuntu-24.04
+    outputs:
+      push: ${{ steps.tag.outputs.push }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: tag
+        name: Prevent reusing a published version
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          version=$(python3 packaging/release/package.py --version)
+          url="https://hub.docker.com/v2/namespaces/blasto333/repositories/blasto/tags/$version"
+          status=$(curl -sS --retry 3 -w '%{http_code}' -o tag.json "$url")
+          case "$status" in
+            200)
+              jq -e --arg v "$version" '.name == $v and (.digest | startswith("sha256:"))' tag.json
+              docker buildx imagetools inspect "$IMAGE:$version" --raw |
+                jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
+              echo "Docker Hub $version already exists. Keeping the published tags." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              echo "push=$PUBLISH" >> "$GITHUB_OUTPUT"
+              echo "Docker Hub $version is available. Publish requested = $PUBLISH" >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) echo "::error::Docker Hub returned HTTP $status"; exit 1 ;;
+          esac
+
   image:
-    if: github.ref == 'refs/heads/main'
+    needs: registry
+    if: ${{ !inputs.publish || needs.registry.outputs.push == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -75,8 +118,8 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: inputs.publish
-    needs: image
+    if: needs.registry.outputs.push == 'true'
+    needs: [registry, image]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
