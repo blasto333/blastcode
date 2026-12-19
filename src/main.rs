@@ -19,6 +19,7 @@ mod import_php;
 mod import_stmt;
 mod isolate;
 mod json;
+mod project_map;
 mod propose;
 mod replay;
 mod save;
@@ -63,6 +64,10 @@ Usage:
   blasto check [file] [--json]             Parse and type-check
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
+  blasto map [directory] [--save | --check]
+    Save blasto-map.json for agents that read files, or check that it is current.
+  blasto map [directory] [--find name [--file path] [--source] [--notes]] [--json]
+    Look up functions and records offline. Only --source shows the selected code.
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
   blasto doc --agent=examples [--json]     Print four short programs for coding agents
@@ -635,6 +640,7 @@ fn cli() -> Result<ExitCode, String> {
         ),
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
+        "map" => return project_map::execute(args.collect()),
         "diff" => return diff::execute(args.collect()),
         "connect" => connect::execute(&args.collect::<Vec<_>>())?,
         "alerts" => {

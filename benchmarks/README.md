@@ -12,6 +12,10 @@ python3 benchmarks/pricing.py --samples 101 --json > target/pricing.json
 
 For repeatable comparisons, use the same Rust toolchain, idle hardware and power settings. Record the source revision alongside the JSON. Reports include toolchain and platform details, raw timings, sample counts, executable sizes and measured throughput. A build failure or incorrect answer returns a nonzero exit status.
 
+## Look up a function in a project
+
+In a development build after 0.4.0, run `python3 benchmarks/project-map.py --files 100 --samples 9` from the repository root. It creates temporary files, finds one helper and checks that an unchanged lookup and an edit in another file produce the same result. Each sample uses a fresh home and project. The median includes CLI startup and output capture. Only the [Blasto map](../docs/language/documentation.md#find-a-function-in-a-project) starts empty. The operating system can reuse file contents. This measures local lookup time. No AI model runs.
+
 ## What the runner measures
 
 - **Build** measures two complete release builds of each example, including compiler startup and linking. The second pair runs in reverse order. Caches stay warm if already populated. Neither time includes building the Blasto CLI itself.
