@@ -34,6 +34,19 @@ target/release/blasto test examples/tickets.blasto
 
 `doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
 
+## Share your web routes
+
+**Latest source checkout only.** A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.
+
+```sh
+cargo build --release --locked
+target/release/blasto doc examples/web.blasto --openapi > target/openapi.json
+```
+
+Open `target/openapi.json` in a viewer that supports OpenAPI 3.1. Look under `/price` to see the two required inputs, `cents` and `pct`. The file shows that `pct` can be 0 through 100. It also lists the replies for a bad request or a failed calculation.
+
+Blasto checks the file without starting a server. Only `@GET` functions and their `///` comments appear in the result. If there are no routes or the code fails a check, the command fails. Use `--openapi` on its own. The separate `--json` option describes all functions for an agent.
+
 ## Use the result in an agent
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.

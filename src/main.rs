@@ -42,6 +42,7 @@ Usage:
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
+  blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--isolate]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
@@ -116,6 +117,7 @@ struct Options {
     release: bool,
     coverage: bool,
     json: bool,
+    openapi: bool,
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
@@ -148,6 +150,7 @@ impl Options {
                 ("doctor", "--target=cloudflare-workers") if matches!(opt.emit, Emit::Bin) => {
                     opt.emit = Emit::Worker;
                 }
+                ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("run", "--") => {
                     opt.program_args.extend(args);
@@ -265,6 +268,9 @@ impl Options {
             return Err(
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
             );
+        }
+        if opt.openapi && opt.json {
+            return Err("choose either --openapi or --json".into());
         }
         if command == "suggest-tests" && source.is_none() {
             return Err("specify a .blasto file".into());
@@ -596,7 +602,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    if matches!(opt.emit, Emit::Server | Emit::Worker) && code.routes.is_empty() {
+    if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker)) && code.routes.is_empty() {
         return Err(backend::Failure::new("route", "no @GET routes found"));
     }
     if matches!(opt.emit, Emit::Worker) {
@@ -618,6 +624,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?
     };
     match command {
+        "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
         "doc" => documentation::print(&code.declarations, opt.json),
         "check" => {
             if !opt.json {

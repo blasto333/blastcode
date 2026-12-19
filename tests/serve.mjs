@@ -13,7 +13,48 @@ const example = fileURLToPath(new URL('../examples/web.blasto', import.meta.url)
 const cwd = mkdtempSync(join(tmpdir(), 'blasto serve-'))
 const grouped = process.platform !== 'win32'
 
+function openapi(file) {
+  const doc = JSON.parse(execFileSync(cli, ['doc', file, '--openapi'], { cwd }))
+  assert.equal(doc.openapi, '3.1.0')
+  assert.ok(doc.info.title && doc.info.version)
+  for (const item of Object.values(doc.paths)) {
+    assert.deepEqual(Object.keys(item), ['get'])
+    assert.deepEqual(Object.keys(item.get.responses), ['200', '400', '500'])
+    for (const parameter of item.get.parameters) {
+      assert.equal(parameter.required, true)
+      assert.equal(parameter.in, 'query')
+      assert.equal(parameter.schema.type, 'integer')
+      assert.equal(parameter.schema.minimum, 0)
+    }
+  }
+  return doc.paths
+}
+
+// Match each real response to the operation and JSON field in the generated file.
+function checkResponse(paths, path, method, status, body) {
+  const operation = paths[path.split('?')[0]]?.[method.toLowerCase()]
+  if (status === 404 || status === 405) return assert.equal(operation, undefined)
+  const response = operation.responses[status]
+  assert.ok(response.description)
+  const schema = response.content['application/json'].schema
+  assert.equal(schema.type, 'object')
+  assert.equal(schema.additionalProperties, false)
+  assert.deepEqual(Object.keys(body), schema.required)
+  assert.deepEqual(Object.keys(schema.properties), schema.required)
+  const [field] = schema.required
+  const value = body[field]
+  const rule = schema.properties[field]
+  if (status !== 200) assert.equal(value, rule.const)
+  if (rule.type === 'integer') {
+    assert.ok(Number.isInteger(value) && value >= rule.minimum && value <= rule.maximum)
+  } else {
+    assert.equal(rule.type, 'string')
+    assert.equal(typeof value, 'string')
+  }
+}
+
 async function serve(file, standalone, check) {
+  const paths = openapi(file)
   const deadline = AbortSignal.timeout(180000)
   const binary = join(cwd, process.platform === 'win32' ? 'server.exe' : 'server')
   if (standalone) {
@@ -50,11 +91,11 @@ async function serve(file, standalone, check) {
       const body = await response.text()
       assert.equal(response.status, status, `${method} ${path}: ${body}`)
       if (status === 405) assert.equal(response.headers.get('allow'), 'GET')
-      if (expected !== undefined) {
-        assert.match(response.headers.get('content-type') ?? '', /^application\/json(?:;|$)/i)
-        assert.deepEqual(JSON.parse(body), expected, path)
-      }
-    })
+      assert.match(response.headers.get('content-type') ?? '', /^application\/json(?:;|$)/i)
+      const json = JSON.parse(body)
+      checkResponse(paths, path, method, status, json)
+      if (expected !== undefined) assert.deepEqual(json, expected, path)
+    }, paths)
   } finally {
     output.close()
     // Stop the CLI and its compiled server together, including on assertion failures.
@@ -72,7 +113,13 @@ async function serve(file, standalone, check) {
 }
 
 try {
-  await serve(example, false, async request => {
+  await serve(example, false, async (request, paths) => {
+    assert.deepEqual(Object.keys(paths), ['/', '/price'])
+    assert.deepEqual(paths['/'].get.parameters, [])
+    assert.equal(paths['/'].get.operationId, 'hello')
+    assert.equal(paths['/'].get.description.trim(), 'Return the greeting for the home page.')
+    assert.deepEqual(paths['/price'].get.parameters.map(p => [p.name, p.schema.maximum]),
+      [['cents', 4294967295], ['pct', 100]])
     await request('/', 200, { message: 'Hello, Blasto!' })
     await request('/price?pct=50&cents=101', 200, { cents: 50 })
     await request('/missing', 404)
@@ -100,12 +147,22 @@ try {
 fn twice(n: u8) -> u8 !pure { n * 2 }
 @GET "/triple"
 fn triple(n: u8) -> u8 !pure { n * 3 }
+/// Say "hello" to π.
+/// [link](path) <b>text</b>
+@GET "/group/count" -> seats
+fn count(n: u16) -> u16 !pure { n }
 fn main() {}
 `)
-  const log = await serve('custom.blasto', true, async request => {
+  const log = await serve('custom.blasto', true, async (request, paths) => {
+    const count = paths['/group/count'].get
+    assert.equal(count.description, '    Say "hello" to π.\n    [link](path) <b>text</b>\n')
+    assert.equal(count.parameters[0].schema.maximum, 65535)
+    assert.equal(paths['/double'].get.parameters[0].schema.maximum, 255)
+    await request('/group/count?n=65535', 200, { seats: 65535 })
+    await request('/group/count?n=65536', 400, { error: 'invalid_request' })
     await request('/double?n=7', 200, { result: 14 })
     await request('/private-name?secret=value', 404)
-    await request('/double?n=128', 500)
+    await request('/double?n=128', 500, { error: 'calculation_failed' })
     await request('/double?n=128', 500)
     await request('/double?n=127', 200, { result: 254 })
     await request('/double?n=128', 500)
@@ -123,7 +180,7 @@ fn main() {}
     panic, panic, panic, { ...panic, handler: 'triple' }, panic, panic, repeated, panic,
     panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
   ])
-  console.log('HTTP checks passed, including 606 prices, query validation and overflow recovery.')
+  console.log('HTTP and OpenAPI checks passed, including 606 prices, query validation and overflow recovery.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

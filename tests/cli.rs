@@ -557,6 +557,64 @@ fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
 }
 
 #[test]
+fn openapi_checks_the_program_without_running_it_or_exporting_private_functions() {
+    let work = Work::new();
+    let src = work.0.join("src");
+    fs::create_dir(&src).unwrap();
+    fs::write(
+        src.join("main.blasto"),
+        concat!(
+            "/// Private details\nfn private()->u8 { 1 }\n",
+            "@GET \"/seats\" (extra <= 0)\nfn seats(extra:u8)->u8 !pure { extra }\n",
+            "test seats(0) == 1\nfn main() { print(\"private output\") }"
+        ),
+    )
+    .unwrap();
+    let spec = work.ok(&["doc", "--openapi"]);
+    assert!(spec.starts_with(r#"{"openapi":"3.1.0""#));
+    assert!(spec.contains(r#""operationId":"seats""#));
+    assert!(spec.contains(r#""maximum":0}"#) && spec.contains(r#""maximum":255}"#));
+    assert!(!spec.to_lowercase().contains("private") && !spec.contains("main"));
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
+fn openapi_refuses_unsupported_handlers_and_conflicting_options() {
+    let work = Work::new();
+    for (source, expected) in [
+        ("", "no @GET routes"),
+        (r#"@POST "/" fn hello()->u8 !pure { 1 }"#, "@GET"),
+        (
+            r#"@GET "/" fn f(n:u64)->u8 !pure { 1 }"#,
+            "GET query parameters",
+        ),
+        (
+            r#"@GET "/" fn f()->u64 !pure { 1 }"#,
+            "GET handlers must return",
+        ),
+        (r#"@GET "/" fn f()->u8 !pure { "bad" }"#, "mismatched types"),
+    ] {
+        fs::write(
+            work.0.join("web.blasto"),
+            format!("{source}\nfn main() {{}}"),
+        )
+        .unwrap();
+        let out = work.output(&["doc", "web.blasto", "--openapi"]);
+        assert!(!out.status.success() && out.stdout.is_empty());
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains(expected), "{error}");
+    }
+    for flags in [
+        &["doc", "--json", "--openapi"][..],
+        &["doc", "--openapi", "--json"],
+        &["doc", "--openapi", "--openapi"],
+        &["check", "--openapi"],
+    ] {
+        assert!(!work.output(flags).status.success());
+    }
+}
+
+#[test]
 fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
     let work = Work::new();
     fs::write(

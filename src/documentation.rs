@@ -37,6 +37,107 @@ fn as_json(functions: &[Declaration]) -> String {
     out
 }
 
+fn integer(max: u32) -> String {
+    format!(r#"{{"type":"integer","minimum":0,"maximum":{max}}}"#)
+}
+
+// Every response is a JSON object with exactly one named field.
+fn response(description: &str, field: &str, schema: &str) -> String {
+    let field = quoted(field);
+    let mut out = format!(
+        r#"{{"description":{},"content":{{"application/json":{{"schema":{{"#,
+        quoted(description)
+    );
+    write!(
+        out,
+        r#""type":"object","additionalProperties":false,"required":[{field}],"properties":{{{field}:{schema}}}"#
+    ).unwrap();
+    out.push_str("}}}}");
+    out
+}
+
+pub fn openapi(functions: &[Declaration]) -> String {
+    // 404 and 405 describe requests outside the documented GET operations.
+    let mut out = String::from(concat!(
+        r#"{"openapi":"3.1.0","info":{"title":"Blasto API","version":"unversioned","#,
+        r#""description":"Send each listed query field once as decimal digits with no extra fields, escapes or request body. "#,
+        r#"Unknown paths return 404. Other methods return 405."},"paths":{"#
+    ));
+    let invalid = response(
+        "Invalid request",
+        "error",
+        r#"{"type":"string","const":"invalid_request"}"#,
+    );
+    let failed = response(
+        "Calculation failed",
+        "error",
+        r#"{"type":"string","const":"calculation_failed"}"#,
+    );
+    for (i, (route, description)) in functions
+        .iter()
+        .filter_map(|f| Some((f.route.as_ref()?, &f.description)))
+        .enumerate()
+    {
+        if i != 0 {
+            out.push(',');
+        }
+        write!(
+            out,
+            r#"{}:{{"get":{{"operationId":{}"#,
+            quoted(&route.path),
+            quoted(&route.helper)
+        )
+        .unwrap();
+        if !description.is_empty() {
+            write!(out, r#","description":{}"#, quoted(&literal(description))).unwrap();
+        }
+        out.push_str(r#","parameters":["#);
+        for (j, (name, max)) in route.params.iter().enumerate() {
+            if j != 0 {
+                out.push(',');
+            }
+            write!(
+                out,
+                r#"{{"name":{},"in":"query","required":true,"schema":{}}}"#,
+                quoted(name),
+                integer(*max)
+            )
+            .unwrap();
+        }
+        let result = route
+            .result_max()
+            .map(integer)
+            .unwrap_or_else(|| r#"{"type":"string"}"#.into());
+        let ok = response("Success", &route.field, &result);
+        write!(
+            out,
+            r#"],"responses":{{"200":{ok},"400":{invalid},"500":{failed}"#
+        )
+        .unwrap();
+        out.push_str("}}}");
+    }
+    out.push_str("}}");
+    out
+}
+
+// Both Markdown and OpenAPI descriptions use CommonMark. Indented code
+// keeps links, HTML and fences in source comments literal.
+fn literal(description: &str) -> String {
+    let mut out = String::new();
+    for line in description.split('\n') {
+        out.push_str("    ");
+        for ch in line.chars() {
+            if ch.is_control() {
+                out.extend(ch.escape_default());
+            } else {
+                out.push(ch);
+            }
+        }
+        out.push('\n');
+    }
+    out
+}
+
 fn markdown(functions: &[Declaration]) -> String {
     let mut out = String::from("# Blasto API\n");
     for f in functions {
@@ -58,19 +159,8 @@ fn markdown(functions: &[Declaration]) -> String {
             }
         }
         if !f.description.is_empty() {
-            // Indented code treats even fences, links and raw HTML as literal text.
             out.push('\n');
-            for line in f.description.split('\n') {
-                out.push_str("    ");
-                for ch in line.chars() {
-                    if ch.is_control() {
-                        out.extend(ch.escape_default());
-                    } else {
-                        out.push(ch);
-                    }
-                }
-                out.push('\n');
-            }
+            out.push_str(&literal(&f.description));
         }
     }
     out
