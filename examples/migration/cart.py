@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -78,19 +79,18 @@ def repair_cart(cli, folder, helper, rest):
 
 
 def php_totals(docker):
-    # Keep the input loop outside the file passed to the importer.
+    # Run the committed sample and driver through stdin. This keeps the
+    # container off the host filesystem, even with a private checkout.
     driver = """
-        require $argv[1];
-        foreach (json_decode(stream_get_contents(STDIN)) as [$price, $quantity]) {
+        foreach (json_decode($argv[1]) as [$price, $quantity]) {
             echo total($price, $quantity), PHP_EOL;
         }
     """
-    command = ["php", "-r", driver, PHP]
+    command = ["php", "--", json.dumps(CASES)]
     if docker:
         command = ["docker", "run", "--rm", "-i", "--network", "none", "--read-only",
-                   "--cap-drop", "ALL", "--user", "65532:65532", "-v", f"{PHP}:/cart.php:ro",
-                   PHP_IMAGE, "php", "-r", driver, "/cart.php"]
-    output = subprocess.check_output(command, input=json.dumps(CASES), text=True)
+                   "--cap-drop", "ALL", "--user", "65532:65532", PHP_IMAGE, *command]
+    output = subprocess.check_output(command, input=PHP.read_text() + driver, text=True, timeout=180)
     totals = output.splitlines()
     if totals != [str(price * quantity) for price, quantity in CASES]:
         raise SystemExit(f"Unexpected PHP totals: {totals}")
@@ -104,6 +104,70 @@ def check_cli(label, command, totals):
         if output.splitlines() != [expected]:
             raise SystemExit(f"{label} {price} {quantity} returned {output!r}, expected {expected}")
     print(f"{label} matched PHP for {len(CASES)} carts")
+
+
+def check_chromium(bundle, script):
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        raise SystemExit("Install Python Playwright and Chromium to use --chromium") from None
+
+    # Give Chromium an in-memory origin. The temporary folder also holds
+    # private repair evidence and must never become a public web directory.
+    origin = "https://cart.test/"
+    files = {
+        origin: ("text/html", b"<!doctype html><title>Cart comparison</title>"),
+        origin + "cart-browser.mjs": ("text/javascript", script.read_bytes()),
+        origin + "blasto.mjs": ("text/javascript", (bundle / "blasto.mjs").read_bytes()),
+        origin + "program.wasm": ("application/wasm", (bundle / "program.wasm").read_bytes()),
+    }
+
+    def respond(route):
+        resource = files.get(route.request.url)
+        if resource is None:
+            route.abort()
+        else:
+            kind, body = resource
+            route.fulfill(content_type=kind, body=body)
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=shutil.which("chromium") or shutil.which("google-chrome"),
+            args=["--disable-background-networking", "--disable-dev-shm-usage"])
+        try:
+            page = browser.new_page(service_workers="block")
+            page.route("**/*", respond)
+            page.goto(origin, timeout=10000)
+            return page.evaluate("""async cases => {
+                const { checkCart } = await import('./cart-browser.mjs')
+                const { Blasto } = await import('./blasto.mjs')
+                return await checkCart(await Blasto.load(), cases)
+            }""", CASES)
+        finally:
+            browser.close()
+
+
+def check_browser(cli, source, helper, folder, totals, chromium):
+    # Extract the calculation from the actual candidate. Never copy the
+    # server route, the CLI or a saved answer into the browser program.
+    calculation, separator, _ = source.read_text().partition("\n\n")
+    if calculation + separator != helper:
+        raise SystemExit("Browser calculation differs from the PHP import")
+    program = folder / "total.blasto"
+    program.write_bytes((calculation + separator + "fn main() {}\n").encode())
+    bundle = folder / "browser"
+    subprocess.run([cli, "build", program, "--release", "--emit=browser",
+                    "--function", "total", "-o", bundle], check=True, timeout=90)
+    script = PHP.with_name("cart-browser.mjs")
+    result = subprocess.check_output(["node", script, bundle], text=True,
+                                     input=json.dumps(CASES), timeout=15)
+    if json.loads(result) != totals:
+        raise SystemExit("Browser module totals differ from PHP")
+    print(f"Browser module in Node matched PHP for {len(CASES)} carts")
+    if chromium:
+        if check_chromium(bundle, script) != totals:
+            raise SystemExit("Chromium totals differ from PHP")
+        print(f"Chromium matched PHP for {len(CASES)} carts")
 
 
 def check_http(label, port, totals):
@@ -161,6 +225,8 @@ def main():
     parser.add_argument("--blasto", default="blasto", help="path to the Blasto compiler")
     parser.add_argument("--docker-php", action="store_true", help="use the pinned PHP image")
     parser.add_argument("--repair", action="store_true", help="test an offline repair in a temporary cart")
+    parser.add_argument("--chromium", action="store_true",
+                        help="also check the browser module in Chromium with Playwright")
     worker = parser.add_mutually_exclusive_group()
     worker.add_argument("--worker", type=local_port, help="local Wrangler URL, e.g. http://127.0.0.1:8844")
     worker.add_argument("--wrangler", help="path to Wrangler to build and test a fresh local Worker")
@@ -179,6 +245,7 @@ def main():
         check_cli("Native", [native], totals)
         subprocess.run([*build, "--target", "wasm32-wasip1", "-o", wasm], check=True)
         check_cli("WASI", ["node", "--no-warnings", ROOT / "tests/wasi.mjs", wasm], totals)
+        check_browser(args.blasto, source, helper, Path(temp), totals, args.chromium)
         subprocess.run([*build, "--emit=server", "-o", server], check=True)
         with subprocess.Popen([server, "--port", "0"], stdout=subprocess.PIPE, text=True) as child:
             try:

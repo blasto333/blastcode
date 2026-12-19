@@ -111,7 +111,7 @@ jobs:
           node examples/worker/build.mjs
           node examples/worker/test.mjs
           python3 benchmarks/pricing.py --samples 3 --json > target/pricing-smoke.json
-      - name: Repair the imported cart and compare native, WASI, HTTP and a local Worker with PHP
+      - name: Compare the repaired cart with PHP on native, WASI, browser Wasm, HTTP and a local Worker
         if: runner.os == 'Linux'
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/worker" wrangler@4.176.0

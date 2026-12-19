@@ -195,13 +195,17 @@ Use Blasto 0.4.0 or later. [Coverage checks](tests/repair.mjs) counted direct an
 
 The [suggestion tests](tests/suggest.mjs) used saved replies and two local mock servers. They rejected stale replies, extra fields, incorrect argument types and attempts to inject code. A program that would fail if run still produced suggestions. [Mocked hosted requests](tests/model.mjs) sent only the helper signature as program context. No live model was evaluated. The programmer still needs to choose useful cases and independent expected answers.
 
-## One cart across five runtimes
+## Check one cart in the browser and on the server
 
-The [cart](examples/migration/cart.blasto) reuses the exact helper printed by the PHP importer. The [comparison](examples/migration/cart.py) checks five inputs against the original PHP, a native executable, WASI, a standalone HTTP server and local Wrangler. Three $5 items returned $15 everywhere. The empty cart returned zero. The [browser demo](https://blasto.dev/#examples) uses the same source.
+The [cart](examples/migration/cart.blasto) reuses the exact helper printed by the PHP importer. The [comparison](examples/migration/cart.py) checks five inputs against the original PHP, a native executable, WASI, the browser build, a standalone HTTP server and local Wrangler. Three $5 items returned $15 everywhere. The empty cart returned zero. The [browser demo](https://blasto.dev/#examples) uses the same source.
 
 The Worker compiler reads the parsed `@GET` declarations and emits one WebAssembly module, a JavaScript adapter, route metadata and a local Wrangler configuration. The adapter validates each request and starts a fresh instance. The compiler generates the route list from the same declarations used by the native server. Tests with the greeting and pricing routes also passed 606 independent prices and malformed request checks. This verifies local behavior only. The experimental service has no public endpoint.
 
-The [repair comparison](examples/migration/#repair-an-imported-cart) deliberately added the price and quantity after import. Three $5 items cost $8. A saved answer that assumed every item cost $5 passed the visible tests but failed for four $4 items. The correct multiplication changed only the helper and preserved a backup. Five totals then matched PHP in the native program, WASI, native HTTP and a newly built local Worker. Both HTTP targets rejected four invalid requests. The check makes no model call.
+The [repair comparison](examples/migration/#repair-an-imported-cart) deliberately added the price and quantity after import. Three $5 items cost $8. A saved answer that assumed every item cost $5 passed the visible tests but failed for four $4 items. The correct multiplication changed only the helper and preserved a backup. Five totals then matched PHP in the native program, WASI, the browser module in Node.js, Chromium, native HTTP and a newly built local Worker. Both HTTP targets rejected four invalid requests. The check makes no model call.
+
+- Build the browser module from the repaired file. Compare its first function with the PHP import before compiling it. [The shared test](examples/migration/cart-browser.mjs) checks that only `total` is exposed, rejects an unsafe JavaScript number and preserves a large `BigInt` exactly.
+- CI runs the generated module in Node.js. Use [`--chromium`](docs/language/migration.md#check-the-repaired-cart-in-a-browser) to run the same checks in a real browser. Playwright supplies only a test page, two scripts and the prebuilt WebAssembly module in memory. It blocks all other page requests. The checkout route and saved replies stay private.
+- The pinned PHP container reads this repository’s cart sample through standard input. A private checkout had blocked the container user from reading the file. This avoids a directory mount or a permission change. Keep this check limited to the trusted example.
 
 ## First speed measurement
 
@@ -293,7 +297,7 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 
 - Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
-- Check the repaired program in a browser. Add PHP fixtures for unsupported cases and document mismatches.
+- Keep a working development server available across a rejected change. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)
