@@ -26,26 +26,51 @@ function main(boxes: u32) {
 
 Both spellings use Blasto’s integer types, text functions and printing rules. The translator parses a small subset with TypeScript 5.9.3 and produces ordinary Blasto. The Blasto compiler checks types. No JavaScript from a model runs. The subset accepts typed functions, helpers with a final return, local variables, conditions and simple expressions. It leaves out loops, methods on values, modules and JavaScript coercions. A rejection can mean a valid TypeScript feature lies outside this subset.
 
-## First two models
+## Four models so far
 
-Each row uses the same 24 reading tasks and 24 writing tasks. Reading means predicting the exact output. Writing means passing all checks on the first try.
+**The proposed spelling helped all four models read these short programs.** Together they predicted 24 of 96 outputs with the new spelling and 15 with current Blasto. Writing stayed close at 14 complete programs versus 15. Llama 3.2 1B and 3B are still pending.
 
-| Qwen2.5-Coder | Read Blasto | Read proposed syntax | Write Blasto | Write proposed syntax |
-| --- | ---: | ---: | ---: | ---: |
-| 0.5B | 4 | 5 | 1 | 1 |
-| 1.5B | 8 | 11 | 12 | 12 |
+Each model saw the same 24 reading tasks and 24 writing tasks without loops. Reading requires exact output, allowing one final newline. A complete program must compile, use the requested input names and types in order, pass any inline tests and produce all five expected outputs with exit status zero on both native Linux and WASI. These scores use the first reply with no compiler help.
 
-Across these two sizes, the proposed syntax gained five reading answers and lost one. It gained four working programs and lost four. Both models belong to the same family. The [broader experiment](https://github.com/blasto333/blasto/pull/117) tests loops, repairs and familiar library names on different tasks. Keep its scores separate.
+| Base model | Read Blasto | Read proposed | Write Blasto | Write proposed | Translator rejections |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-Coder 0.5B | 4 | 5 | 1 | 1 | 6 |
+| Qwen2.5-Coder 1.5B | 8 | 11 | 12 | 12 | 7 |
+| SmolLM2 360M | 1 | 2 | 0 | 0 | 13 |
+| SmolLM2 1.7B | 2 | 6 | 2 | 1 | 8 |
 
-The prototype rejected six answers from the smaller model and seven from the larger one, including `.length` on strings. All count as failures. The trial is still running. Keep the decision open until we have evidence across families and more features.
+Pairing each model's answers by task, the proposed spelling gained 10 reading answers and lost one. It gained four working programs and lost five. The translator rejected 34 writing replies, including uses of `.length` on strings. Three more replies were unfinished. All counted as failures. The small sample, limited translator and models' familiarity with each spelling leave the syntax decision open.
 
-On all 32 questions per skill in ordinary Blasto, Qwen 1.5B predicted 4 outputs with the public guide and 8 with short instructions and named inputs. It wrote 11 complete programs with the public guide, 12 with the earlier four examples and 14 with the new examples. One compiler pass added one program to each. The two-line number tasks rose from 4 to 6 out of 8 with revised examples. This model never used the unwanted `" #"` in either condition.
+## Which Blasto guide helped?
 
-Qwen 0.5B wrote two complete programs with the public guide, zero with the earlier examples and one with the new examples. The revision helped the larger model more. With the same new examples, adding the existing reading adapter to Qwen 1.5B raised reading from 8 to 11 out of 32, with six gains and three losses. It solved the same 14 writing tasks on the first try. Each version solved 15 after compiler help.
+This comparison includes loops, giving each model 32 questions per skill. `public` uses the [saved public guide](llms.txt). For reading, `plain` uses [short instructions](../contexts/focus.txt) with named inputs. For writing, `cards` uses the [earlier four examples](../contexts/cards.txt) and `plain` uses the [revised examples](plain.txt). Writing shows **first try → after one reviewed compiler pass**. Unchanged attempts stay in the count.
 
-The results file includes separate token counts and response times. Other work shared the CPU during some runs, so treat speed as descriptive.
+| Base model | Read public | Read plain | Write public | Write cards | Write plain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-Coder 0.5B | 4 | 5 | 2 → 3 | 0 → 0 | 1 → 1 |
+| Qwen2.5-Coder 1.5B | 4 | 8 | 11 → 12 | 12 → 13 | 14 → 15 |
+| SmolLM2 360M | 0 | 1 | 0 → 0 | 0 → 0 | 0 → 0 |
+| SmolLM2 1.7B | 2 | 2 | 0 → 0 | 1 → 1 | 3 → 3 |
 
-[Saved observations](evidence/) · [Scores and remaining models](results.json)
+Short reading instructions with named inputs raised correct predictions from 10 to 16 out of 128, with nine gains and three losses. Revised writing examples raised complete first attempts from 13 to 18 out of 128 compared with the earlier examples, with seven gains and two losses. Of the 62 revised attempts that compiled, 19 produced every expected output and 18 passed all checks.
+
+The unwanted literal `" #"` appeared in 22 replies with the earlier examples and none with the revision. The revised guide also changed wording and the list of text functions, so we cannot isolate which change helped. On the eight two-line number tasks per model, Qwen 1.5B rose from four complete programs to six. The other three models solved none with either set of examples.
+
+## Separate reading adapter comparison
+
+With the same 32 `plain` requests per skill, the [existing reading adapter](../FOCUS.md) raised Qwen 1.5B from 8 to 11 correct predictions, with six gains and three losses. Both versions solved the same 14 writing tasks on the first try and the same 15 after compiler help. The tables above exclude the adapter.
+
+## How long were the programs?
+
+Run `python3 -IB size_report.py` here to print a Markdown table by model, family and guide. It checks [results.json](results.json) against the [saved observations](evidence/) before counting nonblank lines in each reference program. It shows `public`, `plain` and a separate adapter row. Each family's **All** row combines its base models' attempts on the same questions.
+
+Five reading and ten writing references have 1–4 lines. The other 27 reading and 22 writing references have 5–11 lines. For example, with `plain`, Qwen 1.5B wrote 4/10 complete programs in the shorter group and 10/22 in the longer group. Compiler help raised the latter to 11/22. Task types differ between groups. There are no references in the 12–30 or 31+ line groups, so this study cannot tell us how well the models handle longer programs.
+
+## Reading the saved results
+
+[results.json](results.json) lists pending models and gives scores by model, skill and guide. Use `plain.non_loop` for comparison with `typed`. The `numbers` section covers two-line number requests. The overall usage totals include 832 base requests and 64 adapter requests. Across those 896 replies, 39 were unfinished and counted as failures. Shared CPU time and prompt caching affect the recorded speeds.
+
+Eleven first attempts had a native/WASI disagreement. In all 20 affected cases the printed text matched across targets, but the failed runs returned 101 on native Linux and 1 on WASI. The [broader experiment](https://github.com/blasto333/blasto/pull/117) uses different tasks. Keep its scores separate.
 
 ## What we checked before generation
 
@@ -73,10 +98,20 @@ These commands use Python 3.12 or newer. They neither contact a model nor execut
 python3 -IB trial.py --verify
 python3 -IB audit.py > /tmp/checked-study.json
 cmp results.json /tmp/checked-study.json
+python3 -IB size_report.py
 python3 -IB -m unittest discover -s . -p 'test_*.py'
 ```
 
-The audit checks saved file hashes, replies, outputs, edits and scores. It cannot prove a model was used or that recorded process observations are authentic. The syntax comparison is sensitive to unsupported prototype constructs, example choices and model familiarity.
+The audit requires exactly the JSONL files listed in [the review manifest](evidence/reviewed.json). It checks their hashes, request order, replies, prepared Blasto source and reviewed edits. It recounts passes from the saved output and exit status for both targets. The default audit uses the saved translations and rejections and needs only Python.
+
+To reproduce the translations and rejections too, install TypeScript 5.9.3 as shown above and run these commands.
+
+```sh
+python3 -IB audit.py --translations > /tmp/checked-translations.json
+cmp results.json /tmp/checked-translations.json
+```
+
+Neither check reruns the programs. The audit can detect inconsistencies in the saved files. It cannot prove which model produced a reply or authenticate a recorded process run.
 
 For a fresh run, follow the [local server setup](../README.md#how-to-repeat-the-run) with llama.cpp b8076, one slot, port 18437 and the alias and verified file from [models.json](models.json). Check licenses. For example, run `python3 -IB trial.py --model qwen15 --out /tmp/qwen15.jsonl`. Restart the server between models. For the adapter use the [FOCUS](../FOCUS.md) adapter digest from the protocol, restart Qwen 1.5B with that adapter loaded and add `--adapter` with a fresh output path.
 

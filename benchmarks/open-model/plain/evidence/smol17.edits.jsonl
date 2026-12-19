@@ -1,0 +1,1 @@
+{"model": "smol17", "arm": "plain", "id": "wb_plant_tag", "code": "fn main(plant: str) {\n    print(text.trim(plant), \" \", text.upper(plant));\n}"}

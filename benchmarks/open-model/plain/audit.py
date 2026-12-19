@@ -1,4 +1,5 @@
-"""Check saved observations and compute scores. No model, network or program runs."""
+"""Check saved observations and compute scores without calling a model or executing answers."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -33,13 +34,15 @@ def checked(row, expected):
             and row["disagreement"] == (row["native"] != row["wasi"]), "incorrect case counts")
 
 
-def validate(records, sources, edits, runs, group):
+def validate(records, sources, edits, runs, group, *, translations=False):
     prepare.valid(records)
     adapter = group == "adapter"
     model = "qwen15" if adapter else group
     expected = [(model, arm, skill, key) for arm, skill, key, _ in trial.cells(model, adapter)]
     require([(r["model"], r["arm"], r["skill"], r["id"]) for r in records] == expected,
             "missing, unexpected or reordered requests")
+    if translations:
+        require(prepare.prepare(records) == sources, "prepared sources or translations differ")
     answers = {t["id"]: t["expected"] for t in trial.tasks("read")}
     for row in records:
         if row["skill"] == "read":
@@ -73,24 +76,33 @@ def validate(records, sources, edits, runs, group):
     require(proposed == edits, "mismatched corrections")
 
 
-def audit(folder):
+def audit(folder, *, translations=False):
     trial.verify()
     records, runs = [], []
     groups = json.loads((folder / "reviewed.json").read_bytes(), object_pairs_hook=prepare.unique)
     require(bool(groups), "empty review manifest")
+    models = set((*trial.MODELS, "adapter"))
+    require(groups.keys() <= models, "unknown model")
+    labels = ("records", "sources", "edits", "runs")
+    expected = {folder / f"{name}.{label}.jsonl" for name in groups for label in labels}
+    require(set(folder.rglob("*.jsonl")) == expected, "missing or unexpected evidence files")
     for name, hashes in groups.items():
-        require(name in (*trial.MODELS, "adapter"), "unknown model")
+        require(set(hashes) == set(labels), "missing or unexpected evidence hashes")
         files = []
-        for label in ("records", "sources", "edits", "runs"):
+        for label in labels:
             data = (folder / (name + "." + label + ".jsonl")).read_bytes()
             require(trial.digest(data) == hashes[label], f"changed {name} {label}")
             files.append(prepare.decode(data))
-        validate(*files, name)
+        validate(*files, name, translations=translations)
         records.extend(files[0])
         runs.extend(files[3])
-    missing = sorted(set((*trial.MODELS, "adapter")) - groups.keys())
+    missing = sorted(models - groups.keys())
     return dict(pending=missing, **stats.summarize(records, runs))
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(HERE / "evidence"), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--translations", action="store_true",
+                        help="Use Node.js and TypeScript 5.9.3 to reproduce saved translations and rejections")
+    args = parser.parse_args()
+    print(json.dumps(audit(HERE / "evidence", translations=args.translations), indent=2))

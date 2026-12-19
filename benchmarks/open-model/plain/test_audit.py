@@ -21,12 +21,32 @@ class Evidence(unittest.TestCase):
             prepare.decode((DATA / ("qwen15." + label + ".jsonl")).read_bytes())
             for label in ("records", "sources", "edits", "runs")]
 
-    def validate(self):
-        audit.validate(self.records, self.sources, self.edits, self.runs, "qwen15")
+    def validate(self, *, translations=False):
+        audit.validate(self.records, self.sources, self.edits, self.runs, "qwen15",
+                       translations=translations)
 
     def test_snapshot(self):
-        self.assertEqual(audit.audit(DATA), json.loads((HERE / "results.json").read_bytes()))
+        with patch.object(prepare, "lower") as lower:
+            self.assertEqual(audit.audit(DATA), json.loads((HERE / "results.json").read_bytes()))
+            lower.assert_not_called()
         self.assertEqual(len(self.runs), 120)
+
+    def test_exact_evidence_files(self):
+        files = set(DATA.rglob("*.jsonl"))
+        for changed in (files - {DATA / "qwen15.edits.jsonl"}, files | {DATA / "unlisted.records.jsonl"}):
+            with patch.object(Path, "rglob", return_value=changed):
+                with self.assertRaisesRegex(ValueError, "evidence files"):
+                    audit.audit(DATA)
+
+    def test_optional_translation_check(self):
+        typed = [r for r in self.sources if r["arm"] == "typed" and r["error"] != "unfinished"]
+        with patch.object(prepare, "lower", return_value=[r["code"] for r in typed]) as lower:
+            self.validate(translations=True)
+            lower.assert_called_once()
+            translated = next(r for r in typed if r["code"] is not None)
+            translated["code"] = "fn unrelated() {}"
+            with self.assertRaisesRegex(ValueError, "translations differ"):
+                self.validate(translations=True)
 
     def test_duplicate_or_missing_rows(self):
         self.records.append(self.records[0])
