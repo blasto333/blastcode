@@ -684,6 +684,9 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         let (_, help) = text.trim_end().split_once("\nHint: ").unwrap();
         let (hint, docs) = help.split_once("\nDocs: ").unwrap();
         assert!(!hint.is_empty() && !help.contains("secret"));
+        if section == "unknown-field" {
+            assert!(hint.contains("record declaration") && !hint.contains("blasto doc"));
+        }
         assert_eq!(
             docs,
             format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}")

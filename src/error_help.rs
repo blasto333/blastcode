@@ -38,7 +38,7 @@ impl Hint {
             Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
             Self::LoopIn => ("missing-in", "Put `in` between the item name and the list or range, as in `for price in prices`."),
             Self::LoopControl => ("loop-control", "Use `break;` or `continue;` inside a `for` or `while` loop. Check where the loop closes."),
-            Self::Field => ("unknown-field", "Check the field names in the record declaration. Use `blasto doc` to see them."),
+            Self::Field => ("unknown-field", "Check the spelling against the field names in the record declaration in this file."),
             Self::TestEquality => ("test-equality", "Use `==` between the two sides of a test, as in `test 2 + 2 == 4`."),
             Self::Body => ("missing-expression", "Replace `?body` with the expression that computes the result."),
             Self::Name => ("unknown-name", "Check the spelling. Define values before use and declare functions in this file."),

@@ -127,7 +127,9 @@ try {
   const shopping = join(root, "examples/shopping/list.blasto");
   blasto("test", shopping);
   blasto("test", shopping, "--target", "wasm32-wasip1");
-  assert.ok(blasto("run", join(root, "examples/shopping/page.blasto")).includes("<h1>Shopping list</h1>"));
+  const shoppingPage = join(root, "examples/shopping/page.blasto");
+  assert.ok(blasto("run", shoppingPage, "--", "true").includes("<title>Shopping list · Market day</title>"));
+  assert.ok(blasto("run", shoppingPage, "--", "false").includes("<h1>Shopping list</h1>"));
   blasto("build", shopping, "--emit=browser", "--function", "item", "--release", "-o", "groceries");
   const groceries = await import(pathToFileURL(join(cwd, "groceries/blasto.mjs")).href);
   const groceryModule = new WebAssembly.Module(readFileSync(join(cwd, "groceries/program.wasm")));

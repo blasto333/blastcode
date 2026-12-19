@@ -59,7 +59,7 @@ Use one equals sign in `let seats = 4;` and two in `test 3 + 1 == 4`. Write test
 
 ## Unknown field
 
-In the latest source after 0.4.0, a record can keep a product’s name and price together. If `tea.cost` fails, check the field names with `target/release/blasto doc examples/products.blasto`. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
+In the latest source after 0.4.0, a record can keep a product’s name and price together. If `tea.cost` fails, find `record Product` in the file and check its field names. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
 
 ## Unknown name
 

@@ -15,13 +15,13 @@ blasto test list.blasto
 python3 build.py --output ../../target/shopping
 ```
 
-Expect two tests to pass. Open `target/shopping/Blasto-Shopping-List.html` from the checkout. The file contains the compiled program, page and styles. It can work offline. Use a new output directory for each build.
+Expect two tests to pass. Open `target/shopping/Blasto-Shopping-List.html` from the checkout. The file contains the compiled program, page and styles. The builder saves the same bytes as `index.html` for a local server. It can work offline. Use a new output directory for each build.
 
 Local file storage varies by browser. For a consistent address, you can serve the same build on your computer instead. From the checkout root run `python3 -m http.server 8764 --bind 127.0.0.1 --directory target/shopping`. Open `http://127.0.0.1:8764/` and press Ctrl+C in the terminal when finished.
 
 ## Where the code runs
 
-- [page.blasto](page.blasto) prints the initial page with a Blasto template. This happens at build time.
+- [page.blasto](page.blasto) prints the initial page with a Blasto template. At build time, [build.py](build.py) places the styles, WebAssembly and scripts between the two parts of the page. Both files use the same code.
 - [list.blasto](list.blasto) creates an `Item` record with a name and a check mark. It cleans up the name and returns the item as JSON. This runs in WebAssembly on your device.
 - [app.mjs](app.mjs) calls `shop.item(name, bought)`. JavaScript updates the screen, handles undo and saves up to 100 items in browser storage. Reloading an empty list keeps it empty.
 

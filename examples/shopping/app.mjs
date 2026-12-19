@@ -1,5 +1,4 @@
-import { Blasto } from './kit/blasto.mjs'
-
+// The build bundles the Blasto loader and the compiled program with this file.
 const form = document.querySelector('#add')
 const input = document.querySelector('#item')
 const list = document.querySelector('#items')
@@ -76,7 +75,8 @@ function update(text) {
 }
 
 async function start() {
-  const shop = await Blasto.load()
+  const bytes = Uint8Array.from(atob(wasmBase64), c => c.charCodeAt(0))
+  const shop = await Blasto.load(new WebAssembly.Module(bytes))
 
   function makeItem(name, bought) {
     const item = JSON.parse(shop.item(name, bought))

@@ -90,7 +90,7 @@ Run `target/release/blasto examples/products.blasto` from the latest checkout af
 - `json.encode` writes fields in declaration order. Tests cover strings, booleans, numbers, escaping and the shared 1 MiB output cap. The compiler uses owned text in files with records. Copying large records may cost time and memory.
 - Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes record parameters, results, parsing external data and storage.
 
-The [shopping list](examples/shopping/) uses a Blasto template at build time, then creates each item as a Blasto record in WebAssembly. JavaScript updates the page and stores the list locally. In Chromium, adding, checking, removing and undoing worked offline. Reopening the page in the same browser profile kept the changes. A separate check covered unavailable storage and a damaged saved list. Browser storage can be cleared. No server receives the list.
+The [shopping list](examples/shopping/) uses a Blasto template at build time, then creates each item as a Blasto record in WebAssembly. JavaScript updates the page and stores the list locally. A single build joins the page sections with the trusted assets. The offline file and server index are identical. In Chromium, adding, checking, removing and undoing worked offline. Reopening the page in the same browser profile kept the changes. A separate check covered unavailable storage and a damaged saved list. Browser storage can be cleared. No server receives the list.
 
 ## Namespaces in one file
 
