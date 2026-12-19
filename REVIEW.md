@@ -386,6 +386,10 @@ In the latest checkout after 0.4.0, [the repair benchmark](benchmarks/README.md#
 - Export only the program and public replay report. Use an opaque folder name so the bug label stays out of the prompt. In a separate five-case run, the scorer distinguished a valid answer, a missing file, malformed JSON, a stale revision and a shortcut. All five stayed in the count.
 - These checks use known answers. Ten tasks with small variations cannot measure model quality. Anyone can read the extra cases in this repository. Keep agents away from the benchmark code during a trial. Next, supply complete requirements and record model usage and costs for each attempt. No paid calls were made.
 
+## Blasto Bug Rush
+
+The [Roblox Studio prompt](examples/roblox/) turns the test and review loop into a theme park game. Its [seat calculation](examples/roblox/seats.blasto) prints 6 and passed both tests on native Linux and WASI. The prompt calls for approved choices and server-side checks in Luau. No Roblox place was built or tested.
+
 ## Design questions to review
 
 The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments and future designs. It records the Restless product pages consulted, the error sources under consideration and decisions about permissions, retention and human review. The source review used public documentation. No Restless service, private logs or external account was connected.

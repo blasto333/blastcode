@@ -104,6 +104,10 @@ With the latest source after 0.4.0, [two menu items](https://github.com/blasto33
 
 In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [Try to remove a second item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) when there is only one. The program explains why it couldn’t do that and shows the unchanged list.
 
+## Turn a test into a game
+
+[Blasto Bug Rush](https://github.com/blasto333/blasto/tree/main/examples/roblox) is a prompt for Roblox Studio. Fix a roller coaster by choosing how to count its seats. The example includes two tests you can run in Blasto. Roblox uses Luau to run the ride.
+
 ## Before generating code
 
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
