@@ -19,7 +19,11 @@ For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto
 
 Choose Homebrew in the [release workflow](../../.github/workflows/release.yml) on `main`. A dry run pins the selected commit's GitHub source archive, checks its commit ID, computes SHA-256, then installs and tests the candidate on macOS. An existing version is skipped only if its compiler sources and archive checksum still match. Changed sources require a new version.
 
-Publishing uses the repository's built-in Actions token to commit only `Formula/blasto.rb`. The caller must grant this job `contents: write`, and branch rules must allow the push. If `main` moves during testing, review the new commit and rerun. This updates the project tap. Homebrew Core requires a separate submission.
+With **Publish** checked, the workflow reproduces the tested formula and verifies its digest. The built-in Actions token pushes only `Formula/blasto.rb` to `homebrew/v<version>-<short SHA>` and requests a pull request into `main`. A rerun reuses a matching branch and open PR. A conflicting branch stops the job without overwriting it. If `main` moves, review the new commit and rerun from that revision.
+
+If GitHub blocks automatic PR creation, the job fails with a comparison link in its summary. Check for an existing PR first, then use that link to open one if needed. No extra token or repository permission change is required.
+
+**The tap updates when the PR merges.** Check that only `Formula/blasto.rb` changed and that its version, source commit and checksum match the tested candidate. Approve any pending PR workflow runs after review. Wait for required checks and approvals, then merge into `main`. The workflow never merges for you. Homebrew Core requires a separate submission.
 
 ## Try a pull request before merge
 

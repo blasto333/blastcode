@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+Use a separate branch and PR for every change. Never push directly to `main`. Follow the [merge checklist](AGENTS.md#use-a-pull-request-for-every-change). Before any authorized merge, ensure Codex reviewed the latest commit, address every comment, resolve all review threads, clear outstanding change requests and conflicts, and wait for all applicable checks to pass. Leave the PR open if anything remains unsettled. Never bypass protections.
+
 Keep every example in the documentation, website and code easy for an intermediate programmer to follow. Show one familiar task, small inputs and the expected result. Explain the AI step explicitly. Move difficult logic and boundary cases to tests or a separate technical reference.
 
 Always keep the documentation and website current with the implementation. Follow the shared checklist in [AGENTS.md](AGENTS.md) for every change, including updates to `README.md`, `GOALS.md`, `PLAN.md`, `REVIEW.md`, [language docs](docs/language/), `///` comments, agent guides, examples, installation guides and `website/`. Clearly label source-only work and verify published versions before recommending installation commands.

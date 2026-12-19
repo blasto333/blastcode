@@ -39,6 +39,12 @@ One run of the [pricing benchmark](benchmarks/) compared 6,060,000 calculations 
 
 Repeat with `python3 benchmarks/pricing.py --samples 101 --json`. Timing varies with host load. This small arithmetic workload says little about application speed, memory use or model efficiency.
 
+## Before merging
+
+Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
+
+The public repository's [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) controls enforcement. An administrator can inspect the proposed settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. After checking the plan, add `--apply` to require resolved conversations and the four CI checks, enable Dependabot alerts and security updates, turn on secret scanning with push protection and configure CodeQL default setup. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
+
 ## Next work in the plan
 
 - Isolate builds and tests with CPU, memory, disk and network limits before accepting untrusted programs. The current limits cover test time and output only.
