@@ -1,6 +1,6 @@
 # Blasto syntax
 
-Generate one UTF-8 file with the lowercase extension `.blasto` and exactly one `fn main()`. Check the compiler with `blasto --version`. The published npm package `blasto@0.2.1` supports the core examples below. Top-level `test` declarations require the source-only 0.3.0 preview on `main`.
+Generate one UTF-8 file with the lowercase extension `.blasto` and exactly one `fn main()`. Check the compiler with `blasto --version`. The published npm package `blasto@0.2.1` supports the core examples below. Top-level `test` declarations and `@GET` routes require the source-only 0.3.0 preview on `main`.
 
 Save one example at a time as `main.blasto`. Run `blasto check main.blasto --json` before `blasto main.blasto`. Each output block shows exact stdout.
 
@@ -123,12 +123,13 @@ fn main() { print(seconds(90)) }
 
 ## Compact grammar
 
-Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Omit the `test` alternative for npm 0.2.1.
+Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Omit `test` and `route` for npm 0.2.1. See [HTTP routes](https://blasto.dev/docs/web.md) for allowed paths and types.
 
 ```text
 file    = { main | helper | test }
 main    = "fn" "main" "(" ")" "{" { binding | print ";" } [ print ] "}"
-helper  = "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
+route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
+helper  = [ route ] "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
           "{" { binding } expr "}"
 param   = name ":" type
 type    = integer_type | "str"

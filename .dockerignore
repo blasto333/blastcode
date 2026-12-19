@@ -3,5 +3,6 @@
 !Cargo.lock
 !src/*.rs
 !src/proposal.cjs
+!src/*.template
 !examples/hello.blasto
 !LICENSE

@@ -9,7 +9,15 @@ blasto run [file] [--release]
 blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
 ```
 
-`new` creates a fresh project directory. `check` parses and type-checks without running the program. `run` compiles a temporary executable, runs it and removes it. `build` saves an artifact. The 0.3.0 source preview adds `doc`, `test` and `replay`.
+`new` creates a fresh project directory. `check` parses and type-checks without running the program. `run` compiles a temporary executable, runs it and removes it. `build` saves an artifact. The 0.3.0 source preview adds `doc`, `test`, `replay`, `serve` and `build --emit=server`.
+
+## What needs to be installed?
+
+- **Use the [Linux x64 SDK](https://blasto.dev/docs/sdk.md)** for offline development. It includes a compiler, linker, precompiled HTTP libraries and the WASI target. Use `./bin/blasto` for SDK commands.
+- **Build from source** with Rust 1.88+, Cargo and a native linker. The CLI itself has no third-party Rust dependencies. Keep Rust on PATH for checking, documenting, compiling and testing programs.
+- **Build a [local web server](https://blasto.dev/docs/web.md)** with the same tools. Cargo downloads the locked HTTP crates on the first build. After that you can set `CARGO_NET_OFFLINE=true` if all needed crates are cached.
+- **Run a native executable** on a matching OS and processor with compatible system libraries. The compiled server includes its HTTP implementation. It runs without Blasto, Rust or Node.
+- **Use Node.js 22+** for the npm launcher, WASI tests and repair replay. Install the `wasm32-wasip1` target for WASI builds, tests and replay.
 
 ## What does --release do?
 

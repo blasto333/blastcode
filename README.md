@@ -95,6 +95,25 @@ The last line prints `Hello, Blasto!`. If your shell cannot find `blasto`, add C
 
 The executable is **blasto**. Source files use the `.blasto` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
 
+## Run a native web server
+
+**Source preview only.** The [HTTP guide](docs/language/web.md) shows how to put `@GET` above a typed function. In the [example](examples/web.blasto), Blasto checks that the discount is at most 100 before calling the function. Its [generated JSON](https://blasto.dev/docs/routes.json) tells an agent the URL, parameter names, limits and response field.
+
+```sh
+cargo build --release --locked
+target/release/blasto serve examples/web.blasto
+```
+
+In another terminal, run `curl 'http://127.0.0.1:3000/price?cents=101&pct=50'`. Expect `{"cents":50}`. The preview listens on loopback for local development. Stop it with Ctrl+C.
+
+To keep a standalone executable, run `target/release/blasto build examples/web.blasto --emit=server --release -o target/web`. Run `./target/web --port 3000` on the same platform. The binary includes the Rust HTTP server. It needs only compatible system libraries at runtime.
+
+### Choose your development tools
+
+- **Standard CLI.** Install Rust 1.88+, Cargo and a native linker. The first server build fetches pinned [Hyper](https://hyper.rs/) and [Tokio](https://tokio.rs/) dependencies. Ordinary programs do not use these libraries.
+- **[Offline SDK](packaging/sdk/).** The Linux x64 source preview includes a compiler, linker, prebuilt HTTP libraries and WASI target. Run `./bin/blasto doctor` after extracting the [Actions artifact](https://github.com/blasto333/blasto/actions/workflows/sdk.yml). Keep its directory intact.
+- **Optional JavaScript tools.** Node.js 22+ is used by the npm launcher, WASI tests, replay and site tooling. Native builds and servers work without it.
+
 ## Generate docs from code
 
 **Source preview only.** Put `///` on the lines immediately above a function. The [doc command](docs/language/documentation.md) reads these comments and derives signatures from the type-checked code. From the repository root, try the [ticket example](examples/tickets.blasto).
@@ -172,7 +191,7 @@ Cross-compilation uses a built-in Rust target triple and requires the correspond
 - One file and one `fn main()`. Use immutable `let` bindings, `print(value)`, `//` comments and typed helper functions. A helper returns its final expression and cannot print. The optional `!pure` marker documents that restriction.
 - Literal strings of type `str`, fixed-width signed and unsigned integers from 8 to 64 bits, parentheses and integer arithmetic with `+ - * / %`. The backend infers unconstrained integers as i32. Both `u32(x)` and `checked_u32(x)` check the conversion. Overflow, division by zero and invalid conversions fail compilation or stop the program, including in release builds.
 - `check --json` returns a single JSON object and a failing exit status for errors. The parser reports source lines and columns. Backend diagnostics use the source line of the corresponding declaration or statement and can include generated identifiers.
-- This is an early compiler. There is no project dependency resolver, general ownership checker, web server, source importer or live model provider yet. Treat source as trusted when running programs. See [PLAN.md](PLAN.md) for the longer-term design.
+- This is an early compiler. There is no project dependency resolver, general ownership checker, source importer or live model provider yet. Treat source as trusted when running programs. See [PLAN.md](PLAN.md) for the longer-term design.
 
 ## Website
 
@@ -201,6 +220,7 @@ cargo build --release --locked
 node packaging/npm/smoke.mjs target/release/blasto
 rustup target add wasm32-wasip1
 node tests/repair.mjs target/release/blasto
+node tests/serve.mjs target/release/blasto
 node website/build-docs.mjs
 node website/test-docs.mjs
 ```

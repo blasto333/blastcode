@@ -24,6 +24,7 @@ try {
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/web.blasto")), "Keep the web example in sync");
   for (const [i, [, code, expected]] of programs.entries()) {
     const file = "example-" + (i + 1) + ".blasto";
     writeFileSync(join(cwd, file), code);
@@ -43,6 +44,10 @@ try {
     assert.ok(fn.description && asset("docs/tickets.md").includes(fn.signature));
   }
   const snippets = [...full.matchAll(/^```json\n([\s\S]*?\n)```$/gm)].map(([, text]) => JSON.parse(text));
+  const routes = JSON.parse(asset("docs/routes.json")).functions;
+  assert.deepEqual(snippets.find(obj => obj.path === "/price"), routes.find(f => f.name === "price").route);
+  assert.deepEqual(snippets.find(obj => obj.cents), { cents: 50 });
+  assert.deepEqual(snippets.find(obj => obj.message && !obj.code), { message: "Hello, Blasto!" });
   writeFileSync(join(cwd, "bad.blasto"), "fn main() { print(?) }\n");
   const bad = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(bad.status, 1);

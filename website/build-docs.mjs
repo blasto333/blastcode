@@ -12,6 +12,8 @@ const chapters = [
   ["syntax", "Types, operators, limits and compact grammar."],
   ["cli", "Diagnostics, release builds, assembly and WebAssembly."],
   ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
+  ["sdk", "Use the self-contained Linux x64 development kit offline. Source preview only."],
+  ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
   ["repair", "Declare tests and verify saved edits offline. Source preview only."],
 ];
 
@@ -20,9 +22,10 @@ const reference = ["# Blasto language reference", description];
 const index = [
   "# Blasto", "", "> " + description, "",
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
-  "npm 0.2.1 adds `blasto main.blasto`. Only the 0.3.0 source preview supports test, replay and doc.",
+  "npm 0.2.1 adds `blasto main.blasto`. Only the 0.3.0 source preview supports test, replay, doc, @GET and serve.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
-  "The current subset has no branches, loops, imports, HTTP or async.", "", "## Language reference", ""
+  "For the offline Linux x64 SDK, use `./bin/blasto`. " +
+  "The current subset has no branches, loops, imports, outbound HTTP or async syntax.", "", "## Language reference", ""
 ];
 for (const [slug, description] of chapters) {
   const file = slug === "quickstart" ? "README" : slug;
@@ -35,6 +38,7 @@ for (const [slug, description] of chapters) {
 index.push("", "## Optional", "",
   "- [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.",
   "- [Example function index](https://blasto.dev/docs/tickets.json): Compiler-generated signatures and descriptions.",
+  "- [Example routes](https://blasto.dev/docs/routes.json): Paths, input bounds and JSON response fields.",
   "- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions."
 );
 publish("llms.txt", index.join("\n") + "\n");
@@ -48,4 +52,6 @@ for (const format of ["md", "json"]) {
   const output = execFileSync(compiler, args, { cwd: root, encoding: "utf8" });
   publish("docs/tickets." + format, output.replaceAll("\r\n", "\n"));
 }
+publish("docs/routes.json", execFileSync(compiler, ["doc", "examples/web.blasto", "--json"],
+  { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
 console.log("Built " + chapters.length + " chapters, agent guides and generated API examples.");

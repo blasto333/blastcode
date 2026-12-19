@@ -1,0 +1,215 @@
+//! Typed GET handlers. Only the generated application depends on Hyper and Tokio.
+use crate::backend::{quoted, Failure, Scratch};
+use crate::frontend::Translation;
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Route {
+    pub path: String,
+    pub field: String,
+    pub params: Vec<(String, u32)>,
+    pub bound: Option<(String, u32)>,
+    helper: String,
+    result: String,
+    line: usize,
+}
+
+pub fn valid_path(path: &str) -> bool {
+    path == "/"
+        || path.strip_prefix('/').is_some_and(|suffix| {
+            suffix.split('/').all(|s| {
+                !s.is_empty()
+                    && s.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            })
+        })
+}
+
+impl Route {
+    pub fn new(path: &str) -> Self {
+        Self {
+            path: path.into(),
+            field: "result".into(),
+            params: Vec::new(),
+            bound: None,
+            helper: String::new(),
+            result: String::new(),
+            line: 0,
+        }
+    }
+
+    pub fn add_param(&mut self, name: &str, ty: &str) -> Result<(), &'static str> {
+        let max = match ty {
+            "u8" => u8::MAX as u32,
+            "u16" => u16::MAX as u32,
+            "u32" => u32::MAX,
+            _ => return Err("GET query parameters must be u8, u16 or u32"),
+        };
+        if self.params.iter().any(|(param, _)| param == name) {
+            return Err("duplicate GET query parameter");
+        }
+        self.params.push((name.into(), max));
+        Ok(())
+    }
+
+    pub fn finish(&mut self, name: &str, result: &str, line: usize) -> Result<(), &'static str> {
+        if !matches!(result, "u8" | "u16" | "u32" | "str") {
+            return Err("GET handlers must return u8, u16, u32 or str");
+        }
+        if let Some((key, limit)) = &self.bound {
+            let Some((_, max)) = self.params.iter_mut().find(|(param, _)| param == key) else {
+                return Err("GET bound names an unknown parameter");
+            };
+            if limit > max {
+                return Err("GET bound exceeds the parameter type");
+            }
+            *max = *limit;
+        }
+        self.helper = name.into();
+        self.result = result.into();
+        self.line = line;
+        Ok(())
+    }
+
+    pub fn json(&self) -> String {
+        let params = self
+            .params
+            .iter()
+            .map(|(name, max)| format!(r#"{{"name":{},"max":{max}}}"#, quoted(name)))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!(
+            r#"{{"method":"GET","path":{},"field":{},"result":{},"params":[{params}]}}"#,
+            quoted(&self.path),
+            quoted(&self.field),
+            quoted(&self.result)
+        )
+    }
+
+    // Generate statically typed calls, independent of the order of query fields.
+    fn handler(&self) -> String {
+        let fields = self
+            .params
+            .iter()
+            .map(|(name, max)| format!("({name:?},{max})"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let args = (0..self.params.len())
+            .map(|i| format!("values[{i}].try_into().map_err(|_| 400u16)?"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let encode = if self.result == "str" {
+            "quoted(value)"
+        } else {
+            "value.to_string()"
+        };
+        let prefix = format!("{{\"{}\":", self.field);
+        format!("{:?} => {{ let values = parse_query(query,[{fields}])?; let value = f_{}({args}); Ok(String::from({prefix:?}) + &{encode} + \"}}\") }},",
+            self.path, self.helper)
+    }
+}
+
+pub fn compile(
+    scratch: &Scratch,
+    mut program: Translation,
+    opt: &crate::Options,
+) -> Result<PathBuf, Failure> {
+    program.emit(
+        1,
+        "fn dispatch(path: &str, query: &str) -> Result<String, u16> { match path {",
+    );
+    for route in std::mem::take(&mut program.routes) {
+        program.emit(route.line, &route.handler());
+    }
+    program.emit(1, "_ => Err(404), } }");
+    program.rust.push_str(include_str!("json.rs"));
+    program.rust.push_str(include_str!("http.rs.template"));
+    if cfg!(feature = "bundled-sdk") {
+        return crate::backend::compile(scratch, &program, opt, false);
+    }
+    let dir = &scratch.0;
+    fs::create_dir(dir.join("src"))?;
+    fs::write(dir.join("src/main.rs"), program.rust)?;
+    fs::write(dir.join("Cargo.toml"), include_str!("http.toml.template"))?;
+    fs::write(dir.join("Cargo.lock"), include_str!("http.lock.template"))?;
+
+    // A private target directory prevents concurrent builds from sharing a binary.
+    let mut cargo = Command::new("cargo");
+    cargo
+        .current_dir(dir)
+        .args(["build", "--locked", "--target-dir", "target"]);
+    if opt.release {
+        cargo.arg("--release");
+    }
+    let status = cargo
+        .status()
+        .map_err(|e| Failure::new("toolchain", format!("cannot start Cargo: {e}")))?;
+    if !status.success() {
+        return Err(Failure::new(
+            "compile",
+            "Cargo could not build the native server",
+        ));
+    }
+    Ok(dir
+        .join("target")
+        .join(if opt.release { "release" } else { "debug" })
+        .join(format!("blasto-server{}", std::env::consts::EXE_SUFFIX)))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::frontend::{translate, translate_docs};
+
+    #[test]
+    fn route_descriptions_and_bounds_come_from_source() {
+        let text = include_str!("../examples/web.blasto");
+        let code = translate_docs(text).unwrap();
+        assert_eq!(code.routes.len(), 2);
+        let price = &code.declarations[1];
+        assert!(price.description.starts_with("Round the discounted price"));
+        let route = price.route.as_ref().unwrap();
+        assert_eq!(
+            route.params,
+            [("cents".into(), u32::MAX), ("pct".into(), 100)]
+        );
+        assert_eq!(route.field, "cents");
+        assert_eq!(route.path, "/price");
+        assert_eq!(price.line, 10);
+    }
+
+    #[test]
+    fn reject_ambiguous_or_unsupported_routes() {
+        let helper = "fn f(x:u8) -> u8 !pure { x }";
+        for prefix in [
+            r#"@GET " /a""#,
+            r#"@GET "/a/""#,
+            r#"@GET "//a""#,
+            r#"@GET "/a.b""#,
+            r#"@GET "/a?x""#,
+            r#"@GET "/a" (y <= 1)"#,
+            r#"@GET "/a" (x <= 256)"#,
+            r#"@GET "/a" fn g()->u8 !pure {1} @GET "/a""#,
+            r#"@POST "/a""#,
+        ] {
+            assert!(
+                translate(&format!("{prefix} {helper} fn main() {{}}")).is_err(),
+                "{prefix}"
+            );
+        }
+        for bad in [
+            "fn f(x:u8)->u8{x}",
+            "fn f(x:u8,x:u8)->u8 !pure{x}",
+            "fn f(x:str)->str !pure{x}",
+            "fn f()->i8 !pure{0}",
+            "fn f(x:u64)->u8 !pure{0}",
+            "",
+        ] {
+            assert!(
+                translate(&format!("@GET \"/\" {bad} fn main() {{}}")).is_err(),
+                "{bad}"
+            );
+        }
+    }
+}

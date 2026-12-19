@@ -8,8 +8,9 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## What works in the source preview
 
-Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub offer 0.2.0. The `doc`, `test` and `replay` commands require the source preview.
+Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub offer 0.2.0. The `doc`, `test`, `replay` and `serve` commands require the source preview.
 
+- [Typed GET routes](docs/language/web.md) generate a standalone native web server. [Route metadata](https://blasto.dev/docs/routes.json) lets coding agents construct requests directly. The [Linux x64 SDK](packaging/sdk/) includes the development tools and precompiled server libraries for offline work.
 - [Language documentation](docs/language/) ships as a [web reference](https://blasto.dev/docs/), a [short index](https://blasto.dev/llms.txt) and [one Markdown file](https://blasto.dev/llms-full.txt). CI compiles each documented program and verifies output on both native and WASI. JSON examples are checked against real CLI responses.
 - `blasto doc` type-checks one file, pairs `///` descriptions with parsed signatures and generates Markdown or versioned JSON. It excludes function bodies. Treat comments as untrusted input. [The guide](docs/language/documentation.md) explains how agents can look up a function by name.
 - `test actual == expected` declares a comparison at file scope. `check` validates it. `blasto test` skips the application entry point and reports failures with the line, expression, expected value and actual value. Add `--target wasm32-wasip1` to run tests on WASI.
@@ -424,7 +425,11 @@ Add security controls at each phase. Define the trust model and build isolation 
 
 ## 10. Deploy one web application across hosts
 
-Put the HTTP handler in the application. Put the listener, event loop, host APIs and shutdown logic in a target adapter. A portable web module exports a handler and declares the capabilities it needs. It never binds a port itself. The same module can serve a route behind Apache, behind Nginx or inside a Cloudflare Worker.
+**Available on main.** The [web example](examples/web.blasto) implements two local GET routes. `blasto serve` builds and starts a host executable. `blasto build --emit=server` saves it separately. The compiler parses the declared query types and an optional maximum. It generates calls to the same helpers used in native and WASI tests. [HTTP tests](tests/serve.mjs) exercise 606 prices, invalid queries, concurrent requests and arithmetic failure recovery.
+
+Hyper handles HTTP/1 on 127.0.0.1. A single Tokio event loop accepts up to 64 active connections with a five-second I/O deadline. Synchronous handlers can still block it. Before public use, add CPU isolation, observability, configurable listeners and shutdown handling. Benchmark through a proxy before making throughput claims.
+
+**Proposed richer web API.** Put the HTTP handler in the application. Put the listener, event loop, host APIs and shutdown logic in a target adapter. A portable web module exports a handler and declares the capabilities it needs. It never binds a port itself. The same module can serve a route behind Apache, behind Nginx or inside a Cloudflare Worker.
 
 ```text
 @GET "/price"
@@ -564,6 +569,12 @@ blasto run
 The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). Check the [npm package](https://www.npmjs.com/package/blasto) separately with `npm view blasto version`. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
 
 **Single-file execution in 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`. The website shows this form with npm and keeps the longer invocation for Cargo.
+
+### Two installation options for developers
+
+Keep the normal CLI small for users with a working Rust toolchain. Offer a separate [SDK](packaging/sdk/) for clean machines and offline agents. Its first target is x86-64 Linux with glibc for the compiler. Programs target Linux musl or WASI Preview 1. Bundle a pinned compiler and linker with the target libraries and precompiled HTTP dependencies. Distribute licenses, lockfiles and checksums alongside each kit. The [manual SDK workflow](.github/workflows/sdk.yml) verifies the extracted tools with an empty PATH before uploading a preview artifact. This is separate from registry releases.
+
+The server executable includes the HTTP stack in either installation. [Go’s standard HTTP package](https://pkg.go.dev/net/http) and [Deno's compile command](https://docs.deno.com/runtime/reference/cli/compile/) show different ways to deliver one runnable file. [Zig's toolchain](https://ziglang.org/learn/overview/) is a useful reference for an integrated build environment. Measure download size, first build time and cold offline success for agents. Compare with the thin CLI, then test macOS and Windows separately, including platform SDK redistribution rights.
 
 ### Distribution priorities
 

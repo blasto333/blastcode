@@ -2,6 +2,8 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+use crate::web::Route;
+
 #[derive(Debug)]
 pub struct Diagnostic {
     pub line: usize,
@@ -35,6 +37,7 @@ pub struct Declaration {
     pub signature: String,
     pub line: usize,
     pub description: String,
+    pub route: Option<Route>,
     pub pure: bool,
 }
 
@@ -48,10 +51,11 @@ pub struct Translation {
     pub functions: Vec<Function>,
     /// All functions, including main, when generating documentation.
     pub declarations: Vec<Declaration>,
+    pub routes: Vec<Route>,
 }
 
 impl Translation {
-    fn emit(&mut self, line: usize, text: &str) {
+    pub(crate) fn emit(&mut self, line: usize, text: &str) {
         debug_assert!(!text.contains('\n'));
         self.rust.push_str(text);
         self.rust.push('\n');
@@ -71,6 +75,10 @@ pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Documentation)
 }
 
+pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
+    program(source, Mode::Server)
+}
+
 pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
     let mut parser = Parser::new(expr, Mode::Replacement);
     parser.expression(0)?;
@@ -85,6 +93,7 @@ enum Mode {
     Program,
     Tests,
     Documentation,
+    Server,
     Replacement,
 }
 
@@ -302,7 +311,45 @@ impl<'a> Parser<'a> {
         comments.join("\n")
     }
 
+    fn get_route(&mut self) -> Parsed<Route> {
+        self.expect("@GET")?;
+        let Some((path, rest)) = self.rest.strip_prefix('"').and_then(|s| s.split_once('"')) else {
+            return self.error("expected a quoted route path");
+        };
+        if !crate::web::valid_path(path) {
+            return self.error("expected a literal route such as / or /price");
+        }
+        self.rest = rest;
+        self.skip();
+        let mut route = Route::new(path);
+        if self.take("(") {
+            let name = self.name()?;
+            self.expect("<=")?;
+            let digits = self.consume_while(|c| c.is_ascii_digit());
+            let Ok(limit) = digits.parse::<u32>() else {
+                return self.error("expected an unsigned upper bound");
+            };
+            route.bound = Some((name.to_owned(), limit));
+            self.expect(")")?;
+        }
+        if self.take("->") {
+            route.field = self.ident()?.to_owned();
+        }
+        Ok(route)
+    }
+
     fn function(&mut self, output: &mut Translation) -> Parsed<()> {
+        let description = (self.mode == Mode::Documentation)
+            .then(|| self.description(self.offset(), self.line()));
+        let mut route = if self.rest.starts_with('@') {
+            let route = self.get_route()?;
+            if output.routes.iter().any(|other| other.path == route.path) {
+                return self.error("duplicate GET path");
+            }
+            Some(route)
+        } else {
+            None
+        };
         let line = self.line();
         let start = self.offset();
         self.expect("fn")?;
@@ -314,7 +361,7 @@ impl<'a> Parser<'a> {
             self.saw_main = true;
             self.expect("(")?;
             self.expect(")")?;
-            if self.mode == Mode::Tests {
+            if matches!(self.mode, Mode::Tests | Mode::Server) {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
                 output.emit(line, "fn main() {");
@@ -330,6 +377,11 @@ impl<'a> Parser<'a> {
                     self.expect(":")?;
                     let ty = self.ty()?;
                     args.push(format!("v_{param}: {}", rust_type(ty)));
+                    if let Some(route) = &mut route {
+                        if let Err(message) = route.add_param(param, ty) {
+                            return self.error(message);
+                        }
+                    }
                     if self.mode == Mode::Documentation {
                         doc_args.push(format!("{param}: {ty}"));
                     }
@@ -351,7 +403,16 @@ impl<'a> Parser<'a> {
             );
             (name, Some(ty), pure)
         };
-        if self.mode == Mode::Documentation {
+        if let Some(route) = &mut route {
+            if !pure {
+                return self.error("@GET requires a helper marked !pure");
+            }
+            if let Err(message) = route.finish(name, result.expect("pure helper"), line) {
+                return self.error(message);
+            }
+            output.routes.push(route.clone());
+        }
+        if let Some(description) = description {
             let mut signature = format!("fn {name}({})", doc_args.join(", "));
             if let Some(ty) = result {
                 signature.push_str(" -> ");
@@ -364,7 +425,8 @@ impl<'a> Parser<'a> {
                 name: name.to_owned(),
                 signature,
                 line,
-                description: self.description(start, line),
+                description,
+                route,
                 pure,
             });
         }

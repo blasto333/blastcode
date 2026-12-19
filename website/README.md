@@ -6,11 +6,13 @@ Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts
 
 The install panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
 
+The [local HTTP guide](../docs/language/web.md) covers the Rust server and generated route descriptions. The website serves static documentation and demos. It does not expose the local endpoints.
+
 The [offline repair example](../examples/repair/) requires the source checkout. After the build below, run the commands in the site's repair panel from the repository root. Expect `blasto test` to report the rounding bug. `blasto replay` checks a saved suggestion against native and WASI builds without contacting a model or editing the source. This example runs in a terminal, separate from the three browser demos.
 
 ## Language reference and agent files
 
-The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. Generated files are ignored by Git.
+The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. The [web example](../examples/web.blasto) supplies route metadata for `/docs/routes.json`. The [SDK chapter](../docs/language/sdk.md) describes the optional offline toolchain. Generated files are ignored by Git.
 
 Each chapter uses one top-level title, subheadings, paragraphs, simple lists, inline code and absolute HTTPS links. Pair each fenced `blasto` program with a fenced `output` block after a blank line. Write the exact lines printed by the program. [test-docs.mjs](test-docs.mjs) checks the examples on native and WASI, runs their declared tests, and compares diagnostic and replay JSON to the CLI. Review the examples as executable code.
 

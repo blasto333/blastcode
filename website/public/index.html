@@ -93,11 +93,26 @@ cargo build --release --locked
         <p>Requires Rust 1.88+, a linker and Node.js 22+. The first test fails on purpose.</p>
       </div>
     </section>
+    <section class="wrap block split" id="server" aria-labelledby="server-title">
+      <div>
+        <div class="eyebrow"><b>03</b> / Source only</div>
+        <h2 id="server-title">Ship one web server.</h2>
+        <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
+        <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="commands">
+        <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
+        <pre id="serve" tabindex="0">cargo build --release --locked
+./target/release/blasto serve examples/web.blasto</pre>
+        <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
+      </div>
+    </section>
     <section class="wrap block split" id="install" aria-labelledby="install-title">
       <div>
-        <div class="eyebrow"><b>03</b> / Get started</div>
+        <div class="eyebrow"><b>04</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
         <p>Choose one option. Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
+        <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents.</p>
         <a class="textlink" href="https://github.com/blasto333/blasto#install-with-cargo">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div class="commands methods">

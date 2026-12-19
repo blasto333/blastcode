@@ -9,8 +9,11 @@ license = "MIT"
 readme = "README.md"
 keywords = ["compiler", "language", "cli", "webassembly"]
 categories = ["compilers", "command-line-utilities"]
-include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/tests/cli.rs", "/tests/repair.mjs", "/Cargo.lock", "/LICENSE", "/README.md"]
+include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/tests/cli.rs", "/tests/repair.mjs", "/tests/serve.mjs", "/Cargo.lock", "/LICENSE", "/README.md"]
 publish = ["crates-io"]
+
+[features]
+bundled-sdk = []
 
 [profile.release]
 strip = true

@@ -1,0 +1,22 @@
+[package]
+name = "blasto-server"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+
+[workspace]
+
+[dependencies]
+http-body-util = "0.1"
+hyper = { version = "1.8", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio = { version = "1.48", features = ["rt", "net", "time", "sync"] }
+
+[profile.dev]
+debug = 0
+overflow-checks = true
+
+[profile.release]
+overflow-checks = true
+strip = true

@@ -24,6 +24,10 @@ The [language guide](https://blasto.dev/docs/) gives you and your coding agent t
 
 In the [source preview](examples/repair/), you can watch Blasto catch a mistake, try a saved AI suggestion and check that it works on your computer and in WebAssembly. You decide whether to keep the change. The store search and automatic fixes from a live model are still goals.
 
+The [web example](docs/language/web.md) turns a Blasto function into a local web address. Ask it for a price and it sends back a number. The compiler puts the web server and your calculation in one executable. The computer running that file needs no Blasto, Rust or Node installation.
+
+For developers and coding agents, the optional [Linux x64 SDK](docs/language/sdk.md) brings the compiler, linker and web libraries together. An agent can check its work offline without hunting for tools or downloading packages between attempts.
+
 ## Ideas we're borrowing from other languages
 
 We like how Rust catches memory errors before a program runs, Go puts everyday tools in one place and Python makes common tasks easy to express. TypeScript can figure out many types from the code around them. Erlang can isolate a failing task so the rest of a service keeps running. We want to bring those ideas together in a language that costs less for AI to write and makes changes easy for people to check.
@@ -99,7 +103,7 @@ docker run --rm blasto333/blasto:0.2.0 doctor
 
 Docker reads the tag’s image index and pulls the appropriate Linux compiler, Rust toolchain and linker. On Intel or AMD it normally chooses amd64. On Apple Silicon it chooses arm64. The resulting executables are specific to their architecture.
 
-The [multi-stage example](examples/docker/) shows how to build an application twice, keep the tools out of the final images and publish those images under one tag. A future native HTTP service could sit behind Nginx or Apache. The same business rules could run in a Worker through WebAssembly.
+The [multi-stage example](examples/docker/) shows how to build an application twice, keep the tools out of the final images and publish those images under one tag. The new local server gives us a starting point for testing Nginx and Apache proxy setups. The same business rules could run in a Worker through WebAssembly.
 
 ## Mix languages before rewriting them
 

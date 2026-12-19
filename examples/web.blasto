@@ -1,0 +1,23 @@
+/// Return the greeting for the home page.
+@GET "/" -> message
+fn hello() -> str !pure {
+    "Hello, Blasto!"
+}
+
+/// Round the discounted price down to whole cents.
+/// The caller supplies a percentage from 0 through 100.
+@GET "/price" (pct <= 100) -> cents
+fn price(cents: u32, pct: u8) -> u32 !pure {
+    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
+}
+
+test hello() == "Hello, Blasto!"
+test price(101, 50) == 50
+test price(101, 0) == 101
+test price(101, 100) == 0
+test price(4000000000, 25) == 3000000000
+
+/// Show the price for a 101-cent item at half off.
+fn main() {
+    print(price(101, 50))
+}

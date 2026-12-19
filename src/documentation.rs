@@ -19,7 +19,7 @@ fn as_json(functions: &[Declaration]) -> String {
         }
         write!(
             out,
-            r#"{{"name":{},"signature":{},"line":{},"description":{},"pure":{}}}"#,
+            r#"{{"name":{},"signature":{},"line":{},"description":{},"pure":{}"#,
             quoted(&f.name),
             quoted(&f.signature),
             f.line,
@@ -27,6 +27,11 @@ fn as_json(functions: &[Declaration]) -> String {
             f.pure
         )
         .unwrap();
+        if let Some(route) = &f.route {
+            out.push_str(",\"route\":");
+            out.push_str(&route.json());
+        }
+        out.push('}');
     }
     out.push_str("]}");
     out
@@ -41,6 +46,17 @@ fn markdown(functions: &[Declaration]) -> String {
             f.name, f.signature, f.line
         )
         .unwrap();
+        if let Some(route) = &f.route {
+            writeln!(
+                out,
+                "\n`GET {}` returns JSON field `{}`.",
+                route.path, route.field
+            )
+            .unwrap();
+            for (name, max) in &route.params {
+                writeln!(out, "\n- `{name}` accepts 0 through {max}.").unwrap();
+            }
+        }
         if !f.description.is_empty() {
             // Indented code treats even fences, links and raw HTML as literal text.
             out.push('\n');

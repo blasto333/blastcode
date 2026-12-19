@@ -1,0 +1,103 @@
+// Exercise real HTTP requests against two local, independently compiled programs.
+import assert from 'node:assert/strict'
+import { spawn, execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+
+const cli = resolve(process.argv[2])
+const example = fileURLToPath(new URL('../examples/web.blasto', import.meta.url))
+const cwd = mkdtempSync(join(tmpdir(), 'blasto serve-'))
+const grouped = process.platform !== 'win32'
+
+async function serve(file, standalone, check) {
+  const deadline = AbortSignal.timeout(180000)
+  const binary = join(cwd, process.platform === 'win32' ? 'server.exe' : 'server')
+  if (standalone) {
+    execFileSync(cli, ['build', file, '--emit=server', '--release', '-o', binary],
+      { cwd, stdio: 'inherit', timeout: 150000 })
+  }
+  const args = standalone ? ['--port', '0'] : ['serve', file, '--port', '0']
+  const child = spawn(standalone ? binary : cli, args, {
+    cwd, detached: grouped, stdio: ['ignore', 'pipe', 'inherit'],
+    env: standalone ? { PATH: '', SystemRoot: process.env.SystemRoot } : { ...process.env, TMPDIR: cwd, TEMP: cwd, TMP: cwd },
+  })
+  const closed = once(child, 'close')
+  const output = createInterface({ input: child.stdout })
+  try {
+    const [line] = await Promise.race([
+      once(output, 'line', { signal: deadline }),
+      closed.then(([code, signal]) => { throw new Error(`Server exited before listening: ${code ?? signal}`) }),
+    ])
+    const match = /^Listening on (http:\/\/127\.0\.0\.1:([1-9]\d{0,4}))$/.exec(line)
+    assert.ok(match && Number(match[2]) <= 65535, line)
+
+    await check(async (path, status, expected, method = 'GET') => {
+      const response = await fetch(match[1] + path, {
+        method, redirect: 'error',
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(5000)]),
+      })
+      const body = await response.text()
+      assert.equal(response.status, status, `${method} ${path}: ${body}`)
+      if (status === 405) assert.equal(response.headers.get('allow'), 'GET')
+      if (expected !== undefined) {
+        assert.match(response.headers.get('content-type') ?? '', /^application\/json(?:;|$)/i)
+        assert.deepEqual(JSON.parse(body), expected, path)
+      }
+    })
+  } finally {
+    output.close()
+    // Stop the CLI and its compiled server together, including on assertion failures.
+    if (child.pid) {
+      try {
+        if (grouped) process.kill(-child.pid, 'SIGKILL')
+        else child.kill()
+      } catch (error) {
+        if (error.code !== 'ESRCH') throw error
+      }
+    }
+    await closed
+  }
+}
+
+try {
+  await serve(example, false, async request => {
+    await request('/', 200, { message: 'Hello, Blasto!' })
+    await request('/price?pct=50&cents=101', 200, { cents: 50 })
+    await request('/missing', 404)
+    await request('/', 405, undefined, 'POST')
+    for (const query of [
+      '', 'cents=101', 'pct=50', 'cents=&pct=50', 'cents=101&pct=',
+      'cents=101&cents=102&pct=50', 'cents=101&pct=50&pct=50', 'cents=101&pct=50&extra=1',
+      'cents=1%30&pct=50', 'cents=+1&pct=50', 'cents=1&&pct=50', 'cents=1.5&pct=50', 'cents=1e2&pct=50', 'cents=-1&pct=50', 'cents=101&pct=abc',
+      'cents=4294967296&pct=50', 'cents=101&pct=256', 'cents=101&pct=101',
+    ]) {
+      await request('/price?' + query, 400)
+    }
+
+    // Six parallel requests at a time. Subtract the rounded-up discount as an independent oracle.
+    const amounts = [0n, 1n, 99n, 100n, 101n, 4294967295n]
+    for (let pct = 0n; pct <= 100n; pct++) {
+      await Promise.all(amounts.map(cents => {
+        const expected = cents - (cents * pct + 99n) / 100n
+        return request(`/price?cents=${cents}&pct=${pct}`, 200, { cents: Number(expected) })
+      }))
+    }
+  })
+
+  writeFileSync(join(cwd, 'custom.blasto'), `@GET "/double"
+fn twice(n: u8) -> u8 !pure { n * 2 }
+fn main() {}
+`)
+  await serve('custom.blasto', true, async request => {
+    await request('/double?n=7', 200, { result: 14 })
+    await request('/double?n=128', 500)
+    await request('/double?n=127', 200, { result: 254 })
+  })
+  console.log('HTTP checks passed, including 606 prices, query validation and overflow recovery.')
+} finally {
+  rmSync(cwd, { recursive: true, force: true })
+}

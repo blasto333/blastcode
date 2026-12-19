@@ -2,8 +2,10 @@
 mod backend;
 mod documentation;
 mod frontend;
+mod json;
 mod replay;
 mod testing;
+mod web;
 
 use backend::{compile, Emit, Scratch};
 use std::env;
@@ -24,10 +26,12 @@ Usage:
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
   blasto test [file] [--json] [--release] [--target wasm32-wasip1]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
+  blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
   blasto run [file] [--release]            Compile and run on the host
-  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
+  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server] [--target triple]
   blasto --version
 
+Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Tests skip main. Replay runs offline and never edits your source.
 Replay and WASI tests require Node.js 22+ and rustup target add wasm32-wasip1.
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
@@ -47,6 +51,7 @@ struct Options {
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
+    port: Option<u16>,
 }
 
 impl Options {
@@ -56,7 +61,14 @@ impl Options {
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
                 ("check" | "doc" | "test" | "replay", "--json") => opt.json = true,
-                ("build" | "run" | "test", "--release") => opt.release = true,
+                ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
+                ("serve", "--port") if opt.port.is_none() => {
+                    let port = args.next().ok_or("missing port")?;
+                    opt.port = Some(
+                        port.parse()
+                            .map_err(|_| "expected a port from 0 to 65535")?,
+                    );
+                }
                 ("test", "--target") if opt.target.is_none() => {
                     if args.next().as_deref() != Some("wasm32-wasip1") {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
@@ -70,6 +82,7 @@ impl Options {
                 ("replay", "--reply") if opt.reply.is_none() => {
                     opt.reply = Some(args.next().ok_or("missing reply path")?.into());
                 }
+                ("build", "--emit=server") => opt.emit = Emit::Server,
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
@@ -102,6 +115,12 @@ impl Options {
         if !is_source(&opt.source) {
             return Err("expected a .blasto source file".into());
         }
+        if command == "serve" {
+            opt.emit = Emit::Server;
+        }
+        if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
+            return Err("server builds currently support only the host, omit --target".into());
+        }
         if command == "replay" && opt.function.is_none() {
             return Err("replay requires --function <name> to select an editable helper".into());
         }
@@ -122,6 +141,8 @@ impl Options {
         let suffix = match self.emit {
             Emit::Asm => ".s",
             Emit::Rust => ".rs",
+            Emit::Server if cfg!(windows) => "-server.exe",
+            Emit::Server => "-server",
             Emit::Bin if target.starts_with("wasm") => ".wasm",
             Emit::Bin if target.contains("windows") => ".exe",
             Emit::Bin => "",
@@ -179,7 +200,7 @@ fn cli() -> Result<ExitCode, String> {
             }
             new_project(Path::new(&path))?;
         }
-        "check" | "doc" | "build" | "run" | "test" | "replay" => {
+        "check" | "doc" | "build" | "run" | "test" | "replay" | "serve" => {
             let args: Vec<_> = args.collect();
             let json = matches!(command.as_str(), "check" | "doc" | "test" | "replay")
                 && args.iter().any(|arg| arg == "--json");
@@ -229,7 +250,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         frontend::translate(&source)?
     };
     let dest = opt.destination();
-    let build = command == "build";
+    let build = matches!(command, "build" | "serve");
     let scratch = if build {
         if dest
             .extension()
@@ -249,12 +270,38 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    let artifact = compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?;
+    let artifact = if matches!(opt.emit, Emit::Server) {
+        if code.routes.is_empty() {
+            return Err(backend::Failure::new("route", "no @GET routes found"));
+        }
+        // Report source-mapped errors before downloading or compiling any HTTP crates.
+        compile(&scratch, &code, opt, true)?;
+        web::compile(&scratch, frontend::translate_server(&source)?, opt)?
+    } else {
+        compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?
+    };
     match command {
         "doc" => documentation::print(&code.declarations, opt.json),
         "check" => {
             if !opt.json {
                 println!("Checked {}", opt.source.display())
+            }
+        }
+        "serve" => {
+            fs::rename(artifact, &dest)?;
+            drop(scratch);
+            let mut server = Command::new(dest.canonicalize()?);
+            server
+                .arg("--port")
+                .arg(opt.port.unwrap_or(3000).to_string());
+            #[cfg(unix)]
+            {
+                use std::os::unix::process::CommandExt;
+                return Err(server.exec().into());
+            }
+            #[cfg(not(unix))]
+            if !server.status()?.success() {
+                return Ok(ExitCode::FAILURE);
             }
         }
         "build" => {

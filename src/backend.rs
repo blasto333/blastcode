@@ -13,10 +13,11 @@ pub enum Emit {
     Bin,
     Asm,
     Rust,
+    Server,
 }
 
 // A fresh directory for every invocation also isolates failed and concurrent builds.
-pub struct Scratch(PathBuf);
+pub struct Scratch(pub(crate) PathBuf);
 
 impl Scratch {
     pub fn new(parent: &Path) -> io::Result<Self> {
@@ -67,22 +68,7 @@ impl From<io::Error> for Failure {
     }
 }
 
-pub(crate) fn quoted(s: &str) -> String {
-    let mut out = String::from("\"");
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\0'..='\u{1f}' => out.push_str(&format!("\\u{:04x}", c as u32)),
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
+pub(crate) use crate::json::quoted;
 
 impl Failure {
     pub fn new(code: &'static str, message: impl Into<String>) -> Self {
@@ -161,6 +147,24 @@ fn rustc_error(e: io::Error) -> Failure {
     }
 }
 
+const SDK_TARGET: &str = "x86_64-unknown-linux-musl";
+
+fn sdk_root() -> io::Result<PathBuf> {
+    let path = std::env::current_exe()?;
+    path.parent()
+        .and_then(Path::parent)
+        .map(Path::to_owned)
+        .ok_or_else(|| io::Error::other("cannot locate Blasto SDK"))
+}
+
+fn rustc_command() -> io::Result<Command> {
+    if cfg!(feature = "bundled-sdk") {
+        Ok(Command::new(sdk_root()?.join("toolchain/bin/rustc")))
+    } else {
+        Ok(Command::new("rustc"))
+    }
+}
+
 pub fn compile(
     scratch: &Scratch,
     code: &Translation,
@@ -172,7 +176,7 @@ pub fn compile(
     if matches!(opt.emit, Emit::Rust) {
         return Ok(input);
     }
-    let mut cmd = Command::new("rustc");
+    let mut cmd = rustc_command()?;
     let (emit, file) = match (&opt.emit, check) {
         (_, true) => ("metadata", "output.rmeta"),
         (Emit::Asm, _) => ("asm", "output.s"),
@@ -206,7 +210,23 @@ pub fn compile(
     if opt.release {
         cmd.args(["-O", "-C", "strip=debuginfo"]);
     }
-    if let Some(target) = &opt.target {
+    if cfg!(feature = "bundled-sdk") {
+        let target = opt.target.as_deref().unwrap_or(SDK_TARGET);
+        if !matches!(target, SDK_TARGET | "wasm32-wasip1") {
+            return Err(Failure::new(
+                "toolchain",
+                "this SDK supports Linux x64 musl and wasm32-wasip1",
+            ));
+        }
+        // The bundled rustc locates its own rust-lld. Never look for a host C compiler.
+        cmd.args(["--target", target, "-C", "linker=rust-lld"]);
+        if matches!(opt.emit, Emit::Server) && !check {
+            cmd.arg("-L").arg(sdk_root()?.join("lib/http"));
+            for name in ["http_body_util", "hyper", "hyper_util", "tokio"] {
+                cmd.args(["--extern", name]);
+            }
+        }
+    } else if let Some(target) = &opt.target {
         cmd.arg("--target").arg(target);
     }
     let result = cmd.output().map_err(rustc_error)?;
@@ -220,7 +240,11 @@ pub fn compile(
 }
 
 pub fn doctor() -> Result<(), String> {
-    let rustc = Command::new("rustc")
+    if cfg!(feature = "bundled-sdk") {
+        println!("Offline SDK: {SDK_TARGET} + wasm32-wasip1");
+    }
+    let rustc = rustc_command()
+        .map_err(|e| e.to_string())?
         .arg("--version")
         .output()
         .map_err(|e| rustc_error(e).message)?;

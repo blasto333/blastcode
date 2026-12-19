@@ -1,0 +1,155 @@
+// Native HTTP adapter for generated Blasto services.
+use http_body_util::Full;
+use hyper::body::{Body, Bytes, Incoming};
+use hyper::header::{ALLOW, CACHE_CONTROL, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
+use hyper::server::conn::http1;
+use hyper::service::service_fn;
+use hyper::{Method, Request, Response, StatusCode};
+use hyper_util::rt::TokioIo;
+use std::convert::Infallible;
+use std::io::{self, Write};
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::net::TcpListener;
+use tokio::sync::Semaphore;
+
+fn route_request(req: &Request<Incoming>) -> Result<String, u16> {
+    if req.method() != Method::GET {
+        return Err(405);
+    }
+
+    // Require an origin-form path with no ambiguous or escaped segments.
+    let uri = req.uri();
+    let path = uri.path();
+    if !req.body().is_end_stream()
+        || uri.scheme().is_some()
+        || uri.authority().is_some()
+        || !path.starts_with('/')
+        || (path != "/"
+            && path.split('/').skip(1).any(|s| {
+                s.is_empty()
+                    || !s
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+            }))
+    {
+        return Err(400);
+    }
+
+    let query = uri.query().unwrap_or("");
+    std::panic::catch_unwind(|| dispatch(path, query)).unwrap_or(Err(500))
+}
+
+async fn respond(req: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
+    let (status, mut json) = match route_request(&req) {
+        Ok(json) => (StatusCode::OK, json),
+        Err(400) => (
+            StatusCode::BAD_REQUEST,
+            r#"{"error":"invalid_request"}"#.into(),
+        ),
+        Err(404) => (StatusCode::NOT_FOUND, r#"{"error":"not_found"}"#.into()),
+        Err(405) => (
+            StatusCode::METHOD_NOT_ALLOWED,
+            r#"{"error":"method_not_allowed"}"#.into(),
+        ),
+        Err(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            r#"{"error":"calculation_failed"}"#.into(),
+        ),
+    };
+    json.push('\n');
+    let mut response = Response::builder()
+        .status(status)
+        .header(CONTENT_TYPE, "application/json; charset=utf-8")
+        .header(CACHE_CONTROL, "no-store")
+        .header(X_CONTENT_TYPE_OPTIONS, "nosniff");
+    if status == StatusCode::METHOD_NOT_ALLOWED {
+        response = response.header(ALLOW, "GET");
+    }
+    Ok(response
+        .body(Full::new(Bytes::from(json)))
+        .expect("constant HTTP headers"))
+}
+
+async fn serve(port: u16) -> io::Result<()> {
+    let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, port)).await?;
+    println!("Listening on http://{}", listener.local_addr()?);
+    io::stdout().flush()?;
+
+    let slots = Arc::new(Semaphore::new(64));
+    loop {
+        // Backpressure before accept keeps the number of live tasks bounded.
+        let permit = slots
+            .clone()
+            .acquire_owned()
+            .await
+            .map_err(io::Error::other)?;
+        let (socket, _) = listener.accept().await?;
+        tokio::spawn(async move {
+            let _permit = permit;
+            let connection = http1::Builder::new()
+                .keep_alive(false)
+                .max_buf_size(8192)
+                .serve_connection(TokioIo::new(socket), service_fn(respond));
+            // Limit connection I/O. Synchronous handlers must finish promptly.
+            let _ = tokio::time::timeout(Duration::from_secs(5), connection).await;
+        });
+    }
+}
+
+fn start_server() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let port = match args.as_slice() {
+        [] => 3000,
+        [flag, value] if flag == "--port" => value
+            .to_str()
+            .and_then(|s| s.parse::<u16>().ok())
+            .ok_or("expected a port between 0 and 65535")?,
+        _ => return Err("usage: <server> [--port PORT]".into()),
+    };
+    tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()?
+        .block_on(serve(port))?;
+    Ok(())
+}
+
+fn main() -> std::process::ExitCode {
+    match start_server() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("blasto: cannot start HTTP server: {error}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+// Accept exactly the declared set of raw, ASCII decimal fields. Bounds are
+// checked here, before any user code receives a value.
+fn parse_query<const N: usize>(query: &str, fields: [(&str, u32); N]) -> Result<[u32; N], u16> {
+    let mut seen = [false; N];
+    let mut values = [0; N];
+    if !query.is_empty() {
+        for part in query.split('&') {
+            let (key, text) = part.split_once('=').ok_or(400u16)?;
+            let index = fields
+                .iter()
+                .position(|(name, _)| *name == key)
+                .ok_or(400u16)?;
+            if seen[index] || !text.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(400);
+            }
+            let value = text.parse::<u32>().map_err(|_| 400u16)?;
+            if value > fields[index].1 {
+                return Err(400);
+            }
+            seen[index] = true;
+            values[index] = value;
+        }
+    }
+    if seen.contains(&false) {
+        return Err(400);
+    }
+    Ok(values)
+}
