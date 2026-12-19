@@ -1,0 +1,242 @@
+[
+  {
+    "id": "wa_scan_name",
+    "category": "text",
+    "task": "Use main(file: str). Lowercase the ASCII letters in file. Remove one final \".pdf\" if present and print the result.",
+    "names": ["file"],
+    "params": ["str"],
+    "source": "fn main(file: str) {\n    let name = text.lower(file);\n    print(text.strip_suffix(name, \".pdf\"))\n}\n",
+    "cases": [
+      [["Bill.PDF"], "bill"],
+      [["Maps.PdF.pdf"], "maps.pdf"],
+      [["NOTES"], "notes"],
+      [["Q2.pdf.bak"], "q2.pdf.bak"],
+      [["Café 3.PdF"], "café 3"]
+    ]
+  },
+  {
+    "id": "wa_town_code",
+    "category": "text",
+    "task": "Use main(town: str). Remove spaces and tabs from both ends of town. Print the first three characters of what remains, or all of it if shorter.",
+    "names": ["town"],
+    "params": ["str"],
+    "source": "fn main(town: str) {\n    print(text.slice(text.trim(town), 0, 3))\n}\n",
+    "cases": [
+      [["  Toledo "], "Tol"],
+      [["\tLi  "], "Li"],
+      [["Åmål"], "Åmå"],
+      [["Bay"], "Bay"],
+      [[" A B C "], "A B"]
+    ]
+  },
+  {
+    "id": "wa_route_sign",
+    "category": "text",
+    "task": "Use main(start: str, end: str). Join start and end with \" via \" between them. Turn all ASCII letters in the entire line to uppercase and print it.",
+    "names": ["start", "end"],
+    "params": ["str", "str"],
+    "source": "fn main(start: str, end: str) {\n    let route = text.join([start, \" via \", end]);\n    print(text.upper(route))\n}\n",
+    "cases": [
+      [["Quay", "Market"], "QUAY VIA MARKET"],
+      [["West Pier", "Gate 3"], "WEST PIER VIA GATE 3"],
+      [["A", "A"], "A VIA A"],
+      [["Léo", "1st"], "LéO VIA 1ST"],
+      [["B-4", "North Hill"], "B-4 VIA NORTH HILL"]
+    ]
+  },
+  {
+    "id": "wa_sign_letters",
+    "category": "text",
+    "task": "Use main(sign: str). Remove every space from sign. Print the number of characters left, including punctuation.",
+    "names": ["sign"],
+    "params": ["str"],
+    "source": "fn main(sign: str) {\n    print(text.chars(text.replace(sign, \" \", \"\")))\n}\n",
+    "cases": [
+      [["CAR WASH"], "7"],
+      [[" a  b "], "2"],
+      [["Café!"], "5"],
+      [["   "], "0"],
+      [["2 for 1!"], "6"]
+    ]
+  },
+  {
+    "id": "wa_photo_border",
+    "category": "numbers",
+    "task": "Use main(width: u32, height: u32, border: u32). Add a frame of thickness border to all four sides of a photo. Print the new width and then the new height on separate lines.",
+    "names": ["width", "height", "border"],
+    "params": ["u32", "u32", "u32"],
+    "source": "fn main(width: u32, height: u32, border: u32) {\n    let extra = border * 2;\n    print(width + extra);\n    print(height + extra)\n}\n",
+    "cases": [
+      [["4", "6", "1"], "6\n8"],
+      [["7", "3", "0"], "7\n3"],
+      [["5", "5", "2"], "9\n9"],
+      [["1", "9", "3"], "7\n15"],
+      [["12", "8", "4"], "20\n16"]
+    ]
+  },
+  {
+    "id": "wa_bottle_deposit",
+    "category": "numbers",
+    "task": "Use main(bottles: u32, price: u32, deposit: u32). Both price and deposit are in cents per bottle. Print the total deposit for all bottles, then the full cost including deposits, one number per line.",
+    "names": ["bottles", "price", "deposit"],
+    "params": ["u32", "u32", "u32"],
+    "source": "fn main(bottles: u32, price: u32, deposit: u32) {\n    print(bottles * deposit);\n    print(bottles * (price + deposit))\n}\n",
+    "cases": [
+      [["3", "40", "5"], "15\n135"],
+      [["0", "60", "10"], "0\n0"],
+      [["5", "20", "0"], "0\n100"],
+      [["1", "89", "11"], "11\n100"],
+      [["4", "3", "7"], "28\n40"]
+    ]
+  },
+  {
+    "id": "wa_score_change",
+    "category": "numbers",
+    "task": "Use main(before: i32, after: i32). Print the change in score from before to after, keeping its sign. On the next line print twice that change.",
+    "names": ["before", "after"],
+    "params": ["i32", "i32"],
+    "source": "fn main(before: i32, after: i32) {\n    let change = after - before;\n    print(change);\n    print(2 * change)\n}\n",
+    "cases": [
+      [["6", "10"], "4\n8"],
+      [["11", "3"], "-8\n-16"],
+      [["5", "5"], "0\n0"],
+      [["-2", "4"], "6\n12"],
+      [["0", "-1"], "-1\n-2"]
+    ]
+  },
+  {
+    "id": "wa_egg_cartons",
+    "category": "numbers",
+    "task": "Use main(eggs: u32). Each carton holds six eggs. Print how many eggs fit into completely full cartons. On the next line print how many eggs are left over.",
+    "names": ["eggs"],
+    "params": ["u32"],
+    "source": "fn main(eggs: u32) {\n    let loose = eggs % 6;\n    print(eggs - loose);\n    print(loose)\n}\n",
+    "cases": [
+      [["0"], "0\n0"],
+      [["5"], "0\n5"],
+      [["6"], "6\n0"],
+      [["13"], "12\n1"],
+      [["29"], "24\n5"]
+    ]
+  },
+  {
+    "id": "wa_laundry",
+    "category": "choice",
+    "task": "Use main(raining: bool, wind: u32). Print \"Indoors\" if it is raining or wind is above 20. Otherwise print \"Outside\".",
+    "names": ["raining", "wind"],
+    "params": ["bool", "u32"],
+    "source": "fn main(raining: bool, wind: u32) {\n    print(if raining || wind > 20 { \"Indoors\" } else { \"Outside\" })\n}\n",
+    "cases": [
+      [["false", "20"], "Outside"],
+      [["false", "21"], "Indoors"],
+      [["true", "0"], "Indoors"],
+      [["true", "23"], "Indoors"],
+      [["false", "1"], "Outside"]
+    ]
+  },
+  {
+    "id": "wa_bike_lock",
+    "category": "choice",
+    "task": "Use main(saved: str, entered: str). Print \"Open\" if entered matches saved exactly, including case. Otherwise print \"Retry\".",
+    "names": ["saved", "entered"],
+    "params": ["str", "str"],
+    "source": "fn main(saved: str, entered: str) {\n    if entered == saved {\n        print(\"Open\")\n    } else {\n        print(\"Retry\")\n    }\n}\n",
+    "cases": [
+      [["1234", "1234"], "Open"],
+      [["Blue", "blue"], "Retry"],
+      [["007", "7"], "Retry"],
+      [["7", "7 "], "Retry"],
+      [["A-2", "A-2"], "Open"]
+    ]
+  },
+  {
+    "id": "wa_floor_light",
+    "category": "choice",
+    "task": "Use main(floor: i32). Print \"Up\" for a floor above zero, \"Down\" for a floor below zero, and \"Lobby\" for zero.",
+    "names": ["floor"],
+    "params": ["i32"],
+    "source": "fn main(floor: i32) {\n    if floor > 0 {\n        print(\"Up\")\n    } else if floor < 0 {\n        print(\"Down\")\n    } else {\n        print(\"Lobby\")\n    }\n}\n",
+    "cases": [
+      [["0"], "Lobby"],
+      [["1"], "Up"],
+      [["-1"], "Down"],
+      [["8"], "Up"],
+      [["-3"], "Down"]
+    ]
+  },
+  {
+    "id": "wa_relay_winner",
+    "category": "choice",
+    "task": "Use main(home: u32, away: u32, tie: str). The lower race time wins. Print \"Home\" if home is faster or \"Away\" if away is faster. For equal times print the value of tie.",
+    "names": ["home", "away", "tie"],
+    "params": ["u32", "u32", "str"],
+    "source": "fn main(home: u32, away: u32, tie: str) {\n    if home == away {\n        print(tie)\n    } else {\n        print(if home < away { \"Home\" } else { \"Away\" })\n    }\n}\n",
+    "cases": [
+      [["12", "13", "Draw"], "Home"],
+      [["14", "14", "Photo"], "Photo"],
+      [["17", "9", "Check"], "Away"],
+      [["5", "5", "Again"], "Again"],
+      [["7", "19", "Tie"], "Home"]
+    ]
+  },
+  {
+    "id": "wa_oven_timer",
+    "category": "loop",
+    "task": "Use main(minutes: u32). Count down from minutes to 1, printing each number on its own line. Then print \"Done\". For zero minutes print just \"Done\".",
+    "names": ["minutes"],
+    "params": ["u32"],
+    "source": "fn main(minutes: u32) {\n    for elapsed in 0..minutes {\n        print(minutes - elapsed);\n    }\n    print(\"Done\")\n}\n",
+    "cases": [
+      [["0"], "Done"],
+      [["1"], "1\nDone"],
+      [["2"], "2\n1\nDone"],
+      [["3"], "3\n2\n1\nDone"],
+      [["5"], "5\n4\n3\n2\n1\nDone"]
+    ]
+  },
+  {
+    "id": "wa_locker_labels",
+    "category": "loop",
+    "task": "Use main(wing: str, first: u32, last: u32). Print one locker label per line from first through last, including both. Each label is wing followed by a dash and the locker number. Assume first is at most last.",
+    "names": ["wing", "first", "last"],
+    "params": ["str", "u32", "u32"],
+    "source": "fn main(wing: str, first: u32, last: u32) {\n    for locker in first..=last {\n        print(wing, \"-\", locker);\n    }\n}\n",
+    "cases": [
+      [["A", "2", "4"], "A-2\nA-3\nA-4"],
+      [["East", "9", "10"], "East-9\nEast-10"],
+      [["B", "0", "0"], "B-0"],
+      [["N2", "7", "7"], "N2-7"],
+      [["Gym", "1", "4"], "Gym-1\nGym-2\nGym-3\nGym-4"]
+    ]
+  },
+  {
+    "id": "wa_coin_jar",
+    "category": "loop",
+    "task": "Use main(days: u32). An empty jar gets one coin on day 1, two on day 2 and so on up to days. Print the number of coins in the jar after each day, one total per line. There is at least one day.",
+    "names": ["days"],
+    "params": ["u32"],
+    "source": "fn main(days: u32) {\n    let mut total: u32 = 0;\n    for day in 1..=days {\n        total = total + day;\n        print(total);\n    }\n}\n",
+    "cases": [
+      [["1"], "1"],
+      [["2"], "1\n3"],
+      [["3"], "1\n3\n6"],
+      [["4"], "1\n3\n6\n10"],
+      [["6"], "1\n3\n6\n10\n15\n21"]
+    ]
+  },
+  {
+    "id": "wa_bus_times",
+    "category": "loop",
+    "task": "Use main(start: u32, gap: u32). The first bus leaves at minute start and each next bus leaves gap minutes later. Print the departure minutes of the first four buses, one per line.",
+    "names": ["start", "gap"],
+    "params": ["u32", "u32"],
+    "source": "fn main(start: u32, gap: u32) {\n    for bus in 0..4 {\n        print(start + bus * gap);\n    }\n}\n",
+    "cases": [
+      [["5", "10"], "5\n15\n25\n35"],
+      [["0", "2"], "0\n2\n4\n6"],
+      [["8", "1"], "8\n9\n10\n11"],
+      [["12", "5"], "12\n17\n22\n27"],
+      [["1", "16"], "1\n17\n33\n49"]
+    ]
+  }
+]

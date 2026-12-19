@@ -1,0 +1,790 @@
+[
+  {
+    "id": "wb_plant_tag",
+    "category": "text",
+    "task": "Use fn main(plant: str). Remove spaces from both ends of the plant name. Print the trimmed name with all ASCII letters in uppercase. On the next line print the character count of the trimmed name, including spaces inside it.",
+    "names": [
+      "plant"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(plant: str) {\n    let tag = text.trim(plant);\n    print(text.upper(tag));\n    print(text.chars(tag))\n}\n",
+    "cases": [
+      [
+        [
+          "  Mint"
+        ],
+        "MINT\n4"
+      ],
+      [
+        [
+          "red   oak  "
+        ],
+        "RED   OAK\n9"
+      ],
+      [
+        [
+          "  café  "
+        ],
+        "CAFé\n4"
+      ],
+      [
+        [
+          "X"
+        ],
+        "X\n1"
+      ],
+      [
+        [
+          "Pea-4"
+        ],
+        "PEA-4\n5"
+      ]
+    ]
+  },
+  {
+    "id": "wb_painting_label",
+    "category": "text",
+    "task": "Use fn main(title: str, artist: str). Print the painting title, a space, the word \"by\", a space and the artist name on one line. On the next line print the number of characters in the entire first line, including spaces.",
+    "names": [
+      "title",
+      "artist"
+    ],
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(title: str, artist: str) {\n    let label = text.join([title, \" by \", artist]);\n    print(label);\n    print(text.chars(label))\n}\n",
+    "cases": [
+      [
+        [
+          "Sun",
+          "Ana"
+        ],
+        "Sun by Ana\n10"
+      ],
+      [
+        [
+          "Blue Moon",
+          "Lee Cho"
+        ],
+        "Blue Moon by Lee Cho\n20"
+      ],
+      [
+        [
+          "A",
+          "B"
+        ],
+        "A by B\n6"
+      ],
+      [
+        [
+          "雪",
+          "Zoë"
+        ],
+        "雪 by Zoë\n8"
+      ],
+      [
+        [
+          "Still life!",
+          "E. Day"
+        ],
+        "Still life! by E. Day\n21"
+      ]
+    ]
+  },
+  {
+    "id": "wb_room_code",
+    "category": "text",
+    "task": "Use fn main(code: str). Make a school room sign by replacing every underscore in the room code with a space and changing ASCII letters to lowercase. Print the sign on one line. On the next line print how many spaces it contains. The code has no spaces.",
+    "names": [
+      "code"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(code: str) {\n    let sign = text.lower(text.replace(code, \"_\", \" \"));\n    print(sign);\n    print(text.chars(code) - text.chars(text.replace(code, \"_\", \"\")))\n}\n",
+    "cases": [
+      [
+        [
+          "LAB_3"
+        ],
+        "lab 3\n1"
+      ],
+      [
+        [
+          "gym"
+        ],
+        "gym\n0"
+      ],
+      [
+        [
+          "A__Z"
+        ],
+        "a  z\n2"
+      ],
+      [
+        [
+          "East_Wing_ART_2"
+        ],
+        "east wing art 2\n3"
+      ],
+      [
+        [
+          "École_B"
+        ],
+        "École b\n1"
+      ]
+    ]
+  },
+  {
+    "id": "wb_bookmark",
+    "category": "text",
+    "task": "Use fn main(book: str). Print the first three characters of the book title, or the whole title if it is shorter. On the second line print the character count of the full title.",
+    "names": [
+      "book"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(book: str) {\n    print(text.slice(book, 0, 3));\n    print(text.chars(book))\n}\n",
+    "cases": [
+      [
+        [
+          "A"
+        ],
+        "A\n1"
+      ],
+      [
+        [
+          "IT"
+        ],
+        "IT\n2"
+      ],
+      [
+        [
+          "Sky"
+        ],
+        "Sky\n3"
+      ],
+      [
+        [
+          "The Fox"
+        ],
+        "The\n7"
+      ],
+      [
+        [
+          "Bärchen"
+        ],
+        "Bär\n7"
+      ]
+    ]
+  },
+  {
+    "id": "wb_greenhouse",
+    "category": "numbers",
+    "task": "Use fn main(morning: i32, rise: i32, drop: i32). The greenhouse warms by rise degrees after morning, then cools by drop degrees. Print the temperature after warming on the first line and the temperature after cooling on the second.",
+    "names": [
+      "morning",
+      "rise",
+      "drop"
+    ],
+    "params": [
+      "i32",
+      "i32",
+      "i32"
+    ],
+    "source": "fn main(morning: i32, rise: i32, drop: i32) {\n    let warm = morning + rise;\n    print(warm);\n    print(warm - drop)\n}\n",
+    "cases": [
+      [
+        [
+          "-4",
+          "7",
+          "2"
+        ],
+        "3\n1"
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        "0\n0"
+      ],
+      [
+        [
+          "6",
+          "2",
+          "11"
+        ],
+        "8\n-3"
+      ],
+      [
+        [
+          "-9",
+          "1",
+          "0"
+        ],
+        "-8\n-8"
+      ],
+      [
+        [
+          "12",
+          "0",
+          "12"
+        ],
+        "12\n0"
+      ]
+    ]
+  },
+  {
+    "id": "wb_mosaic",
+    "category": "numbers",
+    "task": "Use fn main(wide: u32, high: u32). A rectangular mosaic is wide tiles across and high tiles tall. Print the number of tiles in it. Then print its perimeter in tile widths on a new line.",
+    "names": [
+      "wide",
+      "high"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(wide: u32, high: u32) {\n    print(wide * high);\n    print(2 * (wide + high))\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "1"
+        ],
+        "1\n4"
+      ],
+      [
+        [
+          "1",
+          "5"
+        ],
+        "5\n12"
+      ],
+      [
+        [
+          "3",
+          "3"
+        ],
+        "9\n12"
+      ],
+      [
+        [
+          "6",
+          "2"
+        ],
+        "12\n16"
+      ],
+      [
+        [
+          "7",
+          "9"
+        ],
+        "63\n32"
+      ]
+    ]
+  },
+  {
+    "id": "wb_book_clubs",
+    "category": "numbers",
+    "task": "Use fn main(readers: u32, size: u32). Divide the readers into book clubs of the given size. The size is positive. Print the number of full clubs on the first line and the number of readers left over on the second.",
+    "names": [
+      "readers",
+      "size"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(readers: u32, size: u32) {\n    print(readers / size);\n    print(readers % size)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "4"
+        ],
+        "0\n0"
+      ],
+      [
+        [
+          "2",
+          "3"
+        ],
+        "0\n2"
+      ],
+      [
+        [
+          "5",
+          "1"
+        ],
+        "5\n0"
+      ],
+      [
+        [
+          "12",
+          "4"
+        ],
+        "3\n0"
+      ],
+      [
+        [
+          "17",
+          "5"
+        ],
+        "3\n2"
+      ]
+    ]
+  },
+  {
+    "id": "wb_sketch",
+    "category": "numbers",
+    "task": "Use fn main(x: i32, y: i32, scale: i32). Enlarge a sketch by multiplying both coordinates of a point by scale. Then move it 2 units left and 1 unit up. Print the final x coordinate first and the final y coordinate on the next line. Moving up increases y.",
+    "names": [
+      "x",
+      "y",
+      "scale"
+    ],
+    "params": [
+      "i32",
+      "i32",
+      "i32"
+    ],
+    "source": "fn main(x: i32, y: i32, scale: i32) {\n    print(x * scale - 2);\n    print(y * scale + 1)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0",
+          "1"
+        ],
+        "-2\n1"
+      ],
+      [
+        [
+          "2",
+          "-3",
+          "2"
+        ],
+        "2\n-5"
+      ],
+      [
+        [
+          "-2",
+          "4",
+          "3"
+        ],
+        "-8\n13"
+      ],
+      [
+        [
+          "-1",
+          "-1",
+          "1"
+        ],
+        "-3\n0"
+      ],
+      [
+        [
+          "5",
+          "0",
+          "4"
+        ],
+        "18\n1"
+      ]
+    ]
+  },
+  {
+    "id": "wb_pots",
+    "category": "choice",
+    "task": "Use fn main(pots: u32, red: u32, white: u32). Each red or white flower needs one pot. Print the total number of flowers. On the next line print \"Ready\" if there are enough pots for all the flowers, or \"Buy pots\" otherwise.",
+    "names": [
+      "pots",
+      "red",
+      "white"
+    ],
+    "params": [
+      "u32",
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(pots: u32, red: u32, white: u32) {\n    let flowers = red + white;\n    print(flowers);\n    print(if pots >= flowers { \"Ready\" } else { \"Buy pots\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        "0\nReady"
+      ],
+      [
+        [
+          "3",
+          "2",
+          "1"
+        ],
+        "3\nReady"
+      ],
+      [
+        [
+          "4",
+          "3",
+          "2"
+        ],
+        "5\nBuy pots"
+      ],
+      [
+        [
+          "8",
+          "1",
+          "5"
+        ],
+        "6\nReady"
+      ],
+      [
+        [
+          "0",
+          "0",
+          "1"
+        ],
+        "1\nBuy pots"
+      ]
+    ]
+  },
+  {
+    "id": "wb_choir",
+    "category": "choice",
+    "task": "Use fn main(singers: u32, benches: u32). Each bench seats four singers. If the choir has too few seats, print \"Stand\" and then the number of singers without seats on the next line. Otherwise print \"Sit\" and then the number of empty seats on the next line.",
+    "names": [
+      "singers",
+      "benches"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(singers: u32, benches: u32) {\n    let seats = benches * 4;\n    if singers > seats {\n        print(\"Stand\");\n        print(singers - seats);\n    } else {\n        print(\"Sit\");\n        print(seats - singers);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "Sit\n0"
+      ],
+      [
+        [
+          "3",
+          "0"
+        ],
+        "Stand\n3"
+      ],
+      [
+        [
+          "4",
+          "1"
+        ],
+        "Sit\n0"
+      ],
+      [
+        [
+          "7",
+          "2"
+        ],
+        "Sit\n1"
+      ],
+      [
+        [
+          "13",
+          "3"
+        ],
+        "Stand\n1"
+      ]
+    ]
+  },
+  {
+    "id": "wb_class_vote",
+    "category": "choice",
+    "task": "Use fn main(drama: i32, music: i32). Subtract the votes for music from the votes for drama. Print the signed difference on the first line. On the second line print \"Drama\" if drama won, \"Music\" if music won, or \"Tie\" for equal votes.",
+    "names": [
+      "drama",
+      "music"
+    ],
+    "params": [
+      "i32",
+      "i32"
+    ],
+    "source": "fn main(drama: i32, music: i32) {\n    let lead = drama - music;\n    print(lead);\n    if lead > 0 {\n        print(\"Drama\");\n    } else if lead < 0 {\n        print(\"Music\");\n    } else {\n        print(\"Tie\");\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0\nTie"
+      ],
+      [
+        [
+          "0",
+          "5"
+        ],
+        "-5\nMusic"
+      ],
+      [
+        [
+          "4",
+          "3"
+        ],
+        "1\nDrama"
+      ],
+      [
+        [
+          "6",
+          "6"
+        ],
+        "0\nTie"
+      ],
+      [
+        [
+          "8",
+          "0"
+        ],
+        "8\nDrama"
+      ]
+    ]
+  },
+  {
+    "id": "wb_frost",
+    "category": "choice",
+    "task": "Use fn main(air: i32, change: i32). Add the signed change to the current air temperature. Print \"Cover\" if the new temperature is below zero or \"Leave\" otherwise. On the next line print the new temperature.",
+    "names": [
+      "air",
+      "change"
+    ],
+    "params": [
+      "i32",
+      "i32"
+    ],
+    "source": "fn main(air: i32, change: i32) {\n    if air + change < 0 {\n        print(\"Cover\");\n    } else {\n        print(\"Leave\");\n    }\n    print(air + change)\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "-5"
+        ],
+        "Leave\n0"
+      ],
+      [
+        [
+          "0",
+          "-1"
+        ],
+        "Cover\n-1"
+      ],
+      [
+        [
+          "-4",
+          "7"
+        ],
+        "Leave\n3"
+      ],
+      [
+        [
+          "-2",
+          "-1"
+        ],
+        "Cover\n-3"
+      ],
+      [
+        [
+          "2",
+          "0"
+        ],
+        "Leave\n2"
+      ]
+    ]
+  },
+  {
+    "id": "wb_dance",
+    "category": "loop",
+    "task": "Use fn main(beats: u32). Print the beat numbers from 1 through beats in order, one per line. Then print \"Bow\" on its own line. For zero beats print only \"Bow\".",
+    "names": [
+      "beats"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(beats: u32) {\n    let mut beat: u32 = 0;\n    while beat < beats {\n        beat = beat + 1;\n        print(beat);\n    }\n    print(\"Bow\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Bow"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1\nBow"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1\n2\nBow"
+      ],
+      [
+        [
+          "4"
+        ],
+        "1\n2\n3\n4\nBow"
+      ],
+      [
+        [
+          "5"
+        ],
+        "1\n2\n3\n4\n5\nBow"
+      ]
+    ]
+  },
+  {
+    "id": "wb_seed_packets",
+    "category": "loop",
+    "task": "Use fn main(extra: i32). Three seed packets start with 3, 6 and 10 seeds in that order. Add extra seeds to each packet. Print each new count on its own line in the same order.",
+    "names": [
+      "extra"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "fn main(extra: i32) {\n    for seeds in [3, 6, 10] {\n        print(seeds + extra);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "3\n6\n10"
+      ],
+      [
+        [
+          "1"
+        ],
+        "4\n7\n11"
+      ],
+      [
+        [
+          "4"
+        ],
+        "7\n10\n14"
+      ],
+      [
+        [
+          "2"
+        ],
+        "5\n8\n12"
+      ],
+      [
+        [
+          "8"
+        ],
+        "11\n14\n18"
+      ]
+    ]
+  },
+  {
+    "id": "wb_clay",
+    "category": "loop",
+    "task": "Use fn main(blocks: u32). Make as many clay figures as possible using three blocks each. After each figure print the number of blocks left on its own line. Finish with \"Done\" on a separate line, even if there were too few blocks to start.",
+    "names": [
+      "blocks"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(blocks: u32) {\n    let mut left = blocks;\n    while left >= 3 {\n        left = left - 3;\n        print(left);\n    }\n    print(\"Done\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "3"
+        ],
+        "0\nDone"
+      ],
+      [
+        [
+          "7"
+        ],
+        "4\n1\nDone"
+      ],
+      [
+        [
+          "12"
+        ],
+        "9\n6\n3\n0\nDone"
+      ]
+    ]
+  },
+  {
+    "id": "wb_school_walk",
+    "category": "loop",
+    "task": "Use fn main(limit: i32). The walks from school to four parks take 12, 5, 20 and 8 minutes in that order. Print each time that is at most limit, one per line in the original order. Print the number of qualifying walks on the last line, even if it is zero.",
+    "names": [
+      "limit"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "fn main(limit: i32) {\n    let mut count = 0;\n    for time in [12, 5, 20, 8] {\n        if time <= limit {\n            print(time);\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "5"
+        ],
+        "5\n1"
+      ],
+      [
+        [
+          "9"
+        ],
+        "5\n8\n2"
+      ],
+      [
+        [
+          "12"
+        ],
+        "12\n5\n8\n3"
+      ],
+      [
+        [
+          "20"
+        ],
+        "12\n5\n20\n8\n4"
+      ]
+    ]
+  }
+]

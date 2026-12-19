@@ -1,0 +1,307 @@
+[
+  {
+    "id": "r_aisle",
+    "category": "text",
+    "source": "fn main(sign: str) {\n    print(text.upper(text.strip_prefix(sign, \"aisle-\")))\n}\n",
+    "args": [
+      "aisle-c"
+    ],
+    "expected": "C"
+  },
+  {
+    "id": "r_mailbox",
+    "category": "text",
+    "source": "fn main(name: str, club: str) {\n    let address = text.join([name, \"@\", club]);\n    print(text.lower(address))\n}\n",
+    "args": [
+      "Kei",
+      "Garden"
+    ],
+    "expected": "kei@garden"
+  },
+  {
+    "id": "r_plant_tag",
+    "category": "text",
+    "source": "fn main(plant: str) {\n    let name = text.trim(plant);\n    let tag = text.replace(name, \" \", \"-\");\n    print(tag)\n}\n",
+    "args": [
+      "  sweet pea "
+    ],
+    "expected": "sweet-pea"
+  },
+  {
+    "id": "r_photo_search",
+    "category": "text",
+    "source": "fn main(photo: str, word: str) {\n    print(text.contains(text.strip_suffix(photo, \".jpg\"), word))\n}\n",
+    "args": [
+      "lake-day.jpg",
+      "jpg"
+    ],
+    "expected": "false"
+  },
+  {
+    "id": "r_month_card",
+    "category": "text",
+    "source": "fn main(month: str) {\n    let short = text.slice(month, 0, 3);\n    print(short);\n    print(text.chars(short))\n}\n",
+    "args": [
+      "September"
+    ],
+    "expected": "Sep\n3"
+  },
+  {
+    "id": "r_street_sign",
+    "category": "text",
+    "source": "fn main(street: str, tree: str) {\n    let sign = text.replace(street, \"Oak\", tree);\n    print(sign);\n    print(text.starts_with(sign, tree))\n}\n",
+    "args": [
+      "Old Oak Rd",
+      "Pine"
+    ],
+    "expected": "Old Pine Rd\nfalse"
+  },
+  {
+    "id": "r_lost_item",
+    "category": "text",
+    "source": "fn main(item: str, place: str) {\n    print(text.trim(item));\n    print(\"at \", text.lower(place))\n}\n",
+    "args": [
+      "  Scarf ",
+      "Gym"
+    ],
+    "expected": "Scarf\nat gym"
+  },
+  {
+    "id": "r_team_cheer",
+    "category": "text",
+    "source": "fn main(word: str, times: i64) {\n    let cheer = text.upper(word);\n    print(cheer);\n    print(text.repeat(cheer, times))\n}\n",
+    "args": [
+      "go",
+      "3"
+    ],
+    "expected": "GO\nGOGOGO"
+  },
+  {
+    "id": "r_drying",
+    "category": "choice",
+    "source": "fn main(raining: bool) {\n    let place = if raining { \"inside\" } else { \"outside\" };\n    print(place)\n}\n",
+    "args": [
+      "true"
+    ],
+    "expected": "inside"
+  },
+  {
+    "id": "r_bus_fare",
+    "category": "choice",
+    "source": "fn main(age: u32, pass: bool) {\n    if age < 12 || pass {\n        print(\"free\")\n    } else {\n        print(\"$3\")\n    }\n}\n",
+    "args": [
+      "12",
+      "false"
+    ],
+    "expected": "$3"
+  },
+  {
+    "id": "r_pet_food",
+    "category": "choice",
+    "source": "fn main(pet: str) {\n    if pet == \"dog\" {\n        print(\"bone\")\n    } else if pet == \"cat\" {\n        print(\"fish\")\n    } else {\n        print(\"ask\")\n    }\n}\n",
+    "args": [
+      "cat"
+    ],
+    "expected": "fish"
+  },
+  {
+    "id": "r_relay",
+    "category": "choice",
+    "source": "fn main(our_time: u32, their_time: u32) {\n    if our_time < their_time {\n        print(their_time - our_time, \" ahead\")\n    } else {\n        print(\"no lead\")\n    }\n}\n",
+    "args": [
+      "8",
+      "10"
+    ],
+    "expected": "2 ahead"
+  },
+  {
+    "id": "r_lamp",
+    "category": "choice",
+    "source": "fn main(daylight: bool, home: bool) {\n    print(if daylight { \"light\" } else { \"dark\" });\n    if home && !daylight {\n        print(\"lamp on\")\n    }\n}\n",
+    "args": [
+      "false",
+      "true"
+    ],
+    "expected": "dark\nlamp on"
+  },
+  {
+    "id": "r_seed_packs",
+    "category": "choice",
+    "source": "fn main(seeds: u32) {\n    print(seeds / 4, \" packs\");\n    let extra = seeds % 4;\n    if extra != 0 {\n        print(extra, \" left\")\n    }\n}\n",
+    "args": [
+      "10"
+    ],
+    "expected": "2 packs\n2 left"
+  },
+  {
+    "id": "r_museum",
+    "category": "choice",
+    "source": "fn main(guest: str, member: bool) {\n    let discount = if member { 2 } else { 0 };\n    print(guest);\n    print(\"$\", 6 - discount)\n}\n",
+    "args": [
+      "Mia",
+      "true"
+    ],
+    "expected": "Mia\n$4"
+  },
+  {
+    "id": "r_last_slice",
+    "category": "choice",
+    "source": "fn main(slices: u32) {\n    if slices == 1 {\n        print(\"1 slice\");\n        print(\"save it\")\n    } else {\n        print(slices, \" slices\")\n    }\n}\n",
+    "args": [
+      "1"
+    ],
+    "expected": "1 slice\nsave it"
+  },
+  {
+    "id": "r_frame",
+    "category": "helper",
+    "source": "fn border(width: u32, height: u32) -> u32 {\n    (width + height) * 2\n}\n\nfn main(w: u32, h: u32) {\n    print(border(w, h))\n}\n",
+    "args": [
+      "3",
+      "5"
+    ],
+    "expected": "16"
+  },
+  {
+    "id": "r_rain_check",
+    "category": "helper",
+    "source": "fn wet(rain: u32) -> bool {\n    rain >= 5\n}\n\nfn main(millimeters: u32) {\n    let umbrella = wet(millimeters);\n    print(umbrella)\n}\n",
+    "args": [
+      "7"
+    ],
+    "expected": "true"
+  },
+  {
+    "id": "r_soup",
+    "category": "helper",
+    "source": "fn temperature(warm: bool) -> str {\n    if warm { \"hot\" } else { \"cold\" }\n}\n\nfn main(heated: bool, dish: str) {\n    print(temperature(heated), \" \", dish)\n}\n",
+    "args": [
+      "true",
+      "soup"
+    ],
+    "expected": "hot soup"
+  },
+  {
+    "id": "r_folds",
+    "category": "helper",
+    "source": "fn fold(length: u32) -> u32 {\n    length / 2\n}\n\nfn main(paper: u32) {\n    print(fold(fold(paper)))\n}\n",
+    "args": [
+      "12"
+    ],
+    "expected": "3"
+  },
+  {
+    "id": "r_taxi",
+    "category": "helper",
+    "source": "fn fare(miles: u32) -> u32 {\n    5 + miles * 2\n}\n\nfn main(distance: u32, tip: u32) {\n    let ride = fare(distance);\n    print(ride);\n    print(ride + tip)\n}\n",
+    "args": [
+      "3",
+      "2"
+    ],
+    "expected": "11\n13"
+  },
+  {
+    "id": "r_shoe_boxes",
+    "category": "helper",
+    "source": "fn label(color: str, size: str) -> str {\n    text.join([color, \" \", size])\n}\n\nfn main(shade: str) {\n    print(label(shade, \"S\"));\n    print(label(shade, \"M\"))\n}\n",
+    "args": [
+      "navy"
+    ],
+    "expected": "navy S\nnavy M"
+  },
+  {
+    "id": "r_water_bottles",
+    "category": "helper",
+    "source": "fn status(count: u32) -> str {\n    if count == 9 { \"full\" } else { \"space\" }\n}\n\nfn main(still: u32, fizzy: u32) {\n    let bottles = still + fizzy;\n    print(bottles, \" bottles\");\n    print(status(bottles))\n}\n",
+    "args": [
+      "5",
+      "4"
+    ],
+    "expected": "9 bottles\nfull"
+  },
+  {
+    "id": "r_bike_times",
+    "category": "helper",
+    "source": "fn minutes(km: u32, pace: u32) -> u32 {\n    km * pace\n}\n\nfn main(distance: u32) {\n    print(\"out \", minutes(distance, 5));\n    print(\"back \", minutes(distance, 4))\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "out 15\nback 12"
+  },
+  {
+    "id": "r_piggy_bank",
+    "category": "loop",
+    "source": "fn main(start: u32, daily: u32) {\n    let mut coins = start;\n    for day in 1..=4 {\n        coins = coins + daily;\n    }\n    print(coins)\n}\n",
+    "args": [
+      "4",
+      "2"
+    ],
+    "expected": "12"
+  },
+  {
+    "id": "r_first_train",
+    "category": "loop",
+    "source": "fn main(arrival: u32) {\n    for train in [7, 8, 11, 13] {\n        if train >= arrival {\n            print(train);\n            break;\n        }\n    }\n}\n",
+    "args": [
+      "9"
+    ],
+    "expected": "11"
+  },
+  {
+    "id": "r_small_coins",
+    "category": "loop",
+    "source": "fn main(limit: i32) {\n    let mut total = 0;\n    for coin in [1, 5, 2, 1] {\n        if coin <= limit {\n            total = total + coin;\n        }\n    }\n    print(total)\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "4"
+  },
+  {
+    "id": "r_lap_goal",
+    "category": "loop",
+    "source": "fn main(goal: u32) {\n    let mut days = 0;\n    for laps in [6, 4, 8] {\n        if laps < goal {\n            continue;\n        }\n        days = days + 1;\n    }\n    print(days, \" days\")\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "2 days"
+  },
+  {
+    "id": "r_locker_labels",
+    "category": "loop",
+    "source": "fn main(row: str, first: u32) {\n    for locker in first..first + 2 {\n        print(row, locker)\n    }\n}\n",
+    "args": [
+      "B",
+      "4"
+    ],
+    "expected": "B4\nB5"
+  },
+  {
+    "id": "r_errands",
+    "category": "loop",
+    "source": "fn main(first: str, last: str) {\n    let stops = [first, last];\n    for i in 0..len(stops) {\n        print(i + 1, \" \", stops[i])\n    }\n}\n",
+    "args": [
+      "bank",
+      "market"
+    ],
+    "expected": "1 bank\n2 market"
+  },
+  {
+    "id": "r_paint_tins",
+    "category": "loop",
+    "source": "fn main(empty: str) {\n    for paint in [\"red\", \"blue\", \"yellow\"] {\n        if paint != empty {\n            print(paint)\n        }\n    }\n}\n",
+    "args": [
+      "red"
+    ],
+    "expected": "blue\nyellow"
+  },
+  {
+    "id": "r_oven_timer",
+    "category": "loop",
+    "source": "fn main(minutes: u32, interval: u32) {\n    let mut left = minutes;\n    while left >= interval && interval > 0 {\n        print(left, \" min\");\n        left = left - interval;\n    }\n}\n",
+    "args": [
+      "10",
+      "5"
+    ],
+    "expected": "10 min\n5 min"
+  }
+]
