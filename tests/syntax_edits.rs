@@ -130,10 +130,90 @@ fn menu.trim() -> str { "Tea" }"#;
         "fn main() { let prices = [1, 2]; print(prices.len()) } fn len(values: [i32]) -> u32 !pure { 77 }",
         "test item.trim() == \"Tea\" fn main() { let item = \"Tea\"; print(item.trim()) }",
         "fn main() { let mut x = 9; x -= 2 + 3; print(x) }",
-        "fn main() { let x = \"A\"; print(x.ends_with(\"A\")) }",
     ] {
         assert!(suggestions(code).is_empty(), "{code}");
     }
+}
+
+#[test]
+fn join_only_text_parts_without_changing_arithmetic_or_comments() {
+    let source = r#"fn main(code: str, count: u32) {
+    print(count + 1);
+    print("Gate " + code); // Keep "A" + code
+    print(code + " → " + text.upper(code));
+    print("A+B" + "C")
+}"#;
+    let expected = source
+        .replace(r#""Gate " + code"#, r#"text.join(["Gate ", code])"#)
+        .replace(
+            r#"code + " → " + text.upper(code)"#,
+            r#"text.join([code, " → ", text.upper(code)])"#,
+        )
+        .replace(r#""A+B" + "C""#, r#"text.join(["A+B", "C"])"#);
+    assert_rewrite(source, &expected, 3);
+}
+
+#[test]
+fn text_calls_preserve_escaped_literals_and_declared_helpers() {
+    let source = r#"fn main(line: str, word: str) {
+    print(menu.contains("Tea"));
+    print(line.contains(word));
+    print(line.starts_with("A, B"));
+    print(line.ends_with("\""));
+    print(line.replace("(", word));
+    print(line.replace(word, "é"))
+}
+fn menu.contains(item: str) -> bool !pure { item == "Tea" }"#;
+    let expected = source
+        .replace("line.contains(word)", "text.contains(line, word)")
+        .replace(
+            r#"line.starts_with("A, B")"#,
+            r#"text.starts_with(line, "A, B")"#,
+        )
+        .replace(r#"line.ends_with("\"")"#, r#"text.ends_with(line, "\"")"#)
+        .replace(
+            r#"line.replace("(", word)"#,
+            r#"text.replace(line, "(", word)"#,
+        )
+        .replace(
+            r#"line.replace(word, "é")"#,
+            r#"text.replace(line, word, "é")"#,
+        );
+    assert_rewrite(source, &expected, 5);
+}
+
+#[test]
+fn skip_ambiguous_joins_and_calls_that_could_drop_comments_or_change_tests() {
+    for source in [
+        r#"fn main(a: str, b: str) { print(a + b) }"#,
+        r#"fn main(a: str) { print("hi" + a - "x") }"#,
+        r#"fn main(a: str) { print(a + // keep this
+            "test") }"#,
+        r#"fn main(a: str) { print(a // keep this
+            + "test") }"#,
+        r#"fn main(a: str) { print(a.replace("x", // keep this
+            "y")) }"#,
+        r#"fn main(a: str) { print(a.contains(text.lower(a))) }"#,
+        r#"fn main(a: str) { print(a.contains("x", "y")) }"#,
+        r#"fn main(n: u32) { print("Gate " + n) }"#,
+        r#"fn main(n: u32) { print(n.contains("Tea")) }"#,
+        r#"test "A" + "B" == "AB" fn main() {}"#,
+        r#"fn main(a: str) { print("hi" + a); print(missing) }"#,
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
+fn one_join_respects_the_list_literal_limit() {
+    let parts = ["\"a\""; 65];
+    let program = |n| format!("fn main() {{ print({}) }}", parts[..n].join(" + "));
+    let expected = format!(
+        "fn main() {{ print(text.join([{}])) }}",
+        parts[..64].join(", ")
+    );
+    assert_rewrite(&program(64), &expected, 1);
+    assert!(suggestions(&program(65)).is_empty());
 }
 
 #[test]

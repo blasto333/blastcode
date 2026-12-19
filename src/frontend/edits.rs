@@ -1,6 +1,6 @@
 //! Collect possible edits from actual parser tokens in function bodies only.
 //! Never compile this recovery pass. Reparse its proposed text as a normal program.
-use super::{ident_char, ident_start, program, reserved, Mode, Parser};
+use super::{ident_char, ident_start, program, reserved, safe_line, Mode, Parser};
 use serde::Serialize;
 use std::collections::HashSet;
 
@@ -84,7 +84,7 @@ impl Parser<'_> {
         let Some((receiver, method)) = name.split_once('.') else {
             return;
         };
-        // Deliberately skip comments, string literals and nested arguments.
+        // Check only the actual call, excluding trailing whitespace and comments.
         let Some(arg) = self.source[start..self.token_end]
             .strip_prefix(name)
             .and_then(|s| s.strip_prefix('('))
@@ -95,11 +95,10 @@ impl Parser<'_> {
         let replace = match method {
             "len" if arg.is_empty() => format!("len({receiver})"),
             "trim" if arg.is_empty() => format!("text.trim({receiver})"),
-            "ends_with" | "starts_with"
-                if arg.starts_with(ident_start)
-                    && arg.chars().all(ident_char)
-                    && !reserved(arg) =>
-            {
+            "ends_with" | "starts_with" | "contains" | "replace" => {
+                if !safe_line(arg) || !simple_args(arg, if method == "replace" { 2 } else { 1 }) {
+                    return;
+                }
                 format!("text.{method}({receiver}, {arg})")
             }
             _ => return,
@@ -111,4 +110,66 @@ impl Parser<'_> {
             call: Some(name.to_owned()),
         });
     }
+
+    pub(super) fn suggest_join(&mut self, parts: &[std::ops::Range<usize>]) {
+        let start = parts[0].start;
+        let end = self.token_end;
+        if self.edits.len() > LIMIT
+            || self.edits.last().is_some_and(|edit| edit.end > start)
+            || !safe_line(&self.source[start..end])
+        {
+            return;
+        }
+        let mut literal = false;
+        let mut values = Vec::new();
+        for span in parts {
+            // The main parser already consumed each complete atom. Exclude
+            // indexing, arbitrary calls and comparisons from this shortcut.
+            let value = &self.source[span.clone()];
+            if value.starts_with('"') && !value.starts_with("\"\"\"") && value.ends_with('"') {
+                literal = true;
+            } else if !join_operand(value) {
+                return;
+            }
+            values.push(value);
+        }
+        if literal {
+            self.edits.push(Edit {
+                start,
+                end,
+                replace: format!("text.join([{}])", values.join(", ")),
+                call: None,
+            });
+        }
+    }
+}
+
+fn join_operand(value: &str) -> bool {
+    if let Some((name, _)) = value.split_once('(') {
+        return name.starts_with("text.")
+            && value.ends_with(')')
+            && crate::builtins::find(name)
+                .is_some_and(|entry| entry.result == crate::builtins::Ty::Str);
+    }
+    // A normal type check will reject non-text variables.
+    value.starts_with(ident_start) && value.chars().all(ident_char) && !reserved(value)
+}
+
+// Use the parser's string and identifier rules so quoted commas, quotes
+// and closing parentheses are data. Replacement mode skips no comments.
+fn simple_args(text: &str, count: usize) -> bool {
+    let mut parser = Parser::new(text, Mode::Replacement);
+    for index in 0..count {
+        if index > 0 && !parser.take(",") {
+            return false;
+        }
+        if parser.rest.starts_with('"') {
+            if parser.string_value().is_err() {
+                return false;
+            }
+        } else if parser.name().is_err() {
+            return false;
+        }
+    }
+    parser.rest.is_empty()
 }

@@ -12,6 +12,53 @@ pub fn print(code: &Translation, json: bool) {
     }
 }
 
+// Mirror main's Rust FromStr conversions. Normalize numbers so signs and
+// leading zeros do not become ambiguous in a reading prompt.
+fn reading_value(ty: &str, value: &str) -> Option<String> {
+    macro_rules! scalar {
+        ($($t:ty),*) => {
+            match ty {
+                "str" => Some(quoted(value)),
+                $(stringify!($t) => value.parse::<$t>().ok().map(|n| n.to_string()),)*
+                _ => None,
+            }
+        };
+    }
+    scalar!(bool, u8, u16, u32, u64, i8, i16, i32, i64)
+}
+
+pub fn read_prompt(code: &Translation, source: &str, args: &[String]) -> Result<(), Failure> {
+    if code.reads_stdin {
+        return Err(Failure::new(
+            "inputs",
+            "reading prompts require command-line inputs only",
+        ));
+    }
+    if args.len() != code.main_inputs.len() {
+        return Err(Failure::new(
+            "inputs",
+            format!("expected {} arguments after --", code.main_inputs.len()),
+        ));
+    }
+    let mut question = source.trim_end().to_owned();
+    for ((name, ty), value) in code.main_inputs.iter().zip(args) {
+        let literal = reading_value(ty, value)
+            .ok_or_else(|| Failure::new("inputs", format!("expected argument {name}: {ty}")))?;
+        write!(question, "\n{name} = {literal}").unwrap();
+    }
+    question.push_str("\nOutput:");
+    let prompt = serde_json::json!({
+        "ok": true,
+        "schema": "blasto.read-prompt.v1",
+        "messages": [
+            {"role": "system", "content": crate::READING_GUIDE},
+            {"role": "user", "content": question}
+        ]
+    });
+    println!("{prompt}");
+    Ok(())
+}
+
 pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failure> {
     let target = code
         .declarations

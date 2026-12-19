@@ -67,7 +67,7 @@ for (const [slug, description, file = slug] of chapters) {
 index.push("", "## Optional", "",
   "- [Writing guide](https://blasto.dev/llms-short.txt) for short programs. Use `blasto doc --agent` offline in the latest source.",
   "- [Text programs](https://blasto.dev/llms-text.txt) with six examples. Use `blasto doc --agent=text`.",
-  "- [Reading guide](https://blasto.dev/llms-read.txt) for predicting output from a program and named inputs. Use `blasto doc --agent=read`.",
+  "- [Reading guide](https://blasto.dev/llms-read.txt) for predicting output from a program and named inputs. Use `blasto doc --agent=read` or [prepare a local question](https://blasto.dev/docs/#ask-what-a-program-prints) with `doc --read-prompt file.blasto --json -- args`. Review the full source and inputs before sharing.",
   "- [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.",
   "- [Core syntax v1](https://blasto.dev/docs/syntax-v1.json) lists checked examples. The [EBNF grammar](https://blasto.dev/docs/blasto.ebnf) includes source previews.",
   "- [Built-in functions](https://blasto.dev/docs/builtins.json) from `blasto doc --builtins --json` in the latest source. Check signatures before calling Rust-backed functions.",

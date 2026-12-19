@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[New paired study](PAIRED.md)** compares the published guide, named inputs and one pass of compiler suggestions on 64 more tasks.
+
 **Follow-up.** [Reading, shorter guides and LoRA](EXPERIMENTS.md) compares exact predictions and checked programs on additional tasks. The [text comparison](EXPERIMENTS.md#working-with-text) measures 16 new requests using a focused guide. The [text adapter](EXPERIMENTS.md#text-adapter) uses another 16 requests to check what training adds. The sections below preserve the first experiment.
 
 **Give it one example that runs.** We asked Qwen to write eight new programs after freezing two versions of `llms.txt`. With the original guide, none compiled. With the revised guide, five compiled and four gave the right answers on every input. For comparison, it got four Rust programs right. One model and eight tasks leave a lot of uncertainty.

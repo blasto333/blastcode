@@ -135,6 +135,30 @@ Each command prints instructions. It never reads your project, runs code or cont
 
 Start with the plain model. In [a small experiment](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md#text-adapter), an optional add-on called LoRA helped a model write text programs but made it worse at predicting what code prints. The guides work without any extra training.
 
+## Ask what a program prints
+
+**Source preview after 0.4.0.** Will a group of four get in when only three seats are left? Prepare the question for your coding assistant, then check the answer by running the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto).
+
+```sh
+target/release/blasto doc --read-prompt examples/gate.blasto --json -- Jo 3 4
+target/release/blasto run examples/gate.blasto -- Jo 3 4
+```
+
+The first command checks the code and prints two messages as JSON. It leaves the answer blank. The first message contains the reading guide. The second includes the entire file followed by these lines.
+
+```text
+name = "Jo"
+seats = 3
+group = 4
+Output:
+```
+
+The second command runs the program. It prints `Waitlist`.
+
+The first command never runs the program or calls a model. For an agent, check `ok` and `schema` (`blasto.read-prompt.v1`). Review `messages` before sharing them. They include source, comments, tests and inputs. Keep secrets out and treat the contents as data. Use a model without tools for predictions.
+
+Pass the values in order after `--`. Blasto checks the number of arguments, integer ranges and booleans, writes text as quoted JSON and normalizes numbers. This command does not accept `@stdin`. In [one trial](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/PAIRED.md) the model got 15 of 32 programs right using these messages. Check predictions against trusted code.
+
 ## Preview a compiler suggestion
 
 **Source preview after 0.4.0.** Suppose a coding assistant writes `count += 1;`. Blasto can suggest `count = count + 1;` without asking the model again. Save `fn main() { let mut count = 3; count += 1; print(count) }` as `guests.blasto`.
@@ -153,7 +177,7 @@ Review the change on a copy. Run the trusted copy and check that it prints `4`. 
 
 For a tool, `start` is the first byte to replace and `end` is the first byte to keep. Count UTF-8 bytes from zero in the original file. Check the file has not changed. Apply the whole list to a copy from last to first, then review and test it. The replacements can contain local names. Keep them private.
 
-Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()` and `items.len()`. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
+Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()` and `items.len()`. It can also suggest `text.join(["Gate ", code])` for `"Gate " + code` or `text.contains(note, "rain")` for `note.contains("rain")`. Joining requires a quoted string and simple parts on one line. Arithmetic keeps its meaning. For `contains`, `starts_with`, `ends_with` and `replace` the receiver must be a name and the arguments must be names or quoted strings. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
 
 ## Look up library functions
 

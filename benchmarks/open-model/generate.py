@@ -38,6 +38,7 @@ def main():
     group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
+    parser.add_argument("--paired", action="store_true", help="Use the paired reading or writing study")
     parser.add_argument("--blind", action="store_true", help="Use the 32-task reading or writing set")
     parser.add_argument("--fresh", action="store_true", help="Use second reading or writing set")
     parser.add_argument("--context", type=Path, help="Public llms.txt, read verbatim")
@@ -67,6 +68,10 @@ def main():
         if args.probes or args.holdout or args.rust or args.fresh:
             parser.error("--blind uses its own Blasto tasks")
         tasks = HERE / ("blind-reading.json" if args.read else "blind-writing.json")
+    if args.paired:
+        if args.rust or args.probes or args.holdout or args.fresh or args.blind or args.text or args.transfer:
+            parser.error("--paired uses its own Blasto tasks")
+        tasks = HERE / ("paired-reading.json" if args.read else "paired-writing.json")
     if args.bind and (not args.read or args.trace):
         parser.error("--bind requires a direct reading task")
     digest = hashlib.sha256(context).hexdigest()
