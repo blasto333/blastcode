@@ -12,7 +12,10 @@ on:
         type: boolean
         default: false
     secrets:
+      # Separate alias keeps the protected environment's value first.
       AZURE_SIGNER_NAME:
+        required: false
+      REPOSITORY_SIGNER_NAME:
         required: false
   workflow_dispatch:
     inputs:
@@ -125,7 +128,7 @@ jobs:
           ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
           ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
           PROFILE: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
-          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
           CLIENT: ${{ vars.AZURE_CLIENT_ID }}
           TENANT: ${{ vars.AZURE_TENANT_ID }}
           SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
@@ -171,7 +174,7 @@ jobs:
           exclude-azure-cli-credential: false
       - name: Verify executable trust, timestamp and expected publisher
         env:
-          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
         run: ./packaging/windows/verify-publisher.ps1 -Path target/release/blasto.exe
       - name: Discard the test executable after signing
         if: always() && inputs.test_current_main
@@ -198,7 +201,7 @@ jobs:
       - name: Check both signatures and test the final installer
         if: ${{ !inputs.test_current_main }}
         env:
-          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
         run: ./packaging/windows/stage.ps1
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ !inputs.test_current_main }}

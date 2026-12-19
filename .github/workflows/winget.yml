@@ -12,6 +12,8 @@ on:
       # The protected signing environment supplies this secret and takes precedence.
       AZURE_SIGNER_NAME:
         required: false
+      REPOSITORY_SIGNER_NAME:
+        required: false
       WINGET_TOKEN:
         required: false
   workflow_dispatch:
@@ -61,7 +63,7 @@ jobs:
       - name: Validate and install the signed release through WinGet
         shell: pwsh
         env:
-          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+          PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME || secrets.REPOSITORY_SIGNER_NAME }}
         run: |
           . ./packaging/windows/common.ps1
           if ($version -cne $env:VERSION_INPUT) { throw 'Unexpected release version.' }
