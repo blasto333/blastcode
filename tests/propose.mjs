@@ -92,9 +92,11 @@ try {
   }
 
   const refused = { reject: true, contact: false }
+  assert.ok(original.startsWith('{'))
   for (const data of [
     { ...request, private: 'PRIVATE-TEST' },
-    original.replace('{', '{"schema":1,'),
+    // Insert one duplicate field at the root, leaving the nested object unchanged.
+    '{"schema":1,' + original.slice(1),
     { ...request, signature: signature.replace('u32', 'u8') },
     { ...request, expression: 'price' },
     { ...request, failure: { ...failure, expr: 'total(2, 7)' } },
