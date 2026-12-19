@@ -1,26 +1,28 @@
 # Blasto · An AI-native language built for speed
 
-**What if you could tell your coding agent exactly how fast your software needs to be?**
+**Imagine asking AI to build a search box for your store.**
 
-> Search a million products on this laptop. Return the best ten matches in under 50 milliseconds for 95% of searches. Make it work offline.
+> “We have a million products. I want results as fast as I can type, even when the internet goes down.”
 
-With Blasto, we want that request to become a native program **and a benchmark you can run yourself**. The compiler tells the agent which functions it can change. Tests check that the fastest version still finds the right products. A benchmark on your laptop decides whether the change is fast enough.
+It’s the Saturday rush. There’s a line at the register and the Wi-Fi cuts out. The cashier types “blue mug” on the store laptop. The mug and its price pop up before anyone notices the connection is gone.
 
-Then disconnect the model. The next million searches run as native code on your hardware, without an inference bill or a network round trip.
-
-That’s the ambition behind Blasto. The 50 ms budget is an example of a requirement a developer could set. We haven’t measured that workload yet.
+That’s what we’re building Blasto for. **AI helps you build the app. Your device runs it.** With the catalog on the laptop, you could search all day without waiting for an AI service or paying for each search.
 
 ## How Blasto helps AI write faster code
 
-Suppose a profiler shows that our search engine spends most of its time sorting every match. We only display ten. What if we kept the best ten as we scanned the catalog?
+By the time the cashier types “blue,” thousands of products might match. Suppose the app spends most of its time sorting them all, even though the cashier only sees ten. The AI could try keeping track of the ten best matches as the app searches.
 
-Blasto would give the agent the ranking function, its input and output types, the rule for breaking ties and the time spent sorting. The agent could try that idea by changing one function. The compiler would reject invalid edits. Tests would check that the same ten products appear in the same order. A benchmark would tell us whether the whole search got faster.
+We want Blasto to show the AI where the app slows down, which part of the code it can change and what the results should look like. Then you could [compare both versions](PLAN.md#the-performance-demonstration) on the store laptop. Do the same ten products appear in the same order? Does the cashier see them sooner?
 
-That’s why we want to build AI support into the language. The compiler already knows which types and operations are legal at each line. Sharing that information with a model could save tokens on every attempt. The developer gets a focused change to review and a measurement they can reproduce.
+That’s what we mean by **AI-native**. Blasto would give the AI the rules it needs to make a change and give you a way to check the result yourself.
 
-We would borrow Rust’s ownership checks, Go’s integrated tools, Python’s direct syntax, TypeScript’s local type inference and Erlang’s approach to isolating failures. We want a compact language that costs less to generate and a debugger that makes every change understandable to a person.
+## What you can try today
 
-**What you can run today.** The [0.2.0 preview](README.md) compiles small, typed programs to native executables and WebAssembly. The compiler is written in Rust and generates Rust with unsafe code forbidden. You can inspect the generated assembly, get structured errors with `blasto check --json` and [run live examples in your browser](https://blasto.dev/#examples). The agent-driven optimization and repair loop is a design goal.
+You can [run three small programs in your browser](https://blasto.dev/#examples) or [install the 0.2.0 preview](README.md) to build programs that run directly on your computer. The store search is an example of where we want to go. Automatic optimization and repair are still on the roadmap.
+
+## Ideas we're borrowing from other languages
+
+We like how Rust catches memory errors before a program runs, Go puts everyday tools in one place and Python makes common tasks easy to express. TypeScript can figure out many types from the code around them. Erlang can isolate a failing task so the rest of a service keeps running. We want to bring those ideas together in a language that costs less for AI to write and makes changes easy for people to check.
 
 ## One codebase, optimized for each target
 
