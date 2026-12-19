@@ -28,6 +28,18 @@ Replay needs Node.js 22+ and the Rust target installed by `rustup target add was
 
 With the Linux x64 SDK preview after 0.4.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
 
+## Catch a shortcut
+
+Three $7 items cost $21. A program that always answers `21` passes that test. Try two $4 items and the mistake shows up. The right answer is $8.
+
+In the latest source after 0.4.0, [try five bugs](https://github.com/blasto333/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
+
+```sh
+python3 benchmarks/repairs.py --quick
+```
+
+Look for `"hidden_regression": 5` and `"verified": 5`. Five shortcuts passed the first test and failed on extra examples. Five correct formulas passed both builds. Omit `--quick` to try 50 bugs. This checks the tests themselves. It tells us nothing yet about how often an AI can solve the bugs.
+
 ## Ask for a suggestion between two checks
 
 **Source preview after 0.4.0.** You can stop and read the failed test before asking a local model for help. Only the middle command talks to the model. No command edits the program.
