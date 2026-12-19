@@ -11,7 +11,7 @@ on:
       channel:
         description: Destination
         type: choice
-        options: [all, crates, docker, npm, homebrew, github, winget, website]
+        options: [all, crates, docker, npm, homebrew, github, windows, winget, website]
         default: all
       publish:
         description: Publish selected destinations, including any required signed release and public PR
@@ -44,11 +44,11 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$VERSION" = "$(python3 packaging/release/package.py --version)"
-          [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|winget|website)$ ]]
+          [[ "$CHANNEL" =~ ^(all|crates|docker|npm|homebrew|github|windows|winget|website)$ ]]
           echo "Blasto $VERSION from $GITHUB_SHA · $CHANNEL · publish = $PUBLISH" >> "$GITHUB_STEP_SUMMARY"
       - name: Check for an existing GitHub release
         id: github
-        if: inputs.channel == 'all' || inputs.channel == 'github'
+        if: inputs.channel == 'all' || inputs.channel == 'github' || inputs.channel == 'windows'
         env:
           VERSION: ${{ inputs.version }}
         run: |
@@ -125,7 +125,10 @@ jobs:
 
   windows:
     needs: [plan, build]
-    if: (inputs.channel == 'all' || inputs.channel == 'github') && needs.plan.outputs.released != 'true'
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.released != 'true' &&
+      (inputs.channel == 'windows' ||
+       (needs.build.result == 'success' && (inputs.channel == 'all' || inputs.channel == 'github')))
     permissions:
       contents: read
       id-token: write
@@ -137,14 +140,20 @@ jobs:
 
   github:
     needs: [plan, build, windows]
-    if: inputs.publish && needs.plan.outputs.released != 'true' && (inputs.channel == 'all' || inputs.channel == 'github')
+    if: >-
+      !cancelled() && inputs.publish && needs.plan.result == 'success' &&
+      needs.windows.result == 'success' && needs.plan.outputs.released != 'true' &&
+      (inputs.channel == 'windows' ||
+       (needs.build.result == 'success' && (inputs.channel == 'all' || inputs.channel == 'github')))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     env:
       VERSION: ${{ inputs.version }}
+      CHANNEL: ${{ inputs.channel }}
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - if: inputs.channel != 'windows'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: downloads
           path: native
@@ -155,17 +164,21 @@ jobs:
       - name: Combine the signed Windows files and tested archives
         shell: bash
         run: |
-          (cd native && sha256sum -c SHA256SUMS)
           (cd signed/dist/downloads && sha256sum -c SHA256SUMS)
           mkdir release
-          cp "native/blasto-$VERSION-linux-x64.tar.gz" "native/blasto-$VERSION-darwin-arm64.tar.gz" release/
+          if [[ "$CHANNEL" != windows ]]; then
+            (cd native && sha256sum -c SHA256SUMS)
+            cp "native/blasto-$VERSION-linux-x64.tar.gz" "native/blasto-$VERSION-darwin-arm64.tar.gz" release/
+          fi
           cp "signed/dist/downloads/blasto-$VERSION-win32-x64.zip" "signed/dist/downloads/Blasto-$VERSION-x64.msi" release/
           cd release
+          shopt -s nullglob
           sha256sum ./*.tar.gz ./*.zip ./*.msi | sed 's|  \./|  |' > SHA256SUMS
           sha256sum -c SHA256SUMS
       - name: Publish the signed release without replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           tag="v$VERSION"
           repo="https://github.com/$GITHUB_REPOSITORY.git"
@@ -175,8 +188,15 @@ jobs:
               echo "::error::Release tag points to another commit"; exit 1
             }
           fi
-          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Blasto $VERSION" --generate-notes
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets | jq -e '.isDraft == false and (.assets | length == 5)'
+          title="Blasto $VERSION"
+          notes=(--generate-notes)
+          if [[ "$CHANNEL" == windows ]]; then
+            title="$title for Windows x64"
+            notes=(--notes "Install the signed MSI or extract the ZIP. Open a new terminal and run blasto --version. Building native programs requires Rust, the MSVC build tools and Windows SDK. See https://blasto.dev/docs/ for examples.")
+          fi
+          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" "${notes[@]}"
+          expected=$(cd release && sha256sum * | jq -Rn '[inputs | split("  ") | {name:.[1],digest:("sha256:" + .[0])}] | sort_by(.name)')
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | jq -e --argjson files "$expected" '.draft == false and ([.assets[] | {name,digest}] | sort_by(.name)) == $files'
           echo "Published [Blasto $VERSION](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) with signed Windows files." >> "$GITHUB_STEP_SUMMARY"
 
   winget:

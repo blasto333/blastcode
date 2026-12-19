@@ -65,6 +65,10 @@ The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions 
 
 The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) can check one executable from the reviewed main commit without a matching release tag. This test uses the protected environment, verifies the expected individual publisher, signature and timestamp, then discards the executable. The release route keeps the separate MSI checks. A successful unsigned build alone does not establish access to Azure.
 
+### Windows-only downloads
+
+Use [Release Blasto](packaging/release/README.md) with the `windows` channel to ship just the signed Windows compiler, installer and checksums. Approval exposes certificate details publicly. The job preserves existing releases, verifies the asset names and SHA-256 digests, and leaves other registries alone. A separate WinGet check must install these exact public bytes before submission. The standalone EXE trial alone cannot establish installer or registry support.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
