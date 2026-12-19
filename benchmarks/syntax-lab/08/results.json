@@ -1,0 +1,58 @@
+{
+  "stage": "primary",
+  "protocol_sha256": "ceb1cab8d018508f235d82deebe3311cc99f94222d07efaa22839cac9ad0e4b5",
+  "read": {
+    "n": 32,
+    "paired": {
+      "both": 15,
+      "neither": 15,
+      "gains": [
+        "fresh-reading-v2/reading/pancakes"
+      ],
+      "losses": [
+        "mixed-reading/matinee"
+      ],
+      "exact_two_sided_p": 1.0
+    },
+    "bare": {
+      "success": 16,
+      "wilson95": [
+        0.3363,
+        0.6637
+      ],
+      "prompt_tokens": 9199,
+      "completion_tokens": 151,
+      "tokens_per_success": 584.38,
+      "unfinished": 0
+    },
+    "paren": {
+      "success": 16,
+      "wilson95": [
+        0.3363,
+        0.6637
+      ],
+      "prompt_tokens": 9281,
+      "completion_tokens": 158,
+      "tokens_per_success": 589.94,
+      "unfinished": 0
+    },
+    "families": {
+      "choices": {
+        "n": 19,
+        "bare": 10,
+        "paren": 10
+      },
+      "helpers": {
+        "n": 6,
+        "bare": 3,
+        "paren": 3
+      },
+      "loops": {
+        "n": 7,
+        "bare": 3,
+        "paren": 3
+      }
+    },
+    "records_sha256": "99b6c2c2692d460d573fb857828d652c280754920bf9a34457dfc9569ff20185"
+  }
+}
