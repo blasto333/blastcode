@@ -58,7 +58,11 @@ for (const provider of ["openai", "anthropic", "gemini"]) {
 }
 assert.ok(asset("index.html").includes('href="/docs/#check-a-fix-in-docker"'));
 assert.ok(asset("docs/sdk.md").includes("## Check a fix in Docker\n"));
-assert.ok(asset("docs/sdk.md").includes("--isolate --json"));
+for (const reply of ["", " --reply examples/repair/cart-reply.json"]) {
+  const command = "./bin/blasto replay examples/cart.blasto --function total" + reply + " --isolate --json";
+  assert.ok(asset("docs/sdk.md").includes(command));
+  assert.ok(read("packaging/sdk/README.md").includes(command));
+}
 for (const [, file] of (asset("llms.txt") + full).matchAll(/\]\(https:\/\/blasto\.dev\/([^)]+)\)/g)) {
   if (file.startsWith("#")) {
     assert.ok(asset("index.html").includes('id="' + file.slice(1) + '"'), file);

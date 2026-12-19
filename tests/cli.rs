@@ -2665,6 +2665,35 @@ fn isolated_checks_cannot_go_online_or_edit_source() {
         ],
         &["run", "--isolate"],
         &["test", "--isolate", "--isolate", "--json"],
+        &["replay", "--isolate", "--json"],
+        &[
+            "replay",
+            "--isolate",
+            "--function",
+            "total",
+            "--model",
+            "demo",
+            "--json",
+        ],
+        &[
+            "replay",
+            "--isolate",
+            "--function",
+            "total",
+            "--hidden-tests",
+            "private",
+            "--json",
+        ],
+        &[
+            "replay",
+            "--isolate",
+            "--function",
+            "total",
+            "--reply",
+            "answer",
+            "--apply",
+            "--json",
+        ],
     ] {
         let result = work.output(args);
         assert!(!result.status.success());
@@ -2673,9 +2702,30 @@ fn isolated_checks_cannot_go_online_or_edit_source() {
         }
     }
     if !cfg!(feature = "bundled-sdk") {
-        let result = work.output(&["test", "--isolate", "--json"]);
-        assert!(!result.status.success());
-        assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"isolation""#));
+        for args in [
+            &["test", "--isolate", "--json"][..],
+            &[
+                "replay",
+                "--isolate",
+                "--function",
+                "total",
+                "--offline",
+                "--json",
+            ],
+            &[
+                "replay",
+                "--isolate",
+                "--function",
+                "total",
+                "--reply",
+                "answer",
+                "--json",
+            ],
+        ] {
+            let result = work.output(args);
+            assert!(!result.status.success());
+            assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"isolation""#));
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-//! Offline test and saved-fix verification in a disposable local container.
+//! Offline tests, failure reproduction and saved-fix verification in a disposable local container.
 //! No project mounts, host credentials, source filenames or live model access.
 use crate::backend::{self, Failure, Scratch};
 use crate::{hidden, testing, Options};
@@ -136,8 +136,10 @@ fn container(
         command,
         "/tmp/program.blasto",
     ]);
-    if matches!(command, "fix" | "generate") {
-        cmd.args(["--reply", "/tmp/reply.json"]);
+    if matches!(command, "fix" | "generate" | "replay") {
+        if opt.reply.is_some() {
+            cmd.args(["--reply", "/tmp/reply.json"]);
+        }
         if opt.hidden_tests.is_some() {
             cmd.args(["--hidden-tests", "/tmp/hidden.tests"]);
         }
@@ -327,6 +329,38 @@ mod tests {
         let mut written = Vec::new();
         send_when_ready("READY\n".as_bytes(), &mut written, b"program").unwrap();
         assert_eq!(written, b"program");
+    }
+
+    #[test]
+    fn replay_sends_only_selected_inputs_and_fixed_worker_paths() {
+        for with_reply in [false, true] {
+            let opt = Options {
+                source: "/private/cart.blasto".into(),
+                function: Some("total".into()),
+                reply: with_reply.then(|| "/private/saved.json".into()),
+                json: true,
+                ..Options::default()
+            };
+            let command = container(
+                "unix:///var/run/docker.sock",
+                Path::new("/tmp/work"),
+                Path::new("/sdk"),
+                "replay",
+                &opt,
+            )
+            .unwrap();
+            let args = command
+                .get_args()
+                .map(|a| a.to_str().unwrap())
+                .collect::<Vec<_>>();
+            let mut expected = vec!["replay", "/tmp/program.blasto"];
+            if with_reply {
+                expected.extend(["--reply", "/tmp/reply.json"]);
+            }
+            expected.extend(["--function", "total", "--json"]);
+            assert!(args.ends_with(&expected));
+            assert!(!args.iter().any(|s| s.contains("/private/")));
+        }
     }
 
     #[test]

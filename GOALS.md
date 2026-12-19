@@ -28,7 +28,7 @@ Three items at $5 each should cost $15. The [cart example](examples/cart.blasto)
 
 In 0.4.0, `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
-You can also [check a saved suggestion inside Docker](docs/language/sdk.md#check-a-fix-in-docker). The Linux SDK sends the program, suggestion and any extra tests into a temporary container with no external network access.
+The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. A fresh container checks a saved suggestion without external network access.
 
 Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. We want the same care for larger changes, with a way to restore the last working version if a problem appears.
 

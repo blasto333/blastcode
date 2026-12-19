@@ -4,6 +4,7 @@ from http.client import HTTPConnection
 import json
 from pathlib import Path
 from selectors import DefaultSelector, EVENT_READ
+from shutil import which
 import subprocess
 import sys
 import tarfile
@@ -47,6 +48,7 @@ def verify_isolation(sdk, work):
     original = (sdk / "examples/cart.blasto").read_bytes()
     source.write_bytes(original)
     reply = sdk / "examples/repair/cart-reply.json"
+    original_reply = reply.read_bytes()
     cart_tests = sdk / "examples/repair/cart.tests"
     generation = sdk / "examples/generation"
     quote = generation / "quote.blasto"
@@ -57,8 +59,13 @@ def verify_isolation(sdk, work):
                                 capture_output=True, timeout=125)
         assert result.returncode == (0 if ok else 1), (result.stdout, result.stderr)
         data = json.loads(result.stdout)
-        assert data["ok"] == ok, data
+        if ok and args[0] == "replay" and "--reply" not in args:
+            # A replay request describes a failure. It hasn't verified a fix.
+            assert "ok" not in data, data
+        else:
+            assert data["ok"] == ok, data
         assert source.read_bytes() == original
+        assert reply.read_bytes() == original_reply
         assert quote.read_bytes() == original_quote
         assert not (work / "before.blasto.bak").exists()
         assert not quote.with_suffix(".blasto.bak").exists()
@@ -68,6 +75,35 @@ def verify_isolation(sdk, work):
     for target in ([], ["--target", "wasm32-wasip1"]):
         assert isolated("test", gate, "--release", *target)["tests"] == 2
     assert isolated("test", source, ok=False)["failures"][0]["got"] == "8"
+    replay = ["replay", source, "--function", "total"]
+    request = isolated(*replay)
+    assert request == {
+        "schema": 1, "id": "total.body", "rev": sha256(original).hexdigest(),
+        "signature": "fn total(price: u32, quantity: u32) -> u32 !pure",
+        "line": 3, "expression": "price + quantity",
+        "failure": {"line": 6, "expr": "total(5, 3)", "got": "8", "want": "15"},
+    }, request
+    with_reply = [*replay, "--reply", reply]
+    verified = isolated(*with_reply)
+    assert verified == {
+        **request, "ok": True, "replace": "price * quantity", "tests": 3,
+        "targets": ["native", "wasm32-wasip1"], "applied": False,
+    }, verified
+    # The container supplies Node. Compare with a direct run when the host
+    # also has a supported Node version, without requiring one to test the SDK.
+    node = which("node")
+    if node and int(subprocess.check_output([node, "-p", "parseInt(process.versions.node)"],
+                                            env={}, timeout=10)) >= 22:
+        for args, expected in ((replay, request), (with_reply, verified)):
+            direct = subprocess.check_output([cli, *args, "--json"], cwd=work, timeout=90)
+            assert json.loads(direct) == expected
+    stale = work / "stale.json"
+    different_rev = sha256(original + b"\n").hexdigest()
+    stale_bytes = json.dumps({**json.loads(original_reply), "rev": different_rev}).encode()
+    stale.write_bytes(stale_bytes)
+    assert isolated(*replay, "--reply", stale, ok=False)["code"] == "stale"
+    assert stale.read_bytes() == stale_bytes
+
     answer = isolated("fix", source, "--function", "total", "--reply", reply)
     assert answer["targets"] == ["native", "wasm32-wasip1"]
     assert answer["tests"] == 3 and not answer["model_called"] and not answer["applied"]
@@ -76,6 +112,12 @@ def verify_isolation(sdk, work):
     proposal["replace"] = "15"
     bad.write_text(json.dumps(proposal))
     assert isolated("fix", source, "--reply", bad, ok=False)["code"] == "regression"
+    assert isolated(*replay, "--reply", bad, ok=False)["code"] == "regression"
+    # A reply may replace only the calculation. It cannot add tests or print.
+    for edit in ("price * quantity } test total(1, 1) == 0", "print(price)"):
+        proposal["replace"] = edit
+        bad.write_text(json.dumps(proposal))
+        assert isolated(*replay, "--reply", bad, ok=False)["code"] == "expression"
 
     fixed = isolated("fix", source, "--reply", reply, "--hidden-tests", cart_tests)
     assert fixed == {**answer, "hidden_tests": 1}
@@ -91,7 +133,7 @@ def verify_isolation(sdk, work):
     assert isolated("fix", source, "--reply", bad)["tests"] == 3
     rejected = isolated("fix", source, "--reply", bad, "--hidden-tests", cart_tests, ok=False)
     assert rejected["code"] == "hidden_regression", rejected
-    print("Isolated native and WASI tests, saved fixes, generation and hidden checks passed.")
+    print("Isolated native and WASI tests, replay, saved fixes, generation and hidden checks passed.")
 
 
 def verify(sdk, work):
