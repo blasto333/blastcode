@@ -1083,7 +1083,8 @@ impl<'a> Parser<'a> {
             } else if !scalar_type(ty) || params.iter().any(Parameter::record) {
                 return self.error("mark a helper that takes or returns a record with `!pure`");
             }
-            if !self.owned && params.iter().any(Parameter::record) {
+            // Edit recovery also needs forward helper names before counting calls.
+            if !self.owned && (self.collect_edits || params.iter().any(Parameter::record)) {
                 self.discovered_inputs.insert(
                     name.to_owned(),
                     params.iter().map(Parameter::record).collect(),
@@ -1243,21 +1244,38 @@ impl<'a> Parser<'a> {
                 if mutable {
                     var = self.name()?;
                     output.has_mutation = true;
-                    if self.take(":") {
+                }
+                let annotation = if self.take(":") {
+                    if mutable && self.rest.starts_with('[') {
                         let list = self.growable_list()?;
                         output.emit(line, &format!("{indent}let mut v_{var} = {list};"));
                         continue;
                     }
-                }
+                    let ty = self.ty(false)?;
+                    // A local string can borrow a main argument. Only signatures
+                    // need an explicit lifetime shared by inputs and results.
+                    if ty == "str" && !self.owned {
+                        ": &str".to_owned()
+                    } else {
+                        format!(": {}", rust_type(ty, self.owned))
+                    }
+                } else {
+                    String::new()
+                };
                 self.expect("=")?;
                 let value = self.expression(0)?;
-                self.expect(";")?;
+                if !(self.collect_edits && self.suggest_binding_separator(main)) {
+                    self.expect(";")?;
+                }
                 let (modifier, value) = if mutable {
                     ("mut ", format!("blasto_mutable({value})"))
                 } else {
                     ("", value)
                 };
-                output.emit(line, &format!("{indent}let {modifier}v_{var} = {value};"));
+                output.emit(
+                    line,
+                    &format!("{indent}let {modifier}v_{var}{annotation} = {value};"),
+                );
             } else if main && self.at_word("fail") && self.failure_statement(output, &indent)? {
                 break;
             } else if main && self.take("print") {

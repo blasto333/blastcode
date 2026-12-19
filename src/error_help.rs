@@ -30,8 +30,10 @@ impl Hint {
                 .nth(1)
                 .and_then(|name| name.split_once('.'))
             {
-                Some((_, "trim")) => Self::Trim,
-                Some((_, "lower" | "upper")) => Self::TextCase,
+                Some((_, "trim" | "strip")) => Self::Trim,
+                Some((_, "lower" | "upper" | "to_ascii_lowercase" | "to_ascii_uppercase")) => {
+                    Self::TextCase
+                }
                 _ => Self::Name,
             }
         } else if message.starts_with("error[E0425]: cannot find value `v_")

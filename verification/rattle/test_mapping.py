@@ -110,14 +110,25 @@ class CartMapping(unittest.TestCase):
             with self.subTest(left=left, right=right), self.assertRaises(SystemExit):
                 reviewed_model(left, right, proof_module(left, right).encode())
 
+    def test_price_boundary_matches_direct_multiplication(self):
+        safe_price = CHECK["safe_price"]
+        for bits in range(1, 9):
+            limit = (1 << bits) - 1
+            for quantity in range(limit + 1):
+                expected = max(p for p in range(limit + 1) if p * quantity <= limit)
+                self.assertEqual(safe_price(bits, quantity), expected, (bits, quantity))
+        for q, expected in [(0, 4_294_967_295), (1, 4_294_967_295), (2, 2_147_483_647),
+                            (65_536, 65_535), (4_294_967_295, 1)]:
+            self.assertEqual(safe_price(32, q), expected)
+
     def test_distinct_negative_controls(self):
         model = SNAPSHOT.decode()
         variants = CHECK["negative_models"](model, proof_module("*", "+"))
         self.assertEqual({key for key, _, _ in variants}, {
             "wrong-lowering", "both-add", "silent-zero", "wrong-upper", "wrong-lower",
-            "reversed-branch",
+            "reversed-branch", "wrong-limit", "one-too-many", "zero-divisor",
         })
-        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 7)
+        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 10)
         for key, broken, names in variants:
             with self.subTest(key=key):
                 self.assertTrue(names and set(names) <= set(CHECK["THEOREMS"]))

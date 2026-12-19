@@ -29,6 +29,24 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
 - A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The `!pure` marker goes after the result type. It is required for web handlers, helpers that take a list and helpers that take or return a whole record. Arithmetic can still fail in a marked helper.
 
+## Give a local value a type
+
+**Source preview after 0.4.0.** Two tickets at $4 each cost $8. The ticket count is a whole number. Blasto can work out the type of the total from the calculation.
+
+```blasto
+fn main() {
+    let tickets: u32 = 2;
+    let total = tickets * 4;
+    print("Total $", total)
+}
+```
+
+```output
+Total $8
+```
+
+Start with `let`. Add `: type` when you need to check a particular type. Use `let mut tickets: u32 = 2;` if the count can change later. Integers, `str` and `bool` use the same names as function inputs. A type checks the value. To turn text such as `"2"` into a number, use [a checked conversion](https://blasto.dev/docs/#read-a-number-from-text).
+
 ## Print a label and a number
 
 **Source preview after 0.4.0.** Print a bus stop sign. The number can stay a number.
@@ -976,7 +994,7 @@ conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "chec
 loop    = "for" name "in" expr [ range_op expr ] block | "while" expr block
 range_op = "..=" | ".."
 assign  = name "=" expr ";"
-binding = "let" [ "mut" ] name "=" expr ";"
+binding = "let" [ "mut" ] name [ ":" type ] "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
 list_start = "[" "]" | list_read
 list_read = "json.decode" "(" expr ")" | "text.split" "(" expr "," expr ")"
@@ -1008,4 +1026,4 @@ The grammar describes structure. The compiler also checks types, scope and limit
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix plain helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Use checked conversions for numbers and `print` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, import statements or package calls.

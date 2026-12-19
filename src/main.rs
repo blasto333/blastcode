@@ -41,6 +41,7 @@ use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
 const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v3.txt");
+const EXAMPLE_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/cards.txt");
 const TEXT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/text-v2.txt");
 const READING_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/reading.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
@@ -60,9 +61,11 @@ Usage:
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
-  blasto check [file] --json --suggest     Show possible edits after checking a copy
+  blasto check [file] --json --suggest [--save-as new.blasto]
+    Show possible edits. Optionally save a type-checked copy without running it.
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
+  blasto doc --agent=examples [--json]     Print four short programs for coding agents
   blasto doc --agent=text [--json]         Show examples for working with text
   blasto doc --agent=read [--json]         Show how to predict printed lines from named inputs
   blasto doc --read-prompt <file.blasto> --json [-- args...]
@@ -223,6 +226,9 @@ impl Options {
                     break;
                 }
                 ("doc", "--agent") if opt.agent.is_none() => opt.agent = Some(AGENT_GUIDE),
+                ("doc", "--agent=examples") if opt.agent.is_none() => {
+                    opt.agent = Some(EXAMPLE_GUIDE)
+                }
                 ("doc", "--agent=text") if opt.agent.is_none() => opt.agent = Some(TEXT_GUIDE),
                 ("doc", "--agent=read") if opt.agent.is_none() => opt.agent = Some(READING_GUIDE),
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
@@ -368,13 +374,16 @@ impl Options {
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
-                ("run" | "explore", "--save-as") if opt.save_as.is_none() => {
+                ("run" | "explore" | "check", "--save-as") if opt.save_as.is_none() => {
                     let path = args
                         .next()
                         .filter(|v| !v.is_empty() && !v.starts_with('-'))
                         .ok_or(
                             "missing new file after --save-as (use ./ for names starting with -)",
                         )?;
+                    if command == "check" && !is_source(Path::new(&path)) {
+                        return Err("check --save-as needs a new .blasto file".into());
+                    }
                     if command == "explore" && !is_test_file(&path) {
                         return Err("explore --save-as needs a new .tests file".into());
                     }
@@ -411,6 +420,9 @@ impl Options {
             return Err(
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
             );
+        }
+        if command == "check" && opt.save_as.is_some() && !opt.suggest {
+            return Err("use check --save-as with --json --suggest".into());
         }
         if opt.suggest && !opt.json {
             return Err("use check --suggest with --json".into());
@@ -722,6 +734,8 @@ fn cli() -> Result<ExitCode, String> {
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     let mut edits = None;
+    let mut saved_copy = None;
+    let mut save_failure = None;
     let result = if command == "explore" {
         explore::execute(opt)
     } else if let Some(path) = opt.extra_tests.as_deref() {
@@ -742,8 +756,25 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
                 .and_then(|source| {
                     let result = type_check(&source, opt);
                     if opt.suggest && result.is_err() {
-                        edits =
-                            frontend::suggest_edits(&source, |copy| type_check(copy, opt).is_ok());
+                        let mut candidate = None;
+                        let proposed = frontend::suggest_edits(&source, |copy| {
+                            if type_check(copy, opt).is_err() {
+                                return false;
+                            }
+                            if opt.save_as.is_some() {
+                                candidate = Some(copy.to_owned());
+                            }
+                            true
+                        });
+                        if let (Some(path), Some(copy)) = (&opt.save_as, candidate) {
+                            match save_checked_copy(&opt.source, &source, path, &copy) {
+                                Ok(()) => saved_copy = Some(path.as_path()),
+                                Err(failure) => save_failure = Some(failure),
+                            }
+                        }
+                        if save_failure.is_none() {
+                            edits = proposed;
+                        }
                     }
                     result.map(|()| ExitCode::SUCCESS)
                 }),
@@ -785,11 +816,33 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             Ok(status)
         }
         Err((file, error)) if opt.json => {
-            println!("{}", error.json_with_edits(file, edits.as_deref()));
+            let report = match save_failure {
+                Some((path, failure)) => failure.json_with_original(path, &error, file),
+                None => error.json_with_edits(file, edits.as_deref(), saved_copy),
+            };
+            println!("{report}");
             Ok(ExitCode::FAILURE)
         }
         Err((file, error)) => Err(error.display(file)),
     }
+}
+
+fn save_checked_copy<'a>(
+    source_path: &'a Path,
+    source: &str,
+    destination: &'a Path,
+    copy: &str,
+) -> Result<(), (&'a Path, backend::Failure)> {
+    let current = fs::read(source_path).map_err(|error| (source_path, error.into()))?;
+    if current != source.as_bytes() {
+        return Err((
+            source_path,
+            backend::Failure::new("stale", "source changed while checking"),
+        ));
+    }
+    save::available(destination)
+        .and_then(|()| save::publish(destination, copy.as_bytes()))
+        .map_err(|error| (destination, error))
 }
 
 fn type_check(source: &str, opt: &Options) -> Result<(), backend::Failure> {

@@ -118,7 +118,7 @@ target/release/blasto doc --agent --json
 
 The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
 
-For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). This experimental guide asks the model to write only the program. Give it your own tests afterward. [Compare the results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).
+For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare the results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).
 
 If an agent swaps two inputs, give it the first line too. For a podcast, try `fn main(seconds: u32, show: str) {` and ask for the whole file. [We tried this with two models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
 
@@ -193,13 +193,38 @@ For a tool, `start` is the first byte to replace and `end` is the first byte to 
 
 Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()`, `name.lower()`, `name.upper()` and `items.len()`. The suggested `text.lower(name)` and `text.upper(name)` calls change ASCII letters only. It can also suggest `text.join(["Gate ", code])` for `"Gate " + code` or `text.contains(note, "rain")` for `note.contains("rain")`. Joining requires a quoted string and simple parts on one line. Arithmetic keeps its meaning. For `contains`, `starts_with`, `ends_with` and `replace` the receiver must be a name and the arguments must be names or quoted strings. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
 
-For two consecutive `print` calls on separate lines in the same block, the compiler can suggest a missing semicolon after the first. It keeps any comment beside the call.
+The compiler can suggest a missing semicolon between two `print` calls on separate lines in one block. It can also finish an ordinary `let` when the next line starts with another `let` or, in `main`, a `print`. It keeps comments and indentation.
+
+If your coding assistant uses a method from another language, Blasto can suggest a library call.
+
+- For `name.strip()`, use `text.trim(name)`.
+- For `name.to_ascii_uppercase()`, use `text.upper(name)`.
+- For `name.to_ascii_lowercase()`, use `text.lower(name)`.
+- For `name.startsWith("A")` or `name.startswith("A")`, use `text.starts_with(name, "A")`.
+- For `name.endsWith("s")` or `name.endswith("s")`, use `text.ends_with(name, "s")`.
+- For `name.includes("Jo")`, use `text.contains(name, "Jo")`.
+
+These are suggestions for simple calls. Read the result and check any edge cases. For example, `text.upper` changes only ASCII letters.
 
 When a model ends a helper with `return total;`, the compiler can suggest just `total`. See [how to finish a helper](https://blasto.dev/docs/#finish-a-helper). This suggestion only applies to a final name in a plain helper.
 
 If a model writes `word.chars().count()`, Blasto can suggest `text.chars(word)`. For `word.bytes().count()` it suggests `text.bytes(word)`. Try [counting the letters and bytes in Café](https://blasto.dev/docs/#text-functions). A model might also write `word.repeat(3)`. The preview suggests `text.repeat(word, 3)` for a plain count written in digits. With `"Hi"` this gives `"HiHiHi"`. The [result limit](https://blasto.dev/docs/#other-small-functions) is 1 MiB per call.
 
 For example, a model may write `name.replace('_', ' ')`. Blasto uses double quotes for text. The compiler can suggest `text.replace(name, "_", " ")` for two simple single-quoted characters. Run the corrected copy with `Blue_Sky` and check for `Blue Sky`. This suggestion covers printable ASCII characters without backslashes or quotes.
+
+### Save a suggested fix
+
+**Source preview after 0.4.0.** Try this with the [guest count example](https://blasto.dev/docs/#preview-a-compiler-suggestion) saved as `guests.blasto`. Choose a new `.blasto` filename in an existing folder you control. The file system must support hard links.
+
+```sh
+target/release/blasto check guests.blasto --json --suggest --save-as fixed.blasto
+```
+
+The command exits with status 1 because `guests.blasto` still has the mistake. Look for `"saved_copy":"fixed.blasto"` in the JSON. This means the compiler checked the corrected copy and saved it. It never replaces a file or runs your program. An already valid program or a mistake without a checked suggestion creates no file.
+
+Open `fixed.blasto`. You should see `count = count + 1;` and the original `print(count)`. After reviewing this example, run `target/release/blasto run fixed.blasto` and look for `4`. For your own program, check your tests before accepting the change.
+
+If the save fails, the JSON reports the reason and keeps the first error in `original`. If the source changed during the check, review the latest file and check it again.
 
 ## Look up library functions
 

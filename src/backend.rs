@@ -100,15 +100,34 @@ impl Failure {
     }
 
     pub fn json(&self, path: &Path) -> String {
-        self.json_with_edits(path, None)
+        self.json_extra(path, "")
     }
 
-    pub fn json_with_edits(&self, path: &Path, edits: Option<&[crate::frontend::Edit]>) -> String {
-        let extra = edits.map_or_else(String::new, |edits| {
+    pub fn json_with_original(&self, path: &Path, original: &Self, source: &Path) -> String {
+        self.json_extra(path, &format!(r#","original":{}"#, original.json(source)))
+    }
+
+    pub fn json_with_edits(
+        &self,
+        path: &Path,
+        edits: Option<&[crate::frontend::Edit]>,
+        saved_copy: Option<&Path>,
+    ) -> String {
+        let mut extra = edits.map_or_else(String::new, |edits| {
             let data =
                 serde_json::to_string(edits).expect("edits contain only strings and offsets");
             format!(r#","edits":{data}"#)
         });
+        if let Some(saved) = saved_copy {
+            extra.push_str(&format!(
+                r#","saved_copy":{}"#,
+                quoted(&saved.to_string_lossy())
+            ));
+        }
+        self.json_extra(path, &extra)
+    }
+
+    fn json_extra(&self, path: &Path, extra: &str) -> String {
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(
             r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}{extra}}}"#,

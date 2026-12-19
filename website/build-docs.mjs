@@ -66,6 +66,7 @@ for (const [slug, description, file = slug] of chapters) {
 }
 index.push("", "## Optional", "",
   "- [Writing guide](https://blasto.dev/llms-short.txt) for short programs. Use `blasto doc --agent` offline in the latest source.",
+  "- [Four examples](https://blasto.dev/llms-examples.txt) for a label, two lines, a decision or a helper. Use `blasto doc --agent=examples` offline in the latest source.",
   "- [Text programs](https://blasto.dev/llms-text.txt) with six examples, including [a label and a number](https://blasto.dev/docs/#print-a-label-and-a-number). Use `blasto doc --agent=text` in the latest source.",
   "- [Reading guide](https://blasto.dev/llms-read.txt) for predicting output from a program and named inputs. Use `blasto doc --agent=read` or [prepare a local question](https://blasto.dev/docs/#ask-what-a-program-prints) with `doc --read-prompt file.blasto --json -- args`. Review the full source and inputs before sharing.",
   "- [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.",
@@ -76,12 +77,10 @@ index.push("", "## Optional", "",
   "- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions."
 );
 publish("llms.txt", index.join("\n") + "\n");
-for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["read", "--agent=read"]]) {
+for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["read", "--agent=read"], ["examples", "--agent=examples"]]) {
   publish("llms-" + name + ".txt", execFileSync(compiler, ["doc", flag],
     { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
 }
-// Keep the experimental guide byte-identical to the research snapshot.
-publish("llms-examples.txt", readFileSync(join(root, "benchmarks/open-model/contexts/cards.txt")));
 const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
