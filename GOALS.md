@@ -46,6 +46,8 @@ Compare the same task on the same machine. Measure how long it takes and how muc
 
 A laptop, a phone and a website need different interfaces. We want all three to use the same search rules. Blasto already builds native executables and WebAssembly programs. A [cart calculation imported from PHP](examples/migration/) already runs on the command line, in your browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). Phone integration and production hosting need more work.
 
+In the development checkout, [call Blasto from JavaScript](examples/browser/) with `shop.seating(5)`. The browser works out how many rows you need. Only the server sets the ticket price.
+
 ## How Docker picks the right binary
 
 Docker selects the [Blasto image](README.md#run-with-docker) for your processor. One command works on both Intel and Apple Silicon Macs using Linux containers. The [Docker example](examples/docker/) shows how to package your own program.

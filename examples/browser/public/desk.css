@@ -1,0 +1,23 @@
+* { box-sizing: border-box }
+body { background: #faf9f4; color: #1b1c18; font: 17px/1.5 system-ui, sans-serif; margin: 0 }
+main { max-width: 720px; margin: auto; padding: 4vh 5vw; box-sizing: content-box }
+small { font: bold 13px monospace; color: #b33208; letter-spacing: .07em; text-transform: uppercase }
+h1, h2 { line-height: 1.06; letter-spacing: -.045em; margin: 10px 0 }
+h1 { font-size: clamp(36px, 7vw, 58px) }
+p { margin: 0 0 18px; color: #53574c }
+section { background: white; padding: clamp(16px, 4vw, 28px); border: 1px solid #d9d9cf; border-radius: 16px; margin: 16px 0 }
+.plan, label { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-weight: 600 }
+select, button { padding: 10px 16px; border: 1px solid #b8b8ae; font: inherit; border-radius: 8px; cursor: pointer }
+button { background: #ff885d; border-color: transparent; color: #231d16 }
+button:hover { background: #ffac8d }
+:disabled { cursor: wait; opacity: .75 }
+:focus-visible { outline: 3px solid #ed6608; outline-offset: 3px }
+#seats { display: grid; grid-template-columns: repeat(4, 18px); gap: 4px }
+#seats i { height: 18px; border: 1px solid #85857e; border-radius: 5px 5px 2px 2px }
+#seats .taken { background: #e54813; border-color: #bd3609; border-bottom-width: 4px }
+#rows { color: #9a2d07 }
+.server { background: #1b1c18; color: white; border-color: #1b1c18 }
+.server small, #result { color: #ff986f }
+.server p { color: #e2e2d8 }
+code { display: block; margin-bottom: 20px; font: 15px monospace; overflow-wrap: anywhere }
+.note { font-size: 14px }

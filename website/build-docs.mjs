@@ -24,7 +24,7 @@ for (const [file, destination] of [
 const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version.", "README"],
   ["syntax", "Types, grammar and limits. After 0.4.0, try lists, loops, JSON and html.template for web pages."],
-  ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly."],
+  ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly. After 0.4.0, call a Blasto function from JavaScript with --emit=browser --function name."],
   ["error-help", "Read optional hint and docs fields for common errors after 0.4.0.", "../ERROR_HELP"],
   ["documentation", "Generate Markdown and JSON from /// comments. After 0.4.0, use doc --affected and doc --openapi."],
   ["example-tests", "Run literal examples from comments with test --doc after 0.4.0.", "../EXAMPLE_TESTS"],

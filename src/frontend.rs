@@ -64,12 +64,12 @@ pub struct Translation {
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
-    /// All functions, including main, when generating documentation.
+    /// All functions, including main, for documentation and browser bindings.
     pub declarations: Vec<Declaration>,
     pub routes: Vec<Route>,
     pub has_loops: bool,
     pub has_mutation: bool,
-    owned_text: bool,
+    pub(crate) owned_text: bool,
 }
 
 impl Translation {
@@ -111,6 +111,10 @@ pub fn translate_fix(source: &str, probe: FixProbe) -> Result<Translation, Diagn
 
 pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Documentation)
+}
+
+pub fn translate_browser(source: &str) -> Result<Translation, Diagnostic> {
+    program(source, Mode::Browser)
 }
 
 pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
@@ -208,6 +212,7 @@ enum Mode {
     Program,
     Tests { coverage: bool },
     Documentation,
+    Browser,
     Server,
     Replacement,
 }
@@ -681,7 +686,7 @@ impl<'a> Parser<'a> {
         {
             return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
         }
-        let documentation = (self.mode == Mode::Documentation).then(|| {
+        let documentation = matches!(self.mode, Mode::Documentation | Mode::Browser).then(|| {
             let comments = self.doc_lines(self.offset(), self.line());
             let examples = comments
                 .iter()
@@ -742,7 +747,7 @@ impl<'a> Parser<'a> {
             }
         }
         let (result, pure) = if main {
-            if matches!(self.mode, Mode::Tests { .. } | Mode::Server) {
+            if matches!(self.mode, Mode::Tests { .. } | Mode::Server | Mode::Browser) {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
                 output.emit(line, "fn main() {");

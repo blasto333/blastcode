@@ -22,6 +22,8 @@ Each example runs in a separate Web Worker. Blasto gives the example its inputs 
 
 For a server example, [run the live greeting](https://blasto.dev/cloudflare/). A Cloudflare Worker runs the Blasto function on each request. The browser uses JavaScript to display the answer.
 
+**Latest source after 0.4.0 only.** Want your own web page to show **Two rows** for five guests? The [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser) lets JavaScript call `shop.seating(5)` on the visitor’s device. Follow **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md) to build the two files with `--emit=browser`.
+
 ## Run your first file
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.4.0`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.

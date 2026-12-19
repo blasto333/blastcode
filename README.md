@@ -128,6 +128,19 @@ target/release/blasto website/home.blasto
 
 The tests check links and special characters. The second command prints the page. To make your own page, try a [shop heading](docs/language/syntax.md#build-a-web-page) or [a list of shops](examples/shops.blasto). Write `<h1>{{ shop }}</h1>` in `html.template`. Blasto checks the name and escapes the text so **Tea & Cake** displays as written.
 
+### Call Blasto from JavaScript
+
+Five guests need **Two rows**. In the [ticket desk example](examples/browser/), change the guest count and the answer updates immediately, even offline after the page loads. Only the price button asks the server for an answer.
+
+```js
+import { Blasto } from "./seat-kit/blasto.mjs";
+
+const shop = await Blasto.load();
+const rows = shop.seating(5); // "Two rows"
+```
+
+**Development checkout after 0.4.0.** [Build the two files](docs/language/cli.md#call-blasto-from-javascript) with `--emit=browser --function seating`. JavaScript loads `program.wasm` once and calls the Blasto function on your device.
+
 ## Build and inspect
 
 Use the same `main.blasto` with any installed compiler. Check for errors, build an optimized executable, or inspect the generated assembly.

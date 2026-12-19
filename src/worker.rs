@@ -103,7 +103,9 @@ pub fn compile(
     fs::rename(program, directory.join("program.wasm"))?;
     fs::write(
         directory.join("worker.mjs"),
-        ADAPTER.replace("__BLASTO_ROUTES__", &metadata),
+        ADAPTER
+            .replace("__BLASTO_WASI__", include_str!("wasi.mjs.template"))
+            .replace("__BLASTO_ROUTES__", &metadata),
     )?;
     fs::write(directory.join("routes.json"), metadata + "\n")?;
     fs::write(directory.join("wrangler.jsonc"), CONFIG)?;

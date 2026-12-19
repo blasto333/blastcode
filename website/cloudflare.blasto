@@ -106,6 +106,24 @@ fn place(number: str, title: str, detail: str) -> str {
         <p>{{ detail }}</p>""")
 }
 
+fn browser_example() -> str {
+    let example = """import { Blasto } from './seat-kit/blasto.mjs';
+const shop = await Blasto.load('/seat-kit/program.wasm');
+shop.seating(5); // 'Two rows'""";
+    text.join([
+        """      <details class="source" id="browser-example">
+        <summary>Call a Blasto function from JavaScript</summary>
+        <p>Five guests need two rows. The browser works that out on your device. The server calculates the ticket price only when you ask for it.</p>
+        """,
+        html.template("<pre><code>{{ example }}</code></pre>"),
+        """
+        <p><strong>Source preview after 0.4.0.</strong> Build a trusted <code>!pure</code> function with <code>--emit=browser --function seating</code>. Blasto creates the WebAssembly file and the JavaScript loader used above.</p>
+        <a href="https://github.com/blasto333/blasto/tree/main/examples/browser">Try the seating example on your computer</a>
+      </details>
+"""
+    ])
+}
+
 fn guide() -> str {
     text.join([
         """    <section class="block" aria-labelledby="ways">
@@ -127,7 +145,9 @@ fn guide() -> str {
           <a href="/#examples">Try the browser demos</a>
         </article>
       </div>
-      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
+""",
+        browser_example(),
+        """      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
     </section>"""
     ])
 }

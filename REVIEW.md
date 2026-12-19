@@ -26,6 +26,12 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## Call a Blasto function from JavaScript after 0.4.0
+
+- In the [ticket desk](examples/browser/), `shop.seating(5)` returns **Two rows**. The compiler generates `blasto.mjs` and `program.wasm` from one selected `!pure` helper. It checks the original `main` but the page never calls it. Files with server routes are rejected.
+- JavaScript checks inputs and matches the function name and types against a WebAssembly custom section. This catches a mismatched interface. Use trusted builds only. Each synchronous call starts a fresh WASI instance and reads one result. Heavy work can block the page. Measure repeated calls before adding direct WebAssembly exports or background execution.
+- [Node checks](tests/browser.mjs) cover native agreement, types, limits, wrong files, overflow and recovery. In Chromium at desktop and phone widths the page downloaded one seating module. Changing the count worked offline. The price button alone requested a quote and five tickets cost $20. The server source and compiled Worker stayed outside the public folder. The three existing blasto.dev demos retain their own isolated runner.
+
 ## Live Cloudflare example
 
 [The guide](https://blasto.dev/cloudflare/) demonstrates all three paths. [Blasto builds the page](website/cloudflare.blasto). Clicking **Run on Cloudflare** requests a greeting from [a single server function](website/greeting.blasto). The cart stays in a separate browser worker. The [server adapter](website/edge.mjs) passes only the UTC hour to the compiled function. It returns the text with a timestamp and an optional Cloudflare data center code. Public inputs cannot set the hour or supply code. The response requests no caching.
