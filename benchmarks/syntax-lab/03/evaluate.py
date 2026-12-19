@@ -401,6 +401,8 @@ def main():
     parser.add_argument("--edit-review", type=Path)
     parser.add_argument("--edit-validation", type=Path)
     args = parser.parse_args()
+    if experiment.read_json(experiment.PLAN) != experiment.frozen_plan():
+        parser.error("the current suites, requests or scoring differ from the frozen protocol")
     if args.action == "preflight":
         emit_jsonl(preflight())
         return
