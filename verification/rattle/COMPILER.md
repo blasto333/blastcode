@@ -2,7 +2,7 @@
 
 **Long-term goal.** Write a Blasto compiler in [Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and prove that compiling a program preserves what it means. If a program prints the total for two $3 mugs, its executable should print $6. If a number is too large, the executable must follow the same overflow rule as the language.
 
-**Today.** The [cart experiment](README.md) extracts the calculation from a Blasto helper and its generated Rust. Eleven proofs check those calculations and two ways of detecting overflow in a math model. We still trust the extractor, the mapping to whole numbers and the proof tools. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
+**Today.** The [cart experiment](README.md) extracts the calculation from a Blasto helper and its generated Rust. Seventeen proofs check those calculations and three ways of detecting overflow in a math model. We still trust the extractor, the mapping to whole numbers and the proof tools. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
 
 ## What we would have to prove
 
@@ -20,7 +20,7 @@
 | Browser WebAssembly and Workers | No cart proof or execution in this job. | Define the host interface and its guarantees, then test and prove each path. |
 | Other processors and operating systems | No target-specific evidence in this job. | Specify and verify each target separately. |
 
-These build comparisons use the same Rust toolchain on both sides in one job. A shared bug can survive both builds. The proof of checked multiplication uses ordinary whole numbers and a chosen limit. It returns the exact product up to that limit and no result above it. Splitting the product into high and low parts and checking for a nonzero high part gives the same decision. Both checks are written in AnTT. No proof connects these operations to registers, flags or machine instructions yet. We still need to prove that the generated code implements it and that an overflow actually stops the program with the specified error on each target.
+These build comparisons use the same Rust toolchain on both sides in one job. A shared bug can survive both builds. The proof of checked multiplication uses ordinary whole numbers and a chosen limit. It returns the exact product up to that limit and no result above it. Splitting the product into high and low parts and checking for a nonzero high part gives the same decision. A third check divides the limit by the item count to find the highest safe price. An empty cart allows every valid price. We prove the three checks agree for 32-bit inputs in AnTT. The Python test code uses the price rule but remains outside the proof. No proof connects these operations to registers, flags or machine instructions yet. We still need to prove that the generated code implements it and that an overflow actually stops the program with the specified error on each target.
 
 ## When we can claim verification
 
