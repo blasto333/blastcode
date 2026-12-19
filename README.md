@@ -21,7 +21,7 @@ Blasto source files use `.blasto`. A new project starts at `src/main.blasto`.
 With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
 
 ```sh
-cargo install --git https://github.com/blasto333/blasto --locked
+cargo install blasto --version 0.2.0 --locked
 blasto doctor
 blasto new hello
 cd hello
@@ -123,7 +123,7 @@ See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [crates.io](https://crates.io/crates/blasto) | Use the Git install above until the 0.2.0 crate is available. |
+| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.0 --locked`. |
 | [npm](packaging/npm/) | The npm release is still at 0.1.0. Use Cargo or Homebrew for 0.2.0. |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
