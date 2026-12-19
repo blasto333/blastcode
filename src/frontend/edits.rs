@@ -75,6 +75,38 @@ impl Parser<'_> {
         true
     }
 
+    // Match only two unescaped ASCII characters. Consume no comments or
+    // newlines and leave the original parser's string rules unchanged.
+    pub(super) fn suggest_char_replace(&mut self, name: &str, start: usize) -> bool {
+        let Some(receiver) = name.strip_suffix(".replace") else {
+            return false;
+        };
+        if self.edits.len() > LIMIT || self.offset() != start + name.len() + 1 {
+            return false;
+        }
+        let Some((from, rest)) = quoted_char(self.rest) else {
+            return false;
+        };
+        let Some(rest) = rest.strip_prefix(',') else {
+            return false;
+        };
+        let Some((to, rest)) = quoted_char(rest.trim_start_matches(' ')) else {
+            return false;
+        };
+        let Some(rest) = rest.strip_prefix(')') else {
+            return false;
+        };
+        self.rest = rest;
+        self.skip();
+        self.edits.push(Edit {
+            start,
+            end: self.token_end,
+            replace: format!(r#"text.replace({receiver}, "{from}", "{to}")"#),
+            call: Some(name.to_owned()),
+        });
+        true
+    }
+
     pub(super) fn suggest_call(&mut self, name: &str, start: usize) {
         // One extra candidate marks an over-budget file. The whole
         // proposal still has to pass type checking after filtering.
@@ -144,6 +176,15 @@ impl Parser<'_> {
             });
         }
     }
+}
+
+fn quoted_char(text: &str) -> Option<(char, &str)> {
+    let rest = text.strip_prefix('\'')?;
+    let value = rest.chars().next()?;
+    if !matches!(value, ' '..='~') || matches!(value, '\'' | '"' | '\\') {
+        return None;
+    }
+    Some((value, rest[1..].strip_prefix('\'')?))
 }
 
 fn join_operand(value: &str) -> bool {

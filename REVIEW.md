@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Keep spaces in labels
+
+On [16 new requests](benchmarks/open-model/SPACING.md), putting spaces inside quoted labels improved the untuned model’s first answers from 3 to 8 complete programs. After one compiler pass the scores went from 4 to 13. The same comparison with text LoRA went from 4 to 8 first and 4 to 12 after compiler help. One LoRA answer ran out of tokens. Keep the adapter optional.
+
+After seeing two failures, we added one opt-in suggestion for `name.replace('_', ' ')`. It suggests `text.replace(name, "_", " ")` on a copy. Both arguments must be single printable ASCII characters without escapes or quotes. Keep named helpers, comments and tests intact. The original file still fails to parse and the compiler must check the whole proposed copy. The preview solved two more known cases, reaching 15 of 16 on the untuned answers with spaces inside quotes. It still missed a word. Test on new problems before drawing a broader conclusion.
+
+All 80 reference inputs passed on Linux and WASI. We reviewed all 64 first replies and the compiler edits before execution. The [offline checks](benchmarks/open-model/test_labels.py) reconstruct both compiler versions’ copies, check all prompt and reply hashes and compare the saved scores without contacting a model or executing a reply.
+
 ## Help a model follow exact instructions
 
 Source preview after 0.4.0. An unknown `name.lower()` or `name.upper()` can now suggest a call to `text.lower(name)` or `text.upper(name)`. These change ASCII letters. They preserve the existing library, namespace and control flow rules. The compiler checks the entire proposed copy. Tests cover declared helpers, comments, extra arguments, wrong types, UTF-8 and unrelated errors.

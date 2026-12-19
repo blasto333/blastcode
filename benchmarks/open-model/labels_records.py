@@ -1,4 +1,4 @@
-"""Pack labels trial evidence or restore it to a new directory. Never execute replies."""
+"""Pack label or spacing trial evidence or restore it to a new directory. Never execute replies."""
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ from correct import apply_edits
 from score import source
 
 HERE = Path(__file__).resolve().parent
+SPACING = ("separate", "literal", "separate-adapter", "literal-adapter")
 GUIDES = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
           "write-baseline": "labels-public", "write-guide": "text-v2",
           "write-quoted": "text-v2", "write-adapter": "text-v2"}
@@ -17,14 +18,18 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs():
-    for run, context in GUIDES.items():
-        suite = HERE / ("labels-reading.json" if run.startswith("read-") else "labels-writing.json")
+def runs(spacing=False):
+    study = "spacing" if spacing else "labels"
+    guides = dict.fromkeys(SPACING, "text-v2") if spacing else GUIDES
+    for run, context in guides.items():
+        suite = HERE / (study + ("-reading.json" if run.startswith("read-") else "-writing.json"))
         ids = [task["id"] for task in json.loads(suite.read_bytes())]
         if not all(re.fullmatch("[a-z0-9_-]+", key) for key in ids):
             raise ValueError("Invalid fixture ID")
         guide = (HERE / "contexts" / (context + ".txt")).read_bytes()
-        versions = ["before", "after"] if run in ("write-baseline", "write-guide", "write-quoted") else []
+        versions = ["after", "preview"] if spacing else []
+        if run in ("write-baseline", "write-guide", "write-quoted"):
+            versions = ["before", "after"]
         yield run, ids, guide, versions
 
 
@@ -47,8 +52,8 @@ def reading(rows):
     return {"rows": rows, "correct": sum(r["success"] for r in rows), "total": len(rows)}
 
 
-def pack(root):
-    for run, ids, guide, versions in runs():
+def pack(root, *, spacing=False):
+    for run, ids, guide, versions in runs(spacing):
         reports = {}
         for name in [run] + [run + "-" + v for v in versions]:
             path = root / name / "llms.txt"
@@ -79,9 +84,9 @@ def pack(root):
             yield encode(record)
 
 
-def unpack(stream, root):
+def unpack(stream, root, *, spacing=False):
     root.mkdir()
-    for run, ids, guide, versions in runs():
+    for run, ids, guide, versions in runs(spacing):
         records = [json.loads(stream.readline()) for _ in ids]
         for v in [""] + versions:
             folder = root / (run + "-" + v if v else run)
@@ -108,11 +113,12 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=["pack", "unpack"])
     parser.add_argument("src", type=Path)
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
     if args.action == "pack":
-        data = b"".join(pack(args.src))
+        data = b"".join(pack(args.src, spacing=args.spacing))
         with args.dest.open("xb") as stream:
             stream.write(data)
     else:
         with args.src.open("rb") as stream:
-            unpack(stream, args.dest)
+            unpack(stream, args.dest, spacing=args.spacing)

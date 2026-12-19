@@ -1,12 +1,14 @@
 """Check saved evidence and train/test separation without a model or program execution."""
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
 import generate
 import labels_records
 import labels_summary
+import spacing_summary
 
 HERE = Path(__file__).resolve().parent
 
@@ -29,6 +31,34 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 labels_summary.study(root)
 
+    def test_spacing_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "trials"
+            records = HERE / "spacing-records.jsonl"
+            with records.open("rb") as stream:
+                labels_records.unpack(stream, root, spacing=True)
+            self.assertEqual(b"".join(labels_records.pack(root, spacing=True)), records.read_bytes())
+            self.assertEqual(spacing_summary.study(root), json.loads((HERE / "spacing-results.json").read_bytes()))
+
+            # Replacing the first reply must invalidate the comparison.
+            path = root / "literal-adapter" / "campsite.json"
+            path.write_bytes((root / "separate-adapter" / path.name).read_bytes())
+            with self.assertRaises(ValueError):
+                spacing_summary.study(root)
+
+    def test_only_spacing_changes(self):
+        tasks = json.loads((HERE / "spacing-writing.json").read_bytes())
+        groups = ("before", "after", "between", "around")
+        changes = ("upper", "lower", "trim", "replace")
+        self.assertCountEqual([(t["group"], t["change"]) for t in tasks],
+                              [(group, change) for group in groups for change in changes])
+        for task in tasks:
+            control = generate.writing_prompt(task)
+            expected = control.replace('", one space,', ' ",')
+            expected = re.sub(r', one space, (then )?"', r', \1" ', expected)
+            self.assertNotEqual(expected, control)
+            self.assertEqual(generate.writing_prompt(task, literal=True), expected)
+
     def test_quote_only_the_named_words(self):
         request = {"id": "example", "task": "Print open or full.", "words": ["open", "full"]}
         self.assertEqual(generate.writing_prompt(request, True),
@@ -40,12 +70,12 @@ class Labels(unittest.TestCase):
 
     def test_distinct_programs(self):
         seen = set()
-        for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing"):
+        for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing", "spacing-writing"):
             for row in json.loads((HERE / (filename + ".json")).read_bytes()):
                 key = row["source"].strip()
                 self.assertNotIn(key, seen, filename)
                 seen.add(key)
-                if filename == "labels-writing":
+                if filename in ("labels-writing", "spacing-writing"):
                     self.assertEqual(len(row["cases"]), 5)
                     self.assertEqual(len({tuple(args) for args, _ in row["cases"]}), 5)
 

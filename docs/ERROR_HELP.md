@@ -47,6 +47,8 @@ To turn `"Jo"` into `"JO"`, use `text.upper(name)`. For `"jo"`, use `text.lower(
 
 A call such as `name.upper()` looks for a separate function in a namespace. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.
 
+Use `text.replace(name, "_", " ")` to turn `"Blue_Sky"` into `"Blue Sky"`. If a model writes `name.replace('_', ' ')`, the preview can suggest the corrected call. Blasto still requires double quotes for text.
+
 ## Missing `in`
 
 Put `in` after the name you give each item. Use `for price in prices` for a list or `for seat in 1..4` for seats 1, 2 and 3.

@@ -1682,6 +1682,14 @@ impl<'a> Parser<'a> {
             self.template_loops |= template.loops;
             return Ok(template.rust);
         }
+        if self.collect_edits
+            && builtin.is_none()
+            && self.rest.starts_with('\'')
+            && self.suggest_char_replace(name, self.source.len() - start.len())
+        {
+            // Recovery output is discarded. Only the rechecked source copy may compile.
+            return Ok(String::new());
+        }
         self.list_ops |= builtin.is_none() && name == "len";
         if self.mode == Mode::Documentation && builtin.is_none() {
             self.calls.push(name.to_owned());
