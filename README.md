@@ -6,6 +6,22 @@
 
 **Try the 0.2.0 compiler.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. Model-assisted optimization and repair are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
 
+## Run a single file
+
+With the [compiler built from source](#install-from-source), save this as `main.blasto` in any directory.
+
+```text
+fn main() {
+    print("Hello, Blasto!")
+}
+```
+
+```sh
+blasto main.blasto
+```
+
+This compiles and runs the file without creating a project. Use `blasto main.blasto --release` for an optimized build. Published versions through 0.2.0 use `blasto run main.blasto`. Both forms work in the source build.
+
 ## Install with Cargo
 
 Blasto source files use `.blasto`. A new project starts at `src/main.blasto`.

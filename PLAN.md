@@ -547,6 +547,8 @@ blasto run
 
 The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). The [npm package](https://www.npmjs.com/package/blasto) remains on 0.1.0. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
 
+**Single-file execution on main.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`. Update the website examples when a published compiler supports the shorthand.
+
 ### Distribution priorities
 
 | Priority | Channel | Next step |

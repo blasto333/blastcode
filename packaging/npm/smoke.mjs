@@ -48,6 +48,7 @@ try {
   assert.equal(check('--version'), 'blasto ' + version)
   check('new', 'hello')
   assert.equal(check('run', 'hello/src/main.blasto'), 'Hello, Blasto!')
+  assert.equal(check('hello/src/main.blasto'), 'Hello, Blasto!')
   assert.equal(run('unknown-command').status, 1)
 
   if (!standalone) {

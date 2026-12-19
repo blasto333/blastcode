@@ -69,6 +69,36 @@ fn fresh_project_build_run_and_rebuild() {
 }
 
 #[test]
+fn source_path_is_shorthand_for_run() {
+    let work = Work::new();
+    let file = "main.blasto";
+    fs::write(work.0.join(file), include_str!("../examples/hello.blasto")).unwrap();
+    let expected = work.ok(&["run", file]);
+    assert_eq!(work.ok(&[file]), expected);
+    assert_eq!(work.ok(&[file, "--release"]), expected);
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
+fn source_path_rejects_missing_input_and_extra_arguments() {
+    let work = Work::new();
+    let file = "main.blasto";
+    let missing = work.output(&[file]);
+    assert!(!missing.status.success());
+    assert_eq!(missing.stderr, work.output(&["run", file]).stderr);
+
+    fs::write(work.0.join(file), include_str!("../examples/hello.blasto")).unwrap();
+    for extra in ["--json", "--emit=asm", file] {
+        let result = work.output(&[file, extra]);
+        assert!(
+            !result.status.success() && result.stdout.is_empty(),
+            "{extra}"
+        );
+        assert!(String::from_utf8_lossy(&result.stderr).contains(extra));
+    }
+}
+
+#[test]
 fn reports_source_lines_in_json() {
     let work = Work::new();
     for (snippet, code) in [
@@ -167,6 +197,7 @@ fn accepts_only_blasto_and_protects_existing_sources() {
     assert_eq!(work.ok(&["run", "hello.blasto"]), "Hello, Blasto!\n");
     for file in ["other.txt", "upper.BLASTO", "hello.blasto.txt", "hello"] {
         fs::write(work.0.join(file), sample).unwrap();
+        assert!(!work.output(&[file]).status.success(), "{file}");
         for command in ["check", "build", "run"] {
             let result = work.output(&[command, file]);
             assert!(!result.status.success());

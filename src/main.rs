@@ -14,6 +14,7 @@ const HELP: &str = "\
 Blasto compiler
 
 Usage:
+  blasto <file.blasto> [--release]         Compile and run a single file
   blasto new <directory>                   Create a project with src/main.blasto
   blasto doctor                            Check the native compiler and linker
   blasto check [file] [--json]             Parse and type-check
@@ -23,6 +24,10 @@ Usage:
 
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
+
+fn is_source(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| ext == "blasto")
+}
 
 #[derive(Default)]
 struct Options {
@@ -71,7 +76,7 @@ impl Options {
         opt.source = source
             .unwrap_or_else(|| "src/main.blasto".to_owned())
             .into();
-        if opt.source.extension().is_none_or(|ext| ext != "blasto") {
+        if !is_source(&opt.source) {
             return Err("expected a .blasto source file".into());
         }
         Ok(opt)
@@ -125,8 +130,11 @@ fn main() -> ExitCode {
 }
 
 fn cli() -> Result<ExitCode, String> {
-    let mut args = env::args().skip(1);
-    let command = args.next().unwrap_or_else(|| "--help".into());
+    let mut args = env::args().skip(1).peekable();
+    let command = match args.peek() {
+        Some(file) if !file.starts_with('-') && is_source(Path::new(file)) => "run".into(),
+        _ => args.next().unwrap_or_else(|| "--help".into()),
+    };
     match command.as_str() {
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
