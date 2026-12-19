@@ -1,0 +1,159 @@
+{
+  "goal": "Can fixed function declarations from the brief help small models write working helper programs?",
+  "branch": "codex/syntax-headers",
+  "base": "dac584fbe7171dfe3404a7cc057859ced93ba327",
+  "compiler": "6f5de05a8d5d25ccc06775b45faee0e61cfea826",
+  "binary_sha256": "8caa405c5cd37a0510422679f72de558111a7f8647b3e8a29f24e7616de9fbba",
+  "selection": "All 16 new tasks from two independent authors, 8 in each file. Four text and four other tasks from each author. No model calls before task selection. The primary outcome is complete programs. Do not pool with the pilot or training.",
+  "local": {
+    "runtime": "llama.cpp b8076, one slot, 4096 context, 4 CPU threads, no adapter, Q4_K_M",
+    "server_archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "qwen": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "smol": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33"
+  },
+  "intervention": "One answer per task and model in free and fixed declarations conditions. Same prompt, same four examples, same 384-token limit, same seed, no feedback, retries or compiler edits. Use the existing grammar generator unchanged. Run Qwen free then headers, Smol headers then free. Keep failed or incomplete replies. Each task gets an independent chat.",
+  "review": "Manually inspect each answer. Execute reviewed Blasto only in disposable offline isolation, bounded resources, no secrets, no repository. Use the same compiler for both arms. Never execute a reply in CI.",
+  "scoring": "Remove at most one complete outer Markdown fence per open-model/score.py. Report builds and main input types, helper declaration, all five native and WASI outcomes, and finished replies separately. Complete requires all five outcomes on both targets, correct signatures, any included tests, and actual calls using the requested inputs in order with the result printed. Count truncation and all failures. No retries or compiler suggestions. Report paired changes, token counts including failures and each model separately.",
+  "decision": "Report paired changes for each model and author group. Recommend an optional follow-up only if gains in complete programs repeat for both models overall with no target disagreements. Give no credit for declarations alone. No production change, training or retuning on these tasks.",
+  "pins": {
+    "fixtures": {
+      "guide": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "a.json": "29606bfd085259047a14fc029b2bd8677315d4a127db1ef21afeb6e3504cfac8",
+      "b.json": "6caa9c7bedeb7b2e931de0a6c1ce0e0d07b5b1434ef879ef68f18ab7b16a2063"
+    },
+    "requests": {
+      "qwen": {
+        "a-ridesharetag": {
+          "free": "d1d12c12b4f09323830af7601deb44c76be087d72d7d9a7673c1ab51a0c578dc",
+          "headers": "dd75db9daab7210f9ed659baa3d1a98a23a30306fd42c61ec0d6813648861e64"
+        },
+        "a-marketboard": {
+          "free": "8798435ec76747dbde13ff1933dacbcfacc487be17c311957e15eb1af684d6d4",
+          "headers": "4546124dd68103d3afd05664ab94898e06dc3d222a098a651c915dc3c30fb915"
+        },
+        "a-sewinglot": {
+          "free": "2eec493740970ee74fa78bceb42851b650214807c42a654d072cbd335b4dc6d9",
+          "headers": "2cda12241b473e2ac86ab6a50dd951d460a96018c0b1092093ba7b9c8dd8f015"
+        },
+        "a-curbside": {
+          "free": "58e88fe273e855fcf58ede4c503532a70b55c33657ccd94621cb7d1d168b7f22",
+          "headers": "842d66051210782958d81751574fdc8d4f763839038ddb121629438fa8124b4c"
+        },
+        "a-seedcalendar": {
+          "free": "064269a809ca1b5ef5bc84667c1c7b12f706fe585c18e0a58747c5bfb9a2e645",
+          "headers": "23b90601342b02ebadb58b9eca8c0666d98a2783f23bd6c391265088a232edcd"
+        },
+        "a-cupcaketrays": {
+          "free": "ce83773f1c7a7afde13f7d277e306cc11c42e4bd292930c0192cdee040d5f041",
+          "headers": "3ef1fae85039110ff14dd9ab288db39480354609d9935b1427d73db8e1e2b394"
+        },
+        "a-clubfloat": {
+          "free": "731b1929caf9e988771d54d056290a1814566f51853725c6d8904ff12bcff85a",
+          "headers": "c9ead5f4d3d6cb69c82bea1724e672bb4b19ab3c8a8de4fb1937145fab0dbb66"
+        },
+        "a-washline": {
+          "free": "a6005089695c55022cacb8c63c3a2ea59fb79f75c3c8976746d88e294ca37ef1",
+          "headers": "4c1f25ea258f2f028473691bd83a4cedfa3ef3f47848662585b438b1b0f61f1c"
+        },
+        "b-b01": {
+          "free": "a13aff1ef8f4a7d832d9155019c0ab1835d252706b61fbfb08a9a8be068a5d98",
+          "headers": "395b2c0bc2b4f331d6a2c112d84da4eb17381ccc5d5872d0c577e746e697155d"
+        },
+        "b-b02": {
+          "free": "6a2ad64a4b2210e6b716995a287ee6ac039cb3e74cb1e0bfa74968b8821ab0bb",
+          "headers": "efd9edceee82767d790dfc33898d0646bdb77587fd3dbab1cef4c4a4a14249e5"
+        },
+        "b-b03": {
+          "free": "9945ec504e9a7a9008261a10a3ff9bab75f6744e5b6e310b074768a3909dcc30",
+          "headers": "3808714cf9e8f90be8aca0e8cf71709711d017b4b63344eb5ce9c10c2a18b4ae"
+        },
+        "b-b04": {
+          "free": "1856f0a4933f37ba5361094ea8c417d2ffe742e5a8d94c5bd50de0ca56fc9ed5",
+          "headers": "11e07508385414aa103acf797279285ba67e487e09f642a3d321de68ba1b0d83"
+        },
+        "b-b05": {
+          "free": "473c4d871f06097e2060ab20f80a77228bb1a217a39634f7f3e4be8662c9a696",
+          "headers": "2aad246c7f5f7309d03c89741a0fc88b4b59623c9e7de537b92475c68b4549e7"
+        },
+        "b-b06": {
+          "free": "65caca52deabcfde421d6955fa53b1e87df3270e789aeaf761e0b917ce97f98c",
+          "headers": "426ebdf9d9b5e2c4e93111ecd5837ce843904952ccaabc7ca48c90e21bd4db7a"
+        },
+        "b-b07": {
+          "free": "af336357a66b18480de5e2b423666010488ab98a7e775aa5f21bfe4d9c94716f",
+          "headers": "32ca165f668a2ac1cb20a6a5606199cccb2ff7c34532a5b163f340cba95d0fbb"
+        },
+        "b-b08": {
+          "free": "a3c334e81aaf82252649bdf441a58da741c4df6eb12e23d22ccbf153a528ad70",
+          "headers": "fc441980e0cd3d40bf2cc4efcf9fb07d3c79f2d9199c5a12553d220c099e82b3"
+        }
+      },
+      "smol": {
+        "a-ridesharetag": {
+          "free": "d6ba0c6156951dc1692452d866610eebc297fd06f8ed7fe7cdd69ea4522e2e6a",
+          "headers": "2ee89b7bc4093f15e43f825eeadb8f4606efbcd09b7cd23b9c1f8fd7112519b8"
+        },
+        "a-marketboard": {
+          "free": "4bd0f47686357976513dc89c1dc8a59b3d8adaa06bf816577372e0b28dd2bc1e",
+          "headers": "66a0748f8515aa48a61a13065a99ea19ab24d76181166e8c2224a87fbbd68128"
+        },
+        "a-sewinglot": {
+          "free": "efcbb5cf2ea4a682c3191f67bae54e38b3643986179112d69c51764cc4d35d02",
+          "headers": "6871a6c6290704cb3fe2baceaa4bc7f97dd9a4ab5ab057548ea1a85c5d7a4839"
+        },
+        "a-curbside": {
+          "free": "268d6c95a1f6c941f01edc5040cd1a0f8c61d4fc4e129240dcfdd8826be22d7f",
+          "headers": "aa27612d48e14b987b7607f944ba13f03b670605d14b1f5fb5b9306a16190e5a"
+        },
+        "a-seedcalendar": {
+          "free": "642a765dcababcfc2d5b15bdab544f51888ca5fdd7a29d47cdd2cac80a3cda32",
+          "headers": "b19292a56ea144172bb7fc771747857ea8beee83deb76c324c5e5f1b60e7e97a"
+        },
+        "a-cupcaketrays": {
+          "free": "3d0bc496eab9289571b93dee468a36009499cb5e18aa01c9543d6e885f388916",
+          "headers": "d1cc956b73f8a4ec9bd4d9472affbbd18f199a4a081fcc6e0eeddd7b0ac789a7"
+        },
+        "a-clubfloat": {
+          "free": "1512abbc0f20cb23fc88146cf27ed5145796b3d4b5727f7288d65b3dbd730e96",
+          "headers": "36e9c76982a9c284f26316fbdb9e3bc28675d63e76ad7e0d00b9dd9ff135624e"
+        },
+        "a-washline": {
+          "free": "74fbca78d7f8a97b8f0c941e7cdb8f585135f00d43b89e9e86364889a3b47b32",
+          "headers": "20f273d42cb6b0afa55cf5d02d5ca039baecd9e8eec3fb7568cd4d127e58bff2"
+        },
+        "b-b01": {
+          "free": "ea73421745e6bd7cecde10ea2e5f02c7fba1dc1700bd78b5a307be7026f9e9e4",
+          "headers": "93b0695ae42a7037c131b66bd34299ade02b320cffb87d3788fe1beb196f0c72"
+        },
+        "b-b02": {
+          "free": "7acbfeceba0cfbbaa1cbb11af3ad5048d94ba6b784a8250b4140d30cf25eba4d",
+          "headers": "20588d42a6b096eb5c85e9e69e6cf70b85d8564957335bd7398160c841f56551"
+        },
+        "b-b03": {
+          "free": "0b07689ff3fb6ce9633ef397c0d0c5e090ff2db085cc8f9b441de58bdf51eb3b",
+          "headers": "5aa0ac00782fd95419acde2c74660ad49ccbabd973514fc862343a1661541ad7"
+        },
+        "b-b04": {
+          "free": "6b41e51e1f15c05ca2b172126b64f26133543b255e86cf448e22be4aa29aff9a",
+          "headers": "b4be08f94596db655060428eca15ab181784850988c7b95a38ef98f9b96c6752"
+        },
+        "b-b05": {
+          "free": "22cf42ed3bd6ce102450f986213a5a99f966846f70a54b394f096cac07a2813d",
+          "headers": "11f5a8a95613ff7da9cf2b11823cee0069e28e6d0e7d4ec98b918edfe3902958"
+        },
+        "b-b06": {
+          "free": "f269635e180ebd5a772756b83f53901c90b13a1f0fdf4507d3445547355b40fd",
+          "headers": "b9749a294cf94f89d33534fe48202b3816bd924a18b31ad4643f08261d5356dd"
+        },
+        "b-b07": {
+          "free": "0276276f070fb513ff07c52fe86e4eca5f0578610b4514762066767c8ea4a34a",
+          "headers": "78b6ce1a8c384e2150f2e0c090de249e2796f906ebc3b641f7176ad5d02ba9b7"
+        },
+        "b-b08": {
+          "free": "5351a455d0054b625440acecfc243f9e78146fac01194db1d0ae4426d49eb903",
+          "headers": "3cc5f3e4a45c4a5e861c433cdb930445959933765d10c2307096e9a0857a002f"
+        }
+      }
+    }
+  }
+}

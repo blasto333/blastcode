@@ -69,7 +69,12 @@ def grammar(brief):
             r'ws ::= [ \t\n]*' + "\n")
 
 
-def tasks():
+def tasks(confirm=False):
+    if confirm:
+        for filename in ("a", "b"):
+            for row in json.loads((HERE / "confirm" / f"{filename}.json").read_bytes()):
+                yield filename + "-" + row["id"], row
+        return
     for filename in SUITES:
         for task in json.loads((BENCH / filename).read_bytes()):
             if task["group"] == "helpers":
@@ -85,12 +90,18 @@ def request(model, brief, controlled):
     return json.dumps(body).encode("ascii")
 
 
-def manifest():
-    items = list(tasks())
+def manifest(confirm=False):
+    items = list(tasks(confirm))
+    files = {"guide": digest((BENCH / GUIDE).read_bytes())}
+    if confirm:
+        for name in ("a.json", "b.json"):
+            files[name] = digest((HERE / "confirm" / name).read_bytes())
     if len(items) != 16 or len(dict(items)) != 16:
         raise ValueError("Expected 16 distinct exercises")
     return {
-        "fixtures": {path: digest((BENCH / path).read_bytes()) for path in (*SUITES, GUIDE)},
+        "fixtures": files if confirm else {
+            path: digest((BENCH / path).read_bytes()) for path in (*SUITES, GUIDE)
+        },
         "requests": {
             model: {pair: {arm: digest(request(model, task["task"], arm == "headers"))
                            for arm in ("free", "headers")} for pair, task in items}
@@ -99,9 +110,10 @@ def manifest():
     }
 
 
-def check():
-    protocol = json.loads((HERE / "protocol.json").read_bytes())
-    if manifest() != protocol["pins"]:
+def check(confirm=False):
+    folder = HERE / "confirm" if confirm else HERE
+    protocol = json.loads((folder / "protocol.json").read_bytes())
+    if manifest(confirm) != protocol["pins"]:
         raise ValueError("Exercise or request changed")
 
 
@@ -124,11 +136,12 @@ def ask(body):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--confirm", action="store_true", help="Use the independent tasks")
     parser.add_argument("--model", choices=MODELS)
     parser.add_argument("--arm", choices=["free", "headers"])
     parser.add_argument("--collect", type=Path, help="Write new answers from a local model")
     args = parser.parse_args()
-    check()
+    check(args.confirm)
     if not args.collect and not (args.model or args.arm):
         print("16 briefs, 64 pinned requests, no inference")
         return
@@ -136,7 +149,7 @@ def main():
         parser.error("Use --collect, --model and --arm together")
     controlled = args.arm == "headers"
     with args.collect.open("x", encoding="utf-8", newline="\n") as out:
-        for pair, task in tasks():
+        for pair, task in tasks(args.confirm):
             body = request(args.model, task["task"], controlled)
             answer = ask(body)
             row = dict(pair=pair, grammar=digest(grammar(task["task"]).encode()) if controlled else None,

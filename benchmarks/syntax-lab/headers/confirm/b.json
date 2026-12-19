@@ -1,0 +1,362 @@
+[
+  {
+    "id": "b01",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking title (str). Define one pure helper named track_key taking title (str) and returning str. Return the track title with all ASCII letters in lowercase and every other character unchanged. In main, call track_key with the inputs in order and print only its result on one line.",
+    "source": "fn track_key(title: str) -> str !pure {\n    text.lower(title)\n}\n\nfn main(title: str) {\n    print(track_key(title))\n}\n",
+    "helper": "track_key",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "WAVES"
+        ],
+        "waves"
+      ],
+      [
+        [
+          "late night"
+        ],
+        "late night"
+      ],
+      [
+        [
+          "A Side 2!"
+        ],
+        "a side 2!"
+      ],
+      [
+        [
+          "ÉCHO"
+        ],
+        "Écho"
+      ],
+      [
+        [
+          "1984"
+        ],
+        "1984"
+      ]
+    ]
+  },
+  {
+    "id": "b02",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking beat (str) then hits (i64). Define one pure helper named drum_roll taking beat (str) then hits (i64) and returning str. Return the beat repeated hits times with no separator. Assume hits is nonnegative. In main, call drum_roll with the inputs in order and print only its result on one line.",
+    "source": "fn drum_roll(beat: str, hits: i64) -> str !pure {\n    text.repeat(beat, hits)\n}\n\nfn main(beat: str, hits: i64) {\n    print(drum_roll(beat, hits))\n}\n",
+    "helper": "drum_roll",
+    "params": [
+      "str",
+      "i64"
+    ],
+    "cases": [
+      [
+        [
+          "tap",
+          "0"
+        ],
+        ""
+      ],
+      [
+        [
+          "boom",
+          "1"
+        ],
+        "boom"
+      ],
+      [
+        [
+          "ba",
+          "3"
+        ],
+        "bababa"
+      ],
+      [
+        [
+          "x-",
+          "4"
+        ],
+        "x-x-x-x-"
+      ],
+      [
+        [
+          "kick snare",
+          "2"
+        ],
+        "kick snarekick snare"
+      ]
+    ]
+  },
+  {
+    "id": "b03",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking filename (str). Define one pure helper named is_recording taking filename (str) and returning bool. Return true exactly when the filename ends with the case-sensitive suffix \".wav\". In main, call is_recording with the inputs in order and print only its result on one line.",
+    "source": "fn is_recording(filename: str) -> bool !pure {\n    text.ends_with(filename, \".wav\")\n}\n\nfn main(filename: str) {\n    print(is_recording(filename))\n}\n",
+    "helper": "is_recording",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "birds.wav"
+        ],
+        "true"
+      ],
+      [
+        [
+          "birds.WAV"
+        ],
+        "false"
+      ],
+      [
+        [
+          ".wav"
+        ],
+        "true"
+      ],
+      [
+        [
+          "owl.wav.bak"
+        ],
+        "false"
+      ],
+      [
+        [
+          "wav"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "b04",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking tag (str) then airline (str). Define one pure helper named bag_code taking tag (str) then airline (str) and returning str. Remove one exact, case-sensitive copy of the airline code from the start of the luggage tag. Return the remaining text, or the original tag if it lacks that prefix. In main, call bag_code with the inputs in order and print only its result on one line.",
+    "source": "fn bag_code(tag: str, airline: str) -> str !pure {\n    text.strip_prefix(tag, airline)\n}\n\nfn main(tag: str, airline: str) {\n    print(bag_code(tag, airline))\n}\n",
+    "helper": "bag_code",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "BA503",
+          "BA"
+        ],
+        "503"
+      ],
+      [
+        [
+          "SOSO12",
+          "SO"
+        ],
+        "SO12"
+      ],
+      [
+        [
+          "bA503",
+          "BA"
+        ],
+        "bA503"
+      ],
+      [
+        [
+          "20KL",
+          "KL"
+        ],
+        "20KL"
+      ],
+      [
+        [
+          "AZ",
+          "AZ"
+        ],
+        ""
+      ]
+    ]
+  },
+  {
+    "id": "b05",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking minutes (u32). Define one pure helper named practice_blocks taking minutes (u32) and returning u32. Return how many complete 15-minute practice sessions fit in the available minutes. In main, call practice_blocks with the inputs in order and print only its result on one line.",
+    "source": "fn practice_blocks(minutes: u32) -> u32 !pure {\n    minutes / 15\n}\n\nfn main(minutes: u32) {\n    print(practice_blocks(minutes))\n}\n",
+    "helper": "practice_blocks",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "14"
+        ],
+        "0"
+      ],
+      [
+        [
+          "15"
+        ],
+        "1"
+      ],
+      [
+        [
+          "16"
+        ],
+        "1"
+      ],
+      [
+        [
+          "104"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "b06",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking hours (u32). Define one pure helper named clock_hour taking hours (u32) and returning u32. Return the hour on a 24-hour clock after the given number of whole hours have passed since midnight. Midnight is hour 0. In main, call clock_hour with the inputs in order and print only its result on one line.",
+    "source": "fn clock_hour(hours: u32) -> u32 !pure {\n    hours % 24\n}\n\nfn main(hours: u32) {\n    print(clock_hour(hours))\n}\n",
+    "helper": "clock_hour",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "23"
+        ],
+        "23"
+      ],
+      [
+        [
+          "24"
+        ],
+        "0"
+      ],
+      [
+        [
+          "25"
+        ],
+        "1"
+      ],
+      [
+        [
+          "77"
+        ],
+        "5"
+      ]
+    ]
+  },
+  {
+    "id": "b07",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking kilograms (u32) then carrier (bool). Define one pure helper named pet_boarding taking kilograms (u32) then carrier (bool) and returning bool. Return true if the pet weighs at most 8 kilograms and is in a carrier. Return false otherwise. In main, call pet_boarding with the inputs in order and print only its result on one line.",
+    "source": "fn pet_boarding(kilograms: u32, carrier: bool) -> bool !pure {\n    kilograms <= 8 && carrier\n}\n\nfn main(kilograms: u32, carrier: bool) {\n    print(pet_boarding(kilograms, carrier))\n}\n",
+    "helper": "pet_boarding",
+    "params": [
+      "u32",
+      "bool"
+    ],
+    "cases": [
+      [
+        [
+          "1",
+          "true"
+        ],
+        "true"
+      ],
+      [
+        [
+          "8",
+          "true"
+        ],
+        "true"
+      ],
+      [
+        [
+          "8",
+          "false"
+        ],
+        "false"
+      ],
+      [
+        [
+          "9",
+          "true"
+        ],
+        "false"
+      ],
+      [
+        [
+          "10",
+          "false"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "b08",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking celsius (i32) then storm (bool). Define one pure helper named cancel_hike taking celsius (i32) then storm (bool) and returning bool. Return true if a storm is forecast or the temperature is below zero degrees Celsius, or both. Otherwise return false. In main, call cancel_hike with the inputs in order and print only its result on one line.",
+    "source": "fn cancel_hike(celsius: i32, storm: bool) -> bool !pure {\n    storm || celsius < 0\n}\n\nfn main(celsius: i32, storm: bool) {\n    print(cancel_hike(celsius, storm))\n}\n",
+    "helper": "cancel_hike",
+    "params": [
+      "i32",
+      "bool"
+    ],
+    "cases": [
+      [
+        [
+          "-1",
+          "false"
+        ],
+        "true"
+      ],
+      [
+        [
+          "0",
+          "false"
+        ],
+        "false"
+      ],
+      [
+        [
+          "1",
+          "false"
+        ],
+        "false"
+      ],
+      [
+        [
+          "7",
+          "true"
+        ],
+        "true"
+      ],
+      [
+        [
+          "-8",
+          "true"
+        ],
+        "true"
+      ]
+    ]
+  }
+]

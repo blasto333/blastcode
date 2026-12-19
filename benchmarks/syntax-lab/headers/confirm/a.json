@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ridesharetag",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(note: str). Define one !pure helper named needsride with parameters note: str in the same order and result type bool. Return true if the signup note contains the exact tag \"[ride]\" anywhere, including the brackets. Match case and spaces exactly. Otherwise return false. In main, call needsride with the inputs in order and print its result alone.",
+    "source": "fn needsride(note: str) -> bool !pure {\n    text.contains(note, \"[ride]\")\n}\n\nfn main(note: str) {\n    print(needsride(note))\n}\n",
+    "helper": "needsride",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "[ride]"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Mina [ride] after lunch"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Ask for a ride"
+        ],
+        "false"
+      ],
+      [
+        [
+          "[Ride]"
+        ],
+        "false"
+      ],
+      [
+        [
+          "[ride ]"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "marketboard",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(produce: str, divider: str). Define one !pure helper named displaylist with parameters produce: str, divider: str in the same order and result type str. Return the market list with every vertical bar \"|\" in produce replaced by divider. Keep all other characters, including spaces, unchanged. In main, call displaylist with the inputs in order and print its result alone.",
+    "source": "fn displaylist(produce: str, divider: str) -> str !pure {\n    text.replace(produce, \"|\", divider)\n}\n\nfn main(produce: str, divider: str) {\n    print(displaylist(produce, divider))\n}\n",
+    "helper": "displaylist",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "Corn|Peas|Mint",
+          ", "
+        ],
+        "Corn, Peas, Mint"
+      ],
+      [
+        [
+          "Tea",
+          " + "
+        ],
+        "Tea"
+      ],
+      [
+        [
+          "|Figs|",
+          "!"
+        ],
+        "!Figs!"
+      ],
+      [
+        [
+          "Pears||Plums",
+          " / "
+        ],
+        "Pears /  / Plums"
+      ],
+      [
+        [
+          "Red beans | Rice",
+          "&"
+        ],
+        "Red beans & Rice"
+      ]
+    ]
+  },
+  {
+    "id": "sewinglot",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(label: str). Define one !pure helper named dyelot with parameters label: str in the same order and result type str. A yarn label starts with two brand characters. Skip those two characters and return up to the next two characters as the dye lot. Count characters from the left, including spaces. Return an empty string if nothing remains. In main, call dyelot with the inputs in order and print its result alone.",
+    "source": "fn dyelot(label: str) -> str !pure {\n    text.slice(label, 2, 2)\n}\n\nfn main(label: str) {\n    print(dyelot(label))\n}\n",
+    "helper": "dyelot",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "AB47-blue"
+        ],
+        "47"
+      ],
+      [
+        [
+          "CD8"
+        ],
+        "8"
+      ],
+      [
+        [
+          "QZ"
+        ],
+        ""
+      ],
+      [
+        [
+          "ÉT05"
+        ],
+        "05"
+      ],
+      [
+        [
+          "XY 6!"
+        ],
+        " 6"
+      ]
+    ]
+  },
+  {
+    "id": "curbside",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(ticket: str). Define one !pure helper named pickup with parameters ticket: str in the same order and result type bool. Return true if the order ticket starts with the exact text \"Pick up: \" including the colon and the following space. Match case exactly and keep any leading spaces. Otherwise return false. In main, call pickup with the inputs in order and print its result alone.",
+    "source": "fn pickup(ticket: str) -> bool !pure {\n    text.starts_with(ticket, \"Pick up: \")\n}\n\nfn main(ticket: str) {\n    print(pickup(ticket))\n}\n",
+    "helper": "pickup",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "Pick up: Jo"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Pick up: "
+        ],
+        "true"
+      ],
+      [
+        [
+          "Pick up:Jo"
+        ],
+        "false"
+      ],
+      [
+        [
+          "pick up: Ari"
+        ],
+        "false"
+      ],
+      [
+        [
+          " Pick up: Pat"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "seedcalendar",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(today: u32, days: u32). Define one !pure helper named sproutday with parameters today: u32, days: u32 in the same order and result type u32. Number the days of the week from Monday 0 through Sunday 6. Return the weekday number when seeds should sprout, days after today. A wait of zero means today. The wait is at most 30 days. In main, call sproutday with the inputs in order and print its result alone.",
+    "source": "fn sproutday(today: u32, days: u32) -> u32 !pure {\n    (today + days) % 7\n}\n\nfn main(today: u32, days: u32) {\n    print(sproutday(today, days))\n}\n",
+    "helper": "sproutday",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6",
+          "1"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4",
+          "2"
+        ],
+        "6"
+      ],
+      [
+        [
+          "2",
+          "7"
+        ],
+        "2"
+      ],
+      [
+        [
+          "5",
+          "18"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "cupcaketrays",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(cakes: u32). Define one !pure helper named trays with parameters cakes: u32 in the same order and result type u32. Each tray holds up to six cupcakes. Return the fewest trays needed for all the cupcakes, including a partly filled tray if needed. There are at most 60 cupcakes. Zero cupcakes need no trays. In main, call trays with the inputs in order and print its result alone.",
+    "source": "fn trays(cakes: u32) -> u32 !pure {\n    (cakes + 5) / 6\n}\n\nfn main(cakes: u32) {\n    print(trays(cakes))\n}\n",
+    "helper": "trays",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "6"
+        ],
+        "1"
+      ],
+      [
+        [
+          "7"
+        ],
+        "2"
+      ],
+      [
+        [
+          "23"
+        ],
+        "4"
+      ]
+    ]
+  },
+  {
+    "id": "clubfloat",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(opening: i32, dues: i32, fees: i32). Define one !pure helper named balance with parameters opening: i32, dues: i32, fees: i32 in the same order and result type i32. The club starts with a signed balance, opening, in dollars. It collects dues and pays fees. Return the new balance in dollars, keeping a negative result if the club owes money. In main, call balance with the inputs in order and print its result alone.",
+    "source": "fn balance(opening: i32, dues: i32, fees: i32) -> i32 !pure {\n    opening + dues - fees\n}\n\nfn main(opening: i32, dues: i32, fees: i32) {\n    print(balance(opening, dues, fees))\n}\n",
+    "helper": "balance",
+    "params": [
+      "i32",
+      "i32",
+      "i32"
+    ],
+    "cases": [
+      [
+        [
+          "10",
+          "4",
+          "3"
+        ],
+        "11"
+      ],
+      [
+        [
+          "0",
+          "5",
+          "5"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6",
+          "0",
+          "9"
+        ],
+        "-3"
+      ],
+      [
+        [
+          "-7",
+          "10",
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "-4",
+          "1",
+          "3"
+        ],
+        "-6"
+      ]
+    ]
+  },
+  {
+    "id": "washline",
+    "group": "helpers",
+    "task": "Write a Blasto program with main(breeze: bool, raining: bool, covered: bool). Define one !pure helper named hangout with parameters breeze: bool, raining: bool, covered: bool in the same order and result type bool. Return true if laundry can dry on the line. A breeze is always required. If it is raining, the line must also be covered. Otherwise the cover does not matter. In main, call hangout with the inputs in order and print its result alone.",
+    "source": "fn hangout(breeze: bool, raining: bool, covered: bool) -> bool !pure {\n    breeze && (raining == false || covered)\n}\n\nfn main(breeze: bool, raining: bool, covered: bool) {\n    print(hangout(breeze, raining, covered))\n}\n",
+    "helper": "hangout",
+    "params": [
+      "bool",
+      "bool",
+      "bool"
+    ],
+    "cases": [
+      [
+        [
+          "true",
+          "false",
+          "false"
+        ],
+        "true"
+      ],
+      [
+        [
+          "true",
+          "true",
+          "false"
+        ],
+        "false"
+      ],
+      [
+        [
+          "true",
+          "true",
+          "true"
+        ],
+        "true"
+      ],
+      [
+        [
+          "false",
+          "false",
+          "true"
+        ],
+        "false"
+      ],
+      [
+        [
+          "false",
+          "true",
+          "true"
+        ],
+        "false"
+      ]
+    ]
+  }
+]
