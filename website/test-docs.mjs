@@ -126,6 +126,7 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/products.blasto")), "Keep the record example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/tea.blasto")), "Keep the record helper example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/groceries.blasto")), "Keep the growable list example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/reload.blasto")), "Keep the JSON reader example in sync");
   const shopping = join(root, "examples/shopping/list.blasto");
   blasto("test", shopping);
   blasto("test", shopping, "--target", "wasm32-wasip1");

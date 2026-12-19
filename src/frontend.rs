@@ -352,6 +352,14 @@ fn generate_with_text(
             }
         }
     }
+    if parser.decodes_json {
+        for line in include_str!("decode.rs.template").lines() {
+            output.emit(1, line);
+        }
+        for record in parser.record_types {
+            record.emit_decoder(&mut output);
+        }
+    }
     output.has_loops |= parser.template_loops;
     if owned || parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
@@ -534,6 +542,7 @@ struct Parser<'a> {
     list_ops: bool,
     builtins: bool,
     encodes_json: bool,
+    decodes_json: bool,
     template_loops: bool,
     record_types: &'a [Record],
     discovered_inputs: RecordInputs,
@@ -570,6 +579,7 @@ impl<'a> Parser<'a> {
             list_ops: false,
             builtins: false,
             encodes_json: false,
+            decodes_json: false,
             template_loops: false,
             record_types: &[],
             discovered_inputs: HashMap::new(),
@@ -1313,6 +1323,12 @@ impl<'a> Parser<'a> {
                 self.expect(".")?;
                 let method = self.ident()?;
                 let qualified = format!("{name}.{method}");
+                if qualified == "json.decode" {
+                    self.rest = start;
+                    return self.error(
+                        "give the list a type, as in `let mut cart: [Item] = json.decode(saved);`",
+                    );
+                }
                 let Some(entry) = crate::builtins::find(&qualified) else {
                     self.rest = start;
                     return self.error(format!("unknown library function `{qualified}`"));

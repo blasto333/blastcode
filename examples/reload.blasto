@@ -1,0 +1,13 @@
+/// Add bread to the groceries we saved yesterday.
+fn add_bread(saved: str) -> str !pure {
+    let mut cart: [str] = json.decode(saved);
+    cart.push("Bread");
+    json.encode(cart)
+}
+
+test add_bread("[]") == """["Bread"]"""
+test add_bread("""["Milk"]""") == """["Milk","Bread"]"""
+
+fn main() {
+    print(add_bread("""["Milk"]"""))
+}

@@ -250,6 +250,38 @@ true
 - Use `for` or `json.encode` with either kind of list. A list of strings also works with `text.join` and template loops.
 - `let view = cart;` gives you a read-only view. Finish using it before changing `cart`. Finish a loop over the list before changing its contents.
 
+## Reopen a saved list
+
+**Source preview after 0.4.0.** Yesterday you wrote down milk. Today you want to add bread. The saved text `["Milk"]` is a list written as JSON.
+
+```blasto
+/// Add bread to the groceries we saved yesterday.
+fn add_bread(saved: str) -> str !pure {
+    let mut cart: [str] = json.decode(saved);
+    cart.push("Bread");
+    json.encode(cart)
+}
+
+test add_bread("[]") == """["Bread"]"""
+test add_bread("""["Milk"]""") == """["Milk","Bread"]"""
+
+fn main() {
+    print(add_bread("""["Milk"]"""))
+}
+```
+
+```output
+["Milk","Bread"]
+```
+
+1. `json.decode(saved)` reads the text. The `[str]` in the declaration means every item must be a string.
+2. `cart.push("Bread");` adds bread at the end.
+3. `json.encode(cart)` turns the updated list back into text. Your app decides where to save it.
+
+Use `json.decode` only to start a typed, growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
+
+The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. Invalid data stops the call before it gives you a list. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+
 ## Names and strings
 
 A shipping label can span two lines. Use `\n` for a line break and `\"` for a quote.
@@ -623,7 +655,8 @@ branch  = "if" expr block { "else" "if" expr block } [ "else" block ]
 loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
-        | "let" "mut" name ":" "[" (type | record_name) "]" "=" "[" "]" ";"
+        | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
+list_start = "[" "]" | "json.decode" "(" expr ")"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ]
 side    = side_and { "||" side_and }

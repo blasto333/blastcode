@@ -9,15 +9,23 @@ impl Parser<'_> {
         let item = self.ty(true)?;
         self.expect("]")?;
         self.expect("=")?;
-        self.expect("[")?;
-        if !self.take("]") {
-            return self.error("start a growable list with [] and add items with .push(value);");
-        }
+        let ty = rust_type(item, true);
+        let initial = if self.take("json.decode") {
+            self.decodes_json = true;
+            self.expect("(")?;
+            let text = self.expression(0)?;
+            self.expect(")")?;
+            format!("blasto_json_decode::<{ty}>({text})")
+        } else if self.take("[") && self.take("]") {
+            format!("BlastoList::<{ty}>::new()")
+        } else {
+            return self.error("start a growable list with [] or json.decode(saved)");
+        };
         self.expect(";")?;
         // Use owned strings throughout the file. Subsequent reads in this
         // function borrow the list as a slice, even for a read-only alias.
         self.needs_text = true;
-        Ok(format!("BlastoList::<{}>::new()", rust_type(item, true)))
+        Ok(initial)
     }
 
     pub(super) fn list_update(
@@ -65,6 +73,29 @@ impl Parser<'_> {
             &format!("{indent}v_{name}.blasto_{method}({arguments});"),
         );
         Ok(true)
+    }
+}
+
+#[cfg(test)]
+#[allow(dead_code)]
+mod reader_limits {
+    // Direct calls avoid OS-specific command line limits on large arguments.
+    include!("../lists.rs.template");
+    include!("../decode.rs.template");
+
+    #[test]
+    fn input_limit_counts_all_utf8_bytes() {
+        let value = "é".repeat((1024 * 1024 - 4) / 2);
+        let input = format!(r#"["{value}"]"#);
+        let list = blasto_json_decode::<String>(input.clone());
+        assert_eq!(list[0], value);
+        assert!(std::panic::catch_unwind(|| blasto_json_decode::<String>(input + " ")).is_err());
+    }
+
+    #[test]
+    fn nested_arrays_do_not_recurse() {
+        let text = "[".repeat(100_000);
+        assert!(BlastoReader { rest: &text }.list::<u32>().is_none());
     }
 }
 

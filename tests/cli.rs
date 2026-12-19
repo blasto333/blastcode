@@ -1082,6 +1082,74 @@ fn main() {
 }
 
 #[test]
+fn decoded_lists_keep_integer_precision_and_accept_later_record_declarations() {
+    let work = Work::new();
+    let file = "reload.blasto";
+    let source = r#"fn main(saved: str, rows: str) {
+    let mut counts: [u32] = json.decode(text.trim(saved));
+    counts.push(4);
+    counts.remove(0);
+    let mut stock: [Stock] = json.decode(rows);
+    stock.push(stock[0]);
+    stock.remove(0);
+    print(json.encode(counts));
+    print(json.encode(stock))
+}
+record Stock { change: i64, total: u64 }"#;
+    fs::write(work.0.join(file), source).unwrap();
+    let limits = r#"[{"change":-9223372036854775808,"total":18446744073709551615}]"#;
+    assert_eq!(
+        work.ok(&[file, "--", " [0,4294967295] ", limits]),
+        format!("[4294967295,4]\n{limits}\n")
+    );
+    let bad = work.output(&[
+        file,
+        "--",
+        "[]",
+        r#"[{"change":-9223372036854775809,"total":0}]"#,
+    ]);
+    assert!(!bad.status.success() && bad.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("invalid JSON list"));
+}
+
+#[test]
+fn json_decode_requires_a_typed_list_and_one_string() {
+    let work = Work::new();
+    for statement in [
+        "let items = json.decode(saved);",
+        "print(json.decode(saved))",
+        "let mut items: [u32] = json.decode();",
+        "let mut items: [u32] = json.decode(saved, saved);",
+        "let mut items: [u32] = json.decode(false);",
+        "let mut items: [u32] = []; items.push(json.decode(saved));",
+    ] {
+        let source = format!("fn main(saved: str) {{\n{statement}\n}}");
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let out = work.output(&["check", "bad.blasto", "--json"]);
+        let report = String::from_utf8(out.stdout).unwrap();
+        assert!(
+            !out.status.success() && report.contains(r#""line":2"#),
+            "{statement}: {report}"
+        );
+    }
+}
+
+#[test]
+fn encoding_alone_does_not_include_the_json_reader() {
+    let work = Work::new();
+    let file = "write.blasto";
+    fs::write(
+        work.0.join(file),
+        "fn main() { let mut items: [str] = []; print(json.encode(items)) }",
+    )
+    .unwrap();
+    work.ok(&["build", file, "--emit=rust", "-o", "write.rs"]);
+    let rust = fs::read_to_string(work.0.join("write.rs")).unwrap();
+    assert!(rust.contains("blasto_json_encode"));
+    assert!(!rust.contains("BlastoReader"));
+}
+
+#[test]
 fn list_names_can_match_loop_words() {
     let work = Work::new();
     let source = r#"fn main() {
