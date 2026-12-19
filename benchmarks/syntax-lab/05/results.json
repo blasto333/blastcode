@@ -1,0 +1,533 @@
+{
+  "read": {
+    "tasks": 34,
+    "both": 11,
+    "neither": 22,
+    "gains": [],
+    "losses": [
+      "read/cards-reading.json/kites"
+    ],
+    "delta": -1,
+    "paired_p": 1,
+    "families": 9,
+    "family_n_current_var": {
+      "branch update": [
+        6,
+        4,
+        4
+      ],
+      "countdown": [
+        3,
+        3,
+        3
+      ],
+      "early exit": [
+        2,
+        0,
+        0
+      ],
+      "filtered count": [
+        4,
+        2,
+        1
+      ],
+      "list accumulation": [
+        6,
+        0,
+        0
+      ],
+      "range accumulation": [
+        4,
+        2,
+        2
+      ],
+      "state transition": [
+        2,
+        0,
+        0
+      ],
+      "straight update": [
+        4,
+        1,
+        1
+      ],
+      "threshold loop": [
+        3,
+        0,
+        0
+      ]
+    },
+    "current": {
+      "success": 12,
+      "wilson95": [
+        0.2149,
+        0.5209
+      ],
+      "unfinished": 0,
+      "prompt": 9607,
+      "reply": 140,
+      "tokens_per_success": 812.2
+    },
+    "var": {
+      "success": 11,
+      "wilson95": [
+        0.1913,
+        0.4916
+      ],
+      "unfinished": 0,
+      "prompt": 9537,
+      "reply": 144,
+      "tokens_per_success": 880.1
+    }
+  },
+  "lists": {
+    "tasks": 7,
+    "both": 1,
+    "neither": 6,
+    "gains": [],
+    "losses": [],
+    "delta": 0,
+    "paired_p": 1,
+    "families": 2,
+    "family_n_current_var": {
+      "list removal": [
+        4,
+        1,
+        1
+      ],
+      "list replacement": [
+        3,
+        0,
+        0
+      ]
+    },
+    "current": {
+      "success": 1,
+      "wilson95": [
+        0.0257,
+        0.5131
+      ],
+      "unfinished": 0,
+      "prompt": 2072,
+      "reply": 39,
+      "tokens_per_success": 2111.0
+    },
+    "var": {
+      "success": 1,
+      "wilson95": [
+        0.0257,
+        0.5131
+      ],
+      "unfinished": 0,
+      "prompt": 2058,
+      "reply": 39,
+      "tokens_per_success": 2097.0
+    }
+  },
+  "write": {
+    "tasks": 19,
+    "both": 1,
+    "neither": 8,
+    "gains": [
+      "write/fresh-writing-v2/tasks.json/freethrows"
+    ],
+    "losses": [
+      "write/blind-writing.json/stamps",
+      "write/fresh-writing-v2/tasks.json/watercan",
+      "write/fresh-writing-v2/tasks.json/hillwalk",
+      "write/header-writing.json/reading",
+      "write/header-writing.json/backstage",
+      "write/holdout.json/savings",
+      "write/mixed-writing.json/washcycle",
+      "write/mixed-writing.json/readinglog",
+      "write/tasks.json/prices"
+    ],
+    "delta": -8,
+    "paired_p": 0.021484375,
+    "families": 9,
+    "family_n_current_var": {
+      "compound growth": [
+        2,
+        1,
+        0
+      ],
+      "countdown": [
+        2,
+        2,
+        0
+      ],
+      "early exit": [
+        2,
+        0,
+        1
+      ],
+      "filtered count": [
+        5,
+        1,
+        0
+      ],
+      "filtered sum": [
+        1,
+        1,
+        0
+      ],
+      "list accumulation": [
+        1,
+        1,
+        0
+      ],
+      "minimum": [
+        1,
+        0,
+        0
+      ],
+      "range accumulation": [
+        3,
+        3,
+        1
+      ],
+      "threshold loop": [
+        2,
+        1,
+        0
+      ]
+    },
+    "build_gains": 1,
+    "build_losses": 9,
+    "current": {
+      "success": 10,
+      "wilson95": [
+        0.3171,
+        0.7267
+      ],
+      "unfinished": 0,
+      "prompt": 13266,
+      "reply": 1287,
+      "tokens_per_success": 1455.3,
+      "builds": 10,
+      "passed_inputs": 48,
+      "inputs": 93,
+      "target_disagreements": 0,
+      "failures": {
+        "parse": 9
+      },
+      "let mut": 19,
+      "var": 0
+    },
+    "var": {
+      "success": 2,
+      "wilson95": [
+        0.0294,
+        0.3139
+      ],
+      "unfinished": 0,
+      "prompt": 13228,
+      "reply": 1134,
+      "tokens_per_success": 7181.0,
+      "builds": 2,
+      "passed_inputs": 9,
+      "inputs": 93,
+      "target_disagreements": 0,
+      "failures": {
+        "parse": 17
+      },
+      "let mut": 16,
+      "var": 3
+    }
+  },
+  "repair": {
+    "tasks": 34,
+    "both": 0,
+    "neither": 34,
+    "gains": [],
+    "losses": [],
+    "delta": 0,
+    "paired_p": 1,
+    "families": 9,
+    "family_n_current_var": {
+      "branch update": [
+        6,
+        0,
+        0
+      ],
+      "countdown": [
+        3,
+        0,
+        0
+      ],
+      "early exit": [
+        2,
+        0,
+        0
+      ],
+      "filtered count": [
+        4,
+        0,
+        0
+      ],
+      "list accumulation": [
+        6,
+        0,
+        0
+      ],
+      "range accumulation": [
+        4,
+        0,
+        0
+      ],
+      "state transition": [
+        2,
+        0,
+        0
+      ],
+      "straight update": [
+        4,
+        0,
+        0
+      ],
+      "threshold loop": [
+        3,
+        0,
+        0
+      ]
+    },
+    "build_gains": 0,
+    "build_losses": 0,
+    "current": {
+      "success": 0,
+      "wilson95": [
+        0.0,
+        0.1015
+      ],
+      "unfinished": 0,
+      "prompt": 23823,
+      "reply": 1148,
+      "tokens_per_success": null,
+      "builds": 0,
+      "passed_inputs": 0,
+      "inputs": 34,
+      "target_disagreements": 0,
+      "failures": {
+        "scope": 34
+      },
+      "exact": 0,
+      "protected": 0,
+      "starts_with_fence": 34,
+      "exact_line_inside_fence_only": 7
+    },
+    "var": {
+      "success": 0,
+      "wilson95": [
+        0.0,
+        0.1015
+      ],
+      "unfinished": 0,
+      "prompt": 23753,
+      "reply": 1153,
+      "tokens_per_success": null,
+      "builds": 0,
+      "passed_inputs": 0,
+      "inputs": 34,
+      "target_disagreements": 0,
+      "failures": {
+        "scope": 34
+      },
+      "exact": 0,
+      "protected": 0,
+      "starts_with_fence": 34,
+      "exact_line_inside_fence_only": 1
+    }
+  },
+  "read_single": {
+    "tasks": 32,
+    "both": 11,
+    "neither": 20,
+    "gains": [],
+    "losses": [
+      "read/cards-reading.json/kites"
+    ],
+    "delta": -1,
+    "paired_p": 1,
+    "families": 9,
+    "family_n_current_var": {
+      "branch update": [
+        6,
+        4,
+        4
+      ],
+      "countdown": [
+        3,
+        3,
+        3
+      ],
+      "early exit": [
+        2,
+        0,
+        0
+      ],
+      "filtered count": [
+        3,
+        2,
+        1
+      ],
+      "list accumulation": [
+        6,
+        0,
+        0
+      ],
+      "range accumulation": [
+        4,
+        2,
+        2
+      ],
+      "state transition": [
+        2,
+        0,
+        0
+      ],
+      "straight update": [
+        4,
+        1,
+        1
+      ],
+      "threshold loop": [
+        2,
+        0,
+        0
+      ]
+    },
+    "current": {
+      "success": 12,
+      "wilson95": [
+        0.2293,
+        0.5475
+      ],
+      "unfinished": 0,
+      "prompt": 8983,
+      "reply": 129,
+      "tokens_per_success": 759.3
+    },
+    "var": {
+      "success": 11,
+      "wilson95": [
+        0.2041,
+        0.5169
+      ],
+      "unfinished": 0,
+      "prompt": 8919,
+      "reply": 130,
+      "tokens_per_success": 822.6
+    }
+  },
+  "write_corrected": {
+    "tasks": 19,
+    "both": 2,
+    "neither": 5,
+    "gains": [],
+    "losses": [
+      "write/blind-writing.json/rain",
+      "write/blind-writing.json/stamps",
+      "write/fresh-writing-v2/tasks.json/watercan",
+      "write/fresh-writing-v2/tasks.json/hillwalk",
+      "write/header-writing.json/reading",
+      "write/header-writing.json/backstage",
+      "write/header-writing.json/ribbons",
+      "write/holdout.json/savings",
+      "write/mixed-writing.json/washcycle",
+      "write/mixed-writing.json/readinglog",
+      "write/mixed-writing.json/warmdays",
+      "write/tasks.json/prices"
+    ],
+    "delta": -12,
+    "paired_p": 0.00048828125,
+    "families": 9,
+    "family_n_current_var": {
+      "compound growth": [
+        2,
+        1,
+        0
+      ],
+      "countdown": [
+        2,
+        2,
+        0
+      ],
+      "early exit": [
+        2,
+        1,
+        1
+      ],
+      "filtered count": [
+        5,
+        3,
+        0
+      ],
+      "filtered sum": [
+        1,
+        1,
+        0
+      ],
+      "list accumulation": [
+        1,
+        1,
+        0
+      ],
+      "minimum": [
+        1,
+        0,
+        0
+      ],
+      "range accumulation": [
+        3,
+        3,
+        1
+      ],
+      "threshold loop": [
+        2,
+        2,
+        0
+      ]
+    },
+    "build_gains": 0,
+    "build_losses": 13,
+    "current": {
+      "success": 14,
+      "wilson95": [
+        0.5121,
+        0.8819
+      ],
+      "unfinished": 0,
+      "prompt": 13266,
+      "reply": 1287,
+      "tokens_per_success": 1039.5,
+      "builds": 15,
+      "passed_inputs": 69,
+      "inputs": 93,
+      "target_disagreements": 0,
+      "failures": {
+        "parse": 4,
+        "output": 1
+      },
+      "compiler_copies": 5
+    },
+    "var": {
+      "success": 2,
+      "wilson95": [
+        0.0294,
+        0.3139
+      ],
+      "unfinished": 0,
+      "prompt": 13228,
+      "reply": 1134,
+      "tokens_per_success": 7181.0,
+      "builds": 2,
+      "passed_inputs": 9,
+      "inputs": 93,
+      "target_disagreements": 0,
+      "failures": {
+        "parse": 17
+      },
+      "compiler_copies": 0
+    }
+  }
+}
