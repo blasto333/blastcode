@@ -826,6 +826,54 @@ record Product { name: str, price: u8 }"#;
 }
 
 #[test]
+fn record_arguments_can_be_reused_returned_and_shadowed() {
+    let work = Work::new();
+    let source = r#"record Product { name: str, price: u8 }
+fn main() {
+    let tea = Product(name: "Tea", price: 4);
+    let saved = menu.keep(tea);
+    print(menu.total(tea, tea));
+    print(menu.pair(saved));
+    print(saved.name);
+    print(tea.name)
+}
+fn menu.keep(item: Product) -> Product !pure { item }
+fn menu.pair(item: Product) -> u8 !pure {
+    let item = [item, menu.keep(item)];
+    menu.total(item[0], item[1])
+}
+fn menu.total(first: Product, second: Product) -> u8 !pure {
+    let first = first.price;
+    first + second.price
+}"#;
+    fs::write(work.0.join("tea.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["tea.blasto"]), "8\n8\nTea\nTea\n");
+}
+
+#[test]
+fn check_rejects_a_different_record_with_the_same_fields_at_the_call() {
+    let work = Work::new();
+    let source = r#"record Product { price: u8 }
+record Ticket { price: u8 }
+fn main() {
+    let ticket = Ticket(price: 4);
+    print(menu.price(ticket))
+}
+fn menu.price(item: Product) -> u8 !pure { item.price }"#;
+    fs::write(work.0.join("ticket.blasto"), source).unwrap();
+    let result = work.output(&["check", "ticket.blasto", "--json"]);
+    assert_eq!(result.status.code(), Some(1));
+    let error = String::from_utf8(result.stdout).unwrap();
+    assert!(error.contains(r#""code":"compile""#), "{error}");
+    assert!(error.contains(r#""line":5,"#), "{error}");
+    assert!(
+        error.contains("`Product`") && error.contains("`Ticket`"),
+        "{error}"
+    );
+    assert!(!error.contains("Record_"), "{error}");
+}
+
+#[test]
 fn record_signatures_stay_inside_the_program() {
     let work = Work::new();
     let file = "items.blasto";

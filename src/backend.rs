@@ -170,6 +170,7 @@ fn source_names(message: &str) -> String {
             Some((prefix, helper))
         };
         if let Some(name) = part
+            .trim_start_matches('&')
             .strip_prefix("Record_")
             .or_else(|| part.strip_prefix("field_"))
         {

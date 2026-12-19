@@ -24,3 +24,15 @@ Each sample uses fresh processes. The runner discards one warm-up pair and alter
 For amounts 0, 1, 99, 100, 101 and 4,294,967,295 cents, test every integer discount from 0% through 100%. Check each answer against an independent Python formula, `cents - (cents * pct + 99) // 100`, then check the timed checksum. Both implementations widen the multiplication and check the conversion back to 32 bits.
 
 The source example has no runtime input. For the loop, the script requests `--emit=rust` and adds a temporary wrapper calling the generated private helper `f_due`. Both drivers use the same optimization and overflow flags as the regular CLI. A code generator rename may require updating that wrapper. This is a narrow arithmetic baseline. It cannot establish general speed, model efficiency, HTTP latency or memory use for a larger application.
+
+## Does passing a whole product cost more?
+
+Use a source build after 0.4.0 that supports record parameters. [This benchmark](records.py) checks which budgets can buy one product. One program gives a function the whole product. The other gives it just the price. Both should count 50,000 matching budgets out of 100,000.
+
+```sh
+python3 benchmarks/records.py --samples 31
+```
+
+Run the same command with `--blasto PATH` to compare another compiler build. Use the same machine and Rust toolchain. Each row compares one name length, 4 or 4,096 bytes. A large gap for the longer name may mean the program is copying text it never reads.
+
+The script checks every answer, skips the warm-up pair and alternates which program runs first. It reports median elapsed time including startup, argument parsing and printing. Build time is excluded. The compiler can simplify the loop, and startup can dominate short runs. This measures a program that reuses one product. Creating many different products may give different results.

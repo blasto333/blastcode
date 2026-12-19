@@ -2,6 +2,17 @@
 #[diagnostic::on_unimplemented(message = "list items must be integers, bool, str or records")]
 trait BlastoItem: Clone {}
 
+// Reading a record parameter as a value must return an owned record. Rust
+// resolves this method on the record even for a shared reference to it.
+// Keep the same value semantics if a local or a list shadows the parameter.
+trait BlastoRead: Clone {
+    fn blasto_read(&self) -> Self {
+        self.clone()
+    }
+}
+impl<T: BlastoItem> BlastoRead for T {}
+impl<T: BlastoItem, const N: usize> BlastoRead for &[T; N] {}
+
 #[diagnostic::on_unimplemented(message = "mutable values must be integers, bool or str")]
 trait BlastoScalar: Clone {}
 impl<T: BlastoScalar> BlastoItem for T {}

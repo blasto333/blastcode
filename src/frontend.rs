@@ -8,6 +8,7 @@ mod records;
 use crate::error_help::Hint;
 use crate::web::Route;
 pub use records::Record;
+use std::collections::HashMap;
 
 #[derive(Debug)]
 pub struct Diagnostic {
@@ -245,17 +246,24 @@ fn generate(
     generate_with_text(source, mode, probe, doc_tests, None)
 }
 
+// On the first pass, remember which arguments take records. The second pass
+// can then borrow a record even when the helper is declared after the call.
+type RecordInputs = HashMap<String, Vec<bool>>;
+
 fn generate_with_text(
     source: &str,
     mode: Mode,
     probe: Option<FixProbe>,
     doc_tests: bool,
-    known_records: Option<&[Record]>,
+    known: Option<(&[Record], &RecordInputs)>,
 ) -> Parsed<Translation> {
-    let owned = known_records.is_some();
+    let owned = known.is_some();
     let mut parser = Parser::new(source, mode);
     parser.owned = owned;
-    parser.record_types = known_records.unwrap_or_default();
+    if let Some((records, inputs)) = known {
+        parser.record_types = records;
+        parser.record_inputs = Some(inputs);
+    }
     let mut output = Translation {
         owned_text: owned,
         ..Translation::default()
@@ -325,7 +333,13 @@ fn generate_with_text(
     // Records and library calls that build text need owned strings throughout
     // the file. Reuse that second pass to check forward record references.
     if !owned && (parser.needs_text || !output.records.is_empty()) {
-        return generate_with_text(source, mode, probe, doc_tests, Some(&output.records));
+        return generate_with_text(
+            source,
+            mode,
+            probe,
+            doc_tests,
+            Some((&output.records, &parser.discovered_inputs)),
+        );
     }
     if parser.builtins {
         for line in include_str!("builtins.rs.template").lines() {
@@ -525,6 +539,9 @@ struct Parser<'a> {
     encodes_json: bool,
     template_loops: bool,
     record_types: &'a [Record],
+    discovered_inputs: RecordInputs,
+    record_inputs: Option<&'a RecordInputs>,
+    reading_borrowed: bool,
     owned: bool,
     needs_text: bool,
     saw_main: bool,
@@ -559,6 +576,9 @@ impl<'a> Parser<'a> {
             encodes_json: false,
             template_loops: false,
             record_types: &[],
+            discovered_inputs: HashMap::new(),
+            record_inputs: None,
+            reading_borrowed: false,
             owned: false,
             needs_text: false,
             saw_main: false,
@@ -881,9 +901,19 @@ impl<'a> Parser<'a> {
             } else if !scalar_type(ty) || params.iter().any(|p| !scalar_type(p.1)) {
                 return self.error("mark a helper that takes or returns a record with `!pure`");
             }
+            self.reading_borrowed = params.iter().any(|p| !scalar_type(p.1));
+            if self.reading_borrowed && !self.owned {
+                self.discovered_inputs.insert(
+                    name.to_owned(),
+                    params.iter().map(|p| !scalar_type(p.1)).collect(),
+                );
+            }
             let args = params
                 .iter()
-                .map(|(param, ty, _)| format!("v_{param}: {}", rust_type(ty, self.owned)))
+                .map(|(param, ty, _)| {
+                    let borrow = if scalar_type(ty) { "" } else { "&" };
+                    format!("v_{param}: {borrow}{}", rust_type(ty, self.owned))
+                })
                 .collect::<Vec<_>>()
                 .join(", ");
             // Returned strings borrow at most as long as the shortest-lived input.
@@ -934,6 +964,7 @@ impl<'a> Parser<'a> {
             });
             output.emit(line, &format!("    {value}"));
         }
+        self.reading_borrowed = false;
         output.emit(self.line(), "}");
         self.expect("}")?;
         if let Some((description, doc_examples)) = documentation {
@@ -1306,7 +1337,9 @@ impl<'a> Parser<'a> {
         } else if self.take("(") {
             (name, None)
         } else {
-            return Ok(if self.owned {
+            return Ok(if self.reading_borrowed {
+                format!("v_{name}.blasto_read()")
+            } else if self.owned {
                 format!("Clone::clone(&v_{name})")
             } else {
                 format!("v_{name}")
@@ -1345,10 +1378,16 @@ impl<'a> Parser<'a> {
         if self.mode == Mode::Documentation && builtin.is_none() {
             self.calls.push(name.to_owned());
         }
+        let record_inputs = self.record_inputs.and_then(|all| all.get(name));
         let mut args = Vec::new();
         if !self.take(")") {
             loop {
-                args.push(self.expression(depth + 1)?);
+                let borrow = record_inputs.and_then(|inputs| inputs.get(args.len())) == Some(&true);
+                args.push(if borrow {
+                    self.record_argument(depth + 1)?
+                } else {
+                    self.expression(depth + 1)?
+                });
                 if self.take(")") {
                     break;
                 }
