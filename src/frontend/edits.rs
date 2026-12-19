@@ -64,6 +64,27 @@ impl Parser<'_> {
         true
     }
 
+    // A completed let can end in a method edit. Replace the first character
+    // of the gap so the two nonempty byte ranges stay disjoint. Preserve the
+    // exact original gap, even if it starts with a comment, CRLF or Unicode.
+    pub(super) fn suggest_binding_separator(&mut self, main: bool) -> bool {
+        if self.edits.len() >= LIMIT || !(self.at_word("let") || main && self.at_word("print")) {
+            return false;
+        }
+        let gap = &self.source[self.token_end..self.offset()];
+        if !gap.contains('\n') {
+            return false;
+        }
+        let first = gap.chars().next().unwrap();
+        self.edits.push(Edit {
+            start: self.token_end,
+            end: self.token_end + first.len_utf8(),
+            replace: format!(";{first}"),
+            call: None,
+        });
+        true
+    }
+
     // Only called at the outer result position of an ordinary helper. A
     // single space and a bare name keep comments and expressions out of the edit.
     pub(super) fn suggest_final_result(&mut self, function_start: usize) -> bool {
@@ -178,16 +199,36 @@ impl Parser<'_> {
         else {
             return;
         };
+        // Consume an exact iterator suffix on both passes. A gap could hide
+        // a comment between the calls.
+        if matches!(method, "chars" | "bytes")
+            && (!arg.is_empty() || self.token_end != self.offset() || !self.take(".count()"))
+        {
+            return;
+        }
+        // Reuse the forward-reference pass so calls to later declarations
+        // never use up the edit budget, even in files without records.
+        let Some(helpers) = self.record_inputs else {
+            self.needs_text = true;
+            return;
+        };
+        if helpers.contains_key(name) || (method == "len" && helpers.contains_key("len")) {
+            return;
+        }
+        // Accept familiar spellings only in a suggestion. Keep the actual
+        // qualified name for the later check against user-defined helpers.
+        let method = match method {
+            "strip" => "trim",
+            "to_ascii_lowercase" => "lower",
+            "to_ascii_uppercase" => "upper",
+            "startswith" | "startsWith" => "starts_with",
+            "endswith" | "endsWith" => "ends_with",
+            "includes" => "contains",
+            other => other,
+        };
         let replace = match method {
             "len" if arg.is_empty() => format!("len({receiver})"),
-            // Rust-style iterators only have a scalar equivalent when counted.
-            // Don't consume a gap that could hide a comment between calls.
-            "chars" | "bytes" if arg.is_empty() => {
-                if self.token_end != self.offset() || !self.take(".count()") {
-                    return;
-                }
-                format!("text.{method}({receiver})")
-            }
+            "chars" | "bytes" => format!("text.{method}({receiver})"),
             "repeat" if !arg.is_empty() && arg.bytes().all(|b| b.is_ascii_digit()) => {
                 format!("text.repeat({receiver}, {arg})")
             }
