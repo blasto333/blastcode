@@ -138,6 +138,8 @@ target/release/blasto examples/prices.blasto
 
 [Add up expenses from a file](examples/expenses.blasto) with one whole-dollar amount on each line. [Read a number from text](docs/language/syntax.md#read-a-number-from-text) to catch a typo before printing the total.
 
+In the latest source, [print seat numbers](examples/seat-numbers.blasto) with `for seat in 1..=3`. The `=` includes seat 3. [See both range forms](docs/language/syntax.md#include-the-last-number).
+
 Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](https://blasto.dev/docs/builtins.json) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
 
 ## Add up a lunch order

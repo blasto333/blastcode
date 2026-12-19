@@ -4,7 +4,7 @@
 !src/*.rs
 !src/fix/*.rs
 !src/frontend/*.rs
-!benchmarks/open-model/contexts/short.txt
+!benchmarks/open-model/contexts/short-v2.txt
 !src/*.cjs
 !src/isolate-image.txt
 !src/*.template

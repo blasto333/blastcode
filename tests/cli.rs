@@ -168,6 +168,7 @@ fn test_ranges_type_check_every_input_and_expected_answer() {
     assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
     for bad in [
         source.replace("254..256", "255..257"),
+        source.replace("254..256", "255..=256"),
         source.replace("== n", "== true"),
         source.replace("value(n)", "value(n, 0)"),
     ] {
@@ -177,6 +178,34 @@ fn test_ranges_type_check_every_input_and_expected_answer() {
         let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
         assert_eq!(error["code"], "compile", "{error}");
         assert_eq!(error["line"], 2, "{error}");
+    }
+}
+
+#[test]
+fn inclusive_test_ranges_allow_the_last_u64_and_share_the_case_limit() {
+    let work = Work::new();
+    let file = "ranges.blasto";
+    let source = "fn value(n:u64) -> u64 { n }\n\
+                  test for n in 0..255 { value(n) == n }\n\
+                  test for n in 18446744073709551615..=18446744073709551615 { value(n) == n }\n\
+                  fn main() {}";
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&["test", file]), "256 passed, 0 failed\n");
+    for (range, reason) in [
+        ("0..=255", "at most 256"),
+        ("0..=18446744073709551615", "at most 256"),
+        ("0..=18446744073709551616", "fits in u64"),
+        ("2..=1", "at least one case"),
+    ] {
+        fs::write(work.0.join(file), source.replace("0..255", range)).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(!result.status.success(), "{range}");
+        let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(error["code"], "parse", "{error}");
+        assert!(
+            error["message"].as_str().unwrap().contains(reason),
+            "{error}"
+        );
     }
 }
 
@@ -322,8 +351,10 @@ fn control_flow_type_and_binding_errors_point_to_the_statement() {
         ("for item in [1, 2] {\nitem = 3;\n}", 3),
         ("for item in [1, 2] {}\nprint(item)", 3),
         ("for i in true..false {}", 2),
+        ("for i in true..=false {}", 2),
         ("for i in \"a\"..\"b\" {}", 2),
         ("for i in u8(1)..u16(2) {}", 2),
+        ("for i in u8(1)..=u16(2) {}", 2),
         ("let n = 1;\nn = 2;", 3),
         ("let mut n = 1;\nn = false;", 3),
         ("let mut items = [1, 2];", 2),
@@ -1823,7 +1854,7 @@ fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
 #[test]
 fn agent_guide_is_embedded_and_works_outside_a_project() {
     let work = Work::new();
-    let expected = include_str!("../benchmarks/open-model/contexts/short.txt");
+    let expected = include_str!("../benchmarks/open-model/contexts/short-v2.txt");
     assert!(work.ok(&["--help"]).contains("blasto doc --agent [--json]"));
     let plain = Command::new(env!("CARGO_BIN_EXE_blasto"))
         .current_dir(&work.0)
