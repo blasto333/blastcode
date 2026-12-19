@@ -1,0 +1,46 @@
+[
+  {
+    "id": "train_bus",
+    "kind": "write",
+    "task": "Read minute in order as u32. Write and call train_bus from main. Buses arrive at minutes 0, 15, 30 and 45 of each hour. Return how many minutes to wait from minute 0 to 59. If a bus is here, return zero. Print only the result.",
+    "source": "fn train_bus(minute: u32) -> u32 !pure {\n    let r = minute % 15;\n    let mut wait = 0;\n    if r > 0 {\n        wait = 15 - r;\n    }\n    wait\n}\n\nfn main(minute: u32) {\n    print(train_bus(minute))\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "14"
+      ],
+      [
+        [
+          "15"
+        ],
+        "0"
+      ],
+      [
+        [
+          "25"
+        ],
+        "5"
+      ],
+      [
+        [
+          "44"
+        ],
+        "1"
+      ],
+      [
+        [
+          "59"
+        ],
+        "1"
+      ]
+    ]
+  }
+]

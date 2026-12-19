@@ -1,0 +1,52 @@
+[
+  {
+    "id": "train_laps",
+    "kind": "write",
+    "task": "Read laps in order as u32. Write and call train_laps from main. A runner completes one lap each minute. Every third lap earns one sticker, and every fifth lap earns one more sticker. Return total stickers after 0 to 100 laps. Print only the result.",
+    "source": "fn train_laps(laps: u32) -> u32 !pure {\n    let threes = laps / 3;\n    let fives = laps / 5;\n    threes + fives\n}\n\nfn main(laps: u32) {\n    print(train_laps(laps))\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "2"
+        ],
+        "0"
+      ],
+      [
+        [
+          "3"
+        ],
+        "1"
+      ],
+      [
+        [
+          "5"
+        ],
+        "2"
+      ],
+      [
+        [
+          "14"
+        ],
+        "6"
+      ],
+      [
+        [
+          "15"
+        ],
+        "8"
+      ],
+      [
+        [
+          "100"
+        ],
+        "53"
+      ]
+    ]
+  }
+]
