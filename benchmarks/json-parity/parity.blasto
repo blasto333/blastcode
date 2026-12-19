@@ -1,0 +1,33 @@
+record Item { name: str, count: u8, bought: bool }
+
+fn main(mode: str, input: str) {
+    if mode == "encode" {
+        let tea = Item(bought: false, count: 2, name: input);
+        print(json.encode(input));
+        print(json.encode(-7));
+        print(json.encode(true));
+        print(json.encode([input, "", input]));
+        print(json.encode([false, true]));
+        print(json.encode([1, 0, 1]));
+        print(json.encode(tea));
+        print(json.encode([tea]));
+        let mut cart: [Item] = [];
+        print(json.encode(cart));
+        cart.push(tea);
+        cart.push(Item(name: "Milk", count: 1, bought: true));
+        print(json.encode(cart))
+    } else {
+        // One line per list type. A rejected input is distinct from an empty list.
+        if let items: [str] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [bool] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [i8] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [i16] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [i32] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [i64] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [u8] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [u16] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [u32] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [u64] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if let items: [Item] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+    }
+}
