@@ -40,7 +40,7 @@ One rule can cover many examples. In the source preview after 0.4.0, [check that
 
 **We want a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).** If you write a program that prints `6`, we want a proof that the compiled program prints `6` under the same conditions. Start with a small language on Linux and prove each additional feature and target separately.
 
-We want developers to see exactly what each check guarantees. Our [first proof experiment](verification/rattle/) uses Rattle’s proof checker to show why zero items cost nothing and one item costs its price. The proof covers those two rules in a math model. The same workflow runs the compiled cart on real inputs, including the largest price it accepts.
+We want developers to see exactly what each check guarantees. Our [cart experiment](verification/rattle/) uses Rattle to compare the math in Blasto with the math in the Rust it generates. In that model, zero items cost nothing and one item costs its price. Both totals fit whenever the price fits. We also run the compiled cart on Linux and WebAssembly to check what happens when a total gets too large.
 
 The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. When you’re ready, [ask a local model for one suggestion](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). A fresh container checks the answer without external network access.
 

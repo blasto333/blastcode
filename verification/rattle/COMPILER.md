@@ -2,7 +2,7 @@
 
 **Long-term goal.** Write a Blasto compiler in [Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and prove that compiling a program preserves what it means. If a program prints the total for two $3 mugs, its executable should print $6. If a number is too large, the executable must follow the same overflow rule as the language.
 
-**Today.** The [cart experiment](README.md) checks math in a model and runs selected examples on native Linux and WebAssembly. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
+**Today.** The [cart experiment](README.md) extracts the calculation from a Blasto helper and its generated Rust. Five proofs check those models. We still trust the extractor, the mapping to whole numbers and the proof tools. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
 
 ## What we would have to prove
 
@@ -10,6 +10,17 @@
 2. **Start at the source file.** Prove that the parser reads the intended expression from the actual `.blasto` bytes. Prove name resolution and type checking, including rejection of invalid programs with the specified diagnostic and source location. Prove that every valid program in scope compiles under the stated assumptions.
 3. **Follow the calculation to executable bytes.** Prove that translation to typed instructions, each optimization, machine code generation and linking preserve behavior. Include the compiler driver and the runtime. Show that loading and running the emitted file matches the interpreter under the target model.
 4. **Expand one feature at a time.** Cover functions, control flow, records, lists, libraries and effects. Track every unsupported feature. Give each Rust-backed function a precise contract. A trusted foreign implementation remains a gap until verified or replaced.
+
+## What we have checked by target
+
+| Target | Evidence from the cart job | Still open |
+| --- | --- | --- |
+| x86-64 Linux | Runs the program, 41 helper calls and two overflow boundary checks. | A proof for the parser, lowering, overflow behavior, Rust toolchain, linker and executable under the Linux machine model. |
+| WebAssembly with WASI | Checks the same cases with Node’s WASI runtime. | A proof for those compiler steps, the WebAssembly module and the host calls. |
+| Browser WebAssembly and Workers | No cart proof or execution in this job. | Define the host interface and its guarantees, then test and prove each path. |
+| Other processors and operating systems | No target-specific evidence in this job. | Specify and verify each target separately. |
+
+The five proofs use ordinary whole numbers. They say nothing about which instructions a processor runs. For a first bounded model, specify which products return a value and which must stop with overflow. Check the two-item boundary against that specification.
 
 ## When we can claim verification
 
