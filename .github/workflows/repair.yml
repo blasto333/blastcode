@@ -1,12 +1,15 @@
 name: Test Blasto examples
+run-name: Test Blasto · ${{ inputs.suite }} · ${{ inputs.fix && 'Try a fix' || 'Tests only' }}
 on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Choose working examples or the deliberately broken cart
+        description: Choose a test suite (the broken cart is intentional)
         type: choice
-        options: [examples, cart-demo]
-        default: examples
+        options:
+          - 'examples (WORKS)'
+          - 'cart-demo (BROKEN)'
+        default: 'examples (WORKS)'
       fix:
         description: Try a fix
         type: boolean
@@ -44,6 +47,7 @@ jobs:
     timeout-minutes: 8
     outputs:
       candidate: ${{ steps.tests.outputs.candidate }}
+      suite: ${{ steps.tests.outputs.suite }}
     steps:
       - &source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -63,7 +67,14 @@ jobs:
         env:
           SUITE: ${{ inputs.suite }}
           TRY_FIX: ${{ inputs.fix }}
-        run: python3 .github/scripts/repair-example.py check "$SUITE"
+        run: |
+          case "$SUITE" in
+            'examples (WORKS)') suite=examples ;;
+            'cart-demo (BROKEN)') suite=cart-demo ;;
+            *) echo "Choose one of the listed suites."; exit 1 ;;
+          esac
+          echo "suite=$suite" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/repair-example.py check "$suite"
 
   runner:
     needs: owner
@@ -135,7 +146,7 @@ jobs:
     needs: owner
     if: >-
       github.triggering_actor == 'blasto333' && inputs.open_pr &&
-      inputs.suite == 'examples' && needs.owner.outputs.candidate != ''
+      needs.owner.outputs.suite == 'examples' && needs.owner.outputs.candidate != ''
     runs-on: ubuntu-24.04
     permissions: {}
     steps:
@@ -148,7 +159,7 @@ jobs:
     needs: [owner, runner, hosted]
     if: >-
       !cancelled() && github.triggering_actor == 'blasto333' &&
-      inputs.fix && inputs.open_pr && inputs.suite == 'examples' &&
+      inputs.fix && inputs.open_pr && needs.owner.outputs.suite == 'examples' &&
       needs.owner.result == 'success' && needs.owner.outputs.candidate != '' &&
       ((needs.runner.result == 'success' && needs.hosted.result == 'skipped') ||
        (needs.hosted.result == 'success' && needs.runner.result == 'skipped'))
@@ -173,7 +184,7 @@ jobs:
     if: >-
       !cancelled() && needs.owner.result == 'success' && needs.recheck.result == 'success' &&
       github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
-      inputs.fix && inputs.open_pr && inputs.suite == 'examples'
+      inputs.fix && inputs.open_pr && needs.owner.outputs.suite == 'examples'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

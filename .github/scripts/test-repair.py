@@ -1,11 +1,13 @@
-"""Exercise the manual workflow locally. No hosted requests or GitHub credentials."""
+"""Exercise CI and the manual workflow without hosted requests or GitHub credentials."""
 import base64
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import importlib.util
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from io import StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
@@ -46,9 +48,69 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(response).encode())
 
 
+def test_ci(folder):
+    output, summary = folder / "ci-output", folder / "ci-summary"
+    push = {"GITHUB_REPOSITORY": "blasto333/blasto", "GITHUB_REPOSITORY_ID": "1502668050",
+            "GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": "a" * 40,
+            "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary),
+            "TRY_FIX": "true", "OPEN_PR": "true", "MODEL_ID": "fixture",
+            **{name.upper() + "_API_KEY": "fixture" for name in repair.HOSTED}}
+    link = "https://github.com/blasto333/blasto/actions/workflows/repair.yml"
+    failures = {}
+
+    def cli(command, *, env, **kwargs):
+        assert command[:2] == [repair.CLI, "test"]
+        assert all(name.upper() + "_API_KEY" not in env for name in repair.HOSTED)
+        expr = failures.get(command[2])
+        data = {"ok": not expr, "tests": 2, "failures": [{"expr": expr}] if expr else []}
+        return subprocess.CompletedProcess(command, int(bool(expr)), json.dumps(data))
+
+    def ci(**overrides):
+        summary.write_text("")
+        with patch.dict(os.environ, {**push, **overrides}, clear=True), redirect_stdout(StringIO()):
+            if failures:
+                with rejects("Example tests failed"):
+                    repair.main()
+            else:
+                repair.main()
+        assert not output.exists()
+        return summary.read_text()
+
+    with patch.object(sys, "argv", ["repair-example.py", "ci", "examples"]), \
+            patch.object(subprocess, "run", side_effect=cli) as calls:
+        assert link not in ci()
+        assert calls.call_count == 2 * len(repair.PROJECTS)
+        tickets, web = (repair.PROJECTS[key][0] for key in ("tickets", "web"))
+        failures[tickets] = "seats(1729, 2)"
+        report = ci()
+        assert report.count(link) == 1 and "1729" not in report
+        assert "tickets.blasto` failed 1 of 2" in report and "`seats`" in report and push["GITHUB_SHA"] in report
+        for change in [{"GITHUB_EVENT_NAME": "pull_request"}, {"GITHUB_EVENT_NAME": "workflow_dispatch"},
+                       {"GITHUB_REF": "refs/tags/v1"}, {"GITHUB_REF": "refs/heads/feature"},
+                       {"GITHUB_REPOSITORY": "fork/blasto"}, {"GITHUB_REPOSITORY_ID": "1"}]:
+            assert link not in ci(**change)
+        failures.clear()
+        failures[web] = "hello()"
+        assert link not in ci()
+        failures[web] = "price(10, 20)"
+        assert link in ci(TRY_FIX="false")
+        with rejects("CI only checks"):
+            repair.check("cart-demo", ci=True)
+        summary.write_text("")
+        with patch.dict(os.environ, push, clear=True), patch.object(repair, "run", side_effect=[{}, {"ok": False}]):
+            with rejects("Targets disagree"):
+                repair.main()
+            assert not summary.read_text() and not output.exists()
+        # The manual workflow can still select the first eligible helper.
+        with patch.dict(os.environ, push, clear=True), redirect_stdout(StringIO()):
+            repair.check("examples")
+            assert output.read_text() == "candidate=web\n"
+
+
 def main():
     with TemporaryDirectory() as name:
         folder = Path(name)
+        test_ci(folder)
         output = folder / "output"
         # Never inherit model settings while exercising provider selection.
         with patch.dict(os.environ, {"MODEL_ID": ""}, clear=True):
@@ -70,8 +132,6 @@ def main():
                 repair.check("cart-demo")
             assert not output.exists()
             os.environ["TRY_FIX"] = "true"
-            repair.check("examples")
-            assert not output.exists()
             repair.check("cart-demo")
             assert output.read_text() == "candidate=cart-demo\n"
             with rejects("Unknown example suite"):
