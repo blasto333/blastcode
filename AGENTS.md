@@ -8,6 +8,14 @@
 - After each push, check for new feedback and run the relevant checks again. Before any authorized merge, confirm that the reviewed commit is still the PR head, every comment has been addressed, there are no unresolved conversations, outstanding change requests or conflicts, and all applicable checks passed. Wait for pending checks. Never bypass protections, force a merge, or mark an issue resolved simply to unblock merging.
 - If a condition remains open, report it and keep the PR open. A merge does not authorize a release.
 
+## Run independent work in parallel
+
+- When parallel work will save time, use available subagents for focused work in this session. Launch separate Cloud tasks for independent work that benefits from another workspace, such as preparing unseen tests while training an adapter. Check active tasks first to avoid duplicates. Keep dependent steps together.
+- Give each task a distinct branch from current `main`, a narrow set of files, a result to deliver and checks to run. Assign one person or agent to combine shared documentation and verify the combined result. Keep training and evaluation authors separate.
+- Confirm each Cloud task actually started. Share its link or ID when available. A branch, worktree or PR does not create a session or increase its agent limit.
+- If a useful task cannot start, say why and immediately give the owner one ready-to-paste prompt per independent task. Repeat as new work becomes ready. Include `blasto333/blasto`, the branch, allowed files, goal, tests and PR instructions. Keep working on anything unblocked. Skip duplicate prompts and tasks already claimed.
+- All tasks follow the same approval and review rules. Keep credentials and private data out of prompts. Delegation does not grant permission to merge, deploy, release or spend money.
+
 ## Keep the owner in control of repairs
 
 A failed CI check may link to the manual workflow. Never start a model or grant write permissions from a public PR or comment. Only the owner can request a fix on `main`. Auto PR defaults to a draft for verified real failures. The intentional demo must remain unchanged. A repair cannot approve itself, merge or deploy. Require explicit human approval before applying sensitive changes, including authentication, authorization, payments and credentials. Live hotfixes always require separate opt-in.

@@ -46,6 +46,35 @@ try {
   assert.equal(wasm.status, 0, wasm.stderr)
   assert.equal(wasm.stdout, output)
 
+  // Only run the exact reviewed correction. Never execute arbitrary suggestions.
+  const original = `fn main(name: str) {
+    let clean: str = name.strip()
+    let mut seats: u32 = 2;
+    seats += 1;
+    let vip: bool = clean.startsWith("A");
+    print(clean.to_ascii_uppercase(), " ", seats, " ", vip)
+}`
+  const corrected = `fn main(name: str) {
+    let clean: str = text.trim(name);
+    let mut seats: u32 = 2;
+    seats = seats + 1;
+    let vip: bool = text.starts_with(clean, "A");
+    print(text.upper(clean), " ", seats, " ", vip)
+}`
+  source('guest.blasto', original)
+  const preview = JSON.parse(run(['check', 'guest.blasto', '--json', '--suggest', '--save-as', 'copy.blasto'], false))
+  assert.equal(preview.saved_copy, 'copy.blasto')
+  assert.equal(preview.edits.length, 5)
+  assert.equal(readFileSync(join(cwd, 'guest.blasto'), 'utf8'), original)
+  assert.equal(readFileSync(join(cwd, 'copy.blasto'), 'utf8'), corrected)
+  run(['build', 'copy.blasto', '--release', '--target', 'wasm32-wasip1', '-o', 'guest.wasm'])
+  for (const [value, expected] of [[' Ana ', 'ANA 3 true\n'], [' Zoë ', 'ZOë 3 false\n']]) {
+    assert.equal(run(['run', 'copy.blasto', '--release', '--', value]), expected)
+    const result = spawnSync(process.execPath, ['--no-warnings', wasi, 'guest.wasm', value], { cwd, encoding: 'utf8', timeout: 10000 })
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, expected)
+  }
+
   // An overflow in a later argument must not leave half a line in the output.
   source('line.blasto', 'fn main(n: u32) { print("Gate ", n, " open=", n > 0, " {}") }')
   assert.equal(run(['run', 'line.blasto', '--', '7']), 'Gate 7 open=true {}\n')

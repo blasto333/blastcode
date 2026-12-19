@@ -14,7 +14,8 @@ SOURCE = HERE.parents[1] / "examples/empty-cart.blasto"
 PRICES = [*range(17), 65_535, 2_147_483_648, 4_294_967_295]
 THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits",
             "product_fits", "product_overflows", "split_product", "lower_fits",
-            "upper_fits", "branch_agrees")
+            "upper_fits", "branch_agrees", "unsigned_base", "price_in_range",
+            "safe_prices", "higher_prices", "guard_agrees", "u32_rule")
 # Only a single expression using both u32 parameters in declaration order.
 # The two recognizers bind their own operand names. Neither accepts statements.
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -111,6 +112,7 @@ from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
 from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-le-suc, zero-lt-suc
 from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
 from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
+from std.Nat use two, ◌^◌, pred, suc-pred-eq_of_pos, one-le-pow, max, div-le_self, div-one, le-pred_of_lt
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price {source} quantity
@@ -198,6 +200,61 @@ branch_agrees price quantity limit = split (dec_le (total price quantity) limit)
             (le_trans (le_of_eq (one-mul (suc limit))) (lt_of_not-le h))))
           (some low) none
         ∙ sym (product_overflows price quantity limit (lt_of_not-le h))
+
+-- Model the boundary used by the executable tests for any unsigned width.
+abbrev pub unsigned_max : ℕ → ℕ
+unsigned_max bits = pred (two ^ bits)
+
+pub unsigned_base : (bits : ℕ) → suc (unsigned_max bits) ≡ two ^ bits
+unsigned_base bits = suc-pred-eq_of_pos (one-le-pow bits two (zero-lt-suc one))
+
+-- For zero items every price in the input range is safe. Avoid division by zero.
+abbrev pub safe_price : ℕ → ℕ → ℕ
+safe_price bits quantity = unsigned_max bits / max one quantity
+
+pub price_in_range : (bits quantity : ℕ) → safe_price bits quantity ≤ unsigned_max bits
+price_in_range bits quantity = div-le_self (unsigned_max bits) (max one quantity)
+
+pub safe_prices : (bits price quantity : ℕ) → price ≤ safe_price bits quantity →
+    checked price quantity (unsigned_max bits) ≡ some (total price quantity)
+safe_prices bits price zero h = product_fits price zero (unsigned_max bits) zero-le
+safe_prices bits price (suc n) h =
+    product_fits price (suc n) (unsigned_max bits) ((le-div_iff_mul-le (zero-lt-suc n)).0 h)
+
+pub higher_prices : (bits price quantity : ℕ) → price ≤ unsigned_max bits →
+    safe_price bits quantity < price → checked price quantity (unsigned_max bits) ≡ none
+higher_prices bits price zero hp h =
+    absurd (not-le_of_lt h (le_trans hp (le_of_eq (sym (div-one (unsigned_max bits))))))
+higher_prices bits price (suc n) hp h =
+    product_overflows price (suc n) (unsigned_max bits) ((div-lt_iff_lt-mul (zero-lt-suc n)).0 h)
+
+-- This is the overflow decision made before forming a full product.
+abbrev pub guarded : ℕ → ℕ → ℕ → Option ℕ
+guarded bits price quantity =
+    ite (dec_le price (safe_price bits quantity)) (some (total price quantity)) none
+
+pub guard_agrees : (bits price quantity : ℕ) → price ≤ unsigned_max bits →
+    guarded bits price quantity ≡ checked price quantity (unsigned_max bits)
+guard_agrees bits price quantity hp = split (dec_le price (safe_price bits quantity))
+  where
+    split : Dec (price ≤ safe_price bits quantity) →
+        guarded bits price quantity ≡ checked price quantity (unsigned_max bits)
+    split (yes h) =
+        if_pos (dec_le price (safe_price bits quantity)) h (some (total price quantity)) none
+        ∙ sym (safe_prices bits price quantity h)
+    split (no h) =
+        if_neg (dec_le price (safe_price bits quantity)) h (some (total price quantity)) none
+        ∙ sym (higher_prices bits price quantity hp (lt_of_not-le h))
+
+-- With 32-bit prices the three independent arithmetic rules agree.
+pub u32_rule : (price quantity : ℕ) → price < two ^ 32 →
+    branch (lowered price quantity / (two ^ 32)) (lowered price quantity % (two ^ 32))
+      ≡ guarded 32 price quantity
+u32_rule price quantity hp =
+    ap (λ (base : ℕ). branch (lowered price quantity / base) (lowered price quantity % base))
+      (sym (unsigned_base 32))
+    ∙ branch_agrees price quantity (unsigned_max 32)
+    ∙ sym (guard_agrees 32 price quantity (le-pred_of_lt hp))
 """
 
 
@@ -232,12 +289,16 @@ def check_release(cli, work, program, target, emitted):
     return [*runner, binary]
 
 
+def safe_price(bits, quantity):
+    # Match the AnTT boundary rule. Python uses unbounded integers here.
+    return ((1 << bits) - 1) // max(1, quantity)
+
+
 def check_products(command):
-    # Derive the split with integer division outside Blasto and Rust. Each
-    # pair straddles the largest fitting product for this quantity.
+    # Each pair straddles the largest fitting product for this quantity.
     limit = (1 << 32) - 1
     for q in (0, 1, 2, 3, 65_535, 65_536, limit):
-        price = limit // max(q, 1)
+        price = safe_price(32, q)
         good = subprocess.run([*command, str(price), str(q)], capture_output=True, timeout=30)
         require((good.returncode, good.stdout, good.stderr) == (0, f"{price * q}\n".encode(), b""),
                 f"Wrong product at price {price}, quantity {q}.")
@@ -334,6 +395,7 @@ def negative_models(model, wrong_lowering):
 
     overflow = "ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none"
     branch = "ite (dec_le high zero) (some low) none"
+    boundary = "unsigned_max bits / max one quantity"
     return [
         ("wrong-lowering", wrong_lowering, ("same_product",)),
         ("both-add", proof_module("+", "+"), ("empty_cart", "one_item")),
@@ -345,6 +407,11 @@ def negative_models(model, wrong_lowering):
          ("split_product", "lower_fits", "branch_agrees")),
         ("reversed-branch", change(branch, "ite (dec_le high zero) none (some low)"),
          ("branch_agrees",)),
+        ("wrong-limit", change("pred (two ^ bits)", "two ^ bits"), ("unsigned_base",)),
+        ("one-too-many", change(boundary, f"suc ({boundary})"),
+         ("price_in_range", "safe_prices", "higher_prices")),
+        ("zero-divisor", change(boundary, "unsigned_max bits / quantity"),
+         ("price_in_range", "higher_prices")),
     ]
 
 

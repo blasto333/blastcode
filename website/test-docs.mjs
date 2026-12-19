@@ -46,7 +46,7 @@ assert.equal(reading.messages[1].content.replaceAll("\r\n", "\n"),
   read("examples/gate.blasto").trimEnd() + '\nname = "Jo"\nseats = 3\ngroup = 4\nOutput:');
 assert.equal(execFileSync(compiler, ["run", "examples/gate.blasto", "--", "Jo", "3", "4"],
   { cwd: root, encoding: "utf8" }).trim(), "Waitlist");
-for (const flag of ["--read-prompt", "--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
+for (const flag of ["--agent=examples", "--read-prompt", "--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
 }
@@ -308,7 +308,7 @@ try {
       ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
   }
 
-  for (const [name, file] of [["text", "text-v2"], ["read", "reading"]]) {
+  for (const [name, file] of [["text", "text-v2"], ["read", "reading"], ["examples", "cards"]]) {
     const guide = asset("llms-" + name + ".txt");
     assert.equal(guide, read("benchmarks/open-model/contexts/" + file + ".txt"));
     assert.equal(guide, JSON.parse(blasto("doc", "--agent=" + name, "--json")).guide);
@@ -324,7 +324,6 @@ try {
   assert.equal(readingExamples.length, 2);
   const checks = textExamples.map(([, code], i) => [code, ...textInputs[i]]);
   const experimentalGuide = asset("llms-examples.txt");
-  assert.equal(experimentalGuide, read("benchmarks/open-model/contexts/cards.txt"));
   const promptExamples = [...experimentalGuide.matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
   assert.equal(promptExamples.length, 4);
   for (const [index, args, expected] of [
@@ -402,15 +401,23 @@ try {
   const guest = "fn main() { let mut count = 3; count += 1; print(count) }";
   assert.ok(asset("docs/cli.md").includes(guest));
   writeFileSync(join(cwd, "guests.blasto"), guest);
-  const suggestion = spawnSync(compiler, ["check", "guests.blasto", "--json", "--suggest"], options);
+  const suggestArgs = ["check", "guests.blasto", "--json", "--suggest"];
+  const suggestion = spawnSync(compiler, suggestArgs, options);
   assert.equal(suggestion.status, 1);
-  const { edits } = JSON.parse(suggestion.stdout);
+  const preview = JSON.parse(suggestion.stdout);
+  const { edits } = preview;
   assert.deepEqual(snippets.find(obj => obj.edits), { edits });
   assert.equal(readFileSync(join(cwd, "guests.blasto"), "utf8"), guest);
   const [{ start, end, replace }] = edits;
   const fixed = guest.slice(0, start) + replace + guest.slice(end);
   assert.equal(fixed, guest.replace("count += 1;", "count = count + 1;"));
-  writeFileSync(join(cwd, "fixed.blasto"), fixed);
+  const saveArgs = [...suggestArgs, "--save-as", "fixed.blasto"];
+  assert.ok(asset("docs/cli.md").includes("target/release/blasto " + saveArgs.join(" ")));
+  const saved = spawnSync(compiler, saveArgs, options);
+  assert.equal(saved.status, 1);
+  assert.deepEqual(JSON.parse(saved.stdout), { ...preview, saved_copy: "fixed.blasto" });
+  assert.equal(readFileSync(join(cwd, "guests.blasto"), "utf8"), guest);
+  assert.equal(readFileSync(join(cwd, "fixed.blasto"), "utf8"), fixed);
   assert.equal(blasto("run", "fixed.blasto").trim(), "4");
   const missing = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(missing.status, 1);

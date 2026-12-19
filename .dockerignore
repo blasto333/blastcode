@@ -7,6 +7,7 @@
 !benchmarks/open-model/contexts/short-v3.txt
 !benchmarks/open-model/contexts/text-v2.txt
 !benchmarks/open-model/contexts/reading.txt
+!benchmarks/open-model/contexts/cards.txt
 !src/*.cjs
 !src/isolate-image.txt
 !src/*.template

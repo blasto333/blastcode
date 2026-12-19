@@ -8,6 +8,8 @@ The six programs cover typed inputs, functions, booleans, strings, arithmetic, n
 
 These cases protect the forms they exercise. They do not prove compiler correctness. Read the [syntax guide](../../docs/language/syntax.md) for details. Passing a list to a function, splitting text into a list and [including the last number in a range](../../docs/language/syntax.md#include-the-last-number) remain previews. The CLI and repair suites check the new range form separately. The [print preview](../../docs/language/syntax.md#print-a-label-and-a-number) keeps single values compatible. The CLI and function suites test several values on one line.
 
+[Local type annotations](../../docs/language/syntax.md#give-a-local-value-a-type) are a separate preview. The CLI tests check integer bounds, text and boolean assignments. The [function checks](../../tests/functions.mjs) compare a saved correction with the reviewed source before running it on native and WASI.
+
 ## Run the checks
 
 From the repository root, use Rust 1.88 or later, a native linker, Python 3 and Node.js 22 or later.
