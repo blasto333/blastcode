@@ -31,7 +31,7 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 | Generate safe Rust and build HTTP support into the server. | A standalone server can run without a separate language runtime. | [Local HTTP](docs/language/web.md) passed the greeting, 606 prices, invalid queries, concurrent requests and overflow recovery. The [Worker prototype](docs/language/worker.md) passed locally in Node and Wrangler. It has no public endpoint. |
 | Import a small PHP function first. | Preserve behavior before tackling a whole application. | [PHP, imported and handwritten code](examples/migration/) agreed on 606 prices across five runs covering PHP and both Blasto targets. The importer rejects unsupported syntax. It cannot convert a PHP application. |
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
-| Keep examples readable for an intermediate programmer. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
+| Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
 
 ## One cart across five runtimes
 
@@ -101,7 +101,7 @@ The [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230
 
 ## Introducing Blasto
 
-The GitHub README and [blasto.dev](https://blasto.dev/) show the same cart correction, where the model helps and where the tests run. The banner and social preview use the site’s original processor illustration. The installation guide lists Windows downloads separately so readers can choose a version that supports the example.
+The GitHub README and [blasto.dev](https://blasto.dev/#walkthrough) follow one missing seat from a failed check through a suggested change, tests, a draft PR and a release decision. It is an illustration of the owner workflow. The live cart demo stays separate. The banner and social preview use the site’s original processor illustration. The installation guide lists Windows downloads separately so readers can choose a version that supports the example.
 
 ## Website demo safeguards
 

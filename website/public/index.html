@@ -4,23 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
-  <title>Blasto — Build with AI. Run native.</title>
-  <meta name="description" content="Blasto is a typed programming language for native code and WebAssembly. Try it in your browser and see how Blasto tests an AI’s fix before you accept it.">
+  <title>Blasto — Build with AI. Run fast.</title>
+  <meta name="description" content="Build fast apps with Blasto. See how AI can help fix a bug, try a program in your browser and run your finished app offline.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blasto.dev/">
-  <meta property="og:title" content="Blasto — Build with AI. Run native.">
-  <meta property="og:description" content="Blasto is a typed programming language for native code and WebAssembly. Try it in your browser and see how Blasto tests an AI’s fix before you accept it.">
+  <meta property="og:title" content="Blasto — Build with AI. Run fast.">
+  <meta property="og:description" content="Build fast apps with Blasto. See how AI can help fix a bug, try a program in your browser and run your finished app offline.">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Blasto — Build with AI. Run native. Native code and WebAssembly.">
+  <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://blasto.dev/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/walkthrough.css">
+  <script type="module" src="/walkthrough.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -41,15 +43,80 @@
   <main>
     <section class="wrap hero" aria-labelledby="title">
       <div>
-        <div class="eyebrow"><i></i> Compiler preview <span>/</span> Native + Wasm</div>
-        <h1 id="title">Build with AI.<br><em>Run native.</em></h1>
-        <p>Blasto is a programming language that can test an AI’s fix on native code and WebAssembly before you accept it. Compile once and run offline without a model. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
+        <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
+        <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
+        <p>Blasto is a programming language for building fast apps with AI. Stuck on a bug? Ask Blasto for a fix. It tests the change on a copy of your code. You decide what to keep. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
         <div class="actions">
-          <a class="button primary" href="#install">Install Blasto <span aria-hidden="true">↓</span></a>
+          <a class="button primary" href="#walkthrough">See a fix <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#examples"><svg viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg> Try in browser</a>
         </div>
       </div>
       <img class="stack" src="/stack.svg" alt="An exploded view of three layers of a processor with the Blasto emblem." width="600" height="480">
+    </section>
+    <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
+      <div class="tour-intro">
+        <div class="eyebrow"><i></i> How it works</div>
+        <h2 id="tour-title">One missing seat.<br>One simple fix.</h2>
+        <p>Three guests book a tour. The app saves three seats. Where does the guide sit?</p>
+        <div class="tour-steps" role="group" aria-label="Choose a step">
+          <button type="button" aria-pressed="true" aria-controls="seat-count"><b>1</b> Spot the bug</button>
+          <button type="button" aria-pressed="false" aria-controls="seat-request"><b>2</b> Ask AI for help</button>
+          <button type="button" aria-pressed="false" aria-controls="seat-check"><b>3</b> Test the fix</button>
+          <button type="button" aria-pressed="false" aria-controls="seat-pr"><b>4</b> Open a draft PR</button>
+          <button type="button" aria-pressed="false" aria-controls="seat-review"><b>5</b> Review and release</button>
+        </div>
+      </div>
+      <div>
+        <div class="tour-window">
+          <div class="tour-bar"><img src="/mark.svg" width="23" height="21" alt=""> tickets.blasto <span>Example only</span></div>
+          <div aria-live="polite" aria-atomic="true" class="tour-screen">
+            <article id="seat-count">
+              <h3>The guide needs a seat, too.</h3>
+              <div class="seat-row" aria-hidden="true">
+                <svg width="0" height="0"><symbol id="chair" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="M12 37V16q0-9 10-9h20q10 0 10 9v21M14 40h36V29a5 5 0 0 1 10 0v14q0 7-8 7H12q-8 0-8-7V29a5 5 0 0 1 10 0zM15 50v7m34-7v7"/><path d="M22 25h20" opacity=".65"/></symbol></svg>
+                <span><svg><use href="#chair"/></svg>Guest</span>
+                <span><svg><use href="#chair"/></svg>Guest</span>
+                <span><svg><use href="#chair"/></svg>Guest</span>
+                <span class="missing"><svg><use href="#chair"/></svg>Guide</span>
+              </div>
+              <p>A test checks the answer. It expects <strong>4 seats</strong>, but the app counted only <strong>3</strong>.</p>
+            </article>
+            <article id="seat-request" hidden>
+              <h3>You choose when AI steps in.</h3>
+              <div class="tour-action"><span>✓ &nbsp; Try a fix</span><span>✓ &nbsp; Auto PR</span></div>
+              <p>The project owner picks <strong>Try a fix</strong> on GitHub. Blasto shows AI the broken calculation and a failed test. AI suggests counting staff along with guests.</p>
+            </article>
+            <article id="seat-check" hidden>
+              <h3>Will it work for other groups?</h3>
+              <ul class="tour-checks">
+                <li>2 staff, no guests <b>✓ &nbsp;2 seats</b></li>
+                <li>3 guests, 1 guide <b>✓ &nbsp;4 seats</b></li>
+                <li>4 guests, 2 guides <b>✓ &nbsp;6 seats</b></li>
+              </ul>
+              <p>Blasto tries the fix on a copy. It checks all three groups on two builds, including one group AI never saw.</p>
+            </article>
+            <article id="seat-pr" hidden>
+              <h3>Review one line on GitHub.</h3>
+              <div class="tour-pr">
+                <div><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6M14 12V7q0-3-3-3H9m2.5-2.5L9 4l2.5 2.5"/></svg>Count staff seats <small>Draft</small></div>
+                <code>− &nbsp;guests</code><code>+ &nbsp;guests + staff</code>
+              </div>
+              <p>After a second check, Blasto opens a draft <strong>pull request (PR)</strong>. That’s a proposed change. Your app still runs the original code.</p>
+            </article>
+            <article id="seat-review" hidden>
+              <h3>You decide what goes live.</h3>
+              <div class="tour-decision"><span>Review</span> → <span>Merge</span> → <span>Release</span></div>
+              <p>Ask for edits or close the draft. Happy with the fix? Finish the review and wait for all checks to pass. Merge to add it to the project. Release it when you’re ready.</p>
+            </article>
+          </div>
+          <div class="tour-controls">
+            <button type="button" id="previous-step" disabled>← Back</button>
+            <span id="step-count">1 of 5</span>
+            <button type="button" id="next-step">Next →</button>
+          </div>
+        </div>
+        <p class="tour-note">This walkthrough uses a saved example. It makes no AI calls or GitHub changes. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a></p>
+      </div>
     </section>
     <section class="wrap block" id="examples" aria-labelledby="ex-title">
       <div class="section-heading">

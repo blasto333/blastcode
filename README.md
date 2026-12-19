@@ -1,27 +1,27 @@
-<h1 align="center"><a href="https://blasto.dev/#examples"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run native." width="100%"></a></h1>
+<h1 align="center"><a href="https://blasto.dev/#examples"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></h1>
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
+  <a href="https://blasto.dev/#walkthrough">See how a fix works</a> ·
   <a href="#get-blasto">Install Blasto</a> ·
   <a href="https://blasto.dev/docs/">Learn the language</a> ·
   <a href="https://blasto.dev/llms.txt">Guide for coding agents</a> ·
   <a href="GOALS.md">Our vision</a>
 </p>
 
-**Blasto is a programming language that can test an AI’s fix before you accept it.** Write one `.blasto` file and compile it to native code or WebAssembly. Your finished program runs without a model, an API key or an inference bill.
+**Blasto is a programming language for building fast apps with AI.** Stuck on a bug? Ask Blasto for a fix. It tests the change on a copy of your code. You decide what to keep.
 
-## Watch a bug become a fix
+AI helps while you build. Your app runs on its own, even offline.
 
-Three items at $5 each. Your cart says **$8**. A test expects **$15**. Ask Blasto to fix it, and a model can suggest a one-line change.
+## See a fix in action
 
-```diff
--    price + quantity
-+    price * quantity
-```
+Imagine your ticket app saves three seats for three guests. It forgot the guide. How do you get that fourth seat back?
 
-Blasto tries the change on a copy. It checks all three carts on both native code and WebAssembly, including an empty cart that catches a shortcut like “always return 15.” You decide whether to save the fix.
+[![Example workflow. A test finds the missing seat. The owner asks AI for help. Blasto tests the fix and opens a draft pull request. A person reviews the change before it can go live.](website/public/blasto-repair.png)](https://blasto.dev/#walkthrough)
 
-[Try the saved fix offline](#test-and-replay-a-saved-repair) · [See how Auto PR works](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) · [Build a web server](docs/language/web.md)
+[**Walk through the fix →**](https://blasto.dev/#walkthrough) · [Try a fix offline](#test-and-replay-a-saved-repair) · [Set up Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression)
+
+A **pull request (PR)** is a proposed change on GitHub. In this example, the owner asks for help and Blasto opens a draft after the tests pass. You can read the change, ask for edits or close it. Merging puts the fix into the project. You choose when to release it.
 
 ## Get Blasto
 
