@@ -159,6 +159,56 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
 }
 
 #[test]
+fn boolean_operators_short_circuit_and_preserve_test_boundaries() {
+    let work = Work::new();
+    let file = "logic.blasto";
+    let source = r#"fn enough(n: u8) -> bool !pure { 12 / n >= 3 }
+fn admit(n: u8, closed: bool) -> bool !pure {
+    if !closed && n != 0 && enough(n) { true } else { false }
+}
+test admit(0, false) == false
+test admit(3, false) == true
+test admit(3, true) == false
+test true || enough(0) == true
+test false && enough(0) == false
+test true || false && false == !false
+test (true || false) && false == false
+test !!true && 2 + 1 > 1 == false || (1 == 1)
+fn main() {
+    let allowed = 1 == 2 || 2 == 2 && true;
+    print(allowed);
+    print(!admit(0, false))
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&["run", file]), "true\ntrue\n");
+    assert_eq!(work.ok(&["test", file]), "8 passed, 0 failed\n");
+    let report = work.ok(&["test", file, "--release", "--coverage", "--json"]);
+    assert!(report.contains(r#""enough":1"#), "{report}");
+}
+
+#[test]
+fn logical_operators_require_booleans_even_on_skipped_branches() {
+    let work = Work::new();
+    let file = "logic.blasto";
+    for expr in ["!42", "!u8(1)", "1 && true", "true || 1", "false && \"x\""] {
+        fs::write(
+            work.0.join(file),
+            format!("fn main() {{\n    print({expr})\n}}"),
+        )
+        .unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        let message = String::from_utf8(result.stdout).unwrap();
+        assert!(!result.status.success(), "{expr}");
+        assert!(
+            message.contains(r#""code":"compile""#)
+                && message.contains(r#""line":2"#)
+                && message.contains("bool"),
+            "{expr}: {message}"
+        );
+    }
+}
+
+#[test]
 fn test_coverage_counts_calls_in_selected_branches_and_skips_main() {
     let work = Work::new();
     let file = "calls.blasto";

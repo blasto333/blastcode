@@ -211,11 +211,11 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
             let start = parser.offset();
             // At test scope the only bare == separates the actual and expected
             // expressions. Inside parentheses, calls and branches it compares.
-            let got = parser.comparison(0, false)?;
+            let got = parser.logical(0, false)?;
             let expr = source[start..parser.token_end].to_owned();
             parser.expect("==")?;
             let expected_start = parser.offset();
-            let want = parser.comparison(0, false)?;
+            let want = parser.logical(0, false)?;
             let expected = source[expected_start..parser.token_end].to_owned();
             parser.take(";");
             output.tests.push(TestCase {
@@ -666,17 +666,36 @@ impl<'a> Parser<'a> {
     }
 
     fn expression(&mut self, depth: usize) -> Parsed<String> {
-        self.comparison(depth, true)
+        self.logical(depth, true)
     }
 
-    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
+    fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
         if depth == 0 {
             self.terms = 0;
         }
-        let left = self.arithmetic(depth)?;
         if self.mode == Mode::Replacement {
-            return Ok(left);
+            return self.arithmetic(depth);
         }
+        // Emit Rust's short-circuit operators directly. Both languages group
+        // && before ||. Every operand respects the same outer test separator.
+        let mut result = self.comparison(depth, allow_equality)?;
+        loop {
+            let op = if self.take("&&") {
+                " && "
+            } else if self.take("||") {
+                " || "
+            } else if self.rest.starts_with(['&', '|']) {
+                return self.error("use `&&` for boolean AND or `||` for boolean OR");
+            } else {
+                return Ok(result);
+            };
+            result.push_str(op);
+            result.push_str(&self.comparison(depth, allow_equality)?);
+        }
+    }
+
+    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
+        let left = self.arithmetic(depth)?;
         // Match <= and >= before their one-character prefixes. Comparisons
         // bind less tightly than arithmetic and cannot be chained.
         for op in ["==", "!=", "<=", ">=", "<", ">"] {
@@ -716,6 +735,13 @@ impl<'a> Parser<'a> {
         if self.take("-") {
             return Ok(format!("- {}", self.atom(depth + 1)?));
         }
+        if self.mode != Mode::Replacement && self.take("!") {
+            // A bare Rust ! would also accept integers as a bitwise complement.
+            return Ok(format!(
+                "<bool as std::ops::Not>::not({})",
+                self.atom(depth + 1)?
+            ));
+        }
         if self.mode != Mode::Replacement && self.take("if") {
             let condition = self.expression(depth + 1)?;
             self.expect("{")?;
@@ -735,6 +761,13 @@ impl<'a> Parser<'a> {
         }
         if self.rest.starts_with('?') {
             return self.error("unresolved expression hole");
+        }
+        if self.rest.is_empty()
+            || self
+                .rest
+                .starts_with([')', '}', '{', ';', ',', '&', '|', '='])
+        {
+            return self.error("expected an expression");
         }
         let start = self.rest;
         let name = self.ident()?;
@@ -920,8 +953,13 @@ mod tests {
             "if true {} else { 2 }",
             "if false { 1; } else { 2 }",
             "if true { 1 } else 2",
-            "!false",
-            "true && false",
+            "!",
+            "false &&",
+            "true ||",
+            "true & false",
+            "true | false",
+            "true &&& false",
+            "true || || false",
         ] {
             assert!(
                 translate(&format!("fn main(){{print({expr})}}")).is_err(),
@@ -996,6 +1034,10 @@ mod tests {
             "\"\u{202e}abc\"",
             "x y",
             "x == y",
+            "!x",
+            "x && y",
+            "x || y",
+            "u8(!x)",
             "true",
             "false",
             "u8(x <= y)",
@@ -1051,6 +1093,8 @@ mod tests {
         for expr in [
             "(".repeat(10000),
             "-".repeat(10000),
+            "!".repeat(10000),
+            "true||".repeat(10000),
             "0+".repeat(10000),
             "if true {".repeat(10000),
         ] {

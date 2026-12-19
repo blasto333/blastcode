@@ -134,7 +134,33 @@ Waitlist
 
 Use `==`, `!=`, `<`, `<=`, `>` or `>=` to compare values of the same type. Arithmetic comes first. Compare two values at a time. Strings compare in dictionary order by their UTF-8 bytes. For booleans, `false` comes before `true`. Printing a boolean uses lowercase text.
 
-Use `if n != 0` to test a number. Boolean arithmetic, `!`, `&&` and `||` are unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
+Use `if n != 0` to test a number. Boolean arithmetic is unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
+
+## Combine conditions
+
+**Latest source checkout.** On a dry weekend or holiday, we go to the park. Change `raining` to `true` and the program prints `Home`.
+
+```blasto
+fn main() {
+    let raining = false;
+    let weekend = true;
+    let holiday = false;
+    let go_out = !raining && (weekend || holiday);
+    print(if go_out { "Park" } else { "Home" })
+}
+```
+
+```output
+Park
+```
+
+- `!raining` reverses the answer. It is true when the weather is dry.
+- `weekend || holiday` is true when either or both are true.
+- `&&` requires both dry weather and a day off.
+
+These operators require `bool` values. Blasto checks the left side first. A false left side skips the right side of `&&`. A true left side skips the right side of `||`. Both sides must still pass type checking.
+
+Use parentheses to group conditions. Without them, `!` applies to the next value first, then come arithmetic, comparisons, `&&` and finally `||`. To reverse a comparison, write `!(guests > seats)`.
 
 ## Tests in the 0.4.0 source preview
 
@@ -176,12 +202,16 @@ type    = integer_type | "str" | "bool"
 binding = "let" name "=" expr ";"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ]
-side    = sum [ other sum ]
-expr    = sum [ ("==" | other) sum ]
+side    = side_and { "||" side_and }
+side_and = side_cmp { "&&" side_cmp }
+side_cmp = sum [ other sum ]
+expr    = and { "||" and }
+and     = compare { "&&" compare }
+compare = sum [ ("==" | other) sum ]
 other   = "!=" | "<=" | ">=" | "<" | ">"
 sum     = product { ("+" | "-") product }
 product = atom { ("*" | "/" | "%") atom }
-atom    = decimal | string | "true" | "false" | name | "-" atom | "(" expr ")"
+atom    = decimal | string | "true" | "false" | name | ("-" | "!") atom | "(" expr ")"
         | "if" expr "{" expr "}" "else" "{" expr "}"
         | name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
