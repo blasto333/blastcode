@@ -4,6 +4,8 @@
 
 Use a separate branch and PR for every change. Never push directly to `main`. Follow the [merge checklist](AGENTS.md#use-a-pull-request-for-every-change). Before any authorized merge, ensure Codex reviewed the latest commit, address every comment, resolve all review threads, clear outstanding change requests and conflicts, and wait for all applicable checks to pass. Leave the PR open if anything remains unsettled. Never bypass protections.
 
+Follow [the parallel work rule](AGENTS.md#run-independent-work-in-parallel). Launch independent Cloud tasks and subagents when useful. If a task cannot start, give the owner a ready-to-paste prompt for each available piece of work and continue the rest. Report only confirmed starts.
+
 Write for someone learning to program. Open the README and homepage with a benefit people can see. Use everyday words and save technical details for later. Show one familiar task, small inputs and the expected result. Explain the AI step explicitly. Move difficult logic and boundary cases to tests or a separate technical reference.
 
 Follow the [Blasto template rules](AGENTS.md#use-the-template-syntax-in-blasto) in every `.blasto` file that generates HTML, including examples. Use `html.template` for variable text, conditions and repeated sections. Supply plain values and keep untrusted content out of tags, attributes, links, scripts and styles.
