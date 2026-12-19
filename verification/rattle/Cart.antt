@@ -1,4 +1,6 @@
-from std.Nat use ℕ, zero, one, ◌*◌, mul-one, ◌≤◌, zero-le, le_of_eq, le_trans
+from std.Nat use ℕ, zero, one, ◌*◌, mul-one, ◌≤◌, ◌<◌, zero-le, le_of_eq, le_trans, dec_le, not-le_of_lt
+from std.Logic use ite, if_pos, if_neg
+from std.Option use Option, none, some
 from std.Path use ◌≡◌, refl
 
 abbrev pub total : ℕ → ℕ → ℕ
@@ -21,3 +23,17 @@ empty_fits price limit h = le_trans (le_of_eq (empty_cart price)) zero-le
 
 pub one_fits : (price limit : ℕ) → price ≤ limit → total price one ≤ limit
 one_fits price limit h = le_trans (le_of_eq (one_item price)) h
+
+abbrev pub checked : ℕ → ℕ → ℕ → Option ℕ
+checked price quantity limit =
+    ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none
+
+pub product_fits : (price quantity limit : ℕ) → total price quantity ≤ limit →
+    checked price quantity limit ≡ some (total price quantity)
+product_fits price quantity limit h =
+    if_pos (dec_le (lowered price quantity) limit) h (some (lowered price quantity)) none
+
+pub product_overflows : (price quantity limit : ℕ) → limit < total price quantity →
+    checked price quantity limit ≡ none
+product_overflows price quantity limit h =
+    if_neg (dec_le (lowered price quantity) limit) (not-le_of_lt h) (some (lowered price quantity)) none

@@ -2,7 +2,7 @@
 
 **Long-term goal.** Write a Blasto compiler in [Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and prove that compiling a program preserves what it means. If a program prints the total for two $3 mugs, its executable should print $6. If a number is too large, the executable must follow the same overflow rule as the language.
 
-**Today.** The [cart experiment](README.md) extracts the calculation from a Blasto helper and its generated Rust. Five proofs check those models. We still trust the extractor, the mapping to whole numbers and the proof tools. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
+**Today.** The [cart experiment](README.md) extracts the calculation from a Blasto helper and its generated Rust. Seven proofs check those calculations and a model of checked multiplication. We still trust the extractor, the mapping to whole numbers and the proof tools. Compiler correctness remains open. Keep the Rust compiler usable and spend roughly 70% of development effort on syntax, functions and Rust-backed libraries. Write down each new feature’s behavior as we build it.
 
 ## What we would have to prove
 
@@ -15,12 +15,12 @@
 
 | Target | Evidence from the cart job | Still open |
 | --- | --- | --- |
-| x86-64 Linux | Runs the program, 41 helper calls and two overflow boundary checks. | A proof for the parser, lowering, overflow behavior, Rust toolchain, linker and executable under the Linux machine model. |
-| WebAssembly with WASI | Checks the same cases with Node’s WASI runtime. | A proof for those compiler steps, the WebAssembly module and the host calls. |
+| x86-64 Linux | Compares two release programs byte for byte with direct Rust builds. Runs the demo, 41 helper calls, two boundary tests and 15 calls with command-line inputs. | A proof for the parser, lowering, overflow behavior, Rust toolchain, linker and executable under the Linux machine model. |
+| WebAssembly with WASI | Compares both WebAssembly files with direct Rust builds and checks the same cases in Node’s WASI runtime. | A proof for those compiler steps, the WebAssembly module and the host calls. |
 | Browser WebAssembly and Workers | No cart proof or execution in this job. | Define the host interface and its guarantees, then test and prove each path. |
 | Other processors and operating systems | No target-specific evidence in this job. | Specify and verify each target separately. |
 
-The five proofs use ordinary whole numbers. They say nothing about which instructions a processor runs. For a first bounded model, specify which products return a value and which must stop with overflow. Check the two-item boundary against that specification.
+These build comparisons use the same Rust toolchain on both sides in one job. A shared bug can survive both builds. The proof of checked multiplication uses ordinary whole numbers and a chosen limit. It returns the exact product up to that limit and no result above it. We supply this check in AnTT. We still need to prove that the generated code implements it and that an overflow actually stops the program with the specified error on each target.
 
 ## When we can claim verification
 

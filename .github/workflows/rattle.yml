@@ -63,7 +63,7 @@ jobs:
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cargo build --release --locked -j 3 -p antt -p antt-core
-      - name: Check five proofs and compare with compiled Blasto
+      - name: Check seven proofs and compare with compiled Blasto
         run: |
           python3 -I verification/rattle/test_mapping.py
           python3 -I verification/rattle/check.py --antt target/rattle/antt
@@ -72,9 +72,9 @@ jobs:
 
           | What ran | Result |
           | --- | --- |
-          | Rattle’s AnTT and its second checker | Five proofs passed. The extracted Blasto and Rust expressions agree over natural numbers. For every price within a limit, zero items cost zero and one costs its price. Both totals fit that limit. |
-          | Blasto | Native Linux and WebAssembly (WASI) each printed the expected 0 and passed 41 cases and two release checks at the overflow boundary. |
-          | Deliberate mistakes | Changing only the Rust operator to addition broke agreement. Changing both operators to addition broke both cart rules. |
+          | Rattle’s AnTT and its second checker | Seven proofs passed. The extracted Blasto and Rust expressions agree over natural numbers. For every price within a limit, zero items cost zero and one costs its price. Both totals fit that limit. For any quantity the checked model returns the exact product up to the limit and no value above it. |
+          | Blasto | Native Linux and WebAssembly (WASI) each printed the expected 0 and passed 41 cases and two release checks at the overflow boundary. Each target also matched two direct Rust builds and passed 15 runtime input checks. |
+          | Deliberate mistakes | Changing only the Rust operator to addition broke agreement. Changing both operators to addition broke both cart rules. Returning zero on overflow failed the overflow rule. |
 
-          The proofs cover the models of one helper. Extraction, overflow behavior, compiler correctness and executable behavior remain outside the proofs.
+          The proofs cover the models of one helper. Extraction, actual runtime overflow behavior, compiler correctness and executable behavior remain outside the proofs.
           SUMMARY

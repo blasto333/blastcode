@@ -2,7 +2,10 @@
 
 from pathlib import Path
 import runpy
+import subprocess
+import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 CHECK = runpy.run_path(str(HERE / "check.py"))
@@ -17,7 +20,8 @@ DOCS = {"ok": True, "schema": "blasto.doc.v1", "functions": [
     {"name": "main"},
 ]}
 # A matching comment must never hide a change to the real function.
-SOURCE = f"// {SIGNATURE} {{ x * y }}\n{SIGNATURE} {{ x * y }}\nfn main() {{}}\n"
+SOURCE = (f"// {SIGNATURE} {{ x * y }}\n{SIGNATURE} {{ x * y }}\n"
+          + CHECK["TESTS"] + "\n" + CHECK["DEMO"])
 RUST = """#![forbid(unsafe_code)]
 #![allow(dead_code, unused_variables, unused_parens, non_snake_case)]
 fn f_total(v_a: u32, v_b: u32) -> u32 {
@@ -43,12 +47,51 @@ class CartMapping(unittest.TestCase):
     def test_reject_source_changes(self):
         for change in ["x - y", "x * x", "y * x", "let x = 0; x * y", "x * y + 1"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
-                source_operator(SOURCE.replace("{ x * y }\nfn", "{ " + change + " }\nfn"), DOCS)
+                source_operator(SOURCE.replace("{ x * y }\ntest", "{ " + change + " }\ntest"), DOCS)
         for before, after in [("-> u32", "-> u64"), ("x: u32", "x: i32"), ("!pure", "")]:
             with self.subTest(before=before), self.assertRaises(SystemExit):
                 source_operator(SOURCE.replace(before, after), DOCS)
         with self.assertRaises(SystemExit):
             source_operator(SOURCE.replace("x", "z"), DOCS)
+
+    def test_reject_changed_source_surroundings(self):
+        for change in [SOURCE.replace("//", "fn fake() {} //"),
+                       SOURCE.replace("0..16", "0..15"),
+                       SOURCE.replace("total(5, 0)", "total(6, 0)"),
+                       SOURCE + "test total(3, 2) == 6\n"]:
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                source_operator(change, DOCS)
+
+    def test_reject_different_release_bytes(self):
+        for target in ([], ["--target", "wasm32-wasip1"]):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
+                work = Path(tmp)
+                binary = "cart.wasm" if target else "cart"
+                (work / binary).write_bytes(b"changed")
+
+                def rebuild(cmd, *, cwd, **options):
+                    self.assertEqual(cmd[0], "rustc")
+                    self.assertEqual((cwd / "input.rs").read_bytes(), RUST.encode())
+                    self.assertIn("overflow-checks=yes", cmd)
+                    (cwd / cmd[cmd.index("-o") + 1]).write_bytes(b"correct")
+
+                with patch.object(subprocess, "check_output"), patch.object(subprocess, "run", rebuild):
+                    with self.assertRaisesRegex(SystemExit, "differs from a direct rebuild"):
+                        CHECK["check_release"]("blasto", work, Path("cart.blasto"), target, RUST.encode())
+
+    def test_reject_wrapping_or_spurious_output(self):
+        for out, status, err in [(b"0\n", 0, b""),
+                                 (b"0\n", 1, b"attempt to multiply with overflow"),
+                                 (b"", 1, b"missing argument")]:
+            def run(cmd, **options):
+                p, q = map(int, cmd[1:])
+                if p * q > 4294967295:
+                    return subprocess.CompletedProcess(cmd, status, out, err)
+                return subprocess.CompletedProcess(cmd, 0, f"{p * q}\n".encode(), b"")
+
+            with self.subTest(out=out, status=status), patch.object(subprocess, "run", run):
+                with self.assertRaisesRegex(SystemExit, "Expected checked overflow"):
+                    CHECK["check_products"](["cart"])
 
     def test_reject_rust_changes(self):
         for change in ["v_a / v_b", "v_b * v_a", "v_b * v_b", "let v_a = 0; v_a * v_b"]:

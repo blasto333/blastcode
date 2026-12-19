@@ -8,18 +8,27 @@ Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/
 
 The [check](check.py) asks Blasto to type-check [the cart](../../examples/empty-cart.blasto) and emit Rust from the same source bytes. It reads the calculation from each language separately. The example must have one pure helper with two unsigned 32-bit inputs and the same result type. Its whole body must multiply those two inputs in order. A change to the types, a new statement or an unfamiliar expression stops the check.
 
-The script generates two definitions using ordinary whole numbers. It checks the complete generated proof file against the reviewed [Cart.antt](Cart.antt). Only fixed symbols enter the proof. Parameter names stay local to each language.
+The script generates a pair of calculations using ordinary whole numbers, then adds a limit check to the Rust calculation in the model. It checks the complete generated proof file against the reviewed [Cart.antt](Cart.antt). Only fixed symbols enter the proof. Parameter names stay local to each language.
 
 | Check | What it covers |
 | --- | --- |
 | `same_product` | Both extracted expressions have the same mathematical result for every nonnegative price and quantity. |
 | `empty_cart` and `one_item` | Zero items cost zero. One item costs its price. |
 | `empty_fits` and `one_fits` | If the price fits a limit, both totals fit that limit too. This includes the largest unsigned 32-bit value, 4,294,967,295. |
-| `antt-core` | A second checker rechecks all five named proofs from a fresh cache. We require reports with no axioms or answers from native extensions. |
+| `product_fits` and `product_overflows` | For every price, quantity and limit, the checked model returns the exact total if it fits, including equality. It returns no value above the limit. |
+| `antt-core` | A second checker rechecks all seven named proofs from a fresh cache. We require reports with no axioms or answers from native extensions. |
 | Native Linux and WebAssembly (WASI) | Each must print exactly `0` and a newline from the original release build. Each also runs 41 test calls with coverage. We check 20 prices at both zero and one item, then two $2 items. Prices include 0 through 16, 65,535, 2,147,483,648 and 4,294,967,295. |
 | Release builds on both targets | Two items at 2,147,483,647 each give 4,294,967,294. At the next price, the program must report overflow. These are two execution tests. |
 
-**Scope.** The proof covers two extracted natural-number calculations. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proof leaves overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
+### How do we know what ran?
+
+A release compiler can work out that five times zero is zero before the program starts. To exercise multiplication at runtime, we make a second copy that reads the price and quantity from the command line. The helper and tests stay the same. We check the original Blasto tests and entry point, then require the generated Rust to change only in the reviewed entry point.
+
+For each version we compare the release output from Blasto with a direct build of the inspected Rust. Both use the same Rust compiler, linker and build settings on one machine. For each target, the file built by Blasto must match its direct Rust build byte for byte. We print a SHA-256 digest for each match. This check does not establish reproducibility between machines or prove the tools are correct.
+
+For the second copy we try seven quantities. They are zero through three, then 65,535, 65,536 and 4,294,967,295. We calculate the largest safe price independently using Python integers. Each target must produce seven exact totals. For the five quantities where a higher price fits the input type, that next price must cause an overflow error with no total printed. We also check three invalid calls, with an oversized price, negative quantity or extra argument.
+
+**Scope.** The proofs cover two extracted natural-number calculations and a limit check written in AnTT. The check uses `some` for a result and `none` for overflow. Choosing 4,294,967,295 as the limit describes the range of `u32`. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proofs leave actual runtime overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
 
 The workflow builds the proof tools from [Anthropic’s research preview](https://github.com/anthropics/rattle#rattle). Blasto still compiles through Rust. Review any change to the pinned commit, Rust toolchain, model or expected statements together. Run only on trusted inputs.
 
@@ -27,7 +36,7 @@ The workflow builds the proof tools from [Anthropic’s research preview](https:
 
 - On pull requests, the Linux build runs the Blasto checks without fetching Rattle.
 - On protected `main`, changes to the compiler, Cargo files, example, WASI runner, proof or workflow run the [full check](../../.github/workflows/rattle.yml). A failed run on `main` reports a problem after merge. It cannot edit code, approve a change, publish a release or roll one back.
-- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. In one temporary copy, the script changes only the Rust multiplication to addition. The two models must then disagree. In another, both sides add. The two cart rules must fail. Each negative check requires the expected theorem names and type errors in a fresh cache.
+- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. In one temporary copy, the script changes only the Rust multiplication to addition. The two models must then disagree. In another, both sides add. The two cart rules must fail. A third copy returns zero on overflow. It must fail the overflow rule. Each negative check requires the expected theorem names and type errors in a fresh cache.
 
 ## Run locally on Linux x64
 
@@ -57,4 +66,4 @@ git -C target/rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
 python3 -I verification/rattle/check.py --antt target/rattle/antt
 ```
 
-Look for all five theorem names followed by `AnTT rejected wrong-lowering.` and `AnTT rejected both-add.` The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.
+Look for all seven theorem names followed by `AnTT rejected wrong-lowering.`, `AnTT rejected both-add.` and `AnTT rejected silent-zero.` The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.
