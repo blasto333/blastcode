@@ -23,7 +23,9 @@
   },
   "compiler_and_data_commit": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
   "evidence_sha256": {
-    "replies": "7b6094e2069ad1e30433cf10546749e7d256ec06086b802f0697b1da96868452"
+    "replies": "602e892644080ea987e287aa47268f8f1990bbfd15ea36fb24b7b970b0f2a80c",
+    "review": "48f19060a6056e89a991bb5fa5fee548af9551f8a24d48b164322ba307848ac0",
+    "executions": "0bfbd8f0a05776b99f27ff5974ccf38e1f602e490709d7dac4d0ef4afb4b435b"
   },
   "excluded": {
     "training": {
@@ -99,6 +101,150 @@
         "arithmetic-and-label": 3,
         "transformed-text": 2,
         "loop-accumulator": 1
+      }
+    },
+    "writing": {
+      "pairs": 10,
+      "attempted_pairs": 10,
+      "both_pass": 0,
+      "neither_pass": 4,
+      "gained": [],
+      "lost": [
+        "cards-writing/inventory",
+        "cards-writing/locker",
+        "cards-writing/timetable",
+        "focus-writing/backlog",
+        "focus-writing/wardrobe",
+        "mixed-writing/byline"
+      ],
+      "exact_sign_p": 0.03125,
+      "conditions": {
+        "baseline": {
+          "planned": 10,
+          "scored": 10,
+          "attempted": 10,
+          "completed": 10,
+          "successes": 6,
+          "compiled": 10,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 0,
+          "prompt_tokens": 4617,
+          "completion_tokens": 338,
+          "tokens_per_success": 825.8333333333334,
+          "output_errors": {
+            "native": {
+              "observed_outputs": 50,
+              "missing_spaces": 10,
+              "extra_lines": 0
+            },
+            "wasi": {
+              "observed_outputs": 50,
+              "missing_spaces": 10,
+              "extra_lines": 0
+            }
+          }
+        },
+        "alternative": {
+          "planned": 10,
+          "scored": 10,
+          "attempted": 10,
+          "completed": 10,
+          "successes": 0,
+          "compiled": 3,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 0,
+          "prompt_tokens": 4607,
+          "completion_tokens": 343,
+          "tokens_per_success": null,
+          "output_errors": {
+            "native": {
+              "observed_outputs": 15,
+              "missing_spaces": 10,
+              "extra_lines": 0
+            },
+            "wasi": {
+              "observed_outputs": 15,
+              "missing_spaces": 10,
+              "extra_lines": 0
+            }
+          }
+        }
+      },
+      "families": {
+        "plain-line-and-label": 3,
+        "uppercase-and-label": 2,
+        "two-labels": 3,
+        "arithmetic-and-label": 2
+      }
+    },
+    "repair": {
+      "pairs": 10,
+      "attempted_pairs": 10,
+      "both_pass": 2,
+      "neither_pass": 6,
+      "gained": [
+        "focus-writing/backlog",
+        "fresh-writing-v2/flashcard"
+      ],
+      "lost": [],
+      "exact_sign_p": 0.5,
+      "conditions": {
+        "baseline": {
+          "planned": 10,
+          "scored": 10,
+          "attempted": 10,
+          "completed": 10,
+          "successes": 2,
+          "compiled": 2,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 2,
+          "prompt_tokens": 4402,
+          "completion_tokens": 342,
+          "tokens_per_success": 2372.0,
+          "output_errors": {
+            "native": {
+              "observed_outputs": 10,
+              "missing_spaces": 0,
+              "extra_lines": 0
+            },
+            "wasi": {
+              "observed_outputs": 10,
+              "missing_spaces": 0,
+              "extra_lines": 0
+            }
+          }
+        },
+        "alternative": {
+          "planned": 10,
+          "scored": 10,
+          "attempted": 10,
+          "completed": 10,
+          "successes": 4,
+          "compiled": 4,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 4,
+          "prompt_tokens": 4392,
+          "completion_tokens": 341,
+          "tokens_per_success": 1183.25,
+          "output_errors": {
+            "native": {
+              "observed_outputs": 20,
+              "missing_spaces": 0,
+              "extra_lines": 0
+            },
+            "wasi": {
+              "observed_outputs": 20,
+              "missing_spaces": 0,
+              "extra_lines": 0
+            }
+          }
+        }
+      },
+      "families": {
+        "plain-line-and-label": 3,
+        "uppercase-and-label": 2,
+        "two-labels": 3,
+        "arithmetic-and-label": 2
       }
     }
   },
@@ -782,7 +928,1686 @@
           "extra_lines": 0
         }
       }
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/boarding",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 460,
+      "completion_tokens": 31,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/boarding",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "baseline print at character 53",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 459,
+      "completion_tokens": 32,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/supper",
+      "condition": "baseline",
+      "family": "uppercase-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 462,
+      "completion_tokens": 34,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/supper",
+      "condition": "alternative",
+      "family": "uppercase-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 461,
+      "completion_tokens": 34,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/locker",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 455,
+      "completion_tokens": 29,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/locker",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "baseline print at character 55",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 454,
+      "completion_tokens": 29,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/timetable",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 463,
+      "completion_tokens": 37,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/timetable",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": "baseline print at character 36",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 462,
+      "completion_tokens": 37,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/inventory",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 477,
+      "completion_tokens": 38,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "cards-writing/inventory",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": "baseline print at character 37",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 476,
+      "completion_tokens": 38,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/playbill",
+      "condition": "baseline",
+      "family": "uppercase-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 458,
+      "completion_tokens": 31,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/playbill",
+      "condition": "alternative",
+      "family": "uppercase-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 457,
+      "completion_tokens": 31,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/backlog",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 462,
+      "completion_tokens": 39,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/backlog",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": "baseline print at character 40",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 461,
+      "completion_tokens": 39,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/wardrobe",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 460,
+      "completion_tokens": 38,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "focus-writing/wardrobe",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": "baseline print at character 36",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 459,
+      "completion_tokens": 38,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "fresh-writing-v2/flashcard",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 471,
+      "completion_tokens": 32,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 10,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 10,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "fresh-writing-v2/flashcard",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 470,
+      "completion_tokens": 36,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 10,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 10,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "writing",
+      "id": "mixed-writing/byline",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 449,
+      "completion_tokens": 29,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true
+    },
+    {
+      "skill": "writing",
+      "id": "mixed-writing/byline",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "baseline print at character 57",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 448,
+      "completion_tokens": 29,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/boarding",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 438,
+      "completion_tokens": 32,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/boarding",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 438,
+      "completion_tokens": 32,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/supper",
+      "condition": "baseline",
+      "family": "uppercase-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 442,
+      "completion_tokens": 36,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/supper",
+      "condition": "alternative",
+      "family": "uppercase-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 442,
+      "completion_tokens": 37,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/locker",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 435,
+      "completion_tokens": 29,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/locker",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 433,
+      "completion_tokens": 28,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/timetable",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 441,
+      "completion_tokens": 35,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": false,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/timetable",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 440,
+      "completion_tokens": 35,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": false,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/inventory",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 444,
+      "completion_tokens": 38,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "cards-writing/inventory",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 443,
+      "completion_tokens": 38,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/playbill",
+      "condition": "baseline",
+      "family": "uppercase-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 438,
+      "completion_tokens": 32,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/playbill",
+      "condition": "alternative",
+      "family": "uppercase-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 437,
+      "completion_tokens": 32,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/backlog",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 445,
+      "completion_tokens": 39,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": false,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/backlog",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 444,
+      "completion_tokens": 39,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/wardrobe",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 444,
+      "completion_tokens": 38,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "focus-writing/wardrobe",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 442,
+      "completion_tokens": 37,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-writing-v2/flashcard",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 440,
+      "completion_tokens": 34,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": false,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-writing-v2/flashcard",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 439,
+      "completion_tokens": 34,
+      "compiled": true,
+      "cases": 5,
+      "passed_cases": 5,
+      "target_builds": {
+        "native": true,
+        "wasi": true
+      },
+      "target_passed_cases": {
+        "native": 5,
+        "wasi": 5
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        },
+        "wasi": {
+          "observed_outputs": 5,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      },
+      "review_ok": true,
+      "structure_ok": true,
+      "success": true,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": true,
+        "raw_exact": false,
+        "source_exact": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-writing/byline",
+      "condition": "baseline",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 435,
+      "completion_tokens": 29,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-writing/byline",
+      "condition": "alternative",
+      "family": "plain-line-and-label",
+      "gate_note": "repair failed protected source or replacement gate",
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 434,
+      "completion_tokens": 29,
+      "compiled": false,
+      "cases": 5,
+      "passed_cases": 0,
+      "target_builds": {
+        "native": false,
+        "wasi": false
+      },
+      "target_passed_cases": {
+        "native": 0,
+        "wasi": 0
+      },
+      "target_case_disagreement": false,
+      "output_errors": {
+        "native": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        },
+        "wasi": {
+          "observed_outputs": 0,
+          "missing_spaces": null,
+          "extra_lines": null
+        }
+      },
+      "review_ok": true,
+      "structure_ok": false,
+      "success": false,
+      "repair": {
+        "protected_code": true,
+        "valid_replacement": false,
+        "raw_exact": false,
+        "source_exact": false
+      }
     }
-  ],
-  "status": "Reading complete. Writing and repair inference and scoring pending."
+  ]
 }

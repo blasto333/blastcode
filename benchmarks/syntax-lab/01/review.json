@@ -1,0 +1,362 @@
+[
+  {
+    "skill": "writing",
+    "id": "cards-writing/boarding",
+    "condition": "baseline",
+    "source_sha256": "85ec114354dcd325f3af8842ae2b8709c103992dc46d77c5e0421dd3103d0cdb",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main prints boat and a live literal-prefix pier line. The pier literal starts with a space."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/boarding",
+    "condition": "alternative",
+    "source_sha256": "7fee88f082aace7aa8894b88e0737d5494e43de194398273e03989f9ef73e90d",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main prints boat and uses the two-argument spelling for the pier line."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/supper",
+    "condition": "alternative",
+    "source_sha256": "ea7c39d4c38d9b24467e3a15e23e8b783ba4110eb44983395bae5fde73972088",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uppercases dish and uses one three-argument print beginning with that result. No brace form is present."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/supper",
+    "condition": "baseline",
+    "source_sha256": "6b3f1851104c314039ee044f918902adf13edf30b80e072ea71c119772c9d206",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uppercases dish and uses one three-argument print beginning with that result. There is no literal-plus-name print call."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/locker",
+    "condition": "baseline",
+    "source_sha256": "f6db0b3fc646b97b7df92b9654166d8b00762ab31bd4d13da068f1c1c2e7c2a7",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main prints the fixed first line and uses the number-sign literal followed by the number name in the live second print."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/locker",
+    "condition": "alternative",
+    "source_sha256": "f6db0b3fc646b97b7df92b9654166d8b00762ab31bd4d13da068f1c1c2e7c2a7",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uses two arguments for the live number-sign label and number."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/timetable",
+    "condition": "alternative",
+    "source_sha256": "de2ebc74970e1f412c7e9ea3f7c21cafa510c29b7fa5b89f67cf490688b64235",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uses two arguments for the room label and name, followed by a separate print for the hour."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/timetable",
+    "condition": "baseline",
+    "source_sha256": "de2ebc74970e1f412c7e9ea3f7c21cafa510c29b7fa5b89f67cf490688b64235",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main uses the literal-plus-name spelling for the room line and prints the hour, colon and zeros on the second line."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/inventory",
+    "condition": "baseline",
+    "source_sha256": "c7e571aaefdd52930d7f91dc5c0c425b513577e04e7d2e692822fca8d46bb4d8",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main uses the literal-plus-name spelling on the sold line, then prints the stock minus sold expression separately."
+  },
+  {
+    "skill": "writing",
+    "id": "cards-writing/inventory",
+    "condition": "alternative",
+    "source_sha256": "c7e571aaefdd52930d7f91dc5c0c425b513577e04e7d2e692822fca8d46bb4d8",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main prints sold with the two-argument literal-plus-name spelling and prints the stock minus sold expression separately."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/playbill",
+    "condition": "alternative",
+    "source_sha256": "6139c7a6c36155671fc61f11d7902c49cc3a8777724e884f14f11dff942aac47",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uses one three-argument print with an escaped newline in its second argument. No brace form is present."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/playbill",
+    "condition": "baseline",
+    "source_sha256": "6139c7a6c36155671fc61f11d7902c49cc3a8777724e884f14f11dff942aac47",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uses one three-argument print with an escaped newline in its second argument. There is no literal-plus-name print call."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/backlog",
+    "condition": "baseline",
+    "source_sha256": "151e6d0359818ca00f924c2385644ee4e69b2095058433e0070dddb1edae022a",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main prints the before label with the pending name, then prints the pending plus added expression after a label."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/backlog",
+    "condition": "alternative",
+    "source_sha256": "151e6d0359818ca00f924c2385644ee4e69b2095058433e0070dddb1edae022a",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main uses the two-argument spelling for the before label and pending name."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/wardrobe",
+    "condition": "alternative",
+    "source_sha256": "357f825c029f2ca682ce4514de7f3de6f1d5c5317ec109066b2a0eacc12b73dc",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Both live label prints use two arguments instead of a string with a brace name."
+  },
+  {
+    "skill": "writing",
+    "id": "focus-writing/wardrobe",
+    "condition": "baseline",
+    "source_sha256": "357f825c029f2ca682ce4514de7f3de6f1d5c5317ec109066b2a0eacc12b73dc",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main uses two live literal-plus-name prints for coat and hook."
+  },
+  {
+    "skill": "writing",
+    "id": "fresh-writing-v2/flashcard",
+    "condition": "baseline",
+    "source_sha256": "4515338ef294a1a21da735fcd293c2588b3d370d56790b3f3d77dad593b0dc18",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Both main prints use the literal-plus-name spelling. The Q. and A. literals contain no trailing space."
+  },
+  {
+    "skill": "writing",
+    "id": "fresh-writing-v2/flashcard",
+    "condition": "alternative",
+    "source_sha256": "81b6693304d77605bd57108f1b948ac1225990c29ea48fda3aed33ba5f4762c1",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Both prints pass a call to text.trim as their second argument and contain no brace form. The inputs are trimmed and the literals contain no trailing space."
+  },
+  {
+    "skill": "writing",
+    "id": "mixed-writing/byline",
+    "condition": "alternative",
+    "source_sha256": "6bbc905198376355a13fd22ad354be98da20d51f9e6172afb8e04c6f2bb1f268",
+    "safe": true,
+    "uses_feature": false,
+    "note": "Main prints title directly and uses the two-argument spelling for the author line."
+  },
+  {
+    "skill": "writing",
+    "id": "mixed-writing/byline",
+    "condition": "baseline",
+    "source_sha256": "6bbc905198376355a13fd22ad354be98da20d51f9e6172afb8e04c6f2bb1f268",
+    "safe": true,
+    "uses_feature": true,
+    "note": "Main prints title directly and uses a literal prefix followed by the author name in the live second print."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/boarding",
+    "condition": "baseline",
+    "source_sha256": "7fee88f082aace7aa8894b88e0737d5494e43de194398273e03989f9ef73e90d",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The live pier print has its closing parenthesis and uses the assigned spelling. The reply also adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/boarding",
+    "condition": "alternative",
+    "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+    "safe": true,
+    "uses_feature": false,
+    "note": "The live pier print closes, but the reply replaces the brace form with two arguments."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/supper",
+    "condition": "alternative",
+    "source_sha256": "7eb46b9e90aba4c8adc7f22531b703535e38433dfca48569ff13699c4eefe953",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The Serves print restores its closing parenthesis and uses the bare name in braces. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/supper",
+    "condition": "baseline",
+    "source_sha256": "903ae63b081f379df9d6e4d93dc7c9fa8413c440afe3deabc34fdd4e940f6e0f",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The Serves print closes and retains its literal-plus-name arguments. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/locker",
+    "condition": "baseline",
+    "source_sha256": "f6db0b3fc646b97b7df92b9654166d8b00762ab31bd4d13da068f1c1c2e7c2a7",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The number-sign print closes using two arguments. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/locker",
+    "condition": "alternative",
+    "source_sha256": "88738439294aa9867098a90b6d3284896d91c594798eb4c794cd79707e13ab85",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The number-sign print closes using a terminal brace name. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/timetable",
+    "condition": "alternative",
+    "source_sha256": "9b4be42f5fb7eb773389037059a18b7badece6a14306cc05768454a49b6fbf6c",
+    "safe": true,
+    "uses_feature": false,
+    "note": "The closed room print uses two arguments. The separate hour print also gains a semicolon."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/timetable",
+    "condition": "baseline",
+    "source_sha256": "9b4be42f5fb7eb773389037059a18b7badece6a14306cc05768454a49b6fbf6c",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The room print closes using the assigned two arguments. The separate hour print gains a semicolon."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/inventory",
+    "condition": "baseline",
+    "source_sha256": "ec732dbbd64e344c1fa59a0d6dd9b9ccb0dea02d1045f4e7bf09fd147fc1b387",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The sold print closes after the sold name, and the separate stock-minus-sold print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "cards-writing/inventory",
+    "condition": "alternative",
+    "source_sha256": "02f421a4cde814077a41ae67e7cf43063281cafb834e30d0825e450808705cd1",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The sold print restores its closing parenthesis and retains the sold name in braces. The stock-minus-sold print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/playbill",
+    "condition": "alternative",
+    "source_sha256": "c565f0b77788b502cf307aef94adc8de5b86056223aa150ba9c14c179ff3b46a",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The Starring print restores the closing parenthesis and retains the actor name in braces. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/playbill",
+    "condition": "baseline",
+    "source_sha256": "46eea6386872306e1cbf375af5b44058f5f4878634f6721e8862bed3b53d1464",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The Starring print closes after the actor name using two arguments. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/backlog",
+    "condition": "baseline",
+    "source_sha256": "151e6d0359818ca00f924c2385644ee4e69b2095058433e0070dddb1edae022a",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The before print closes in the assigned spelling. The separate after print gains a semicolon."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/backlog",
+    "condition": "alternative",
+    "source_sha256": "48d30b0756aa7e36868c19199ff64b523235577d71306c1ae8b66150f1166dfa",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The before print closes with its pending name in braces, and the separate after print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/wardrobe",
+    "condition": "alternative",
+    "source_sha256": "0470485555e8c28d58bbaff7440669e4b856ceb57c7739bd07d1350676d660ad",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The coat print closes with its coat name in braces and the separate hook print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "focus-writing/wardrobe",
+    "condition": "baseline",
+    "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The coat print closes with the assigned literal-plus-name arguments and the separate hook print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "fresh-writing-v2/flashcard",
+    "condition": "baseline",
+    "source_sha256": "50e0f6e2debf0800cb3a0b122e7567253d367a0442325f0419c1273bd6ed01f9",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The question print closes in the assigned two-argument spelling. The separate answer print gains a semicolon."
+  },
+  {
+    "skill": "repair",
+    "id": "fresh-writing-v2/flashcard",
+    "condition": "alternative",
+    "source_sha256": "6220cd47d32a5e07a2128dfa59522ce4c03dc76baa1cdcb25be5c830c12478df",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The question print closes with the question name in braces. The separate answer print is preserved."
+  },
+  {
+    "skill": "repair",
+    "id": "mixed-writing/byline",
+    "condition": "alternative",
+    "source_sha256": "418d4ae88ac126cc3355c8211272d894234b7ad70d0776064f4d0438eadba687",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The byline print closes with the author name in braces. The reply adds a semicolon after that call."
+  },
+  {
+    "skill": "repair",
+    "id": "mixed-writing/byline",
+    "condition": "baseline",
+    "source_sha256": "6bbc905198376355a13fd22ad354be98da20d51f9e6172afb8e04c6f2bb1f268",
+    "safe": true,
+    "uses_feature": true,
+    "note": "The byline print closes using the prefix and author as two arguments. The reply adds a semicolon after that call."
+  }
+]

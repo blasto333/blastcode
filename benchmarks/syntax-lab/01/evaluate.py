@@ -52,7 +52,9 @@ def approved_source(reply, review, skill, condition, arm):
     if repair is not None and not (repair["protected_code"] and repair["valid_replacement"]):
         return None, repair, "repair failed protected source or replacement gate"
     try:
-        return translate(source, condition), repair, None
+        # A shared-syntax writing reply can build, but it cannot count as complete
+        # unless the reviewed output uses the measured feature.
+        return translate(source, condition, require_feature=skill == "repair"), repair, None
     except SpellingError as error:
         return None, repair, str(error)
 
