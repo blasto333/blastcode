@@ -18,8 +18,10 @@ PREFIX = "manifests/b/Blasto333/Blasto"
 
 def api(path, body=None, *, optional=False):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "blasto-winget-release"}
-    if token := os.environ.get("WINGET_TOKEN"):
-        headers["Authorization"] = "Bearer " + token
+    token = os.environ.get("WINGET_TOKEN")
+    read_token = os.environ.get("WINGET_READ_TOKEN") if body is None else None
+    if auth := read_token or token:
+        headers["Authorization"] = "Bearer " + auth
     data = None
     if body is not None:
         if not token:
