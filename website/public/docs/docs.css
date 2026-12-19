@@ -42,7 +42,6 @@ article pre{padding:17px 22px 20px;line-height:1.7}
 article pre code{font:inherit}
 
 @media(max-width:760px){
- header nav a[href="/#repair"]{display:none}
  .reader{display:block;padding-block:0 50px}
  aside{position:static;max-height:none;overflow:visible;margin-bottom:32px;padding:0 0 14px;border-bottom:1px solid var(--line)}
  summary{min-height:48px}
@@ -56,7 +55,7 @@ article pre code{font:inherit}
  article figcaption{padding:5px 11px 5px 15px}
 }
 @media(max-width:470px){
- header nav a[href="/#install"],.tools .eyebrow{display:none}
+ .tools .eyebrow{display:none}
  .tools{justify-content:space-between;gap:8px}
  .tools .button{padding-inline:11px}
  .agents{gap:6px 10px}

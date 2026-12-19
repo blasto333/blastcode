@@ -34,6 +34,8 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 
 ## Live Cloudflare example
 
+The Cloudflare guide uses the same navigation and GitHub button as the homepage, documentation and contact page. The site check compares the four headers. Shared styles keep the same links visible at each screen width.
+
 [The guide](https://blasto.dev/cloudflare/) demonstrates all three paths. [Blasto builds the page](website/cloudflare.blasto). Clicking **Run on Cloudflare** requests a greeting from [a single server function](website/greeting.blasto). The cart stays in a separate browser worker. The [server adapter](website/edge.mjs) passes only the UTC hour to the compiled function. It returns the text with a timestamp and an optional Cloudflare data center code. Public inputs cannot set the hour or supply code. The response requests no caching.
 
 [Offline checks](website/test-edge.mjs) cover all 24 hours, invalid input, missing data center codes and the fallback to static assets. [Live checks](website/verify-live.mjs) compare the server time and greeting, the pages, scripts, security headers and missing page. The site now uses Workers requests for this endpoint. Monitor usage before adding more server examples. No new credential or package release is needed.

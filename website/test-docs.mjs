@@ -78,6 +78,12 @@ try {
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   assert.ok(rendered.includes('href="/cloudflare/"'));
+  // Keep the same links, order and GitHub button on every page with a main menu.
+  const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
+    .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "");
+  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html"]) {
+    assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
+  }
   const guide = join(root, "website/cloudflare.blasto");
   blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
   const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
