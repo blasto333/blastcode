@@ -343,6 +343,66 @@ fn overflow_and_narrowing_fail_even_in_release() {
 }
 
 #[test]
+fn fixed_lists_support_checked_lookup_and_length() {
+    let work = Work::new();
+    let file = "lists.blasto";
+    let path = work.0.join(file);
+    fs::write(&path, include_str!("../examples/lists.blasto")).unwrap();
+    assert_eq!(work.ok(&[file]), "Soup\n4\n3\n");
+    assert_eq!(
+        work.ok(&["test", file, "--release"]),
+        "3 passed, 0 failed\n"
+    );
+
+    let source = r#"fn main(i: u32) {
+        let values = [4, 5, 6];
+        let alias = values;
+        print(-alias[i] + values[len(values) - 1]);
+        print([true, false][i + 1])
+    }"#;
+    fs::write(&path, source).unwrap();
+    assert_eq!(work.ok(&["run", file, "--", "0"]), "2\nfalse\n");
+    let failure = work.output(&["run", file, "--release", "--", "3"]);
+    assert!(!failure.status.success() && failure.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("list index out of bounds"));
+
+    // Existing helpers can still use this name.
+    fs::write(
+        &path,
+        "fn main() {print(len([7][0]))} fn len(n:u8)->u8 { n + 1 }",
+    )
+    .unwrap();
+    assert_eq!(work.ok(&[file]), "8\n");
+}
+
+#[test]
+fn fixed_lists_require_scalar_elements_and_u32_indices() {
+    let work = Work::new();
+    for statement in [
+        "let a = [true, 2];",
+        "let a = [u8(1), u32(1)];",
+        "let a = [1]; let b = [a, a];",
+        "print([1, 2][-1])",
+        "print([1, 2][u8(1)])",
+        "print(1[0])",
+        "print(len(1))",
+    ] {
+        fs::write(
+            work.0.join("bad.blasto"),
+            format!("fn main() {{\n{statement}\n}}"),
+        )
+        .unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(
+            !result.status.success() && json.contains(r#""code":"compile""#),
+            "{statement}: {json}"
+        );
+        assert!(json.contains(r#""line":2"#), "{json}");
+    }
+}
+
+#[test]
 fn discount_agrees_with_independent_integer_reference() {
     let work = Work::new();
     let source = include_str!("../examples/discount.blasto");

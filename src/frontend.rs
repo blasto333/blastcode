@@ -231,6 +231,18 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
     }
+    if parser.list_items > 0 || parser.list_ops {
+        for line in include_str!("lists.rs.template").lines() {
+            output.emit(1, line);
+        }
+        // Keep a user-defined len (including forward calls) working as before.
+        if !output.functions.iter().any(|f| f.name == "len") {
+            output.emit(
+                1,
+                "fn f_len<T, const N: usize>(_: &[T; N]) -> u32 { N as u32 }",
+            );
+        }
+    }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
     let run_tests = matches!(mode, Mode::Tests { .. });
@@ -328,6 +340,8 @@ struct Parser<'a> {
     token_end: usize,
     newlines: Vec<usize>,
     terms: usize,
+    list_items: usize,
+    list_ops: bool,
     saw_main: bool,
 }
 
@@ -340,6 +354,8 @@ impl<'a> Parser<'a> {
             token_end: 0,
             newlines: source.match_indices('\n').map(|(pos, _)| pos).collect(),
             terms: 0,
+            list_items: 0,
+            list_ops: false,
             saw_main: false,
         };
         parser.skip();
@@ -729,11 +745,49 @@ impl<'a> Parser<'a> {
         Ok(result)
     }
 
+    fn list(&mut self, depth: usize) -> Parsed<String> {
+        if self.rest.starts_with(']') {
+            return self.error("a list needs at least one item");
+        }
+        // Bound the storage for literals even across many let bindings. List
+        // values borrow fixed arrays, so copying a name only copies a reference.
+        let mut values = Vec::new();
+        loop {
+            if values.len() == 64 {
+                return self.error("a list supports at most 64 items");
+            }
+            if self.list_items == 1024 {
+                return self.error("a program supports at most 1024 list items");
+            }
+            self.list_items += 1;
+            values.push(self.expression(depth + 1)?);
+            if self.take("]") {
+                break;
+            }
+            self.expect(",")?;
+        }
+        Ok(format!("&blasto_list([{}])", values.join(", ")))
+    }
+
     fn atom(&mut self, depth: usize) -> Parsed<String> {
         // Bound both parser recursion and the depth of a left-associative Rust expression.
         self.terms += 1;
         if depth > 64 || self.terms > 256 {
             return self.error("expression too complex; split it into let bindings");
+        }
+        let value = self.primary(depth)?;
+        if self.mode != Mode::Replacement && self.take("[") {
+            self.list_ops = true;
+            let index = self.expression(depth + 1)?;
+            self.expect("]")?;
+            return Ok(format!("blasto_at({value}, {index})"));
+        }
+        Ok(value)
+    }
+
+    fn primary(&mut self, depth: usize) -> Parsed<String> {
+        if self.mode != Mode::Replacement && self.take("[") {
+            return self.list(depth);
         }
         if self.take("(") {
             let inner = self.expression(depth + 1)?;
@@ -809,6 +863,7 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error("only integer conversions can be called in a replacement");
         }
+        self.list_ops |= name == "len";
         let mut args = Vec::new();
         if !self.take(")") {
             loop {
@@ -1026,6 +1081,35 @@ mod tests {
     }
 
     #[test]
+    fn list_syntax_and_storage_are_bounded() {
+        let program = |expr: &str| translate(&format!("fn main() {{ let items = {expr}; }}"));
+        for expr in [
+            "[]",
+            "[1,]",
+            "[1; 10]",
+            "[1, 2][]",
+            "[1, 2][0..1]",
+            "[0][0] = 5",
+        ] {
+            assert!(program(expr).is_err(), "{expr}");
+        }
+        let full = ["0"; 64].join(",");
+        assert!(program(&format!("[{full},0]"))
+            .unwrap_err()
+            .message
+            .contains("64"));
+        let batch = format!("let values = [{full}];").repeat(16);
+        let code = translate(&format!("fn main() {{ {batch} }}")).unwrap();
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        let extra = format!("fn main() {{ {batch} let extra = [0]; }}");
+        assert!(translate(&extra).unwrap_err().message.contains("1024"));
+        assert!(!translate("fn main() {}")
+            .unwrap()
+            .rust
+            .contains("blasto_list"));
+    }
+
+    #[test]
     fn replacements_are_single_expressions_without_calls_or_comments() {
         for expr in [
             " checked_u32(u64(cents) * (100 - u64(pct)) / 100) ",
@@ -1055,6 +1139,9 @@ mod tests {
             "a // x\n+ b",
             "print(1)",
             "helper()",
+            "[1, 2]",
+            "items[0]",
+            "len(items)",
             "u8(f(3))",
             "let x = 2; x",
             "x } fn main() {",
@@ -1100,6 +1187,8 @@ mod tests {
     fn rejects_deep_and_long_expressions() {
         for expr in [
             "(".repeat(10000),
+            "[".repeat(10000),
+            "items[".repeat(10000),
             "-".repeat(10000),
             "!".repeat(10000),
             "true||".repeat(10000),
