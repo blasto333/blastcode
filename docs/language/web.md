@@ -44,6 +44,51 @@ curl -sS http://127.0.0.1:3000/
 
 Stop the server with Ctrl+C.
 
+## Find a menu item
+
+**Source preview after 0.4.0.** The [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) has tea and soup. Ask for a third item and the app says `No item here.` The next person can still look up the soup.
+
+```blasto
+/// Look up a menu item by position, starting at zero.
+@GET "/menu" -> item
+fn menu(position: u32) -> str !pure {
+    let names = ["Tea", "Soup"];
+    if let name = names[position] { name } else { "No item here." }
+}
+
+test menu(0) == "Tea"
+test menu(1) == "Soup"
+test menu(2) == "No item here."
+
+fn main() {
+    print(menu(1));
+    print(menu(2))
+}
+```
+
+```output
+Soup
+No item here.
+```
+
+The first position is `0`. The `if let` line looks up one item. If it exists, `name` holds that item. Otherwise the `else` block gives the reply.
+
+From a fresh checkout, start the server.
+
+```sh
+cargo build --release --locked
+target/release/blasto serve examples/menu.blasto --port 3000
+```
+
+In a second terminal, try these requests.
+
+```sh
+curl -sS 'http://127.0.0.1:3000/menu?position=1'
+curl -sS 'http://127.0.0.1:3000/menu?position=2'
+```
+
+The first returns `{"item":"Soup"}`. The second returns `{"item":"No item here."}`. Both positions are valid numbers. A negative position such as `-1` cannot fit in `u32`, so the server returns HTTP 400 before calling `menu`. Press Ctrl+C in the first terminal to stop the server.
+
 ## Build a standalone server
 
 Save the server as a program you can run again. The executable needs the usual system libraries on a compatible machine. It runs without Blasto, Rust or Node.js.

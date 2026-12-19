@@ -12,7 +12,7 @@ const native = join(cwd, process.platform === 'win32' ? 'cart.exe' : 'cart')
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
 const source = `record Item { name: str, bought: bool }
 
-fn shop(name: str, count: u32, check: u32, remove: u32) -> str !pure {
+fn edit(name: str, count: u32, check: u32, remove: u32) -> str !pure {
     let mut cart: [Item] = [];
     for i in 0..count {
         cart.push(Item(name: name, bought: false));
@@ -22,8 +22,27 @@ fn shop(name: str, count: u32, check: u32, remove: u32) -> str !pure {
     json.encode(cart)
 }
 
-fn main(name: str, count: u32, check: u32, remove: u32) {
-    print(shop(name, count, check, remove))
+fn lookup(count: u32, position: i64, strict: bool) -> str !pure {
+    let mut items: [str] = [];
+    for i in 0..count { items.push(json.encode(i)); }
+    if strict {
+        items[u32(position)]
+    } else {
+        if let index = u32(position) {
+            if let item = items[index] { item } else { "Missing" }
+        } else {
+            "Invalid position"
+        }
+    }
+}
+
+fn shop(mode: str, name: str, count: u32, position: i64, remove: u32) -> str !pure {
+    if mode == "edit" { edit(name, count, u32(position), remove) }
+    else { lookup(count, position, mode == "strict") }
+}
+
+fn main(mode: str, name: str, count: u32, position: i64, remove: u32) {
+    print(shop(mode, name, count, position, remove))
 }`
 
 function build(output, ...options) {
@@ -54,13 +73,29 @@ try {
   const cart = await Blasto.load(new WebAssembly.Module(readFileSync(join(cwd, 'kit/program.wasm'))))
 
   for (const [args, failure] of [
-    [['Milk', 2, 2, 0], /list index out of bounds/],
-    [['Milk', 2, 0, 2], /list index out of bounds/],
-    [['Milk', 1025, 1, 0], /list limit exceeded/],
-    [['é'.repeat(513), 1024, 1, 0], /list text limit exceeded/],
+    [['edit', 'Milk', 2, 2n, 0], /list index out of bounds/],
+    [['edit', 'Milk', 2, 0n, 2], /list index out of bounds/],
+    [['edit', 'Milk', 1025, 1n, 0], /list limit exceeded/],
+    [['edit', 'é'.repeat(513), 1024, 1n, 0], /list text limit exceeded/],
+    [['strict', '', 2, 2n, 0], /list index out of bounds/],
+    [['strict', '', 2, -1n, 0], /integer out of range for u32/],
   ]) {
     checkCommands(args, failure)
     assert.throws(() => cart.shop(...args))
+  }
+
+  // Distinguish a missing item from a number that cannot be a position.
+  for (const [count, position, expected] of [
+    [0, 0n, 'Missing'],
+    [2, 2n, 'Missing'],
+    [2, -1n, 'Invalid position'],
+    [2, 4294967296n, 'Invalid position'],
+    [2, 4294967295n, 'Missing'],
+    [2, 1n, '1'],
+  ]) {
+    const args = ['guard', '', count, position, 0]
+    assert.equal(cart.shop(...args), expected)
+    checkCommands(args, expected)
   }
 
   // A failed call must leave the next call with a fresh list.
@@ -72,7 +107,7 @@ try {
   ]) {
     const expected = Array.from({ length: count }, (_, i) => ({ name, bought: i === check }))
     expected.splice(remove, 1)
-    const args = [name, count, check, remove]
+    const args = ['edit', name, count, BigInt(check), remove]
     const json = cart.shop(...args)
     assert.deepEqual(JSON.parse(json), expected)
     checkCommands(args, json)

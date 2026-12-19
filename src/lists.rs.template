@@ -64,9 +64,13 @@ fn blasto_index(len: usize, index: u32) -> usize {
     index
 }
 
+fn blasto_try_at<T: BlastoItem>(items: &[T], index: u32) -> Option<T> {
+    items.get(usize::try_from(index).ok()?).cloned()
+}
+
 #[track_caller]
 fn blasto_at<T: BlastoItem>(items: &[T], index: u32) -> T {
-    items[blasto_index(items.len(), index)].clone()
+    blasto_try_at(items, index).expect("list index out of bounds")
 }
 
 const BLASTO_LIST_TEXT_LIMIT: usize = 1024 * 1024;

@@ -140,6 +140,7 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/tea.blasto")), "Keep the record helper example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/groceries.blasto")), "Keep the growable list example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/reload.blasto")), "Keep the JSON reader example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/menu.blasto")), "Keep the menu guide in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/first-item.blasto")), "Keep the damaged list example in sync");
   const checkList = ["run", join(root, "examples/check-list.blasto"), "--save-as", "checked.json"];
   const broken = spawnSync(compiler, checkList, { ...options, input: "[" });

@@ -111,7 +111,8 @@ In the [browser example](examples/shopping/), add milk and bread, mark the milk 
 3. [Read yesterday’s list](examples/reload.blasto) with `json.decode` and add bread. Compare the [same saved text](tests/decode.mjs) on native, WASI and browser builds. Reject damaged data before returning a list.
 4. [Read a real file](examples/pantry.blasto) through `@stdin` on `main`. The shell chooses the input and a separate output file. [Match native and WASI](tests/streams.mjs) on repeated items, malformed input, UTF-8, line endings and byte limits.
 5. Save a separate copy with `blasto run --save-as`. Reject existing names and incomplete or oversized output. Test that an interrupted save leaves the prior list readable.
-6. [Tell an empty list from a damaged one](examples/first-item.blasto) using `if let`. [Stop a bad save](examples/check-list.blasto) with `fail`. Check strict reads, both branches, item limits, error messages and successful reuse of the browser function after a bad input. Next, distinguish different errors and add recovery for operations beyond reading a list. Browser and server storage still need their own adapters and permission checks.
+6. [Tell an empty list from a damaged one](examples/first-item.blasto) using `if let`. [Stop a bad save](examples/check-list.blasto) with `fail`. Check strict reads, both branches, item limits, error messages and successful reuse of the browser function after a bad input.
+7. [Handle a missing menu item](examples/menu.blasto) or an integer that won't fit with the same `if let` form. Compare [six requests](tests/menu-cases.mjs) across the standalone server, CGI and a locally loaded Worker. Check native, WASI and browser builds for strict errors, successful reads and fallback values. Next, distinguish reasons for a failed read and extend recovery to list updates. Browser and server storage still need their own adapters and permission checks.
 
 ### Language influences
 

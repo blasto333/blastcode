@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
+import { menuCases } from './menu-cases.mjs'
 
 const cli = resolve(process.argv[2])
 const example = fileURLToPath(new URL('../examples/web.blasto', import.meta.url))
@@ -143,6 +144,8 @@ try {
     }
   })
 
+  // Include the menu example's routes and main in the same standalone build.
+  const menu = readFileSync(new URL('../examples/menu.blasto', import.meta.url), 'utf8')
   writeFileSync(join(cwd, 'custom.blasto'), `@GET "/double"
 fn twice(n: u8) -> u8 !pure { n * 2 }
 @GET "/triple"
@@ -166,9 +169,16 @@ fn tickets(n: u8) -> str !pure {
 }
 @GET "/repeat"
 fn repeat(n: u32) -> u32 !pure { count(n) + count(n) }
-fn main() {}
+${menu}
 `)
   const log = await serve('custom.blasto', true, async (request, paths) => {
+    const lookup = paths['/menu'].get
+    assert.equal(lookup.operationId, 'menu')
+    assert.deepEqual(lookup.parameters.map(p => [p.name, p.schema.maximum]), [['position', 4294967295]])
+    for (const [position, status, body] of menuCases) {
+      await request('/menu?position=' + position, status, body)
+    }
+
     const count = paths['/group/count'].get
     assert.equal(count.description, '    Say "hello" to π.\n    [link](path) <b>text</b>\n')
     assert.equal(count.parameters[0].schema.maximum, 65535)
@@ -204,7 +214,7 @@ fn main() {}
     panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
     { ...panic, handler: 'repeat' },
   ])
-  console.log('HTTP and OpenAPI checks passed, including 606 prices, query validation and overflow recovery.')
+  console.log('HTTP and OpenAPI checks passed, including 606 prices, menu lookups, query validation and overflow recovery.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

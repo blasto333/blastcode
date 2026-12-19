@@ -36,4 +36,4 @@ node examples/worker/test.mjs
 node examples/worker/test.mjs --local
 ```
 
-Both tests check the greeting, 606 prices, invalid requests and HTTP status codes. Use trusted programs only. The Worker runs each calculation synchronously. This example tests local execution only.
+Both tests check the greeting, 606 prices, invalid requests and HTTP status codes. The first command also builds the [menu](../menu.blasto) separately and checks that the Worker and CGI give the same six replies as the standalone server. Use trusted programs only. The Worker runs each calculation synchronously. This example tests local execution only.
