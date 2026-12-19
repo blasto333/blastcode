@@ -26,12 +26,12 @@ Compile and run Blasto programs on Linux amd64 and arm64 with Rust and a native 
 
 **Overview**
 
-Try Blasto 0.2.1 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
+Try Blasto 0.4.0 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
 
 Check the bundled toolchain with one command.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.2.1 doctor
+docker run --rm --network none blasto333/blasto:0.4.0 doctor
 ```
 
 ### [npm](https://www.npmjs.com/package/blasto)
@@ -48,7 +48,7 @@ blasto doctor
 Use the [packaged Cargo README](crates/README.md) on crates.io. Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
 
 ```sh
-cargo install blasto --version 0.2.1 --locked
+cargo install blasto --version 0.4.0 --locked
 blasto doctor
 ```
 
@@ -64,7 +64,7 @@ blasto doctor
 
 ### Windows x64 and WinGet
 
-[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust 1.88 or newer, the MSVC C++ build tools and the Windows SDK.
+[Download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust 1.88 or newer, the MSVC C++ build tools and the Windows SDK.
 
 **After Blasto appears in the WinGet catalog**, you can install it from PowerShell.
 

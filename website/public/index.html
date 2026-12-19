@@ -123,7 +123,7 @@
           </div>
         </div>
         <p class="tour-note">This example uses a saved fix. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test (latest source only)</a></p>
-        <p class="tour-note">In the 0.4.0 source preview, <a href="/docs/#connect-ai-and-open-a-draft-pr">connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
+        <p class="tour-note">In Blasto 0.4.0, <a href="/docs/#connect-ai-and-open-a-draft-pr">connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
       </div>
     </section>
     <section class="wrap block" id="examples" aria-labelledby="ex-title">
@@ -241,13 +241,13 @@
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
         <p>Use <code>--emit=worker</code> to build a <a href="/docs/#say-hello-with-a-local-worker">local Cloudflare Worker</a> from the same functions.</p>
         <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
-        <p>In the latest source checkout, <a href="/docs/#try-a-fix-on-your-computer">try a saved fix on your computer</a>. You control when to try it, keep it for this session or switch back.</p>
+        <p>On Linux, <a href="/docs/#try-a-fix-on-your-computer">try a saved fix on your computer</a>. You control when to try it, keep it for this session or switch back.</p>
       </div>
       <div class="commands">
         <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
         <pre id="serve" tabindex="0">cargo build --release --locked
 ./target/release/blasto serve examples/web.blasto</pre>
-        <p>In the 0.4.0 source preview you can <a href="https://github.com/blasto333/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
+        <p>With Blasto 0.4.0 you can <a href="https://github.com/blasto333/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
         <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
       </div>
     </section>
@@ -255,8 +255,9 @@
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>Windows x64 · v0.3.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi">Signed MSI</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip">Compiler ZIP</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS">Checksums</a></p>
-        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK. For the 0.4.0 preview, <a href="https://github.com/blasto333/blasto#install-from-source">build from source</a>.</p>
+        <p><strong>Windows x64 · v0.4.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi">Signed MSI</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip">Compiler ZIP</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS">Checksums</a></p>
+        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK.</p>
+        <p><strong>More downloads · v0.4.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-linux-x64.tar.gz">Linux x64</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-darwin-arm64.tar.gz">Mac with Apple silicon</a> · <a href="https://github.com/blasto333/blasto#install-from-source">Source</a></p>
         <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
         <a class="textlink" href="https://github.com/blasto333/blasto#get-blasto">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
@@ -269,34 +270,34 @@
           <pre id="winget" tabindex="0">winget install --id Blasto333.Blasto --exact --source winget</pre>
         </details>
         <details name="method" open>
-          <summary>Cargo <small>v0.2.1</small></summary>
+          <summary>Cargo <small>v0.4.0</small></summary>
           <div class="pane-head"><a href="https://crates.io/crates/blasto">crates.io <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="setup">Copy commands</button></div>
-          <pre id="setup" tabindex="0">cargo install blasto@0.2.1 --locked
+          <pre id="setup" tabindex="0">cargo install blasto@0.4.0 --locked
 blasto doctor
 blasto new hello
 cd hello
 blasto run</pre>
         </details>
         <details name="method">
-          <summary>npm <small>v0.2.1</small></summary>
+          <summary>npm <small>v0.4.0</small></summary>
           <div class="pane-head"><a href="https://www.npmjs.com/package/blasto">npm registry <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="npm">Copy commands</button></div>
-          <pre id="npm" tabindex="0">npm install --global blasto@0.2.1
+          <pre id="npm" tabindex="0">npm install --global blasto@0.4.0
 blasto doctor
 blasto new hello
 blasto hello/src/main.blasto</pre>
           <p>Use Node.js 22+ on Linux x64 (glibc), Apple Silicon or Windows x64. For a standalone file, run <code>blasto main.blasto</code> from its folder.</p>
         </details>
         <details name="method">
-          <summary>Homebrew <small>v0.2.1</small></summary>
+          <summary>Homebrew <small>v0.4.0</small></summary>
           <div class="pane-head"><span>macOS or Linux</span><button data-copy="brew">Copy commands</button></div>
           <pre id="brew" tabindex="0">brew tap blasto333/tap https://github.com/blasto333/blasto.git
 brew install blasto333/tap/blasto
 blasto doctor</pre>
         </details>
         <details name="method">
-          <summary>Docker <small>v0.2.1</small></summary>
+          <summary>Docker <small>v0.4.0</small></summary>
           <div class="pane-head"><a href="https://hub.docker.com/r/blasto333/blasto">Linux amd64 and arm64 <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="docker">Copy command</button></div>
-          <pre id="docker" tabindex="0">docker run --rm --network none blasto333/blasto:0.2.1 doctor</pre>
+          <pre id="docker" tabindex="0">docker run --rm --network none blasto333/blasto:0.4.0 doctor</pre>
         </details>
       </div>
     </section>

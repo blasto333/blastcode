@@ -10,9 +10,15 @@ function add(int $a, int $b): int
 }
 ```
 
+## How the rules work
+
+The [PHP reader](https://github.com/blasto333/blasto/blob/v0.4.0/src/import_php.rs) recognizes a function and translates each supported part. For example, `$price * $quantity` becomes `price * quantity`. Three items at $5 still cost $15. Blasto checks the new code before printing it. You still need tests to check what the code does.
+
+A PHP calculation like `5 / 2` can give `2.5`. The importer stops there because this version of Blasto only has whole numbers. Use `intdiv` only when the original rule really does call for whole-number division.
+
 ## Import from a checkout
 
-The **0.4.0 source preview** reads the PHP file as text and checks the generated Blasto without running either program. You don't need PHP or a model to import a function.
+**Blasto 0.4.0** reads the PHP file as text and checks the generated Blasto without running either program. You don't need PHP or a model to import a function.
 
 From the repository root with Rust 1.88+, Cargo and a native linker installed, run these commands.
 

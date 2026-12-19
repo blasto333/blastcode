@@ -1,6 +1,6 @@
 # Submit a Blasto release to WinGet
 
-The [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The contributor agreement passed. For Windows x64, [download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) now.
+The [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The contributor agreement passed. For Windows x64, [download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) now.
 
 After Microsoft merges the submission, check `winget show --id Blasto333.Blasto --exact --source winget`. **Use this installation command only after the package appears in the catalog.**
 

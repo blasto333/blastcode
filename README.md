@@ -31,12 +31,12 @@ Blasto is a programming language that lets you ask AI for help when a test fails
 
 | Choose your setup | Where to start |
 | --- | --- |
-| Windows x64 · 0.3.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS) |
+| Windows x64 · 0.4.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS) |
 | WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once Microsoft lists Blasto, run `winget install --id Blasto333.Blasto --exact --source winget`. |
-| Package managers · 0.2.1 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
-| Source · 0.4.0 | [Build the latest preview](#install-from-source) to try [test coverage](#find-a-missing-test) and [drafts from crashes](#from-a-crash-to-a-draft-pr). |
+| Package managers · 0.4.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
+| More downloads · 0.4.0 | [Linux x64](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 
-Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation.
+Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. In 0.4.0, try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
 
 ## Run a single file
 
@@ -152,7 +152,7 @@ target/release/blasto run examples/gate.blasto -- Alex 4 3
 
 This prints `Alex`. Change the group size from `3` to `5` and it prints `Waitlist`. The program uses `if` and `else` to choose an answer. A comparison such as `group <= seats` returns a `bool`, either `true` or `false`.
 
-You can also [import a small PHP function](docs/language/migration.md) with integer inputs and one integer result.
+You can also [translate a small PHP function](docs/language/migration.md) that works with whole numbers. This command reads the PHP file without running it or asking AI.
 
 ```sh
 target/release/blasto import php examples/migration/add.php
@@ -162,7 +162,7 @@ The command prints editable Blasto code. The [comparison](examples/migration/) c
 
 ## From a crash to a draft PR
 
-Imagine your app crashes when staff arrive before the first guest. In the **0.4.0 source preview**, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
+Imagine your app crashes when staff arrive before the first guest. With **Blasto 0.4.0**, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
 
 Use `--pr` to confirm before sharing a fix. Choose `--auto-pr OWNER/REPO` to allow one attempt for that version of your code. Both modes leave your local file alone. The model request comes before the GitHub confirmation. You control merging and deployment.
 
@@ -172,7 +172,7 @@ You can also [reproduce the missing seat from a browser test](examples/browser-r
 
 The [ticket example](examples/tickets.blasto) checks two groups. Both include staff. What happens when two guests arrive without any staff?
 
-**Build the latest checkout for these commands.** They were added after 0.3.0. Check that `target/release/blasto --help` lists `suggest-tests`. The second command needs Node.js 22+.
+**Use Blasto 0.4.0 or later.** If you installed it, run these examples from the repository with `blasto` in place of `target/release/blasto`. The second command needs Node.js 22+.
 
 ```sh
 target/release/blasto test examples/tickets.blasto --coverage
@@ -183,7 +183,7 @@ The first command shows that the tests called `seats`. They still missed the gro
 
 ## Test and replay a saved repair
 
-**New in the source checkout after 0.3.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
+**Local experiment in 0.4.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) adds `5 + 3` and returns $8. A test catches the mistake.
 

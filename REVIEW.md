@@ -1,6 +1,6 @@
 # Blasto development review
 
-**Blasto 0.4.0 is in the source checkout. The signed [Windows x64 download](README.md#get-blasto) is 0.3.0.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
+**[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
 ## A short demo and Windows installation
 
@@ -56,6 +56,10 @@ Use a [short Cargo guide](packaging/crates/README.md) for the package and keep t
 
 ## Packaging 0.4.0
 
+The [release run](https://github.com/blasto333/blasto/actions/runs/50458480990) tested the Homebrew formula and pushed its branch. Repository permissions prevented the workflow from opening a PR. We opened [the formula PR](https://github.com/blasto333/blasto/pull/23) separately and kept the existing permissions. Check individual destinations before retrying any job. Verified the public npm and Cargo versions, both Linux architectures on Docker Hub, and the checksums of all four GitHub downloads. The [WinGet rehearsal](https://github.com/blasto333/blasto/actions/runs/50458408274) passed. The first catalog review is still pending.
+
+We also ran the [PHP cart](examples/migration/cart.php) through the existing Rust importer. Three items at $5 each produced $15 in the Blasto example. The proposed [parser comparison](PLAN.md#8-convert-existing-projects-and-reuse-their-packages) adds no dependency to this release.
+
 Check each destination independently. The Windows submission now defers a second new-package PR while Microsoft reviews the first. The [guard tests](packaging/windows/test-submit-winget.py) use simulated responses. Check the original submission before rerunning the WinGet channel. The npm package still includes a separate Windows build. Use GitHub downloads for the signed installer.
 
 ## From a crash to a draft
@@ -68,7 +72,7 @@ The [cloud input examples](examples/alerts/CLOUD.md) read small filtered batches
 
 ## Finding missing tests
 
-These features require the latest checkout after 0.3.0. [Coverage checks](tests/repair.mjs) counted direct and indirect calls on native and WASI builds, including a call on the expected side of a failed test. The skipped branch and `main` added no calls. The [CLI tests](tests/cli.rs) also check that plain tests keep their existing JSON format.
+Use Blasto 0.4.0 or later. [Coverage checks](tests/repair.mjs) counted direct and indirect calls on native and WASI builds, including a call on the expected side of a failed test. The skipped branch and `main` added no calls. The [CLI tests](tests/cli.rs) also check that plain tests keep their existing JSON format.
 
 The [suggestion tests](tests/suggest.mjs) used saved replies and two local mock servers. They rejected stale replies, extra fields, incorrect argument types and attempts to inject code. A program that would fail if run still produced suggestions. [Mocked hosted requests](tests/model.mjs) sent only the helper signature as program context. No live model was evaluated. The programmer still needs to choose useful cases and independent expected answers.
 
@@ -128,7 +132,7 @@ Use [Release Blasto](packaging/release/README.md) with the `windows` channel to 
 
 ## Local hotfix experiment
 
-The [terminal trial](docs/language/web.md#try-a-fix-on-your-computer) is a post-0.3.0 source feature. It starts a new loopback server with the original and proposed routes. It checks the saved reply against the exact source, requires a reproducible direct failure, checks extra tests on both targets and leaves the source untouched. Only an interactive operator can approve a trial or promote the change. A separate thread reads terminal commands. No approval endpoint exists.
+The [terminal trial](docs/language/web.md#try-a-fix-on-your-computer) is a local experiment in 0.4.0. It starts a new loopback server with the original and proposed routes. It checks the saved reply against the exact source, requires a reproducible direct failure, checks extra tests on both targets and leaves the source untouched. Only an interactive operator can approve a trial or promote the change. A separate thread reads terminal commands. No approval endpoint exists.
 
 The [Linux terminal tests](tests/hotfix.py) use a real pseudo-terminal, local HTTP requests and saved replies. They cover an extra test catching a shortcut, invalid requests, unrelated routes, the twentieth request, early promotion, manual rollback and an overflow after promotion. The original can still be wrong, and a successful response can be wrong too. Keep this out of production. This trial neither deploys a patch nor makes a model request.
 

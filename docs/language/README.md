@@ -22,9 +22,9 @@ Each example runs in a separate Web Worker. Blasto gives the example its inputs 
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.2.1`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
+Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.4.0`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
 
-On Windows x64, [download the signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust, the MSVC C++ build tools and the Windows SDK.
+On Windows x64, [download the signed Blasto 0.4.0 installer](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust, the MSVC C++ build tools and the Windows SDK.
 
 **After Blasto appears in the WinGet catalog**, you can install it from PowerShell instead.
 
@@ -47,7 +47,7 @@ blasto run main.blasto
 
 Blasto 0.2.0 supports `blasto run main.blasto`. Version 0.2.1 adds the shortcut `blasto main.blasto`.
 
-**Blasto 0.3.0** adds typed inputs, `bool`, `if` and `else`. Get the examples from the [repository](https://github.com/blasto333/blasto). With the Windows 0.3.0 installer, skip the build step and use `blasto` in place of `target/release/blasto`. These commands leave the installed compiler in place.
+**Blasto 0.3.0** adds typed inputs, `bool`, `if` and `else`. Get the examples from the [repository](https://github.com/blasto333/blasto). If Blasto 0.4.0 is installed, skip the build step and use `blasto` in place of `target/release/blasto`. These commands leave the installed compiler in place.
 
 ```sh
 cargo build --release --locked
@@ -60,8 +60,8 @@ Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](htt
 
 ## Before generating code
 
-- Check `blasto --version`. Only the preview supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
-- The 0.4.0 source preview adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
+- Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
+- Blasto 0.4.0 adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.
 - The latest source checkout after 0.4.0 adds [fixed lists, range loops and combined conditions](https://blasto.dev/docs/syntax.md). Check `target/release/blasto --help` for `test --doc` before trying [examples in comments](https://blasto.dev/docs/example-tests.md). Installed 0.4.0 and earlier versions lack these experiments.
 - Use integers, strings and booleans. Module imports, outbound HTTP and user-defined async functions remain unavailable.

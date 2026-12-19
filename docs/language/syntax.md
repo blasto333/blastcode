@@ -86,7 +86,7 @@ Names are case-sensitive. Start with an ASCII letter or underscore, then use let
 
 Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
-## Typed arguments in the 0.4.0 source preview
+## Typed arguments in 0.4.0
 
 A group of three arrives when four seats are available. The [gate example](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto) takes a name, the available seats and the group size, in that order.
 
@@ -145,7 +145,7 @@ fn main() {
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
 
-## Booleans and conditions in the 0.4.0 source preview
+## Booleans and conditions in 0.4.0
 
 Use `if` and `else` to choose a message when a room fills up.
 
@@ -198,7 +198,7 @@ These operators require `bool` values. Blasto checks the left side first. A fals
 
 Use parentheses to group conditions. A list lookup comes first. Then come `!` and unary minus, arithmetic, comparisons, `&&` and finally `||`. To reverse a comparison, write `!(guests > seats)`.
 
-## Tests in the 0.4.0 source preview
+## Tests in 0.4.0
 
 Each bicycle needs two wheels. Test an empty bike rack and a rack with three bikes.
 
