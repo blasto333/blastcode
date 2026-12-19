@@ -107,6 +107,19 @@ The command exits with an error. No `checked.json` is created. Change `'['` to `
 
 In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if let` in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
+## Look up library functions
+
+**Source preview after 0.4.0.** Want to replace a word? The first command shows how to call `text.replace`. The second gives a coding agent the same information as JSON.
+
+```sh
+target/release/blasto doc --builtins
+target/release/blasto doc --builtins --json
+```
+
+The [online catalog](https://blasto.dev/docs/builtins.json) lists 22 functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
+
+For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in `functions` and read `inputs`, `result`, `description` and `example`. The examples for `json.decode` and `text.split` include the required list declaration. `[T]` means a list whose items share a type. `value` stands for any input supported by `json.encode`.
+
 ## Check a change before sharing it
 
 **Source experiments after 0.4.0.** Build the latest checkout as shown above. Check `target/release/blasto --help` for `--affected`. These commands work locally without an AI model.

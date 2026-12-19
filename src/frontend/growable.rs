@@ -2,8 +2,8 @@
 use super::{ident_start, rust_type, Parsed, Parser, Translation};
 
 impl Parser<'_> {
-    // The caller has consumed let mut NAME and a colon. List types are local
-    // to this syntax: no new parameter, field or return types are introduced.
+    // The caller has consumed let mut NAME and a colon. Only this local
+    // binding owns the list and can change it.
     pub(super) fn growable_list(&mut self) -> Parsed<String> {
         let list = self.list_start(0, false)?;
         self.expect(";")?;
@@ -28,12 +28,29 @@ impl Parser<'_> {
                 "blasto_json_decode"
             };
             Ok(format!("{read}::<{ty}>({text})"))
+        } else if self.take("text.split") {
+            if item != "str" {
+                return self.error("use [str] for the parts returned by text.split");
+            }
+            self.expect("(")?;
+            let text = self.expression(depth)?;
+            self.expect(",")?;
+            let separator = self.expression(depth)?;
+            self.expect(")")?;
+            let split = format!("blasto_text_split({text}, {separator})");
+            Ok(if guarded {
+                format!("{split}.ok()")
+            } else {
+                format!("blasto_require({split})")
+            })
         } else if guarded {
-            self.error("use json.decode(saved) after an if let list declaration")
+            self.error("use json.decode(saved) or text.split(value, separator) after an if let list declaration")
         } else if self.take("[") && self.take("]") {
             Ok(format!("BlastoList::<{ty}>::new()"))
         } else {
-            self.error("start a growable list with [] or json.decode(saved)")
+            self.error(
+                "start a growable list with [], json.decode(saved) or text.split(value, separator)",
+            )
         }
     }
 
@@ -116,6 +133,19 @@ mod reader_limits {
     // Direct calls avoid OS-specific command line limits on large arguments.
     include!("../lists.rs.template");
     include!("../decode.rs.template");
+
+    #[test]
+    fn split_reuses_list_limits_and_keeps_empty_parts() {
+        let split = |s: &str| blasto_text_split(s.to_owned(), ",".into());
+        assert_eq!(split(",Tea,,").unwrap().items, ["", "Tea", "", ""]);
+        assert_eq!(split("").unwrap().items, [""]);
+        assert_eq!(split(&",".repeat(1023)).unwrap().len(), 1024);
+        assert!(split(&",".repeat(1024)).is_err());
+        assert!(blasto_text_split("Tea".into(), String::new()).is_err());
+        let exact = "茶".repeat(BLASTO_LIST_TEXT_LIMIT / 3) + "x";
+        assert_eq!(split(&exact).unwrap().text_bytes, BLASTO_LIST_TEXT_LIMIT);
+        assert!(split(&(exact + "x")).is_err());
+    }
 
     #[test]
     fn rejected_updates_preserve_items_and_utf8_budget() {

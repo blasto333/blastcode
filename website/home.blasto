@@ -245,6 +245,7 @@ fn examples() -> str {
         </div>
       </form>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
+      <p>Building from source after 0.4.0? <a href="/docs/#count-a-guest-list">Count a guest list</a> or <a href="/docs/#look-up-library-functions">browse 22 built-in functions</a>.</p>
     </section>"""
 }
 
@@ -304,7 +305,7 @@ fn compare_rattle() -> str {
         """        </tbody>
       </table>
       <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. In the source preview after 0.4.0, Blasto checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
-      <p>We also use Rattle’s proof checker to <a href="/docs/#check-the-cart-with-rattle">prove two rules in a math model</a>. See the proof and the separate tests of Blasto code in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>.</p>
+      <p>We also use Rattle’s proof checker to <a href="/docs/#check-the-cart-with-rattle">prove two rules in a math model</a>. See the results in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>. Our long-term goal is a <a href="https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md">fully verified Blasto compiler in Rattle</a>.</p>
       <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
     </section>"""
     ])

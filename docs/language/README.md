@@ -80,6 +80,16 @@ target/release/blasto run examples/shops.blasto
 
 Use `html.template` for text in HTML in any `.blasto` file. The development compiler needs no template import or extra flag. Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
+## Count a guest list
+
+**Latest source after 0.4.0.** A guest list arrives as one line of text. [Split the names](https://blasto.dev/docs/#split-text-into-a-list) and [pass the list to a function](https://blasto.dev/docs/#pass-a-list-to-a-function). This [program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) skips blank names and prints `3`.
+
+```sh
+printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
+```
+
+Run `target/release/blasto doc --builtins` for [examples of each library function](https://blasto.dev/docs/#look-up-library-functions). See the [compact grammar](https://blasto.dev/docs/#compact-grammar) to check a spelling.
+
 ## Group related functions
 
 **Latest source after 0.4.0 only.** Run `target/release/blasto examples/totals.blasto`. It shows the price before and after delivery. [Namespaces](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces) let both functions use the name `total` in a single file.

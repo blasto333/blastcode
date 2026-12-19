@@ -2,6 +2,15 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Priorities and language compatibility
+
+The immediate target is a useful language for everyday programs. Spend about 70% of development effort on syntax, functions and Rust-backed libraries. Keep the [fully verified compiler in Rattle](verification/rattle/COMPILER.md) as a long-term goal. The existing Rust compiler is still the development path.
+
+- [Core syntax v1](verification/syntax/) protects specific working forms. All six programs produced the expected output on native and WASI. All six invalid programs failed on the expected line. The [grammar](docs/language/syntax.md#compact-grammar) includes additional preview syntax.
+- [Count three guests](examples/guests.blasto). Split a line at each comma, ignore blank names and pass the list to a helper. Lists are borrowed at the call. Iterating can still copy individual items. List results, nesting and direct list inputs to browsers or routes remain unsupported. Name both lists before choosing between them with `if`.
+- [Tested all 22 library examples](tests/functions.mjs) with native and WASI builds. Browser WebAssembly also ran a helper that splits text, passes a list to another helper and updates the original afterward. Both targets rejected bad bounds and oversized results. PHP matched 37 library cases on both targets including the new string operations. The importer rejected 36 unsupported cases.
+- [Qwen 1.5B](benchmarks/open-model/) passed 0 of 8 fresh tasks with the original `llms.txt`. With a runnable example and short syntax notes it passed 4 of 8 on output, or 3 of 8 requiring the requested argument type. Rust passed 4 of 8. Blasto still missed all four harder tasks. Prioritize checked input conversion and actionable errors, then measure one correction before training. A separate local repair initially returned extra fields. We added one worked example to the local prompt and kept the strict reply checks. Qwen then suggested verified fixes for both [cart](examples/cart.blasto) and [seats](examples/repair/seats.blasto). Neither was applied. Try more unseen tasks before drawing conclusions.
+
 ## A short demo and Windows installation
 
 The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.

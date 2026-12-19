@@ -83,7 +83,7 @@ A mug costs $5. Buy none and you owe $0. Buy one and you owe $5. Would those ans
 
 The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It proves these two rules for every nonnegative whole-number price in a small math model. We deliberately try addition in place of multiplication and require the proof to fail.
 
-The workflow also checks that [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates use multiplication. It runs 41 examples each on Linux and WebAssembly. Those tests can catch mistakes in the compiler. The proof only covers the math model. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle).
+The workflow also checks that [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates use multiplication. It runs 41 examples each on Linux and WebAssembly. Those tests can catch mistakes in the compiler. The proof only covers the math model. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
 
 ## Fix a bug with a local model
 
@@ -96,6 +96,16 @@ target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 - **Blasto** runs the tests first. If they all pass, it stops here.
 - **The model** gets the function signature, its final calculation and the first failing test with the actual and expected answers. It gets one chance to suggest a replacement calculation.
 - **Blasto** checks that the change fits the function and runs every original test again on both targets. It rejects edits to tests, unrelated code and suggestions that fail a check.
+
+### Use an open model with llama.cpp
+
+For the latest checkout after 0.4.0, start a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server with an instruction model. The name after `--model` must match the server’s model name or alias. This example uses the OpenAI-compatible interface on your computer. It sends one request to the local server.
+
+```sh
+target/release/blasto fix examples/cart.blasto --provider openai --model qwen2.5-coder-1.5b-instruct --port 18437
+```
+
+Blasto gives the local model one example of how to answer. It rejects malformed replies and tests the suggestion on a copy. Leave off `--apply` to keep the original file. The [small-model experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model) gives the server settings and separate results for writing whole programs.
 
 ## Save a verified change
 

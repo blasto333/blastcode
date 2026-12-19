@@ -58,6 +58,7 @@ Usage:
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
+  blasto doc --builtins [--json]           List library functions and examples offline
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate | --extra-tests file.tests]
@@ -154,6 +155,7 @@ struct Options {
     extra_tests: Option<PathBuf>,
     json: bool,
     openapi: bool,
+    builtins: bool,
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
@@ -201,6 +203,7 @@ impl Options {
                 ("doctor", "--target=cloudflare-workers") if matches!(opt.emit, Emit::Bin) => {
                     opt.emit = Emit::Worker;
                 }
+                ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("run", "--") => {
@@ -386,6 +389,9 @@ impl Options {
             return Err(
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
             );
+        }
+        if opt.builtins && (source.is_some() || opt.openapi || opt.function.is_some()) {
+            return Err("use doc --builtins without a file, --openapi or --affected".into());
         }
         if opt.openapi && (opt.json || opt.function.is_some()) {
             return Err("use --openapi without --json or --affected".into());
@@ -685,6 +691,10 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
                 Err(fix::namespaced_target())
             }
             _ if opt.isolate => isolate::execute(command, opt),
+            "doc" if opt.builtins => {
+                builtins::print_catalog(opt.json);
+                Ok(ExitCode::SUCCESS)
+            }
             "doctor" => worker::doctor(opt),
             "fix" => fix::execute(opt),
             "propose" => propose::execute(opt),

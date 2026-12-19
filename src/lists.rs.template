@@ -93,6 +93,21 @@ struct BlastoList<T: BlastoItem> {
     text_bytes: usize,
 }
 
+fn blasto_text_split(value: String, separator: String) -> Result<BlastoList<String>, &'static str> {
+    if separator.is_empty() {
+        return Err("text.split needs a nonempty separator");
+    }
+    let mut result = BlastoList::new();
+    for part in value.split(&separator) {
+        // Check the remaining budget before copying a potentially large part.
+        if part.len() > BLASTO_LIST_TEXT_LIMIT - result.text_bytes {
+            return Err("list text limit exceeded (1 MiB)");
+        }
+        result.try_push(part.to_owned())?;
+    }
+    Ok(result)
+}
+
 impl<T: BlastoItem> std::ops::Deref for BlastoList<T> {
     type Target = [T];
 

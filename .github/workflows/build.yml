@@ -89,6 +89,8 @@ jobs:
         run: |
           node tests/browser.mjs "$CLI"
           node tests/growable.mjs "$CLI"
+          node tests/functions.mjs "$CLI"
+          python3 -I tests/syntax.py --blasto "$CLI"
           node tests/decode.mjs "$CLI"
           node tests/streams.mjs "$CLI"
           python3 examples/browser/test-hosting.py --blasto "$CLI"

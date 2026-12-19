@@ -1,0 +1,14 @@
+[
+  {"id":"hello","task":"Print the word Welcome.","cases":[[[],"Welcome"]]},
+  {"id":"echo","task":"Take one string command-line argument and print it unchanged.","cases":[[["Lee"],"Lee"],[["Tea time"],"Tea time"],[["Café"],"Café"]]},
+  {"id":"total","task":"Take a unit price and a quantity as two u32 command-line arguments. Print the total cost.","cases":[[["4","3"],"12"],[["8","0"],"0"],[["65536","2"],"131072"]]},
+  {"id":"seats","task":"Take capacity and guests as two u32 command-line arguments. Print Yes if everyone fits and No otherwise.","cases":[[["5","5"],"Yes"],[["5","6"],"No"],[["7","3"],"Yes"]]},
+  {"id":"discount","task":"Take a single u32 command-line argument for the number of tickets. Each ticket costs 3. For four or more tickets, subtract 2 from the entire order. Print the amount due.","cases":[[["0"],"0"],[["3"],"9"],[["4"],"10"],[["7"],"19"]]},
+  {"id":"helper","task":"Define a function named double that takes a u32 and returns twice its value. Take one u32 command-line argument and print the result of calling double on it.","cases":[[["5"],"10"],[["0"],"0"],[["101"],"202"]]},
+  {"id":"loop","task":"Take one u32 command-line argument n. Use a loop to add every whole number from zero up to but excluding n. Print the sum.","cases":[[["0"],"0"],[["1"],"0"],[["5"],"10"],[["10"],"45"]]},
+  {"id":"prices","task":"Use a list of prices 4, 5 and 6. Take one u32 command-line argument for the budget. Count how many of those prices are at most the budget. Print the count.","cases":[[["3"],"0"],[["5"],"2"],[["7"],"3"]]},
+  {"id":"clean","task":"Take one string command-line argument. Remove spaces from both ends, change ASCII letters to uppercase and print the result.","cases":[[[" tea "],"TEA"],[["Book"],"BOOK"],[[" A b "],"A B"]]},
+  {"id":"record","task":"Define a record named Item with a string name and a u32 price. Take a name and price as command-line arguments, create the record and print its price field.","cases":[[["Tea","4"],"4"],[["Pie","11"],"11"]]},
+  {"id":"json","task":"Take two u32 command-line arguments and print them as a compact JSON list in the same order.","cases":[[["2","3"],"[2,3]"],[["42","0"],"[42,0]"]]},
+  {"id":"tests","task":"Define a function named triple that takes a u32 and returns three times its value. Include two Blasto tests for zero and four. Take one u32 command-line argument and print the result of calling triple on it.","cases":[[["0"],"0"],[["4"],"12"],[["7"],"21"]]}
+]

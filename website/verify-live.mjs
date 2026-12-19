@@ -13,7 +13,7 @@ const assets = [
   "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt",
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
   "docs/fix.md", "docs/connect.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
-  "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/tickets.md", "docs/tickets.json",
+  "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/builtins.json", "docs/blasto.ebnf", "docs/syntax-v1.json", "docs/tickets.md", "docs/tickets.json",
   "docs/explore.md", "docs/example-tests.md", "docs/change-review.md", "docs/error-help.md",
   "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm", "404.html"

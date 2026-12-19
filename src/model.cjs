@@ -173,6 +173,11 @@ function hostedRequest(provider, model, key, content, prompt, suggest) {
 
 function localRequest(provider, model, port, content, prompt) {
   const ollama = provider === 'ollama'
+  if (prompt === repairPrompt) {
+    prompt += `\nGive only the new right-hand side, using the parameter names. Skip the signature and input data.
+Example: for fn left(seats: u32, used: u32) -> u32 !pure, if left(5, 2) should be 3,
+reply exactly {"replace":"seats - used"}. Now solve the supplied task.`
+  }
   const messages = [{ role: 'system', content: prompt }, { role: 'user', content }]
   const settings = ollama
     ? { format: 'json', options: { temperature: 0, num_predict: 512 } }

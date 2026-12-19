@@ -1,0 +1,15 @@
+/// Add the prices in any order.
+fn total(prices: [u32]) -> u32 !pure {
+    let mut sum = 0;
+    for price in prices {
+        sum = sum + price;
+    }
+    sum
+}
+
+test total([4, 3, 2]) == 9
+test total([5, 3]) == 8
+
+fn main() {
+    print(total([4, 3, 2]))
+}
