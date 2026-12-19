@@ -49,9 +49,10 @@ def main():
     group.add_argument("--text", action="store_true", help="Use 16 text writing tasks")
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
-    group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
+    group.add_argument("--read", action="store_true", help="Predict the output of the reading tasks")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
+    parser.add_argument("--mixed", action="store_true", help="Use the mixed reading or writing tasks")
     parser.add_argument("--labels", action="store_true", help="Use the label and decision tasks")
     parser.add_argument("--quote", action="store_true", help="Quote literal output words in --labels writing tasks")
     parser.add_argument("--paired", action="store_true", help="Use the paired reading or writing study")
@@ -103,6 +104,11 @@ def main():
                 or args.paired or args.text or args.transfer or args.printing):
             parser.error("--labels uses its own Blasto tasks")
         tasks = HERE / ("labels-reading.json" if args.read else "labels-writing.json")
+    if args.mixed:
+        if (args.rust or args.probes or args.holdout or args.blind or args.fresh or args.trace
+                or args.paired or args.text or args.transfer or args.printing or args.spacing or args.labels):
+            parser.error("--mixed uses its own Blasto tasks and direct prompts")
+        tasks = HERE / ("mixed-reading.json" if args.read else "mixed-writing.json")
     if args.quote and (not args.labels or args.read):
         parser.error("--quote requires --labels writing tasks")
     if args.bind and (not args.read or args.trace):

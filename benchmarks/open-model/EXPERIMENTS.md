@@ -4,6 +4,8 @@
 
 Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v3.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
+[Everyday programs](MIXED.md) combines words, decisions, helpers and loops with a single short guide per skill. It compares named inputs, compiler help and LoRA with the public baseline.
+
 [Spaces in labels](SPACING.md) tests whether a model does better when it can see the exact space between a label and a value. Compare the original requests, one compiler pass and a later edit designed for two known mistakes.
 
 [Labels and decisions](LABELS.md) compares the public guide, a short guide, quoted output words, one compiler pass and the same text adapter on new requests. It includes a way to check the saved results locally without a model.

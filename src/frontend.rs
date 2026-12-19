@@ -370,7 +370,7 @@ fn generate_with_text(
         }
     }
     if !parser.saw_main {
-        return parser.error("missing entry point: fn main() { ... }");
+        return parser.error_with_hint("missing entry point: fn main() { ... }", Hint::Main);
     }
     // Records and library calls that build text need owned strings throughout
     // the file. Reuse that second pass to check forward record references.

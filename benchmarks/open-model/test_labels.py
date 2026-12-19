@@ -8,6 +8,7 @@ import unittest
 import generate
 import labels_records
 import labels_summary
+import mixed_summary
 import spacing_summary
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +47,43 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 spacing_summary.study(root)
 
+    def test_mixed_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "trials"
+            records = HERE / "mixed-records.jsonl"
+            with records.open("rb") as stream:
+                labels_records.unpack(stream, root, mixed=True)
+            self.assertEqual(b"".join(labels_records.pack(root, mixed=True)), records.read_bytes())
+            reviews = json.loads((HERE / "mixed-review.json").read_bytes())
+            self.assertEqual(mixed_summary.study(root, reviews), json.loads((HERE / "mixed-results.json").read_bytes()))
+            self.assertEqual(mixed_summary.study(root, None), dict.fromkeys(reviews))
+            with self.assertRaises(ValueError):
+                mixed_summary.study(root, {**reviews, "unrelated": True})
+
+    def test_mixed_manual_review(self):
+        tasks = [{"id": "job", "group": "helpers", "helper": "pay"}]
+        rows = [{"checked_pass": True, "finish": "stop", "reply_sha256": "abc"}]
+        run = {}
+        for invalid in ({}, {"job/abc": None}, {"job/abc": 1}, {"job/abc": ""}):
+            with self.assertRaises(ValueError):
+                mixed_summary.reviewed_writing(tasks, rows, run, {}, invalid)
+        mixed_summary.reviewed_writing(tasks, rows, run, {}, {"job/abc": "Helper was never called"})
+        self.assertEqual(run["complete"], 0)
+        mixed_summary.reviewed_writing(tasks, rows, run, {}, {"job/abc": True})
+        self.assertEqual(run["correct_ids"], ["job"])
+        rows[0]["finish"] = "length"
+        mixed_summary.reviewed_writing(tasks, rows, run, {}, {})
+        self.assertEqual(run["complete"], 0)
+
+    def test_mixed_groups(self):
+        for kind in ("reading", "writing"):
+            tasks = json.loads((HERE / f"mixed-{kind}.json").read_bytes())
+            self.assertCountEqual([t["group"] for t in tasks], ["words", "choices", "helpers", "loops"] * 8)
+            if kind == "writing":
+                for task in tasks:
+                    self.assertEqual(bool(task.get("helper")), task["group"] == "helpers")
+                    self.assertEqual(bool(task.get("loop")), task["group"] == "loops")
+
     def test_only_spacing_changes(self):
         tasks = json.loads((HERE / "spacing-writing.json").read_bytes())
         groups = ("before", "after", "between", "around")
@@ -70,12 +108,13 @@ class Labels(unittest.TestCase):
 
     def test_distinct_programs(self):
         seen = set()
-        for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing", "spacing-writing"):
+        for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing",
+                         "spacing-writing", "mixed-reading", "mixed-writing"):
             for row in json.loads((HERE / (filename + ".json")).read_bytes()):
                 key = row["source"].strip()
                 self.assertNotIn(key, seen, filename)
                 seen.add(key)
-                if filename in ("labels-writing", "spacing-writing"):
+                if filename in ("labels-writing", "spacing-writing", "mixed-writing"):
                     self.assertEqual(len(row["cases"]), 5)
                     self.assertEqual(len({tuple(args) for args, _ in row["cases"]}), 5)
 

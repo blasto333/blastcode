@@ -5,6 +5,7 @@ use crate::json::quoted;
 pub enum Hint {
     None,
     Extension,
+    Main,
     Semicolon,
     Assignment,
     Immutable,
@@ -54,6 +55,7 @@ impl Hint {
         let (section, hint) = match self {
             Self::None => return String::new(),
             Self::Extension => ("file-extension", "Use a lowercase .blasto extension, as in `blasto check main.blasto`."),
+            Self::Main => ("missing-main", "Add one `fn main` to start the program. Call your helper there and print the result. Tests do not start the program."),
             Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
             Self::Assignment => ("changing-a-value", "Declare a counter with `let mut n = 0;`. Write `n = n + 1;` or `n = n - 1;` to change it."),
             Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),

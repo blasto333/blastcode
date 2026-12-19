@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Everyday programs](MIXED.md)** compares the public guide, short guides, one compiler pass and text LoRA on 32 reading and 32 writing tasks. It checks that requested helpers and loops really do the work.
+
 **[Printing text and numbers](PRINT.md)** compares the same first answers on two compiler versions, then tests a guide with a new example.
 
 **[New paired study](PAIRED.md)** compares the published guide, named inputs and one pass of compiler suggestions on 64 more tasks.
