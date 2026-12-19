@@ -262,7 +262,7 @@ Start with the [quick start](docs/language/), [syntax guide](docs/language/synta
 
 ## Website
 
-[blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [how to build the site](website/README.md).
+[blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [where Blasto runs](docs/CLOUDFLARE.md) and [how to build the site](website/README.md).
 
 ## Installers and testing
 
