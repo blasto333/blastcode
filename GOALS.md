@@ -49,7 +49,7 @@ A small shop might process one file at a time. A larger shop could request sever
 
 ## Mix languages before rewriting them
 
-Keep a working checkout system. Move one calculation into Blasto, compare the answers and switch only when the results agree. On [blasto.dev](https://blasto.dev/), JavaScript already runs compiled Blasto examples in the browser.
+Keep a working checkout system. Move one calculation into Blasto, compare the answers and switch only when the results agree. On [blasto.dev](https://blasto.dev/), three public examples run in a separate browser worker. They can read the inputs and print answers. They get no access to files or the network.
 
 ## What can realistically be converted?
 

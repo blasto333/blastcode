@@ -26,7 +26,11 @@ assert.ok(asset("index.html").includes('href="/docs/#check-a-fix-in-docker"'));
 assert.ok(asset("docs/sdk.md").includes("## Check a fix in Docker\n"));
 assert.ok(asset("docs/sdk.md").includes("--isolate --json"));
 for (const [, file] of (asset("llms.txt") + full).matchAll(/\]\(https:\/\/blasto\.dev\/([^)]+)\)/g)) {
-  assert.ok(asset(file).length > 0, file);
+  if (file.startsWith("#")) {
+    assert.ok(asset("index.html").includes('id="' + file.slice(1) + '"'), file);
+  } else {
+    assert.ok(asset(file).length > 0, file);
+  }
 }
 
 const cwd = mkdtempSync(join(tmpdir(), "blasto-docs-"));

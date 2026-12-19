@@ -85,6 +85,10 @@ Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every 
 
 The [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) requires a PR, resolved conversations and the Linux, macOS, Windows and packaging checks on `main`. The API reported an empty bypass list. [CodeQL](https://github.com/blasto333/blasto/actions/runs/50445521635) completed its initial analyses. An administrator can inspect the remaining security settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. This integration cannot confirm the private Dependabot or secret protection settings. Review the output before using `--apply` to configure missing protections. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
 
+## Website demo safeguards
+
+The [browser runner](website/README.md#what-the-browser-demos-can-do) checks the downloaded module against the build before starting a worker. [Tests](website/test-demos.mjs) checked all three native results, input and download limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
+
 ## Isolated verification
 
 The optional Linux x64 SDK can run tests and verify a saved fix or generated expression with `--isolate`, including extra cases from `--hidden-tests`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.

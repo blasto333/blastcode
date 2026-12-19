@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ const compiler = join(root, "target/release", process.platform === "win32" ? "bl
 const blasto = (...args) => execFileSync(compiler, args, { cwd: root, encoding: "utf8" });
 const demos = join(root, "website/public/demos");
 const index = {};
+const hashes = {};
 mkdirSync(demos, { recursive: true });
 
 for (const [input, args] of [
@@ -19,8 +21,13 @@ for (const [input, args] of [
   const slug = file.slice(0, -".blasto".length);
   const wasm = join(demos, slug + ".wasm");
   const rust = join(root, "target", slug + ".rs");
-  blasto("build", input, "--release", "--target", "wasm32-wasip1", "-o", wasm);
   blasto("build", input, "--emit=rust", "-o", rust);
+  // Same checks and optimization as the CLI. Only the browser demos import a
+  // fixed-size memory from their host. This does not change ordinary WASI builds.
+  execFileSync("rustc", [rust, "--crate-name", "blasto_main", "--edition=2021",
+    "--target", "wasm32-wasip1", "-O", "-C", "overflow-checks=yes", "-C", "strip=debuginfo",
+    "-C", "link-arg=--import-memory", "-C", "link-arg=--max-memory=4194304", "-o", wasm]);
+  hashes[slug] = createHash("sha256").update(readFileSync(wasm)).digest("base64");
   index[slug] = {
     file,
     args,
@@ -30,3 +37,4 @@ for (const [input, args] of [
   };
 }
 writeFileSync(join(demos, "index.json"), JSON.stringify(index, null, 2) + "\n");
+writeFileSync(join(demos, "hashes.js"), "export default Object.freeze(" + JSON.stringify(hashes) + ");\n");

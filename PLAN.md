@@ -358,6 +358,8 @@ The last command should fail if a legacy interpreter or managed runtime is still
 
 ## 9. Security guarantees and limits
 
+**Browser demos.** The [website runner](website/README.md#what-the-browser-demos-can-do) permits three prebuilt modules. It verifies each download, executes one dedicated worker at a time and grants a fixed 4 MiB memory plus a limited WASI interface. The worker cannot connect to the network. Test mismatched bytes, oversized inputs and output, timeouts, recovery and the deployed security headers. Keep arbitrary user-provided binaries outside this trust boundary.
+
 Treat inputs, converted code, third-party packages, model replies and generated programs as untrusted. Protect application data, credentials, the build environment and deployment authority. Memory safety is one layer. Authorization mistakes, compromised dependencies, resource exhaustion and incorrect business rules remain possible.
 
 | Control | Acceptance test |
