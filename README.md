@@ -1,6 +1,6 @@
 # Blasto
 
-[Language docs](https://blasto.dev/docs/) · [Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md)
+[Language docs](https://blasto.dev/docs/) · [Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
 
 **An AI-native language built for speed.** We’re designing Blasto so you can give a coding agent a performance target, let it optimize one function and verify the speedup on your own hardware. Once compiled, the program runs without the model.
 

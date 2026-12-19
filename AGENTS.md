@@ -6,7 +6,7 @@ Use the [language guide](docs/language/README.md) and [syntax](docs/language/syn
 
 ## Keep the documentation and website current
 
-For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides, and `website/`. Update all affected content in the same change. Check the website even for a documentation-only change.
+Record implementation choices, verification and remaining work in [REVIEW.md](REVIEW.md). For every change, review `README.md`, `GOALS.md`, `PLAN.md`, the [language reference](docs/language/), relevant examples and packaging guides, and `website/`. Update all affected content in the same change. Check the website even for a documentation-only change.
 
 - Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
 - Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
