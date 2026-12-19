@@ -1,0 +1,376 @@
+{
+  "read": {
+    "pairs": 24,
+    "families": {
+      "range": 4,
+      "straight or conditional": 7,
+      "list sum": 6,
+      "count": 4,
+      "two accumulators": 1,
+      "while": 2
+    },
+    "paired": {
+      "both": 7,
+      "neither": 17,
+      "gains": 0,
+      "losses": 0,
+      "ids": {
+        "both": [
+          "cards-reading/savings",
+          "cards-reading/kites",
+          "focus-reading/tower",
+          "mixed-reading/walking",
+          "paired-reading/stamps",
+          "paired-reading/cupcakes",
+          "reading/garden"
+        ],
+        "neither": [
+          "blind-reading/mural",
+          "blind-reading/coffee",
+          "blind-reading/museum",
+          "blind-reading/bowling",
+          "cards-reading/bus",
+          "cards-reading/market",
+          "cards-reading/steps",
+          "focus-reading/trail",
+          "focus-reading/overtime",
+          "fresh-reading-v2/reading/winstreak",
+          "fresh-reading/relay",
+          "fresh-reading/steps",
+          "mixed-reading/tips",
+          "mixed-reading/plants",
+          "paired-reading/thaw",
+          "reading/lake",
+          "reading/drums"
+        ],
+        "gains": [],
+        "losses": []
+      },
+      "sign_p": 1
+    },
+    "first_families": {
+      "both": 5,
+      "neither": 13,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "range_and_while": {
+      "both": 2,
+      "neither": 4,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "current": {
+      "success": 7,
+      "wilson95": [
+        0.1491,
+        0.4917
+      ],
+      "prompt": 6801,
+      "completion": 85,
+      "tokens_per_success": 983.71,
+      "unfinished": 0
+    },
+    "plus": {
+      "success": 7,
+      "wilson95": [
+        0.1491,
+        0.4917
+      ],
+      "prompt": 6703,
+      "completion": 84,
+      "tokens_per_success": 969.57,
+      "unfinished": 0
+    }
+  },
+  "write": {
+    "pairs": 11,
+    "families": {
+      "count": 6,
+      "while": 1,
+      "list sum": 2,
+      "range": 2
+    },
+    "paired": {
+      "both": 8,
+      "neither": 3,
+      "gains": 0,
+      "losses": 0,
+      "ids": {
+        "both": [
+          "blind-writing/rain",
+          "fresh-writing-v2/tasks/watercan",
+          "fresh-writing-v2/tasks/hillwalk",
+          "fresh-writing/markers",
+          "mixed-writing/readinglog",
+          "mixed-writing/warmdays",
+          "tasks/loop",
+          "tasks/prices"
+        ],
+        "neither": [
+          "blind-writing/tally",
+          "fresh-writing-v2/tasks/freethrows",
+          "fresh-writing/bins"
+        ],
+        "gains": [],
+        "losses": []
+      },
+      "sign_p": 1
+    },
+    "first_families": {
+      "both": 5,
+      "neither": 3,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "range_and_while": {
+      "both": 3,
+      "neither": 0,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "current": {
+      "success": 8,
+      "wilson95": [
+        0.4344,
+        0.9025
+      ],
+      "prompt": 7801,
+      "completion": 843,
+      "tokens_per_success": 1080.5,
+      "unfinished": 0,
+      "inputs": 51,
+      "compiled": 8,
+      "passed": 36,
+      "exact_update": 9,
+      "type_error": 0,
+      "overwrite": 0,
+      "signature_error": 0
+    },
+    "plus": {
+      "success": 8,
+      "wilson95": [
+        0.4344,
+        0.9025
+      ],
+      "prompt": 7757,
+      "completion": 720,
+      "tokens_per_success": 1059.62,
+      "unfinished": 0,
+      "inputs": 51,
+      "compiled": 9,
+      "passed": 39,
+      "exact_update": 11,
+      "type_error": 0,
+      "overwrite": 0,
+      "signature_error": 1
+    }
+  },
+  "after_compiler": {
+    "pairs": 11,
+    "families": {
+      "count": 6,
+      "while": 1,
+      "list sum": 2,
+      "range": 2
+    },
+    "paired": {
+      "both": 8,
+      "neither": 3,
+      "gains": 0,
+      "losses": 0,
+      "ids": {
+        "both": [
+          "blind-writing/rain",
+          "fresh-writing-v2/tasks/watercan",
+          "fresh-writing-v2/tasks/hillwalk",
+          "fresh-writing/markers",
+          "mixed-writing/readinglog",
+          "mixed-writing/warmdays",
+          "tasks/loop",
+          "tasks/prices"
+        ],
+        "neither": [
+          "blind-writing/tally",
+          "fresh-writing-v2/tasks/freethrows",
+          "fresh-writing/bins"
+        ],
+        "gains": [],
+        "losses": []
+      },
+      "sign_p": 1
+    },
+    "first_families": {
+      "both": 5,
+      "neither": 3,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "range_and_while": {
+      "both": 3,
+      "neither": 0,
+      "gains": 0,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "current": {
+      "success": 8,
+      "wilson95": [
+        0.4344,
+        0.9025
+      ],
+      "prompt": 7801,
+      "completion": 843,
+      "tokens_per_success": 1080.5,
+      "unfinished": 0,
+      "inputs": 51,
+      "compiled": 10,
+      "passed": 40,
+      "exact_update": 11,
+      "type_error": 0,
+      "overwrite": 0,
+      "signature_error": 0,
+      "edited": 2
+    },
+    "plus": {
+      "success": 8,
+      "wilson95": [
+        0.4344,
+        0.9025
+      ],
+      "prompt": 7757,
+      "completion": 720,
+      "tokens_per_success": 1059.62,
+      "unfinished": 0,
+      "inputs": 51,
+      "compiled": 9,
+      "passed": 39,
+      "exact_update": 11,
+      "type_error": 0,
+      "overwrite": 0,
+      "signature_error": 1,
+      "edited": 0
+    }
+  },
+  "repair": {
+    "pairs": 29,
+    "families": {
+      "range": 4,
+      "straight or conditional": 5,
+      "list sum": 8,
+      "count": 8,
+      "two accumulators": 1,
+      "while": 3
+    },
+    "paired": {
+      "both": 0,
+      "neither": 26,
+      "gains": 1,
+      "losses": 2,
+      "ids": {
+        "both": [],
+        "neither": [
+          "blind-reading/mural",
+          "blind-reading/coffee",
+          "blind-reading/bowling",
+          "cards-reading/bus",
+          "cards-reading/kites",
+          "cards-reading/steps",
+          "focus-reading/trail",
+          "focus-reading/overtime",
+          "focus-reading/tower",
+          "fresh-reading-v2/reading/winstreak",
+          "fresh-reading/steps",
+          "mixed-reading/tips",
+          "mixed-reading/plants",
+          "mixed-reading/walking",
+          "paired-reading/thaw",
+          "paired-reading/stamps",
+          "paired-reading/cupcakes",
+          "reading/lake",
+          "reading/drums",
+          "blind-writing/rain",
+          "blind-writing/tally",
+          "fresh-writing-v2/tasks/watercan",
+          "fresh-writing-v2/tasks/hillwalk",
+          "fresh-writing-v2/tasks/freethrows",
+          "mixed-writing/readinglog",
+          "mixed-writing/warmdays"
+        ],
+        "gains": [
+          "cards-reading/market"
+        ],
+        "losses": [
+          "cards-reading/savings",
+          "fresh-reading/relay"
+        ]
+      },
+      "sign_p": 1
+    },
+    "first_families": {
+      "both": 0,
+      "neither": 21,
+      "gains": 1,
+      "losses": 0,
+      "sign_p": 1
+    },
+    "range_and_while": {
+      "both": 0,
+      "neither": 5,
+      "gains": 0,
+      "losses": 2,
+      "sign_p": 0.5
+    },
+    "current": {
+      "success": 2,
+      "wilson95": [
+        0.0191,
+        0.2196
+      ],
+      "prompt": 20456,
+      "completion": 1153,
+      "tokens_per_success": 10804.5,
+      "unfinished": 0,
+      "inputs": 57,
+      "compiled": 2,
+      "passed": 2,
+      "exact_update": 21,
+      "type_error": 0,
+      "overwrite": 2,
+      "signature_error": 0,
+      "exact_restore": 2,
+      "raw_restore": 0,
+      "format_reject": 27,
+      "extra_lines": 25,
+      "full_copy": 4
+    },
+    "plus": {
+      "success": 1,
+      "wilson95": [
+        0.0061,
+        0.1718
+      ],
+      "prompt": 20338,
+      "completion": 1490,
+      "tokens_per_success": 21828.0,
+      "unfinished": 0,
+      "inputs": 57,
+      "compiled": 1,
+      "passed": 1,
+      "exact_update": 27,
+      "type_error": 0,
+      "overwrite": 1,
+      "signature_error": 0,
+      "exact_restore": 1,
+      "raw_restore": 0,
+      "format_reject": 28,
+      "extra_lines": 28,
+      "full_copy": 19
+    }
+  }
+}

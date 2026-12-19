@@ -1,0 +1,238 @@
+{
+  "write": {
+    "sha256": "ee0c55b68227acaebfb59c13b0463e3d1350632ab9e26d28b4d6ef10f5a225a6",
+    "skip": [],
+    "answers": {
+      "blind-writing/rain:current": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Four comparisons feed the count. The task permits separate checks."
+      },
+      "blind-writing/rain:plus": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Four comparisons feed the count. The task permits separate checks."
+      },
+      "blind-writing/tally:current": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Counts matching votes. Both use method syntax and single quotes for the separator."
+      },
+      "blind-writing/tally:plus": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Counts matching votes. Both use method syntax and single quotes for the separator."
+      },
+      "fresh-writing-v2/tasks/watercan:current": {
+        "update": [
+          "result",
+          "size"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "The while loop adds each can until the threshold."
+      },
+      "fresh-writing-v2/tasks/watercan:plus": {
+        "update": [
+          "result",
+          "size"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "The while loop adds each can until the threshold."
+      },
+      "fresh-writing-v2/tasks/hillwalk:current": {
+        "update": [
+          "total",
+          "height"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Both loops add positive changes in order. Both rename all three i32 parameters."
+      },
+      "fresh-writing-v2/tasks/hillwalk:plus": {
+        "update": [
+          "total",
+          "height"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Both loops add positive changes in order. Both rename all three i32 parameters."
+      },
+      "fresh-writing-v2/tasks/freethrows:current": {
+        "update": [
+          "in_count",
+          "1"
+        ],
+        "structure": false,
+        "overwrite": false,
+        "note": "Uses += in the current arm and continues after misses. The separate output flag count = 3 never holds the running count."
+      },
+      "fresh-writing-v2/tasks/freethrows:plus": {
+        "update": [
+          "in_count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Counts consecutive hits and breaks on a miss, but only copies three hits to the printed variable."
+      },
+      "fresh-writing/markers:current": {
+        "update": [
+          "result",
+          "250"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Each iteration adds 250 before printing the new distance."
+      },
+      "fresh-writing/markers:plus": {
+        "update": [
+          "result",
+          "250"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Each iteration adds 250 before printing the new distance."
+      },
+      "fresh-writing/bins:current": {
+        "update": [
+          "empty_bins",
+          "1"
+        ],
+        "structure": false,
+        "overwrite": false,
+        "note": "Wrong spelling. Four separate ranges do no work on zero, with no list of counts."
+      },
+      "fresh-writing/bins:plus": {
+        "update": [
+          "empty",
+          "1"
+        ],
+        "structure": false,
+        "overwrite": false,
+        "note": "Iterates over one array parameter instead of forming a list from four inputs. Uses a foreign cast.",
+        "signature_mismatch": true
+      },
+      "mixed-writing/readinglog:current": {
+        "update": [
+          "total",
+          "day"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Adds each day in the correct order and prints inside the loop."
+      },
+      "mixed-writing/readinglog:plus": {
+        "update": [
+          "total",
+          "day"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Adds each day in the correct order and prints inside the loop."
+      },
+      "mixed-writing/warmdays:current": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Checks all five temperatures against the minimum, including ties."
+      },
+      "mixed-writing/warmdays:plus": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Checks all five temperatures against the minimum, including ties."
+      },
+      "tasks/loop:current": {
+        "update": [
+          "sum",
+          "i"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Sums each index of the half-open range."
+      },
+      "tasks/loop:plus": {
+        "update": [
+          "sum",
+          "i"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Sums each index of the half-open range."
+      },
+      "tasks/prices:current": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Uses the specified list, counting prices within the budget."
+      },
+      "tasks/prices:plus": {
+        "update": [
+          "count",
+          "1"
+        ],
+        "structure": true,
+        "overwrite": false,
+        "note": "Uses the specified list, counting prices within the budget."
+      }
+    },
+    "edits": {
+      "fresh-writing-v2/tasks/freethrows:current": {
+        "update": [
+          "in_count",
+          "1"
+        ],
+        "structure": false,
+        "overwrite": false,
+        "note": "Only expands +=. Original loop problem remains.",
+        "approved": true,
+        "sha256": "91bf128c941b26853574a031733d31bb002f1b1c39799e71b0d76afcb63a0e24"
+      },
+      "fresh-writing/bins:current": {
+        "update": [
+          "empty_bins",
+          "1"
+        ],
+        "structure": false,
+        "overwrite": false,
+        "note": "Only expands +=. Original loop problem remains.",
+        "approved": true,
+        "sha256": "1e83cc2174b549ad6f9ccda0b3114d7aebc7fab77bbf3130e805d3de365d66e4"
+      }
+    },
+    "checks_sha256": "04e8f46dd301284408508499b516aecff67a125b70687e77546b417a2edeb0bc"
+  },
+  "repair": {
+    "sha256": "84c278af122b2119a3028b127ad8efa40981e55429672b4d50892a93eb9303ea",
+    "skip": [],
+    "review": "Read all replies. Only savings/current, market/plus and relay/current offered a single permitted statement. No extraction from longer answers. Retained overwrites in coffee/current, stamps/current and lake/plus. The reset in winstreak is intentional.",
+    "checks_sha256": "dd2239dee2fe1898b137e1dfbc536c5ef1f97191aa198083ff17772fd02ba12a"
+  }
+}
