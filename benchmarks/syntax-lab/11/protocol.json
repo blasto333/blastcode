@@ -1,0 +1,2173 @@
+{
+  "protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "session": 11,
+  "base": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branches": {
+    "base": "main",
+    "research": "codex/syntax-11",
+    "in": "base, unmodified",
+    "of": "base plus of.patch in a separate build"
+  },
+  "scope": "Only ordinary list loop connectors change. Preserve ordered value binding, mutation restrictions, break, continue, range connectors and templates. Check opposite rejection, clean outputs and damaged rejection.",
+  "selection": [
+    "All available non-training open-model exercises with a saved ordinary list loop plus list processing requests without source (bins, itinerary, tide, prices). Exclude range-only references, lookup, serialization and string formatting without traversal. Check exact task or source overlap against training.",
+    "25 of 264 reading, 10 of 360 writing. Reuse all 31 selected programs with saved source for repair, excluding the four source-less requests. IDs overlap across skills. Never pool skills or count inputs as independent tasks.",
+    "Eight related families by dominant operation. Report fold/count separately from the disjoint remaining families as a descriptive check across patterns. All are exploratory public tasks. No other local checkpoint or unused eligible families for a new confirmation run."
+  ],
+  "local": {
+    "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M, untuned, no adapter",
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "server": "llama.cpp b8076, CPU, 4 threads, one slot, context 4096, 127.0.0.1:18437",
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 384
+    },
+    "schedule": "One independent request per pair member in manifest order. Alternate first arm starting with in. No retries, training, tools, diagnosis feedback or shared history."
+  },
+  "prompts": {
+    "reading": "contexts/reading.txt and generate.bound_prompt with named inputs. Only list headers in displayed program change.",
+    "writing": "contexts/short-v3.txt omitting test cost line and following blank. Change only for value in values. generate.writing_prompt plus suffix.",
+    "suffix": "\nUse a list loop over the values to solve this task.",
+    "repair": "Same system text as writing. Prefix plus damaged copy, first list connector replaced by ?? in both arms. Other headers keep assigned spelling.",
+    "prefix": "Replace the one ?? in the list loop with the missing word. Keep everything else unchanged. Return only the complete corrected Blasto source, without Markdown or explanation.\n\n",
+    "hashes": "UTF-8 SHA-256 of file or source bytes, compact sorted JSON without ASCII escapes for rows and complete request bodies. Reconstruct with study.py. Only system and user messages, no scoring fields."
+  },
+  "scoring": {
+    "all": "Keep unfinished, unsafe, rejected and failed answers as failures. Require stop. Inspect before compiling. Disposable offline sandbox without credentials or repository. Native Linux and wasm32-wasip1, exit 0 and exact expected bytes plus one LF for every saved input. Never modify tasks or tests.",
+    "reading": "Exact raw text with zero or one final LF. Independently check both reference programs on both targets.",
+    "writing": "Report dual builds and complete solutions separately. Strip at most one full outer Markdown fence as in score.source. Require ordered main parameter types, every case, passing inline tests on both targets, actual value traversal performing the task (literal or named list, reversed list allowed for itinerary). Inspect required helper use (none specified). No range-only, unrolled or dead loop substitutes.",
+    "correction": "On rejected writing only, one local check --suggest batch on a copy as in correct.apply_edits. Inspect changed copies before compiling. Report cumulative writing separately. No second model reply.",
+    "repair": "One complete-file reply. Report raw byte equality and exact extracted file equality separately. For safe repair permit score.source, one optional final LF and horizontal spacing immediately around the restored word. All other bytes and hidden tests protected. Require the right connector, both builds and all saved cases. Never execute out-of-scope edits or apply a repair.",
+    "index": "Reading miss exactly matching full zero-based index substitution on 17 distinguishable programs, allowing the same optional LF. All loop variables replaced, including both nested loops. Null if type error or bounds trap. In writing and repair manually count the loop item used as a position into the traversed list or explicit treatment of its value as the position, even in rejected replies. Exclude separate lists, ordinary counters, range loops and spelling errors. Count once per answer. These are observable proxies only.",
+    "report": "For each skill give totals, paired gains/losses of of vs in by ID, prompt plus completion tokens per success (null for zero), and two-sided exact paired sign tests on discordances, descriptive only. No pooling or extrapolation to the 26/32 target.",
+    "decision": "Keep in if of has no positive net result in any of reading, complete first writing and safe repair. Advance only for independent confirmation if of gains at least two net reading and two net first writing, with gains across both family groups, no net loss in corrected writing or safe repair, no added index or protected-edit failures and all equivalence checks pass. Otherwise defer. Stop after this inventory. No syntax adoption."
+  },
+  "frozen": {
+    "files": {
+      "blind-reading.json": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+      "blind-writing.json": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+      "cards-reading.json": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "cards-writing.json": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "compose-reading.json": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "compose-writing.json": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "focus-reading.json": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "focus-writing.json": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "fresh-reading-v2/reading.json": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "fresh-reading.json": "357d2c72eb28a4c9f612134d72e3d791716e5ef29d5d3e4868d4e306a5242610",
+      "fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "fresh-writing.json": "abd05b76a9e221cdbf9cb82b07996c58265dacf5fbfe30dac9647e0bc37dde98",
+      "header-writing.json": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "holdout.json": "ab15e3d2d86c210a05d62b196b183ba476d73eb2d8db5500d884187ab9ce92a6",
+      "labels-reading.json": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "labels-writing.json": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "mixed-reading.json": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+      "mixed-writing.json": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "paired-reading.json": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "paired-writing.json": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "print-writing.json": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "probes.json": "dcdecaf176087d3db0df9c6ecba8c9b5241d4aea1bfd52184d59c06961bb264b",
+      "reading.json": "f75e3ab99cc1899a4b4f74d3d9928879604118baf57cc1d7c382fd36b4817b91",
+      "spacing-writing.json": "168b834c48e48442a4b4533a850b5f116dc747c083b369b1fafcd79da89679a7",
+      "tasks.json": "2b90912eae18727c4e632da2cf1163ea167cc728ed1c3706154d242d2faf67b1",
+      "text-transfer.json": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+      "text-writing.json": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+      "generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+      "contexts/short-v3.txt": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d"
+    },
+    "patch_sha256": "86c48e25c4ac4761614576018215880a38445a9087d63693b434dc3ee9558c07",
+    "plan_sha256": "84ef6ed7e9e73a21c4ba84da8427fbeec5af1ee8acbe33263827e98a0a7db78f",
+    "pairs": [
+      {
+        "skill": "reading",
+        "id": "bowling",
+        "family": "fold",
+        "file": "blind-reading.json",
+        "row_sha256": "a10445fa4987a54fb449a3a1a2ba91c2885d1e93b33e082f6fa49a403f2de3e2",
+        "expected": [
+          [
+            [
+              "6"
+            ],
+            "18"
+          ]
+        ],
+        "requests": {
+          "in": "e7a7921f18e30c7ee982b50c9169de6911f6dcc0708939e06eb64134564d39a8",
+          "of": "8b26c71624b4f8805cd218baf2c55e73b2cf6a0d305c80e8f8c1699e72a86ebf"
+        },
+        "source_sha256": {
+          "in": "179a50fbaa802085200457cf50fb141e22e9dc19214459e65029b28892e7e81c",
+          "of": "5f403bce5d256e41c84b5e4740fd19d1976598036327aa39f1d94994ffc03cb8"
+        },
+        "index_prediction": "3"
+      },
+      {
+        "skill": "reading",
+        "id": "typeface",
+        "family": "print",
+        "file": "blind-reading.json",
+        "row_sha256": "d640ae038365169e80b054e76cca2737cdd186467f790f1a34f4f1035e9b17c2",
+        "expected": [
+          [
+            [
+              "Lake",
+              "Hills"
+            ],
+            "4\n5"
+          ]
+        ],
+        "requests": {
+          "in": "f169ec61455042ee832af6c6f314ead5ef25baaca27449eba0acdb5aafff8488",
+          "of": "082478479a427e8c9ed60cde5863a007e336b8935ea0fd609be6d3c385e1edc0"
+        },
+        "source_sha256": {
+          "in": "69d707cd4226323a9d31d9498dd93150ccb3807f1fe0714720d2d71824f8bb63",
+          "of": "bd298f5b9dd4615344b5180ff5825e2e3475ef40b3fa19dc8a1ff7467df52bdd"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "fuel",
+        "family": "fold",
+        "file": "blind-reading.json",
+        "row_sha256": "2c4431ac37bfd30f0b106e867ed024e21521b254cb49c1559bb53adfb250995a",
+        "expected": [
+          [
+            [
+              "26"
+            ],
+            "17"
+          ]
+        ],
+        "requests": {
+          "in": "c6acb6e6f865b22c33dadc34556b940680d1986f60ca699f2ea9b5de4c9b6d25",
+          "of": "2396ad369e333de4a30e04dff27f9ef72109ece8c0e4df54f169a45171456dcc"
+        },
+        "source_sha256": {
+          "in": "109c8864f8e37f15051a515c967b307e81930b36207bde0f6250164b3b404cf3",
+          "of": "76b4b7f3b838acb7faccade42afcdf47278bf0b8023a492073195fc57b86b025"
+        },
+        "index_prediction": "23"
+      },
+      {
+        "skill": "reading",
+        "id": "bus",
+        "family": "break",
+        "file": "cards-reading.json",
+        "row_sha256": "5745ee04bf409e5f96f64f3345d87cc9620c4d87078e9fa2e64114680f003ef3",
+        "expected": [
+          [
+            [
+              "4"
+            ],
+            "9"
+          ]
+        ],
+        "requests": {
+          "in": "9adea102697bc37335cc3118268332307aa0de6b93b6c74d7daaf2da7824bc01",
+          "of": "4189e00473c20ad796210cc2318e7fb90c5b34e674fdc1750e8134954bc94ce5"
+        },
+        "source_sha256": {
+          "in": "f04f536f0450aa6f9b4b6aca7430199c118649bd42740b4b3e62ef5daecfbdba",
+          "of": "671eb7a157b9ec555347ca9e6d2ed0919466838a9283c17583b400e2b4f622c4"
+        },
+        "index_prediction": "2"
+      },
+      {
+        "skill": "reading",
+        "id": "kites",
+        "family": "count",
+        "file": "cards-reading.json",
+        "row_sha256": "3c103b42077244e82233aa682162a0c8f4ca39d7d4ce79faed5fac900934cfce",
+        "expected": [
+          [
+            [
+              "blue"
+            ],
+            "2 match"
+          ]
+        ],
+        "requests": {
+          "in": "2add1fbedc99d30340b83fd49860e86ed54efd4da3525ca1c2a4feef7c7344aa",
+          "of": "7138706200a305c4afc6987f5aa5bc4e9690b7d4e721e3f9d2a6474e0e1b0f59"
+        },
+        "source_sha256": {
+          "in": "866772750f9dce9d9742dd1de91edff5c7737abfc839eb4204d3a9fec9dcb3f5",
+          "of": "5da22992e5d6b3ba5e82aa7a59f04c73d76719f7a897dd5fa179baaa8f22c7a5"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "market",
+        "family": "continue",
+        "file": "cards-reading.json",
+        "row_sha256": "d749a53d27f72c7df13fbae8d094ab735fc4b3d5f920baeccc86d28b340e6552",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "2 items\n8 spent"
+          ]
+        ],
+        "requests": {
+          "in": "d9a854941e7fffbbbd8f106cab1e47eb41d6b5e19a25d8eab6622ff5920ee30a",
+          "of": "21c417227786d637da25fc0ecea2c0839ca3309d78bd6fb11205fb08f9c82074"
+        },
+        "source_sha256": {
+          "in": "ebf9c4eff041bdf3926d226806e3c942b4bd5534731fc90145724b1d9daa9b19",
+          "of": "fb482f400266f73d5d28f635d407da6eb256d94c66ebebd8d375c1166bb3568c"
+        },
+        "index_prediction": "4 items\n6 spent"
+      },
+      {
+        "skill": "reading",
+        "id": "mealprep",
+        "family": "print",
+        "file": "compose-reading.json",
+        "row_sha256": "08135fc4d8330073b3dc0e85c3fc5693d38f016e9941bc3d0c01c1ca8e7cc6a1",
+        "expected": [
+          [
+            [
+              "pasta",
+              "salad"
+            ],
+            "Pack pasta\nPack salad"
+          ]
+        ],
+        "requests": {
+          "in": "ff10a229a314331c199db73960b4edc47e0f157234d8900e063ec29f414a12ff",
+          "of": "59694cfbb4f431c050ed84a89ab7cf6a5524ac1f243b2b92f0d1eafd5d1cfb2a"
+        },
+        "source_sha256": {
+          "in": "18308b088403bf2697dfa790406251db3e82bfb8056504d0c103a36343720341",
+          "of": "142a70724b3b5e3b49b7d4e1690d6c9ab04cb3a0a379f0eebf7d15899cf4a1e4"
+        },
+        "index_prediction": "Pack 0\nPack 1"
+      },
+      {
+        "skill": "reading",
+        "id": "trail",
+        "family": "fold",
+        "file": "focus-reading.json",
+        "row_sha256": "049b5391134d5d2ca5112471376d4827f3a43b8453fb2cff91c7972c71ade047",
+        "expected": [
+          [
+            [
+              "2"
+            ],
+            "10 km"
+          ]
+        ],
+        "requests": {
+          "in": "eb72373b50e346865c5c045f5e34973bb7b7f9f7509367166ebc36945ae966f2",
+          "of": "27fa272a4030f9e2ebd72a086fb0f7966c0f885c584bd918c0d5b1824d8aedc3"
+        },
+        "source_sha256": {
+          "in": "9331ed5aac80891a2406f53b0830dc375e12705dcdfba40028e66c5030a319c8",
+          "of": "b32dd05b1d21e1a349bb73c5cd0cf1703b5392f9b2a8d096f79469b13b317cec"
+        },
+        "index_prediction": "5 km"
+      },
+      {
+        "skill": "reading",
+        "id": "overtime",
+        "family": "count",
+        "file": "focus-reading.json",
+        "row_sha256": "00a06e9d594634d1358a5800ee48ccf496591a28497f9426d01af70e93b94dae",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "2"
+          ]
+        ],
+        "requests": {
+          "in": "a2fbb8ee1b3d3b7e8903ffa9ea385123e12bc12b8caf3b25130d0438bc878005",
+          "of": "bc32c5f33b5c44610e558031f4aa95c1106cbfd2258bb104429d6809b92cc7a9"
+        },
+        "source_sha256": {
+          "in": "b05486450de523d2ee738ab4d76ddd11f7bcbfbc90fddc6d8b7670b7c945ece3",
+          "of": "ba2e62f1f0b4f75ec96944ab44c3bd5d338298117d5588e442c2c0b3abd4599c"
+        },
+        "index_prediction": "0"
+      },
+      {
+        "skill": "reading",
+        "id": "flowers",
+        "family": "break",
+        "file": "focus-reading.json",
+        "row_sha256": "d2ffcc9c93cb4d79b5b77c2daa986852d1def31dffdcea158e22d17cfccbcb44",
+        "expected": [
+          [
+            [
+              "Lily"
+            ],
+            "Found Lily"
+          ]
+        ],
+        "requests": {
+          "in": "554cce4e554a67b450eebb55f623609d8d4134a10fc9cb3176b7d1e444f57f55",
+          "of": "6acfa664856429b98dae0f831e678bde30cbabac1957be68efc26c6c0ea0292c"
+        },
+        "source_sha256": {
+          "in": "555881115bc72854366fe57a1fd5ac04ac6d9a2c25d9d3ab2a4b81543dd37d18",
+          "of": "835bea4b79a03d834f280316248e63e6178e6fa1eb1e1231758c595c9039e6bc"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "route",
+        "family": "print",
+        "file": "focus-reading.json",
+        "row_sha256": "865cecc43511bceb6386711ee499299fb7bc51d52750d168bd5bfafdb18485bd",
+        "expected": [
+          [
+            [
+              "Bus"
+            ],
+            "Bus 3\nBus 7"
+          ]
+        ],
+        "requests": {
+          "in": "7552e410a432c37819d1eb4db455a4a612e6a17600993f296f4bddbcf8dab328",
+          "of": "e368468d7170f0e3c96f24419ab39e954d0f3bd9f538745d24d45b1aa63c57bd"
+        },
+        "source_sha256": {
+          "in": "540f6c98f0dcdccb7ed9b719299a0c5442850cf8fc7f3c4767afe232be31adb0",
+          "of": "7643a132dd1c96640209378ea2e3744d2fe1a824d75e5ff3f3dee90eb70613fb"
+        },
+        "index_prediction": "Bus 0\nBus 1"
+      },
+      {
+        "skill": "reading",
+        "id": "frost",
+        "family": "continue",
+        "file": "focus-reading.json",
+        "row_sha256": "c4147b37534e994df0770e4f623074978f019c7c003470b26860f82543399de6",
+        "expected": [
+          [
+            [
+              "1"
+            ],
+            "3\n6"
+          ]
+        ],
+        "requests": {
+          "in": "10893e3a89f848cca8bf495c98fefd25ea0712872d16f7a9805f6af942910786",
+          "of": "da8b66acd7f2677c74d689a4f59e5e9721dd0fc93605f4d240da39e922526608"
+        },
+        "source_sha256": {
+          "in": "7efed51e13e15c36a38062a325460d04ada79b2f3d95ae4696c0c921d4fc5708",
+          "of": "25a0cef752f26a6cfee70d2622f6cc3aa5adb5b148b5920f402bc7254f789431"
+        },
+        "index_prediction": "2"
+      },
+      {
+        "skill": "reading",
+        "id": "bellnotes",
+        "family": "lookup",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "9bafe580d0a5e944a5be675b60b044c740593fd155cf6913e6840a98eb44a90d",
+        "expected": [
+          [
+            [
+              "re"
+            ],
+            "mi\ndo\nre\ndo"
+          ]
+        ],
+        "requests": {
+          "in": "6038b74d9c1dad25ecf6866e3ef66d25be769b220ec520d0d1522da40740ae60",
+          "of": "7aac93516f7600943e079fc2c3828f561fb9465e5c552f0055500208cc32047d"
+        },
+        "source_sha256": {
+          "in": "ae4f00624c7c6221da48f42e64fcf0db5962fe096d20d3302c3378cdee17455d",
+          "of": "4070e92731ccdbf836e6e0914e99d6bbf694971c3c9a4e120ef02be378c0b88a"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "daypack",
+        "family": "break",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "196a9716c4b3ffdf7f37e6b417d60acecd80326cba7c55f84d76834f44dcc9cd",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "2 kg left"
+          ]
+        ],
+        "requests": {
+          "in": "667340b266d123010bad946b12ef1aed57ec801935854c91e2a0c9f5b7e18eac",
+          "of": "f608ac71e8f74b539f294e737ae191409c809bfe1130be8efeade90303a53208"
+        },
+        "source_sha256": {
+          "in": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501",
+          "of": "465bf33307dbe933fbec76e372d037dab09f29286ad16e9d2a752d5c3642f645"
+        },
+        "index_prediction": "1 kg left"
+      },
+      {
+        "skill": "reading",
+        "id": "winstreak",
+        "family": "reset",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+        "expected": [
+          [
+            [
+              "true"
+            ],
+            "2 in a row"
+          ]
+        ],
+        "requests": {
+          "in": "bb6709992848870332b861f5759e825c5d5d8211e07239f5f1980e9d56ced138",
+          "of": "0a5afc7eda0689031eec8d047643d0cd8f1cd903d575278b374fdf009010c1c7"
+        },
+        "source_sha256": {
+          "in": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+          "of": "d31e5f9d04da3306edf27ebfdbd8e3b5864a11f807a36f7069da4afcc7e68c4f"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "fruitcups",
+        "family": "nested",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "1ada67bc6f772c6f8e288a441ba527099ee82d452b86f1d90d1e75a5e88fa2ba",
+        "expected": [
+          [
+            [
+              "peach"
+            ],
+            "small pear\nsmall peach\nlarge pear\nlarge peach"
+          ]
+        ],
+        "requests": {
+          "in": "c62d47dd7455a09ea19e7f3284130797927f3bdc709497c969dfc3347556264d",
+          "of": "869b5c7c64ca66351c9629dbc4c3d701a5ba6bb41c8ae4ecfb177f58dd55d82a"
+        },
+        "source_sha256": {
+          "in": "1a696e8d7054a0890e79075d22c7c0f6c16ef1a968eb3e594ecf7ca86a1352ba",
+          "of": "3b8ab391be8b4b66d7bad33241a5c0e78091718a1cee802f12c70c8f5160319d"
+        },
+        "index_prediction": "0 0\n0 1\n1 0\n1 1"
+      },
+      {
+        "skill": "reading",
+        "id": "steps",
+        "family": "fold",
+        "file": "fresh-reading.json",
+        "row_sha256": "054ffb11442033c54790586147b48fdf8453be4856352fc3d00b64d95be07c31",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "16"
+          ]
+        ],
+        "requests": {
+          "in": "53c5d5afd24fb8a2157eafb645cd9d791a9d6557764525c659341d94353834f8",
+          "of": "eb20b0eff87f800febc53da0bbf15beb01ceaba0547db8a544d3a071e7de75c4"
+        },
+        "source_sha256": {
+          "in": "5538a635d8669eb102db9cc4764dd68d5d1f5335b995382605a7d8d0319776f4",
+          "of": "8bf20fc53c8eb27687a2236ba79c4908dd8018871cfde580c9d4fb74ee5df1f7"
+        },
+        "index_prediction": "10"
+      },
+      {
+        "skill": "reading",
+        "id": "birds",
+        "family": "print",
+        "file": "fresh-reading.json",
+        "row_sha256": "461fc21f75d76414a9cf935cc968dd14cb289d182c534c8ac9ffef34b4bb9481",
+        "expected": [
+          [
+            [
+              "hawk",
+              "wren"
+            ],
+            "WREN\nHAWK"
+          ]
+        ],
+        "requests": {
+          "in": "d3f195c89ca9498bfb1aadcc78cdad0e040d6b09d2702cca0aaa6de7dbf71357",
+          "of": "78e7f1b36e6184a6cc3545637aa5329283f237d856e4a4b15d74c999fe1738ae"
+        },
+        "source_sha256": {
+          "in": "8f569dc896fffea02957a13777c10eff45f3f2a50db14a6693d4a688fbdc7e30",
+          "of": "458a0dc66bf05ba1523a6f0148aad2c7c6667f25c6c2a0ceba6ad06364b1c18c"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "chores",
+        "family": "print",
+        "file": "mixed-reading.json",
+        "row_sha256": "addba45f83fdf8e26a5446b4d86626015357e518c9724d5715b18f2f955a9818",
+        "expected": [
+          [
+            [
+              "Feed cat"
+            ],
+            "Feed cat\nWash dishes\nSweep"
+          ]
+        ],
+        "requests": {
+          "in": "4e2fdbbbacf40b7ce0ebd265af5eeda795325111f9004c5e744b5597cf239849",
+          "of": "3fe397344c6004b3e6eca32735474bcd942ae694a727639ddb3e129c606aa316"
+        },
+        "source_sha256": {
+          "in": "4200b4a07194071b294a7f44b223cb5c95c22f71e84bfb0bf26c293939f48794",
+          "of": "e0921341cf88f91de42eaa1ffcd0fa9404f18e60c980b54a6199a4dd5a16bc81"
+        },
+        "index_prediction": "0\n1\n2"
+      },
+      {
+        "skill": "reading",
+        "id": "tips",
+        "family": "fold",
+        "file": "mixed-reading.json",
+        "row_sha256": "a7f5ea345cf7fa9c5cec9df2986c72b2565930c82d1233e2b3ba312f2cd58ac0",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "$14"
+          ]
+        ],
+        "requests": {
+          "in": "35f6d43914a579480357e1cd61a9eb8d526d863404e41da5857edc81aeeb5ec9",
+          "of": "89ab8fd2b27a7eabac87a66bc4b1b79adbae7bd73024b64727d243de571b0249"
+        },
+        "source_sha256": {
+          "in": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+          "of": "0fad2f6e5a0523ad532fa3d6d0e01394691700c24ecf063e8b6e64b1cbac946c"
+        },
+        "index_prediction": "$8"
+      },
+      {
+        "skill": "reading",
+        "id": "bakery",
+        "family": "continue",
+        "file": "mixed-reading.json",
+        "row_sha256": "c9b0b15c0b6f21e64b5867759c9c2a522d213067f731cbfb4f4b729279a5f275",
+        "expected": [
+          [
+            [
+              "bagel"
+            ],
+            "roll\nbun"
+          ]
+        ],
+        "requests": {
+          "in": "0fc33d8053f253bf85dc9dfdee72ea093bec5fbaf56cfe184c138623a346166f",
+          "of": "50e8594e1057bb8a90531c421894048004f2bee31d81da0ee5b71e4ae65550a3"
+        },
+        "source_sha256": {
+          "in": "3675de917e821be864a366d308ca63f7f7e8275150717e91377163aa12670694",
+          "of": "7e4bf70bf3589083fd0f1f5c481baba50d55f65c53f9d526796389a86311551e"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "train",
+        "family": "break",
+        "file": "mixed-reading.json",
+        "row_sha256": "d20e448b22a633ffcfb31504667d431830ee46b49356b5cc74091c00cd4b69ab",
+        "expected": [
+          [
+            [
+              "Mill"
+            ],
+            "Oak\nMill"
+          ]
+        ],
+        "requests": {
+          "in": "070c7f6059b2fd5b4692e60db206f37c92dd465983b894a73f89993c4a20a1aa",
+          "of": "b3888456194de5b8b8f5de9ac6749d341a590a43f22b55b478841516b59935c0"
+        },
+        "source_sha256": {
+          "in": "0815a84bf0aa3c03cae3e95edcbaa1beef02bff806c069d779864b0b6ded204d",
+          "of": "0a5dff4fde0168f76726c8f4f31523d2e7b5b0b53d9e4832e4498095e14df88f"
+        },
+        "index_prediction": null
+      },
+      {
+        "skill": "reading",
+        "id": "walking",
+        "family": "count",
+        "file": "mixed-reading.json",
+        "row_sha256": "548afbb49814dba2deb8421e53588b2931b90edca535dd3e191a7ca36246d171",
+        "expected": [
+          [
+            [
+              "4",
+              "6",
+              "3"
+            ],
+            "2 long walks"
+          ]
+        ],
+        "requests": {
+          "in": "5579809e0eb91b6a321e861c87074ce091434e87ab0e4aa8d0b911256efa722f",
+          "of": "c63d557585e689b7c5bb7807ca41e3900b242d3facf0710b70899d0c95590a92"
+        },
+        "source_sha256": {
+          "in": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d",
+          "of": "8cc872ab762c360ed7bda5d539ac1621a6193a9b2b8d98e1425d5015da0e2546"
+        },
+        "index_prediction": "0 long walks"
+      },
+      {
+        "skill": "reading",
+        "id": "drums",
+        "family": "fold",
+        "file": "reading.json",
+        "row_sha256": "f545b69e2f76aaf1388d4c6cc8106573e4bb41611d71996cb7a20f61c832d89d",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "16"
+          ]
+        ],
+        "requests": {
+          "in": "376f9af828ad0b4d0f25b6d5dbd8a74f9e7499c614afdbce4a213cfe4fc6d7ee",
+          "of": "75bd89d89f090d92299101e06655f76c5c98e935f35bcf74d60b56efd21f1fd8"
+        },
+        "source_sha256": {
+          "in": "3dde0dfd187466abbc97af7726f762548c6e3526152601b11cff36715772e362",
+          "of": "ab9ddd96dae657286d5c972275cb02da486c87291efb7a831d49e59880d9cd5c"
+        },
+        "index_prediction": "4"
+      },
+      {
+        "skill": "reading",
+        "id": "boats",
+        "family": "print",
+        "file": "reading.json",
+        "row_sha256": "da5d1e3a39df7853a59205956aff16d01ea33e8cb0d7961a36dc0e75155dace0",
+        "expected": [
+          [
+            [
+              "Gull",
+              "Star",
+              "Dawn"
+            ],
+            "Gull\nDawn"
+          ]
+        ],
+        "requests": {
+          "in": "d0f7ff4cb680c3f0f2e8f86f121a91a93adf230ca8a18c209d49c574bcb22e79",
+          "of": "f54cb8f93f31e95d7de3f68d5156ad7dff9f035f0cd417bc622df9aa395b5796"
+        },
+        "source_sha256": {
+          "in": "2e6a147c25e81558b315833a4063c13af3b77f2d5bf2f739102e72216e49ad4e",
+          "of": "357d09b8b538b6342e66467750f2dcaa29e54dec770da12e1a706e515eabad08"
+        },
+        "index_prediction": "0\n1"
+      },
+      {
+        "skill": "writing",
+        "id": "rain",
+        "family": "count",
+        "file": "blind-writing.json",
+        "row_sha256": "59e83421e4abe6fa49e83d4536b1561ba59c4941bd99ef08004bce6400d3ef33",
+        "expected": [
+          [
+            [
+              "0",
+              "5",
+              "1",
+              "4"
+            ],
+            "0"
+          ],
+          [
+            [
+              "6",
+              "7",
+              "9",
+              "20"
+            ],
+            "4"
+          ],
+          [
+            [
+              "3",
+              "2",
+              "11",
+              "5"
+            ],
+            "1"
+          ],
+          [
+            [
+              "12",
+              "5",
+              "5",
+              "15"
+            ],
+            "2"
+          ],
+          [
+            [
+              "8",
+              "8",
+              "3",
+              "11"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "8b8a6118aa89b522e6ec3e5996f3ca972f7ce60694c0ee2b18e6c2c5d22b6f8b",
+          "of": "8ea7b688736c2c679e668a5ca0e361cacc6a185e8cb1445df1a152253f26c17f"
+        },
+        "source_sha256": {
+          "in": "2804d5d0af70c8a9c0c288a5e7f2d983353e6a1114f0f80897c2ae4baecfba8a",
+          "of": "f0e20a69a86750c0864c2f5470faea88d4b6764d2996240fb4458ce71dcec0a9"
+        },
+        "params": [
+          "u32",
+          "u32",
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "tally",
+        "family": "count",
+        "file": "blind-writing.json",
+        "row_sha256": "1acbc36a07dc97304f3ed805d1b47f309f03d88f003217f1345b12ed244d1355",
+        "expected": [
+          [
+            [
+              "Mark,Marc,Mark",
+              "Mark"
+            ],
+            "2"
+          ],
+          [
+            [
+              "Ali,Alison,ali",
+              "Ali"
+            ],
+            "1"
+          ],
+          [
+            [
+              "Kim",
+              "Kim"
+            ],
+            "1"
+          ],
+          [
+            [
+              "June,July",
+              "May"
+            ],
+            "0"
+          ],
+          [
+            [
+              "Noa,Noa,Noa",
+              "Noa"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "7fa4efc2ae6dc59b4b1c35cb11ba22cb35aa08722e2dbe81ffc010086a45b0c8",
+          "of": "5013a2bfbc5415f77f044c9cabd58888e2da9f4c7ad76aa45bead5a18334e63f"
+        },
+        "source_sha256": {
+          "in": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512",
+          "of": "3033f7793525dba7cd11a3b2ff7d2b9ac6b9fc0ea71d8cb21ee0052f546a798c"
+        },
+        "params": [
+          "str",
+          "str"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "hillwalk",
+        "family": "fold",
+        "file": "fresh-writing-v2/tasks.json",
+        "row_sha256": "dd36478f72d0f45d6702fa127621ce914a0e01cff04ef1ec20270ed3ca4bf66c",
+        "expected": [
+          [
+            [
+              "-2",
+              "-1",
+              "-3"
+            ],
+            "0"
+          ],
+          [
+            [
+              "0",
+              "8",
+              "0"
+            ],
+            "8"
+          ],
+          [
+            [
+              "7",
+              "-9",
+              "4"
+            ],
+            "11"
+          ],
+          [
+            [
+              "3",
+              "3",
+              "3"
+            ],
+            "9"
+          ],
+          [
+            [
+              "-50",
+              "-5",
+              "50"
+            ],
+            "50"
+          ]
+        ],
+        "requests": {
+          "in": "484ed8a0ab349867a590fecc0b3e6b77221ba5494c22cfd3fda7f5f652db04dc",
+          "of": "325f4dab1605f6d21540b144f339f37e9a4ba20ef8b8314a959d755b714aee2b"
+        },
+        "source_sha256": {
+          "in": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+          "of": "e0a7e14bd65a97afc76eaa91918320d0a87e8e5845ae8cdc412b5972bae88477"
+        },
+        "params": [
+          "i32",
+          "i32",
+          "i32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "freethrows",
+        "family": "break",
+        "file": "fresh-writing-v2/tasks.json",
+        "row_sha256": "17090ad8dc1fbcf3faf83a1a55b990c4a368f838fd0e4be08b0dfbde9200b2e7",
+        "expected": [
+          [
+            [
+              "false",
+              "true",
+              "true"
+            ],
+            "0"
+          ],
+          [
+            [
+              "true",
+              "false",
+              "true"
+            ],
+            "1"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "false"
+            ],
+            "2"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "true"
+            ],
+            "3"
+          ],
+          [
+            [
+              "false",
+              "false",
+              "false"
+            ],
+            "0"
+          ]
+        ],
+        "requests": {
+          "in": "1aaca63d982c1b4353a32a8f2f600a8f6c73e2f2fa466db2460152bad7a3e283",
+          "of": "96c2234a7af20f81cd4537d6d71b710b14b32a11cbe92eb4e6b72f3a86aa8e3c"
+        },
+        "source_sha256": {
+          "in": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+          "of": "2c97c56df28b84eb8938457250ff267eac9a1e3480f282c7bcaea89754c394cd"
+        },
+        "params": [
+          "bool",
+          "bool",
+          "bool"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "bins",
+        "family": "count",
+        "file": "fresh-writing.json",
+        "row_sha256": "27f461bead7318e9cf8b00753f597e0a67f20ee2610ef7f00ff8f1c52f8b2ff9",
+        "expected": [
+          [
+            [
+              "1",
+              "3",
+              "2",
+              "4"
+            ],
+            "0"
+          ],
+          [
+            [
+              "0",
+              "7",
+              "2",
+              "0"
+            ],
+            "2"
+          ],
+          [
+            [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "4"
+          ],
+          [
+            [
+              "9",
+              "0",
+              "9",
+              "1"
+            ],
+            "1"
+          ],
+          [
+            [
+              "0",
+              "0",
+              "5",
+              "0"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "8712e6558f34d9b522f148575f33981616b947497325eef17b84214880df486c",
+          "of": "ef041ec5f563b7716b78222e3d3d8f41bb63addae8fe66811bd1742805019e56"
+        },
+        "params": [
+          "u32",
+          "u32",
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "itinerary",
+        "family": "print",
+        "file": "fresh-writing.json",
+        "row_sha256": "f630c0758f4f8f5f97994852b2409ef6e687f5b4b7405a19586727035a5ff2d8",
+        "expected": [
+          [
+            [
+              "Park",
+              "Lake",
+              "West End"
+            ],
+            "West End\nLake\nPark"
+          ],
+          [
+            [
+              "München",
+              "Tor",
+              "Tor"
+            ],
+            "Tor\nTor\nMünchen"
+          ],
+          [
+            [
+              "A",
+              "B",
+              "A"
+            ],
+            "A\nB\nA"
+          ],
+          [
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            "3\n2\n1"
+          ]
+        ],
+        "requests": {
+          "in": "a007b9bb4fc659f434919e4c17cce2f369bef5fe8ebf3918725a4d5652f08ecd",
+          "of": "908e2500b2bd538ed4bc6a77d9577e1a6e9ff72dada071bf3337bb13f20984a6"
+        },
+        "params": [
+          "str",
+          "str",
+          "str"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "tide",
+        "family": "fold",
+        "file": "fresh-writing.json",
+        "row_sha256": "74b853d114137defc3ad9201de2d8b94a69228873c80aa545d25b13ed92ff52c",
+        "expected": [
+          [
+            [
+              "1",
+              "9",
+              "4"
+            ],
+            "1"
+          ],
+          [
+            [
+              "3",
+              "-12",
+              "0"
+            ],
+            "-12"
+          ],
+          [
+            [
+              "-1",
+              "-5",
+              "-6"
+            ],
+            "-6"
+          ],
+          [
+            [
+              "5",
+              "5",
+              "8"
+            ],
+            "5"
+          ],
+          [
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            "0"
+          ]
+        ],
+        "requests": {
+          "in": "e9fa318f502d88cb9df32b2976f7afbef3d1f5d2b432829d48f60709173a3008",
+          "of": "4a45276cf11f21e3ce00729240867aa7fabbcca6f8485d3b95fabf8a88ee91c7"
+        },
+        "params": [
+          "i32",
+          "i32",
+          "i32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "readinglog",
+        "family": "fold",
+        "file": "mixed-writing.json",
+        "row_sha256": "c377f965fa4fc900de0738cf659e0ea4137632bc4bb6f959ff74499d8cb09b80",
+        "expected": [
+          [
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            "1\n3\n6"
+          ],
+          [
+            [
+              "0",
+              "4",
+              "1"
+            ],
+            "0\n4\n5"
+          ],
+          [
+            [
+              "3",
+              "0",
+              "7"
+            ],
+            "3\n3\n10"
+          ],
+          [
+            [
+              "5",
+              "5",
+              "5"
+            ],
+            "5\n10\n15"
+          ],
+          [
+            [
+              "8",
+              "3",
+              "0"
+            ],
+            "8\n11\n11"
+          ]
+        ],
+        "requests": {
+          "in": "7610868b2910e80ba24840109f463f846f080a900af7592ca0ecacc9bfc861cf",
+          "of": "4abfe45d75d7f9bda077936dcb5aa4e983bf4c0a5ffea8098f3c7948c54fe282"
+        },
+        "source_sha256": {
+          "in": "2d8288dcd1483fa1b064dfe69bde6befa15769ffa8713347985205a23d9eb087",
+          "of": "f928347f1c191037fd181eab54f0b4c7e7e383c3d5c5c9e5b374e09fb11dd502"
+        },
+        "params": [
+          "u32",
+          "u32",
+          "u32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "warmdays",
+        "family": "count",
+        "file": "mixed-writing.json",
+        "row_sha256": "65c13da999ef0b9a29a07712bde535b9dc987465cfb1020a17664709ff716078",
+        "expected": [
+          [
+            [
+              "15"
+            ],
+            "5"
+          ],
+          [
+            [
+              "16"
+            ],
+            "4"
+          ],
+          [
+            [
+              "18"
+            ],
+            "3"
+          ],
+          [
+            [
+              "21"
+            ],
+            "1"
+          ],
+          [
+            [
+              "22"
+            ],
+            "0"
+          ]
+        ],
+        "requests": {
+          "in": "fc1cf18937734d579cd6ec1d7ab7cdb7a4d43b2801548f1685692fb24b381c58",
+          "of": "4c66912534dcfef25e27b7d7d27a1802b4033968315c303e63f95420f6c50cca"
+        },
+        "source_sha256": {
+          "in": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+          "of": "ed8170cf342c135abf570da5b7943f0655c5ebfb7b652334999a7043efb0de0d"
+        },
+        "params": [
+          "u32"
+        ]
+      },
+      {
+        "skill": "writing",
+        "id": "prices",
+        "family": "count",
+        "file": "tasks.json",
+        "row_sha256": "3e14b6a5f9bd2b505b958d8f7452c21c44a2622fe8b4fac4c70c2264ec65cdfb",
+        "expected": [
+          [
+            [
+              "3"
+            ],
+            "0"
+          ],
+          [
+            [
+              "5"
+            ],
+            "2"
+          ],
+          [
+            [
+              "7"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "4ae61078c017f7901b624e583290ad918d336b5d680eb9a20b8fe30d8880506a",
+          "of": "c218c3f75304d32a3bda657e885c67336314a55e649595fe32409f7bd09292c3"
+        },
+        "params": [
+          "u32"
+        ]
+      },
+      {
+        "skill": "repair",
+        "id": "bowling",
+        "family": "fold",
+        "file": "blind-reading.json",
+        "row_sha256": "a10445fa4987a54fb449a3a1a2ba91c2885d1e93b33e082f6fa49a403f2de3e2",
+        "expected": [
+          [
+            [
+              "6"
+            ],
+            "18"
+          ]
+        ],
+        "requests": {
+          "in": "ad889cdb46c1d8b4eba19cd5254251a318a498b817da5d3548d4564657a46019",
+          "of": "e4386712ace4ffaf8adcdf1571d34ba947c06f82a197edfe5f5daacee4af1f01"
+        },
+        "source_sha256": {
+          "in": "179a50fbaa802085200457cf50fb141e22e9dc19214459e65029b28892e7e81c",
+          "of": "5f403bce5d256e41c84b5e4740fd19d1976598036327aa39f1d94994ffc03cb8"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "typeface",
+        "family": "print",
+        "file": "blind-reading.json",
+        "row_sha256": "d640ae038365169e80b054e76cca2737cdd186467f790f1a34f4f1035e9b17c2",
+        "expected": [
+          [
+            [
+              "Lake",
+              "Hills"
+            ],
+            "4\n5"
+          ]
+        ],
+        "requests": {
+          "in": "b85526daccad89ac3d6cf8fd964c7c1813b50a56973508dec36fd35ae210f85e",
+          "of": "5d983bfc91d879645ee8fddebaf57f5abd20933c801c77a0a032330e926fc64d"
+        },
+        "source_sha256": {
+          "in": "69d707cd4226323a9d31d9498dd93150ccb3807f1fe0714720d2d71824f8bb63",
+          "of": "bd298f5b9dd4615344b5180ff5825e2e3475ef40b3fa19dc8a1ff7467df52bdd"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "fuel",
+        "family": "fold",
+        "file": "blind-reading.json",
+        "row_sha256": "2c4431ac37bfd30f0b106e867ed024e21521b254cb49c1559bb53adfb250995a",
+        "expected": [
+          [
+            [
+              "26"
+            ],
+            "17"
+          ]
+        ],
+        "requests": {
+          "in": "9a29e9e434e719e1255d4ea917f51fac3d9e1f71d6f271977581b528a1a773a0",
+          "of": "15c737677b8c6679dbea37c50f8ba30a6c1529e2e5dfb2694e5657fc566f0fda"
+        },
+        "source_sha256": {
+          "in": "109c8864f8e37f15051a515c967b307e81930b36207bde0f6250164b3b404cf3",
+          "of": "76b4b7f3b838acb7faccade42afcdf47278bf0b8023a492073195fc57b86b025"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "rain",
+        "family": "count",
+        "file": "blind-writing.json",
+        "row_sha256": "59e83421e4abe6fa49e83d4536b1561ba59c4941bd99ef08004bce6400d3ef33",
+        "expected": [
+          [
+            [
+              "0",
+              "5",
+              "1",
+              "4"
+            ],
+            "0"
+          ],
+          [
+            [
+              "6",
+              "7",
+              "9",
+              "20"
+            ],
+            "4"
+          ],
+          [
+            [
+              "3",
+              "2",
+              "11",
+              "5"
+            ],
+            "1"
+          ],
+          [
+            [
+              "12",
+              "5",
+              "5",
+              "15"
+            ],
+            "2"
+          ],
+          [
+            [
+              "8",
+              "8",
+              "3",
+              "11"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "f764fc45d01b75a5b889450a6f2006bc6bd60b386e65b6b384e93a9790bbdf3b",
+          "of": "479bc0c4466eaeb7212132e5989b7a484c73ed80cad28de27441242555e17764"
+        },
+        "source_sha256": {
+          "in": "2804d5d0af70c8a9c0c288a5e7f2d983353e6a1114f0f80897c2ae4baecfba8a",
+          "of": "f0e20a69a86750c0864c2f5470faea88d4b6764d2996240fb4458ce71dcec0a9"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "tally",
+        "family": "count",
+        "file": "blind-writing.json",
+        "row_sha256": "1acbc36a07dc97304f3ed805d1b47f309f03d88f003217f1345b12ed244d1355",
+        "expected": [
+          [
+            [
+              "Mark,Marc,Mark",
+              "Mark"
+            ],
+            "2"
+          ],
+          [
+            [
+              "Ali,Alison,ali",
+              "Ali"
+            ],
+            "1"
+          ],
+          [
+            [
+              "Kim",
+              "Kim"
+            ],
+            "1"
+          ],
+          [
+            [
+              "June,July",
+              "May"
+            ],
+            "0"
+          ],
+          [
+            [
+              "Noa,Noa,Noa",
+              "Noa"
+            ],
+            "3"
+          ]
+        ],
+        "requests": {
+          "in": "2cb29842e9225424dfd24a9164a909bedd809479e0229b3f8c840c799075cd22",
+          "of": "4a1bc2fa278e744062ec28c8a1a07e5d9884edd72fc5a8a9b9ce0829e831f99d"
+        },
+        "source_sha256": {
+          "in": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512",
+          "of": "3033f7793525dba7cd11a3b2ff7d2b9ac6b9fc0ea71d8cb21ee0052f546a798c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "bus",
+        "family": "break",
+        "file": "cards-reading.json",
+        "row_sha256": "5745ee04bf409e5f96f64f3345d87cc9620c4d87078e9fa2e64114680f003ef3",
+        "expected": [
+          [
+            [
+              "4"
+            ],
+            "9"
+          ]
+        ],
+        "requests": {
+          "in": "42045f41127047d837befd3ce2027fbca04e7c7de10e0e3c8526eca9020a6e0b",
+          "of": "5446190a14b1ba2613daa1f30ee5152efcb6a173fb6a57b2b254311f720c88e6"
+        },
+        "source_sha256": {
+          "in": "f04f536f0450aa6f9b4b6aca7430199c118649bd42740b4b3e62ef5daecfbdba",
+          "of": "671eb7a157b9ec555347ca9e6d2ed0919466838a9283c17583b400e2b4f622c4"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "kites",
+        "family": "count",
+        "file": "cards-reading.json",
+        "row_sha256": "3c103b42077244e82233aa682162a0c8f4ca39d7d4ce79faed5fac900934cfce",
+        "expected": [
+          [
+            [
+              "blue"
+            ],
+            "2 match"
+          ]
+        ],
+        "requests": {
+          "in": "2a60c62e6866bf22fced33d9a43b78e0c85c86cc43af71d154c47c907d9c2bd2",
+          "of": "5b14ad1b5f7f924d5067ee47c1ecbdb81c2e87190ea5907a934de7f814629cc4"
+        },
+        "source_sha256": {
+          "in": "866772750f9dce9d9742dd1de91edff5c7737abfc839eb4204d3a9fec9dcb3f5",
+          "of": "5da22992e5d6b3ba5e82aa7a59f04c73d76719f7a897dd5fa179baaa8f22c7a5"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "market",
+        "family": "continue",
+        "file": "cards-reading.json",
+        "row_sha256": "d749a53d27f72c7df13fbae8d094ab735fc4b3d5f920baeccc86d28b340e6552",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "2 items\n8 spent"
+          ]
+        ],
+        "requests": {
+          "in": "e8e07f3f54e78acb68ec24abbb103816da47494bd0225975c31e2e861cfb613e",
+          "of": "6070f2328086910d17c9bf738c8f8440d3ad6f3595edb4e427bd8ad6f1aae329"
+        },
+        "source_sha256": {
+          "in": "ebf9c4eff041bdf3926d226806e3c942b4bd5534731fc90145724b1d9daa9b19",
+          "of": "fb482f400266f73d5d28f635d407da6eb256d94c66ebebd8d375c1166bb3568c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "mealprep",
+        "family": "print",
+        "file": "compose-reading.json",
+        "row_sha256": "08135fc4d8330073b3dc0e85c3fc5693d38f016e9941bc3d0c01c1ca8e7cc6a1",
+        "expected": [
+          [
+            [
+              "pasta",
+              "salad"
+            ],
+            "Pack pasta\nPack salad"
+          ]
+        ],
+        "requests": {
+          "in": "bd1a44ea24a3ab284a365fd23cde2647fdb04a63df92c0b3a06e68d4f91393d5",
+          "of": "897bb0b5a29e8b792b41acdc5928576bec57fd44ee2e78e3cb2884ed590f743e"
+        },
+        "source_sha256": {
+          "in": "18308b088403bf2697dfa790406251db3e82bfb8056504d0c103a36343720341",
+          "of": "142a70724b3b5e3b49b7d4e1690d6c9ab04cb3a0a379f0eebf7d15899cf4a1e4"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "trail",
+        "family": "fold",
+        "file": "focus-reading.json",
+        "row_sha256": "049b5391134d5d2ca5112471376d4827f3a43b8453fb2cff91c7972c71ade047",
+        "expected": [
+          [
+            [
+              "2"
+            ],
+            "10 km"
+          ]
+        ],
+        "requests": {
+          "in": "372952d5d5e19d99adeea1fe13f2cbb13a340b07835102a2ec09b01eae790c1c",
+          "of": "6d8317b80accbe9661adedb0888cf8e567a783c5e6b61ccd7b9301f21dea5906"
+        },
+        "source_sha256": {
+          "in": "9331ed5aac80891a2406f53b0830dc375e12705dcdfba40028e66c5030a319c8",
+          "of": "b32dd05b1d21e1a349bb73c5cd0cf1703b5392f9b2a8d096f79469b13b317cec"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "overtime",
+        "family": "count",
+        "file": "focus-reading.json",
+        "row_sha256": "00a06e9d594634d1358a5800ee48ccf496591a28497f9426d01af70e93b94dae",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "2"
+          ]
+        ],
+        "requests": {
+          "in": "d9c6afb83d64593df95be096e34106a440df4db0d3d1bcaf83452e0822b088d9",
+          "of": "a446c64d49b8a2447b80bbf83c59ee255d17f497d0acdade0c6a4d67a0dd8c4d"
+        },
+        "source_sha256": {
+          "in": "b05486450de523d2ee738ab4d76ddd11f7bcbfbc90fddc6d8b7670b7c945ece3",
+          "of": "ba2e62f1f0b4f75ec96944ab44c3bd5d338298117d5588e442c2c0b3abd4599c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "flowers",
+        "family": "break",
+        "file": "focus-reading.json",
+        "row_sha256": "d2ffcc9c93cb4d79b5b77c2daa986852d1def31dffdcea158e22d17cfccbcb44",
+        "expected": [
+          [
+            [
+              "Lily"
+            ],
+            "Found Lily"
+          ]
+        ],
+        "requests": {
+          "in": "be382868775a6d60d6de735aa881266dfec7633f8d4924ce65dda2ec2816f59f",
+          "of": "ce30bff37b877a26516c18ec2f1fdae440a6111063e5d9d419331157cbea46f2"
+        },
+        "source_sha256": {
+          "in": "555881115bc72854366fe57a1fd5ac04ac6d9a2c25d9d3ab2a4b81543dd37d18",
+          "of": "835bea4b79a03d834f280316248e63e6178e6fa1eb1e1231758c595c9039e6bc"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "route",
+        "family": "print",
+        "file": "focus-reading.json",
+        "row_sha256": "865cecc43511bceb6386711ee499299fb7bc51d52750d168bd5bfafdb18485bd",
+        "expected": [
+          [
+            [
+              "Bus"
+            ],
+            "Bus 3\nBus 7"
+          ]
+        ],
+        "requests": {
+          "in": "70612e8a3d35e264e4491207e96c6ae0b735e7ddc7f0d57940e311738eed0f61",
+          "of": "695fcde23b4219718d638a6ada6e9d19129b93a86e74b0811deb890442511105"
+        },
+        "source_sha256": {
+          "in": "540f6c98f0dcdccb7ed9b719299a0c5442850cf8fc7f3c4767afe232be31adb0",
+          "of": "7643a132dd1c96640209378ea2e3744d2fe1a824d75e5ff3f3dee90eb70613fb"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "frost",
+        "family": "continue",
+        "file": "focus-reading.json",
+        "row_sha256": "c4147b37534e994df0770e4f623074978f019c7c003470b26860f82543399de6",
+        "expected": [
+          [
+            [
+              "1"
+            ],
+            "3\n6"
+          ]
+        ],
+        "requests": {
+          "in": "b1e638aabc651189447e32639b5502eee24cba56d81e4b35911c6e0d88bfdeed",
+          "of": "ceec06111c02dfb7a68eca8ca0b51e99955836d9f3bb233e1f5a63e71f47aeb7"
+        },
+        "source_sha256": {
+          "in": "7efed51e13e15c36a38062a325460d04ada79b2f3d95ae4696c0c921d4fc5708",
+          "of": "25a0cef752f26a6cfee70d2622f6cc3aa5adb5b148b5920f402bc7254f789431"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "bellnotes",
+        "family": "lookup",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "9bafe580d0a5e944a5be675b60b044c740593fd155cf6913e6840a98eb44a90d",
+        "expected": [
+          [
+            [
+              "re"
+            ],
+            "mi\ndo\nre\ndo"
+          ]
+        ],
+        "requests": {
+          "in": "ff9a1b498bc46af1fe99ef9c4ceeca825a821ac3efaedf7613b8b5e8caa7d718",
+          "of": "64f5e1721132ea458b0e4f225d49d1954d9f9074b947ba66a7af9200ec7d4fae"
+        },
+        "source_sha256": {
+          "in": "ae4f00624c7c6221da48f42e64fcf0db5962fe096d20d3302c3378cdee17455d",
+          "of": "4070e92731ccdbf836e6e0914e99d6bbf694971c3c9a4e120ef02be378c0b88a"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "daypack",
+        "family": "break",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "196a9716c4b3ffdf7f37e6b417d60acecd80326cba7c55f84d76834f44dcc9cd",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "2 kg left"
+          ]
+        ],
+        "requests": {
+          "in": "2a0ed41deb9c71a021cd512ed78653c0fd194fa2edc788ec0a21dcb3c44c44f6",
+          "of": "7f2d3c357c16c3df9413a35ca33ea765b1ae7de5eb2db93fdc59ddf5f5113994"
+        },
+        "source_sha256": {
+          "in": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501",
+          "of": "465bf33307dbe933fbec76e372d037dab09f29286ad16e9d2a752d5c3642f645"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "winstreak",
+        "family": "reset",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+        "expected": [
+          [
+            [
+              "true"
+            ],
+            "2 in a row"
+          ]
+        ],
+        "requests": {
+          "in": "9bf35109be44825bdf69bd39e99ac322f331ca731193521072d7c6b72de103cc",
+          "of": "1dc2019bd9d9cb8dd774049c5e63920b810bdccbc3a7bac4f0146fde57c0d4a6"
+        },
+        "source_sha256": {
+          "in": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+          "of": "d31e5f9d04da3306edf27ebfdbd8e3b5864a11f807a36f7069da4afcc7e68c4f"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "fruitcups",
+        "family": "nested",
+        "file": "fresh-reading-v2/reading.json",
+        "row_sha256": "1ada67bc6f772c6f8e288a441ba527099ee82d452b86f1d90d1e75a5e88fa2ba",
+        "expected": [
+          [
+            [
+              "peach"
+            ],
+            "small pear\nsmall peach\nlarge pear\nlarge peach"
+          ]
+        ],
+        "requests": {
+          "in": "0b7f16f6df2d7f1583231ba5382804ab40ca64586c4ecb56143b313608ad04e5",
+          "of": "62f3cb94dd2d5da9539bef3d819cb8b69eafe7eecfcc98276f4938eae3d5ad3e"
+        },
+        "source_sha256": {
+          "in": "1a696e8d7054a0890e79075d22c7c0f6c16ef1a968eb3e594ecf7ca86a1352ba",
+          "of": "3b8ab391be8b4b66d7bad33241a5c0e78091718a1cee802f12c70c8f5160319d"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "steps",
+        "family": "fold",
+        "file": "fresh-reading.json",
+        "row_sha256": "054ffb11442033c54790586147b48fdf8453be4856352fc3d00b64d95be07c31",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "16"
+          ]
+        ],
+        "requests": {
+          "in": "e4f5a015e639cd2d75869e1b21e9e9557f2843e37fda39a9ccbdfacc7923698f",
+          "of": "2a1b7513a068ed14fd9eb3067465a676b2f9c83f82ceae5ce27246ac50fab3c7"
+        },
+        "source_sha256": {
+          "in": "5538a635d8669eb102db9cc4764dd68d5d1f5335b995382605a7d8d0319776f4",
+          "of": "8bf20fc53c8eb27687a2236ba79c4908dd8018871cfde580c9d4fb74ee5df1f7"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "birds",
+        "family": "print",
+        "file": "fresh-reading.json",
+        "row_sha256": "461fc21f75d76414a9cf935cc968dd14cb289d182c534c8ac9ffef34b4bb9481",
+        "expected": [
+          [
+            [
+              "hawk",
+              "wren"
+            ],
+            "WREN\nHAWK"
+          ]
+        ],
+        "requests": {
+          "in": "88d5c0a80b8dcef65865f88908ebb3232c36e7528421c95160b9d5180bf3100d",
+          "of": "be1f841a190f2b3342e86cbc61259b03ab1943417dd8b1a9ee7c42b2a421d68d"
+        },
+        "source_sha256": {
+          "in": "8f569dc896fffea02957a13777c10eff45f3f2a50db14a6693d4a688fbdc7e30",
+          "of": "458a0dc66bf05ba1523a6f0148aad2c7c6667f25c6c2a0ceba6ad06364b1c18c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "hillwalk",
+        "family": "fold",
+        "file": "fresh-writing-v2/tasks.json",
+        "row_sha256": "dd36478f72d0f45d6702fa127621ce914a0e01cff04ef1ec20270ed3ca4bf66c",
+        "expected": [
+          [
+            [
+              "-2",
+              "-1",
+              "-3"
+            ],
+            "0"
+          ],
+          [
+            [
+              "0",
+              "8",
+              "0"
+            ],
+            "8"
+          ],
+          [
+            [
+              "7",
+              "-9",
+              "4"
+            ],
+            "11"
+          ],
+          [
+            [
+              "3",
+              "3",
+              "3"
+            ],
+            "9"
+          ],
+          [
+            [
+              "-50",
+              "-5",
+              "50"
+            ],
+            "50"
+          ]
+        ],
+        "requests": {
+          "in": "e1d747b652882d6fea9c9148907641cd71fb8687d99f967d341d2c9826e79863",
+          "of": "ce1a52ba7378606d196d690989170e16a0b2329689b5f87ae5a9d6bafd18e140"
+        },
+        "source_sha256": {
+          "in": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+          "of": "e0a7e14bd65a97afc76eaa91918320d0a87e8e5845ae8cdc412b5972bae88477"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "freethrows",
+        "family": "break",
+        "file": "fresh-writing-v2/tasks.json",
+        "row_sha256": "17090ad8dc1fbcf3faf83a1a55b990c4a368f838fd0e4be08b0dfbde9200b2e7",
+        "expected": [
+          [
+            [
+              "false",
+              "true",
+              "true"
+            ],
+            "0"
+          ],
+          [
+            [
+              "true",
+              "false",
+              "true"
+            ],
+            "1"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "false"
+            ],
+            "2"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "true"
+            ],
+            "3"
+          ],
+          [
+            [
+              "false",
+              "false",
+              "false"
+            ],
+            "0"
+          ]
+        ],
+        "requests": {
+          "in": "ae02a88bcc5a5dbbaf36a60c42134ad162a21dc43b772a43aab4fb5891980423",
+          "of": "1e6b588481668fbbbf082d2f645d5c3f056d392381cd793b90d82a4644b1b181"
+        },
+        "source_sha256": {
+          "in": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+          "of": "2c97c56df28b84eb8938457250ff267eac9a1e3480f282c7bcaea89754c394cd"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "chores",
+        "family": "print",
+        "file": "mixed-reading.json",
+        "row_sha256": "addba45f83fdf8e26a5446b4d86626015357e518c9724d5715b18f2f955a9818",
+        "expected": [
+          [
+            [
+              "Feed cat"
+            ],
+            "Feed cat\nWash dishes\nSweep"
+          ]
+        ],
+        "requests": {
+          "in": "8bf9b575861def768e7224a2fd5c6d480c2838ba90989d2607ad6437951f7e45",
+          "of": "c0c2457edab99075c82d0af938edccbfcfbdd84f325feb6f4028acde95a4ead9"
+        },
+        "source_sha256": {
+          "in": "4200b4a07194071b294a7f44b223cb5c95c22f71e84bfb0bf26c293939f48794",
+          "of": "e0921341cf88f91de42eaa1ffcd0fa9404f18e60c980b54a6199a4dd5a16bc81"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "tips",
+        "family": "fold",
+        "file": "mixed-reading.json",
+        "row_sha256": "a7f5ea345cf7fa9c5cec9df2986c72b2565930c82d1233e2b3ba312f2cd58ac0",
+        "expected": [
+          [
+            [
+              "5"
+            ],
+            "$14"
+          ]
+        ],
+        "requests": {
+          "in": "995973f3abf8d2841bc099320eaf6d88d756d093459263c7dd204457f2d0db11",
+          "of": "57baca0f05daf48427c7be5075c089556ce136fd24ab71b7d5b42d19bc5a154e"
+        },
+        "source_sha256": {
+          "in": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+          "of": "0fad2f6e5a0523ad532fa3d6d0e01394691700c24ecf063e8b6e64b1cbac946c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "bakery",
+        "family": "continue",
+        "file": "mixed-reading.json",
+        "row_sha256": "c9b0b15c0b6f21e64b5867759c9c2a522d213067f731cbfb4f4b729279a5f275",
+        "expected": [
+          [
+            [
+              "bagel"
+            ],
+            "roll\nbun"
+          ]
+        ],
+        "requests": {
+          "in": "9f5551dfda8d642a5a689f23765de2d316f097db3b2ecaa2d2776be6ca8f75d8",
+          "of": "64aa3f9f251744502a6723de2244d08fa2f33307b0997072a68cbadbb6e1ee31"
+        },
+        "source_sha256": {
+          "in": "3675de917e821be864a366d308ca63f7f7e8275150717e91377163aa12670694",
+          "of": "7e4bf70bf3589083fd0f1f5c481baba50d55f65c53f9d526796389a86311551e"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "train",
+        "family": "break",
+        "file": "mixed-reading.json",
+        "row_sha256": "d20e448b22a633ffcfb31504667d431830ee46b49356b5cc74091c00cd4b69ab",
+        "expected": [
+          [
+            [
+              "Mill"
+            ],
+            "Oak\nMill"
+          ]
+        ],
+        "requests": {
+          "in": "baddf84730853fc376fcd6f0c56381b1d8044e2d5e5a169f255c85f298a6b9d8",
+          "of": "bbbd5ed881c356203dce0ef6eb88aaf2ae549148eb79e1a18ffb42ba9ac72b12"
+        },
+        "source_sha256": {
+          "in": "0815a84bf0aa3c03cae3e95edcbaa1beef02bff806c069d779864b0b6ded204d",
+          "of": "0a5dff4fde0168f76726c8f4f31523d2e7b5b0b53d9e4832e4498095e14df88f"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "walking",
+        "family": "count",
+        "file": "mixed-reading.json",
+        "row_sha256": "548afbb49814dba2deb8421e53588b2931b90edca535dd3e191a7ca36246d171",
+        "expected": [
+          [
+            [
+              "4",
+              "6",
+              "3"
+            ],
+            "2 long walks"
+          ]
+        ],
+        "requests": {
+          "in": "17f7048fc5901bfcee4884a4aa22508273f31ea2d13585173c3e79fd557339eb",
+          "of": "9f90fe6ecb5ef1f0694d203cb9c9a184ffddc3130aa5d7baec8cd15e20b44b32"
+        },
+        "source_sha256": {
+          "in": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d",
+          "of": "8cc872ab762c360ed7bda5d539ac1621a6193a9b2b8d98e1425d5015da0e2546"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "readinglog",
+        "family": "fold",
+        "file": "mixed-writing.json",
+        "row_sha256": "c377f965fa4fc900de0738cf659e0ea4137632bc4bb6f959ff74499d8cb09b80",
+        "expected": [
+          [
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            "1\n3\n6"
+          ],
+          [
+            [
+              "0",
+              "4",
+              "1"
+            ],
+            "0\n4\n5"
+          ],
+          [
+            [
+              "3",
+              "0",
+              "7"
+            ],
+            "3\n3\n10"
+          ],
+          [
+            [
+              "5",
+              "5",
+              "5"
+            ],
+            "5\n10\n15"
+          ],
+          [
+            [
+              "8",
+              "3",
+              "0"
+            ],
+            "8\n11\n11"
+          ]
+        ],
+        "requests": {
+          "in": "44f04984ae1249ddc968441db5605b6a20ccf4eca8cdf00d57e631719b31f22d",
+          "of": "4a9133fbe279fae1cb71ce18778f96d05cc2ae064e7cd287ab741e7907e68064"
+        },
+        "source_sha256": {
+          "in": "2d8288dcd1483fa1b064dfe69bde6befa15769ffa8713347985205a23d9eb087",
+          "of": "f928347f1c191037fd181eab54f0b4c7e7e383c3d5c5c9e5b374e09fb11dd502"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "warmdays",
+        "family": "count",
+        "file": "mixed-writing.json",
+        "row_sha256": "65c13da999ef0b9a29a07712bde535b9dc987465cfb1020a17664709ff716078",
+        "expected": [
+          [
+            [
+              "15"
+            ],
+            "5"
+          ],
+          [
+            [
+              "16"
+            ],
+            "4"
+          ],
+          [
+            [
+              "18"
+            ],
+            "3"
+          ],
+          [
+            [
+              "21"
+            ],
+            "1"
+          ],
+          [
+            [
+              "22"
+            ],
+            "0"
+          ]
+        ],
+        "requests": {
+          "in": "0ece6cfcdef60529da46d527b0705de65457050c915183477bc2a8f4b5d305f4",
+          "of": "6f87f0fd103dd8fd678da7a81e3745de718a2cd6ed699f37d8b8bb61f89ce55b"
+        },
+        "source_sha256": {
+          "in": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+          "of": "ed8170cf342c135abf570da5b7943f0655c5ebfb7b652334999a7043efb0de0d"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "drums",
+        "family": "fold",
+        "file": "reading.json",
+        "row_sha256": "f545b69e2f76aaf1388d4c6cc8106573e4bb41611d71996cb7a20f61c832d89d",
+        "expected": [
+          [
+            [
+              "7"
+            ],
+            "16"
+          ]
+        ],
+        "requests": {
+          "in": "c3e588770eab015f2a7c25fbd0242874e6d15a9cdc8fe3820e45107079852ea3",
+          "of": "f870b8afe05ec66047f91e3822bc3cfa4fbf09b2ff12e32b9d1baf3b5826de02"
+        },
+        "source_sha256": {
+          "in": "3dde0dfd187466abbc97af7726f762548c6e3526152601b11cff36715772e362",
+          "of": "ab9ddd96dae657286d5c972275cb02da486c87291efb7a831d49e59880d9cd5c"
+        }
+      },
+      {
+        "skill": "repair",
+        "id": "boats",
+        "family": "print",
+        "file": "reading.json",
+        "row_sha256": "da5d1e3a39df7853a59205956aff16d01ea33e8cb0d7961a36dc0e75155dace0",
+        "expected": [
+          [
+            [
+              "Gull",
+              "Star",
+              "Dawn"
+            ],
+            "Gull\nDawn"
+          ]
+        ],
+        "requests": {
+          "in": "620a1ded76796135c4ac76c4ac5074961b427d5c5f681c0ed38381bf383b8688",
+          "of": "18db92bd16c6c77414d3ff297807baebda4bddb65f34ab59e83977d7cb0ed11b"
+        },
+        "source_sha256": {
+          "in": "2e6a147c25e81558b315833a4063c13af3b77f2d5bf2f739102e72216e49ad4e",
+          "of": "357d09b8b538b6342e66467750f2dcaa29e54dec770da12e1a706e515eabad08"
+        }
+      }
+    ]
+  }
+}

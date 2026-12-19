@@ -1,0 +1,44 @@
+--- a/src/frontend/loops.rs
++++ b/src/frontend/loops.rs
+@@ -54,13 +54,28 @@
+         let mut closing = "}";
+         if head == "for" {
+             let item = self.name()?;
+-            if !self.take("in") {
++            let connector = self.rest;
++            let used_of = self.take("of");
++            if !used_of && !self.take("in") {
+                 return self.error_with_hint(
+-                    "expected `in` after the item name. In `main`, try `for price in [4, 5] { print(price) }`",
++                    "expected `of` for a list or `in` for a range",
+                     Hint::LoopIn,
+                 );
+             }
+             let first = self.expression(0)?;
++            // Only a top-level range suffix changes the required connector.
++            let range = self.rest.starts_with("..");
++            if range == used_of {
++                self.rest = connector;
++                return self.error_with_hint(
++                    if range {
++                        "expected `in` for a range"
++                    } else {
++                        "expected `of` for a list"
++                    },
++                    Hint::LoopIn,
++                );
++            }
+             let items = if self.take("..=") {
+                 let end = self.expression(0)?;
+                 format!("blasto_range_inclusive({first}, {end})")
+--- a/src/error_help.rs
++++ b/src/error_help.rs
+@@ -63,7 +63,7 @@
+             Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),
+             Self::Trim => ("text-functions", "To remove spaces from both ends, pass the text to `text.trim(name)`."),
+             Self::TextCase => ("text-functions", "Use `text.lower(name)` or `text.upper(name)` to change ASCII letters."),
+-            Self::LoopIn => ("missing-in", "Put `in` between the item name and the list or range, as in `for price in prices`."),
++            Self::LoopIn => ("missing-in", "Use `for price of prices` for a list and `for i in 0..3` for a range."),
+             Self::LoopControl => ("loop-control", "Use `break;` or `continue;` inside a `for` or `while` loop. Check where the loop closes."),
+             Self::Field => ("unknown-field", "Check the spelling against the field names in the record declaration in this file."),
+             Self::TestEquality => ("test-equality", "Use `==` between the two sides of a test, as in `test 2 + 2 == 4`."),
