@@ -4,6 +4,7 @@ mod documentation;
 mod fix;
 mod frontend;
 mod generation;
+mod hidden;
 mod import_php;
 mod isolate;
 mod json;
@@ -31,8 +32,8 @@ Usage:
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
   blasto test [file] [--json] [--release] [--target wasm32-wasip1] [--isolate]
-  blasto fix [file] [--function name] (--model name | --reply file.json) [--apply | --isolate] [--json]
-  blasto generate [file] --function name [--reply file.json | --model name] [--json]
+  blasto fix [file] [--function name] (--model name | --reply file.json) [--hidden-tests file] [--apply | --isolate] [--json]
+  blasto generate [file] --function name [--reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
   blasto run [file] [--release] [-- args...]      Compile and run on the host
@@ -42,15 +43,36 @@ Usage:
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Replay runs offline and never edits your source.
---isolate uses local Docker with the Linux x64 SDK for tests or saved fixes only.
+--isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
+--hidden-tests checks extra examples without sending them to the model.
 Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 --model uses local Ollama. Use --provider openai for a local compatible server.
+--remote openai|anthropic|gemini with --model sends selected code and examples
+to the chosen API once and may incur charges. Set OPENAI_API_KEY, ANTHROPIC_API_KEY
+or GEMINI_API_KEY in the environment. Never pass a key on the command line.
 Optional --port selects the local model port. Only fix --apply changes your file.
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
 fn is_source(path: &Path) -> bool {
     path.extension().is_some_and(|ext| ext == "blasto")
+}
+
+#[derive(Clone, Copy)]
+enum Hosted {
+    OpenAi,
+    Anthropic,
+    Gemini,
+}
+
+impl Hosted {
+    fn settings(self) -> (&'static str, &'static str) {
+        match self {
+            Self::OpenAi => ("remote-openai", "OPENAI_API_KEY"),
+            Self::Anthropic => ("remote-anthropic", "ANTHROPIC_API_KEY"),
+            Self::Gemini => ("remote-gemini", "GEMINI_API_KEY"),
+        }
+    }
 }
 
 #[derive(Default)]
@@ -63,10 +85,12 @@ struct Options {
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
+    hidden_tests: Option<PathBuf>,
     port: Option<u16>,
     program_args: Vec<String>,
     model: Option<String>,
     provider: Option<String>,
+    remote: Option<Hosted>,
     apply: bool,
     isolate: bool,
 }
@@ -99,13 +123,29 @@ impl Options {
                     opt.target = Some("wasm32-wasip1".into());
                 }
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
-                ("test" | "fix", "--isolate") if !opt.isolate => opt.isolate = true,
+                ("test" | "fix" | "generate", "--isolate") if !opt.isolate => opt.isolate = true,
+                ("fix" | "generate", "--hidden-tests") if opt.hidden_tests.is_none() => {
+                    opt.hidden_tests = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with("--"))
+                            .ok_or("missing hidden test path")?
+                            .into(),
+                    );
+                }
                 ("fix" | "generate", "--model") if opt.model.is_none() => {
                     opt.model = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
                             .ok_or("missing model name")?,
                     );
+                }
+                ("fix" | "generate", "--remote") if opt.remote.is_none() => {
+                    opt.remote = Some(match args.next().as_deref() {
+                        Some("openai") => Hosted::OpenAi,
+                        Some("anthropic") => Hosted::Anthropic,
+                        Some("gemini") => Hosted::Gemini,
+                        _ => return Err("choose --remote openai, anthropic or gemini".into()),
+                    });
                 }
                 ("fix" | "generate", "--provider") if opt.provider.is_none() => {
                     let provider = args.next().ok_or("missing provider")?;
@@ -165,21 +205,38 @@ impl Options {
             return Err("expected a .blasto source file".into());
         }
         if matches!(command, "fix" | "generate") {
+            if opt.remote.is_some()
+                && (opt.model.is_none()
+                    || opt.provider.is_some()
+                    || opt.port.is_some()
+                    || opt.reply.is_some()
+                    || opt.isolate)
+            {
+                return Err("use --remote with --model only, omit --provider, --port, --reply and --isolate".into());
+            }
             if opt.reply.is_some() && opt.model.is_some() {
                 return Err("choose either --reply or --model".into());
             }
             if opt.model.is_none() && (opt.provider.is_some() || opt.port.is_some()) {
                 return Err("--provider and --port require --model".into());
             }
-            if command == "fix" && opt.reply.is_none() && opt.model.is_none() {
-                return Err("use --model <local-model> or --reply <file.json>".into());
+            if (command == "fix" || opt.hidden_tests.is_some())
+                && opt.reply.is_none()
+                && opt.model.is_none()
+            {
+                return Err("use --model <name> or --reply <file.json>".into());
             }
         }
-        if opt.isolate && (opt.apply || opt.model.is_some()) {
+        if opt.isolate
+            && (opt.apply || opt.model.is_some() || (command != "test" && opt.reply.is_none()))
+        {
             return Err(
                 "--isolate accepts tests or a saved --reply only, without --apply or --model"
                     .into(),
             );
+        }
+        if command == "generate" && opt.function.is_none() {
+            return Err("specify --function <name>".into());
         }
         if command == "serve" {
             opt.emit = Emit::Server;

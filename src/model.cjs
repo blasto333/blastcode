@@ -56,7 +56,15 @@ function context(request) {
   return { signature, expression, failure, examples }
 }
 
-function replacement(data, ollama) {
+// The selected expression and failing call can span inline comments. Keep
+// quoted strings intact, including URLs and escaped double quotes.
+function withoutComments(code) {
+  const clean = code.replace(/"(?:[^"\\]|\\.)*"|\/\/[^\n]*/g, token => token.startsWith('//') ? ' ' : token)
+  if (!text(clean)) throw Error()
+  return clean
+}
+
+function localText(data, ollama) {
   const choice = data.choices?.[0]
   if (data.error || (ollama ? data.done === false :
     !Array.isArray(data.choices) || data.choices.length !== 1)) throw Error()
@@ -66,45 +74,147 @@ function replacement(data, ollama) {
   if ((message.role && message.role !== 'assistant') ||
       message.refusal || message.tool_calls?.length || message.function_call ||
       !text(message.content)) throw Error()
-  const patch = parse(message.content)
-  if (!fields(patch, ['replace']) || !text(patch.replace)) throw Error()
-  return patch.replace
+  return message.content
 }
 
-let diagnostic = 'invalid local model, provider or port'
+// Skip reasoning only in the provider's designated fields. Never concatenate
+// multiple answers or accept a tool request, refusal or partial answer.
+function single(items) {
+  if (!Array.isArray(items) || items.length !== 1) throw Error()
+  return items[0]
+}
+
+function hostedText(provider, data) {
+  if (data.error || data.refusal || data.tool_calls || data.function_call) throw Error()
+  if (provider === 'remote-openai') {
+    if (data.status !== 'completed' || data.incomplete_details || !Array.isArray(data.output)) throw Error()
+    const message = single(data.output.filter(item => {
+      if (item.type !== 'reasoning') return true
+      if (item.status != null && item.status !== 'completed') throw Error()
+      return false
+    }))
+    if (message.type !== 'message' || message.role !== 'assistant' || message.status !== 'completed' ||
+        message.tool_calls || message.function_call || message.refusal) throw Error()
+    const part = single(message.content)
+    if (part.type !== 'output_text') throw Error()
+    return part.text
+  }
+  if (provider === 'remote-anthropic') {
+    if (data.type !== 'message' || data.role !== 'assistant' || data.stop_reason !== 'end_turn' ||
+        !Array.isArray(data.content)) throw Error()
+    const part = single(data.content.filter(item => {
+      if (item.type === 'thinking' && typeof item.thinking === 'string') return false
+      if (item.type === 'redacted_thinking' && text(item.data)) return false
+      return true
+    }))
+    if (part.type !== 'text') throw Error()
+    return part.text
+  }
+  const candidate = single(data.candidates)
+  if (data.promptFeedback?.blockReason || candidate.finishReason !== 'STOP' ||
+      candidate.content?.role !== 'model' || !Array.isArray(candidate.content.parts)) throw Error()
+  const visible = candidate.content.parts.filter(part => {
+    if (!text(part.text) || (part.thought !== undefined && typeof part.thought !== 'boolean') ||
+        Object.keys(part).some(k => !['text', 'thought', 'thoughtSignature'].includes(k))) throw Error()
+    return !part.thought
+  })
+  return single(visible).text
+}
+
+function hostedRequest(provider, model, key, content) {
+  if (provider === 'remote-openai') {
+    return {
+      url: 'https://api.openai.com/v1/responses',
+      headers: { Authorization: 'Bearer ' + key },
+      payload: {
+        model, instructions: prompt, input: content, store: false, max_output_tokens: 2048,
+        text: { format: { type: 'json_schema', name: 'blasto_reply', strict: true,
+          schema: { type: 'object', properties: { replace: { type: 'string' } },
+            required: ['replace'], additionalProperties: false } } }
+      }
+    }
+  }
+  if (provider === 'remote-anthropic') {
+    return {
+      url: 'https://api.anthropic.com/v1/messages',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      payload: { model, system: prompt, messages: [{ role: 'user', content }], max_tokens: 2048 }
+    }
+  }
+  if (provider === 'remote-gemini') {
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      headers: { 'x-goog-api-key': key },
+      payload: {
+        systemInstruction: { parts: [{ text: prompt }] },
+        contents: [{ role: 'user', parts: [{ text: content }] }],
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048 }
+      }
+    }
+  }
+  throw Error()
+}
+
+function localRequest(provider, model, port, content) {
+  const ollama = provider === 'ollama'
+  const messages = [{ role: 'system', content: prompt }, { role: 'user', content }]
+  const settings = ollama
+    ? { format: 'json', options: { temperature: 0, num_predict: 512 } }
+    : { response_format: { type: 'json_object' }, temperature: 0, max_tokens: 512 }
+  const path = ollama ? '/api/chat' : '/v1/chat/completions'
+  return {
+    url: `http://127.0.0.1:${port}${path}`, headers: {},
+    payload: { model, messages, stream: false, ...settings }
+  }
+}
+
+let diagnostic = 'invalid model, provider, port or key'
 async function main() {
   const [provider, model, port = provider === 'ollama' ? '11434' : '1234'] = process.argv.slice(1)
-  const ollama = provider === 'ollama'
-  if (process.argv.length > 4 || (!ollama && provider !== 'openai') ||
-      !model || model.length > 128 || !/^\w[\w.-]*(?:\/\w[\w.-]*)?(?::\w[\w.-]*)?$/.test(model) ||
+  const hosted = ['remote-openai', 'remote-anthropic', 'remote-gemini'].includes(provider)
+  const key = hosted ? process.env.BLASTO_REMOTE_KEY : undefined
+  if (!model || model.length > 128) throw Error()
+  if (hosted) {
+    if (process.argv.length !== 3 || !/^[A-Za-z0-9][\w-]*(?:\.[\w-]+)*$/.test(model) ||
+        !key || key.length > 1024 || !/^[A-Za-z0-9_.-]+$/.test(key)) throw Error()
+  } else if (process.argv.length > 4 || !['ollama', 'openai'].includes(provider) ||
+      !/^\w[\w.-]*(?:\/\w[\w.-]*)?(?::\w[\w.-]*)?$/.test(model) ||
       /(?:^|[-_.:/])(cloud|remote)(?:$|[-_.:/])/i.test(model) ||
       !/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535) throw Error()
 
   diagnostic = 'invalid model request or request exceeds 64 KiB'
   const request = await read(process.stdin)
-  const messages = [
-    { role: 'system', content: prompt },
-    { role: 'user', content: JSON.stringify(context(request)) }
-  ]
-  const settings = ollama
-    ? { format: 'json', options: { temperature: 0, num_predict: 512 } }
-    : { response_format: { type: 'json_object' }, temperature: 0, max_tokens: 512 }
-  const body = JSON.stringify({ model, messages, stream: false, ...settings })
-  if (Buffer.byteLength(body) > LIMIT) throw Error()
-  const path = ollama ? '/api/chat' : '/v1/chat/completions'
-  diagnostic = 'local model request failed or timed out'
-  const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+  const selected = context(request)
+  if (hosted) {
+    selected.signature = withoutComments(selected.signature)
+    selected.expression = withoutComments(selected.expression)
+    for (const item of selected.examples ?? [selected.failure]) item.expr = withoutComments(item.expr)
+  }
+  const content = JSON.stringify(selected)
+  const { url, headers, payload } = hosted
+    ? hostedRequest(provider, model, key, content)
+    : localRequest(provider, model, port, content)
+  const body = JSON.stringify(payload)
+  if (Buffer.byteLength(body) > LIMIT || (hosted && (body.includes(key) || url.includes(key)))) throw Error()
+  diagnostic = 'model request failed or timed out'
+  const response = await fetch(url, {
     method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(60000),
-    headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity' },
+    headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity', ...headers },
     body
   })
-  if (response.status !== 200) {
+  if (response.status !== 200 || response.redirected) {
     await response.body?.cancel()
     throw Error()
   }
-  diagnostic = 'invalid or incomplete local model response (64 KiB limit)'
-  const replace = replacement(await read(response.body), ollama)
+  diagnostic = 'invalid or incomplete model response (64 KiB limit)'
+  const data = await read(response.body)
+  const raw = hosted ? hostedText(provider, data) : localText(data, provider === 'ollama')
+  if (!text(raw)) throw Error()
+  const patch = parse(raw)
+  if (!fields(patch, ['replace']) || !text(patch.replace)) throw Error()
+  const replace = patch.replace
   const reply = JSON.stringify({ id: request.id, rev: request.rev, replace }) + '\n'
+  if (hosted && reply.includes(key)) throw Error()
   diagnostic = 'model proposal exceeds 16 KiB'
   if (Buffer.byteLength(reply) > 16384) throw Error()
   process.stdout.write(reply)

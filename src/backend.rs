@@ -159,11 +159,20 @@ pub(crate) fn sdk_root() -> io::Result<PathBuf> {
 }
 
 fn rustc_command() -> io::Result<Command> {
-    if cfg!(feature = "bundled-sdk") {
-        Ok(Command::new(sdk_root()?.join("toolchain/bin/rustc")))
+    let mut cmd = if cfg!(feature = "bundled-sdk") {
+        Command::new(sdk_root()?.join("toolchain/bin/rustc"))
     } else {
-        Ok(Command::new("rustc"))
+        Command::new("rustc")
+    };
+    for key in [
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GEMINI_API_KEY",
+        "BLASTO_REMOTE_KEY",
+    ] {
+        cmd.env_remove(key);
     }
+    Ok(cmd)
 }
 
 pub fn compile(

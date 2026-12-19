@@ -10,7 +10,9 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Blasto tries the change on a temporary copy. All three tests should pass on native and WebAssembly builds. The original stays unchanged.
 
-For a fresh suggestion, start Ollama and replace `--reply examples/repair/cart-reply.json` with `--model` and the name of an installed model. Blasto only asks the model if a test fails. Add `--apply` to save a passing change and keep a backup. See the [walkthrough](../../docs/language/fix.md) and [agent reply format](../../docs/language/repair.md).
+Add `--hidden-tests examples/repair/cart.tests` for a fourth cart. Check the [hosted model instructions](../../docs/language/fix.md#use-a-hosted-model) if you prefer OpenAI, Anthropic or Gemini. API charges may apply.
+
+For a fresh local suggestion, start Ollama and replace `--reply examples/repair/cart-reply.json` with `--model` and the name of an installed model. Blasto only asks the model if a test fails. Add `--apply` to save a passing change and keep a backup. See the [walkthrough](../../docs/language/fix.md) and [agent reply format](../../docs/language/repair.md).
 
 ## Regression tests
 

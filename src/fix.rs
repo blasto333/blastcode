@@ -1,5 +1,6 @@
-//! One bounded suggestion. The same checks protect saved and local model replies.
+//! One bounded suggestion. The same checks protect saved, local and hosted replies.
 use crate::backend::{quoted, Failure, Scratch};
+use crate::hidden::Suite;
 use crate::replay::{candidate, cross_check, failure_json, proposal, verify_results};
 use crate::{frontend, testing, Options};
 use std::fs;
@@ -11,12 +12,24 @@ pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Resul
     if request.len() > 65536 {
         return Err(Failure::new("model", "model request exceeds 64 KiB"));
     }
-    let provider = opt.provider.as_deref().unwrap_or("ollama");
+    let mut command = testing::node_command()?;
+    let provider = if let Some(remote) = opt.remote {
+        let (name, variable) = remote.settings();
+        let key = std::env::var(variable)
+            .ok()
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| {
+                Failure::new("model", format!("set {variable} for the selected provider"))
+            })?;
+        command.env("BLASTO_REMOTE_KEY", key);
+        name
+    } else {
+        opt.provider.as_deref().unwrap_or("ollama")
+    };
     let model = opt
         .model
         .as_deref()
         .ok_or_else(|| Failure::new("usage", "missing --model"))?;
-    let mut command = testing::node_command()?;
     command.args([
         "--input-type=commonjs",
         "-e",
@@ -40,6 +53,9 @@ pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Resul
         .write_all(request.as_bytes());
     let response = child.wait_with_output()?;
     if !response.status.success() {
+        if opt.remote.is_some() {
+            return Err(Failure::new("model", "hosted request failed or returned an invalid suggestion. Check the API key, model ID and provider limits before retrying"));
+        }
         let reason = String::from_utf8_lossy(&response.stderr);
         return Err(Failure::new(
             "model",
@@ -62,7 +78,7 @@ fn current(path: &Path, source: &str) -> Result<(), Failure> {
 
 // Stage both versions privately. An open editor or another name for the
 // original file must not be able to modify the backup after replacement.
-fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
+fn apply(path: &Path, before: &str, after: &str, hidden: &Suite<'_>) -> Result<(), Failure> {
     let metadata = fs::symlink_metadata(path)?;
     if !metadata.is_file() || metadata.permissions().readonly() {
         return Err(Failure::new(
@@ -79,6 +95,7 @@ fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
     fs::set_permissions(&snapshot, metadata.permissions())?;
     let backup = path.with_extension("blasto.bak");
     current(path, before)?;
+    hidden.current()?;
     // Publish only the completed snapshot, without replacing an existing backup.
     fs::hard_link(&snapshot, &backup).map_err(|e| {
         Failure::io(&format!(
@@ -88,6 +105,7 @@ fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
     })?;
     current(&backup, before)?;
     current(path, before)?;
+    hidden.current()?;
     fs::rename(staged, path)?;
     Ok(())
 }
@@ -95,6 +113,8 @@ fn apply(path: &Path, before: &str, after: &str) -> Result<(), Failure> {
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
     let program = frontend::translate_tests(&source)?;
+    let hidden = Suite::load(opt, &source, &program)?;
+    let extra = hidden.json();
     let baseline = cross_check(&program)?;
     let tests = baseline.len();
     let Some((case, result)) = program
@@ -103,12 +123,14 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         .zip(&baseline)
         .find(|(_, result)| !result.passed)
     else {
+        hidden.verify(&source)?;
         current(&opt.source, &source)?;
         if opt.json {
             println!(
-                r#"{{"ok":true,"tests":{tests},"applied":false,"model_called":false,"status":"clean"}}"#
+                r#"{{"ok":true,"tests":{tests}{extra},"applied":false,"model_called":false,"status":"clean"}}"#
             );
         } else {
+            hidden.report();
             println!("All {tests} tests passed on both targets. No model call or edit needed.");
         }
         return Ok(ExitCode::SUCCESS);
@@ -124,6 +146,22 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         ));
     };
     let original = &source[function.body.clone()];
+    // Only share a direct example of the chosen helper. An unrelated
+    // failure elsewhere in the program may contain sensitive inputs.
+    let (case, result) = if opt.remote.is_some() {
+        if frontend::validate_replacement(original).is_err() {
+            return Err(Failure::new(
+                "scope",
+                "hosted fixes require one simple expression without inline comments",
+            ));
+        }
+        program.tests.iter().zip(&baseline).find(|(test, result)| {
+            !result.passed && crate::generation::direct_call(&test.expr, &function.name)
+                && crate::generation::after_literal(&test.want) == Some("")
+        }).ok_or_else(|| Failure::new("scope", "a hosted fix needs a failing direct test with literal inputs and expected result"))?
+    } else {
+        (case, result)
+    };
     let id = format!("{}.body", function.name);
     let (rev, edit) = proposal(&source, &id, opt.reply.as_deref())?;
     if !opt.json {
@@ -134,6 +172,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     }
     let edit = if opt.model.is_some() {
         current(&opt.source, &source)?;
+        hidden.current()?;
         let docs = frontend::translate_docs(&source)?;
         let declaration = docs
             .declarations
@@ -150,7 +189,11 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             failure_json(case, result)
         );
         if !opt.json {
-            println!("Asking the local model for one replacement expression.");
+            if opt.remote.is_some() {
+                println!("Requesting one hosted suggestion. API charges may apply.");
+            } else {
+                println!("Asking the local model for one replacement expression.");
+            }
         }
         ask(opt, &source, &id, &request)?
     } else {
@@ -161,15 +204,16 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     };
     let changed = candidate(&source, function, &edit)?;
     verify_results(&changed, &baseline)?;
+    let mut after = source.clone();
+    after.replace_range(function.body.clone(), &edit);
+    hidden.verify(&after)?;
     current(&opt.source, &source)?;
     if opt.apply {
-        let mut after = source.clone();
-        after.replace_range(function.body.clone(), &edit);
-        apply(&opt.source, &source, &after)?;
+        apply(&opt.source, &source, &after, &hidden)?;
     }
     if opt.json {
         println!(
-            r#"{{"ok":true,"status":"verified","id":{},"rev":{},"expression":{},"replace":{},"tests":{tests},"targets":["native","wasm32-wasip1"],"model_called":{},"applied":{}}}"#,
+            r#"{{"ok":true,"status":"verified","id":{},"rev":{},"expression":{},"replace":{},"tests":{tests}{extra},"targets":["native","wasm32-wasip1"],"model_called":{},"applied":{}}}"#,
             quoted(&id),
             quoted(&rev),
             quoted(original),
@@ -178,6 +222,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             opt.apply
         );
     } else {
+        hidden.report();
         println!("- {original}\n+ {edit}\nAll {tests} tests passed on native and WebAssembly.");
         if opt.apply {
             println!(

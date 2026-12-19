@@ -12,6 +12,14 @@ const read = file => readFileSync(join(root, file), "utf8").replaceAll("\r\n", "
 const asset = name => read("website/public/" + name);
 const full = asset("llms-full.txt");
 assert.equal(asset("docs/language.md"), full);
+assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
+assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
+for (const provider of ["openai", "anthropic", "gemini"]) {
+  for (const page of ["index.html", "docs/fix.md"]) {
+    assert.ok(asset(page).includes("--remote " + provider + " --model MODEL_ID"));
+    assert.ok(asset(page).includes(provider.toUpperCase() + "_API_KEY"));
+  }
+}
 assert.ok(asset("index.html").includes('href="/docs/#check-a-fix-in-docker"'));
 assert.ok(asset("docs/sdk.md").includes("## Check a fix in Docker\n"));
 assert.ok(asset("docs/sdk.md").includes("--isolate --json"));

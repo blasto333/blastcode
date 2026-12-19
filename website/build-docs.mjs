@@ -15,9 +15,9 @@ const chapters = [
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
   ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
-  ["fix", "Ask a local model for one change, verify it and optionally save it."],
+  ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request."],
   ["repair", "Write tests and check a saved suggestion offline."],
-  ["generation", "Fill a missing expression with a saved reply or local model."],
+  ["generation", "Fill a missing expression with a saved reply or a model."],
   ["migration", "Import one typed PHP integer function without running PHP."],
 ];
 
@@ -29,7 +29,7 @@ const index = [
   "Version 0.2.1 adds `blasto main.blasto`. Use the 0.3.0 source preview for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
-  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. Use --model only with a trusted local server.", "", "## Language reference", ""
+  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote only with permission to share code and incur API charges.", "", "## Language reference", ""
 ];
 for (const [slug, description] of chapters) {
   const file = slug === "quickstart" ? "README" : slug;

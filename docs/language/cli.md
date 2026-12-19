@@ -38,12 +38,14 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
 - [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
+- For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
+- Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
 ## What needs to be installed?
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
 - Use Node.js 22+ for the npm launcher, WASI tests, replay, generation and fixes. For WebAssembly builds and verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
-- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test` or `fix --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
+- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?

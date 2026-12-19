@@ -69,4 +69,6 @@ Blasto checks every original test on native and WASI builds. Success adds `ok: t
 
 To try a local model in the preview, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
 
-On a nonzero exit, inspect `code` and `message`. For `stale`, request a fresh answer. For `no_tests` or `oracle`, check the examples and their expected values. For `regression`, the answer failed a test. Use trusted source and tools only. These checks run compiled code without an OS sandbox.
+For [a hosted model](https://blasto.dev/docs/fix.md), replace the saved reply option with `--remote openai --model MODEL_ID`, `--remote anthropic --model MODEL_ID` or `--remote gemini --model MODEL_ID`. Blasto sends the signature, blank calculation and direct examples for the selected function once. API charges may apply. Add `--hidden-tests examples/generation/quote.tests` to check four $5 tickets locally without including that example in the request.
+
+On a nonzero exit, inspect `code` and `message`. For `stale`, request a fresh answer. For `no_tests` or `oracle`, check the examples and their expected values. For `regression`, the answer failed a test. Use trusted source and tools only. Tests run on your computer by default. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) supports `--isolate` with a saved reply.

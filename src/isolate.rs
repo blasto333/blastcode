@@ -1,7 +1,7 @@
 //! Offline test and saved-fix verification in a disposable local container.
 //! No project mounts, host credentials, source filenames or live model access.
 use crate::backend::{self, Failure, Scratch};
-use crate::{testing, Options};
+use crate::{hidden, testing, Options};
 use std::env;
 use std::fs;
 use std::io::{Read, Write};
@@ -19,9 +19,16 @@ fn unavailable(message: impl Into<String>) -> Failure {
     Failure::new("isolation", message)
 }
 
-fn frame(source: &Path, reply: Option<&Path>) -> Result<Vec<u8>, Failure> {
-    let mut data = vec![0; 4];
-    for (file, limit) in [(Some(source), SOURCE_LIMIT), (reply, REPLY_LIMIT)] {
+fn frame(source: &Path, reply: Option<&Path>, hidden: Option<&Path>) -> Result<Vec<u8>, Failure> {
+    let mut data = vec![0; 8];
+    for (index, (file, limit)) in [
+        (Some(source), SOURCE_LIMIT),
+        (reply, REPLY_LIMIT),
+        (hidden, hidden::LIMIT),
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let Some(file) = file else { continue };
         if !fs::metadata(file)?.is_file() {
             return Err(unavailable(
@@ -33,11 +40,11 @@ fn frame(source: &Path, reply: Option<&Path>) -> Result<Vec<u8>, Failure> {
             .read_to_end(&mut data)?;
         if size as u64 > limit {
             return Err(unavailable(
-                "limit the source to 256 KiB and reply to 16 KiB",
+                "limit the source to 256 KiB and each additional input to 16 KiB",
             ));
         }
-        if limit == SOURCE_LIMIT {
-            data[..4].copy_from_slice(&(size as u32).to_le_bytes());
+        if index < 2 {
+            data[index * 4..index * 4 + 4].copy_from_slice(&(size as u32).to_le_bytes());
         }
     }
     Ok(data)
@@ -129,8 +136,11 @@ fn container(
         command,
         "/tmp/program.blasto",
     ]);
-    if command == "fix" {
+    if matches!(command, "fix" | "generate") {
         cmd.args(["--reply", "/tmp/reply.json"]);
+        if opt.hidden_tests.is_some() {
+            cmd.args(["--hidden-tests", "/tmp/hidden.tests"]);
+        }
         if let Some(name) = &opt.function {
             if name.is_empty()
                 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
@@ -215,7 +225,14 @@ pub fn execute(command: &str, opt: &Options) -> Result<ExitCode, Failure> {
     )?;
     let work = Scratch::new(&env::temp_dir().canonicalize()?)?;
     let mut cmd = container(&host, &work.0, &backend::sdk_root()?, command, opt)?;
-    let input = frame(&opt.source, opt.reply.as_deref())?;
+    let snapshot = || {
+        frame(
+            &opt.source,
+            opt.reply.as_deref(),
+            opt.hidden_tests.as_deref(),
+        )
+    };
+    let input = snapshot()?;
     let mut child = cmd
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -258,10 +275,10 @@ pub fn execute(command: &str, opt: &Options) -> Result<ExitCode, Failure> {
             message.trim()
         )));
     }
-    if frame(&opt.source, opt.reply.as_deref())? != original {
+    if snapshot()? != original {
         return Err(Failure::new(
             "stale",
-            "source or reply changed during isolated verification",
+            "an input changed during isolated verification",
         ));
     }
     std::io::stdout().write_all(&out)?;
@@ -284,15 +301,17 @@ mod tests {
         let reply = temp.0.join("reply.json");
         fs::write(&source, "abc").unwrap();
         fs::write(&reply, "def").unwrap();
-        let original = frame(&source, Some(&reply)).unwrap();
-        assert_eq!(original, b"\x03\0\0\0abcdef");
+        let snapshot = || frame(&source, Some(&reply), None);
+        let original = snapshot().unwrap();
+        assert_eq!(original, b"\x03\0\0\0\x03\0\0\0abcdef");
         fs::write(&source, "abcd").unwrap();
         fs::write(&reply, "ef").unwrap();
-        assert_ne!(original, frame(&source, Some(&reply)).unwrap());
+        assert_ne!(original, snapshot().unwrap());
         fs::write(&reply, vec![0; REPLY_LIMIT as usize + 1]).unwrap();
-        assert!(frame(&source, Some(&reply)).is_err());
+        assert!(snapshot().is_err());
+        assert!(frame(&source, None, Some(&reply)).is_err());
         fs::write(&source, vec![0; SOURCE_LIMIT as usize + 1]).unwrap();
-        assert!(frame(&source, None).is_err());
+        assert!(frame(&source, None, None).is_err());
     }
 
     #[test]
