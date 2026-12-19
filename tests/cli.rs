@@ -700,6 +700,7 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
     let work = Work::new();
     for (file, source, section) in [
         ("secret.txt", "fn main() {}", "file-extension"),
+        ("a.blasto", "fn secret(n:u32)->u32{n+1} test secret(2)==3", "missing-main"),
         (
             "a.blasto",
             "fn main(){let secret=1 print(secret)}",
@@ -750,6 +751,9 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
             if source.contains("+=") || source.contains("-=") {
                 assert!(hint.contains("n = n + 1;") && hint.contains("n = n - 1;"));
             }
+        }
+        if section == "missing-main" {
+            assert!(hint.contains("fn main") && hint.contains("print"));
         }
         if section == "text-functions" {
             assert!(hint.contains("text.trim(name)"));

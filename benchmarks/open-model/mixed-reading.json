@@ -1,0 +1,319 @@
+[
+  {
+    "id": "spice",
+    "group": "words",
+    "source": "fn main(spice: str) {\n    print(text.upper(spice))\n}\n",
+    "args": [
+      "Ginger"
+    ],
+    "expected": "GINGER"
+  },
+  {
+    "id": "filename",
+    "group": "words",
+    "source": "fn main(title: str) {\n    let stem = text.replace(text.lower(title), \" \", \"-\");\n    print(stem, \".jpg\")\n}\n",
+    "args": [
+      "Lake Trip"
+    ],
+    "expected": "lake-trip.jpg"
+  },
+  {
+    "id": "rail",
+    "group": "words",
+    "source": "fn main(start: str, change: str, stop: str) {\n    let route = text.join([start, \" via \", change, \" to \", stop]);\n    print(route)\n}\n",
+    "args": [
+      "York",
+      "Leeds",
+      "Hull"
+    ],
+    "expected": "York via Leeds to Hull"
+  },
+  {
+    "id": "calendar",
+    "group": "words",
+    "source": "fn main(month: str, day: u32) {\n    print(text.slice(month, 0, 3), \" \", day)\n}\n",
+    "args": [
+      "September",
+      "18"
+    ],
+    "expected": "Sep 18"
+  },
+  {
+    "id": "market",
+    "group": "words",
+    "source": "fn main(fruit: str) {\n    let mut items: [str] = text.split(fruit, \",\");\n    print(len(items), \" kinds\");\n    print(\"Last pick: \", text.trim(items[len(items) - 1]))\n}\n",
+    "args": [
+      "plums, pears, figs"
+    ],
+    "expected": "3 kinds\nLast pick: figs"
+  },
+  {
+    "id": "review",
+    "group": "words",
+    "source": "fn main(dish: str, stars: u32) {\n    print(dish);\n    print(text.repeat(\"*\", i64(stars)))\n}\n",
+    "args": [
+      "Soup",
+      "4"
+    ],
+    "expected": "Soup\n****"
+  },
+  {
+    "id": "directory",
+    "group": "words",
+    "source": "fn main(first: str, last: str) {\n    print(last, \", \", first);\n    let initial = text.slice(first, 0, 1);\n    print(initial, \".\", text.slice(last, 0, 1), \".\")\n}\n",
+    "args": [
+      "Sam",
+      "Baker"
+    ],
+    "expected": "Baker, Sam\nS.B."
+  },
+  {
+    "id": "find",
+    "group": "words",
+    "source": "fn main(note: str, word: str) {\n    let message = text.lower(note);\n    print(text.contains(message, text.lower(word)))\n}\n",
+    "args": [
+      "Bring SUN Hats",
+      "sun"
+    ],
+    "expected": "true"
+  },
+  {
+    "id": "laundry",
+    "group": "choices",
+    "source": "fn main(sunny: bool) {\n    print(if sunny { \"Clothesline\" } else { \"Dryer\" })\n}\n",
+    "args": [
+      "false"
+    ],
+    "expected": "Dryer"
+  },
+  {
+    "id": "matinee",
+    "group": "choices",
+    "source": "fn main(age: u32, tickets: u32) {\n    let price = if age < 12 { 4 } else { 7 };\n    print(\"Tickets: $\", tickets * price)\n}\n",
+    "args": [
+      "11",
+      "3"
+    ],
+    "expected": "Tickets: $12"
+  },
+  {
+    "id": "parcel",
+    "group": "choices",
+    "source": "fn main(name: str, home: bool, asleep: bool) {\n    print(\"For \", name);\n    if home && !asleep {\n        print(\"Ring the bell\")\n    } else {\n        print(\"Leave on porch\")\n    }\n}\n",
+    "args": [
+      "Kai",
+      "true",
+      "false"
+    ],
+    "expected": "For Kai\nRing the bell"
+  },
+  {
+    "id": "battery",
+    "group": "choices",
+    "source": "fn main(percent: u32) {\n    if percent == 0 {\n        print(\"Empty\")\n    } else if percent <= 20 {\n        print(\"Charge soon\")\n    } else {\n        print(\"Ready\")\n    }\n}\n",
+    "args": [
+      "20"
+    ],
+    "expected": "Charge soon"
+  },
+  {
+    "id": "pastries",
+    "group": "choices",
+    "source": "fn main(item: str, count: u32) {\n    let ending = if count == 1 { \"\" } else { \"s\" };\n    print(count, \" \", item, ending)\n}\n",
+    "args": [
+      "bun",
+      "1"
+    ],
+    "expected": "1 bun"
+  },
+  {
+    "id": "meeting",
+    "group": "choices",
+    "source": "fn main(day: str, holiday: bool) {\n    let weekend = day == \"Saturday\" || day == \"Sunday\";\n    if weekend || holiday {\n        print(\"No meeting\")\n    } else {\n        print(\"Meet at noon\")\n    }\n}\n",
+    "args": [
+      "Sunday",
+      "false"
+    ],
+    "expected": "No meeting"
+  },
+  {
+    "id": "scarves",
+    "group": "choices",
+    "source": "fn main(ready: u32, ordered: u32) {\n    if ready >= ordered {\n        print(\"Order complete\")\n    } else {\n        let missing = ordered - ready;\n        print(\"Knit \", missing, \" more\")\n    }\n}\n",
+    "args": [
+      "6",
+      "9"
+    ],
+    "expected": "Knit 3 more"
+  },
+  {
+    "id": "sandwich",
+    "group": "choices",
+    "source": "fn main(bread: str, cheese: bool, tomato: bool) {\n    print(bread);\n    if cheese {\n        print(\"Add cheese\")\n    }\n    if tomato {\n        print(\"Add tomato\")\n    }\n}\n",
+    "args": [
+      "Rye",
+      "false",
+      "true"
+    ],
+    "expected": "Rye\nAdd tomato"
+  },
+  {
+    "id": "bikes",
+    "group": "helpers",
+    "source": "fn wheels(bikes: u32) -> u32 {\n    bikes * 2\n}\n\nfn main(count: u32) {\n    print(wheels(count))\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "10"
+  },
+  {
+    "id": "shelves",
+    "group": "helpers",
+    "source": "fn label(color: str) -> str {\n    text.join([text.upper(color), \"-\"])\n}\n\nfn main(top: str, bottom: str, first: u32) {\n    print(label(top), first);\n    print(label(bottom), first + 1)\n}\n",
+    "args": [
+      "Red",
+      "Blue",
+      "6"
+    ],
+    "expected": "RED-6\nBLUE-7"
+  },
+  {
+    "id": "choir",
+    "group": "helpers",
+    "source": "fn choir_size(rows: u32, width: u32) -> u32 {\n    rows * width\n}\n\nfn main(rows: u32, width: u32, soloists: u32) {\n    let chorus = choir_size(rows, width);\n    print(\"Chorus: \", chorus);\n    print(\"Total: \", chorus + soloists)\n}\n",
+    "args": [
+      "3",
+      "4",
+      "2"
+    ],
+    "expected": "Chorus: 12\nTotal: 14"
+  },
+  {
+    "id": "picnic",
+    "group": "helpers",
+    "source": "fn portions(guests: u32, host: bool) -> u32 {\n    if host { guests + 1 } else { guests }\n}\n\nfn slices(people: u32) -> u32 {\n    people * 2\n}\n\nfn main(guests: u32, host_eats: bool) {\n    print(slices(portions(guests, host_eats)), \" slices\")\n}\n",
+    "args": [
+      "3",
+      "true"
+    ],
+    "expected": "8 slices"
+  },
+  {
+    "id": "library",
+    "group": "helpers",
+    "source": "fn due(days: u32) -> bool {\n    days >= 7\n}\n\nfn main(reader: str, days: u32) {\n    if due(days) {\n        print(reader, \", please renew\")\n    } else {\n        print(reader, \", enjoy your book\")\n    }\n}\n",
+    "args": [
+      "Nia",
+      "9"
+    ],
+    "expected": "Nia, please renew"
+  },
+  {
+    "id": "palette",
+    "group": "helpers",
+    "source": "fn clean(color: str) -> str {\n    text.replace(text.lower(color), \" \", \"-\")\n}\n\nfn main(left: str, right: str) {\n    print(clean(left) == clean(right))\n}\n",
+    "args": [
+      "Sea Green",
+      "sea-green"
+    ],
+    "expected": "true"
+  },
+  {
+    "id": "outing",
+    "group": "helpers",
+    "source": "fn parking() -> u32 {\n    5\n}\n\nfn total(people: u32, fare: u32) -> u32 {\n    let entry = people * fare;\n    entry + parking()\n}\n\nfn main(ticket: u32, visitors: u32) {\n    print(\"$\", total(visitors, ticket))\n}\n",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "$17"
+  },
+  {
+    "id": "rental",
+    "group": "helpers",
+    "source": "fn deadline(overnight: bool) -> str {\n    if overnight { \"noon tomorrow\" } else { \"sunset\" }\n}\n\nfn main(gear: str, overnight: bool) {\n    let time = deadline(overnight);\n    print(gear);\n    print(\"Return by \", time)\n}\n",
+    "args": [
+      "Boat",
+      "false"
+    ],
+    "expected": "Boat\nReturn by sunset"
+  },
+  {
+    "id": "chores",
+    "group": "loops",
+    "source": "fn main(first: str) {\n    for chore in [first, \"Wash dishes\", \"Sweep\"] {\n        print(chore);\n    }\n}\n",
+    "args": [
+      "Feed cat"
+    ],
+    "expected": "Feed cat\nWash dishes\nSweep"
+  },
+  {
+    "id": "laps",
+    "group": "loops",
+    "source": "fn main(laps: u32, pace: u32) {\n    for lap in 1..=laps {\n        print(\"Lap \", lap, \": \", lap * pace, \" min\");\n    }\n}\n",
+    "args": [
+      "3",
+      "2"
+    ],
+    "expected": "Lap 1: 2 min\nLap 2: 4 min\nLap 3: 6 min"
+  },
+  {
+    "id": "tips",
+    "group": "loops",
+    "source": "fn main(start: u32) {\n    let mut jar = start;\n    for tip in [2, 4, 3] {\n        jar = jar + tip;\n    }\n    print(\"$\", jar)\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "$14"
+  },
+  {
+    "id": "signups",
+    "group": "loops",
+    "source": "fn main(name: str, bringing_friends: bool, guests: u32) {\n    print(name);\n    if bringing_friends {\n        for i in 0..guests {\n            print(\"Guest \", i + 1);\n        }\n    }\n}\n",
+    "args": [
+      "Mia",
+      "true",
+      "2"
+    ],
+    "expected": "Mia\nGuest 1\nGuest 2"
+  },
+  {
+    "id": "plants",
+    "group": "loops",
+    "source": "fn main(height: u32, goal: u32) {\n    let mut size = height;\n    while size < goal {\n        size = size + 3;\n    }\n    print(size, \" cm\")\n}\n",
+    "args": [
+      "2",
+      "8"
+    ],
+    "expected": "8 cm"
+  },
+  {
+    "id": "bakery",
+    "group": "loops",
+    "source": "fn main(sold_out: str) {\n    for item in [\"roll\", \"bagel\", \"bun\"] {\n        if item == sold_out {\n            continue;\n        }\n        print(item);\n    }\n}\n",
+    "args": [
+      "bagel"
+    ],
+    "expected": "roll\nbun"
+  },
+  {
+    "id": "train",
+    "group": "loops",
+    "source": "fn main(destination: str) {\n    let stops = [\"Oak\", \"Mill\", \"Lake\"];\n    for stop in stops {\n        print(stop);\n        if stop == destination {\n            break;\n        }\n    }\n}\n",
+    "args": [
+      "Mill"
+    ],
+    "expected": "Oak\nMill"
+  },
+  {
+    "id": "walking",
+    "group": "loops",
+    "source": "fn main(monday: u32, tuesday: u32, wednesday: u32) {\n    let mut count = 0;\n    for miles in [monday, tuesday, wednesday] {\n        if miles >= 4 {\n            count = count + 1;\n        }\n    }\n    print(count, \" long walks\")\n}\n",
+    "args": [
+      "4",
+      "6",
+      "3"
+    ],
+    "expected": "2 long walks"
+  }
+]

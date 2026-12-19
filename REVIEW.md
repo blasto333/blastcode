@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Test everyday programs with one guide per skill
+
+We froze the compiler and guides for [32 reading and 32 writing tasks](benchmarks/open-model/MIXED.md). Reading went from 13 exact answers to 17 with named inputs and the reading guide. The short writing guide took complete first replies from 10 to 18 and used about 74% fewer input tokens. One compiler pass brought that to 19. LoRA got 19 reading questions and 15 writing requests right. Keep it optional. Both skills are below the goal of 26 per set.
+
+All 192 reference inputs matched on Linux and WASI. We reviewed the 96 generated programs, then ran the originals and checked copies independently. The [15 distinct passing answers that required a helper or loop](benchmarks/open-model/mixed-review.json) used it correctly. CI reconstructs records and checks prompts, hashes, reviews and scores without executing answers or calling a model.
+
+Afterward, we clarified the [public guide](docs/language/agent-card.md) and added a [hint for files missing main](docs/ERROR_HELP.md#missing-main). A parser error still fails the check. The hint is fixed text and never copies program values. Measure the revised guide separately.
+
 ## Keep spaces in labels
 
 On [16 new requests](benchmarks/open-model/SPACING.md), putting spaces inside quoted labels improved the untuned model’s first answers from 3 to 8 complete programs. After one compiler pass the scores went from 4 to 13. The same comparison with text LoRA went from 4 to 8 first and 4 to 12 after compiler help. One LoRA answer ran out of tokens. Keep the adapter optional.

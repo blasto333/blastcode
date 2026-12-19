@@ -93,6 +93,7 @@ def main():
     parser.add_argument("--reviewed", required=True, type=Path, help="Directory of manually reviewed replies")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--spacing", action="store_true", help="Use the spacing tasks")
+    group.add_argument("--mixed", action="store_true", help="Use the mixed writing tasks")
     group.add_argument("--labels", action="store_true", help="Use the label and decision tasks")
     group.add_argument("--paired", action="store_true", help="Use the paired writing study")
     group.add_argument("--print", dest="printing", action="store_true", help="Use 24 output formatting tasks")
@@ -103,7 +104,8 @@ def main():
     group.add_argument("--fresh", action="store_true", help="Use the second set of 16 writing tasks")
     group.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
-    typed = args.spacing or args.labels or args.fresh or args.blind or args.text or args.transfer or args.paired or args.printing
+    typed = (args.mixed or args.spacing or args.labels or args.fresh or args.blind or args.text
+             or args.transfer or args.paired or args.printing)
     if args.rust and typed:
         parser.error("this task set needs the Blasto compiler")
     digest = hashlib.sha256((args.reviewed / "llms.txt").read_bytes()).hexdigest()
@@ -122,6 +124,8 @@ def main():
         tasks = HERE / "labels-writing.json"
     if args.spacing:
         tasks = HERE / "spacing-writing.json"
+    if args.mixed:
+        tasks = HERE / "mixed-writing.json"
     reports = []
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()
@@ -146,7 +150,7 @@ def main():
         row["finish"] = reply["finish"]
         row["completion_tokens"] = reply["usage"]["completion_tokens"]
         row["prompt_tokens"] = reply["usage"]["prompt_tokens"]
-        if args.paired or args.printing or args.labels or args.spacing:
+        if args.paired or args.printing or args.labels or args.spacing or args.mixed:
             row["reply_sha256"] = hashlib.sha256(reply["text"].encode()).hexdigest()
         reports.append(row)
     print(json.dumps(reports, indent=2))

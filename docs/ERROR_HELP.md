@@ -10,6 +10,26 @@ In the development build, [preview a compiler suggestion](https://blasto.dev/doc
 
 Save the program as plain text with the lowercase extension `.blasto`. If your editor adds `.txt`, rename `main.blasto.txt` to `main.blasto`. Run `blasto check main.blasto` from the same folder.
 
+## Missing main
+
+A helper can pass its tests and still leave you without a program to run. Add one `fn main`. Call the helper there and print the answer.
+
+```blasto
+fn next(stop: u32) -> u32 !pure {
+    stop + 1
+}
+
+test next(4) == 5
+
+fn main() {
+    print(next(4))
+}
+```
+
+```output
+5
+```
+
 ## Missing semicolon
 
 Look just before the reported position. End each `let`, assignment, `break` and `continue` with `;`. Put a semicolon between two `print` statements too. The last `print` in a block can omit it.

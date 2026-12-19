@@ -34,6 +34,7 @@ if __name__ == "__main__":
     parser.add_argument("replies", type=Path)
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--fresh", action="store_true")
+    suites.add_argument("--mixed", action="store_true", help="Use the mixed reading programs")
     suites.add_argument("--labels", action="store_true", help="Use the label and decision programs")
     suites.add_argument("--paired", action="store_true", help="Use the paired reading study")
     suites.add_argument("--blind", action="store_true")
@@ -44,5 +45,9 @@ if __name__ == "__main__":
         name = "paired-reading.json"
     if args.labels:
         name = "labels-reading.json"
+    if args.mixed:
+        if args.trace:
+            parser.error("--mixed uses direct reading prompts only")
+        name = "mixed-reading.json"
     rows = score(Path(__file__).with_name(name), args.replies, args.trace)
     print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))
