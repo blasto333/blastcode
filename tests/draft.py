@@ -1,6 +1,7 @@
 """Linux CLI exercise with a real local Git repository, terminal and fake gh."""
 import base64
 import errno
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -150,6 +151,50 @@ else:
     print("Pinned crash-only Auto PR, ownership, revision binding and deduplication passed.")
 
 
+def check_cart_rule(cli, folder, env, git, original):
+    # Every existing price is 2 modulo 3. This shortcut passes those examples
+    # but charges $1 for an empty cart when the price is zero.
+    shortcut = "price * quantity + (price + 1) % 3"
+    command = [cli, "fix", FILE, "--reply", "reply", "--hidden-tests", "hidden"]
+    (folder / "hidden").write_text("test total(5, 4) == 20\ntest total(77, 13) == 1001\n")
+    calls = folder / "calls"
+    calls.unlink(missing_ok=True)
+
+    def suggestion(source, expression):
+        reply = dict(id="total.body", rev=sha256(source).hexdigest(), replace=expression)
+        (folder / "reply").write_text(json.dumps(reply))
+
+    (folder / FILE).write_bytes(original)
+    suggestion(original, shortcut)
+    baseline = json.loads(subprocess.check_output(command + ["--json"], cwd=folder, env=env, timeout=45))
+    assert baseline["status"] == "verified" and baseline["hidden_tests"] == 2 and baseline["tests"] == 3
+    assert not baseline["applied"] and not baseline["model_called"]
+
+    guarded = original + b"\ntest for price in 0..16 { total(price, 0) == 0 }\n"
+    (folder / FILE).write_bytes(guarded)
+    git("add", FILE)
+    git("-c", "user.email=fixture@example.invalid", "-c", "user.name=Fixture", "commit", "-qm", "cart rule")
+    head = git("rev-parse", "HEAD")
+    state = dict(head=head, blob=git("rev-parse", "HEAD:" + FILE), case="ok",
+                 source=base64.b64encode(guarded).decode())
+    (folder / "mock.json").write_text(json.dumps(state))
+
+    suggestion(guarded, shortcut)
+    out = terminal(folder, env, command + ["--pr"], "rule")
+    assert "regression" in out and "press Enter to cancel" not in out, out
+    assert not calls.exists() and (folder / FILE).read_bytes() == guarded
+
+    suggestion(guarded, "price * quantity")
+    out = terminal(folder, env, command + ["--pr"], "ok")
+    assert "/pull/7" in out, out
+    writes = {url: body for url, body in map(json.loads, calls.read_text().splitlines()) if body}
+    assert writes["pulls"]["draft"] is True
+    expected = guarded.decode().replace("price + quantity", "price * quantity")
+    assert writes["git/trees"]["tree"][0]["content"] == expected
+    assert git("rev-parse", "HEAD") == head and (folder / FILE).read_bytes() == guarded
+    print("The empty cart rule stopped a shortcut before GitHub and stayed in the corrected draft.")
+
+
 def run(cli, folder):
     examples = Path(__file__).resolve().parents[1] / "examples"
     original = (examples / FILE).read_bytes()
@@ -214,6 +259,7 @@ def run(cli, folder):
     print(f"{len(cases)} interactive draft cases passed with fake GitHub responses.")
     git("remote", "set-url", "origin", "git@github.com:" + REPO + ".git")
     automatic(cli, folder, env, git, original)
+    check_cart_rule(cli, folder, env, git, original)
 
 
 if __name__ == "__main__":

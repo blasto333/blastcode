@@ -142,7 +142,16 @@ test quote(2, 5) == 10
 
 The proposal is `quantity * price`. Blasto checks the surrounding program, tries the expression and runs the original tests on both targets. A normal build rejects a remaining blank. The [agent guide](docs/language/generation.md) includes the exact JSON request and reply.
 
-Future versions should include the types of local variables, ownership constraints and permitted effects at each blank. Start with executable contracts and property tests. Identify which properties are proved, checked at runtime or only sampled.
+Future versions should include the types of local variables, ownership constraints and permitted effects at each blank. Identify which properties are proved, checked at runtime or only sampled.
+
+### Check a rule before accepting a fix
+
+The source preview after 0.4.0 expands [one empty-cart rule](examples/empty-cart.blasto) into 16 ordinary tests. A call for each price keeps the same reporting, coverage and review path as a handwritten example. This checks every value in a small range. A proof for every allowed input, like those explored in [Rattle](https://github.com/anthropics/rattle#overview), is a separate research question.
+
+- Require one direct call with an independent expected answer. Reject empty ranges, more than 256 generated cases across the program and any hidden tests, and values outside the declared input type.
+- [Compare native and WASI](tests/repair.mjs) on the first and last prices, including a shortcut that fails only on the last one. Attribute each failure to the original line. Keep private cases out of model requests.
+- [Rehearse a draft](tests/draft.py) with a saved suggestion that passes ordinary examples but breaks the rule. Stop before asking for submission. Confirm the corrected draft keeps every check intact.
+- Next, make it easy to save a reviewed case from `explore` as a rule. Keep the expected answer under human control. Measure the cost of wider ranges before increasing the limit.
 
 For larger edits, include only the necessary type definitions, callees' signatures, and minimized examples. Support structured responses when available and a plain-text adapter with strict parsing otherwise. Use stable declaration IDs plus a full source hash to reject stale edits. A model only gets permission to edit the selected subtree.
 

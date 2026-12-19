@@ -89,6 +89,15 @@ async function exercise(command, name, file, replyFile) {
   const apply = command === 'fix'
   await run({ apply, cases: suite.padEnd(16 * 1024) })
   await run({ model: true })
+  // An entire private rule stays local, including its first failing input.
+  const range = 'test for q in 4..6 { ' + call('q') + ' == 0 }'
+  await run({ model: true, cases: range, apply, failure: 'hidden_regression' })
+  await run({ model: true, cases: range.replace('4..6', '0..257'), calls: 0, failure: 'hidden_tests' })
+  if (apply) {
+    const text = source + '\ntest for p in 0..255 { total(p, 0) == 0 }\n'
+    await run({ text, cases: range, model: true, calls: 0, failure: 'hidden_tests' })
+    await run({ cases: 'test for p in 0..2 { total(p, 0) == 0 }' })
+  }
   await run({ apply, replace: overfit, failure: 'hidden_regression' })
   await run({ apply, model: true, replace: overfit, failure: 'hidden_regression' })
   await run({ apply, model: true, change: true, failure: 'stale' })

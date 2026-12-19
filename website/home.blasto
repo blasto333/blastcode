@@ -14,6 +14,7 @@ fn main() {
     print(walkthrough());
     print(examples());
     print(repair());
+    print(compare_rattle());
     print(hosted_models());
     print(server());
     print(install(github, cargo, npm, homebrew, docker));
@@ -279,6 +280,19 @@ fn repair() -> str {
         <div class="pane-head"><span>Try the saved reply</span><button data-copy="replay">Copy command</button></div>
         <pre id="replay" tabindex="0">./target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json</pre>
         <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
+      </div>
+    </section>"""
+}
+
+fn compare_rattle() -> str {
+    """    <section class="wrap split comparison" id="rattle" aria-labelledby="rattle-title">
+      <div>
+        <h2 id="rattle-title">Blasto vs. Rattle</h2>
+        <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
+      </div>
+      <div>
+        <p><strong>An empty cart should cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> lets you prove a rule like that for every allowed input under stated assumptions.</p>
+        <p><strong>Blasto tests the inputs you choose.</strong> In the source preview after 0.4.0, one line checks prices from $0 through $15. If any check fails, Blasto <a href="/docs/#keep-a-rule-during-a-fix">blocks the AI fix</a> before it opens a draft PR.</p>
       </div>
     </section>"""
 }

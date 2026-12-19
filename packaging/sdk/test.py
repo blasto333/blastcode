@@ -20,6 +20,7 @@ def verify_examples(examples, work, run, options):
     assert run("run", examples / "eligibility.blasto") == "true\nAdmit"
 
     assert run("run", examples / "remove-item.blasto") == 'No second item.\n["Milk"]'
+    assert run("test", examples / "empty-cart.blasto") == "17 passed, 0 failed"
     run("build", examples / "pantry.blasto", "-o", "pantry")
     saved = subprocess.check_output([work / "pantry", "Bread"], input='["Milk"]\n',
                                     timeout=10, **options)

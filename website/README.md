@@ -58,6 +58,8 @@ The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` 
 
 The repair panel uses a [separate cart with a bug](../examples/cart.blasto). Switch between the $8 mistake and the $15 fix. The panel illustrates a saved AI suggestion. Run the displayed command from the checkout to check that suggestion offline on native and WebAssembly builds. The [walkthrough](../docs/language/fix.md) explains how to ask a local model for a fresh fix and how to opt in to saving it.
 
+The [Rattle comparison](https://blasto.dev/#rattle) links to a [separate empty cart](../examples/empty-cart.blasto) in the source preview. Run `target/release/blasto test examples/empty-cart.blasto` for one regular test and 16 prices. Keep this count separate from the three tests in the saved repair above.
+
 The walkthrough links to two examples for the latest development checkout. [Browser repair](../examples/browser-repair/) checks a saved suggestion on a local copy. [Alert intake](../examples/alerts/) stores a minimal incident. Neither tool runs on the public site.
 
 ## Language reference and agent files

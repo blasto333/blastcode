@@ -20,6 +20,8 @@ fn main() { print(quote(2, 5)) }
 
 Use one marker per file, as the entire final expression of a helper marked `!pure`. Keep the marker out of comments and strings. Include at least one direct test with literal arguments. Every test in the file needs a literal expected value, so changing the helper cannot also change its expected answer.
 
+In the source preview after 0.4.0, a [test range](https://blasto.dev/docs/#test-a-rule-across-several-prices) also supplies examples. Each public case for the selected helper goes into the request. Keep private rules in `--hidden-tests`. A model request larger than 64 KiB is rejected before it is sent.
+
 ## Request an answer
 
 From the checkout root, use Rust 1.88+, Cargo and Node.js 22+. For verification, install the WebAssembly target with `rustup target add wasm32-wasip1` and have a native linker available.

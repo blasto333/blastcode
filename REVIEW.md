@@ -26,6 +26,15 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## A rule that stays in place during a repair
+
+In the source preview after 0.4.0, run `target/release/blasto test examples/empty-cart.blasto`. Two $2 mugs cost $4. Adding the numbers also gives $4. The [empty-cart rule](docs/language/syntax.md#test-a-rule-across-several-prices) catches that mistake. It checks every whole-dollar price from $0 through $15.
+
+- [The compiler](src/frontend/test_ranges.rs) turns each value into a concrete test before building the program. This keeps the same test and repair paths. It adds no loop to the app. Each failure shows its inputs and the line where the rule starts. The expected value can use the range number, never a calculation being repaired.
+- [Native and WASI](tests/repair.mjs) agreed on the 17 calls and all 15 failures in a broken copy. A shortcut failed only at $15. A correct saved answer passed all 17 checks. [The draft test](tests/draft.py) also rejected a suggestion that passed three ordinary tests and two extra tests. The correct simulated draft preserved the rule. No model or real GitHub draft was needed for this test.
+- Reject empty ranges, out-of-range argument types and more than 256 generated cases in the combined source. [Private rules](tests/hidden.mjs) use the same limit and stay out of model requests. Do not put secrets in inline tests.
+- [Rattle](https://github.com/anthropics/rattle#overview) inspired the comparison with formal contracts. Blasto supplies evidence for the selected inputs. It makes no proof or speed comparison. Next, help the developer turn a small failing example into a reusable rule.
+
 ## One template syntax for Blasto pages
 
 The [ticket desk](examples/browser/page.blasto) builds both sets of headings with one template. The `cgi` flag selects the price path at build time. Both builds ship the same JavaScript and keep Blasto source out of the public directory. The [hosting check](examples/browser/test-hosting.py) compares native and WebAssembly pages, including the escaped text and the exact price path.

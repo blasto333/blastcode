@@ -13,9 +13,9 @@ const patch = JSON.parse(recorded)
 const revision = text => createHash('sha256').update(text).digest('hex')
 const cwd = mkdtempSync(join(tmpdir(), 'blasto repair-'))
 
-function run(command, text, { reply, target, fails = false, coverage = false, doc = false } = {}) {
+function run(command, text, { reply, target, fails = false, coverage = false, doc = false, helper = 'due' } = {}) {
   const args = [command, 'price.blasto', '--json']
-  if (command === 'replay' || command === 'generate') args.push('--function', 'due')
+  if (command === 'replay' || command === 'generate') args.push('--function', helper)
   if (target) args.push('--target', target)
   if (coverage) args.push('--coverage', '--release')
   if (doc) args.push('--doc')
@@ -154,6 +154,34 @@ try {
   const impact = affected('cart.total')
   assert.deepEqual(impact.callers, [{ name: 'invoice.total', line: 2 }, { name: 'main', line: 5 }])
   assert.deepEqual(impact.tests, [{ number: 1, line: 6 }, { number: 2, line: 7 }])
+  // Adding and multiplying both give four. Only the rule catches the bug.
+  const rule = [
+    'fn total(price: u32, quantity: u32) -> u32 !pure { price + quantity }',
+    'test total(2, 2) == 4',
+    'test for price in 0..16 { total(price, 0) == 0 }',
+    'fn main() {}'
+  ].join('\n')
+  const report = run('test', rule, { fails: true, coverage: true })
+  assert.deepEqual(run('test', rule, { fails: true, coverage: true, target: 'wasm32-wasip1' }), report)
+  assert.equal(report.tests, 17)
+  assert.deepEqual(report.coverage.calls, { total: 17 })
+  assert.deepEqual(report.failures, Array.from({ length: 15 }, (_, i) => ({
+    line: 3, expr: `total(${i + 1}, 0)`, got: String(i + 1), want: '0'
+  })))
+  writeFileSync(join(cwd, 'cart.blasto'), rule)
+  assert.deepEqual(affected('total').tests, Array.from({ length: 17 }, (_, i) =>
+    ({ number: i + 1, line: i === 0 ? 2 : 3 })))
+
+  const repair = (replace, fails = false) => run('replay', rule, {
+    helper: 'total', fails, reply: JSON.stringify({ id: 'total.body', rev: revision(rule), replace })
+  })
+  // This reply passes the original example and every empty cart except the last.
+  assert.equal(repair('price * quantity + price / 15', true).code, 'regression')
+  const verified = repair('price * quantity')
+  assert.deepEqual(verified.failure, report.failures[0])
+  assert.equal(verified.tests, 17)
+  assert.equal(verified.applied, false)
+
   // Compare the complete compact JSON, including escaped text and field order.
   const tea = { name: '"Tea"/☕\n', price: 4, sale: true }
   const pie = { name: 'Pie', price: 5, sale: false }

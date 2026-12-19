@@ -549,6 +549,40 @@ fn main() {
 
 Write `test left == right` outside functions. The semicolon is optional. Both values must have the same type. The outer `==` separates the actual and expected values. Wrap a separate equality in parentheses, as in `test (2 == 3) == false`. Other comparisons work directly, as in `test 2 < 3 == true`.
 
+## Test a rule across several prices
+
+**Source preview after 0.4.0.** If you buy nothing, the cart should cost $0. The [empty cart example](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) checks that rule for 16 prices.
+
+```blasto
+/// A cart with no items costs nothing.
+fn total(price: u32, quantity: u32) -> u32 !pure {
+    price * quantity
+}
+
+test total(2, 2) == 4
+test for price in 0..16 {
+    total(price, 0) == 0
+}
+
+fn main() {
+    print(total(5, 0))
+}
+```
+
+```output
+0
+```
+
+Run `target/release/blasto test examples/empty-cart.blasto`. Expect `17 passed, 0 failed`. The first test checks two $2 items. The rule checks the empty cart once for each whole-dollar price from $0 through $15. The end of `0..16` is left out.
+
+In a copy, change `price * quantity` to `price + quantity`. Two plus two still gives four. The first empty cart that fails is `total(1, 0)`. Blasto shows which calls failed and points back to the rule. A [suggested fix](https://blasto.dev/docs/#keep-a-rule-during-a-fix) must pass every case. The checks cover the prices you chose. They say nothing about $16 or higher.
+
+### Limits for test ranges
+
+- Use one direct call to a helper in this file. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number or a boolean. Use ordinary tests for strings and calculations. Keep the comparison within 512 bytes.
+- Use two nonnegative whole numbers that fit in `u64`. The end must be greater than the start. Every call and answer must fit the helper’s types. All ranges together can produce up to 256 cases, including any hidden ranges. Ordinary tests do not count toward this limit.
+- Each value counts as one test in `test --json`, `test --coverage` and `doc --affected`. Run `test` to check the range. `test --doc` runs examples in comments separately. Like other tests, a range adds no work to a running app.
+
 ## Group helpers with namespaces
 
 **Latest source after 0.4.0 only.** Two books cost $10. With delivery, the bill comes to $12. In [totals.blasto](https://github.com/blasto333/blasto/blob/main/examples/totals.blasto), both helpers use the short name `total`. The part before the dot tells you which total you’re asking for.
@@ -776,7 +810,10 @@ binding = "let" [ "mut" ] name "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
 list_start = "[" "]" | "json.decode" "(" expr ")"
 print   = "print" "(" expr ")"
-test    = "test" side "==" side [ ";" ]
+test    = "test" side "==" side [ ";" ] | range_test
+range_test = "test" "for" name "in" decimal ".." decimal "{"
+             helper_name "(" value { "," value } ")" "==" value [ ";" ] "}" [ ";" ]
+value   = range variable | decimal | "true" | "false"
 side    = side_and { "||" side_and }
 side_and = side_cmp { "&&" side_cmp }
 side_cmp = sum [ other sum ]
