@@ -1,0 +1,1271 @@
+{
+  "attempts": 432,
+  "controls": 48,
+  "runs": 288,
+  "models": {
+    "qwen05": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "pool_fee"
+          ],
+          "failures": {
+            "output": 7
+          },
+          "prompt_tokens": 819,
+          "completion_tokens": 24
+        },
+        "write": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "beads"
+          ],
+          "failures": {
+            "build": 3,
+            "runtime": 1,
+            "output": 1,
+            "structure": 2
+          },
+          "prompt_tokens": 1521,
+          "completion_tokens": 408,
+          "built": 5,
+          "cases": 40,
+          "passed": 15,
+          "behavior": 3,
+          "behavior_ids": [
+            "beads",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [
+            "supply_gap"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1802,
+          "completion_tokens": 396,
+          "built": 7,
+          "cases": 40,
+          "passed": 18,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 740,
+          "completion_tokens": 35,
+          "gained": [],
+          "lost": [
+            "pool_fee"
+          ]
+        },
+        "write": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "beads",
+            "fence",
+            "pool_fee"
+          ],
+          "failures": {
+            "output": 2,
+            "structure": 3
+          },
+          "prompt_tokens": 1331,
+          "completion_tokens": 250,
+          "built": 8,
+          "cases": 40,
+          "passed": 34,
+          "behavior": 6,
+          "behavior_ids": [
+            "beads",
+            "fence",
+            "pool_fee",
+            "stairs",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "fence",
+            "pool_fee"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1596,
+          "completion_tokens": 304,
+          "built": 8,
+          "cases": 40,
+          "passed": 19,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "pool_fee"
+          ],
+          "failures": {
+            "output": 7
+          },
+          "prompt_tokens": 795,
+          "completion_tokens": 26,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "beads",
+            "fence",
+            "pool_fee"
+          ],
+          "failures": {
+            "runtime": 1,
+            "output": 2,
+            "structure": 2
+          },
+          "prompt_tokens": 1473,
+          "completion_tokens": 369,
+          "built": 8,
+          "cases": 40,
+          "passed": 27,
+          "behavior": 5,
+          "behavior_ids": [
+            "beads",
+            "fence",
+            "pool_fee",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "fence",
+            "pool_fee"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1754,
+          "completion_tokens": 379,
+          "built": 8,
+          "cases": 40,
+          "passed": 18,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "smol036": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 903,
+          "completion_tokens": 42
+        },
+        "write": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "header": 8
+          },
+          "prompt_tokens": 1632,
+          "completion_tokens": 240,
+          "built": 0,
+          "cases": 40,
+          "passed": 0,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1937,
+          "completion_tokens": 328,
+          "built": 0,
+          "cases": 40,
+          "passed": 0,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 796,
+          "completion_tokens": 44,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "syntax": 4,
+            "output": 1,
+            "structure": 1,
+            "outside_subset": 2
+          },
+          "prompt_tokens": 1410,
+          "completion_tokens": 304,
+          "built": 2,
+          "cases": 40,
+          "passed": 5,
+          "behavior": 1,
+          "behavior_ids": [
+            "stairs"
+          ],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1686,
+          "completion_tokens": 273,
+          "built": 8,
+          "cases": 40,
+          "passed": 19,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 871,
+          "completion_tokens": 43,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "header": 3,
+            "outside_subset": 3,
+            "build": 1,
+            "output": 1
+          },
+          "prompt_tokens": 1568,
+          "completion_tokens": 268,
+          "built": 1,
+          "cases": 40,
+          "passed": 1,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1873,
+          "completion_tokens": 293,
+          "built": 6,
+          "cases": 40,
+          "passed": 11,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "llama1": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "supply_gap"
+          ],
+          "failures": {
+            "output": 7
+          },
+          "prompt_tokens": 831,
+          "completion_tokens": 19
+        },
+        "write": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "header": 4,
+            "build": 3,
+            "structure": 1
+          },
+          "prompt_tokens": 1504,
+          "completion_tokens": 350,
+          "built": 1,
+          "cases": 40,
+          "passed": 5,
+          "behavior": 1,
+          "behavior_ids": [
+            "delivery"
+          ],
+          "disagreement": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1781,
+          "completion_tokens": 316,
+          "built": 5,
+          "cases": 40,
+          "passed": 7,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 2,
+          "failed": 6,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap"
+          ],
+          "failures": {
+            "output": 6
+          },
+          "prompt_tokens": 777,
+          "completion_tokens": 19,
+          "gained": [
+            "pool_fee"
+          ],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "fence",
+            "pool_fee",
+            "stairs",
+            "copies"
+          ],
+          "failures": {
+            "output": 2,
+            "structure": 2
+          },
+          "prompt_tokens": 1361,
+          "completion_tokens": 330,
+          "built": 8,
+          "cases": 40,
+          "passed": 32,
+          "behavior": 6,
+          "behavior_ids": [
+            "fence",
+            "pool_fee",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies",
+            "fence",
+            "pool_fee",
+            "stairs"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1624,
+          "completion_tokens": 298,
+          "built": 8,
+          "cases": 40,
+          "passed": 21,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "supply_gap"
+          ],
+          "failures": {
+            "output": 7
+          },
+          "prompt_tokens": 807,
+          "completion_tokens": 19,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 2,
+          "failed": 6,
+          "correct_ids": [
+            "pool_fee",
+            "stairs"
+          ],
+          "failures": {
+            "output": 4,
+            "runtime": 1,
+            "structure": 1
+          },
+          "prompt_tokens": 1456,
+          "completion_tokens": 389,
+          "built": 8,
+          "cases": 40,
+          "passed": 17,
+          "behavior": 3,
+          "behavior_ids": [
+            "pool_fee",
+            "stairs",
+            "delivery"
+          ],
+          "disagreement": [],
+          "gained": [
+            "pool_fee",
+            "stairs"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1733,
+          "completion_tokens": 303,
+          "built": 8,
+          "cases": 40,
+          "passed": 19,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "llama3": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "delivery"
+          ],
+          "failures": {
+            "output": 5
+          },
+          "prompt_tokens": 831,
+          "completion_tokens": 18
+        },
+        "write": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "pool_fee",
+            "stairs",
+            "class_size"
+          ],
+          "failures": {
+            "output": 3,
+            "runtime": 1,
+            "build": 1
+          },
+          "prompt_tokens": 1504,
+          "completion_tokens": 485,
+          "built": 7,
+          "cases": 40,
+          "passed": 20,
+          "behavior": 3,
+          "behavior_ids": [
+            "pool_fee",
+            "stairs",
+            "class_size"
+          ],
+          "disagreement": [
+            "supply_gap"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "class_size"
+          ],
+          "failures": {
+            "not_exact": 7
+          },
+          "prompt_tokens": 1781,
+          "completion_tokens": 358,
+          "built": 3,
+          "cases": 40,
+          "passed": 10,
+          "behavior": 1,
+          "behavior_ids": [
+            "class_size"
+          ],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 2,
+          "failed": 6,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap"
+          ],
+          "failures": {
+            "output": 6
+          },
+          "prompt_tokens": 777,
+          "completion_tokens": 20,
+          "gained": [],
+          "lost": [
+            "delivery"
+          ]
+        },
+        "write": {
+          "total": 8,
+          "correct": 5,
+          "failed": 3,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery"
+          ],
+          "failures": {
+            "output": 1,
+            "outside_subset": 1,
+            "structure": 1
+          },
+          "prompt_tokens": 1361,
+          "completion_tokens": 388,
+          "built": 7,
+          "cases": 40,
+          "passed": 30,
+          "behavior": 6,
+          "behavior_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies",
+            "delivery",
+            "supply_gap"
+          ],
+          "lost": [
+            "class_size"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "failures": {
+            "not_exact": 4
+          },
+          "prompt_tokens": 1624,
+          "completion_tokens": 353,
+          "built": 8,
+          "cases": 40,
+          "passed": 28,
+          "behavior": 4,
+          "behavior_ids": [
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies",
+            "delivery",
+            "stairs"
+          ],
+          "lost": []
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 5,
+          "failed": 3,
+          "correct_ids": [
+            "fence",
+            "pool_fee",
+            "supply_gap",
+            "delivery",
+            "class_size"
+          ],
+          "failures": {
+            "output": 3
+          },
+          "prompt_tokens": 807,
+          "completion_tokens": 18,
+          "gained": [
+            "class_size",
+            "fence"
+          ],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 6,
+          "failed": 2,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "failures": {
+            "output": 2
+          },
+          "prompt_tokens": 1456,
+          "completion_tokens": 477,
+          "built": 8,
+          "cases": 40,
+          "passed": 32,
+          "behavior": 6,
+          "behavior_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies",
+            "delivery",
+            "supply_gap"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "supply_gap",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "failures": {
+            "not_exact": 4
+          },
+          "prompt_tokens": 1733,
+          "completion_tokens": 351,
+          "built": 7,
+          "cases": 40,
+          "passed": 21,
+          "behavior": 4,
+          "behavior_ids": [
+            "supply_gap",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies",
+            "delivery",
+            "supply_gap"
+          ],
+          "lost": []
+        }
+      }
+    },
+    "qwen15": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies"
+          ],
+          "failures": {
+            "output": 4
+          },
+          "prompt_tokens": 819,
+          "completion_tokens": 22
+        },
+        "write": {
+          "total": 8,
+          "correct": 5,
+          "failed": 3,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "class_size"
+          ],
+          "failures": {
+            "output": 2,
+            "build": 1
+          },
+          "prompt_tokens": 1521,
+          "completion_tokens": 417,
+          "built": 7,
+          "cases": 40,
+          "passed": 29,
+          "behavior": 5,
+          "behavior_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "class_size"
+          ],
+          "disagreement": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "fence",
+            "supply_gap",
+            "copies"
+          ],
+          "failures": {
+            "not_exact": 5
+          },
+          "prompt_tokens": 1802,
+          "completion_tokens": 345,
+          "built": 7,
+          "cases": 40,
+          "passed": 27,
+          "behavior": 3,
+          "behavior_ids": [
+            "fence",
+            "supply_gap",
+            "copies"
+          ],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies"
+          ],
+          "failures": {
+            "output": 4
+          },
+          "prompt_tokens": 740,
+          "completion_tokens": 22,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 8,
+          "failed": 0,
+          "correct_ids": [
+            "beads",
+            "fence",
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "failures": {},
+          "prompt_tokens": 1331,
+          "completion_tokens": 278,
+          "built": 8,
+          "cases": 40,
+          "passed": 40,
+          "behavior": 8,
+          "behavior_ids": [
+            "beads",
+            "fence",
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "beads",
+            "delivery",
+            "fence"
+          ],
+          "lost": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 2,
+          "failed": 6,
+          "correct_ids": [
+            "supply_gap",
+            "copies"
+          ],
+          "failures": {
+            "not_exact": 6
+          },
+          "prompt_tokens": 1596,
+          "completion_tokens": 306,
+          "built": 8,
+          "cases": 40,
+          "passed": 28,
+          "behavior": 3,
+          "behavior_ids": [
+            "supply_gap",
+            "stairs",
+            "copies"
+          ],
+          "disagreement": [],
+          "gained": [],
+          "lost": [
+            "fence"
+          ]
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "pool_fee",
+            "supply_gap",
+            "stairs",
+            "copies"
+          ],
+          "failures": {
+            "output": 4
+          },
+          "prompt_tokens": 795,
+          "completion_tokens": 22,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "fence",
+            "pool_fee",
+            "stairs",
+            "copies"
+          ],
+          "failures": {
+            "output": 1,
+            "runtime": 1,
+            "structure": 2
+          },
+          "prompt_tokens": 1473,
+          "completion_tokens": 367,
+          "built": 8,
+          "cases": 40,
+          "passed": 33,
+          "behavior": 6,
+          "behavior_ids": [
+            "fence",
+            "pool_fee",
+            "stairs",
+            "copies",
+            "delivery",
+            "class_size"
+          ],
+          "disagreement": [],
+          "gained": [
+            "fence"
+          ],
+          "lost": [
+            "class_size",
+            "supply_gap"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 3,
+          "failed": 5,
+          "correct_ids": [
+            "fence",
+            "supply_gap",
+            "copies"
+          ],
+          "failures": {
+            "not_exact": 5
+          },
+          "prompt_tokens": 1754,
+          "completion_tokens": 329,
+          "built": 8,
+          "cases": 40,
+          "passed": 32,
+          "behavior": 4,
+          "behavior_ids": [
+            "fence",
+            "supply_gap",
+            "stairs",
+            "copies"
+          ],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "smol17": {
+      "blasto": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 903,
+          "completion_tokens": 28
+        },
+        "write": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "beads",
+            "fence",
+            "supply_gap",
+            "class_size"
+          ],
+          "failures": {
+            "header": 2,
+            "build": 1,
+            "outside_subset": 1
+          },
+          "prompt_tokens": 1632,
+          "completion_tokens": 361,
+          "built": 4,
+          "cases": 40,
+          "passed": 20,
+          "behavior": 4,
+          "behavior_ids": [
+            "beads",
+            "fence",
+            "supply_gap",
+            "class_size"
+          ],
+          "disagreement": []
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1937,
+          "completion_tokens": 210,
+          "built": 3,
+          "cases": 40,
+          "passed": 9,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": []
+        }
+      },
+      "python": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 8
+          },
+          "prompt_tokens": 796,
+          "completion_tokens": 29,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "syntax": 4,
+            "header": 3,
+            "output": 1
+          },
+          "prompt_tokens": 1410,
+          "completion_tokens": 111,
+          "built": 1,
+          "cases": 40,
+          "passed": 3,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": [
+            "beads",
+            "class_size",
+            "fence",
+            "supply_gap"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 1,
+          "failed": 7,
+          "correct_ids": [
+            "stairs"
+          ],
+          "failures": {
+            "not_exact": 7
+          },
+          "prompt_tokens": 1686,
+          "completion_tokens": 234,
+          "built": 7,
+          "cases": 40,
+          "passed": 19,
+          "behavior": 1,
+          "behavior_ids": [
+            "stairs"
+          ],
+          "disagreement": [],
+          "gained": [
+            "stairs"
+          ],
+          "lost": []
+        }
+      },
+      "rust": {
+        "read": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "output": 7,
+            "unfinished": 1
+          },
+          "prompt_tokens": 871,
+          "completion_tokens": 56,
+          "gained": [],
+          "lost": []
+        },
+        "write": {
+          "total": 8,
+          "correct": 4,
+          "failed": 4,
+          "correct_ids": [
+            "beads",
+            "fence",
+            "supply_gap",
+            "copies"
+          ],
+          "failures": {
+            "output": 3,
+            "structure": 1
+          },
+          "prompt_tokens": 1568,
+          "completion_tokens": 454,
+          "built": 8,
+          "cases": 40,
+          "passed": 31,
+          "behavior": 5,
+          "behavior_ids": [
+            "beads",
+            "fence",
+            "supply_gap",
+            "copies",
+            "delivery"
+          ],
+          "disagreement": [],
+          "gained": [
+            "copies"
+          ],
+          "lost": [
+            "class_size"
+          ]
+        },
+        "repair": {
+          "total": 8,
+          "correct": 0,
+          "failed": 8,
+          "correct_ids": [],
+          "failures": {
+            "not_exact": 8
+          },
+          "prompt_tokens": 1873,
+          "completion_tokens": 284,
+          "built": 6,
+          "cases": 40,
+          "passed": 14,
+          "behavior": 0,
+          "behavior_ids": [],
+          "disagreement": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    }
+  }
+}

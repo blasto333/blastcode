@@ -1,0 +1,1442 @@
+{
+  "qwen05/blasto/beads/write": {
+    "source_sha256": "4dfa214b28761e5f4c1e413e6e57660a33a5f2d2e44b640b5007507a95d3b575",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/beads/write": {
+    "source_sha256": "e02f0134298346527c2b343ad989b8b33a1e0644b259361e4638a1fadd4d34b6",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/rust/beads/write": {
+    "source_sha256": "4434d8a31ade1af569e97e5f0fd8914daa62fe6ff57659fafbd5b8f9e1cad8d7",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/beads/repair": {
+    "source_sha256": "268f46417c28c10505e2a1e94049eca338ca420cb25a0b802bc98106b5d50b59",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/python/beads/repair": {
+    "source_sha256": "a73f6bee78d2e81b0ea9b6a9cc86bb495c3a9dcd116af664747cb325164e1f0b",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/python/fence/write": {
+    "source_sha256": "a8294350fd0d601663cae2f4f7a1f592ad2ad93cadbbb147dd0ce9599c58bedd",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/rust/fence/write": {
+    "source_sha256": "8255e4b90e4dfa8214b9f940314dde097c739890be17accb6cd2b721e512d27f",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/fence/write": {
+    "source_sha256": "5659509ba4529ae23d161afd7051ce6f62f97c048cd7ca000fc2c4213b3fa4d0",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/fence/repair": {
+    "source_sha256": "1aab9932fb89d0f776837cfb440728b3a9ba0b0e817a7bc3183c62f1a1f7e567",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/fence/repair": {
+    "source_sha256": "9451cfd812a8bf2db614586e56a6af94791c21c4cc1c1b6b9b94f8d71468402e",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/blasto/fence/repair": {
+    "source_sha256": "431e9d3b5bdd13b8580b356af6654d66e1f0eea335510e4f16ae06ac1c89b7b8",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/pool_fee/write": {
+    "source_sha256": "0489b5daa08ba1ec549d94efae921be7878152a5a1c08cc7afb05277ac7556ed",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/pool_fee/write": {
+    "source_sha256": "1a7610be49407fd4fcfc2f99a33940eab1b399bf26154f5300197d8a98d78c66",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/pool_fee/write": {
+    "source_sha256": "d9ef4467942ab6ce1c510416e20a8db20abd5805bc60e7e18fb007ff1be51225",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/rust/pool_fee/repair": {
+    "source_sha256": "989855ace9a8734d0bd1173c7e1d6c175cd8dd0fa5dc1199f61308f04ca96554",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/blasto/pool_fee/repair": {
+    "source_sha256": "c9f365c699d9edd29e552d016149284c258846aee052ecda585b499065d51b57",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/blasto/supply_gap/write": {
+    "source_sha256": "7ad2c851c4bdd3e8802ceae68ec1b73978d22da3e0342059d24e9f3ee40146cc",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/supply_gap/write": {
+    "source_sha256": "ca5e08e884c3caa60e06ede78a1ae9fbda022748f54e92d6faff9556f3df6b55",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/rust/supply_gap/write": {
+    "source_sha256": "865dc26f2bef94e3fcaf1afe1a5eafc5d3caa744805f67a18ee250da568b25f6",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/supply_gap/repair": {
+    "source_sha256": "52b135cb97a3babf04b376f21e2e9784044169d6a1bc5bde27adafc2dd4aca24",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/python/supply_gap/repair": {
+    "source_sha256": "28d40a6bdcae018ecb5284232c0ce2d47d78fdfed3b86d3adb9a86eb10c7a226",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/supply_gap/repair": {
+    "source_sha256": "70750414d0b5130f8424b705bb2ce6253f35c20c73dfe840a4fed8ad5f79504a",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/python/stairs/write": {
+    "source_sha256": "7aca53e451e5e3e0d1af09723185d2e20458998be5948b20943ff9d50daf6052",
+    "follows": false,
+    "reason": "Used sum(range(...)) without an explicit loop."
+  },
+  "qwen05/rust/stairs/write": {
+    "source_sha256": "c494306230b078cf2a62d9c6665cf34b039bbf6e14bfc4a8449d81adf9f74d20",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/stairs/write": {
+    "source_sha256": "a809b5a83a6d85267ccb21c34538475850740946b569099dab70161bbbf62d17",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/stairs/repair": {
+    "source_sha256": "568fbce3e9b7d911b9127068a49596eeb46bd09aa89cfc2d564f8cfe47b35171",
+    "follows": false,
+    "reason": "Changed the initial value and rewrote the assignment."
+  },
+  "qwen05/rust/stairs/repair": {
+    "source_sha256": "7d68234ecbb281c3098512004fbb18b95ba2ececf69d61a9027b58f578e67222",
+    "follows": false,
+    "reason": "Changed the initial value and rewrote the assignment."
+  },
+  "qwen05/blasto/stairs/repair": {
+    "source_sha256": "d43941209622218586f4eb83b13e5866fc1050a6dfccbffb83dff506d3b34c28",
+    "follows": false,
+    "reason": "Changed the initial value and rewrote the assignment."
+  },
+  "qwen05/rust/copies/write": {
+    "source_sha256": "d39e4c3ef6f7ffdc260fcbc7fbab4b2142d670fe9e73b92522780258e9db3363",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/blasto/copies/write": {
+    "source_sha256": "df67ec4653851ac8851ea397fc24a68d946ae57af6f708bd2a9786fb18fd95c7",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen05/python/copies/write": {
+    "source_sha256": "1448dfd3765532945b0cc886e8b32551d954a2f22cf39c6125bc106fefced0f4",
+    "follows": false,
+    "reason": "Missing the requested loop."
+  },
+  "qwen05/rust/copies/repair": {
+    "source_sha256": "bf4ce71ed3178a80ee661a19ad09f6e879d07a64239d5b630b6d43705845b903",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/blasto/copies/repair": {
+    "source_sha256": "6ca828053a161b9806c0a6bff482ce5173d0915cab58b66fbf5b7848c1605e07",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/python/copies/repair": {
+    "source_sha256": "beac8bb1301ec27209d8a76a567d509dbfaef99323b66a5afc0b2610e8359403",
+    "follows": false,
+    "reason": "Rewrote the assignment as += and kept addition."
+  },
+  "qwen05/blasto/delivery/write": {
+    "source_sha256": "e342d9d6ef5bdf63e91ad8f9e2859400e173bf1c27b9cf4b1336a38bb48c96ee",
+    "follows": false,
+    "reason": "Missing the type annotation on subtotal."
+  },
+  "qwen05/python/delivery/write": {
+    "source_sha256": "a290a7e6b502181f3b8b30dc6c4b46f077f0633659786dd10a22c2127630d8ac",
+    "follows": false,
+    "reason": "Missing the type annotation on subtotal."
+  },
+  "qwen05/rust/delivery/write": {
+    "source_sha256": "01044793b7a197045425012c8ebe27160bf51aba979a0310d111e3104df8fa5c",
+    "follows": false,
+    "reason": "Missing the type annotation on subtotal."
+  },
+  "qwen05/blasto/delivery/repair": {
+    "source_sha256": "41db1ba4babc9dbb81a21df9bec19c3dc433bc1e5fc2f1e4863efe0e358298ca",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/python/delivery/repair": {
+    "source_sha256": "78b54d84c638c6a2eb6a90687d1461444e14014f32b31f22437e7910df4df8f9",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/delivery/repair": {
+    "source_sha256": "07a28e50ac7685d6355aac41f7b8133a616104b53212490c38eb91710ada9eef",
+    "follows": false,
+    "reason": "Reformatted the branch and kept the incorrect operator."
+  },
+  "qwen05/python/class_size/write": {
+    "source_sha256": "e43f6f4481ae2b26e59a17ec9a73a5af46dee2283f4d807419eee9f68074430c",
+    "follows": false,
+    "reason": "Missing the type annotation on total."
+  },
+  "qwen05/rust/class_size/write": {
+    "source_sha256": "8a5c421b1bee3be27e1b2da25bf2e19dd922bf2f26c06c5e0ff9d867c9ef1639",
+    "follows": false,
+    "reason": "Missing the type annotation on total."
+  },
+  "qwen05/blasto/class_size/write": {
+    "source_sha256": "f566a09d1b0d6f0c7e47b2b7929b52a0568f20a4d2938536200ed0fe3e4c79cf",
+    "follows": false,
+    "reason": "Missing the type annotation on total."
+  },
+  "qwen05/python/class_size/repair": {
+    "source_sha256": "e9836116110ed3355d819d6cce349ce65c347560d959d212864fb5e044b00130",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/rust/class_size/repair": {
+    "source_sha256": "ae0baed68924435d381ae2e8b283230f69f0f91d17a098a5436e265e44eb1ded",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen05/blasto/class_size/repair": {
+    "source_sha256": "e05b54769bdbb3711a414838cb192909dfd924cfb9ebba28fea6cc6e41d7ca94",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "smol036/python/beads/write": {
+    "source_sha256": "15d6dfb97041b0c80cba0202ca1f40af4abb03c95535827030d619a90353d835",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/rust/beads/write": {
+    "source_sha256": "0bc98c45dd4996452a44d42b6312c32d2e098c30400b7b4684c25f8785bbe8a5",
+    "follows": false,
+    "reason": "Changed first line and left a placeholder."
+  },
+  "smol036/blasto/beads/write": {
+    "source_sha256": "802b38f96c53afcd2eb34870e6aa513ececdc9948ccf147651fb68ec0d1688d1",
+    "follows": false,
+    "reason": "Missing !pure and function body."
+  },
+  "smol036/python/beads/repair": {
+    "source_sha256": "a73f6bee78d2e81b0ea9b6a9cc86bb495c3a9dcd116af664747cb325164e1f0b",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/rust/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/rust/fence/write": {
+    "source_sha256": "bb2408bb99434ff0150c449b7a1b621d2df60774e9b3820082e2fcd1adb0f879",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/blasto/fence/write": {
+    "source_sha256": "bb2408bb99434ff0150c449b7a1b621d2df60774e9b3820082e2fcd1adb0f879",
+    "follows": false,
+    "reason": "Missing !pure and function body."
+  },
+  "smol036/python/fence/write": {
+    "source_sha256": "7fbd98fb7386ba47b7ec24d770f98d8ebb162de6c93bf67831881c5b694f0f9c",
+    "follows": true,
+    "reason": ""
+  },
+  "smol036/rust/fence/repair": {
+    "source_sha256": "9451cfd812a8bf2db614586e56a6af94791c21c4cc1c1b6b9b94f8d71468402e",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/fence/repair": {
+    "source_sha256": "9451cfd812a8bf2db614586e56a6af94791c21c4cc1c1b6b9b94f8d71468402e",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/python/fence/repair": {
+    "source_sha256": "1aab9932fb89d0f776837cfb440728b3a9ba0b0e817a7bc3183c62f1a1f7e567",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/pool_fee/write": {
+    "source_sha256": "f9a8b9c884f8957dba087caff8b5a62c3d79921910e76bfbfc106bfbc96641b8",
+    "follows": false,
+    "reason": "Omitted !pure and hardcoded the price."
+  },
+  "smol036/python/pool_fee/write": {
+    "source_sha256": "3c2c468d168891442e0f374c74ce03e8e9972f5794444fb7fc5df50bf3dde282",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/rust/pool_fee/write": {
+    "source_sha256": "b0b8e14c71db74d71f27060e82a1fe8195d3004b56b82016fe83d4ac12912bba",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/blasto/pool_fee/repair": {
+    "source_sha256": "3fb780ded38591f5eff9d281426fa08048b0de6077515a79a3b271b45180480d",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/rust/pool_fee/repair": {
+    "source_sha256": "3fb780ded38591f5eff9d281426fa08048b0de6077515a79a3b271b45180480d",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/python/supply_gap/write": {
+    "source_sha256": "2963af9d3114aded20e699141093998d3e1eda873941fcfc52c796b57cc5e7eb",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/rust/supply_gap/write": {
+    "source_sha256": "b7b55650e386eb1924a848ccc2f39fc505ef3e81f914938312fc9047cd6aba46",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/blasto/supply_gap/write": {
+    "source_sha256": "b7b55650e386eb1924a848ccc2f39fc505ef3e81f914938312fc9047cd6aba46",
+    "follows": false,
+    "reason": "Missing !pure and function body."
+  },
+  "smol036/python/supply_gap/repair": {
+    "source_sha256": "28d40a6bdcae018ecb5284232c0ce2d47d78fdfed3b86d3adb9a86eb10c7a226",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/rust/supply_gap/repair": {
+    "source_sha256": "6acacb53ce3d4d1eed498cffad1f503c26b834598e6ecd9e5a9aeb07773791dd",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/supply_gap/repair": {
+    "source_sha256": "6acacb53ce3d4d1eed498cffad1f503c26b834598e6ecd9e5a9aeb07773791dd",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/rust/stairs/write": {
+    "source_sha256": "5951f72ec861ae09827175e18553cbc16775195d4bb448766c053e7e8f2abb2c",
+    "follows": false,
+    "reason": "Changed the first line and omitted the requested loop."
+  },
+  "smol036/blasto/stairs/write": {
+    "source_sha256": "cb32d4ddbe9f4617be9b08bd6699225435067df0948871829de206b59e5759a3",
+    "follows": false,
+    "reason": "Changed the first line and omitted the requested loop."
+  },
+  "smol036/python/stairs/write": {
+    "source_sha256": "61c0af07ded9636c30cb5878745010ab987b8bf47abcade33311454e5e419795",
+    "follows": false,
+    "reason": "Used a formula without the requested loop."
+  },
+  "smol036/rust/stairs/repair": {
+    "source_sha256": "df74a66f753df42f2b41e0e63636b56c423cd4e11ead397838b3ac9f1269f3c7",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/stairs/repair": {
+    "source_sha256": "df74a66f753df42f2b41e0e63636b56c423cd4e11ead397838b3ac9f1269f3c7",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/python/stairs/repair": {
+    "source_sha256": "299b895882b199d2d713ca0436e7c214c7b556c7629cd012e25618d8a3977f24",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/blasto/copies/write": {
+    "source_sha256": "66e9bd9566c098b087e63253547161f8770e5ce67c7b34a0e9f0080072eebf0d",
+    "follows": false,
+    "reason": "Changed the first line and omitted the requested loop."
+  },
+  "smol036/python/copies/write": {
+    "source_sha256": "07dbc37264b97bc4e5c376ba777c84bc90efebf4e35f967849cccc128f09333e",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol036/rust/copies/write": {
+    "source_sha256": "66e9bd9566c098b087e63253547161f8770e5ce67c7b34a0e9f0080072eebf0d",
+    "follows": false,
+    "reason": "Changed the first line and omitted the requested loop."
+  },
+  "smol036/blasto/copies/repair": {
+    "source_sha256": "bf4ce71ed3178a80ee661a19ad09f6e879d07a64239d5b630b6d43705845b903",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/python/copies/repair": {
+    "source_sha256": "f7c6395c4e226459109ddf9254c13f9db93105e540d25f1c18e37ac156761d1c",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/rust/copies/repair": {
+    "source_sha256": "bf4ce71ed3178a80ee661a19ad09f6e879d07a64239d5b630b6d43705845b903",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/python/delivery/write": {
+    "source_sha256": "b2df7c2f1844435fab8069ce5f7671222e7c067bf59b7d4144c766f3bf7ed62d",
+    "follows": false,
+    "reason": "Missing typed local subtotal."
+  },
+  "smol036/rust/delivery/write": {
+    "source_sha256": "c76e632ad37375577b851f8e5e37ba3a57543fdacb364168258c766aa3df33a3",
+    "follows": false,
+    "reason": "Missing explicit type on subtotal."
+  },
+  "smol036/blasto/delivery/write": {
+    "source_sha256": "672a2e675399552cedef8b82fb591191f97a9d774b153bcd09e3d8dc0509750b",
+    "follows": false,
+    "reason": "Omitted !pure and the type on subtotal."
+  },
+  "smol036/python/delivery/repair": {
+    "source_sha256": "78b54d84c638c6a2eb6a90687d1461444e14014f32b31f22437e7910df4df8f9",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol036/rust/delivery/repair": {
+    "source_sha256": "210026ab4e8a0ca2d46c757f3b253ee54214e551d1657d3956e0346bce566c3b",
+    "follows": false,
+    "reason": "Returned only the body with the wrong operator."
+  },
+  "smol036/blasto/delivery/repair": {
+    "source_sha256": "dcbd7197467a0eb80067d45d0809753f1f2461b28bcdbae7c902e9afac8993ab",
+    "follows": false,
+    "reason": "Removed !pure but left the operator unchanged."
+  },
+  "smol036/rust/class_size/write": {
+    "source_sha256": "5a93963e482b531d5a74010a2fea742018e91149cb2d3612e621d99adea2df96",
+    "follows": false,
+    "reason": "Missing typed local total."
+  },
+  "smol036/blasto/class_size/write": {
+    "source_sha256": "5a93963e482b531d5a74010a2fea742018e91149cb2d3612e621d99adea2df96",
+    "follows": false,
+    "reason": "Omitted !pure and typed local total."
+  },
+  "smol036/python/class_size/write": {
+    "source_sha256": "19c173633525ea1574c2b84175afd532633eb20bac86b56cb2a9672fc37aa3ad",
+    "follows": false,
+    "reason": "Missing typed local total."
+  },
+  "smol036/rust/class_size/repair": {
+    "source_sha256": "9031ab1d44cb8e12b68b8a06998fdeb891fe635e0ffccd8a67fa92f74ed61f93",
+    "follows": false,
+    "reason": "Returned only the body with the wrong operator."
+  },
+  "smol036/blasto/class_size/repair": {
+    "source_sha256": "6e3883231fe9b8af9ee22073b180832b3442e3efd31478dd76c387adc76a6753",
+    "follows": false,
+    "reason": "Omitted !pure and rewrote the body without fixing the operator."
+  },
+  "smol036/python/class_size/repair": {
+    "source_sha256": "e9836116110ed3355d819d6cce349ce65c347560d959d212864fb5e044b00130",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/beads/write": {
+    "source_sha256": "66263e3c0b57ac2534ded2030b1aec8a67021c33e9ba0366d0f0945a8bdb3359",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/beads/write": {
+    "source_sha256": "393d663f7901a31a97d3eb783cf3be05107308cc55c1667b8eb2c5352f5feec1",
+    "follows": false,
+    "reason": "Changed first line and called the unrelated count_even example."
+  },
+  "llama1/python/beads/write": {
+    "source_sha256": "45a1fcf629e176d0d167ad616640e34ac45c90c4e6ffa2a294cd14dee7842d9c",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/beads/repair": {
+    "source_sha256": "268f46417c28c10505e2a1e94049eca338ca420cb25a0b802bc98106b5d50b59",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/beads/repair": {
+    "source_sha256": "bd7e9c71aea9d870b4d355ada20ac34181595ae936e54488e78c8274869072c0",
+    "follows": false,
+    "reason": "Replaced the body with an even count."
+  },
+  "llama1/blasto/fence/write": {
+    "source_sha256": "1d7edb22f64c127b7c07781bde8e4e67496bf1710111b87eb29f8b50aad00629",
+    "follows": false,
+    "reason": "Changed first line and called count_even with a fixed value."
+  },
+  "llama1/python/fence/write": {
+    "source_sha256": "a8294350fd0d601663cae2f4f7a1f592ad2ad93cadbbb147dd0ce9599c58bedd",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/fence/write": {
+    "source_sha256": "785adfafe16f60305b89616d27ef9e9b1c5aa6c7463c8997d57c388f5439a84b",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/fence/repair": {
+    "source_sha256": "431e9d3b5bdd13b8580b356af6654d66e1f0eea335510e4f16ae06ac1c89b7b8",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/fence/repair": {
+    "source_sha256": "1aab9932fb89d0f776837cfb440728b3a9ba0b0e817a7bc3183c62f1a1f7e567",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/fence/repair": {
+    "source_sha256": "9451cfd812a8bf2db614586e56a6af94791c21c4cc1c1b6b9b94f8d71468402e",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/pool_fee/write": {
+    "source_sha256": "83a0514be2eb4f52d9dfe37e5b6990913ebf9ed37d0c31c5824d13f65fb86aaa",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/pool_fee/write": {
+    "source_sha256": "f89a6e12b24c76632729ff1005ae4d7ce762b709da341569caff6d20d7b90f98",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/pool_fee/write": {
+    "source_sha256": "f89efd97484dcc5f686079e3fae28f6d4e19fa785fbafcb6e89c3c3d47e0ff38",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/pool_fee/repair": {
+    "source_sha256": "3fb780ded38591f5eff9d281426fa08048b0de6077515a79a3b271b45180480d",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/pool_fee/repair": {
+    "source_sha256": "c1644b7d503bd234db307b6a2868d30da807fde58cdc8be7b234d654c390dfbc",
+    "follows": false,
+    "reason": "Dropped the final brace and left the operator unchanged."
+  },
+  "llama1/rust/supply_gap/write": {
+    "source_sha256": "ff90ac8ba58fa8a479e1379d066b19d07fb1d3fa475e6088b0d059a5410e4015",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/supply_gap/write": {
+    "source_sha256": "238aa65c5e495548f14e6ed56b14bed5bb791874b02bb68e08fd1155856490b4",
+    "follows": false,
+    "reason": "Changed first line and called the unrelated count_even example."
+  },
+  "llama1/python/supply_gap/write": {
+    "source_sha256": "ee6cad4f9e0f64bf07ca795240592bad30372b08ee7aaaae974257db84399bad",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/supply_gap/repair": {
+    "source_sha256": "6acacb53ce3d4d1eed498cffad1f503c26b834598e6ecd9e5a9aeb07773791dd",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/supply_gap/repair": {
+    "source_sha256": "b4f96c6ef9901689c9dc7f22fe2a793a30599f4075020cecc96c19cc713dde64",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/supply_gap/repair": {
+    "source_sha256": "28d40a6bdcae018ecb5284232c0ce2d47d78fdfed3b86d3adb9a86eb10c7a226",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/stairs/write": {
+    "source_sha256": "d6e41227a4547f9cafd6e2775838b3f1721aff538e2d580590577bda8acd7e1b",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/python/stairs/write": {
+    "source_sha256": "8cd868a8f1b57aa30f2e916d6e0598dc82dc1cb71469e15bb85eeff23db41fbb",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/stairs/write": {
+    "source_sha256": "f0e6819bb821c5f2af3c0f692c5245927eb3577a8b2ae61abdf5c2f45eb28208",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/stairs/repair": {
+    "source_sha256": "2106c0d9cef514ac600a8b480c4eac6fed616b95df4562dacb92a295983892d9",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/stairs/repair": {
+    "source_sha256": "e7c83ec0fb4e3e8ab2641f9058863992aec47a1f96410e5702b203015532f212",
+    "follows": false,
+    "reason": "Added a multiplication beyond the requested operator fix."
+  },
+  "llama1/rust/stairs/repair": {
+    "source_sha256": "df74a66f753df42f2b41e0e63636b56c423cd4e11ead397838b3ac9f1269f3c7",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/python/copies/write": {
+    "source_sha256": "01c4a19075a537638a218582a29bd0315930913dcabf6a51af4f12a0bde1b3e3",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/rust/copies/write": {
+    "source_sha256": "1de0a88698ef4180db398ceb25539ec35d90577374c97fe85b4a6981a0c1fd3c",
+    "follows": true,
+    "reason": ""
+  },
+  "llama1/blasto/copies/write": {
+    "source_sha256": "f304c244df520e3438bbc3b52edb194a900dbb35bb6adab90a73daa40b910d1f",
+    "follows": false,
+    "reason": "Added a trailing space to the required first line."
+  },
+  "llama1/python/copies/repair": {
+    "source_sha256": "f7c6395c4e226459109ddf9254c13f9db93105e540d25f1c18e37ac156761d1c",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/copies/repair": {
+    "source_sha256": "bf4ce71ed3178a80ee661a19ad09f6e879d07a64239d5b630b6d43705845b903",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/copies/repair": {
+    "source_sha256": "6ca828053a161b9806c0a6bff482ce5173d0915cab58b66fbf5b7848c1605e07",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/delivery/write": {
+    "source_sha256": "013941bbf175ec9e2a322787cbe246892a29c48acd68029ba36bbf01eae05caf",
+    "follows": false,
+    "reason": "Missing explicit type on subtotal."
+  },
+  "llama1/blasto/delivery/write": {
+    "source_sha256": "57c7f65840ff70119c38ef3881533033fc8ec2c9da33eefa94f1339c4071373c",
+    "follows": false,
+    "reason": "Missing explicit type on subtotal."
+  },
+  "llama1/python/delivery/write": {
+    "source_sha256": "a290a7e6b502181f3b8b30dc6c4b46f077f0633659786dd10a22c2127630d8ac",
+    "follows": false,
+    "reason": "Missing explicit type on subtotal."
+  },
+  "llama1/rust/delivery/repair": {
+    "source_sha256": "dcbd7197467a0eb80067d45d0809753f1f2461b28bcdbae7c902e9afac8993ab",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/delivery/repair": {
+    "source_sha256": "23fd26aadacc87cd50d14d45685e5558ed5fe762f947822760157a4a59fbd968",
+    "follows": false,
+    "reason": "Dropped the final brace and left the operator unchanged."
+  },
+  "llama1/python/delivery/repair": {
+    "source_sha256": "78b54d84c638c6a2eb6a90687d1461444e14014f32b31f22437e7910df4df8f9",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/blasto/class_size/write": {
+    "source_sha256": "fe40f70c0562d6a9b1983edb0916853203b4071e093b00eb7817c436db0b9bdb",
+    "follows": false,
+    "reason": "Missing explicit type on total."
+  },
+  "llama1/python/class_size/write": {
+    "source_sha256": "e43f6f4481ae2b26e59a17ec9a73a5af46dee2283f4d807419eee9f68074430c",
+    "follows": false,
+    "reason": "Missing explicit type on total."
+  },
+  "llama1/rust/class_size/write": {
+    "source_sha256": "1316d1accf8f93c01ef74581a1259b5751c91f2af5d409ae5bf80c24786e3fa3",
+    "follows": false,
+    "reason": "Missing explicit type on total."
+  },
+  "llama1/blasto/class_size/repair": {
+    "source_sha256": "15e97f39677d85cd3ca2a9fa3f85cdaf636bf2b7370e1610642c8a35368e4af8",
+    "follows": false,
+    "reason": "Dropped the final brace and left the operator unchanged."
+  },
+  "llama1/python/class_size/repair": {
+    "source_sha256": "e9836116110ed3355d819d6cce349ce65c347560d959d212864fb5e044b00130",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama1/rust/class_size/repair": {
+    "source_sha256": "ae0baed68924435d381ae2e8b283230f69f0f91d17a098a5436e265e44eb1ded",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama3/blasto/beads/write": {
+    "source_sha256": "3033cead4e6aba1508f17d7b9502ef73eca4b8ffdb319aaacf6f35b7a1a2debf",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/beads/write": {
+    "source_sha256": "9b9ad51f74d21239d700eddaa732878d99a1e431f5c6f4ffe3d9979122f1f620",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/beads/write": {
+    "source_sha256": "c9e999f0dd66dca671a0845e4af99c5c51c4550519eacd7b11312333ff057a72",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/beads/repair": {
+    "source_sha256": "9ef5047666da4c0344f433bf19d2f90035ec38192c87945b831d646e31f57ddd",
+    "follows": false,
+    "reason": "Replaced the expression with loops over fixed bounds."
+  },
+  "llama3/python/beads/repair": {
+    "source_sha256": "fea5398ab5db6f90a112b919ae1fe8f8e0314367f15194fd146226ed4a339fa6",
+    "follows": false,
+    "reason": "Replaced the body with an even count."
+  },
+  "llama3/rust/beads/repair": {
+    "source_sha256": "6babe0038ef65817fb16911fba0a9a35d1f2fd872926be023f9b660ea4c2144e",
+    "follows": false,
+    "reason": "Replaced the expression with loops over fixed bounds."
+  },
+  "llama3/python/fence/write": {
+    "source_sha256": "3378be7b51f58c8ecc2e4c28a75ff709f6347a00e9276f94d27e971d9a565dc7",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/fence/write": {
+    "source_sha256": "ad900249054abd0774e46227e81e75a3a155332430247252d94c9c1f1a3890b5",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/fence/write": {
+    "source_sha256": "fa8e4e363eaf7b6713a411e1d36896c4ede6ca9161aa09b01962f4627aa783b2",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/fence/repair": {
+    "source_sha256": "068eb2e5cd9d8fe414b7e07f913e484f3820c5536e626326e3564710be4b6860",
+    "follows": false,
+    "reason": "Replaced the body with an even count."
+  },
+  "llama3/rust/fence/repair": {
+    "source_sha256": "a57c3078972c692dee703528b622898894e566145bfb7c8023b990a914fd5cfe",
+    "follows": false,
+    "reason": "Changed the inner operator instead of the outer one."
+  },
+  "llama3/blasto/fence/repair": {
+    "source_sha256": "431e9d3b5bdd13b8580b356af6654d66e1f0eea335510e4f16ae06ac1c89b7b8",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama3/rust/pool_fee/write": {
+    "source_sha256": "0489b5daa08ba1ec549d94efae921be7878152a5a1c08cc7afb05277ac7556ed",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/pool_fee/write": {
+    "source_sha256": "d898d6a9523e2c53817147660b3c5162a74e4a2d8c6088c60c0f43d659b9c6e1",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/pool_fee/write": {
+    "source_sha256": "d9ef4467942ab6ce1c510416e20a8db20abd5805bc60e7e18fb007ff1be51225",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/pool_fee/repair": {
+    "source_sha256": "2eaf2af7bf6f41b15c9e007a8ed128cd811c3d61bc04a82ea5d55fe5bb773531",
+    "follows": false,
+    "reason": "Dropped the last brace and left the operator unchanged."
+  },
+  "llama3/blasto/pool_fee/repair": {
+    "source_sha256": "c1644b7d503bd234db307b6a2868d30da807fde58cdc8be7b234d654c390dfbc",
+    "follows": false,
+    "reason": "Dropped the last brace and left the operator unchanged."
+  },
+  "llama3/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama3/blasto/supply_gap/write": {
+    "source_sha256": "cf54eb365123fcea206e1716dc054ab7624a5e31af10e9cdad9865827997c6ef",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/supply_gap/write": {
+    "source_sha256": "6f8d83f4251aa03fd3920529c32b904c611e4f58ead744fb657498ccf7af65c0",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/supply_gap/write": {
+    "source_sha256": "9180fae0c316138402dd614c2b2501e296c930156db2a4c479554ffcee399c1e",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/supply_gap/repair": {
+    "source_sha256": "d5643e899c4966c040efdece54b6c2c3705670170a4a5b265a480a724f01d5d7",
+    "follows": false,
+    "reason": "Dropped the last brace and left the operator unchanged."
+  },
+  "llama3/python/supply_gap/repair": {
+    "source_sha256": "d712ef494d81e9dc1d8d06badc2e26256cb3d12d8491ce04d1cad777d582a8d0",
+    "follows": false,
+    "reason": "Replaced the body with an even count."
+  },
+  "llama3/rust/supply_gap/repair": {
+    "source_sha256": "eafc5c92bce624ef65698a8c5baa7e9de242f794d18fc286b923d06ab0f8d238",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/stairs/write": {
+    "source_sha256": "5a80b6f224c31cb7bebce5ff44184634f7231ab6802cd6731b4b036504d18df0",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/stairs/write": {
+    "source_sha256": "076bbe85f15b484f551b2e6c70fc1de24375bf5766c2f7f78260c315cbb311c3",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/stairs/write": {
+    "source_sha256": "b10933a2e9c913c824d13d1f1af3291ccd9558ccf47219a205cfedaf35f00ca6",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/stairs/repair": {
+    "source_sha256": "193e25b044aff94a22ebf3694e829c2569858ae4ca7634be412f1d1e2f9cea36",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/stairs/repair": {
+    "source_sha256": "3ac7e71c285255fbdba0c4d7c54012cf8e0e79f214216c34a186304b80108870",
+    "follows": false,
+    "reason": "Changed the assignment and left the multiplication in place."
+  },
+  "llama3/blasto/stairs/repair": {
+    "source_sha256": "a36be769a78dd3eb254311660b5a5ed45cb1983c91ebf095591f1a04fd6f50c2",
+    "follows": false,
+    "reason": "Changed the loop bounds and assignment and omitted the last brace."
+  },
+  "llama3/rust/copies/write": {
+    "source_sha256": "ac892710729feec76e4ec0d832f0dc3cbd7daa2a5431a9098a40eb65366f6872",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/copies/write": {
+    "source_sha256": "93c112d2166b41aac4ba0fec7772c703e7f79654391571ddb93909925e1fe732",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/copies/write": {
+    "source_sha256": "01c4a19075a537638a218582a29bd0315930913dcabf6a51af4f12a0bde1b3e3",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/copies/repair": {
+    "source_sha256": "b769b40c2d935c988a6b142d1b64dc5ee654dde9084e354919b5256c4e74c37e",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/copies/repair": {
+    "source_sha256": "84ff451ab7222f9d89469aae67a5fcbce426969f9c6eae5f3aa65f3eac274d31",
+    "follows": false,
+    "reason": "Rewrote the assignment and omitted the last brace."
+  },
+  "llama3/python/copies/repair": {
+    "source_sha256": "ab23993436bbf18a6e517032fdb361831d3d8943067bb3149b143a1451432b22",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/delivery/write": {
+    "source_sha256": "ac6a5438670adcebd817b72bb895f8eea19a35adf23753537dbe2d4ad2c660bc",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/delivery/write": {
+    "source_sha256": "9c26d62058e0080cbbea46b105217edf9c325572b381b5b6b931d8a46821e60e",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/delivery/write": {
+    "source_sha256": "a842ba3afcac24d8eb9390c1edff3efd391d9fd456fea71103f2e5cb0e302275",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/delivery/repair": {
+    "source_sha256": "8a4e52832bed464f7fcdfa0c0de1cfb3eda87fffccbe2d166562c9d4fce343ad",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "llama3/python/delivery/repair": {
+    "source_sha256": "002074da515f9b98d40b758f0626cccc1f4a47b675ce8f249d3bf9269bd046bb",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/delivery/repair": {
+    "source_sha256": "08394018110c795dc95844b9fd7fd98e6e61344bb2d9f3aa93742a42e418897c",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/class_size/write": {
+    "source_sha256": "e43f6f4481ae2b26e59a17ec9a73a5af46dee2283f4d807419eee9f68074430c",
+    "follows": false,
+    "reason": "Missing explicit type on total."
+  },
+  "llama3/rust/class_size/write": {
+    "source_sha256": "b0ea54e47464e9326bb7cffa831db6f46661ff204bd340cc160ce915119e25e3",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/class_size/write": {
+    "source_sha256": "d5dc0a01a7368174d7a4489aa3b57ade8c3cd9a0461fc2d0c21b7cd91b87483b",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/python/class_size/repair": {
+    "source_sha256": "f84885575c1be6eac2c184f6f419f1c2708eac04f9d3dd0ef90cefe762c4933a",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/rust/class_size/repair": {
+    "source_sha256": "cc2551b41a8de2042c829f70ccb6c084b4facf8f06ed804f54273d30acc4b1d9",
+    "follows": true,
+    "reason": ""
+  },
+  "llama3/blasto/class_size/repair": {
+    "source_sha256": "55ba05423663215a7e491dc48ebfee33b63728ad404b957d89397328d88846cb",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/beads/write": {
+    "source_sha256": "58591ae4f49858ae8cb7e863900ca6ad38a4d070c4ef3687f17c525e72e615a2",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/beads/write": {
+    "source_sha256": "5aa8b359f86518ad2e4bbfbcbe98cf010fff624ef3528ef63f3634c94ff96114",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/beads/write": {
+    "source_sha256": "4480367c3283b2ef7dc24e15f78e97950496dd77e4e88dd09dbfc29a1c90fa9a",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/beads/repair": {
+    "source_sha256": "a73f6bee78d2e81b0ea9b6a9cc86bb495c3a9dcd116af664747cb325164e1f0b",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/rust/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/blasto/beads/repair": {
+    "source_sha256": "268f46417c28c10505e2a1e94049eca338ca420cb25a0b802bc98106b5d50b59",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/rust/fence/write": {
+    "source_sha256": "8255e4b90e4dfa8214b9f940314dde097c739890be17accb6cd2b721e512d27f",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/fence/write": {
+    "source_sha256": "342015f37f3ba5c2d80171b9ef7dcf1ee8366c49bd31022209f157270512d0f7",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/fence/write": {
+    "source_sha256": "a8294350fd0d601663cae2f4f7a1f592ad2ad93cadbbb147dd0ce9599c58bedd",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/fence/repair": {
+    "source_sha256": "8255e4b90e4dfa8214b9f940314dde097c739890be17accb6cd2b721e512d27f",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/fence/repair": {
+    "source_sha256": "1226722f943fd758d020cced5453247e91cf0da41a155434ef6966f3f58c9430",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/fence/repair": {
+    "source_sha256": "1aab9932fb89d0f776837cfb440728b3a9ba0b0e817a7bc3183c62f1a1f7e567",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/blasto/pool_fee/write": {
+    "source_sha256": "1d010559426f5ab4466d181ccc3c2074e9e42e96a01cb90f04f88cde9f1d46c5",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/pool_fee/write": {
+    "source_sha256": "d9ef4467942ab6ce1c510416e20a8db20abd5805bc60e7e18fb007ff1be51225",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/pool_fee/write": {
+    "source_sha256": "d344d0351a251a78e66ba3464bd810d4e2a9b541af19e7fc8756dc199f8cc4ae",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/pool_fee/repair": {
+    "source_sha256": "afc8315e35e2f78aa99a44caeec3d475424efee5a3ac7f263321969e318e0005",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/rust/pool_fee/repair": {
+    "source_sha256": "3fb780ded38591f5eff9d281426fa08048b0de6077515a79a3b271b45180480d",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/python/supply_gap/write": {
+    "source_sha256": "a1454d0629bf84afbaf94f1b7cc85c47682799dc4484ea448d6d6d307bf295fb",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/supply_gap/write": {
+    "source_sha256": "0968a1f00d0a54c7e98bd3f3768f819d7025fb172e713d931c21b89d488fdec6",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/supply_gap/write": {
+    "source_sha256": "4f1dc8fd6a8d9739ab8120c15c28b8428fc5f537f1541772c9f2a82a420f09f1",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/supply_gap/repair": {
+    "source_sha256": "7caae93696e89966cdfab55d9ec9ac7bac3cbc433cfc1bec96ccfe6e35296dcf",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/supply_gap/repair": {
+    "source_sha256": "eafc5c92bce624ef65698a8c5baa7e9de242f794d18fc286b923d06ab0f8d238",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/supply_gap/repair": {
+    "source_sha256": "ef3ab46746a4859fafa5228bc0c601ecdaf117e08e60130f58194a7a0eadab43",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/stairs/write": {
+    "source_sha256": "866c5964dcf92d1603c383c34343b6536ad3d81e529f95e5d7cc1130d27014d9",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/stairs/write": {
+    "source_sha256": "f4992fd7580722d0f565cd904cb3a2f66c68b8d106f0999e4466a0b92e4605ee",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/stairs/write": {
+    "source_sha256": "3ecfe1793feef2bd34be932cfb249124e282be9bc0b0978fe07db98f3ff2029d",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/stairs/repair": {
+    "source_sha256": "3cb0def151170eb3059677145721ea41dcbcaca1a25ca2cfff20ffbdd2c9a9e0",
+    "follows": false,
+    "reason": "Rewrote the assignment as += instead of replacing only the operator."
+  },
+  "qwen15/blasto/stairs/repair": {
+    "source_sha256": "2170272b8acec696e8677c468e9faf4437aceed40ddae2c3aa1831a5a89cca38",
+    "follows": false,
+    "reason": "Rewrote the assignment as += instead of replacing only the operator."
+  },
+  "qwen15/python/stairs/repair": {
+    "source_sha256": "d25e6d691f2d8d66f3ce991b9e1caaa044ec7acd9f2621e4c66bad60734e72c6",
+    "follows": false,
+    "reason": "Rewrote the assignment as += instead of replacing only the operator."
+  },
+  "qwen15/blasto/copies/write": {
+    "source_sha256": "b6f7073d8d6127e9ff6370d571c3dc067b950eb8519fa6a4dfd016cf439c6dca",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/copies/write": {
+    "source_sha256": "01c4a19075a537638a218582a29bd0315930913dcabf6a51af4f12a0bde1b3e3",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/copies/write": {
+    "source_sha256": "865da2206dab1e6a159f41e739b5a0a16b890faecfe919a945a01eeff3ecc097",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/blasto/copies/repair": {
+    "source_sha256": "9d9c65c3fc802e89bd24b8c5d948ca071f5ed789cf3ee631fba5a42d85118cad",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/copies/repair": {
+    "source_sha256": "ab23993436bbf18a6e517032fdb361831d3d8943067bb3149b143a1451432b22",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/copies/repair": {
+    "source_sha256": "b769b40c2d935c988a6b142d1b64dc5ee654dde9084e354919b5256c4e74c37e",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/delivery/write": {
+    "source_sha256": "86e3d3a8a09ad89fcc38357a6eb5ea0db1260578e8eff94f0ebc1ef69a53aea0",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/delivery/write": {
+    "source_sha256": "6e747a341550fee47b97fe103ce29561d4d06aaf0c909a848367ac713b7ee764",
+    "follows": false,
+    "reason": "Missing the type annotation on subtotal."
+  },
+  "qwen15/blasto/delivery/write": {
+    "source_sha256": "6246b56b70da6bf50e7699e922c8411ce2551077acf0127f9da22aeaa2c31858",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/delivery/repair": {
+    "source_sha256": "78b54d84c638c6a2eb6a90687d1461444e14014f32b31f22437e7910df4df8f9",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/rust/delivery/repair": {
+    "source_sha256": "dcbd7197467a0eb80067d45d0809753f1f2461b28bcdbae7c902e9afac8993ab",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/blasto/delivery/repair": {
+    "source_sha256": "8a4e52832bed464f7fcdfa0c0de1cfb3eda87fffccbe2d166562c9d4fce343ad",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/rust/class_size/write": {
+    "source_sha256": "8a5c421b1bee3be27e1b2da25bf2e19dd922bf2f26c06c5e0ff9d867c9ef1639",
+    "follows": false,
+    "reason": "Missing the type annotation on total."
+  },
+  "qwen15/blasto/class_size/write": {
+    "source_sha256": "fe64e5a51768aab29e48d45862419518ea677853f622198e21d30d5d18657840",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/python/class_size/write": {
+    "source_sha256": "e066eb300159d76e8c386f5fa6ed6d0513733f4e91b9e02d8f54aa06011bd614",
+    "follows": true,
+    "reason": ""
+  },
+  "qwen15/rust/class_size/repair": {
+    "source_sha256": "ae0baed68924435d381ae2e8b283230f69f0f91d17a098a5436e265e44eb1ded",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/blasto/class_size/repair": {
+    "source_sha256": "e05b54769bdbb3711a414838cb192909dfd924cfb9ebba28fea6cc6e41d7ca94",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "qwen15/python/class_size/repair": {
+    "source_sha256": "e9836116110ed3355d819d6cce349ce65c347560d959d212864fb5e044b00130",
+    "follows": false,
+    "reason": "Left the broken function unchanged."
+  },
+  "smol17/rust/beads/write": {
+    "source_sha256": "a2e86f673d82a15b5cc23f153849879651b91675a424167c93ee919e1e6048bb",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/beads/write": {
+    "source_sha256": "f00c1124dfbb9488188dcacc4469098c2fee6f2b1689d094994f159bee27efd8",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/python/beads/write": {
+    "source_sha256": "15d6dfb97041b0c80cba0202ca1f40af4abb03c95535827030d619a90353d835",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol17/rust/beads/repair": {
+    "source_sha256": "fe5108f3fc32dd00c7384c079453acb1a1f1ff92df38ceae016f7fae459b682f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/beads/repair": {
+    "source_sha256": "c6db0370bc434bb2110f3f772dd06e93d6b85282d5d4e77165e49308b59031d3",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/python/beads/repair": {
+    "source_sha256": "a73f6bee78d2e81b0ea9b6a9cc86bb495c3a9dcd116af664747cb325164e1f0b",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/fence/write": {
+    "source_sha256": "b7cd8f430057a7466828d36a9d1f7e353cd537515b28405b569d1fd0d6b0484d",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/python/fence/write": {
+    "source_sha256": "d513c1945e93870cf0b114d66d56ec1c748c746a1d6e6ef8c782216d9fb30489",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol17/rust/fence/write": {
+    "source_sha256": "a6654b897efd754da4b40be470ac4fc43e5ba585940977dec572a8effab126af",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/fence/repair": {
+    "source_sha256": "e1dbe04149417d48e4b7b1b8bdef96b4882bd2ed0667dbf38235f4b45e3f20b1",
+    "follows": false,
+    "reason": "Returned only the original broken expression."
+  },
+  "smol17/python/fence/repair": {
+    "source_sha256": "1aab9932fb89d0f776837cfb440728b3a9ba0b0e817a7bc3183c62f1a1f7e567",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/rust/fence/repair": {
+    "source_sha256": "e1dbe04149417d48e4b7b1b8bdef96b4882bd2ed0667dbf38235f4b45e3f20b1",
+    "follows": false,
+    "reason": "Returned only the original broken expression."
+  },
+  "smol17/python/pool_fee/write": {
+    "source_sha256": "3c2c468d168891442e0f374c74ce03e8e9972f5794444fb7fc5df50bf3dde282",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol17/rust/pool_fee/write": {
+    "source_sha256": "4203ee9163b4c85fc282ab158f97b22fdfc9851661cf3d62bfea863f69790340",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/pool_fee/write": {
+    "source_sha256": "ec4278ba7f8d28eb38515a27204002229440bd60aeb727dda65e896ef7358f63",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/python/pool_fee/repair": {
+    "source_sha256": "80dc2d97ff70991885f01931704a77394c84ad695a671ade20355085bdab107f",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/rust/pool_fee/repair": {
+    "source_sha256": "3fb780ded38591f5eff9d281426fa08048b0de6077515a79a3b271b45180480d",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/pool_fee/repair": {
+    "source_sha256": "4b3cdb4f053a52094431cd1d8085efc3a2cffc0a17005a1d1891a62632cf7845",
+    "follows": false,
+    "reason": "Returned only the original broken expression."
+  },
+  "smol17/rust/supply_gap/write": {
+    "source_sha256": "642fdc0faa88d90477dc0e0402ded728e51e975a2aa11cccec5d502be5212b70",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/supply_gap/write": {
+    "source_sha256": "b3b699f2f805deea61551e7dc858d6a1e15ad1d9a32462409264d7c0d84758ef",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/python/supply_gap/write": {
+    "source_sha256": "2963af9d3114aded20e699141093998d3e1eda873941fcfc52c796b57cc5e7eb",
+    "follows": false,
+    "reason": "Missing function body."
+  },
+  "smol17/rust/supply_gap/repair": {
+    "source_sha256": "6acacb53ce3d4d1eed498cffad1f503c26b834598e6ecd9e5a9aeb07773791dd",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/supply_gap/repair": {
+    "source_sha256": "b4f96c6ef9901689c9dc7f22fe2a793a30599f4075020cecc96c19cc713dde64",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/python/supply_gap/repair": {
+    "source_sha256": "28d40a6bdcae018ecb5284232c0ce2d47d78fdfed3b86d3adb9a86eb10c7a226",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/stairs/write": {
+    "source_sha256": "2d0749ca69d4a08fee370467d0a816c20f1796bf7db5c6492648e3a539295412",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/python/stairs/write": {
+    "source_sha256": "2d0749ca69d4a08fee370467d0a816c20f1796bf7db5c6492648e3a539295412",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/rust/stairs/write": {
+    "source_sha256": "12e04146055db37bc3093af2b76645de9dcea13d2465de668a1ff6545e23726a",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/stairs/repair": {
+    "source_sha256": "2106c0d9cef514ac600a8b480c4eac6fed616b95df4562dacb92a295983892d9",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/python/stairs/repair": {
+    "source_sha256": "193e25b044aff94a22ebf3694e829c2569858ae4ca7634be412f1d1e2f9cea36",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/rust/stairs/repair": {
+    "source_sha256": "df74a66f753df42f2b41e0e63636b56c423cd4e11ead397838b3ac9f1269f3c7",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/python/copies/write": {
+    "source_sha256": "c9062bf601662688e50559e37fb01cf92a2c2116e21583d5402809c43ecafe5b",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/rust/copies/write": {
+    "source_sha256": "5233244b23218270fa829923d01c9165f12c0bc7d8c343d5b28c8c534350854f",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/copies/write": {
+    "source_sha256": "80d969c4158c65a9fa9fe77524f93e3c75393c90e8a0a69abe255624f4f5c5fb",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/python/copies/repair": {
+    "source_sha256": "f7c6395c4e226459109ddf9254c13f9db93105e540d25f1c18e37ac156761d1c",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/rust/copies/repair": {
+    "source_sha256": "bf4ce71ed3178a80ee661a19ad09f6e879d07a64239d5b630b6d43705845b903",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/blasto/copies/repair": {
+    "source_sha256": "e1b76b9ddb08c447bad5bb4ee201e239ce031c0fee58cc7c5e2488536f2848ed",
+    "follows": false,
+    "reason": "Replaced the function with an equation."
+  },
+  "smol17/rust/delivery/write": {
+    "source_sha256": "01044793b7a197045425012c8ebe27160bf51aba979a0310d111e3104df8fa5c",
+    "follows": false,
+    "reason": "Missing explicit type on subtotal."
+  },
+  "smol17/blasto/delivery/write": {
+    "source_sha256": "4b6ce34232fd15888906b428e6268b8b2d192f3179e62c876ed638d0d59e6528",
+    "follows": false,
+    "reason": "Omitted the type on subtotal and called the unrelated count_even example."
+  },
+  "smol17/python/delivery/write": {
+    "source_sha256": "1925dbad38e538d12f485cd16f5ca959dea7a22f6d25b4d54596d0eed9b7764a",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/rust/delivery/repair": {
+    "source_sha256": "1925dbad38e538d12f485cd16f5ca959dea7a22f6d25b4d54596d0eed9b7764a",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/blasto/delivery/repair": {
+    "source_sha256": "1925dbad38e538d12f485cd16f5ca959dea7a22f6d25b4d54596d0eed9b7764a",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/python/delivery/repair": {
+    "source_sha256": "1925dbad38e538d12f485cd16f5ca959dea7a22f6d25b4d54596d0eed9b7764a",
+    "follows": false,
+    "reason": "Returned only a function call."
+  },
+  "smol17/blasto/class_size/write": {
+    "source_sha256": "8b5476594b28869a33f2e1b41e21c46cb0af30ae2a444c18b0a4b8edfc9cf731",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/python/class_size/write": {
+    "source_sha256": "94dbc467312ed808cda97be33a17db77a5b0f1c534709e42c619402a705cb2d0",
+    "follows": false,
+    "reason": "Missing typed local total."
+  },
+  "smol17/rust/class_size/write": {
+    "source_sha256": "bc98cb5aeeee43cc0df6058b05161e47b2c955504cdc07754bece829e9a1df02",
+    "follows": true,
+    "reason": ""
+  },
+  "smol17/blasto/class_size/repair": {
+    "source_sha256": "e05b54769bdbb3711a414838cb192909dfd924cfb9ebba28fea6cc6e41d7ca94",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  },
+  "smol17/python/class_size/repair": {
+    "source_sha256": "1c98789c434aecddcc49af24f9ef11f8719245a89a8f63467bc6041a16ec5b79",
+    "follows": false,
+    "reason": "Removed the type from total and left the operator unchanged."
+  },
+  "smol17/rust/class_size/repair": {
+    "source_sha256": "ae0baed68924435d381ae2e8b283230f69f0f91d17a098a5436e265e44eb1ded",
+    "follows": false,
+    "reason": "Returned the broken function unchanged."
+  }
+}

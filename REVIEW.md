@@ -28,6 +28,12 @@ The [new experiment](benchmarks/open-model/FOCUS.md) uses one local Qwen model. 
 
 Four writing examples produced 22 complete answers, or 23 with one compiler pass. The public guide gave 16 and 19. The revised examples lost two decisions compared with the original four. We checked the 96 original answers and nine edited copies before running them, then repeated the checks with the reviewed compiler. Two otherwise passing copies skipped a requested helper. The [offline test](benchmarks/open-model/test_focus.py) checks the evidence without a model. It relies on saved execution outcomes and run labels. Repeat on independent tasks with loops before recommending new defaults.
 
+## Compare complete functions in three languages
+
+The [six-model study](benchmarks/syntax-lab/profiles/) compared two sizes each of Qwen2.5-Coder, SmolLM2 and Llama 3.2. It used eight problems per skill and language, with 432 original replies. Blasto scored 9/48 for reading, 13/48 for writing and 4/48 for exact repair. Python scored 8, 20 and 7. Rust scored 11, 19 and 7. Test the header and example format again on new problems before changing syntax.
+
+All 48 controls behaved as intended. The offline audit checks 288 reviewed code replies and the tests cover runtime failures, stale evidence and changed scoring. No CLI, language guide, public website or package behavior changed.
+
 ## Check four writing examples and split the reading comparison
 
 We [checked 32 new programs and 32 new writing requests](benchmarks/open-model/CARDS.md). The public guide led to seven exact predictions. The shorter reading guide alone led to six. Naming the inputs as well raised that to eleven. Qwen often got the wrong number even when it chose the right words. Run trusted code to check predictions.
