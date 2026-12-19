@@ -109,6 +109,8 @@ Failures in `examples` still fail the run, even if a suggested patch passes. Onl
 
 ## Optional hosted models on GitHub
 
+To configure model IDs and API keys together, run `python3 .github/Blasto-Models.py` from an up-to-date checkout on your own computer. The script suggests a model for each provider. It hides API keys as you type. Add `--check` to list missing settings without changing them.
+
 Follow the [GitHub Actions setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) to restrict the [blasto-models environment](https://github.com/blasto333/blasto/settings/environments) to `main`. Save your provider’s API key as a secret. Never paste it into the workflow form.
 
 - `anthropic` (Claude) uses secret `ANTHROPIC_API_KEY` and variable `ANTHROPIC_MODEL`.

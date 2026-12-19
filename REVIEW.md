@@ -59,6 +59,8 @@ The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.m
 
 The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions in five examples on native and WASI. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The manual workflow, runner-local Qwen download and live provider calls still need an owner-run trial. Pull requests run fixture tests only. No automatic publication or merge is part of this workflow.
 
+[Model setup](docs/GITHUB_ACTIONS.md#use-the-setup-script) offers editable suggestions for small hosted models. A [simulated GitHub CLI](.github/test-blasto-setup.py) verified creation of a restricted environment, separate variables and secrets, preservation of existing values, and refusal of a wildcard policy. No real API keys or GitHub settings were used for that test.
+
 ## Windows signing rehearsal
 
 The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) can check one executable from the reviewed main commit without a matching release tag. This test uses the protected environment, verifies the expected individual publisher, signature and timestamp, then discards the executable. The release route keeps the separate MSI checks. A successful unsigned build alone does not establish access to Azure.
