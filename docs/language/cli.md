@@ -133,6 +133,8 @@ Use the second command for the [reading guide](https://blasto.dev/llms-read.txt)
 
 Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.
 
+Start with the plain model. In [a small experiment](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md#text-adapter), an optional add-on called LoRA helped a model write text programs but made it worse at predicting what code prints. The guides work without any extra training.
+
 ## Preview a compiler suggestion
 
 **Source preview after 0.4.0.** Suppose a coding assistant writes `count += 1;`. Blasto can suggest `count = count + 1;` without asking the model again. Save `fn main() { let mut count = 3; count += 1; print(count) }` as `guests.blasto`.

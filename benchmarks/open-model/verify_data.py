@@ -42,7 +42,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     seen = set()
     for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
-                 "blind-writing.json", "text-writing.json", "train.json", "read-train.json"):
+                 "blind-writing.json", "text-writing.json", "text-transfer.json",
+                 "train.json", "read-train.json", "text-train.json"):
         tasks = rows(file)
         count = 0
         for task in tasks:

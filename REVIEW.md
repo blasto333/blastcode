@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Keep text training optional
+
+On [16 new requests](benchmarks/open-model/EXPERIMENTS.md#text-adapter) the text LoRA raised complete answers from 3 to 6. On the earlier 16, the count rose from 5 to 7, with one regression. Two answers repeated code until they ran out of space. Reading fell from 8 to 4 exact answers on the same 32 programs. Use the plain model and reading guide to predict output.
+
+We checked all 344 distinct training and reference programs on Linux and WASI. The text trial uses 64 training programs with 170 inputs. Training and evaluation share patterns. Keep model calls out of CI, the website and the compiler. No weights ship with Blasto.
+
 ## Choose a guide for the job
 
 The source preview has separate offline guides for [working with text and predicting output](docs/language/cli.md#pick-a-guide-for-a-specific-task). The general `doc --agent` command keeps its existing behavior. The compiler includes all three guides. The website checks their examples on native and WASI.
@@ -18,13 +24,13 @@ We replayed the original [small-model answers](benchmarks/open-model/EXPERIMENTS
 
 Try `blasto doc --agent` in the latest source. It prints a short [writing guide](https://blasto.dev/llms-short.txt) offline. On 16 new tasks the first version improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither model retry rescued any of the eight rejected programs.
 
-On 32 blind reading tasks, Qwen predicted four outputs with the previous guide. Naming the inputs and giving two examples raised this to eight. A separate reading adapter scored seven. [Both LoRA trials](benchmarks/open-model/EXPERIMENTS.md) stay experimental. Use the untuned model with named arguments for reading and the short guide for writing. Run trusted code before relying on any answer.
+On 32 blind reading tasks, Qwen predicted four outputs with the previous guide. Naming the inputs and giving two examples raised this to eight. A separate reading adapter scored seven. [The LoRA trials](benchmarks/open-model/EXPERIMENTS.md) stay experimental. Use the untuned model with named arguments for reading and the short guide for writing. Run trusted code before relying on any answer.
 
 The new `check --json --suggest` offers edits on request. It leaves your file and tests alone. We use the parser to tell calls apart from strings, comments and declared helpers. We reject a proposal unless a separate, ordinary check accepts the entire copy. This catches bad types but cannot guarantee the right answer. Run the tests on trusted code.
 
 On the same 16 writing tasks we used to design these rules, four more programs passed all input cases. One skipped a required loop. We count three additional complete solutions. On 32 independent tasks with the short guide, a ferry calculator started compiling but still failed when a trip was partly full. The short guide stayed at eight complete solutions. The previous guide gained one to reach nine. Appending 22 library examples to the short guide gave nine, but still missed all eight text problems. See the [separate measurements](benchmarks/open-model/EXPERIMENTS.md#compiler-suggestions).
 
-We verified 248 distinct training, reading and reference programs on native Linux and WASI. Use new independent programs for the next comparison. Keep the [Rattle objective](verification/rattle/COMPILER.md) and target-specific proof gaps separate from the model scores.
+In the first round we verified 248 distinct training, reading and reference programs on native Linux and WASI. Use new independent programs for the next comparison. Keep the [Rattle objective](verification/rattle/COMPILER.md) and target-specific proof gaps separate from the model scores.
 
 ## Read a file of expenses
 
