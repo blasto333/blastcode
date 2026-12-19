@@ -73,6 +73,8 @@ index.push("", "## Optional", "",
   "- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions."
 );
 publish("llms.txt", index.join("\n") + "\n");
+publish("llms-short.txt", execFileSync(compiler, ["doc", "--agent"],
+  { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
 const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);

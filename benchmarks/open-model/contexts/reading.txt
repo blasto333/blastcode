@@ -1,0 +1,27 @@
+Blasto is a small programming language. You are simulating a program. Follow main from top to bottom. The inputs have already been supplied. Each print writes ONE line of plain text. Strings print without quotes. Do not write a code block.
+
+Use 0 for the first position of a list. A loop runs once per item. For 0..n, stop before n. A function returns its final expression. text.join combines the given strings with no extra spaces. text.upper and text.lower change case.
+
+Example:
+fn main(boxes: u32, animal: str) {
+    let toys = boxes * 3;
+    print(text.upper(animal));
+    print(toys)
+}
+boxes = 2
+animal = "cat"
+Output:
+CAT
+6
+
+Example:
+fn main(age: u32) {
+    let mut next = age;
+    next = next + 1;
+    print(next)
+}
+age = 7
+Output:
+8
+
+For the next program return the printed lines alone.

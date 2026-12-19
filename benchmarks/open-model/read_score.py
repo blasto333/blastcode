@@ -1,0 +1,42 @@
+"""Compare predicted stdout with frozen examples. Never execute a reply."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def score(tasks, replies, trace=False):
+    data = tasks.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    context = hashlib.sha256((replies / "llms.txt").read_bytes()).hexdigest()
+    results = []
+    for task in json.loads(data):
+        path = replies / (task["id"] + ".json")
+        reply = json.loads(path.read_text(encoding="utf-8"))
+        if (task["id"] != reply["id"] or reply["context_sha256"] != context
+                or reply.get("suite_sha256", digest) != digest):
+            raise ValueError(f"Wrong task or context for {path}")
+        answer = reply["text"]
+        if trace:
+            before, marker, answer = answer.rpartition("OUTPUT\n")
+            if not marker or (before and not before.endswith("\n")):
+                answer = None
+        passed = (reply["finish"] == "stop"
+                  and answer in (task["expected"], task["expected"] + "\n"))
+        results.append(dict(id=task["id"], group=task["group"], success=passed,
+                            prompt_tokens=reply["usage"]["prompt_tokens"],
+                            completion_tokens=reply["usage"]["completion_tokens"]))
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("replies", type=Path)
+    suites = parser.add_mutually_exclusive_group()
+    suites.add_argument("--fresh", action="store_true")
+    suites.add_argument("--blind", action="store_true")
+    parser.add_argument("--trace", action="store_true")
+    args = parser.parse_args()
+    name = "blind-reading.json" if args.blind else "fresh-reading.json" if args.fresh else "reading.json"
+    rows = score(Path(__file__).with_name(name), args.replies, args.trace)
+    print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))

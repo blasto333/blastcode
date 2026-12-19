@@ -1,0 +1,157 @@
+[
+  {
+    "id": "bakery",
+    "group": "basics",
+    "source": "fn main(trays: u32) {\n    let rolls = 2 + trays * 6;\n    print(rolls)\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "26"
+  },
+  {
+    "id": "badge",
+    "group": "basics",
+    "source": "fn main(name: str) {\n    print(text.lower(name));\n    print(text.bytes(name))\n}\n",
+    "args": [
+      "NORA"
+    ],
+    "expected": "nora\n4"
+  },
+  {
+    "id": "lake",
+    "group": "basics",
+    "source": "fn main(level: i32) {\n    let mut water = level;\n    water = water - 8;\n    print(water);\n    water = water + 2;\n    print(water)\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "-3\n-1"
+  },
+  {
+    "id": "postcard",
+    "group": "basics",
+    "source": "fn main(city: str, country: str) {\n    print(text.join([city, \", \", country]))\n}\n",
+    "args": [
+      "Lima",
+      "Peru"
+    ],
+    "expected": "Lima, Peru"
+  },
+  {
+    "id": "shuttle",
+    "group": "branches",
+    "source": "fn main(hour: u32, day: str, night: str) {\n    let driver = if hour >= 7 && hour < 19 { day } else { night };\n    print(driver)\n}\n",
+    "args": [
+      "19",
+      "Pia",
+      "Drew"
+    ],
+    "expected": "Drew"
+  },
+  {
+    "id": "garden",
+    "group": "branches",
+    "source": "fn main(plants: u32, rain: bool) {\n    let mut cups = plants;\n    if rain {\n        cups = cups / 2;\n    } else {\n        cups = cups + 3;\n    }\n    print(cups)\n}\n",
+    "args": [
+      "12",
+      "true"
+    ],
+    "expected": "6"
+  },
+  {
+    "id": "trail",
+    "group": "branches",
+    "source": "fn main(path: str) {\n    if text.starts_with(path, \"Red\") {\n        print(text.join([path, \" Trail\"]));\n    } else {\n        print(path);\n    }\n}\n",
+    "args": [
+      "Red Hill"
+    ],
+    "expected": "Red Hill Trail"
+  },
+  {
+    "id": "library",
+    "group": "branches",
+    "source": "fn main(books: u32, student: bool) {\n    if books == 0 {\n        print(0);\n    } else if student || books > 5 {\n        print(books - 1);\n    } else {\n        print(books);\n    }\n}\n",
+    "args": [
+      "4",
+      "false"
+    ],
+    "expected": "4"
+  },
+  {
+    "id": "drums",
+    "group": "lists",
+    "source": "fn main(beat: u32) {\n    let beats = [beat, 3, 5];\n    let mut time = 1;\n    for drum in beats {\n        time = time + drum;\n    }\n    print(time)\n}\n",
+    "args": [
+      "7"
+    ],
+    "expected": "16"
+  },
+  {
+    "id": "train",
+    "group": "lists",
+    "source": "fn main(start: str, midway: str, end: str) {\n    let stops = [start, midway, end];\n    print(stops[2]);\n    print(stops[1])\n}\n",
+    "args": [
+      "York",
+      "Bath",
+      "Leeds"
+    ],
+    "expected": "Leeds\nBath"
+  },
+  {
+    "id": "boats",
+    "group": "lists",
+    "source": "fn main(a: str, b: str, c: str) {\n    let mut boats: [str] = [];\n    boats.push(a);\n    boats.push(b);\n    boats.push(c);\n    boats.remove(1);\n    for boat in boats {\n        print(boat);\n    }\n}\n",
+    "args": [
+      "Gull",
+      "Star",
+      "Dawn"
+    ],
+    "expected": "Gull\nDawn"
+  },
+  {
+    "id": "puzzle",
+    "group": "lists",
+    "source": "fn main(pieces: u32) {\n    let mut boxes: [u32] = [];\n    boxes.push(12);\n    boxes.push(6);\n    boxes.set(0, pieces);\n    print(boxes[0] - boxes[1]);\n    print(boxes[1] + len(boxes))\n}\n",
+    "args": [
+      "15"
+    ],
+    "expected": "9\n8"
+  },
+  {
+    "id": "flight",
+    "group": "helpers",
+    "source": "fn delay(hour: u32) -> u32 !pure {\n    hour + 2\n}\n\nfn main(hour: u32) {\n    print(delay(delay(hour)))\n}\n",
+    "args": [
+      "9"
+    ],
+    "expected": "13"
+  },
+  {
+    "id": "team",
+    "group": "helpers",
+    "source": "fn roster(first: str, last: str) -> str !pure {\n    text.join([last, \", \", first])\n}\n\nfn main(first: str, last: str) {\n    print(roster(first, last))\n}\n",
+    "args": [
+      "Rosa",
+      "Kent"
+    ],
+    "expected": "Kent, Rosa"
+  },
+  {
+    "id": "parcel",
+    "group": "helpers",
+    "source": "record Parcel { grams: u32, box: u32 }\n\nfn contents(p: Parcel) -> u32 !pure {\n    p.grams - p.box\n}\n\nfn main(weight: u32) {\n    let parcel = Parcel(grams: weight, box: 20);\n    print(contents(parcel))\n}\n",
+    "args": [
+      "85"
+    ],
+    "expected": "65"
+  },
+  {
+    "id": "club",
+    "group": "helpers",
+    "source": "fn captain(a: str, b: str) -> str !pure {\n    if a < b { a } else { b }\n}\n\nfn main(player: str, coach: str) {\n    print(captain(coach, player));\n    print(captain(player, coach))\n}\n",
+    "args": [
+      "Ivy",
+      "Omar"
+    ],
+    "expected": "Ivy\nIvy"
+  }
+]

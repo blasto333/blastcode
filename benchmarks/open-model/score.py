@@ -54,6 +54,19 @@ def score(cli, task, reply, work):
     report["compiled"] = True
     report["passed"] = sum(a and b for a, b in zip(native, outcomes))
     report["case_status_disagreement"] = native != outcomes
+    if not rust and "params" in task:
+        docs = run(work, cli, "doc", path, "--json")
+        if docs.returncode:
+            raise RuntimeError("Cannot read the compiled program's signature")
+        functions = {f["name"]: f for f in json.loads(docs.stdout)["functions"]}
+        args = functions["main"]["signature"].split("(", 1)[1].split(")", 1)[0]
+        types = [param.split(":")[-1].strip() for param in args.split(",") if param.strip()]
+        report["params_match"] = task["params"] == types
+        if re.search(r"(?m)^\s*test\s", code):
+            report["inline_tests"] = all(run(work, cli, "test", path, *flag).returncode == 0
+                                         for flag in ([], ["--target", "wasm32-wasip1"]))
+        if task.get("helper"):
+            report["declares_helper"] = task["helper"] in functions
     if task["id"] == "tests":
         if rust:
             test = run(work, "rustc", "--edition=2021", "--test", path, "-o", "suite")
@@ -79,9 +92,14 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
+    group.add_argument("--fresh", action="store_true", help="Use the second set of 16 writing tasks")
     args = parser.parse_args()
+    if args.rust and args.fresh:
+        parser.error("--fresh needs the Blasto compiler")
     digest = hashlib.sha256((args.reviewed / "llms.txt").read_bytes()).hexdigest()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.fresh:
+        tasks = HERE / "fresh-writing.json"
     reports = []
     for task in json.loads(tasks.read_text(encoding="utf-8")):
         path = args.reviewed / (task["id"] + ".json")
@@ -95,6 +113,9 @@ def main():
                 row = {"id": task["id"], "compiled": False, "error": "timeout",
                        "passed": 0, "cases": len(task["cases"])}
         row["success"] = row["compiled"] and row["passed"] == row["cases"] and row.get("tests", True)
+        if args.fresh:
+            row["signature_pass"] = row["success"] and row["params_match"] and row.get("declares_helper", True)
+            row["checked_pass"] = row["signature_pass"] and row.get("inline_tests", True)
         row["finish"] = reply["finish"]
         row["completion_tokens"] = reply["usage"]["completion_tokens"]
         row["prompt_tokens"] = reply["usage"]["prompt_tokens"]

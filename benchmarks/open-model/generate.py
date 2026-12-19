@@ -10,12 +10,34 @@ HERE = Path(__file__).resolve().parent
 INSTRUCTION = "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. "
 
 
+def reading_prompt(source, args):
+    return ("Read this Blasto program. What does it print? Return only the exact output, "
+            "without Markdown or explanation. Command-line arguments in order as JSON: "
+            + json.dumps(args, ensure_ascii=False) + "\n\n" + source)
+
+
+def bound_prompt(source, args):
+    """These fixtures use one simple typed main signature and positional inputs."""
+    fields = source.split("fn main(", 1)[1].split(")", 1)[0].strip()
+    values = []
+    for param, value in zip(fields.split(",") if fields else [], args, strict=True):
+        name, ty = param.split(":")
+        literal = json.dumps(value, ensure_ascii=False) if ty.strip() == "str" else value
+        values.append(f"{name.strip()} = {literal}")
+    return source.rstrip() + "\n" + "\n".join(values) + "\nOutput:"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust", action="store_true", help="Run the same tasks in Rust 2021 with no Blasto context")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
+    group.add_argument("--read", action="store_true", help="Predict output on 16 unseen programs")
+    parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
+    parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
+    parser.add_argument("--blind", action="store_true", help="Use the third reading set")
+    parser.add_argument("--fresh", action="store_true", help="Use second reading or writing set")
     parser.add_argument("--context", type=Path, help="Public llms.txt, read verbatim")
     parser.add_argument("--model", required=True)
     parser.add_argument("--port", type=int, default=18437)
@@ -25,11 +47,34 @@ def main():
         parser.error("choose --rust or --context")
     context = b"" if args.rust else args.context.read_bytes()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.read:
+        if args.rust:
+            parser.error("--read needs a Blasto context")
+        tasks = HERE / "reading.json"
+    if args.trace and not args.read:
+        parser.error("--trace requires --read")
+    if args.fresh:
+        if args.probes or args.holdout or args.rust:
+            parser.error("--fresh uses its own Blasto tasks")
+        tasks = HERE / ("fresh-reading.json" if args.read else "fresh-writing.json")
+    if args.blind:
+        if not args.read or args.fresh:
+            parser.error("--blind requires --read without --fresh")
+        tasks = HERE / "blind-reading.json"
+    if args.bind and (not args.read or args.trace):
+        parser.error("--bind requires a direct reading task")
     digest = hashlib.sha256(context).hexdigest()
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "llms.txt").write_bytes(context)
     for task in json.loads(tasks.read_text(encoding="utf-8")):
-        prompt = INSTRUCTION + task["task"]
+        prompt = reading_prompt(task["source"], task["args"]) if args.read else INSTRUCTION + task["task"]
+        if args.bind:
+            prompt = bound_prompt(task["source"], task["args"])
+        if args.trace:
+            prompt = prompt.replace("Return only the exact output, without Markdown or explanation.",
+                "First make a short table of variable names and their values at each step. "
+                "Then write OUTPUT on its own line followed by the exact printed lines. "
+                "No quotes, Markdown or explanation after OUTPUT.")
         if args.rust:
             prompt = prompt.replace("Blasto", "Rust").replace(".blasto file", ".rs file using Rust 2021 and the standard library")
         messages = [{"role": "user", "content": prompt}]
@@ -37,7 +82,7 @@ def main():
             messages.insert(0, {"role": "system", "content": context.decode("utf-8")})
         # Never share answers, test vectors, previous turns or compiler output.
         request = {
-            "model": args.model, "temperature": 0, "seed": 42, "max_tokens": 384,
+            "model": args.model, "temperature": 0, "seed": 42, "max_tokens": 64 if args.read and not args.trace else 384,
             "messages": messages,
         }
         conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=240)
@@ -54,6 +99,8 @@ def main():
         answer = result["choices"][0]
         record = {
             "id": task["id"], "context_sha256": digest, "model": args.model,
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+            "suite_sha256": hashlib.sha256(tasks.read_bytes()).hexdigest(),
             "seconds": round(time.monotonic() - start, 3), "usage": result["usage"],
             "finish": answer["finish_reason"], "text": answer["message"]["content"],
         }

@@ -1,0 +1,963 @@
+[
+  {
+    "id": "garden",
+    "kind": "write",
+    "task": "Take the length and width of a rectangular garden as two u32 arguments in meters, each at most 100. Print the number of meters of fence needed around the garden.",
+    "source": "fn main(length: u32, width: u32) {\n    print(2 * (length + width))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "3"
+        ],
+        "22"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "4"
+      ]
+    ]
+  },
+  {
+    "id": "deck",
+    "kind": "write",
+    "task": "Take the number of players from 1 to 8 as a u32 argument. Print how many cards are left over when a deck of 52 cards is dealt evenly.",
+    "source": "fn main(players: u32) {\n    print(52 % players)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "1"
+      ],
+      [
+        [
+          "4"
+        ],
+        "0"
+      ],
+      [
+        [
+          "8"
+        ],
+        "4"
+      ]
+    ]
+  },
+  {
+    "id": "pottery",
+    "kind": "write",
+    "task": "A pottery shelf fits 6 cups. Take the number of cups from 0 to 100 as a u32 argument. Print how many shelves are needed, including any partially filled shelf.",
+    "source": "fn main(cups: u32) {\n    print((cups + 5) / 6)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6"
+        ],
+        "1"
+      ],
+      [
+        [
+          "7"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "blinds",
+    "kind": "write",
+    "task": "Read two bool arguments, sunny and asleep. Print Close if either is true and Open otherwise.",
+    "source": "fn main(sunny: bool, asleep: bool) {\n    print(if sunny || asleep { \"Close\" } else { \"Open\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "false"
+        ],
+        "Close"
+      ],
+      [
+        [
+          "false",
+          "true"
+        ],
+        "Close"
+      ],
+      [
+        [
+          "false",
+          "false"
+        ],
+        "Open"
+      ]
+    ]
+  },
+  {
+    "id": "library",
+    "kind": "write",
+    "task": "Take the hour from 0 to 23 as a u32 argument. Print true if the library is open from 9 through 16 inclusive and false otherwise.",
+    "source": "fn main(hour: u32) {\n    print(hour >= 9 && hour < 17)\n}\n",
+    "cases": [
+      [
+        [
+          "8"
+        ],
+        "false"
+      ],
+      [
+        [
+          "9"
+        ],
+        "true"
+      ],
+      [
+        [
+          "16"
+        ],
+        "true"
+      ],
+      [
+        [
+          "17"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "tent",
+    "kind": "write",
+    "task": "Take the text argument for today's forecast. Print Pack a tent if it is dry, with that exact lowercase spelling. Otherwise print Stay home.",
+    "source": "fn main(forecast: str) {\n    if forecast == \"dry\" {\n        print(\"Pack a tent\")\n    } else {\n        print(\"Stay home\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "dry"
+        ],
+        "Pack a tent"
+      ],
+      [
+        [
+          "Dry"
+        ],
+        "Stay home"
+      ],
+      [
+        [
+          "rain"
+        ],
+        "Stay home"
+      ]
+    ]
+  },
+  {
+    "id": "channel",
+    "kind": "write",
+    "task": "Take a text argument for a radio station. Trim spaces at both ends. If nothing remains, print Silence. Otherwise print the trimmed station followed immediately by FM.",
+    "source": "fn main(station: str) {\n    let name = text.trim(station);\n    print(if name == \"\" { \"Silence\" } else { text.join([name, \"FM\"]) })\n}\n",
+    "cases": [
+      [
+        [
+          "  Jazz  "
+        ],
+        "JazzFM"
+      ],
+      [
+        [
+          "   "
+        ],
+        "Silence"
+      ]
+    ]
+  },
+  {
+    "id": "title",
+    "kind": "write",
+    "task": "Take two text arguments, a book title and its author. Print the title followed by the word by and the author, separated by spaces.",
+    "source": "fn main(title: str, author: str) {\n    print(text.join([title, \" by \", author]))\n}\n",
+    "cases": [
+      [
+        [
+          "Night",
+          "Dee"
+        ],
+        "Night by Dee"
+      ],
+      [
+        [
+          "The Hill",
+          "Jo May"
+        ],
+        "The Hill by Jo May"
+      ]
+    ]
+  },
+  {
+    "id": "tracks",
+    "kind": "write",
+    "task": "Take an album name as text. Then take a song title as text. Print the title in lowercase ASCII on the first line and the album in uppercase ASCII on the second.",
+    "source": "fn main(album: str, song: str) {\n    print(text.lower(song));\n    print(text.upper(album))\n}\n",
+    "cases": [
+      [
+        [
+          "Flowers",
+          "RaIN"
+        ],
+        "rain\nFLOWERS"
+      ],
+      [
+        [
+          "City Life",
+          "GO"
+        ],
+        "go\nCITY LIFE"
+      ]
+    ]
+  },
+  {
+    "id": "magnet",
+    "kind": "write",
+    "task": "Take two text arguments for words on fridge magnets. Print the earlier word in case-sensitive dictionary order. If they are identical, print Same.",
+    "source": "fn main(left: str, right: str) {\n    if left == right {\n        print(\"Same\")\n    } else if left < right {\n        print(left)\n    } else {\n        print(right)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "air",
+          "boat"
+        ],
+        "air"
+      ],
+      [
+        [
+          "pear",
+          "apple"
+        ],
+        "apple"
+      ],
+      [
+        [
+          "cart",
+          "cart"
+        ],
+        "Same"
+      ]
+    ]
+  },
+  {
+    "id": "pots",
+    "kind": "write",
+    "task": "Take a u32 argument for the number of flowerpots from 1 to 12. Use a range loop to print the odd pot numbers starting with 1, one per line.",
+    "source": "fn main(pots: u32) {\n    for pot in 1..(pots + 1) {\n        if pot % 2 == 1 {\n            print(pot)\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "1\n3"
+      ],
+      [
+        [
+          "5"
+        ],
+        "1\n3\n5"
+      ]
+    ]
+  },
+  {
+    "id": "ribbons",
+    "kind": "write",
+    "task": "Take a u32 argument for the length of a ribbon from 0 to 100. Use a while loop to cut off pieces of 4 until fewer than 4 units remain. Print only the length left.",
+    "source": "fn main(length: u32) {\n    let mut left = length;\n    while left >= 4 {\n        left = left - 4;\n    }\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "3"
+      ],
+      [
+        [
+          "8"
+        ],
+        "0"
+      ],
+      [
+        [
+          "11"
+        ],
+        "3"
+      ]
+    ]
+  },
+  {
+    "id": "reading",
+    "kind": "write",
+    "task": "Take a u32 argument from 1 to 10 giving the number of days. Print how many pages you read each day, one number per line. Read 5 pages on day one and 2 more than the previous day on each following day.",
+    "source": "fn main(days: u32) {\n    let mut pages = 5;\n    for day in 0..days {\n        print(pages);\n        pages = pages + 2;\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "5"
+      ],
+      [
+        [
+          "4"
+        ],
+        "5\n7\n9\n11"
+      ]
+    ]
+  },
+  {
+    "id": "route",
+    "kind": "write",
+    "task": "Use a list of stops Lake, Hill, Park and Bay. Read a text argument for the last stop and visit stops in order. Print each visited stop on its own line, including the last stop. Stop there or print all stops if no name matches.",
+    "source": "fn main(last: str) {\n    let stops = [\"Lake\", \"Hill\", \"Park\", \"Bay\"];\n    for stop in stops {\n        print(stop);\n        if stop == last {\n            break;\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Hill"
+        ],
+        "Lake\nHill"
+      ],
+      [
+        [
+          "Lake"
+        ],
+        "Lake"
+      ],
+      [
+        [
+          "End"
+        ],
+        "Lake\nHill\nPark\nBay"
+      ]
+    ]
+  },
+  {
+    "id": "stamps",
+    "kind": "write",
+    "task": "Take a text argument for a stamp color. Use the list red, blue, red, green. Print true if that color appears in the list and false otherwise.",
+    "source": "fn main(color: str) {\n    let colors = [\"red\", \"blue\", \"red\", \"green\"];\n    let mut found = false;\n    for item in colors {\n        if item == color {\n            found = true;\n        }\n    }\n    print(found)\n}\n",
+    "cases": [
+      [
+        [
+          "red"
+        ],
+        "true"
+      ],
+      [
+        [
+          "pink"
+        ],
+        "false"
+      ],
+      [
+        [
+          "green"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "badge",
+    "kind": "write",
+    "task": "Define a record Badge with a text field team and a bool field captain. Read a team name and a captain flag as arguments. Build the badge and print it as compact JSON in field order.",
+    "source": "record Badge { team: str, captain: bool }\n\nfn main(team: str, captain: bool) {\n    let badge = Badge(team: team, captain: captain);\n    print(json.encode(badge))\n}\n",
+    "cases": [
+      [
+        [
+          "Blue",
+          "true"
+        ],
+        "{\"team\":\"Blue\",\"captain\":true}"
+      ],
+      [
+        [
+          "Red",
+          "false"
+        ],
+        "{\"team\":\"Red\",\"captain\":false}"
+      ]
+    ]
+  },
+  {
+    "id": "bookmark",
+    "kind": "write",
+    "task": "Define a Book record with u32 fields page and pages. Read the current page and total pages as arguments and build the record. Print true when on the last page, false otherwise.",
+    "source": "record Book { page: u32, pages: u32 }\n\nfn main(page: u32, pages: u32) {\n    let book = Book(page: page, pages: pages);\n    print(book.page == book.pages)\n}\n",
+    "cases": [
+      [
+        [
+          "40",
+          "42"
+        ],
+        "false"
+      ],
+      [
+        [
+          "20",
+          "20"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "delivery",
+    "kind": "write",
+    "task": "Define a Parcel record with a text field town and a bool field express. Define a pure helper destination that takes a Parcel and returns its town if express is true, otherwise Depot. Read the town and flag as arguments, build a parcel and print its destination.",
+    "source": "record Parcel { town: str, express: bool }\n\nfn destination(parcel: Parcel) -> str !pure {\n    if parcel.express { parcel.town } else { \"Depot\" }\n}\n\nfn main(town: str, express: bool) {\n    print(destination(Parcel(town: town, express: express)))\n}\n",
+    "cases": [
+      [
+        [
+          "Rock",
+          "false"
+        ],
+        "Depot"
+      ],
+      [
+        [
+          "Bloom",
+          "true"
+        ],
+        "Bloom"
+      ]
+    ]
+  },
+  {
+    "id": "sketch",
+    "kind": "write",
+    "task": "Take a u32 argument for the number of sides of a shape. Define a pure helper triangle returning a bool for exactly three sides. Test it on three and five sides, and print its result for the argument.",
+    "source": "fn triangle(sides: u32) -> bool !pure {\n    sides == 3\n}\n\ntest triangle(3) == true\ntest triangle(5) == false\n\nfn main(sides: u32) {\n    print(triangle(sides))\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "kettle",
+    "kind": "write",
+    "task": "Define a pure helper hot that takes an i32 temperature in degrees Celsius and returns true for at least 90. Test 89 and 90. Read a temperature and print Brew if hot or Wait otherwise.",
+    "source": "fn hot(temp: i32) -> bool !pure {\n    temp >= 90\n}\n\ntest hot(89) == false\ntest hot(90) == true\n\nfn main(temp: i32) {\n    print(if hot(temp) { \"Brew\" } else { \"Wait\" })\n}\n",
+    "cases": [
+      [
+        [
+          "89"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "90"
+        ],
+        "Brew"
+      ],
+      [
+        [
+          "-2"
+        ],
+        "Wait"
+      ]
+    ]
+  },
+  {
+    "id": "frame",
+    "kind": "write",
+    "task": "Take a u32 photo width of at most 100. Define a pure helper border adding 2 to a width. Define a pure helper frame applying border twice. Test that a photo of width 6 becomes 10. Print the framed width.",
+    "source": "fn border(width: u32) -> u32 !pure {\n    width + 2\n}\n\nfn frame(width: u32) -> u32 !pure {\n    border(border(width))\n}\n\ntest frame(6) == 10\n\nfn main(width: u32) {\n    print(frame(width))\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "5"
+      ],
+      [
+        [
+          "12"
+        ],
+        "16"
+      ]
+    ]
+  },
+  {
+    "id": "schedule",
+    "kind": "write",
+    "task": "Take a text argument holding a JSON list of lesson names. Print the number of names if the input is valid. Otherwise print Check lessons.",
+    "source": "fn main(input: str) {\n    if let lessons: [str] = json.decode(input) {\n        print(len(lessons))\n    } else {\n        print(\"Check lessons\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "[\"Art\",\"Music\"]"
+        ],
+        "2"
+      ],
+      [
+        [
+          "[]"
+        ],
+        "0"
+      ],
+      [
+        [
+          "[2]"
+        ],
+        "Check lessons"
+      ]
+    ]
+  },
+  {
+    "id": "picnic",
+    "kind": "write",
+    "task": "Read a text argument naming one food. Make a growable list of strings starting with Bread. Append the food, replace the first entry with Rolls, and print the final list as compact JSON.",
+    "source": "fn main(food: str) {\n    let mut basket: [str] = [];\n    basket.push(\"Bread\");\n    basket.push(food);\n    basket.set(0, \"Rolls\");\n    print(json.encode(basket))\n}\n",
+    "cases": [
+      [
+        [
+          "Pears"
+        ],
+        "[\"Rolls\",\"Pears\"]"
+      ],
+      [
+        [
+          "Rice"
+        ],
+        "[\"Rolls\",\"Rice\"]"
+      ]
+    ]
+  },
+  {
+    "id": "wildlife",
+    "kind": "write",
+    "task": "Use a list of four recorded animal counts in this order, 2, 0, 5 and 3. Print the count from each day on its own line. Skip any day with no sightings. Take no arguments.",
+    "source": "fn main() {\n    let sightings = [2, 0, 5, 3];\n    for count in sightings {\n        if count == 0 {\n            continue;\n        }\n        print(count)\n    }\n}\n",
+    "cases": [
+      [
+        [],
+        "2\n5\n3"
+      ]
+    ]
+  },
+  {
+    "id": "rooms",
+    "kind": "write",
+    "task": "Read a text argument for the building and a text argument for the room. Define a pure helper location returning the building and room separated by one slash. Test it on West and A2. Print the result for the given arguments.",
+    "source": "fn location(building: str, room: str) -> str !pure {\n    text.join([building, \"/\", room])\n}\n\ntest location(\"West\", \"A2\") == \"West/A2\"\n\nfn main(building: str, room: str) {\n    print(location(building, room))\n}\n",
+    "cases": [
+      [
+        [
+          "North",
+          "B4"
+        ],
+        "North/B4"
+      ],
+      [
+        [
+          "West",
+          "A2"
+        ],
+        "West/A2"
+      ]
+    ]
+  },
+  {
+    "id": "skates",
+    "kind": "write",
+    "task": "Take the left and right wheel counts as u8 arguments. Define a pure helper ready returning true only when each count is 4. Test one working pair and one missing a wheel. Print the result.",
+    "source": "fn ready(left: u8, right: u8) -> bool !pure {\n    left == 4 && right == 4\n}\n\ntest ready(4, 4) == true\ntest ready(4, 3) == false\n\nfn main(left: u8, right: u8) {\n    print(ready(left, right))\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "4"
+        ],
+        "true"
+      ],
+      [
+        [
+          "3",
+          "4"
+        ],
+        "false"
+      ],
+      [
+        [
+          "5",
+          "4"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "postcard",
+    "kind": "write",
+    "task": "Read a text argument for the city. Define two pure helpers. address.line puts the word From and a space before the city, and address.card adds a period to that line. Print the result of address.card.",
+    "source": "fn address.line(city: str) -> str !pure {\n    text.join([\"From \", city])\n}\n\nfn address.card(city: str) -> str !pure {\n    text.join([address.line(city), \".\"])\n}\n\nfn main(city: str) {\n    print(address.card(city))\n}\n",
+    "cases": [
+      [
+        [
+          "Oslo"
+        ],
+        "From Oslo."
+      ],
+      [
+        [
+          "New York"
+        ],
+        "From New York."
+      ]
+    ]
+  },
+  {
+    "id": "hike",
+    "kind": "write",
+    "task": "Take two u16 arguments for the distances walked on Saturday and Sunday. Convert both to u32 and add them. Print true if the combined distance is at least 10000, otherwise false.",
+    "source": "fn main(saturday: u16, sunday: u16) {\n    let distance = u32(saturday) + u32(sunday);\n    print(distance >= 10000)\n}\n",
+    "cases": [
+      [
+        [
+          "2000",
+          "6000"
+        ],
+        "false"
+      ],
+      [
+        [
+          "7000",
+          "3000"
+        ],
+        "true"
+      ],
+      [
+        [
+          "40000",
+          "30000"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "battery",
+    "kind": "write",
+    "task": "Take a battery percentage between 0 and 100 as u8 and a signed change between -100 and 100 as i16 arguments. Add them using i16. Use a checked cast to u8. Print Empty if the cast fails, Full for 100 or more, otherwise print the new percentage.",
+    "source": "fn main(level: u8, change: i16) {\n    let next = i16(level) + change;\n    if let percent = u8(next) {\n        if percent >= 100 {\n            print(\"Full\")\n        } else {\n            print(percent)\n        }\n    } else {\n        print(\"Empty\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "-10"
+        ],
+        "Empty"
+      ],
+      [
+        [
+          "70",
+          "50"
+        ],
+        "Full"
+      ],
+      [
+        [
+          "20",
+          "10"
+        ],
+        "30"
+      ],
+      [
+        [
+          "4",
+          "-4"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "goals",
+    "kind": "write",
+    "task": "Take a u32 number of daily steps up to 50000. Use a loop through the goals 2000, 4000 and 8000 in order. Print the first goal strictly above the step count. Print Done instead if all are met.",
+    "source": "fn main(steps: u32) {\n    let goals = [2000, 4000, 8000];\n    let mut next = 0;\n    for goal in goals {\n        if steps < goal {\n            next = goal;\n            break;\n        }\n    }\n    if next == 0 {\n        print(\"Done\")\n    } else {\n        print(next)\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "800"
+        ],
+        "2000"
+      ],
+      [
+        [
+          "2000"
+        ],
+        "4000"
+      ],
+      [
+        [
+          "5999"
+        ],
+        "8000"
+      ],
+      [
+        [
+          "8000"
+        ],
+        "Done"
+      ]
+    ]
+  },
+  {
+    "id": "frost",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(delta: i32) {\n    let start = -3;\n    print(start + delta)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "window",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(shade: bool) {\n    print(!shade);\n    print(shade)\n}\n",
+    "cases": [
+      [
+        [
+          "true"
+        ],
+        "false\ntrue"
+      ]
+    ]
+  },
+  {
+    "id": "tram",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(station: str) {\n    print(text.join([\"Next stop \", station, \"!\"]))\n}\n",
+    "cases": [
+      [
+        [
+          "East"
+        ],
+        "Next stop East!"
+      ]
+    ]
+  },
+  {
+    "id": "dye",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let color = \"purple\";\n    let cloth = \"linen\";\n    print(cloth);\n    print(color)\n}\n",
+    "cases": [
+      [
+        [],
+        "linen\npurple"
+      ]
+    ]
+  },
+  {
+    "id": "guestbook",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(note: str) {\n    print(text.trim(note) == \"signed\")\n}\n",
+    "cases": [
+      [
+        [
+          " signed "
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "awning",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rain: bool, wind: bool) {\n    if rain && !wind {\n        print(\"Extend\")\n    } else {\n        print(\"Fold\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "true"
+        ],
+        "Fold"
+      ]
+    ]
+  },
+  {
+    "id": "plants",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(height: u32) {\n    let place = if height < 30 { \"Window\" } else { \"Floor\" };\n    print(place)\n}\n",
+    "cases": [
+      [
+        [
+          "30"
+        ],
+        "Floor"
+      ]
+    ]
+  },
+  {
+    "id": "paint",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let tubes = [\"Blue\", \"Red\", \"White\"];\n    print(tubes[1]);\n    print(len(tubes))\n}\n",
+    "cases": [
+      [
+        [],
+        "Red\n3"
+      ]
+    ]
+  },
+  {
+    "id": "candles",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let mut candles = 10;\n    for night in 0..3 {\n        candles = candles - 2;\n    }\n    print(candles)\n}\n",
+    "cases": [
+      [
+        [],
+        "4"
+      ]
+    ]
+  },
+  {
+    "id": "radio",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let mut channels: [str] = [];\n    channels.push(\"News\");\n    channels.push(\"Jazz\");\n    channels.remove(0);\n    channels.push(\"Rock\");\n    print(channels[0])\n}\n",
+    "cases": [
+      [
+        [],
+        "Jazz"
+      ]
+    ]
+  },
+  {
+    "id": "socks",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let pairs = [4, 2, 1];\n    let mut singles = 0;\n    for pair in pairs {\n        singles = singles + pair * 2;\n    }\n    print(singles)\n}\n",
+    "cases": [
+      [
+        [],
+        "14"
+      ]
+    ]
+  },
+  {
+    "id": "board",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    for n in 2..6 {\n        if n % 2 == 0 {\n            print(n)\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [],
+        "2\n4"
+      ]
+    ]
+  },
+  {
+    "id": "island",
+    "kind": "read",
+    "task": "",
+    "source": "record Ferry { name: str, deck: u8 }\n\nfn main() {\n    let ship = Ferry(name: \"Fjord\", deck: 2);\n    print(ship.name);\n    print(ship.deck)\n}\n",
+    "cases": [
+      [
+        [],
+        "Fjord\n2"
+      ]
+    ]
+  },
+  {
+    "id": "bonsai",
+    "kind": "read",
+    "task": "",
+    "source": "fn clip(leaves: u32) -> u32 !pure {\n    leaves - 1\n}\n\ntest clip(5) == 4\n\nfn main() {\n    print(clip(clip(8)))\n}\n",
+    "cases": [
+      [
+        [],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "panel",
+    "kind": "read",
+    "task": "",
+    "source": "fn light(on: bool) -> str !pure {\n    if on { \"lit\" } else { \"dark\" }\n}\n\nfn main() {\n    print(light(false));\n    print(light(true))\n}\n",
+    "cases": [
+      [
+        [],
+        "dark\nlit"
+      ]
+    ]
+  },
+  {
+    "id": "mural",
+    "kind": "read",
+    "task": "",
+    "source": "fn tiles(rows: u16, columns: u16) -> u16 !pure {\n    rows * columns\n}\n\ntest tiles(2, 3) == 6\n\nfn main(rows: u16) {\n    print(tiles(rows, 4) + 1)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "13"
+      ]
+    ]
+  },
+  {
+    "id": "flock",
+    "kind": "read",
+    "task": "",
+    "source": "fn bird.kind(bird: str) -> str !pure {\n    if bird == \"Eagle\" { \"Large\" } else { \"Small\" }\n}\n\nfn main() {\n    print(bird.kind(\"Finch\"))\n}\n",
+    "cases": [
+      [
+        [],
+        "Small"
+      ]
+    ]
+  },
+  {
+    "id": "quilt",
+    "kind": "read",
+    "task": "",
+    "source": "fn main() {\n    let mut squares = 1;\n    while squares < 10 {\n        squares = squares + 4;\n    }\n    print(squares)\n}\n",
+    "cases": [
+      [
+        [],
+        "13"
+      ]
+    ]
+  }
+]

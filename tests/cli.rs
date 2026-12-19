@@ -1821,6 +1821,48 @@ fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
 }
 
 #[test]
+fn agent_guide_is_embedded_and_works_outside_a_project() {
+    let work = Work::new();
+    let expected = include_str!("../benchmarks/open-model/contexts/short.txt");
+    assert!(work.ok(&["--help"]).contains("blasto doc --agent [--json]"));
+    let plain = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(&work.0)
+        .env("PATH", "")
+        .args(["doc", "--agent"])
+        .output()
+        .unwrap();
+    assert!(plain.status.success(), "{plain:?}");
+    assert!(plain.stderr.is_empty());
+    assert_eq!(plain.stdout, expected.as_bytes());
+    let json = work.ok(&["doc", "--json", "--agent"]);
+    let report: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(report["ok"], true);
+    assert_eq!(report["schema"], "blasto.agent.v1");
+    assert_eq!(report["guide"], expected);
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 0);
+}
+
+#[test]
+fn agent_guide_rejects_project_and_catalog_options() {
+    let work = Work::new();
+    for args in [
+        &["doc", "--agent", "main.blasto"][..],
+        &["doc", "--builtins", "--agent"],
+        &["doc", "--agent", "--openapi"],
+        &["doc", "--affected", "price", "--agent"],
+        &["doc", "--agent", "--agent"],
+        &["doc", "--agent", "--release"],
+        &["check", "--agent"],
+    ] {
+        let invalid = work.output(&[args, &["--json"]].concat());
+        assert!(!invalid.status.success(), "{args:?}");
+        let report: serde_json::Value = serde_json::from_slice(&invalid.stdout).unwrap();
+        assert_eq!(report["code"], "usage", "{args:?}");
+        assert!(report.get("guide").is_none());
+    }
+}
+
+#[test]
 fn doc_reads_the_default_file_without_running_the_program_or_tests() {
     let work = Work::new();
     let src = work.0.join("src");

@@ -40,6 +40,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
+const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
@@ -58,6 +59,7 @@ Usage:
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
+  blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
   blasto doc --builtins [--json]           List library functions and examples offline
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
@@ -155,6 +157,7 @@ struct Options {
     extra_tests: Option<PathBuf>,
     json: bool,
     openapi: bool,
+    agent: bool,
     builtins: bool,
     emit: Emit,
     function: Option<String>,
@@ -203,6 +206,7 @@ impl Options {
                 ("doctor", "--target=cloudflare-workers") if matches!(opt.emit, Emit::Bin) => {
                     opt.emit = Emit::Worker;
                 }
+                ("doc", "--agent") if !opt.agent => opt.agent = true,
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
@@ -388,6 +392,12 @@ impl Options {
         if command == "doctor" && (source.is_none() || !matches!(opt.emit, Emit::Worker)) {
             return Err(
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
+            );
+        }
+        if opt.agent && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
+        {
+            return Err(
+                "use doc --agent without a file, --builtins, --openapi or --affected".into(),
             );
         }
         if opt.builtins && (source.is_some() || opt.openapi || opt.function.is_some()) {
@@ -691,6 +701,17 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
                 Err(fix::namespaced_target())
             }
             _ if opt.isolate => isolate::execute(command, opt),
+            "doc" if opt.agent => {
+                if opt.json {
+                    println!(
+                        r#"{{"ok":true,"schema":"blasto.agent.v1","guide":{}}}"#,
+                        json::quoted(AGENT_GUIDE)
+                    );
+                } else {
+                    print!("{AGENT_GUIDE}");
+                }
+                Ok(ExitCode::SUCCESS)
+            }
             "doc" if opt.builtins => {
                 builtins::print_catalog(opt.json);
                 Ok(ExitCode::SUCCESS)

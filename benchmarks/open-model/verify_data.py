@@ -1,0 +1,54 @@
+"""Check the reviewed training and reading examples. Never run model replies."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+
+
+def rows(file):
+    tasks = json.loads((HERE / file).read_text(encoding="utf-8"))
+    if len(set(t["id"] for t in tasks)) != len(tasks):
+        raise ValueError(f"Duplicate ID in {file}")
+    return tasks
+
+
+def verify(cli, task, root):
+    source = root / "input.blasto"
+    source.write_text(task["source"], encoding="utf-8")
+    cases = task["cases"] if "cases" in task else [[task["args"], task["expected"]]]
+    for wasm in (False, True):
+        program = root / ("program.wasm" if wasm else "program")
+        flags = ["--target", "wasm32-wasip1"] if wasm else []
+        runner = ["node", "--no-warnings", HERE.parents[1] / "tests/wasi.mjs"] if wasm else []
+        subprocess.run([cli, "build", source, *flags, "-o", program], cwd=root, check=True,
+                       stdout=subprocess.DEVNULL, timeout=60)
+        if any(line.lstrip().startswith("test ") for line in task["source"].splitlines()):
+            subprocess.run([cli, "test", source, *flags], check=True, cwd=root,
+                           stdout=subprocess.DEVNULL, timeout=60)
+        for args, expected in cases:
+            result = subprocess.run([*runner, program, *args], check=True, cwd=root,
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+            if result.stdout != (expected + "\n").encode() or result.stderr:
+                raise ValueError(f"Incorrect output in {task['id']} on {'WASI' if wasm else 'native'}")
+    return len(cases)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--blasto", type=Path, required=True)
+    args = parser.parse_args()
+    seen = set()
+    for file in ("reading.json", "fresh-reading.json", "blind-reading.json", "train.json", "read-train.json"):
+        tasks = rows(file)
+        count = 0
+        for task in tasks:
+            key = task["source"].strip()
+            if key in seen:
+                raise ValueError(f"Source reused in {file} at {task['id']}")
+            seen.add(key)
+            with tempfile.TemporaryDirectory() as tmp:
+                count += verify(args.blasto.resolve(), task, Path(tmp))
+        print(file, len(tasks), "programs,", count, "cases per target", flush=True)
