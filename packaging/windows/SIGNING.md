@@ -43,7 +43,9 @@ An independent maintainer can sign under their own verified name. If the portal 
 
 ## Protect GitHub access
 
-Open **Settings → Environments** and choose `blasto-windows-signing`. Create it only if missing. Enable **Required reviewers** with `blasto333`, and restrict deployment to the selected **branch** `main` only. Exclude tags and disable administrator bypass. If the sole reviewer initiates the run, leave **Prevent self-review** unchecked.
+Open **Settings → Environments** and choose `blasto-windows-signing`. Create it only if missing. Restrict deployment to the selected **branch** `main` only. Exclude tags. Keep this environment for Azure’s identity check. The current workflows check the owner for both dispatch and reruns. The model environment and PR review rules are separate.
+
+**Check older runs before removing the prompt.** [GitHub reruns use the original commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). For 30 days after a run starts, older workflows could sign without the new owner check. Keep **Required reviewers** enabled until all such runs expire if anyone else can start or rerun Actions. Check collaborators, installed apps and delegated tokens. If only the owner controls Actions, clear **Required reviewers** and save after the owner checks land on `main`. Keep access owner-only during the transition. Restore the reviewer before granting anyone else write access or Actions control during this window.
 
 In the Entra app, add a federated credential using **Other issuer** with the exact values below. The [immutable subject](https://docs.github.com/actions/reference/security/oidc#immutable-subject-claims) includes both numeric IDs. The environment supplies the subject suffix, so GitHub enforces the branch restriction.
 
@@ -88,9 +90,9 @@ If the release stops at `Check the AZURE_SIGNER_NAME secret`, confirm the spelli
 
 ## Test one signature without making a release
 
-Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Request approval to sign** unchecked. For a real signature test, check both boxes.
+Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Sign with the individual Blasto profile** unchecked. For a real signature test, check both boxes.
 
-The job builds and tests the exact commit, records the unsigned EXE hash and pauses at the protected environment for signing approval. Check the workflow commit, hash, profile, expected name and any Azure signing costs before approving. The real test signs and timestamps one Windows executable, verifies trust and the publisher, then removes the executable. Only the unsigned input is stored temporarily as a workflow artifact. GitHub job logs are public. The test does not sign an installer, upload signed files, create tags or publish releases.
+Before starting, check the workflow commit, profile, expected name and any Azure signing costs. The job builds and tests the exact commit and records the unsigned EXE hash before signing. The real test signs and timestamps one Windows executable, verifies trust and the publisher, then removes the executable. Only the unsigned input is stored temporarily as a workflow artifact. GitHub job logs are public. The test does not sign an installer, upload signed files, create tags or publish releases.
 
 If login reports `AADSTS70025`, Azure found the application but it has no federated credential. Open **App registrations → All applications** and select the app whose Application (client) ID matches `AZURE_CLIENT_ID`. Under **Manage → Certificates & secrets → Federated credentials**, select **Add credential → Other issuer**. Use the exact [issuer, subject and audience](#protect-github-access). Select **Add**. Allow time for the change to propagate before retrying the failed job.
 
@@ -130,12 +132,12 @@ Type `yes` only if the app and profile are correct and the signer role is missin
 
 ## Coordinated release
 
-Choose `github` or `all` in [Release Blasto](../release/README.md). The coordinated path builds the selected main commit, then awaits the configured signing approval on a publish run. Approving that job permits the workflow to publish the resulting signed downloads and create the tag. With `all`, the WinGet submission can proceed after verification. Review the configuration, source revision and certificate disclosure first.
+Choose `github` or `all` in [Release Blasto](../release/README.md). On a publish run the owner’s manual dispatch authorizes signing, publication of the resulting downloads and tag creation. With `all`, the WinGet submission can proceed after verification. Review the configuration, source revision and certificate disclosure first.
 
-## Rehearse, approve and stage a standalone signing run
+## Rehearse and stage a standalone signing run
 
 1. In **Actions → Prepare Blasto for Windows signing**, run from `main` with the numeric version (for example, `0.2.0`) and signing unchecked. The matching tag must point to a commit in the history of `main`. The Cargo files, license, source, examples and WiX definition must match `main`. Review the tag commit, build, test and installer results. A rehearsal exercises packaging without testing Azure access or signatures.
-2. Run again with signing checked. Review the workflow revision, tag commit, compiler SHA-256, publisher settings and disclosure before approving the pending deployment. The workflow requests signatures and timestamps for the EXE and then the MSI. It checks the expected publisher, embedded compiler and installer behavior, then computes package hashes.
+2. Review the workflow revision, tag commit, compiler SHA-256, publisher settings and disclosure. Run again with signing checked. The workflow requests signatures and timestamps for the EXE and then the MSI. It checks the expected publisher, embedded compiler and installer behavior, then computes package hashes.
 3. Download `signed-windows-<version>` from the successful run. Review both signatures and timestamps on Windows. Check the Windows ZIP and MSI against `dist/downloads/SHA256SUMS`. Stage those files in the matching **draft** release and replace any unsigned Windows candidates there.
 4. Merge the two Windows checksum entries into the draft's `SHA256SUMS`, replacing prior entries by filename. Preserve other platforms, remove duplicates and verify every final asset. Never silently replace a published artifact.
 5. Obtain release approval before publishing the draft. After publication, validate and test the generated `target/windows/winget/<version>/` manifests using the [WinGet checklist](README.md#test-and-submit) before a separate submission. The signing workflow only uploads workflow artifacts.
