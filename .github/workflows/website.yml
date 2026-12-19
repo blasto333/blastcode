@@ -1,0 +1,47 @@
+name: Publish blasto.dev
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Deploy the verified site to blasto.dev
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: blasto-dev-production
+
+jobs:
+  site:
+    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_HIDE_BANNER: 'true'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Compile and check all WebAssembly demos
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo build --release --locked
+          node website/build-demos.mjs
+          node website/test-demos.mjs
+      - name: Check the static assets with pinned Wrangler
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cf" wrangler@4.176.0
+          echo "$RUNNER_TEMP/cf/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/cf/node_modules/.bin/wrangler" deploy --dry-run --config website/wrangler.jsonc
+      - name: Check the zone and deploy the Blasto Worker
+        if: inputs.publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node website/deploy.mjs
+      - name: Verify public assets, headers and 404 page
+        if: inputs.publish
+        run: node website/verify-live.mjs

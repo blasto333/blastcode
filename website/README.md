@@ -36,3 +36,20 @@ CI builds and tests the examples on Linux and archives the complete static site 
 ## Production target
 
 [wrangler.jsonc](wrangler.jsonc) maps the `blasto-dev` Worker to the apex domain `blasto.dev`. The `workers.dev` subdomain and preview URLs are disabled. A production deployment requires an active Cloudflare zone and an authorized account. Check existing DNS records and routes before publishing because a Workers custom domain manages DNS and TLS for the hostname.
+
+### Publish with GitHub Actions
+
+Create an [account API token](https://dash.cloudflare.com/?to=/:account/api-tokens) for the Cloudflare account containing `blasto.dev`. Restrict the zone permissions to `blasto.dev` and choose a short expiry. The workflow looks up the account ID from the active zone.
+
+| Scope | Permission | Access |
+| --- | --- | --- |
+| Account | Workers Scripts | Edit |
+| Zone | Workers Routes | Edit |
+| Zone | Zone | Read |
+| Zone | DNS | Read |
+
+Store the token as the [Actions repository secret](https://github.com/blasto333/blasto/settings/secrets/actions/new) `CLOUDFLARE_API_TOKEN`. Keep it out of commits and chat. The account permission can deploy Workers across the selected account. Revoke the token after deployment if ongoing access is unnecessary.
+
+Run [Publish blasto.dev](https://github.com/blasto333/blasto/actions/workflows/website.yml) from `main`. With **Deploy** unchecked it compiles all three programs, compares WebAssembly with native output and checks Wrangler packaging without Cloudflare credentials. Check **Deploy** to publish.
+
+[deploy.mjs](deploy.mjs) checks the active zone, Worker routes, apex address records and existing custom domain before publishing. It uploads the assets with Wrangler and attaches only the apex using Cloudflare's single-domain API. It stops on a conflicting site. If a first deployment uploads the Worker but fails during hostname setup, check that the Worker is this build before attaching the domain in Cloudflare. [verify-live.mjs](verify-live.mjs) then checks HTTPS, the content security policy, the missing-page response and the released files against the build. DNS and certificate issuance can take longer than this check. Retry the verification separately if needed.
