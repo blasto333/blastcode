@@ -2,7 +2,7 @@
 
 Three items cost $5 each. The shopping cart says **$8**. It added the price and the number of items. Our test says the total should be **$15**.
 
-In the 0.3.0 source preview, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
+In the 0.4.0 source preview, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
 
 ## Try it without installing a model
 
@@ -116,7 +116,11 @@ To ask a local Ollama model for ideas instead, use `--model` with a model you ha
 target/release/blasto suggest-tests examples/tickets.blasto --function seats --model qwen2.5-coder:7b
 ```
 
-The same local and hosted provider options as `fix` are available. Only the function signature goes to the model, including parameter names and types. Comments, function bodies and tests stay local. A hosted call requires `--remote` and may cost money.
+The same local and hosted provider options as `fix` are available. Only the function signature goes to the model, including parameter names and types. Comments, function bodies and tests stay local. A hosted call uses `--remote` or [a saved hosted model](https://blasto.dev/docs/connect.md) with `--configured`. Either may cost money.
+
+## Open a draft from your computer
+
+The [0.4.0 connection guide](https://blasto.dev/docs/connect.md) shows when to use `--pr` or `--auto-pr OWNER/REPO`. The first asks before opening a draft. The second needs a reproducible math crash and permission to try once. In both cases, the model request comes before any prompt to open a draft.
 
 ## Test suggestions for agents
 
@@ -135,7 +139,7 @@ Both native and WebAssembly builds must give the same wrong answer. The example 
 
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.
 
-The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. Use `--remote` separately for hosted access. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
+The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. For hosted access use `--remote` or explicitly select your saved hosted choice with `--configured`. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
 
 ## Run example tests on GitHub
 

@@ -20,7 +20,7 @@ Expect `No matching panic.` or a preview message. This reads local files and Git
 
 ## Allow one attempt
 
-Check your GitHub login, configured model, provider charges, tests and permissions first. Use the same command with **both** `--run --budget 1` appended only when you authorize one attempt. The model may receive the selected calculation, signature and one public failing example. Keep sensitive data out of them.
+[Set up GitHub and a model](../../docs/language/connect.md). Check your GitHub login, configured model, provider charges, tests and permissions first. Use the same command with **both** `--run --budget 1` appended only when you authorize one attempt. The model may receive the selected calculation, signature and one public failing example. Keep sensitive data out of them.
 
 The job runs `blasto fix src/room.blasto --configured --hidden-tests … --function seats --auto-pr OWNER/REPO`. Before calling a model, Blasto requires one reproducible arithmetic crash in a direct test of that helper, checks repository ownership and verifies the exact commit. The alert has no failing inputs, so confirm that the test matches the real problem. A change must pass all original and extra tests on native and WebAssembly builds. Check the repository for a draft. No automatic approval, merge, signing or deployment follows.
 

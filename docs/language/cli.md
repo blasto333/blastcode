@@ -12,7 +12,7 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
-## Try the 0.3.0 source preview
+## Try the 0.4.0 source preview
 
 From the [repository](https://github.com/blasto333/blasto) root, build the preview and try the guest list. The `--` separates compiler options from your program's arguments.
 
@@ -40,12 +40,13 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
 - [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
+- [Connect AI and GitHub](https://blasto.dev/docs/connect.md) to save a model choice or open a draft. A hosted choice with `--configured` can incur charges before GitHub confirmation.
 - For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
 ## See which helpers ran
 
-**Latest checkout only, after 0.3.0.** Build from the repository root. The version still reads `0.3.0`, so look for `--coverage` in `target/release/blasto --help`.
+**0.4.0 source preview.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
 
 ```sh
 cargo build --release --locked

@@ -1,6 +1,6 @@
 # Blasto development review
 
-**Blasto 0.3.0 is available for [Windows x64](README.md#get-blasto) and from source.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
+**Blasto 0.4.0 is in the source checkout. The signed [Windows x64 download](README.md#get-blasto) is 0.3.0.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
 
 ## Try these first
 
@@ -32,6 +32,14 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 | Import a small PHP function first. | Preserve behavior before tackling a whole application. | [PHP, imported and handwritten code](examples/migration/) agreed on 606 prices across five runs covering PHP and both Blasto targets. The importer rejects unsupported syntax. It cannot convert a PHP application. |
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
+
+## From a crash to a draft
+
+Choose a saved provider with `--configured`. Hosted calls can send code and cost money before a GitHub confirmation appears. The [owner guide](docs/language/connect.md) shows the two modes. The local CLI asks for confirmation by default when opening a draft. Crash automation requires an explicit repository, one arithmetic crash and independent tests. Personal repositories on `main` only. The separate owner-run GitHub workflow still defaults to Auto PR when the owner requests a real repair.
+
+[Draft tests](tests/draft.py) simulate GitHub and providers. They check that the wrong owner, revision, prior draft, duplicate attempt, CI or an ordinary wrong answer blocks crash automation. The separate [queue example](examples/alerts/QUEUE.md) previews by default and claims at most one recent incident. A failed attempt consumes the budget. Because alerts contain no user inputs, a human must first check that a test captures the right problem. No production incident, paid model or live draft was used in these checks.
+
+The [cloud input examples](examples/alerts/CLOUD.md) read small filtered batches through provider tools. Direct vendor OAuth and a managed receiver remain future work. Verify account permissions, volume and costs before connecting any production source.
 
 ## Finding missing tests
 

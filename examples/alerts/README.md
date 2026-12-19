@@ -4,6 +4,12 @@ Suppose counting seats fails three times. Save one small incident for review. Te
 
 This preview needs the **latest development checkout**, Linux or macOS and Node.js 22+. Intake never fetches a repository, runs an alert command, calls a model or changes a service. An operator must approve a separate repair.
 
+## How it fits together
+
+1. A server reports a problem. Send it here with [a webhook](#connect-a-sender) or [a filtered batch from your cloud account](CLOUD.md). Run this receiver separately from your app.
+2. The receiver saves a short incident. Repeated alerts for the same problem share one file. Keep model keys and GitHub login off this machine.
+3. On your trusted repair machine, [connect AI and GitHub](../../docs/language/connect.md). Give the job access to the same private queue. [Preview one crash](QUEUE.md) first. Only an approved job with a test that repeats the math error can request a draft. You decide what ships.
+
 ## Try the local example
 
 Build Blasto with `cargo build --release --locked` at the repository root. Run these commands from the folder containing the sample files. The revision below is synthetic.

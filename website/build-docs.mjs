@@ -16,6 +16,7 @@ const chapters = [
   ["web", "Build a native HTTP server with typed GET routes in 0.3.0. Try a saved fix locally with --live-hotfix in a post-0.3.0 source checkout."],
   ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
+  ["connect", "Save a model choice and open a verified draft PR in the 0.4.0 source preview."],
   ["repair", "Write tests and check a saved suggestion offline."],
   ["generation", "Fill a missing expression with a saved reply or a model."],
   ["migration", "Import one typed PHP integer function without running PHP."],
@@ -27,10 +28,10 @@ const index = [
   "# Blasto", "", "> " + description, "",
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
   "Version 0.2.1 adds `blasto main.blasto`. Use 0.3.0 (Windows x64 or source) for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
-  "", "The latest checkout after 0.3.0 adds `test --coverage` and `suggest-tests`. Check `target/release/blasto --help`. Only the signature goes to a test suggestion model. Choose expected answers from requirements.",
+  "", "The 0.4.0 source preview adds `test --coverage`, `suggest-tests`, `connect`, `fix --pr`, `fix --auto-pr`, `serve --watch-ms` and `alerts`. Check `target/release/blasto --help`. Only the signature goes to a test suggestion model. Choose expected answers from requirements.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
-  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote only with permission to share code and incur API charges.", "", "## Language reference", ""
+  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote or a saved hosted model with --configured only with permission to share code and incur API charges.", "", "## Language reference", ""
 ];
 for (const [slug, description] of chapters) {
   const file = slug === "quickstart" ? "README" : slug;

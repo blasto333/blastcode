@@ -116,7 +116,7 @@
           </div>
         </div>
         <p class="tour-note">This walkthrough uses a saved example. It makes no AI calls or GitHub changes. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test (latest source only)</a></p>
-        <p class="tour-note">Latest development checkout only. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
+        <p class="tour-note">In the 0.4.0 source preview, <a href="/docs/#connect-ai-and-open-a-draft-pr">connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
       </div>
     </section>
     <section class="wrap block" id="examples" aria-labelledby="ex-title">
@@ -203,7 +203,7 @@
         <div class="eyebrow"><b>03</b> / Model options · v0.3.0</div>
         <h2 id="hosted-title">Choose a hosted model.</h2>
         <p>Use OpenAI, Anthropic or Google Gemini directly from the command line. No local model server is required.</p>
-        <p>Blasto sends nothing by default. If the cart test fails and you chose <code>--remote</code>, Blasto sends the calculation and test in one request. Your provider may charge for it.</p>
+        <p>Blasto sends nothing by default. If the cart test fails and you chose <code>--remote</code> or a saved hosted model with <code>--configured</code>, Blasto sends the calculation and test in one request. Your provider may charge for it.</p>
         <a class="textlink" href="/docs/#use-a-hosted-model">Set up a hosted model <span aria-hidden="true">→</span></a>
         <p>Every PR tests five examples without a model. If an eligible calculation fails on <code>main</code>, the owner can <a href="/docs/#run-example-tests-on-github">request a fix on GitHub</a>. <a href="/docs/#send-a-fix-for-review-on-github">Auto PR</a> proposes a tested change as a draft. You decide what gets merged.</p>
       </div>
@@ -239,6 +239,7 @@
         <div class="pane-head"><span>From a <a href="https://github.com/blasto333/blasto">source checkout</a></span><button data-copy="serve">Copy commands</button></div>
         <pre id="serve" tabindex="0">cargo build --release --locked
 ./target/release/blasto serve examples/web.blasto</pre>
+        <p>In the 0.4.0 source preview you can <a href="https://github.com/blasto333/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
         <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
       </div>
     </section>

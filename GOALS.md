@@ -7,8 +7,8 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 ## What you can try today
 
 - **Cargo, npm, Homebrew and Docker · 0.2.1.** [Install Blasto](README.md#install-with-cargo). Save a program as `main.blasto` and run `blasto main.blasto`.
-- **Windows x64 and source · 0.3.0.** [Get the signed Windows download](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
-- **Latest source only, after 0.3.0.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
+- **Windows x64 · 0.3.0.** [Get the signed Windows download](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
+- **0.4.0 source preview.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
 
 ## What happens when AI gets it wrong?
 
@@ -22,7 +22,7 @@ Tests can miss mistakes. A model might return `15` for every cart. A test for an
 
 Every pull request runs five Blasto examples on native code and WebAssembly. If a calculation Blasto can repair fails on `main`, the report links to the [owner’s repair action](docs/GITHUB_ACTIONS.md#from-ci-to-a-reviewed-fix). When the owner requests a fix, the model can propose a calculation. The original tests stay in place. When the owner chooses **Try a fix**, a verified correction to a real failure goes to a draft pull request by default. Blasto double-checks the fix without calling the model again. The original failure stays visible. [Try a saved fix on a local server](docs/language/web.md#try-a-fix-on-your-computer) with a separate opt-in. You choose when to test it with a few requests, use it for every request to that route or switch back. The experiment is limited to your computer. Changes to payments, login and permissions need human approval.
 
-What if a test in Chrome finds the mistake first? In the latest development checkout you can [turn a wrong seat count into a test](examples/browser-repair/) and check a fix on a copy. You can also [collect a server alert](examples/alerts/) without saving anyone’s request. An alert tells you where to look. A test tells Blasto what the right answer should be.
+What if a test in Chrome finds the mistake first? In the latest development checkout you can [turn a wrong seat count into a test](examples/browser-repair/) and check a fix on a copy. You can also [collect a server alert](examples/alerts/) without saving anyone’s request. [Connect a model and GitHub](docs/language/connect.md) to turn a crash you can repeat into a draft change. You choose the repository, tests and budget. You review the result before it ships. An alert tells you where to look. A test tells Blasto what the right answer should be.
 
 ## How Blasto helps AI write faster code
 

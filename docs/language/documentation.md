@@ -1,6 +1,6 @@
 # Generate function docs
 
-A group has three guests and one staff member. Explain how you count seats with `///` above the function. The **0.3.0 source preview** turns these comments and function signatures into Markdown or JSON.
+A group has three guests and one staff member. Explain how you count seats with `///` above the function. The **0.4.0 source preview** turns these comments and function signatures into Markdown or JSON.
 
 Use [examples/tickets.blasto](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) in the checkout.
 

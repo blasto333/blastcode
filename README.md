@@ -28,7 +28,7 @@ A **pull request (PR)** is a proposed change on GitHub. In this example, the own
 ## Get Blasto
 
 - **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
-- **Build from source · 0.3.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
+- **Build from source · 0.4.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
 - **Package managers · 0.2.1** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These packages support the first program below.
 
 ## Run a single file
@@ -111,14 +111,14 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-**The examples below use a 0.3.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+**The examples below use a 0.4.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
 target/release/blasto --version
 ```
 
-Expect `blasto 0.3.0`. On Windows use `target/release/blasto.exe`.
+Expect `blasto 0.4.0`. On Windows use `target/release/blasto.exe`.
 
 ### Choose your development tools
 
@@ -141,6 +141,14 @@ target/release/blasto import php examples/migration/add.php
 ```
 
 The command prints editable Blasto code. The [comparison](examples/migration/) checks that PHP, native Blasto and WebAssembly agree on 606 prices. Importing a whole PHP application is outside this preview.
+
+## From a crash to a draft PR
+
+Imagine your app crashes when staff arrive before the first guest. In the **0.4.0 source preview**, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
+
+Use `--pr` to confirm before sharing a fix. Choose `--auto-pr OWNER/REPO` to allow one attempt for that version of your code. Both modes leave your local file alone. The model request comes before the GitHub confirmation. You control merging and deployment.
+
+For a running app, [collect small alerts](examples/alerts/) on a separate machine. You can [read filtered cloud logs](examples/alerts/CLOUD.md) and [preview one queued crash](examples/alerts/QUEUE.md) without starting AI.
 
 ## Find a missing test
 
@@ -176,7 +184,7 @@ To ask a **local model**, use the same tools and start [Ollama](https://ollama.c
 target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 ```
 
-To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the [hosted model guide](docs/language/fix.md#use-a-hosted-model). The source preview requires an explicit `--remote` choice and the provider’s API key. Selected code and examples leave your machine. API charges may apply. Add `--hidden-tests examples/repair/cart.tests` to keep a fourth example out of the request.
+To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the [hosted model guide](docs/language/fix.md#use-a-hosted-model). Choose `--remote` or use a [saved hosted model](docs/language/connect.md) with `--configured`. Both need the provider’s API key. Selected code and examples leave your machine. API charges may apply. Add `--hidden-tests examples/repair/cart.tests` to keep a fourth example out of the request.
 
 Blasto runs the tests first. It checks the proposed change by running all three tests again, once as a native program and once in WebAssembly using WASI. The saved reply changes `price + quantity` to `price * quantity`. A live model may suggest something different.
 

@@ -22,7 +22,7 @@ Running the program calls `main` and prints the greeting. Serving it calls `hell
 
 ## Start the server
 
-Use the **0.3.0 source preview** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
+Use the **0.4.0 source preview** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked

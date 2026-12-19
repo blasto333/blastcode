@@ -1,6 +1,6 @@
 # Offline SDK for Linux x64
 
-Want to build and run Blasto without an internet connection? The **0.3.0 source preview SDK** includes the tools and examples for a Linux x64 computer with glibc.
+Want to build and run Blasto without an internet connection? The **0.4.0 source preview SDK** includes the tools and examples for a Linux x64 computer with glibc.
 
 ## Get the artifact
 
@@ -8,8 +8,8 @@ While online, download `blasto-sdk-linux-x64` from a successful [Build offline S
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xJf blasto-sdk-0.3.0-linux-x64.tar.xz
-cd blasto-sdk-0.3.0-linux-x64
+tar -xJf blasto-sdk-0.4.0-linux-x64.tar.xz
+cd blasto-sdk-0.4.0-linux-x64
 ./bin/blasto doctor
 ```
 
