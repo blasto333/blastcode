@@ -63,6 +63,11 @@ jobs:
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blasto --target wasm32-wasip1 --release -o target/hello.wasm
           node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
+      - name: Run reassembled x64 programs and inspect ARM64 and RISC-V listings
+        if: runner.os == 'Linux'
+        run: |
+          rustup target add aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu
+          python3 tests/assembly.py --blasto "$CLI" --cross
       - name: Test five Blasto examples on native and WASI without a model
         if: runner.os == 'Linux'
         run: python3 .github/scripts/repair-example.py ci examples

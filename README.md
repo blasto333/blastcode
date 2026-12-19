@@ -169,7 +169,7 @@ blasto build main.blasto --release
 blasto build main.blasto --release --emit=asm -o main.s
 ```
 
-The Blasto compiler generates Rust and uses the Rust toolchain to build your program. Blasto prints the executable’s location. You can run that file on a compatible computer without installing Blasto or Rust. See the [command guide](docs/language/cli.md) for WebAssembly builds and other options.
+The Blasto compiler generates Rust and uses the Rust toolchain to build your program. Blasto prints the executable’s location. You can run that file on a compatible computer without installing Blasto or Rust. See the [command guide](docs/language/cli.md) for WebAssembly builds and other options. On x86-64 Linux, [turn the cart’s assembly back into a running program](docs/language/cli.md#run-the-cart-from-assembly) with the latest source checkout.
 
 ## Install from source
 

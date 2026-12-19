@@ -138,7 +138,7 @@ The counts include calls through other helpers and calls on either side of a tes
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
 - Use Node.js 22+ for the npm launcher, WASI tests, replay, generation, fixes and test suggestions. For WebAssembly builds and repair verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
-- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
+- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. In the latest SDK after 0.4.0, `replay` can also run there. The container uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?
@@ -163,6 +163,30 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 - `--emit=bin` is the default. Use `--emit=asm` for assembly or `--emit=rust` for Rust source. Rust emission skips backend type checking. Use `check` separately.
 - `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker and browser builds require a new directory.
 - Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. The preview's `--emit=server` builds only for the current machine.
+
+### Run the cart from assembly
+
+Three $5 mugs cost $15. You can see the instructions that calculate the total, then check that a program built from those instructions gives the same answer.
+
+In a source checkout after 0.4.0, build the [cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) on x86-64 Linux. Run each command from the repository root.
+
+```sh
+target/release/blasto build examples/migration/cart.blasto --release -o target/cart
+./target/cart 5 3
+target/release/blasto build examples/migration/cart.blasto --release --emit=asm -o target/cart.s
+```
+
+The program prints `15`. Open `target/cart.s` in a text editor. On our x86-64 build, the line with `imull` multiplies the price by the quantity. Other processors and compiler versions can use different instructions.
+
+A `.s` file is text. An assembler turns it into machine code. A linker adds the libraries and startup code the program needs. A normal `blasto build` handles this for you.
+
+To check those steps separately, use the source compiler with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blasto333/blasto/blob/main/tests/assembly.py).
+
+```sh
+python3 tests/assembly.py --blasto target/release/blasto
+```
+
+The check makes new listings in a temporary folder. It assembles and links them, then compares the output, errors and exit codes with normal native and WebAssembly builds. It covers 100 orders, 9 invalid commands and 2 discounts. Only the WebAssembly check needs Node.js.
 
 ### Build a CGI program
 
