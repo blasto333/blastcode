@@ -3,20 +3,46 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
 
 HERE = Path(__file__).resolve().parent
-WASI_RUNNER = HERE.parents[2] / "tests/wasi.mjs"
+WASI_RUNNER = (HERE / "../../../tests/wasi.mjs").resolve()
 
 
-def verify(cli, example):
-    name = example["id"]
-    expected = example["stdout"].encode("utf-8")
+def examples(guide):
+    """Read the reviewed Markdown itself so we test exactly what the prompt shows."""
+    text = (HERE / f"{guide}.md").read_text(encoding="utf-8")
+    intro, *sections = text.split("\n## ")
+    if len(sections) != 4 or "```" in intro:
+        raise SystemExit(f"{guide}: expected four examples")
+    languages = ["blasto", "output"]
+    if guide == "typescript":
+        languages.insert(0, "typescript")
+    programs = []
+    for section in sections:
+        name = section.splitlines()[0]
+        inputs = re.findall(r"^Arguments `(.+)`$", section, re.MULTILINE)
+        blocks = re.findall(r"^```(\w+)\n(.*?)^```$", section, re.MULTILINE | re.DOTALL)
+        if (len(inputs) != 1 or [lang for lang, _ in blocks] != languages
+                or section.count("```") != 2 * len(languages)):
+            raise SystemExit(f"{guide}: check arguments and code fences for {name}")
+        heading = section.split("\nArguments ", 1)[0]
+        programs.append((heading, inputs[0], blocks[-2][1], blocks[-1][1]))
+    if len({code for _, _, code, _ in programs}) != 4:
+        raise SystemExit(f"{guide}: repeated Blasto program")
+    return intro, programs
+
+
+def verify(cli, heading, inputs, code, output):
+    name = heading.splitlines()[0]
+    arguments = [str(value) for value in json.loads(inputs)]
+    expected = output.encode("utf-8")
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "main.blasto"
-        source.write_bytes(example["blasto"].encode("utf-8"))
+        source.write_bytes(code.encode("utf-8"))
 
         def run(*args, allow_no_tests=False):
             result = subprocess.run(args, cwd=folder, stdin=subprocess.DEVNULL,
@@ -36,7 +62,7 @@ def verify(cli, example):
             artifact = Path(folder) / ("main.wasm" if target else "main")
             run(cli, "build", source, *target, "-o", artifact)
             runner = ["node", "--no-warnings", WASI_RUNNER] if target else []
-            actual = run(*runner, artifact, *example["args"])
+            actual = run(*runner, artifact, *arguments)
             if actual != expected:
                 raise SystemExit(f"{name} ({label}): expected {expected!r}, got {actual!r}")
         print(f"{name} passed on native and WASI")
@@ -46,11 +72,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, default=Path("target/release/blasto"))
     cli = parser.parse_args().blasto.resolve()
-    examples = json.loads((HERE / "examples.json").read_text(encoding="utf-8"))
-    if len(examples) != 4 or len({example["id"] for example in examples}) != 4:
-        raise SystemExit("Expected four guide examples with distinct IDs")
-    for example in examples:
-        verify(cli, example)
+    intro, programs = examples("direct")
+    if (intro, programs) != examples("typescript"):
+        raise SystemExit("The guides must match in instructions, goals, arguments, Blasto and output")
+    for example in programs:
+        verify(cli, *example)
 
 
 if __name__ == "__main__":
