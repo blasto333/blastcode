@@ -1,0 +1,156 @@
+[
+  {
+    "id": "theaterstub",
+    "group": "words",
+    "source": "fn main(section: str) {\n    print(text.upper(text.slice(section, 0, 3)))\n}\n",
+    "args": [
+      "balcony-16"
+    ],
+    "expected": "BAL"
+  },
+  {
+    "id": "pantryshelf",
+    "group": "words",
+    "source": "fn main(food: str) {\n    let name = text.trim(food);\n    print(name);\n    print(text.chars(name))\n}\n",
+    "args": [
+      "  Brown Rice  "
+    ],
+    "expected": "Brown Rice\n10"
+  },
+  {
+    "id": "cheer",
+    "group": "words",
+    "source": "fn main(shout: str) {\n    print(text.repeat(text.upper(shout), 3))\n}\n",
+    "args": [
+      "Go!"
+    ],
+    "expected": "GO!GO!GO!"
+  },
+  {
+    "id": "phonememo",
+    "group": "words",
+    "source": "fn main(note: str) {\n    let message = text.lower(note);\n    print(message);\n    print(text.contains(message, \"max\"))\n}\n",
+    "args": [
+      "Call MAX after lunch"
+    ],
+    "expected": "call max after lunch\ntrue"
+  },
+  {
+    "id": "meter",
+    "group": "choices",
+    "source": "fn main(minutes: u32, limit: u32) {\n    print(if minutes < limit { \"Park here\" } else { \"Move car\" })\n}\n",
+    "args": [
+      "30",
+      "30"
+    ],
+    "expected": "Move car"
+  },
+  {
+    "id": "movienight",
+    "group": "choices",
+    "source": "fn main(foreign: bool, quiet: bool) {\n    if foreign || quiet {\n        print(\"Subtitles on\")\n    } else {\n        print(\"Subtitles off\")\n    }\n}\n",
+    "args": [
+      "false",
+      "true"
+    ],
+    "expected": "Subtitles on"
+  },
+  {
+    "id": "lockerkey",
+    "group": "choices",
+    "source": "fn main(band: str, number: u32) {\n    print(\"Locker \", number);\n    if band == \"gold\" {\n        print(\"Main hall\")\n    } else {\n        print(\"Side hall\")\n    }\n}\n",
+    "args": [
+      "purple",
+      "19"
+    ],
+    "expected": "Locker 19\nSide hall"
+  },
+  {
+    "id": "picnic",
+    "group": "choices",
+    "source": "fn main(friends: u32, seats: u32) {\n    let tables = if friends > seats { \"Two tables\" } else { \"One table\" };\n    print(tables)\n}\n",
+    "args": [
+      "7",
+      "4"
+    ],
+    "expected": "Two tables"
+  },
+  {
+    "id": "coinjar",
+    "group": "helpers",
+    "source": "fn cents(quarters: u32, dimes: u32) -> u32 {\n    quarters * 25 + dimes * 10\n}\n\nfn main(quarters: u32, dimes: u32) {\n    print(cents(quarters, dimes), \" cents\")\n}\n",
+    "args": [
+      "3",
+      "2"
+    ],
+    "expected": "95 cents"
+  },
+  {
+    "id": "cushions",
+    "group": "helpers",
+    "source": "fn area(width: u32, height: u32) -> u32 {\n    width * height\n}\n\nfn main(width: u32, height: u32) {\n    let fabric = area(width, height);\n    print(\"Area \", fabric)\n}\n",
+    "args": [
+      "12",
+      "17"
+    ],
+    "expected": "Area 204"
+  },
+  {
+    "id": "refill",
+    "group": "helpers",
+    "source": "fn drink(empty: bool, juice: str) -> str {\n    if empty { \"water\" } else { juice }\n}\n\nfn main(empty: bool, flavor: str) {\n    print(drink(empty, flavor))\n}\n",
+    "args": [
+      "false",
+      "orange"
+    ],
+    "expected": "orange"
+  },
+  {
+    "id": "classphotos",
+    "group": "helpers",
+    "source": "fn rows(students: u32) -> u32 {\n    (students + 5) / 6\n}\n\nfn main(morning: u32, afternoon: u32) {\n    print(\"Rows \", rows(morning));\n    print(\"Rows \", rows(afternoon))\n}\n",
+    "args": [
+      "15",
+      "22"
+    ],
+    "expected": "Rows 3\nRows 4"
+  },
+  {
+    "id": "cabletags",
+    "group": "loops",
+    "source": "fn main(kind: str, start: u32) {\n    let stop = start + 2;\n    for number in start..stop {\n        print(kind, \"-\", number);\n    }\n}\n",
+    "args": [
+      "USB",
+      "4"
+    ],
+    "expected": "USB-4\nUSB-5"
+  },
+  {
+    "id": "hike",
+    "group": "loops",
+    "source": "fn main(distance: u32) {\n    let mut remaining = distance;\n    while remaining > 0 {\n        print(remaining, \" km left\");\n        remaining = remaining - 1;\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "2 km left\n1 km left"
+  },
+  {
+    "id": "mealprep",
+    "group": "loops",
+    "source": "fn main(lunch: str, dinner: str) {\n    for dish in [lunch, dinner] {\n        print(\"Pack \", dish);\n    }\n}\n",
+    "args": [
+      "pasta",
+      "salad"
+    ],
+    "expected": "Pack pasta\nPack salad"
+  },
+  {
+    "id": "drumroll",
+    "group": "loops",
+    "source": "fn main(beats: u32) {\n    for beat in 1..=beats {\n        print(\"Beat \", beat);\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "Beat 1\nBeat 2"
+  }
+]

@@ -46,6 +46,7 @@ if __name__ == "__main__":
                  "paired-reading.json", "paired-writing.json", "print-writing.json",
                  "labels-reading.json", "labels-writing.json", "spacing-writing.json",
                  "mixed-reading.json", "mixed-writing.json", "header-writing.json",
+                 "compose-reading.json", "compose-writing.json",
                  "train.json", "read-train.json", "text-train.json"):
         tasks = rows(file)
         count = 0

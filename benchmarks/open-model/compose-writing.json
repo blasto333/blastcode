@@ -1,0 +1,818 @@
+[
+  {
+    "id": "ferrysign",
+    "group": "clean",
+    "task": "Make a ferry departure sign. The function main takes two str inputs in order, port and time. Remove spaces from both ends of port and make its letters uppercase. Print the cleaned port, \" at \" and the unchanged time on one line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "port",
+      "time"
+    ],
+    "source": "fn main(port: str, time: str) {\n    print(text.upper(text.trim(port)), \" at \", time)\n}\n",
+    "cases": [
+      [
+        [
+          "  Sandy Bay ",
+          "9 AM"
+        ],
+        "SANDY BAY at 9 AM"
+      ],
+      [
+        [
+          "Milford  ",
+          "noon"
+        ],
+        "MILFORD at noon"
+      ],
+      [
+        [
+          "  North Point",
+          "4 pm"
+        ],
+        "NORTH POINT at 4 pm"
+      ],
+      [
+        [
+          "Dover",
+          "08h30"
+        ],
+        "DOVER at 08h30"
+      ],
+      [
+        [
+          " East  Bank ",
+          "6 AM"
+        ],
+        "EAST  BANK at 6 AM"
+      ]
+    ]
+  },
+  {
+    "id": "yarnbin",
+    "group": "clean",
+    "task": "Label a yarn bin. Give main two inputs in this order, color as a str and fiber as a str. Trim spaces from both ends of fiber and change its letters to lowercase. Print color unchanged, one space and the cleaned fiber on one line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "color",
+      "fiber"
+    ],
+    "source": "fn main(color: str, fiber: str) {\n    print(color, \" \", text.lower(text.trim(fiber)))\n}\n",
+    "cases": [
+      [
+        [
+          "Teal",
+          "  WOOL "
+        ],
+        "Teal wool"
+      ],
+      [
+        [
+          "Ice Blue",
+          "Cotton  "
+        ],
+        "Ice Blue cotton"
+      ],
+      [
+        [
+          "RED",
+          "  Merino Blend"
+        ],
+        "RED merino blend"
+      ],
+      [
+        [
+          "Plum",
+          "Silk"
+        ],
+        "Plum silk"
+      ],
+      [
+        [
+          "Sea Green",
+          "  NYLON-6  "
+        ],
+        "Sea Green nylon-6"
+      ]
+    ]
+  },
+  {
+    "id": "mailbox",
+    "group": "clean",
+    "task": "Show the email address for a volunteer team. Let main take domain first and team second, both of type str. Remove spaces from the start and end of team and make its letters lowercase. On one line print the cleaned team, \"@\" and the original domain with no extra spaces.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "domain",
+      "team"
+    ],
+    "source": "fn main(domain: str, team: str) {\n    print(text.lower(text.trim(team)), \"@\", domain)\n}\n",
+    "cases": [
+      [
+        [
+          "Helpers.org",
+          "  Music "
+        ],
+        "music@Helpers.org"
+      ],
+      [
+        [
+          "town.example",
+          "FIRST.AID  "
+        ],
+        "first.aid@town.example"
+      ],
+      [
+        [
+          "North.ORG",
+          "  Desk"
+        ],
+        "desk@North.ORG"
+      ],
+      [
+        [
+          "camp.example",
+          "Crew2"
+        ],
+        "crew2@camp.example"
+      ],
+      [
+        [
+          "Museum.org",
+          "  Set-Up  "
+        ],
+        "set-up@Museum.org"
+      ]
+    ]
+  },
+  {
+    "id": "radiocall",
+    "group": "clean",
+    "task": "Prepare a radio station listing. The function main receives station as a str followed by city as a str. Trim spaces from both ends of station and convert its letters to uppercase. Print city unchanged, \" - \" and the cleaned station on a single line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "station",
+      "city"
+    ],
+    "source": "fn main(station: str, city: str) {\n    print(city, \" - \", text.upper(text.trim(station)))\n}\n",
+    "cases": [
+      [
+        [
+          "  kzm  ",
+          "Oak Hill"
+        ],
+        "Oak Hill - KZM"
+      ],
+      [
+        [
+          "wave 7 ",
+          "New Port"
+        ],
+        "New Port - WAVE 7"
+      ],
+      [
+        [
+          "   wPqr",
+          "Newton"
+        ],
+        "Newton - WPQR"
+      ],
+      [
+        [
+          "fm10",
+          "Elm"
+        ],
+        "Elm - FM10"
+      ],
+      [
+        [
+          " Radio  One ",
+          "Fox Lake"
+        ],
+        "Fox Lake - RADIO  ONE"
+      ]
+    ]
+  },
+  {
+    "id": "fixtures",
+    "group": "join",
+    "task": "Announce a chess match. Give main two str inputs, white first and black second. Print white, \" vs. \" and black on one line, keeping both names as given.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "white",
+      "black"
+    ],
+    "source": "fn main(white: str, black: str) {\n    print(white, \" vs. \", black)\n}\n",
+    "cases": [
+      [
+        [
+          "Pia",
+          "Amal"
+        ],
+        "Pia vs. Amal"
+      ],
+      [
+        [
+          "Lee Wu",
+          "T Rose"
+        ],
+        "Lee Wu vs. T Rose"
+      ],
+      [
+        [
+          "M.K.",
+          "Al"
+        ],
+        "M.K. vs. Al"
+      ],
+      [
+        [
+          "Zed",
+          "Flo R."
+        ],
+        "Zed vs. Flo R."
+      ],
+      [
+        [
+          "Club A",
+          "Club B"
+        ],
+        "Club A vs. Club B"
+      ]
+    ]
+  },
+  {
+    "id": "artcredit",
+    "group": "join",
+    "task": "Write a gallery credit. The function main should accept artist and then title, both of type str. On one line print the title followed by \" (\" then the artist and finally \")\". Preserve both inputs exactly.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "artist",
+      "title"
+    ],
+    "source": "fn main(artist: str, title: str) {\n    print(title, \" (\", artist, \")\")\n}\n",
+    "cases": [
+      [
+        [
+          "Mo",
+          "North"
+        ],
+        "North (Mo)"
+      ],
+      [
+        [
+          "Jan Li",
+          "Morning Fog"
+        ],
+        "Morning Fog (Jan Li)"
+      ],
+      [
+        [
+          "I. Banks",
+          "Plate 4"
+        ],
+        "Plate 4 (I. Banks)"
+      ],
+      [
+        [
+          "AJ",
+          "Rise & Fall"
+        ],
+        "Rise & Fall (AJ)"
+      ],
+      [
+        [
+          "Mira K",
+          "Clouds!"
+        ],
+        "Clouds! (Mira K)"
+      ]
+    ]
+  },
+  {
+    "id": "duets",
+    "group": "join",
+    "task": "Put two performers on a concert poster. The function main takes lead as a str and then guest as a str. Print their names unchanged in that order on one line with \" + \" between them.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "lead",
+      "guest"
+    ],
+    "source": "fn main(lead: str, guest: str) {\n    print(lead, \" + \", guest)\n}\n",
+    "cases": [
+      [
+        [
+          "Lou",
+          "Ray"
+        ],
+        "Lou + Ray"
+      ],
+      [
+        [
+          "Two Birds",
+          "Lila Kay"
+        ],
+        "Two Birds + Lila Kay"
+      ],
+      [
+        [
+          "Q",
+          "r"
+        ],
+        "Q + r"
+      ],
+      [
+        [
+          "Alice M.",
+          "The Works"
+        ],
+        "Alice M. + The Works"
+      ],
+      [
+        [
+          "Lo-Fi",
+          "DJ Kit"
+        ],
+        "Lo-Fi + DJ Kit"
+      ]
+    ]
+  },
+  {
+    "id": "campusroom",
+    "group": "join",
+    "task": "Print a campus room code. Let main accept two str inputs in order, building and room. Print building followed by \"/\" and room, all on one line with no added spaces. Keep both inputs unchanged.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "building",
+      "room"
+    ],
+    "source": "fn main(building: str, room: str) {\n    print(building, \"/\", room)\n}\n",
+    "cases": [
+      [
+        [
+          "C",
+          "104"
+        ],
+        "C/104"
+      ],
+      [
+        [
+          "West Wing",
+          "B-7"
+        ],
+        "West Wing/B-7"
+      ],
+      [
+        [
+          "Arts",
+          "007"
+        ],
+        "Arts/007"
+      ],
+      [
+        [
+          "E4",
+          "Lab A"
+        ],
+        "E4/Lab A"
+      ],
+      [
+        [
+          "Library",
+          "G"
+        ],
+        "Library/G"
+      ]
+    ]
+  },
+  {
+    "id": "bakerylist",
+    "group": "replace",
+    "task": "Format a bakery item for a price list. The function main takes item as a str, then price as a str. Replace every \"_\" in item with one space. Print the updated item, \" - \" and the unchanged price on a single line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "item",
+      "price"
+    ],
+    "source": "fn main(item: str, price: str) {\n    print(text.replace(item, \"_\", \" \"), \" - \", price)\n}\n",
+    "cases": [
+      [
+        [
+          "lemon_tart",
+          "3.50"
+        ],
+        "lemon tart - 3.50"
+      ],
+      [
+        [
+          "Rye",
+          "2"
+        ],
+        "Rye - 2"
+      ],
+      [
+        [
+          "Whole_Wheat_Roll",
+          "1.20"
+        ],
+        "Whole Wheat Roll - 1.20"
+      ],
+      [
+        [
+          "Tea__Cake",
+          "5"
+        ],
+        "Tea  Cake - 5"
+      ],
+      [
+        [
+          "Scone_Box",
+          "4 for 6"
+        ],
+        "Scone Box - 4 for 6"
+      ]
+    ]
+  },
+  {
+    "id": "callbook",
+    "group": "replace",
+    "task": "Create a phone directory entry. Give main two str parameters in order, person and phone. Remove every \"-\" from phone. Print person unchanged, \" / \" and the resulting phone number on one line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "person",
+      "phone"
+    ],
+    "source": "fn main(person: str, phone: str) {\n    print(person, \" / \", text.replace(phone, \"-\", \"\"))\n}\n",
+    "cases": [
+      [
+        [
+          "Lee",
+          "555-0181"
+        ],
+        "Lee / 5550181"
+      ],
+      [
+        [
+          "Anne-Marie",
+          "1-555-0124"
+        ],
+        "Anne-Marie / 15550124"
+      ],
+      [
+        [
+          "Pat",
+          "5550199"
+        ],
+        "Pat / 5550199"
+      ],
+      [
+        [
+          "Tim Bo",
+          "02-51-04"
+        ],
+        "Tim Bo / 025104"
+      ],
+      [
+        [
+          "Zoe",
+          "555 01-41"
+        ],
+        "Zoe / 555 0141"
+      ]
+    ]
+  },
+  {
+    "id": "diarydate",
+    "group": "replace",
+    "task": "Write a diary heading. Let main take event first and date second, both of type str. Change each \".\" in date to \"/\". On one line print the new date, \" | \" and the original event.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "event",
+      "date"
+    ],
+    "source": "fn main(event: str, date: str) {\n    print(text.replace(date, \".\", \"/\"), \" | \", event)\n}\n",
+    "cases": [
+      [
+        [
+          "Picnic",
+          "05.02.26"
+        ],
+        "05/02/26 | Picnic"
+      ],
+      [
+        [
+          "Art class",
+          "12.09"
+        ],
+        "12/09 | Art class"
+      ],
+      [
+        [
+          "Meet Dr. Wu",
+          "01.12.25"
+        ],
+        "01/12/25 | Meet Dr. Wu"
+      ],
+      [
+        [
+          "School fair",
+          "Saturday"
+        ],
+        "Saturday | School fair"
+      ],
+      [
+        [
+          "Show",
+          "2026.3.8"
+        ],
+        "2026/3/8 | Show"
+      ]
+    ]
+  },
+  {
+    "id": "postertags",
+    "group": "replace",
+    "task": "Format a list of topics for a workshop poster. The function main takes topics as a str followed by host as a str. In topics replace each \"|\" with \", \". On a single line print host unchanged, \" presents \" and the updated topics.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "topics",
+      "host"
+    ],
+    "source": "fn main(topics: str, host: str) {\n    print(host, \" presents \", text.replace(topics, \"|\", \", \"))\n}\n",
+    "cases": [
+      [
+        [
+          "Ink|Paper",
+          "Eva"
+        ],
+        "Eva presents Ink, Paper"
+      ],
+      [
+        [
+          "Stitching",
+          "Lin"
+        ],
+        "Lin presents Stitching"
+      ],
+      [
+        [
+          "Maps|Signs|Type",
+          "Studio 9"
+        ],
+        "Studio 9 presents Maps, Signs, Type"
+      ],
+      [
+        [
+          "Clay|Wood|Metal|Glass",
+          "Tao"
+        ],
+        "Tao presents Clay, Wood, Metal, Glass"
+      ],
+      [
+        [
+          "Oil Paint|Brushes",
+          "C. Hope"
+        ],
+        "C. Hope presents Oil Paint, Brushes"
+      ]
+    ]
+  },
+  {
+    "id": "flowercard",
+    "group": "lines",
+    "task": "Make a two-line card for a bouquet. Give main two str inputs, recipient first and message second. Print the recipient in uppercase on the first line and the unchanged message on the second line. Add no labels.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "recipient",
+      "message"
+    ],
+    "source": "fn main(recipient: str, message: str) {\n    print(text.upper(recipient));\n    print(message)\n}\n",
+    "cases": [
+      [
+        [
+          "Jo",
+          "Thank you!"
+        ],
+        "JO\nThank you!"
+      ],
+      [
+        [
+          "Mama",
+          "Love, Ben"
+        ],
+        "MAMA\nLove, Ben"
+      ],
+      [
+        [
+          "Sam Li",
+          "Enjoy your day"
+        ],
+        "SAM LI\nEnjoy your day"
+      ],
+      [
+        [
+          "J.T.",
+          "Welcome back"
+        ],
+        "J.T.\nWelcome back"
+      ],
+      [
+        [
+          "Ali-May",
+          "Happy birthday!"
+        ],
+        "ALI-MAY\nHappy birthday!"
+      ]
+    ]
+  },
+  {
+    "id": "lunchcard",
+    "group": "lines",
+    "task": "Write a two-line lunch special. The function main should take soup and then sandwich, both of type str. Print sandwich as given on the first line. On the second line print soup with spaces removed from both ends. Keep all spaces between words.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "soup",
+      "sandwich"
+    ],
+    "source": "fn main(soup: str, sandwich: str) {\n    print(sandwich);\n    print(text.trim(soup))\n}\n",
+    "cases": [
+      [
+        [
+          "  Carrot  ",
+          "Club"
+        ],
+        "Club\nCarrot"
+      ],
+      [
+        [
+          "Pea ",
+          "Cheese Melt"
+        ],
+        "Cheese Melt\nPea"
+      ],
+      [
+        [
+          "  Bean Stew",
+          "Egg Salad"
+        ],
+        "Egg Salad\nBean Stew"
+      ],
+      [
+        [
+          "Tomato",
+          "BLT"
+        ],
+        "BLT\nTomato"
+      ],
+      [
+        [
+          "  Wild  Rice ",
+          "Ham & Brie"
+        ],
+        "Ham & Brie\nWild  Rice"
+      ]
+    ]
+  },
+  {
+    "id": "plantnotes",
+    "group": "lines",
+    "task": "Create a two-line plant marker. The function main takes plant as a str followed by care as a str. Print plant unchanged on the first line. Print care in lowercase on the second line, with no added text.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "plant",
+      "care"
+    ],
+    "source": "fn main(plant: str, care: str) {\n    print(plant);\n    print(text.lower(care))\n}\n",
+    "cases": [
+      [
+        [
+          "Basil",
+          "Full Sun"
+        ],
+        "Basil\nfull sun"
+      ],
+      [
+        [
+          "Rose",
+          "WATER DAILY"
+        ],
+        "Rose\nwater daily"
+      ],
+      [
+        [
+          "Mint",
+          "keep moist"
+        ],
+        "Mint\nkeep moist"
+      ],
+      [
+        [
+          "Aloe Vera",
+          "Water 2x Monthly"
+        ],
+        "Aloe Vera\nwater 2x monthly"
+      ],
+      [
+        [
+          "Fern",
+          "SHADE!"
+        ],
+        "Fern\nshade!"
+      ]
+    ]
+  },
+  {
+    "id": "parcelcard",
+    "group": "lines",
+    "task": "Prepare a two-line parcel card. Let main take address first and name second, both of type str. Print the name unchanged on the first line. On the second line print the address with every \"+\" replaced by a space.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "address",
+      "name"
+    ],
+    "source": "fn main(address: str, name: str) {\n    print(name);\n    print(text.replace(address, \"+\", \" \"))\n}\n",
+    "cases": [
+      [
+        [
+          "2+Park+Ave",
+          "Ed"
+        ],
+        "Ed\n2 Park Ave"
+      ],
+      [
+        [
+          "Pier+3",
+          "Kai Wu"
+        ],
+        "Kai Wu\nPier 3"
+      ],
+      [
+        [
+          "Garden House",
+          "Kim"
+        ],
+        "Kim\nGarden House"
+      ],
+      [
+        [
+          "4+South+Oak+Road",
+          "Lee + Jo"
+        ],
+        "Lee + Jo\n4 South Oak Road"
+      ],
+      [
+        [
+          "Flat+2B,+Birch+Lane",
+          "Ana"
+        ],
+        "Ana\nFlat 2B, Birch Lane"
+      ]
+    ]
+  }
+]

@@ -22,7 +22,7 @@ Both versions asked for a whole program. Both used the [same short guide](contex
 - SmolLM2 gained the quilt and countdown programs. It lost the scarf comparison. Three of its earlier builds stopped compiling.
 - Qwen gained the podcast and reading log without losing any programs. It included tests in four builds without the opening line and three with it. Those tests all passed. SmolLM2 included no tests in programs that built.
 - Both models used fewer answer tokens with the opening line. The extra prompt tokens outweighed those savings for both models. All replies finished within budget.
-- **Neither model solved any of the four text requests.** A postcard without its exclamation mark still fails. Test punctuation, line breaks and spaces separately from argument order.
+- **Neither model solved any of the four text requests.** A postcard without its exclamation mark still fails. Test punctuation, line breaks and spaces separately from argument order. [See what happened with a dedicated text guide](COMPOSE.md).
 
 Try including the first line if an agent mixes up inputs. The sample is small, so keep it optional. This writing study measures one prompt change. It tells us little about reading or a different language syntax. The [earlier study](SMOL.md) covers reading and the public `llms.txt` baseline.
 

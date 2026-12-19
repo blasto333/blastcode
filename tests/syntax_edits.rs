@@ -350,6 +350,51 @@ fn bound_the_number_of_changes_and_support_same_line_edits() {
 }
 
 #[test]
+fn suggest_separators_between_print_lines_in_the_same_block() {
+    let source = concat!(
+        "fn main(name: str, message: str) {\r\n",
+        "    print(name) // café print(1)\r\n",
+        "    // Keep this line.\r\n",
+        "    print(text.lower(message))\r\n",
+        "    print(\"print(name)\")\r\n",
+        "}\r\n",
+    );
+    let expected = source
+        .replace("print(name) //", "print(name); //")
+        .replace("print(text.lower(message))", "print(text.lower(message));");
+    assert_rewrite(source, &expected, 2);
+    assert_eq!(check(&expected, true, 0), json!({"ok": true}));
+
+    // A method edit ends immediately before the closing parenthesis.
+    let nested = "fn main(s: str) { if true { print(s.trim())\nprint(2) } print(3) }";
+    assert_rewrite(
+        nested,
+        &nested.replace("print(s.trim())", "print(text.trim(s));"),
+        2,
+    );
+}
+
+#[test]
+fn withhold_print_separators_for_other_statements_or_broken_copies() {
+    for source in [
+        "fn main() { print(1) print(2) }",
+        "fn main() { print(1)\nlet x = 2; print(x) }",
+        "fn main() { print(1)\nprintable(2) }",
+        "fn main() { print(1)\nprint(missing) }",
+        "fn main() { print(1)\nprint() }",
+        "fn main() { print(1)\nprint(2) print(3) }",
+        "fn f() -> u32 { print(1)\nprint(2) } fn main() {}",
+        "test print(1)\nprint(2) == 3 fn main() {}",
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+    let program = |n| format!("fn main() {{ {}print(2) }}", "print(1)\n".repeat(n));
+    let eight = program(8);
+    assert_rewrite(&eight, &eight.replace("print(1)", "print(1);"), 8);
+    assert!(suggestions(&program(9)).is_empty());
+}
+
+#[test]
 fn suggest_only_a_helpers_final_named_result() {
     let source = r#"// café
 fn example(a: u32) -> u32 { let total = a + 2; return total; }

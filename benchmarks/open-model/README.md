@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Put two pieces of text together](COMPOSE.md)**. Compare the public guide, two shorter guides and LoRA. Check whether the same adapter changes a model’s reading.
+
 **[Show the opening line](INPUTS.md)**. Can two small models follow a request more easily when they see how to start `main`?
 
 **[Try a second model](SMOL.md)**. Both Qwen and SmolLM2 did better with short guides. Check the results offline or use the same prompts with another local model.

@@ -1,0 +1,301 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-public": {
+      "suite_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 16,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 2,
+        "loops": 2,
+        "words": 0
+      },
+      "success": 6,
+      "prompt_tokens": 42022,
+      "completion_tokens": 102,
+      "correct_ids": [
+        "meter",
+        "picnic",
+        "cushions",
+        "classphotos",
+        "mealprep",
+        "drumroll"
+      ],
+      "unfinished_ids": []
+    },
+    "read-named": {
+      "suite_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 16,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 3,
+        "loops": 4,
+        "words": 2
+      },
+      "success": 11,
+      "prompt_tokens": 4382,
+      "completion_tokens": 119,
+      "correct_ids": [
+        "cheer",
+        "phonememo",
+        "meter",
+        "picnic",
+        "cushions",
+        "refill",
+        "classphotos",
+        "cabletags",
+        "hike",
+        "mealprep",
+        "drumroll"
+      ],
+      "unfinished_ids": []
+    },
+    "read-adapter": {
+      "suite_sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 16,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 3,
+        "loops": 4,
+        "words": 2
+      },
+      "success": 11,
+      "prompt_tokens": 4382,
+      "completion_tokens": 87,
+      "correct_ids": [
+        "cheer",
+        "phonememo",
+        "meter",
+        "picnic",
+        "cushions",
+        "refill",
+        "classphotos",
+        "cabletags",
+        "hike",
+        "mealprep",
+        "drumroll"
+      ],
+      "unfinished_ids": []
+    },
+    "write-public": {
+      "suite_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 16,
+      "compiled": 4,
+      "cases": 80,
+      "passed": 5,
+      "success": 1,
+      "signature_pass": 1,
+      "checked_pass": 1,
+      "prompt_tokens": 41915,
+      "completion_tokens": 579,
+      "correct_ids": [
+        "fixtures"
+      ],
+      "compiled_ids": [
+        "fixtures",
+        "artcredit",
+        "duets",
+        "campusroom"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 4,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "clean": 0,
+        "join": 1,
+        "lines": 0,
+        "replace": 0
+      },
+      "review_failures": {},
+      "complete": 1
+    },
+    "write-short": {
+      "suite_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 16,
+      "compiled": 3,
+      "cases": 80,
+      "passed": 15,
+      "success": 3,
+      "signature_pass": 3,
+      "checked_pass": 3,
+      "prompt_tokens": 10875,
+      "completion_tokens": 593,
+      "correct_ids": [
+        "fixtures",
+        "artcredit",
+        "campusroom"
+      ],
+      "compiled_ids": [
+        "fixtures",
+        "artcredit",
+        "campusroom"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 3,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "clean": 0,
+        "join": 3,
+        "lines": 0,
+        "replace": 0
+      },
+      "review_failures": {},
+      "complete": 3
+    },
+    "write-text": {
+      "suite_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 16,
+      "compiled": 5,
+      "cases": 80,
+      "passed": 25,
+      "success": 5,
+      "signature_pass": 5,
+      "checked_pass": 5,
+      "prompt_tokens": 8235,
+      "completion_tokens": 521,
+      "correct_ids": [
+        "fixtures",
+        "artcredit",
+        "duets",
+        "campusroom",
+        "flowercard"
+      ],
+      "compiled_ids": [
+        "fixtures",
+        "artcredit",
+        "duets",
+        "campusroom",
+        "flowercard"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 5,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "clean": 0,
+        "join": 4,
+        "lines": 1,
+        "replace": 0
+      },
+      "review_failures": {},
+      "complete": 5
+    },
+    "write-adapter": {
+      "suite_sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 16,
+      "compiled": 9,
+      "cases": 80,
+      "passed": 36,
+      "success": 7,
+      "signature_pass": 7,
+      "checked_pass": 7,
+      "prompt_tokens": 8235,
+      "completion_tokens": 446,
+      "correct_ids": [
+        "ferrysign",
+        "radiocall",
+        "fixtures",
+        "artcredit",
+        "duets",
+        "campusroom",
+        "bakerylist"
+      ],
+      "compiled_ids": [
+        "ferrysign",
+        "yarnbin",
+        "radiocall",
+        "fixtures",
+        "artcredit",
+        "duets",
+        "campusroom",
+        "bakerylist",
+        "flowercard"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 9,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "clean": 2,
+        "join": 4,
+        "lines": 0,
+        "replace": 1
+      },
+      "review_failures": {},
+      "complete": 7
+    }
+  },
+  "changes": {
+    "read-public to read-named": {
+      "gained": [
+        "cabletags",
+        "cheer",
+        "hike",
+        "phonememo",
+        "refill"
+      ],
+      "lost": []
+    },
+    "read-named to read-adapter": {
+      "gained": [],
+      "lost": []
+    },
+    "write-public to write-short": {
+      "gained": [
+        "artcredit",
+        "campusroom"
+      ],
+      "lost": [],
+      "newly_compiled": [],
+      "stopped_compiling": [
+        "duets"
+      ]
+    },
+    "write-short to write-text": {
+      "gained": [
+        "duets",
+        "flowercard"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "duets",
+        "flowercard"
+      ],
+      "stopped_compiling": []
+    },
+    "write-text to write-adapter": {
+      "gained": [
+        "bakerylist",
+        "ferrysign",
+        "radiocall"
+      ],
+      "lost": [
+        "flowercard"
+      ],
+      "newly_compiled": [
+        "bakerylist",
+        "ferrysign",
+        "radiocall",
+        "yarnbin"
+      ],
+      "stopped_compiling": []
+    }
+  }
+}

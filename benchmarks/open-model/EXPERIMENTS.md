@@ -4,6 +4,8 @@
 
 Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v3.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
+[Two pieces of text](COMPOSE.md) compares the latest public guide, short guides and text LoRA on 16 new writing requests and 16 separate reading programs. The adapter gained three programs, lost one and left the same 11 predictions correct.
+
 [The first line of main](INPUTS.md) compares the same requests with and without a typed opening line on 16 new tasks.
 
 [A second model](SMOL.md) checks how well the same guides work for SmolLM2. See how often it used the requested types, what the compiler fixed and how to compare another model without training.

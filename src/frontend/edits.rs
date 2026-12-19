@@ -46,6 +46,24 @@ pub(crate) fn suggest_edits(source: &str, check: impl FnOnce(&str) -> bool) -> O
 }
 
 impl Parser<'_> {
+    // Called immediately after parsing a complete print. Keep comments and
+    // indentation intact by replacing only its outer closing parenthesis.
+    pub(super) fn suggest_print_separator(&mut self) -> bool {
+        if self.edits.len() >= LIMIT
+            || !self.at_word("print")
+            || !self.source[self.token_end..self.offset()].contains('\n')
+        {
+            return false;
+        }
+        self.edits.push(Edit {
+            start: self.token_end - 1,
+            end: self.token_end,
+            replace: ");".to_owned(),
+            call: None,
+        });
+        true
+    }
+
     // Only called at the outer result position of an ordinary helper. A
     // single space and a bare name keep comments and expressions out of the edit.
     pub(super) fn suggest_final_result(&mut self, function_start: usize) -> bool {

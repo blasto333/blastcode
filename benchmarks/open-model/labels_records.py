@@ -8,6 +8,9 @@ from correct import apply_edits
 from score import source
 
 HERE = Path(__file__).resolve().parent
+COMPOSE = {"read-public": "compose-public", "read-named": "reading", "read-adapter": "reading",
+           "write-public": "compose-public", "write-short": "short-v3",
+           "write-text": "text-v2", "write-adapter": "text-v2"}
 INPUTS = ("smol-base", "smol-header", "qwen-base", "qwen-header")
 SPACING = ("separate", "literal", "separate-adapter", "literal-adapter")
 MIXED = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
@@ -22,10 +25,12 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False):
+def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=False):
     mixed = mixed or mixed_plain
     study = "mixed" if mixed else "spacing" if spacing else "labels"
-    if inputs:
+    if compose:
+        study, guides = "compose", COMPOSE
+    elif inputs:
         study, guides = "header", dict.fromkeys(INPUTS, "short-v3")
     elif mixed:
         guides = MIXED_PLAIN if mixed_plain else MIXED
@@ -126,12 +131,14 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("dest", type=Path)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--compose", action="store_true", help="Use the two-input text and reading study")
     group.add_argument("--inputs", action="store_true", help="Use the multi-input study")
     group.add_argument("--mixed", action="store_true", help="Use the mixed study")
     group.add_argument("--mixed-plain", action="store_true", help="Use the mixed study without an adapter")
     group.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
-    options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain, inputs=args.inputs)
+    options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain,
+                   inputs=args.inputs, compose=args.compose)
     if args.action == "pack":
         data = b"".join(pack(args.src, **options))
         with args.dest.open("xb") as stream:

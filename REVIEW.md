@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Check writing and reading with the same text adapter
+
+We [tested 16 new text requests and 16 reading programs](benchmarks/open-model/COMPOSE.md). The text guide with LoRA solved seven writing tasks, up from five without it. One flower card lost a line break. Both setups got the same 11 reading answers right with the reading guide and named inputs. Keep LoRA optional. We checked all 96 reference inputs on Linux and WASI, reviewed the 64 writing answers before running them and replayed the full study from 112 saved replies.
+
+The [development preview](docs/ERROR_HELP.md#missing-semicolon) can now suggest a semicolon between two consecutive `print` calls on separate lines in one block. It keeps comments, still requires a checked copy and leaves the original alone. Five of six known failures received a suggestion. Those five copies passed all five checks on both targets. Two pairs contained the same corrected code. Keep the first scores unchanged and test generalization separately.
+
 ## Show the opening line and check a helper’s answer
 
 [Sixteen new writing requests](benchmarks/open-model/INPUTS.md) tested whether a typed opening line helps a model follow input order. Complete answers went from 1 to 2 for SmolLM2 and 6 to 8 for Qwen. SmolLM2 lost one working program. Both used more total tokens. Neither solved a text task. Keep the opening line optional. All 80 reference cases passed on both targets. We reviewed the 64 replies and checked eight passing answers for the required helper or loop. The offline replay needs no model.
