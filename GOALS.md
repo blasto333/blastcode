@@ -32,6 +32,8 @@ In 0.4.0, `blasto fix` runs the tests and can ask a local model for a change. Yo
 
 One rule can cover many examples. In the source preview after 0.4.0, [check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
 
+We want developers to see exactly what each check guarantees. Our [first proof experiment](verification/rattle/) uses Rattle’s proof checker to show why zero items cost nothing and one item costs its price. The proof covers those two rules in a math model. The same workflow runs the compiled cart on real inputs, including the largest price it accepts.
+
 The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. When you’re ready, [ask a local model for one suggestion](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). A fresh container checks the answer without external network access.
 
 Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. In the source preview, [50 small bugs](benchmarks/README.md#check-50-repairs-offline) let us check how often extra tests catch a shortcut. We still need to measure how well real models fix them.

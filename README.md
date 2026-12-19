@@ -46,6 +46,8 @@ Blasto is a general-purpose programming language for building fast apps. When a 
 test for price in 0..16 { total(price, 0) == 0 }
 ```
 
+[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). We use Rattle’s proof checker to check two rules in a small math model. Zero items cost $0. One item costs its price. We also run the [actual Blasto code](verification/rattle/) on Linux and WebAssembly. The proof covers the model alone.
+
 [Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
 ## Get Blasto

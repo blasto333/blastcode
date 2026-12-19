@@ -130,9 +130,12 @@ try {
   }
   assert.ok(rendered.includes('href="https://github.com/blasto333/blasto/blob/main/GOALS.md"'));
   assert.ok(full.includes("GOALS.md#one-codebase-optimized-for-each-target"));
-  for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix"]) {
+  for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix", "check-the-cart-with-rattle"]) {
     assert.ok(rendered.includes('href="/docs/#' + section + '"'));
     assert.ok(full.toLowerCase().replaceAll(" ", "-").includes("##-" + section + "\n"));
+  }
+  for (const page of [rendered, readme, full]) {
+    assert.ok(page.includes("https://github.com/blasto333/blasto/actions/workflows/rattle.yml"));
   }
   assert.ok(full.includes("### Put a price in a table"));
   assert.ok(rendered.includes('href="/cloudflare/"'));

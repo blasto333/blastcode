@@ -1,0 +1,11 @@
+from std.Nat use ℕ, zero, one, ◌*◌, mul-one
+from std.Path use ◌≡◌, refl
+
+abbrev pub total : ℕ → ℕ → ℕ
+total price quantity = price * quantity
+
+pub empty_cart : (price : ℕ) → total price zero ≡ zero
+empty_cart price = refl
+
+pub one_item : (price : ℕ) → total price one ≡ price
+one_item price = mul-one price

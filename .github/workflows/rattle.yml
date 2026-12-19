@@ -1,0 +1,78 @@
+name: Verify Blasto cart rules with Rattle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'examples/empty-cart.blasto'
+      - 'verification/rattle/**'
+      - '.github/workflows/rattle.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rattle-cart-main
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      (github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && github.actor_id == '2765230' &&
+         github.actor == 'blasto333' && github.triggering_actor == 'blasto333'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Build Blasto for the native and WebAssembly checks
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --target wasm32-wasip1 --profile minimal --no-self-update
+          cargo build --release --locked
+      - name: Get the pinned proof checker from Anthropic
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: anthropics/rattle
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          sparse-checkout: antt
+          path: target/rattle
+          persist-credentials: false
+      - name: Build AnTT and its second checker with overflow checks
+        working-directory: target/rattle/antt
+        env:
+          RUSTUP_TOOLCHAIN: nightly-2026-08-15
+          # Keep the upstream overflow checks and reduce build memory.
+          CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS: 'true'
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+          CARGO_PROFILE_RELEASE_LTO: 'false'
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo build --release --locked -j 3 -p antt -p antt-core
+      - name: Check both proofs and compare with compiled Blasto
+        run: |
+          python3 -I verification/rattle/check.py --antt target/rattle/antt
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## Cart rules passed
+
+          | What ran | Result |
+          | --- | --- |
+          | Rattle’s AnTT and its second checker | For every natural-number price, zero items cost zero and one item costs its price in the mathematical model. |
+          | Blasto | The example and generated Rust use the reviewed multiplication. All 41 cases passed on native Linux and WebAssembly (WASI). |
+          | Deliberate mistake | Replacing multiplication with addition failed the proof. |
+
+          This covers two rules for one helper. The compiler, the translation to machine code and other programs remain outside the proof.
+          SUMMARY

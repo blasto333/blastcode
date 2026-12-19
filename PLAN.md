@@ -144,6 +144,13 @@ The proposal is `quantity * price`. Blasto checks the surrounding program, tries
 
 Future versions should include the types of local variables, ownership constraints and permitted effects at each blank. Identify which properties are proved, checked at runtime or only sampled.
 
+### Check two cart rules with Rattle’s proof checker
+
+- [Ordinary CI](.github/workflows/build.yml) checks the [cart](examples/empty-cart.blasto), the emitted Rust helper and all generated cases against independent expected answers. Require 41 calls each on native and WASI. Include both ends of the `u32` price range.
+- After relevant changes reach protected `main`, [build AnTT from a pinned Rattle commit](.github/workflows/rattle.yml). Check the [model](verification/rattle/Cart.antt) for zero items and one item over the natural numbers. Recheck both named theorems with `antt-core` and reject an addition model using a fresh cache. Stop if the source, lowering or statements no longer match.
+- Keep proof and execution results separate. A proof of these identities assumes ordinary multiplication. Zero and one keep the result within `u32`. The checks do not establish that the compiler preserves the meaning of other programs or that arbitrary multiplication fits.
+- Next, generate the proof input from a checked, typed expression for this subset. Model overflow explicitly before considering more quantities. Test that a changed operator, missing proof or different result type cannot pass unnoticed.
+
 ### Check a rule before accepting a fix
 
 The source preview after 0.4.0 expands [one empty-cart rule](examples/empty-cart.blasto) into 16 ordinary tests. A call for each price keeps the same reporting, coverage and review path as a handwritten example. This checks every value in a small range. A proof for every allowed input, like those explored in [Rattle](https://github.com/anthropics/rattle#overview), is a separate research question.
