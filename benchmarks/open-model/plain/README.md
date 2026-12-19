@@ -26,11 +26,24 @@ function main(boxes: u32) {
 
 Both spellings use Blasto’s integer types, text functions and printing rules. The translator parses a small subset with TypeScript 5.9.3 and produces ordinary Blasto. The Blasto compiler checks types. No JavaScript from a model runs. The subset accepts typed functions, helpers with a final return, local variables, conditions and simple expressions. It leaves out loops, methods on values, modules and JavaScript coercions. A rejection can mean a valid TypeScript feature lies outside this subset.
 
-## First completed model
+## First two models
 
-On the 24 matched tasks per skill, Qwen2.5-Coder 1.5B correctly predicted 8 outputs with current Blasto and 11 with TypeScript-style spelling. Writing tied at 12 complete programs each. The prototype gained three and lost three. Seven answers used syntax outside the prototype, including `.length` on strings. The trial is still running. Keep the decision open until we have evidence across families and more features.
+Each row uses the same 24 reading tasks and 24 writing tasks. Reading means predicting the exact output. Writing means passing all checks on the first try.
 
-On all 32 questions per skill in ordinary Blasto, Qwen predicted 4 outputs with the public guide and 8 with short instructions and named inputs. It wrote 11 complete programs with the public guide, 12 with the earlier four examples and 14 with the new examples. One compiler pass added one program to each. The two-line number tasks rose from 4 to 6 out of 8 with revised examples. This model never used the unwanted `" #"` in either condition.
+| Qwen2.5-Coder | Read Blasto | Read proposed syntax | Write Blasto | Write proposed syntax |
+| --- | ---: | ---: | ---: | ---: |
+| 0.5B | 4 | 5 | 1 | 1 |
+| 1.5B | 8 | 11 | 12 | 12 |
+
+Across these two sizes, the proposed syntax gained five reading answers and lost one. It gained four working programs and lost four. Both models belong to the same family. The [broader experiment](https://github.com/blasto333/blasto/pull/117) tests loops, repairs and familiar library names on different tasks. Keep its scores separate.
+
+The prototype rejected six answers from the smaller model and seven from the larger one, including `.length` on strings. All count as failures. The trial is still running. Keep the decision open until we have evidence across families and more features.
+
+On all 32 questions per skill in ordinary Blasto, Qwen 1.5B predicted 4 outputs with the public guide and 8 with short instructions and named inputs. It wrote 11 complete programs with the public guide, 12 with the earlier four examples and 14 with the new examples. One compiler pass added one program to each. The two-line number tasks rose from 4 to 6 out of 8 with revised examples. This model never used the unwanted `" #"` in either condition.
+
+Qwen 0.5B wrote two complete programs with the public guide, zero with the earlier examples and one with the new examples. The revision helped the larger model more. With the same new examples, adding the existing reading adapter to Qwen 1.5B raised reading from 8 to 11 out of 32, with six gains and three losses. It solved the same 14 writing tasks on the first try. Each version solved 15 after compiler help.
+
+The results file includes separate token counts and response times. Other work shared the CPU during some runs, so treat speed as descriptive.
 
 [Saved observations](evidence/) · [Scores and remaining models](results.json)
 

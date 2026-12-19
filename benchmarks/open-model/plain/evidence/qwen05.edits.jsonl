@@ -1,0 +1,4 @@
+{"model": "qwen05", "arm": "public", "id": "wa_bus_times", "code": "fn main(start: u32, gap: u32) {\n    let mut current_minute = start;\n    for _ in 0..4 {\n        print(current_minute);\n        current_minute = current_minute + gap;\n    }\n}"}
+{"model": "qwen05", "arm": "cards", "id": "wa_coin_jar", "code": "fn main(days: u32) {\n    let mut coins = 0;\n    for _ in 1..days {\n        coins = coins + 1;\n    }\n    print(coins)\n}"}
+{"model": "qwen05", "arm": "cards", "id": "wa_bus_times", "code": "fn main(start: u32, gap: u32) {\n    let mut departure = start;\n    while departure < start + gap {\n        print(departure);\n        departure = departure + gap;\n    }\n}"}
+{"model": "qwen05", "arm": "cards", "id": "wb_greenhouse", "code": "fn main(temperature: i32, rise: i32, drop: i32) {\n    print(temperature, \" #\", temperature + rise);\n    print(temperature, \" #\", temperature - drop)\n}"}
