@@ -36,6 +36,12 @@ The [experimental writing guide](https://blasto.dev/llms-examples.txt) gave 16 c
 
 The new semicolon suggestion helped two out of three new replies where it fired. One copy still repeated the pier number. In the [earlier text study](benchmarks/open-model/COMPOSE.md), replaying the whole compiler pass on known examples brought the public, short, text and adapted setups to 5, 11, 12 and 10 out of 16. Those totals include the examples that motivated the suggestion. Keep them separate from the new scores.
 
+## Grow the training set without repeating the same task
+
+The [training archive](benchmarks/open-model/training-v2/) combines 400 programs from four separate pilots, 96 additional examples and 12 new writing problems. The export has 508 programs and 1,272 input cases. The new problems add 12 distinct patterns by a simple comparison that ignores names and literal values. Their 47 cases passed on native Linux and WASI. Future training still needs an independent evaluation split and a check on prompt lengths.
+
+An [owner-only workflow](.github/workflows/training.yml) can ask one selected provider for up to eight helpers. A read-only job supplies fixed cases and checks them with the SDK in isolated containers. A separate writer can create new data files on a branch and open a draft. The workflow never trains a model, merges a change or publishes a release. Offline checks cover all three provider adapters, forged cases, failed isolation, duplicate programs, missing output, branch changes and the writer's scope. The live paid workflow still needs a first run on `main`. No language or website behavior changed.
+
 ## Keep new reading questions for evaluation
 
 The [32 reading exercises](benchmarks/open-model/fresh-reading-v2/) cover words, decisions, loops and helpers equally. Native Linux and WASI matched every expected line. Use only the source and inputs for prediction. Keep the answers out of prompts and all exercises out of training. Next, compare the same model with the public guide, named inputs and a separately trained adapter.

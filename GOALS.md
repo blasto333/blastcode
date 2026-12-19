@@ -18,6 +18,8 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 Our top priority is helping small, open models **read and write Blasto**. Can a model tell you what a program prints? Can it write a program that works on the first try? We [check both skills on new programs](benchmarks/open-model/REPEAT.md) and count how often a [compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) helps.
 
+A larger model can help [write practice programs](benchmarks/open-model/training-v2/). Blasto tests them on two builds and saves the ones that pass for review. The small model gets its own exam with new problems.
+
 Try [four short examples](https://blasto.dev/llms-examples.txt) for writing and [input names beside their values](docs/language/cli.md#ask-what-a-program-prints) for reading. Both [Qwen and SmolLM2](benchmarks/open-model/SMOL.md) benefited from shorter guides on an earlier test. A small model add-on called LoRA helped with [some text programs](benchmarks/open-model/COMPOSE.md) and hurt other tasks. With the same short instructions, a [reading adapter](benchmarks/open-model/REPEAT.md) got three more answers right on each of two sets. A longer guide beat it on one set. We keep LoRA optional.
 
 **Keep the rules simple.** Use `let` for local values. [Add a type](docs/language/syntax.md#give-a-local-value-a-type) when it matters. If a coding assistant writes `name.strip()`, the development compiler can [save a checked copy](docs/language/cli.md#save-a-suggested-fix) using `text.trim(name)`. You can review it before you run it.

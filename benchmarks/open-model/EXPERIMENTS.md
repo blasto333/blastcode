@@ -24,6 +24,10 @@ Try `target/release/blasto doc --agent` in the development checkout after 0.4.0.
 
 [A follow-up with 64 new tasks](PAIRED.md) compares the published `llms.txt` with shorter guides, the named-input format and one compiler correction. It includes the command for preparing reading questions locally.
 
+## Reuse training programs
+
+[Export the saved pool](training-v2/) or request new practice programs from a larger model. Keep model comparisons and their answers outside the training files. The historical runs below keep their original inputs.
+
 ## Writing
 
 We asked the same Qwen2.5-Coder-1.5B-Instruct model for one complete program per task. These [16 new tasks](fresh-writing.json) have 73 input cases. We froze the two writing guides before measuring this set.

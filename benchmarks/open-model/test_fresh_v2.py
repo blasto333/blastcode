@@ -19,7 +19,7 @@ class FreshV2(unittest.TestCase):
         seen = {task["source"].strip()
                 for pattern in ("*train.json", "*reading.json", "*writing.json", "text-transfer.json")
                 for path in HERE.glob(pattern) for task in rows(path) if "source" in task}
-        for group in ("helpers", "loops"):
+        for group in ("helpers", "loops", "mixed", "generated"):
             for path in (HERE / "training-v2" / group).glob("*.json"):
                 seen.update(t["source"].strip() for t in rows(path))
         for reading, groups in ((True, ("words", "choices", "helpers", "loops")),

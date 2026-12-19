@@ -1,0 +1,113 @@
+name: Generate Blasto training programs
+run-name: Blasto training examples · ${{ inputs.provider }} · up to ${{ inputs.count }}
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Teacher for one paid request
+        type: choice
+        options: [openai, anthropic, gemini]
+        default: openai
+        required: true
+      count:
+        description: Maximum number of new programs
+        type: choice
+        options: ['1', '4', '8']
+        default: '1'
+        required: true
+      confirm_cost:
+        description: Allow one hosted API call (up to 4096 output tokens)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: blasto-training
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.run_attempt == 1 && inputs.confirm_cost && contains(fromJSON('["openai","anthropic","gemini"]'), inputs.provider)
+    environment: blasto-models
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      batch: ${{ steps.teacher.outputs.batch }}
+    steps:
+      - &checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - &preflight
+        name: Check the offline filters and writer before a paid request
+        run: python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
+      - name: Check the provider adapters offline
+        run: node benchmarks/open-model/training-v2/test-teacher.mjs
+      - id: teacher
+        name: Ask the selected model for numeric helpers
+        env:
+          PROVIDER: ${{ inputs.provider }}
+          COUNT: ${{ inputs.count }}
+          MODEL: ${{ inputs.provider == 'openai' && vars.OPENAI_MODEL || inputs.provider == 'anthropic' && vars.ANTHROPIC_MODEL || inputs.provider == 'gemini' && vars.GEMINI_MODEL || '' }}
+          TEACHER_KEY: ${{ inputs.provider == 'openai' && secrets.OPENAI_API_KEY || inputs.provider == 'anthropic' && secrets.ANTHROPIC_API_KEY || inputs.provider == 'gemini' && secrets.GEMINI_API_KEY || '' }}
+        run: node benchmarks/open-model/training-v2/teacher.mjs
+
+  verify:
+    needs: generate
+    if: >-
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    outputs:
+      verified: ${{ steps.test.outputs.verified }}
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - *checkout
+      - &python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - *preflight
+      - name: Build the trusted SDK and prepare the offline worker
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl,wasm32-wasip1 --no-self-update
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+          python3 packaging/sdk/build.py
+          (cd dist/sdk && sha256sum --check SHA256SUMS)
+          mkdir "$RUNNER_TEMP/kit"
+          tar -xJf dist/sdk/*.tar.xz -C "$RUNNER_TEMP/kit" --strip-components=1
+          docker pull "$(cat src/isolate-image.txt)"
+      - name: Verify trusted cases on native and WASI in separate offline containers
+        id: test
+        env:
+          BATCH: ${{ needs.generate.outputs.batch }}
+        run: python3 -IB benchmarks/open-model/training-v2/verify_teacher.py "$RUNNER_TEMP/kit/bin/blasto"
+
+  draft:
+    needs: verify
+    if: >-
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - *checkout
+      - *python
+      - name: Save only new training data and open a draft pull request
+        env:
+          VERIFIED: ${{ needs.verify.outputs.verified }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB benchmarks/open-model/training-v2/save.py
