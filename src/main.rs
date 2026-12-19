@@ -42,6 +42,7 @@ Usage:
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
+  blasto doc [file] --affected name [--json]  Find callers and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--isolate]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
@@ -217,7 +218,8 @@ impl Options {
                     opt.provider = Some(provider);
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
-                ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--function")
+                ("doc", "--affected")
+                | ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--function")
                     if opt.function.is_none() =>
                 {
                     opt.function = Some(
@@ -269,8 +271,8 @@ impl Options {
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
             );
         }
-        if opt.openapi && opt.json {
-            return Err("choose either --openapi or --json".into());
+        if opt.openapi && (opt.json || opt.function.is_some()) {
+            return Err("use --openapi without --json or --affected".into());
         }
         if command == "suggest-tests" && source.is_none() {
             return Err("specify a .blasto file".into());
@@ -625,7 +627,10 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     };
     match command {
         "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
-        "doc" => documentation::print(&code.declarations, opt.json),
+        "doc" => match opt.function.as_deref() {
+            Some(name) => documentation::affected(&code, name, opt.json)?,
+            None => documentation::print(&code.declarations, opt.json),
+        },
         "check" => {
             if !opt.json {
                 println!("Checked {}", opt.source.display())

@@ -20,6 +20,8 @@ pub struct TestCase {
     pub expr: String,
     /// Original expectation kept separate from the generated Rust expression.
     pub want: String,
+    /// Helper calls on either side of this test, collected for documentation.
+    pub calls: Vec<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -42,6 +44,7 @@ pub struct Declaration {
     pub line: usize,
     pub description: String,
     pub route: Option<Route>,
+    pub calls: Vec<String>,
     pub pure: bool,
 }
 
@@ -222,6 +225,7 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
                 line,
                 expr,
                 want: expected,
+                calls: std::mem::take(&mut parser.calls),
             });
             comparisons.push((got, want));
         } else {
@@ -343,6 +347,7 @@ struct Parser<'a> {
     list_items: usize,
     list_ops: bool,
     saw_main: bool,
+    calls: Vec<String>,
 }
 
 impl<'a> Parser<'a> {
@@ -357,6 +362,7 @@ impl<'a> Parser<'a> {
             list_items: 0,
             list_ops: false,
             saw_main: false,
+            calls: Vec::new(),
         };
         parser.skip();
         parser
@@ -624,29 +630,6 @@ impl<'a> Parser<'a> {
             }
             output.routes.push(route.clone());
         }
-        if let Some(description) = description {
-            let doc_args = params
-                .iter()
-                .map(|(param, ty, _)| format!("{param}: {ty}"))
-                .collect::<Vec<_>>()
-                .join(", ");
-            let mut signature = format!("fn {name}({doc_args})");
-            if let Some(ty) = result {
-                signature.push_str(" -> ");
-                signature.push_str(ty);
-            }
-            if pure {
-                signature.push_str(" !pure");
-            }
-            output.declarations.push(Declaration {
-                name: name.to_owned(),
-                signature,
-                line,
-                description,
-                route,
-                pure,
-            });
-        }
         let signature = &self.source[start..self.token_end];
         self.expect("{")?;
         loop {
@@ -686,6 +669,30 @@ impl<'a> Parser<'a> {
         }
         output.emit(self.line(), "}");
         self.expect("}")?;
+        if let Some(description) = description {
+            let doc_args = params
+                .iter()
+                .map(|(param, ty, _)| format!("{param}: {ty}"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            let mut signature = format!("fn {name}({doc_args})");
+            if let Some(ty) = result {
+                signature.push_str(" -> ");
+                signature.push_str(ty);
+            }
+            if pure {
+                signature.push_str(" !pure");
+            }
+            output.declarations.push(Declaration {
+                name: name.to_owned(),
+                signature,
+                line,
+                description,
+                route,
+                calls: std::mem::take(&mut self.calls),
+                pure,
+            });
+        }
         Ok(())
     }
 
@@ -864,6 +871,9 @@ impl<'a> Parser<'a> {
             return self.error("only integer conversions can be called in a replacement");
         }
         self.list_ops |= name == "len";
+        if self.mode == Mode::Documentation {
+            self.calls.push(name.to_owned());
+        }
         let mut args = Vec::new();
         if !self.take(")") {
             loop {

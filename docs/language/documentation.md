@@ -34,6 +34,19 @@ target/release/blasto test examples/tickets.blasto
 
 `doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
 
+## See what a change could affect
+
+**Latest source checkout only.** Before changing `seats`, find out who uses it. In the ticket example, Blasto points to `main` and both tests.
+
+```sh
+target/release/blasto doc examples/tickets.blasto --affected seats
+target/release/blasto doc examples/tickets.blasto --affected seats --json
+```
+
+Blasto follows calls through other functions in the file. It checks both sides of each test and both branches of each `if`. This makes the list conservative. A test can appear even when its input skips the call. Blasto runs no code from the file and contacts no model. Run `blasto test examples/tickets.blasto` for the full suite. The list never filters which tests run.
+
+For agents, `--affected seats --json` returns `blasto.affected.v1` with the selected function, its line, other `callers` and related `tests` in file order. Line and test numbers start at 1. Empty lists mean Blasto found no matches. An unknown function fails the command.
+
 ## Share your web routes
 
 **Latest source checkout only.** A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.

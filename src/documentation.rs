@@ -1,6 +1,7 @@
 //! Render the declarations from a successfully type-checked program.
-use crate::backend::quoted;
-use crate::frontend::Declaration;
+use crate::backend::{quoted, Failure};
+use crate::frontend::{Declaration, Translation};
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 pub fn print(functions: &[Declaration], json: bool) {
@@ -9,6 +10,73 @@ pub fn print(functions: &[Declaration], json: bool) {
     } else {
         print!("{}", markdown(functions));
     }
+}
+
+pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failure> {
+    let target = code
+        .declarations
+        .iter()
+        .find(|f| f.name == name)
+        .ok_or_else(|| Failure::new("function", format!("unknown function {name:?}")))?;
+
+    // Walk backwards from the selected function. Visit each name once even
+    // when mutually recursive functions call each other.
+    let mut callers: HashMap<&str, Vec<&str>> = HashMap::new();
+    for f in &code.declarations {
+        for call in &f.calls {
+            callers.entry(call).or_default().push(&f.name);
+        }
+    }
+    let mut affected = HashSet::from([name]);
+    let mut pending = vec![name];
+    while let Some(callee) = pending.pop() {
+        if let Some(parents) = callers.get(callee) {
+            for &caller in parents {
+                if affected.insert(caller) {
+                    pending.push(caller);
+                }
+            }
+        }
+    }
+
+    // Report locations in file order without disclosing test inputs or answers.
+    let functions = code
+        .declarations
+        .iter()
+        .filter(|f| f.name != name && affected.contains(f.name.as_str()));
+    let tests = code
+        .tests
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| t.calls.iter().any(|call| affected.contains(call.as_str())));
+    if json {
+        let functions = functions
+            .map(|f| format!(r#"{{"name":{},"line":{}}}"#, quoted(&f.name), f.line))
+            .collect::<Vec<_>>()
+            .join(",");
+        let tests = tests
+            .map(|(i, t)| format!(r#"{{"number":{},"line":{}}}"#, i + 1, t.line))
+            .collect::<Vec<_>>()
+            .join(",");
+        println!(
+            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},"line":{},"callers":[{functions}],"tests":[{tests}]}}"#,
+            quoted(name),
+            target.line
+        );
+    } else {
+        println!("Possible effects of changing {name} (line {})", target.line);
+        if functions.clone().next().is_none() && tests.clone().next().is_none() {
+            println!("No callers or related tests found in this file.");
+        }
+        for f in functions {
+            println!("- Function {} (line {})", f.name, f.line);
+        }
+        for (i, t) in tests {
+            println!("- Test {} (line {})", i + 1, t.line);
+        }
+        println!("No tests ran. Use blasto test to run the full suite.");
+    }
+    Ok(())
 }
 
 fn as_json(functions: &[Declaration]) -> String {

@@ -675,6 +675,84 @@ fn openapi_refuses_unsupported_handlers_and_conflicting_options() {
 }
 
 #[test]
+fn affected_traces_both_test_sides_nested_calls_and_cycles_in_file_order() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("calls.blasto"),
+        concat!(
+            "test 0 == show(1)\n",
+            "fn show(n:u8)->u8 { let v = u8(count(n)); v }\n",
+            "fn other(seats:u8)->u8 { seats } // seats(1)\n",
+            "test other(2) == 2\n",
+            "fn seats(n:u8)->u8 { if n == 0 { 0 } else { count(n-1) } }\n",
+            "fn count(n:u8)->u8 { if n == 0 { 0 } else { seats(n-1) } }\n",
+            "fn main() { print(show(3)); print(show(4)) }\n",
+            "test seats(3) == count(1); test 1 == seats(0)\n",
+            "test if false { show(9) } else { 1 } == 1\n",
+            "test \"seats(1)\" == \"seats(1)\"\n",
+        ),
+    )
+    .unwrap();
+    let json = work.ok(&["doc", "calls.blasto", "--affected", "seats", "--json"]);
+    assert_eq!(
+        json.trim(),
+        concat!(
+            r#"{"ok":true,"schema":"blasto.affected.v1","function":"seats","line":5,"callers":["#,
+            r#"{"name":"show","line":2},{"name":"count","line":6},{"name":"main","line":7}],"tests":["#,
+            r#"{"number":1,"line":1},{"number":3,"line":8},{"number":4,"line":8},{"number":5,"line":9}]}"#,
+        )
+    );
+    let plain = work.ok(&["doc", "calls.blasto", "--affected", "seats"]);
+    assert!(plain.contains("Function show (line 2)") && plain.contains("Test 5 (line 9)"));
+    assert!(!plain.contains("other") && !plain.contains("Test 2"));
+}
+
+#[test]
+fn affected_distinguishes_unused_functions_from_invalid_input() {
+    let work = Work::new();
+    fs::create_dir(work.0.join("src")).unwrap();
+    let file = work.0.join("src/main.blasto");
+    fs::write(
+        &file,
+        r#"fn unused()->u8 { 2 } fn main() { print("unused()") }"#,
+    )
+    .unwrap();
+    let report = work.ok(&["doc", "--json", "--affected", "unused"]);
+    assert!(report.contains(r#""callers":[],"tests":[]"#));
+    for (args, code) in [
+        (&["doc", "--affected", "missing", "--json"][..], "function"),
+        (&["doc", "--affected", "--json"], "usage"),
+        (
+            &[
+                "doc",
+                "--affected",
+                "unused",
+                "--affected",
+                "main",
+                "--json",
+            ],
+            "usage",
+        ),
+        (
+            &["doc", "--affected", "unused", "--openapi", "--json"],
+            "usage",
+        ),
+    ] {
+        let out = work.output(args);
+        assert!(!out.status.success() && out.stderr.is_empty());
+        assert!(String::from_utf8_lossy(&out.stdout).contains(&format!(r#""code":"{code}""#)));
+    }
+    assert!(!work
+        .output(&["doc", "--openapi", "--affected", "unused"])
+        .status
+        .success());
+    fs::write(file, "fn unused()->u8 { true } fn main() {}").unwrap();
+    let invalid = work.output(&["doc", "--affected", "unused", "--json"]);
+    assert!(!invalid.status.success());
+    assert_eq!(invalid.stdout, work.output(&["check", "--json"]).stdout);
+}
+
+#[test]
 fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
     let work = Work::new();
     fs::write(
