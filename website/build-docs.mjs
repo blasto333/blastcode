@@ -31,7 +31,7 @@ const chapters = [
   ["explore", "Find small counterexamples or compare two solutions with explore --against after 0.4.0.", "../EXPLORE"],
   ["change-review", "Compare two files with diff --only-body after 0.4.0.", "../CHANGE_REVIEW"],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
-  ["web", "Build a native HTTP server with typed GET routes and try a saved fix locally on Linux with --live-hotfix in 0.4.0."],
+  ["web", "Build a native HTTP server with typed GET routes and try --live-hotfix on Linux in 0.4.0. After 0.4.0, use --emit=cgi for compatible shared hosts."],
   ["worker", "Try the live Blasto greeting on Cloudflare. Build a Worker with --emit=worker and run it locally. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["connect", "Save a model choice and open a verified draft PR in 0.4.0."],

@@ -1,4 +1,4 @@
-//! Typed GET handlers. Only the generated application depends on Hyper and Tokio.
+//! Typed GET handlers. Only the standalone HTTP server needs Hyper and Tokio.
 use crate::backend::{quoted, Failure, Scratch};
 use crate::frontend::Translation;
 use std::fs;
@@ -16,16 +16,12 @@ pub struct Route {
     pub(crate) line: usize,
 }
 
-pub fn valid_path(path: &str) -> bool {
-    path == "/"
-        || path.strip_prefix('/').is_some_and(|suffix| {
-            suffix.split('/').all(|s| {
-                !s.is_empty()
-                    && s.bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
-            })
-        })
+// Use the same route rules when compiling source and handling requests.
+#[allow(dead_code)]
+mod query {
+    include!("query.rs.template");
 }
+pub use query::valid_path;
 
 impl Route {
     pub fn new(path: &str) -> Self {
@@ -139,6 +135,13 @@ fn dispatch(program: &mut Translation, signature: &str) {
     program.emit(1, "_ => Err(404), } }");
 }
 
+pub fn add_cgi(program: &mut Translation) {
+    dispatch(program, "fn dispatch");
+    program.rust.push_str(include_str!("json.rs"));
+    program.rust.push_str(include_str!("query.rs.template"));
+    program.rust.push_str(include_str!("cgi.rs.template"));
+}
+
 pub fn compile(
     scratch: &Scratch,
     mut program: Translation,
@@ -172,6 +175,7 @@ pub fn compile(
     program.rust.push_str("mod watch {\n");
     program.rust.push_str(include_str!("watch.rs"));
     program.rust.push_str("}\n");
+    program.rust.push_str(include_str!("query.rs.template"));
     program.rust.push_str(include_str!("http.rs.template"));
     if cfg!(feature = "bundled-sdk") {
         return crate::backend::compile(scratch, &program, opt, false);

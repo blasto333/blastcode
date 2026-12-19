@@ -26,6 +26,14 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## Shared hosting and standalone servers after 0.4.0
+
+The [ticket desk](examples/browser/) uses one price function for a Worker, a standalone program or CGI. Use `.blasto` for source and `.cgi` for the generated executable. The browser files and CGI folder are built separately. Only the executable belongs in the host's CGI folder.
+
+- [CGI](examples/browser/cgi/) handles one GET request per process. The server and CGI use the same query rules, status codes and JSON. The CLI tests cover invalid fields and paths, Unicode, panics, body rejection, missing routes and failed builds. CI also checks the six-file upload folder and calls its executable.
+- [Local hosting tests](examples/browser/test-hosting.py) exercised Apache 2.4 with CGI and the standalone server behind Apache and Nginx. Each returned $20 for five tickets. Chromium verified all three at phone and desktop widths, including offline seating and an explicit price request. The tests reject extra prices, repeated fields and invalid methods. The Apache CGI test runs with the standalone server stopped.
+- No real cPanel account was used. Confirm native CGI, `PATH_INFO`, permissions and binary compatibility with the host. Check customer traffic and process start costs before considering FastCGI. An Apache-specific module would need separate maintenance and share the web server's process.
+
 ## Call a Blasto function from JavaScript after 0.4.0
 
 - In the [ticket desk](examples/browser/), `shop.seating(5)` returns **Two rows**. The compiler generates `blasto.mjs` and `program.wasm` from one selected `!pure` helper. It checks the original `main` but the page never calls it. Files with server routes are rejected.

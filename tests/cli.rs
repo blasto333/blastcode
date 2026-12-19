@@ -1439,6 +1439,211 @@ fn live_hotfix_requires_a_complete_offline_request_and_an_interactive_terminal()
     assert!(!work.0.join("target").exists());
 }
 
+// A CGI host provides one request as environment variables and reads stdout.
+fn check_cgi(request: &mut Command, status: u16, json: &str) {
+    let output = request.output().unwrap();
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    let response = String::from_utf8(output.stdout).unwrap();
+    let (head, body) = response
+        .split_once("\r\n\r\n")
+        .expect("CGI header terminator");
+    let headers: Vec<_> = head.split("\r\n").collect();
+    assert!(
+        headers
+            .iter()
+            .any(|h| h.starts_with(&format!("Status: {status} "))),
+        "{response}"
+    );
+    assert!(headers.contains(&"Content-Type: application/json; charset=utf-8"));
+    assert!(headers.contains(&"Cache-Control: no-store"));
+    assert!(headers.contains(&"X-Content-Type-Options: nosniff"));
+    let length = format!("Content-Length: {}", body.len());
+    assert!(headers.contains(&length.as_str()));
+    assert_eq!(headers.contains(&"Allow: GET"), status == 405);
+    assert_eq!(body, format!("{json}\n"));
+}
+
+#[test]
+fn cgi_serves_one_request_with_the_declared_routes_and_limits() {
+    let work = Work::new();
+    let file = "shop.blasto";
+    let name = format!("shop.cgi{}", std::env::consts::EXE_SUFFIX);
+    fs::write(
+        work.0.join(file),
+        r#"
+@GET "/" -> message
+fn hello() -> str !pure { "Café \"shop\"\nOpen" }
+@GET "/seats" (guests <= 8) -> seats
+fn seats(guests: u8, staff: u8) -> u16 !pure { u16(guests) + u16(staff) }
+@GET "/split" -> share
+fn split(count: u8) -> u8 !pure { 12 / count }
+fn main() { print("main must not run") }
+"#,
+    )
+    .unwrap();
+    work.ok(&["build", file, "--release", "--emit=cgi", "-o", &name]);
+    let request = || {
+        let mut command = Command::new(work.0.join(&name));
+        command
+            .env_clear()
+            .current_dir(&work.0)
+            .env("REQUEST_METHOD", "GET")
+            .env("SCRIPT_NAME", "/cgi-bin/shop.cgi");
+        command
+    };
+    let welcome = r#"{"message":"Café \"shop\"\nOpen"}"#;
+    check_cgi(&mut request(), 200, welcome);
+    check_cgi(
+        request()
+            .env("PATH_INFO", "")
+            .env("REQUEST_URI", "/cgi-bin/shop.cgi"),
+        200,
+        welcome,
+    );
+    check_cgi(
+        request().env("PATH_INFO", "/").env("CONTENT_LENGTH", "0"),
+        200,
+        welcome,
+    );
+    check_cgi(
+        request()
+            .env("PATH_INFO", "/seats")
+            .env("QUERY_STRING", "staff=1&guests=08")
+            .env("REQUEST_URI", "/cgi-bin/shop.cgi/seats?staff=1&guests=08"),
+        200,
+        r#"{"seats":9}"#,
+    );
+    check_cgi(
+        request().env("PATH_INFO", "/missing"),
+        404,
+        r#"{"error":"not_found"}"#,
+    );
+    check_cgi(
+        request().env("REQUEST_METHOD", "POST"),
+        405,
+        r#"{"error":"method_not_allowed"}"#,
+    );
+    check_cgi(
+        request()
+            .env("PATH_INFO", "/split")
+            .env("QUERY_STRING", "count=0"),
+        500,
+        r#"{"error":"calculation_failed"}"#,
+    );
+    check_cgi(
+        request()
+            .env("PATH_INFO", "/split")
+            .env("QUERY_STRING", "count=3"),
+        200,
+        r#"{"share":4}"#,
+    );
+
+    let bad = r#"{"error":"invalid_request"}"#;
+    check_cgi(request().env_remove("REQUEST_METHOD"), 400, bad);
+    for uri in [
+        "/cgi-bin/shop.cgi/%73plit?count=3",
+        "/cgi-bin/shop.cgi/split?count=4",
+    ] {
+        check_cgi(
+            request()
+                .env("PATH_INFO", "/split")
+                .env("QUERY_STRING", "count=3")
+                .env("REQUEST_URI", uri),
+            400,
+            bad,
+        );
+    }
+    for (key, value) in [
+        ("CONTENT_LENGTH", "1"),
+        ("CONTENT_LENGTH", "-1"),
+        ("HTTP_TRANSFER_ENCODING", "chunked"),
+        ("TRANSFER_ENCODING", "chunked"),
+        ("PATH_INFO", "/%73eats"),
+        ("PATH_INFO", "/../seats"),
+        ("PATH_INFO", "//seats"),
+        ("PATH_INFO", "seats"),
+        ("REQUEST_URI", "/cgi-bin/shop.cgi/wrong"),
+    ] {
+        check_cgi(request().env(key, value), 400, bad);
+    }
+    for query in [
+        "guests=5",
+        "guests=9&staff=1",
+        "guests=5&staff=256",
+        "guests=5&staff=-1",
+        "guests=5&staff=1&staff=2",
+        "guests=5&staff=1&extra=0",
+        "guests=%35&staff=1",
+        "guests=5&staff=",
+        "guests=5&staff=1&",
+        &format!("guests={}&staff=1", "0".repeat(8193)),
+    ] {
+        check_cgi(
+            request()
+                .env("PATH_INFO", "/seats")
+                .env("QUERY_STRING", query),
+            400,
+            bad,
+        );
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        check_cgi(
+            request().env("QUERY_STRING", std::ffi::OsStr::from_bytes(b"\xff")),
+            400,
+            bad,
+        );
+    }
+}
+
+#[test]
+fn cgi_build_rejects_invalid_flags_and_keeps_the_previous_binary() {
+    let work = Work::new();
+    let file = "service.blasto";
+    let path = work.0.join(file);
+    let dest = work.0.join("service.cgi");
+    fs::write(&dest, "original").unwrap();
+    let input = r#"@GET "/" fn hello() -> u8 !pure { 1 } fn main() {}"#;
+    fs::write(&path, input).unwrap();
+    work.ok(&["build", file, "--emit=cgi"]);
+    assert!(work.0.join("target/blasto/debug/service.cgi").is_file());
+    fs::write(work.0.join("service.txt"), input).unwrap();
+    assert!(!work
+        .output(&["build", "service.txt", "--emit=cgi"])
+        .status
+        .success());
+    assert!(!work
+        .output(&["build", file, "--emit=cgi", "-o", "output.blasto"])
+        .status
+        .success());
+    assert!(!work.0.join("output.blasto").exists());
+    let build = ["build", file, "--emit=cgi", "-o", "service.cgi"];
+    for extra in [
+        &["--target", "wasm32-wasip1"][..],
+        &["--emit=server"],
+        &["--port", "3000"],
+        &["--watch-ms", "100"],
+        &["--function", "hello"],
+    ] {
+        assert!(
+            !work.output(&[&build[..], extra].concat()).status.success(),
+            "{extra:?}"
+        );
+    }
+    for source in [
+        "fn main() {}",
+        r#"@GET "/" fn hello() -> u8 !pure { 1 } fn main() { print(unknown) }"#,
+    ] {
+        fs::write(&path, source).unwrap();
+        assert!(!work.output(&build).status.success());
+        assert_eq!(fs::read_to_string(&dest).unwrap(), "original");
+    }
+}
+
 #[test]
 fn worker_build_rejects_invalid_inputs_without_overwriting_files() {
     let work = Work::new();

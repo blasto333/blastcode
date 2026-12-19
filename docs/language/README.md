@@ -24,6 +24,8 @@ For a server example, [run the live greeting](https://blasto.dev/cloudflare/). A
 
 **Latest source after 0.4.0 only.** Want your own web page to show **Two rows** for five guests? The [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser) lets JavaScript call `shop.seating(5)` on the visitor’s device. Follow **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md) to build the two files with `--emit=browser`.
 
+On shared hosting, the latest source also supports [CGI](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
+
 ## Run your first file
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.4.0`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.

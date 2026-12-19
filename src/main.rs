@@ -69,12 +69,13 @@ Usage:
   blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
-  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
+  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker] [--target triple]
   blasto build [file] --emit=browser --function name [--release] [-o directory]
     Call one !pure helper from JavaScript with blasto.mjs and program.wasm.
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
+CGI builds handle one @GET request at a time. Your web server starts the program.
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 --watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
@@ -291,6 +292,7 @@ impl Options {
                 }
                 ("build", "--emit=browser") => opt.emit = Emit::Browser,
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
+                ("build", "--emit=cgi") => opt.emit = Emit::Cgi,
                 ("build", "--emit=server") => opt.emit = Emit::Server,
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
@@ -403,6 +405,9 @@ impl Options {
             }
             opt.emit = Emit::Server;
         }
+        if matches!(opt.emit, Emit::Cgi) && opt.target.is_some() {
+            return Err("CGI builds support only the host, omit --target".into());
+        }
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
         }
@@ -446,6 +451,7 @@ impl Options {
             Emit::Rust => ".rs",
             Emit::Server if cfg!(windows) => "-server.exe",
             Emit::Server => "-server",
+            Emit::Cgi => ".cgi",
             Emit::Worker => "-worker",
             Emit::Browser => "-browser",
             Emit::Bin if target.starts_with("wasm") => ".wasm",
@@ -620,12 +626,12 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
 
 fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let code = if command == "doc" {
+    let mut code = if command == "doc" {
         frontend::translate_docs(&source)?
     } else if matches!(opt.emit, Emit::Browser) {
         frontend::translate_browser(&source)?
-    } else if matches!(opt.emit, Emit::Worker) {
-        // Both HTTP targets keep main for type checking but supply their own entry point.
+    } else if matches!(opt.emit, Emit::Worker | Emit::Cgi) {
+        // Keep main for type checking but supply a new entry point for HTTP.
         frontend::translate_server(&source)?
     } else {
         frontend::translate(&source)?
@@ -654,7 +660,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     } else {
         Scratch::new(&env::temp_dir())?
     };
-    if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker)) && code.routes.is_empty() {
+    if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker | Emit::Cgi))
+        && code.routes.is_empty()
+    {
         return Err(backend::Failure::new("route", "no @GET routes found"));
     }
     if matches!(opt.emit, Emit::Worker | Emit::Browser) {
@@ -675,6 +683,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         fs::rename(bundle, &dest)?;
         println!("Built {}", dest.display());
         return Ok(ExitCode::SUCCESS);
+    }
+    if matches!(opt.emit, Emit::Cgi) {
+        web::add_cgi(&mut code);
     }
     let artifact = if matches!(opt.emit, Emit::Server) {
         // Report source-mapped errors before downloading or compiling any HTTP crates.

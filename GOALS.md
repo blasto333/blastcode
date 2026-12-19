@@ -46,7 +46,7 @@ Compare the same task on the same machine. Measure how long it takes and how muc
 
 A laptop, a phone and a website need different interfaces. We want all three to use the same search rules. Blasto already builds native executables and WebAssembly programs. A [cart calculation imported from PHP](examples/migration/) already runs on the command line, in your browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). Phone integration and production hosting need more work.
 
-In the development checkout, [call Blasto from JavaScript](examples/browser/) with `shop.seating(5)`. The browser works out how many rows you need. Only the server sets the ticket price.
+In the development checkout, [call Blasto from JavaScript](examples/browser/) with `shop.seating(5)`. The browser works out how many rows you need. Only the server sets the ticket price. With the same price function, you can [prepare files for a shared host that supports CGI](examples/browser/cgi/) or [run a server behind Apache or Nginx](examples/browser/proxy/).
 
 ## How Docker picks the right binary
 

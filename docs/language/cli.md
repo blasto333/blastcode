@@ -111,6 +111,16 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 - `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker and browser builds require a new directory.
 - Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. The preview's `--emit=server` builds only for the current machine.
 
+### Build a CGI program
+
+**Latest source after 0.4.0 only.** Look for `cgi` under `build` in `target/release/blasto --help`. From the repository root, compile the ticket price route for a shared host that allows native CGI.
+
+```sh
+target/release/blasto build examples/browser/server/quote.blasto --emit=cgi --release -o target/tickets.cgi
+```
+
+The build saves one executable for the current machine. Omit `--target`. Keep the `.blasto` extension on the source file. Without `-o`, this command writes `target/blasto/release/quote.cgi`. Your web host starts the program for each request. Check the [CGI walkthrough](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) for system requirements, file permissions and a test request.
+
 ## Call Blasto from JavaScript
 
 **Latest source after 0.4.0 only.** Four guests fit in one row. For five guests, the page shows **Two rows**. JavaScript displays the answer. A [Blasto function](https://github.com/blasto333/blasto/blob/main/examples/browser/client/rows.blasto) works it out in your browser without sending the guest count to a server. Try groups of one to eight.

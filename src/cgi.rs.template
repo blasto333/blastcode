@@ -1,0 +1,90 @@
+// One process handles one CGI request. The web server owns the connection.
+#[cfg(panic = "abort")]
+compile_error!("CGI handlers require panic unwinding.");
+
+fn cgi_var(key: &str) -> Result<String, u16> {
+    match std::env::var(key) {
+        Ok(value) if value.len() <= 8192 => Ok(value),
+        Err(std::env::VarError::NotPresent) => Ok(String::new()),
+        _ => Err(400),
+    }
+}
+
+fn script_path(path: &str) -> bool {
+    path.strip_prefix('/').is_some_and(|rest| {
+        rest.split('/').all(|part| {
+            !matches!(part, "" | "." | "..")
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+        })
+    })
+}
+
+// Some servers decode PATH_INFO before starting CGI. When they also supply
+// the original URI, check its literal spelling against the selected route.
+fn matches_uri(path: &str, query: &str) -> Result<bool, u16> {
+    let script = cgi_var("SCRIPT_NAME")?;
+    let uri = cgi_var("REQUEST_URI")?;
+    if !script.is_empty() && !script_path(&script) {
+        return Ok(false);
+    }
+    if uri.is_empty() {
+        return Ok(true);
+    }
+    let (raw, fields) = uri.split_once('?').unwrap_or((&uri, ""));
+    if fields != query {
+        return Ok(false);
+    }
+    if !script.is_empty() {
+        return Ok(raw
+            .strip_prefix(&script)
+            .is_some_and(|suffix| suffix == path || (suffix.is_empty() && path == "/")));
+    }
+    if raw == path {
+        return Ok(true);
+    }
+    // Without SCRIPT_NAME only accept a recognizable CGI prefix.
+    let prefix = if path == "/" {
+        raw.strip_suffix('/').unwrap_or(raw)
+    } else if let Some(prefix) = raw.strip_suffix(path) {
+        prefix
+    } else {
+        return Ok(false);
+    };
+    Ok(prefix.ends_with(".cgi") && script_path(prefix))
+}
+
+fn cgi_request() -> Result<String, u16> {
+    match cgi_var("REQUEST_METHOD")?.as_str() {
+        "GET" => {}
+        "" => return Err(400),
+        _ => return Err(405),
+    }
+    // Do not wait for stdin. CGI represents request bodies by their length.
+    if !matches!(cgi_var("CONTENT_LENGTH")?.as_str(), "" | "0")
+        || !cgi_var("HTTP_TRANSFER_ENCODING")?.is_empty()
+        || !cgi_var("TRANSFER_ENCODING")?.is_empty()
+    {
+        return Err(400);
+    }
+    let info = cgi_var("PATH_INFO")?;
+    let path = if info.is_empty() { "/" } else { &info };
+    let query = cgi_var("QUERY_STRING")?;
+    if !valid_path(path) || !matches_uri(path, &query)? {
+        return Err(400);
+    }
+    dispatch(path, &query)
+}
+
+fn main() {
+    // Avoid leaking a panic payload into CGI diagnostics.
+    std::panic::set_hook(Box::new(|_| {}));
+    let (status, reason, body) =
+        web_response(std::panic::catch_unwind(cgi_request).unwrap_or(Err(500)));
+    let allow = if status == 405 { "Allow: GET\r\n" } else { "" };
+    print!(
+        "Status: {status} {reason}\r\n{allow}Content-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+}

@@ -1,5 +1,6 @@
 import { Blasto } from "./seat-kit/blasto.mjs";
 
+const quotePath = "/quote";
 const quantity = document.getElementById("quantity");
 const rows = document.getElementById("rows");
 const seats = document.querySelectorAll("#seats i");
@@ -15,7 +16,7 @@ try {
     const count = Number(quantity.value);
     rows.textContent = shop.seating(count);
     seats.forEach((seat, index) => seat.classList.toggle("taken", index < count));
-    request.textContent = "GET /quote?quantity=" + count;
+    request.textContent = "GET " + quotePath + "?quantity=" + count;
     result.textContent = "No quote yet";
   }
 
@@ -33,7 +34,7 @@ ask.addEventListener("click", async () => {
   ask.disabled = true;
   result.textContent = "Getting a price…";
   try {
-    const response = await fetch("/quote?quantity=" + quantity.value, {
+    const response = await fetch(quotePath + "?quantity=" + quantity.value, {
       signal: AbortSignal.timeout(8000),
       credentials: "omit",
       redirect: "error"

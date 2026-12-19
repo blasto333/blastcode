@@ -34,7 +34,7 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
-for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser"]) {
+for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
 }
@@ -91,6 +91,9 @@ try {
   const example = guideHtml.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]
     .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"');
   assert.ok(guideHtml.includes('id="browser-example"'));
+  assert.ok(guideHtml.includes('id="own-hosting"'));
+  assert.ok(guideHtml.includes("--emit=cgi"));
+  assert.ok(asset("docs/web.md").includes("## Use CGI on shared hosting\n"));
   assert.ok(guideHtml.includes("shop.seating(5)"));
   assert.ok(guideHtml.includes("--emit=browser --function seating"));
   assert.ok(asset("docs/cli.md").includes("## Call Blasto from JavaScript\n"));

@@ -425,6 +425,8 @@ Add security controls at each phase. Define the trust model and build isolation 
 
 **Available on main.** The [web example](examples/web.blasto) implements two local GET routes. `blasto serve` builds and starts a host executable. `blasto build --emit=server` saves it separately. The compiler parses the declared query types and an optional maximum. It generates calls to the same helpers used in native and WASI tests. [HTTP tests](tests/serve.mjs) exercise 606 prices, invalid queries, concurrent requests and arithmetic failure recovery.
 
+**Shared hosting preview after 0.4.0.** Build a [CGI program](examples/browser/cgi/) with `--emit=cgi`. It reads the request method, path and query from the web server and exits after one JSON response. It uses the same typed route checks as the standalone server. Test on a real shared hosting plan before claiming cPanel compatibility. Record which hosts allow native programs, which forward path information and which operating systems and libraries the upload must match.
+
 The [Worker compiler](src/worker.rs) reads the same parsed routes as the native server. It emits a WASI module with all handlers, JSON route metadata, an ES module and local Wrangler configuration. It accepts a typed `main` anywhere in the file and routes each request to the chosen helper. The greeting, 606 prices and invalid requests passed with Node and local Wrangler. Five [sample carts](examples/migration/) agreed across PHP, native CLI, WASI CLI, native HTTP and local Wrangler. Hosted deployment, production limits and performance measurements remain open.
 
 Hyper handles HTTP/1 on 127.0.0.1. A single Tokio event loop accepts up to 64 active connections with a five-second I/O deadline. Synchronous handlers can still block it. Before public use, add CPU isolation, observability, configurable listeners and shutdown handling. Benchmark through a proxy before making throughput claims.
@@ -504,26 +506,7 @@ The [multi-stage example](examples/docker/) uses the target's compiler image as 
 
 For Docker, generate a multi-stage Dockerfile with a pinned builder, minimal non-root runtime, the required shared libraries and CA certificates, and an executable entry point that receives SIGTERM. Bind to 0.0.0.0 inside the container, read PORT, log to stdout/stderr, expose readiness and liveness routes, and drain active requests on shutdown. When a host proxy is the only consumer, publish the port on loopback, for example with `-p 127.0.0.1:3000:3000`. When both processes run in Compose, use a private network and the service DNS name in the proxy configuration.
 
-For Nginx, place this example in a server block on the same machine as the application. It assumes Nginx is the public ingress.
-
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-For $remote_addr;
-}
-```
-
-For Apache HTTP Server, enable mod_proxy and mod_proxy_http and place this in the virtual host.
-
-```apache
-ProxyRequests Off
-ProxyPreserveHost On
-ProxyPass        "/" "http://127.0.0.1:3000/"
-ProxyPassReverse "/" "http://127.0.0.1:3000/"
-```
+For a server you control, start with a reverse proxy. The [Apache and Nginx examples](examples/browser/proxy/) serve the page and WebAssembly files directly and send only `/quote` to the standalone Blasto process on loopback. This keeps the same executable usable with either server. Use [the hosting checks](examples/browser/test-hosting.py) to compare the CGI and proxy responses and ensure the server code stays outside the public directory. Measure response times and resource usage before adding more ways to run the same program.
 
 Configure TLS, trusted proxy addresses, header sanitization, timeouts and body limits for each installation. Ignore forwarded identity headers from untrusted senders. Add dedicated tests for streaming responses and upgrades before advertising SSE or WebSocket support. A FastCGI adapter can follow if hosting providers require it.
 
