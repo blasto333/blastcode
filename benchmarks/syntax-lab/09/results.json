@@ -145,6 +145,345 @@
           "losses": 0
         }
       }
+    },
+    "write": {
+      "n": 32,
+      "arms": {
+        "if": {
+          "attempts": 32,
+          "success": 0,
+          "build": 0,
+          "wilson95": {
+            "success": [
+              0.0,
+              0.10718
+            ],
+            "build": [
+              0.0,
+              0.10718
+            ]
+          },
+          "failures": {
+            "parse": 32
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 108,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 22902,
+              "completion": 1723,
+              "combined": 24625
+            },
+            "totals": {
+              "prompt": 22902,
+              "completion": 1723,
+              "combined": 24625
+            },
+            "per_success": null
+          }
+        },
+        "ternary": {
+          "attempts": 32,
+          "success": 0,
+          "build": 0,
+          "wilson95": {
+            "success": [
+              0.0,
+              0.10718
+            ],
+            "build": [
+              0.0,
+              0.10718
+            ]
+          },
+          "failures": {
+            "parse": 32
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 109,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 22614,
+              "completion": 1643,
+              "combined": 24257
+            },
+            "totals": {
+              "prompt": 22614,
+              "completion": 1643,
+              "combined": 24257
+            },
+            "per_success": null
+          }
+        }
+      },
+      "paired": {
+        "success": {
+          "both": 0,
+          "neither": 32,
+          "gains": 0,
+          "losses": 0,
+          "net": 0,
+          "gain_ids": [],
+          "loss_ids": [],
+          "sign_p": 1.0
+        },
+        "build": {
+          "both": 0,
+          "neither": 32,
+          "gains": 0,
+          "losses": 0,
+          "net": 0,
+          "gain_ids": [],
+          "loss_ids": [],
+          "sign_p": 1.0
+        }
+      },
+      "paren_pairs_on_joint_successes": {
+        "if": 0,
+        "ternary": 0
+      },
+      "families": {
+        "arithmetic": {
+          "n": 2,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "compound": {
+          "n": 6,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "format": {
+          "n": 3,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "label": {
+          "n": 10,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "price": {
+          "n": 2,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "selection": {
+          "n": 5,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "text": {
+          "n": 4,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    },
+    "repair": {
+      "n": 32,
+      "arms": {
+        "if": {
+          "attempts": 32,
+          "success": 1,
+          "build": 1,
+          "exact": 1,
+          "wilson95": {
+            "success": [
+              0.00554,
+              0.15744
+            ],
+            "build": [
+              0.00554,
+              0.15744
+            ],
+            "exact": [
+              0.00554,
+              0.15744
+            ]
+          },
+          "failures": {
+            "outside expression": 30,
+            "parse": 1
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 98,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 23918,
+              "completion": 1550,
+              "combined": 25468
+            },
+            "totals": {
+              "prompt": 23918,
+              "completion": 1550,
+              "combined": 25468
+            },
+            "per_success": {
+              "prompt": 23918.0,
+              "completion": 1550.0,
+              "combined": 25468.0
+            }
+          }
+        },
+        "ternary": {
+          "attempts": 32,
+          "success": 0,
+          "build": 0,
+          "exact": 0,
+          "wilson95": {
+            "success": [
+              0.0,
+              0.10718
+            ],
+            "build": [
+              0.0,
+              0.10718
+            ],
+            "exact": [
+              0.0,
+              0.10718
+            ]
+          },
+          "failures": {
+            "outside expression": 32
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 102,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 23630,
+              "completion": 1599,
+              "combined": 25229
+            },
+            "totals": {
+              "prompt": 23630,
+              "completion": 1599,
+              "combined": 25229
+            },
+            "per_success": null
+          }
+        }
+      },
+      "paired": {
+        "success": {
+          "both": 0,
+          "neither": 31,
+          "gains": 0,
+          "losses": 1,
+          "net": -1,
+          "gain_ids": [],
+          "loss_ids": [
+            "focus-writing.json:greenhouse"
+          ],
+          "sign_p": 1.0
+        },
+        "build": {
+          "both": 0,
+          "neither": 31,
+          "gains": 0,
+          "losses": 1,
+          "net": -1,
+          "gain_ids": [],
+          "loss_ids": [
+            "focus-writing.json:greenhouse"
+          ],
+          "sign_p": 1.0
+        },
+        "exact": {
+          "both": 0,
+          "neither": 31,
+          "gains": 0,
+          "losses": 1,
+          "net": -1,
+          "gain_ids": [],
+          "loss_ids": [
+            "focus-writing.json:greenhouse"
+          ],
+          "sign_p": 1.0
+        }
+      },
+      "paren_pairs_on_joint_successes": {
+        "if": 0,
+        "ternary": 0
+      },
+      "families": {
+        "arithmetic": {
+          "n": 2,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "compound": {
+          "n": 6,
+          "if": 1,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 1
+        },
+        "format": {
+          "n": 3,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "label": {
+          "n": 10,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "price": {
+          "n": 2,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "selection": {
+          "n": 5,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        },
+        "text": {
+          "n": 4,
+          "if": 0,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 0
+        }
+      }
     }
   }
 }
