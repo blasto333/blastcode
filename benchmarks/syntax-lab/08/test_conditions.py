@@ -35,11 +35,13 @@ class Conditions(unittest.TestCase):
         suffix = '  // }\n{ print("if ready {") }'
         self.assert_pair(prefix + expr + suffix, prefix + "(" + expr + ")" + suffix)
         self.assertEqual(convert("if(ok){}", "paren", "bare"), "if ok{}")
+        self.assert_pair("if ready() {}", "if (ready()) {}")
         self.assertEqual(spans('print("if ready {")', "bare"), [])
 
     def test_reject_ambiguous_unsupported_and_mixed(self):
         for source in (
             "if {}", "if () {}", "if ((x)) {}", "if (x] {}", "if x",
+            "if ? {}", "if (x &&) {}", "if x y {}", "if x = true {}", "if ((x) && ()) {}",
             "if (x {})", "f(if x) {}", "if (x) { if y {} }",
             "if x {} else if (y) {}", "if if x { a } else { b } {}",
             "if let x = xs[i] {}", "if (let x = xs[i]) {}", "if try set(xs, i, x) {}",

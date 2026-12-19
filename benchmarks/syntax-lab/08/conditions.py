@@ -10,6 +10,7 @@ TOKEN = re.compile(
     r'|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|==|!=|>=|<=|&&|\|\||.'
 )
 PAIRS = {"(": ")", "[": "]", "{": "}"}
+OPERATORS = {"==", "!=", "<", "<=", ">", ">=", "&&", "||", "+", "-", "*", "/", "%", "."}
 
 
 def tokenize(source: str):
@@ -42,17 +43,33 @@ def _headers(source, arm):
         if keyword[0] != "if":
             continue
         first = i + 1
-        depth = 0
+        depth, operand = 0, True
         for j in range(first, len(tokens)):
             word = tokens[j][0]
             if word == "{" and depth == 0:
+                if operand:
+                    raise ValueError("incomplete condition")
                 break
+            if word in ("if", "let", "try", "else"):
+                raise ValueError("unsupported or ambiguous condition")
             if word in ("(", "["):
                 depth += 1
+                operand = True
             elif word in (")", "]"):
+                empty_call = word == ")" and j >= first + 2 and tokens[j - 1][0] == "(" \
+                    and re.fullmatch(r"[A-Za-z_]\w*", tokens[j - 2][0])
+                if depth == 0 or (operand and not empty_call):
+                    raise ValueError("missing operand or unbalanced condition")
                 depth -= 1
-            if depth < 0 or word in ("if", "let", "try", "else", ";", "=", "{", "}", ":"):
-                raise ValueError("unsupported or ambiguous condition")
+                operand = False
+            elif operand and word in ("!", "-"):
+                continue
+            elif operand and re.match(r'[A-Za-z_0-9"]', word):
+                operand = False
+            elif not operand and (word in OPERATORS or (depth and word == ",")):
+                operand = True
+            else:
+                raise ValueError("unexpected condition token")
         else:
             raise ValueError("expected a branch")
         last = j - 1
