@@ -38,21 +38,23 @@ try {
     Remove-Item -LiteralPath $extract.FullName -Recurse -Force
 }
 
+# The Windows 2025 runner uses WinGet 1.11, which ships these 1.10 schemas.
+$schemaVersion = '1.10.0'
 $id = 'Blasto333.Blasto'
 $repo = 'https://github.com/blasto333/blasto'
 $productCode = [guid]::Parse((Get-ProductCode)).ToString('B').ToUpperInvariant()
 $dir = "$outDir/winget/$version"
 New-Item -Path $dir -ItemType Directory -Force | Out-Null
 @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.${schemaVersion}.schema.json
 PackageIdentifier: $id
 PackageVersion: $version
 DefaultLocale: en-US
 ManifestType: version
-ManifestVersion: 1.28.0
+ManifestVersion: $schemaVersion
 "@ | Set-Content "$dir/$id.yaml" -Encoding utf8NoBOM
 @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.${schemaVersion}.schema.json
 PackageIdentifier: $id
 PackageVersion: $version
 PackageLocale: en-US
@@ -64,10 +66,10 @@ LicenseUrl: $repo/blob/v$version/LICENSE
 ShortDescription: Compiler and command-line tools for Blasto.
 Description: Blasto compiles .blasto programs using Rust. Native builds require a compatible Rust toolchain, MSVC build tools and the Windows SDK.
 ManifestType: defaultLocale
-ManifestVersion: 1.28.0
+ManifestVersion: $schemaVersion
 "@ | Set-Content "$dir/$id.locale.en-US.yaml" -Encoding utf8NoBOM
 @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.${schemaVersion}.schema.json
 PackageIdentifier: $id
 PackageVersion: $version
 InstallerType: wix
@@ -81,7 +83,7 @@ Installers:
     InstallerSha256: $sha
     ProductCode: '$productCode'
 ManifestType: installer
-ManifestVersion: 1.28.0
+ManifestVersion: $schemaVersion
 "@ | Set-Content "$dir/$id.installer.yaml" -Encoding utf8NoBOM
 if ($GenerateOnly) {
     Write-Warning "Generated manifests in $dir without WinGet validation."

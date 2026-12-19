@@ -81,7 +81,7 @@ The [first combined run](https://github.com/blasto333/blasto/actions/runs/504509
 
 Manual Windows signing and WinGet validation and submission require the owner on the main branch for both the original run and any rerun. Preserve the branch policy and the Azure environment identity. Old workflow reruns retain the original code for 30 days. The repository collaborator check found only the owner with push access. [Keep access restricted](packaging/windows/SIGNING.md#protect-github-access) during that window or retain an owner reviewer. PR and model approvals stay separate.
 
-[WinGet validation](https://github.com/blasto333/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
+[WinGet validation](https://github.com/blasto333/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The [next run](https://github.com/blasto333/blasto/actions/runs/50454072199) passed that step without a reviewer prompt. WinGet 1.11.510 warned about all three 1.28.0 URLs. Use a common schema version of 1.10.0 from that client, and keep warnings blocking. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
 
 ### Windows-only downloads
 
