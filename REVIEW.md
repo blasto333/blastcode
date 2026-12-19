@@ -195,6 +195,15 @@ Use Blasto 0.4.0 or later. [Coverage checks](tests/repair.mjs) counted direct an
 
 The [suggestion tests](tests/suggest.mjs) used saved replies and two local mock servers. They rejected stale replies, extra fields, incorrect argument types and attempts to inject code. A program that would fail if run still produced suggestions. [Mocked hosted requests](tests/model.mjs) sent only the helper signature as program context. No live model was evaluated. The programmer still needs to choose useful cases and independent expected answers.
 
+## Keep working while a local cart rebuilds
+
+Use the [cart walkthrough](docs/language/migration.md#keep-the-cart-open-while-you-edit) from a checkout after 0.4.0. A bad edit returns $8 in the test. Refreshing the page still gives $15.
+
+- Start with a trusted copy. Type `reload` to check a snapshot. The [preview](examples/migration/cart_dev.py) runs native and WASI tests, builds CGI, compares five totals with PHP, checks four invalid requests and checks the source again before replacing the executable. It never rewrites the file.
+- Python holds the local address. Each request calls the compiled Blasto program with just the CGI input it needs. A private folder holds the working executable. There is no model call, HTTP reload route or production deployment.
+- The [Linux test](examples/migration/test-cart-dev.py) checks replies during a paused build, after a missing file, pipe, syntax error, failing test, wrong total, invalid input accepted by mistake and a newer save. It verifies that a valid change accepts a wider price range, then loads the repaired cart and sees the original range again.
+- The preview requires a working first build. It checks the sample's behavior before switching. It cannot catch every bug or roll back a later failure. Next, let other projects supply independent checks without adding Python to the Blasto server.
+
 ## Check one cart in the browser and on the server
 
 The [cart](examples/migration/cart.blasto) reuses the exact helper printed by the PHP importer. The [comparison](examples/migration/cart.py) checks five inputs against the original PHP, a native executable, WASI, the browser build, a standalone HTTP server and local Wrangler. Three $5 items returned $15 everywhere. The empty cart returned zero. The [browser demo](https://blasto.dev/#examples) uses the same source.
@@ -297,7 +306,7 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 
 - Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
-- Keep a working development server available across a rejected change. Add PHP fixtures for unsupported cases and document mismatches.
+- Generalize the local cart preview beyond one example. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)

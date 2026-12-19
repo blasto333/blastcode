@@ -275,7 +275,7 @@ target/release/blasto run examples/migration/cart.blasto -- 5 3
 target/release/blasto build examples/migration/cart.blasto --emit=worker --release -o target/cart-worker
 ```
 
-The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples). The [offline repair check](examples/migration/#repair-an-imported-cart) compares the corrected total with PHP across five carts. [Try the fix in Chromium](docs/language/migration.md#check-the-repaired-cart-in-a-browser) without changing your live site.
+The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples). The [offline repair check](examples/migration/#repair-an-imported-cart) compares the corrected total with PHP across five carts. [Try the fix in Chromium](docs/language/migration.md#check-the-repaired-cart-in-a-browser) or [edit a local cart](docs/language/migration.md#keep-the-cart-open-while-you-edit) that keeps working when a change fails its tests.
 
 ## Generate docs from code
 
