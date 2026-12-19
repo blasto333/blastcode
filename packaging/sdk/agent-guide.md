@@ -23,6 +23,10 @@ To import a PHP addition function, run `./bin/blasto import php examples/migrati
 
 Run `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o ./cart-worker` to create a new folder. Check `cart-worker/routes.json` for the path and allowed inputs. The build is offline. See `docs/language/worker.md` to run the Worker locally with Wrangler.
 
+## Check a saved fix in a separate container
+
+With local Docker and the pinned image already available, run `./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json`. Require `ok: true` and `applied: false`. On `isolation`, report the error. Keep the requested isolation in place and never retry the program directly on the host. See `docs/language/sdk.md`.
+
 ## When you need Node.js
 
 Normal builds, native tests, PHP imports and the local HTTP server work without Node.js. You can also build WebAssembly offline. Install Node.js 22+ separately for `test --target wasm32-wasip1`, `fix`, `generate` and `replay`.

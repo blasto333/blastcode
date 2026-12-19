@@ -43,6 +43,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
 - Use Node.js 22+ for the npm launcher, WASI tests, replay, generation and fixes. For WebAssembly builds and verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
+- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test` or `fix --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?

@@ -139,6 +139,8 @@ Blasto runs the tests first. It checks the proposed change by running all three 
 
 [Review the proposal](docs/language/fix.md). Blasto leaves the source untouched unless you add `--apply`, which saves a backup and writes the verified change. Use trusted programs and review the tests too. A passing test only covers the cases you wrote.
 
+To verify the saved proposal in a separate container, see [Check a fix in Docker](docs/language/sdk.md#check-a-fix-in-docker). The Linux x64 SDK checks the resource limits before sending the file. This mode cannot save an edit or call a model.
+
 Use [`blasto generate`](docs/language/generation.md) to request a missing expression. See the [test guide](docs/language/repair.md) for more checks.
 
 ## Run a native web server

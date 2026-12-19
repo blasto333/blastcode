@@ -12,7 +12,7 @@ const chapters = [
   ["syntax", "Types, operators, limits and compact grammar."],
   ["cli", "Diagnostics, release builds, assembly and WebAssembly."],
   ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
-  ["sdk", "Use the self-contained Linux x64 development kit offline. Source preview only."],
+  ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes. Source preview only."],
   ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
   ["fix", "Ask a local model for one change, verify it and optionally save it."],

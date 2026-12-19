@@ -448,3 +448,42 @@ fn worker_build_rejects_invalid_inputs_without_overwriting_files() {
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("wasm32-wasip1"));
 }
+
+#[test]
+fn isolated_checks_cannot_go_online_or_edit_source() {
+    let work = Work::new();
+    for args in [
+        &["fix", "--isolate", "--model", "demo", "--json"][..],
+        &[
+            "fix",
+            "--isolate",
+            "--reply",
+            "saved.json",
+            "--apply",
+            "--json",
+        ],
+        &["fix", "--reply", "--isolate", "--json"],
+        &["fix", "--model", "--isolate", "--json"],
+        &[
+            "fix",
+            "--function",
+            "--isolate",
+            "--reply",
+            "saved.json",
+            "--json",
+        ],
+        &["run", "--isolate"],
+        &["test", "--isolate", "--isolate", "--json"],
+    ] {
+        let result = work.output(args);
+        assert!(!result.status.success());
+        if args.contains(&"--json") {
+            assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"usage""#));
+        }
+    }
+    if !cfg!(feature = "bundled-sdk") {
+        let result = work.output(&["test", "--isolate", "--json"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"isolation""#));
+    }
+}

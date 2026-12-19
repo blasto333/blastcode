@@ -23,12 +23,12 @@ The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. T
 - `blasto replay` reproduces failures on both targets and exports a versioned request for one explicitly selected `!pure` helper. The reply names the final expression and carries a SHA-256 revision of the entire source. A change to any source byte invalidates the saved reply.
 - Replay and generation leave the source file unchanged. Verification permits a single replacement expression and rejects extra statements, helper calls, changed expectations, runtime failures and disagreements between native and WASI. Local model calls use the Ollama or OpenAI-compatible protocol on loopback. The model server is a separate trust decision and may forward prompts.
 
-- The test processes have a five-second deadline, a 1 MiB limit on each output stream and no inherited credentials. These limits cover execution, not compilation. The compiler runs on the host. Use trusted source and tools. Operating-system isolation, memory limits and enforcement of offline execution remain open work.
+- Test programs have a five-second deadline and 1 MiB per output stream. By default compilation and execution happen on the host. The [Linux SDK](docs/language/sdk.md#check-a-fix-in-docker) offers `--isolate` for native or WASI tests and saved fixes. Docker must enforce the network, CPU, memory, process and scratch-space limits. The worker checks its environment before receiving bounded source and reply bytes. It cannot call a model, write a project file or publish anything.
 - [CI](tests/repair.mjs) checks the five-case demo, a deliberately stale reply and several bad edits. It also creates a separate 606-case fixture and checks the proposed calculation against it on both targets.
 
 **Documentation roadmap.** Connect each example to the function it exercises. Add per-function selection and structured parameter, result and error fields when the language can represent them. For larger programs, let agents request only the changed declarations. Test that changing a type updates the output and that broken examples fail CI.
 
-**Next milestone.** Run proposed changes in an isolated worker with CPU, memory and network limits. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
+**Next milestone.** Extend isolated verification to generated expressions and separate live inference from verification. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
 
 **Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 
@@ -259,7 +259,7 @@ On native servers and Docker, start a replacement process or container, check re
 
 #### Prototype and release criteria
 
-1. **Offline prototype, available on main.** Replay a saved edit against a synthetic pricing fixture, reject deliberately bad alternatives and verify that the original files stay intact. Test this in a network-disabled worker before accepting untrusted programs.
+1. **Offline prototype, available on main.** Replay a saved edit against a synthetic pricing fixture, reject deliberately bad alternatives and verify that the original files stay intact. Exercise this in the network-disabled Docker worker. Complete the trust review before recommending third-party programs.
 2. **Live model trial.** Use the [model evaluation](#first-experiment) with a local provider and an explicitly permitted hosted provider. Test stale replies, repeated incidents, exhausted budgets, a provider outage and an instruction embedded in a log. Verify that the model cannot expand permissions or edit a test.
 3. **Staging drill.** Inject the empty-result bug in a test service. Exercise recovery with the model offline. Withhold telemetry, send only unaffected traffic, introduce a deliberately slow candidate and test an incompatible rollback. Verify the controller holds, rejects or reverts as prescribed.
 

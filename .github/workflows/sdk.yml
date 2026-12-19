@@ -1,12 +1,17 @@
 name: Build offline SDK
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/isolate*'
+      - 'packaging/sdk/**'
+      - '.github/workflows/sdk.yml'
 permissions:
   contents: read
 
 jobs:
   linux:
-    if: github.repository == 'blasto333/blasto' && github.ref == 'refs/heads/main'
+    if: github.repository == 'blasto333/blasto' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     env:
@@ -22,11 +27,14 @@ jobs:
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl,wasm32-wasip1 --no-self-update
       - name: Assemble the Linux x64 development kit
         run: python3 packaging/sdk/build.py
-      - name: Test the extracted tools and a standalone server with an empty PATH
+      - name: Cache the pinned runtime for offline verification
+        run: docker pull "$(cat src/isolate-image.txt)"
+      - name: Test the offline SDK and verify isolated repairs with Docker
         run: |
           (cd dist/sdk && sha256sum --check SHA256SUMS)
-          python3 packaging/sdk/test.py dist/sdk/*.tar.xz
+          python3 packaging/sdk/test.py dist/sdk/*.tar.xz --isolate
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: blasto-sdk-linux-x64
           path: dist/sdk/

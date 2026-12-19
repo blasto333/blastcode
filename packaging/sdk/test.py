@@ -39,6 +39,40 @@ def verify_examples(examples, work, run, options):
         assert json.loads((examples / reply).read_text())["rev"] == revision, reply
 
 
+def verify_isolation(sdk, work):
+    # Docker stays on the host. Inputs cross stdin only after the worker
+    # verifies the kernel controls, before the SDK parses the program.
+    cli = sdk / "bin/blasto"
+    source = work / "before.blasto"
+    original = (sdk / "examples/cart.blasto").read_bytes()
+    source.write_bytes(original)
+    reply = sdk / "examples/repair/cart-reply.json"
+
+    def isolated(*args, ok=True):
+        result = subprocess.run([cli, *args, "--json", "--isolate"], cwd=work, text=True,
+                                capture_output=True, timeout=125)
+        assert result.returncode == (0 if ok else 1), (result.stdout, result.stderr)
+        data = json.loads(result.stdout)
+        assert data["ok"] == ok, data
+        assert source.read_bytes() == original
+        assert not (work / "before.blasto.bak").exists()
+        return data
+
+    gate = sdk / "examples/gate.blasto"
+    for target in ([], ["--target", "wasm32-wasip1"]):
+        assert isolated("test", gate, "--release", *target)["tests"] == 2
+    assert isolated("test", source, ok=False)["failures"][0]["got"] == "8"
+    answer = isolated("fix", source, "--function", "total", "--reply", reply)
+    assert answer["targets"] == ["native", "wasm32-wasip1"]
+    assert answer["tests"] == 3 and not answer["model_called"] and not answer["applied"]
+    bad = work / "bad.json"
+    proposal = json.loads(reply.read_text())
+    proposal["replace"] = "15"
+    bad.write_text(json.dumps(proposal))
+    assert isolated("fix", source, "--reply", bad, ok=False)["code"] == "regression"
+    print("Isolated native and WASI tests, failure reporting, saved fix and regression rejection passed.")
+
+
 def verify(sdk, work):
     cli = sdk / "bin/blasto"
     source = sdk / "examples/web.blasto"
@@ -98,4 +132,7 @@ if __name__ == "__main__":
             package.extractall(tmp, filter="data")
         work = tmp / "client"
         work.mkdir()
-        verify(tmp / archive.name.removesuffix(".tar.xz"), work)
+        sdk = tmp / archive.name.removesuffix(".tar.xz")
+        verify(sdk, work)
+        if "--isolate" in sys.argv[2:]:
+            verify_isolation(sdk, work)

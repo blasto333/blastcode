@@ -3,6 +3,7 @@
 !Cargo.lock
 !src/*.rs
 !src/*.cjs
+!src/isolate-image.txt
 !src/*.template
 !examples/hello.blasto
 !LICENSE
