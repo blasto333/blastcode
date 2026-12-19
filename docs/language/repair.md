@@ -30,7 +30,7 @@ With the Linux x64 SDK preview after 0.4.0, [reproduce the bug and check the fix
 
 ## Catch a shortcut
 
-Three $7 items cost $21. A program that always answers `21` passes that test. Try four $2 items and the mistake shows up. The right answer is $8.
+Three $7 items cost $21. A program that always answers `21` passes that test. Try two $4 items and the mistake shows up. The right answer is $8.
 
 In the latest source after 0.4.0, [try five bugs](https://github.com/blasto333/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
 

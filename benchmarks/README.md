@@ -39,7 +39,7 @@ The script checks every answer, skips the warm-up pair and alternates which prog
 
 ## Check 50 repairs offline
 
-Three $7 mugs cost $21. A function that always returns `21` gets the first order right. Give it four $2 mugs and it still says $21. The correct formula, `price * count`, gives $8.
+Three $7 mugs cost $21. A function that always returns `21` gets the first order right. Give it two $4 mugs and it still says $21. The correct formula, `price * count`, gives $8.
 
 The latest checkout after 0.4.0 includes [ten tasks](repair_cases.py). Each has five mistakes, one visible test and three more tests that stay out of the request. The [runner](repairs.py) compares a constant answer with the correct formula. It uses the real compiler and saved replies. It never calls a model or applies a change.
 
