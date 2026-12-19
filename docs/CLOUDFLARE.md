@@ -1,14 +1,25 @@
-You can use Blasto three ways on a website. **One site can use all three.**
+# Where does Blasto run?
+
+[Try all three on blasto.dev](https://blasto.dev/cloudflare/). The build creates the page, a Cloudflare server answers the greeting button and your browser runs the cart.
 
 | When Blasto runs | Where it runs | What it does | On blasto.dev today |
 | --- | --- | --- | --- |
 | **At build time** | GitHub Actions | Creates a static HTML file that Cloudflare can serve to every visitor | Yes, the homepage |
-| **On each request** | A Cloudflare Worker | Checks a request and sends back a fresh answer | Separate API example |
+| **On each request** | A Cloudflare Worker | Checks a request and sends back a fresh answer | Yes, [the live greeting](https://blasto.dev/api/greeting) |
 | **In the browser** | The visitor’s device | Runs a prebuilt WebAssembly program when someone clicks **Run** | Yes, all three demos |
 
 Open [blasto.dev](https://blasto.dev/). **The page is already built.** In the [examples](https://blasto.dev/#examples), select **cart.blasto**. Set the price to $5 and the quantity to 3. Click **Run** to get $15. Change the quantity to 4 and run it again. **Your browser calculates $20.** The quantity stays on your device.
 
-Cloudflare delivers the files. The browser handles the buttons and video controls. The public site has no Blasto API running on each request. Opening the site or running a demo makes no AI call.
+Cloudflare delivers the files. The browser handles the buttons and video controls. The homepage loads without calling the greeting API. Opening the site or running either demo makes no AI call.
+
+## What happens when I click Run on Cloudflare?
+
+Open the [live example](https://blasto.dev/cloudflare/) and select **Run on Cloudflare**. Try it again a few seconds later. The server clock changes even if the greeting stays the same.
+
+1. Your browser requests `GET /api/greeting`. There is no form to fill out.
+2. [The Worker](../website/edge.mjs) reads the current hour in UTC. Only that number goes to the [Blasto function](../website/greeting.blasto) running as WebAssembly.
+3. Blasto chooses morning, afternoon or evening. The Worker returns JSON with the greeting, server time and a Cloudflare data center code when available.
+4. [JavaScript](../website/public/cloudflare/guide.js) puts the reply into the page without reloading. The browser calls this live page structure the DOM. The WebAssembly program never edits it directly.
 
 ## How a .blasto file becomes a page
 
@@ -39,7 +50,34 @@ That output is HTML. The browser reads `&amp;` and displays **&**. The [real hom
 **Yes, for the demos.** WebAssembly, often called Wasm, is a format for a compiled program. Where it runs depends on who loads it.
 
 - **A Web Worker runs in your browser.** The [demo builder](../website/build-demos.mjs) compiles the greeting, seats and cart examples ahead of time. Clicking **Run** starts a [browser worker](../website/demo-worker.js) with the selected program. It takes your inputs and returns text. It cannot read your files, access the page or make network requests. Visitors can change the inputs. Only the three reviewed programs can run.
-- **A Cloudflare Worker runs on Cloudflare’s servers.** For a separate API, Blasto can build a Wasm program and a small JavaScript file that handles web requests. The handler checks the inputs, calls the Blasto function marked `@GET` and sends back JSON. Building the files leaves deployment up to you.
+- **A Cloudflare Worker runs on Cloudflare’s servers.** Blasto builds a Wasm program and a small JavaScript file that handles web requests. The handler checks inputs, calls the Blasto function marked `@GET` and sends back JSON.
+
+## Which code does the math?
+
+The [cart](../examples/migration/cart.blasto) calls `main`, then `checkout`, then `total`. Here is a small program using the same function.
+
+```blasto
+fn total(price: i64, quantity: i64) -> i64 !pure {
+    price * quantity
+}
+
+fn main() {
+    print(total(5, 3))
+}
+```
+
+```output
+15
+```
+
+In the browser, [app.js](../website/public/app.js) reads the two fields. These two lines show how it runs the selected program and updates the result. The full code also checks for changes while the program is running.
+
+```js
+const output = await runDemo(slug, args);
+result.textContent = output;
+```
+
+Use JavaScript for buttons and screen updates. JavaScript can also do simple math. Choose browser WebAssembly for shared rules you already test in Blasto or work you want to do offline, like searching a downloaded catalog. Measure performance before switching for speed.
 
 ## What belongs on a server?
 

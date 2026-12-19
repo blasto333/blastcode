@@ -63,7 +63,7 @@ for (const [, file] of (asset("llms.txt") + full).matchAll(/\]\(https:\/\/blasto
   if (file.startsWith("#")) {
     assert.ok(asset("index.html").includes('id="' + file.slice(1) + '"'), file);
   } else {
-    assert.ok(asset(file).length > 0, file);
+    assert.ok(asset(file.endsWith("/") ? file + "index.html" : file).length > 0, file);
   }
 }
 
@@ -77,6 +77,19 @@ try {
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
+  assert.ok(rendered.includes('href="/cloudflare/"'));
+  const guide = join(root, "website/cloudflare.blasto");
+  blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
+  const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
+  assert.equal(guideHtml, asset("cloudflare/index.html"), "Native and WASI Cloudflare guides must match");
+  const example = guideHtml.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]
+    .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"');
+  const greetingProgram = read("website/greeting.blasto");
+  const [handler, sample] = example.trim().split("\n\n");
+  assert.ok(greetingProgram.includes(handler) && greetingProgram.includes(sample), "Show the deployed greeting code");
+  for (const path of ["/cloudflare/guide.js", "/cloudflare/guide.css", "/api/greeting"]) {
+    assert.ok(guideHtml.includes(path), path);
+  }
   const programs = [...full.matchAll(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/gm)];
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");

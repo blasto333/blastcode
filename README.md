@@ -262,6 +262,8 @@ Start with the [quick start](docs/language/), [syntax guide](docs/language/synta
 
 ## Website
 
+[Run Blasto on Cloudflare](https://blasto.dev/cloudflare/) and see which data center answers. The server chooses a greeting using the current hour. Expand the example to see the Blasto code.
+
 [blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [where Blasto runs](docs/CLOUDFLARE.md) and [how to build the site](website/README.md).
 
 ## Installers and testing

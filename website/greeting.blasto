@@ -1,0 +1,21 @@
+/// Choose a greeting for the current hour in UTC.
+@GET "/api/greeting" (hour <= 23) -> greeting
+fn greet(hour: u8) -> str !pure {
+    if hour < 12 {
+        "Good morning"
+    } else {
+        if hour < 18 { "Good afternoon" } else { "Good evening" }
+    }
+}
+
+test greet(0) == "Good morning"
+test greet(9) == "Good morning"
+test greet(11) == "Good morning"
+test greet(12) == "Good afternoon"
+test greet(17) == "Good afternoon"
+test greet(18) == "Good evening"
+test greet(23) == "Good evening"
+
+fn main() {
+    print(greet(9))
+}

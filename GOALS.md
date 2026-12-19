@@ -68,7 +68,7 @@ Blasto 0.4.0 [imports a small PHP function](docs/language/migration.md) with int
 
 ## Can Blasto build a real website?
 
-Our [homepage](website/home.blasto) is the first example. A Blasto function creates each section. The build combines the sections and checks that native code and WebAssembly produce the same page. [Cloudflare serves the finished HTML](docs/CLOUDFLARE.md). We still use CSS for layout and JavaScript for the interactive parts. In the development checkout, [HTML templates](docs/language/syntax.md#html-templates) let us write a section once and fill it with different names. Blasto checks the names and escapes the text.
+Our [homepage](website/home.blasto) is the first example. A Blasto function creates each section. The build combines the sections and checks that native code and WebAssembly produce the same page. [Cloudflare serves the finished HTML](docs/CLOUDFLARE.md). The [live greeting](https://blasto.dev/cloudflare/) runs on Cloudflare when you click a button. The [cart](https://blasto.dev/#examples) runs in your browser. We use CSS for layout and JavaScript to display the answers. In the development checkout, [HTML templates](docs/language/syntax.md#html-templates) let us write a section once and fill it with different names. Blasto checks the names and escapes the text.
 
 ## Ideas we're borrowing from other languages
 

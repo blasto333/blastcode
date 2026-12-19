@@ -1,6 +1,10 @@
 # Say hello with a local Worker
 
-Turn a Blasto function into a web page that replies “Hello, Blasto!” A Cloudflare Worker handles the browser request. You can try it locally without a Cloudflare account.
+[Try the live greeting](https://blasto.dev/cloudflare/). Click **Run on Cloudflare**. A server checks the time in UTC and passes just the hour to a [Blasto function](https://github.com/blasto333/blasto/blob/main/website/greeting.blasto). The function runs as WebAssembly and picks a greeting. The server returns the greeting, time and data center code when available. JavaScript updates the page without a reload.
+
+The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.
+
+Try your own “Hello, Blasto!” Worker locally without a Cloudflare account.
 
 ## Build and start a Worker
 
@@ -67,4 +71,4 @@ The compiler uses your `@GET` declarations and checks the entire file, including
 - `routes.json` lists each path, response field and input limit for agents.
 - `wrangler.jsonc` configures local development on `127.0.0.1:8844`.
 
-The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. Cloudflare hosting, production limits and performance need separate verification.
+The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. The live greeting runs a single reviewed handler. Check production limits and performance for your own application.

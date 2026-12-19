@@ -39,11 +39,13 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
           cargo fetch --locked
           cargo build --release --locked --offline
+          node website/build-edge.mjs
+          node website/test-edge.mjs
           node website/build-demos.mjs
           node website/test-demos.mjs
           node website/build-docs.mjs
           node website/test-docs.mjs
-      - name: Check the static assets with pinned Wrangler
+      - name: Check the Worker and static assets with pinned Wrangler
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cf" wrangler@4.176.0
           echo "$RUNNER_TEMP/cf/node_modules/.bin" >> "$GITHUB_PATH"

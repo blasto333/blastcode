@@ -12,7 +12,11 @@ assert.equal(config.name, service);
 assert.deepEqual(config.routes, [{ pattern: hostname, custom_domain: true }]);
 assert.equal(config.workers_dev, false);
 assert.equal(config.preview_urls, false);
-assert.deepEqual(config.assets, { directory: "./public", not_found_handling: "404-page" });
+assert.equal(config.main, "edge.mjs");
+assert.deepEqual(config.assets, {
+  directory: "./public", binding: "ASSETS",
+  run_worker_first: ["/api/greeting"], not_found_handling: "404-page",
+});
 
 const token = process.env.CLOUDFLARE_API_TOKEN;
 assert.ok(token, "Save CLOUDFLARE_API_TOKEN in GitHub Actions secrets.");

@@ -199,7 +199,7 @@ fn examples() -> str {
           <div class="eyebrow"><b>01</b> / Examples</div>
           <h2 id="ex-title">Run Blasto in your browser.</h2>
         </div>
-        <p>Pick a program and press Run. <a href="/docs/#try-the-website-examples">Inputs stay in your browser.</a></p>
+        <p>Pick a program and press Run. <a href="/docs/#try-the-website-examples">Inputs stay in your browser.</a> Or <a href="/cloudflare/">try a live server</a>.</p>
       </div>
       <form class="console" id="demo" autocomplete="off">
         <div class="files" role="group" aria-label="Select a program">
@@ -320,7 +320,8 @@ fn server() -> str {
         <div class="eyebrow"><b>04</b> / Web servers</div>
         <h2 id="server-title">One file. A working API.</h2>
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
-        <p>Use <code>--emit=worker</code> to build a <a href="/docs/#say-hello-with-a-local-worker">local Cloudflare Worker</a> from the same functions.</p>
+        <p><a href="/cloudflare/">Run Blasto on Cloudflare</a> to get a live greeting. See what runs on the server and what happens in your browser.</p>
+        <p>Use <code>--emit=worker</code> to try a <a href="/docs/#say-hello-with-a-local-worker">Worker on your computer</a>.</p>
         <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
         <p>On Linux, <a href="/docs/#try-a-fix-on-your-computer">try a saved fix on your computer</a>. You control when to try it, keep it for this session or switch back.</p>
       </div>
