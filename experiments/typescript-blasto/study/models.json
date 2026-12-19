@@ -1,0 +1,44 @@
+{
+  "smol0135": {
+    "repo": "bartowski/SmolLM2-135M-Instruct-GGUF",
+    "commit": "09816acd5d99df7be770d85ea30822623dab342c",
+    "file": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+    "bytes": 105454432
+  },
+  "lfm035": {
+    "repo": "LiquidAI/LFM2-350M-GGUF",
+    "commit": "8fdc9d526b7ed346b19257551b05816c7912ecc2",
+    "file": "LFM2-350M-Q4_K_M.gguf",
+    "sha256": "a4d000c7064bd3b2e42c6845836286a899a4e79cf1791da1a6797b58d575957d",
+    "bytes": 229309376
+  },
+  "qwen05": {
+    "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+    "commit": "ebb2015119c907b064c512bf053e945850b5875f",
+    "file": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+    "bytes": 491400064
+  },
+  "lfm070": {
+    "repo": "LiquidAI/LFM2-700M-GGUF",
+    "commit": "fd39e80d7a5ac61494ffff577e61bbbfddbd0d02",
+    "file": "LFM2-700M-Q4_K_M.gguf",
+    "sha256": "684e8406dc13321452b3f6aeca432776e2a6a7e1ad6c23f7887b8fe3efbe2efa",
+    "bytes": 468624320
+  },
+  "qwen15": {
+    "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "commit": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "file": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "bytes": 1117320768
+  },
+  "smol036": {
+    "repo": "bartowski/SmolLM2-360M-Instruct-GGUF",
+    "commit": "7be6f65f1db715fe5dc5a4634c0d459b4eed42ec",
+    "file": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+    "sha256": "2fa3f013dcdd7b99f9b237717fa0b12d75bbb89984cc1274be1471a465bac9c2",
+    "bytes": 270590880
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "cache_prompt": true
+  },
+  "limits": {
+    "read": 64,
+    "write": 384,
+    "repair": 64
+  },
+  "workers": 8,
+  "context_per_slot": 2048,
+  "tasks": {
+    "read": 32,
+    "write": 32,
+    "repair": 32
+  },
+  "tasks_sha256": "3c424b5ce6416c17e868e28c517f1d536ad26ac08bfffd737cbfb997a230e6ff",
+  "models_sha256": "c8f14991a84965f4a3a68e0a561702aa6cccf82b0291f11481e9ee10a3cb1d55",
+  "requests_per_model": 288,
+  "requests_sha256": {
+    "smol0135": "b05d7d2fdff61d727caac45ca01b1b041981550abff75dae528511458e78da98",
+    "lfm035": "451e8f14bf9124818132700a85ad6e148695ca352c5005c0d76e8ff4ac20b2bc",
+    "qwen05": "386ede621e75abfdbcd2deb08f166b93df4b5bddcfa3e6f4c363eea19d100b5b",
+    "lfm070": "0c56a358d56f54bc4ea67a518d5b65a505853b5ae83289331556260d44719754",
+    "qwen15": "918b7032c09c568b28e806e0a76fd0bac0cc450defa5816fb492e757d84dd278",
+    "smol036": "57b2788b6c6e2857d785331c385ba28e986980e53981557c3d820220e839ed75"
+  }
+}
