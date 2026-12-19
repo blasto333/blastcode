@@ -280,7 +280,7 @@ fn generate(
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
     }
-    if parser.list_items > 0 || parser.list_ops {
+    if parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
         }
@@ -810,7 +810,11 @@ impl<'a> Parser<'a> {
                 self.expect("=")?;
                 let value = self.expression(0)?;
                 self.expect(";")?;
-                let modifier = if mutable { "mut " } else { "" };
+                let (modifier, value) = if mutable {
+                    ("mut ", format!("blasto_mutable({value})"))
+                } else {
+                    ("", value)
+                };
                 output.emit(line, &format!("{indent}let {modifier}v_{var} = {value};"));
             } else if main && self.take("print") {
                 self.expect("(")?;

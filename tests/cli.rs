@@ -245,6 +245,9 @@ fn range_type_and_binding_errors_point_to_the_statement() {
         ("for i in u8(1)..u16(2) {}", 2),
         ("let n = 1;\nn = 2;", 3),
         ("let mut n = 1;\nn = false;", 3),
+        ("let mut items = [1, 2];", 2),
+        ("let items = [1, 2];\nlet mut alias = items;", 3),
+        ("let mut items = if true { [1] } else { [2] };", 2),
         ("count = 2;", 2),
         ("missing = 2;", 2),
         ("for i in 0..count {\ni = 2;\n}", 3),
@@ -263,6 +266,24 @@ fn range_type_and_binding_errors_point_to_the_statement() {
             "{statement}: {json}"
         );
     }
+}
+
+#[test]
+fn mutable_values_can_hold_scalar_list_items() {
+    let work = Work::new();
+    let source = r#"fn main() {
+        let labels = ["first", "last"];
+        let mut name = labels[0];
+        let mut found = false;
+        for i in 0..len(labels) {
+            name = labels[i];
+            found = name == "last";
+        }
+        print(name);
+        print(found)
+    }"#;
+    fs::write(work.0.join("labels.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["labels.blasto"]), "last\ntrue\n");
 }
 
 #[test]
