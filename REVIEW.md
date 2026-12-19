@@ -26,6 +26,12 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## Live Cloudflare example
+
+[The guide](https://blasto.dev/cloudflare/) demonstrates all three paths. [Blasto builds the page](website/cloudflare.blasto). Clicking **Run on Cloudflare** requests a greeting from [a single server function](website/greeting.blasto). The cart stays in a separate browser worker. The [server adapter](website/edge.mjs) passes only the UTC hour to the compiled function. It returns the text with a timestamp and an optional Cloudflare data center code. Public inputs cannot set the hour or supply code. The response requests no caching.
+
+[Offline checks](website/test-edge.mjs) cover all 24 hours, invalid input, missing data center codes and the fallback to static assets. [Live checks](website/verify-live.mjs) compare the server time and greeting, the pages, scripts, security headers and missing page. The site now uses Workers requests for this endpoint. Monitor usage before adding more server examples. No new credential or package release is needed.
+
 ## HTML templates after 0.4.0
 
 Try `target/release/blasto examples/shops.blasto`. Two shops appear in a list. The compiler checks a [small set of tags](src/template_tag.rs), names and block structure at build time. [Templates](src/template.rs) use the existing HTML escaping rules. A name can only fill a text slot. A template produces an ordinary string, so the caller must still place it in an HTML text context. Keep attributes fixed. Dynamic URLs, scripts, styles, external files and raw substitutions are outside this version.

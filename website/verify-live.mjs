@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const origin = "https://blasto.dev/";
 const assets = [
+  "cloudflare/index.html", "cloudflare/guide.css", "cloudflare/guide.js",
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto.mp4", "blasto-film.jpg", "blasto-banner.png", "blasto-social.png", "blasto-repair.png", "walkthrough.css", "walkthrough.js",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
@@ -39,11 +40,27 @@ async function verify(file) {
   assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), file + " differs from the tested build");
 }
 
+async function verifyGreeting() {
+  const result = await fetch(origin + "api/greeting", {
+    redirect: "error", signal: AbortSignal.timeout(12000),
+  });
+  assert.equal(result.status, 200);
+  assert.match(result.headers.get("content-type") || "", /^application\/json/);
+  assert.match(result.headers.get("cache-control") || "", /no-store/);
+  const data = await result.json();
+  assert.deepEqual(Object.keys(data).sort(), ["colo", "greeting", "utc"]);
+  const date = new Date(data.utc);
+  assert.ok(Math.abs(date.getTime() - Date.now()) < 60000, "Expected a fresh server time");
+  const hour = date.getUTCHours();
+  assert.equal(data.greeting, hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
+  assert.ok(data.colo === null || /^[A-Z]{3}$/.test(data.colo));
+}
+
 for (let attempt = 1; ; attempt++) {
   try {
-    await verify("index.html");
-    await Promise.all(assets.slice(1).map(verify));
-    console.log("Verified HTTPS, CSP, 404 and " + assets.length + " assets at " + origin);
+    await verifyGreeting();
+    await Promise.all(assets.map(verify));
+    console.log("Verified the greeting, HTTPS, CSP, 404 and " + assets.length + " assets at " + origin);
     break;
   } catch (error) {
     if (attempt >= 20) throw error;

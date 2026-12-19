@@ -5,6 +5,8 @@ __pycache__/
 node_modules/
 /.wix/
 /website/public/index.html
+/website/public/cloudflare/index.html
+/website/generated/
 /website/public/demos/
 /website/.wrangler/
 /.wrangler/

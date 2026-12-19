@@ -16,7 +16,13 @@ The compiler runs only during the build. Cloudflare serves the resulting static 
 
 The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
 
-Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
+## Run Blasto on Cloudflare
+
+[Try the greeting](https://blasto.dev/cloudflare/). The [guide page](cloudflare.blasto) builds like the homepage. Its button sends a GET request without inputs to `/api/greeting`. The [Worker](edge.mjs) reads the time in UTC and passes only the hour to [greeting.blasto](greeting.blasto). The response includes a greeting, the time and an optional Cloudflare data center code. The browser displays text. There is no polling, request body, database or model call. Each click counts as a Worker request and is subject to Cloudflare usage limits.
+
+[build-edge.mjs](build-edge.mjs) checks the native and WASI programs, builds a Worker with `--emit=worker` and verifies the internal route. Its generated files stay outside `public/`. The public endpoint rejects query parameters and methods other than GET. The hour comes from the server. Static files keep priority on the other paths. Unknown paths use the assets binding to preserve the 404 page.
+
+Cloudflare Workers Static Assets serves [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
 
 The [24-second video](https://blasto.dev/#film) is the only illustration beside the headline. Its poster shows the missing seat. It plays on demand with original music and sound effects and includes a text description. **Read the steps** opens the optional walkthrough at `#walkthrough`. Returning to the video hides the steps. Keep the poster, video and description in sync. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
 
@@ -63,6 +69,8 @@ Run all commands from the repository root. Use Rust 1.88 or newer with rustup, C
 ```sh
 cargo build --release --locked
 rustup target add wasm32-wasip1
+node website/build-edge.mjs
+node website/test-edge.mjs
 node website/build-demos.mjs
 node website/test-demos.mjs
 node website/build-docs.mjs
@@ -79,17 +87,17 @@ Run a local dry run to validate the configuration and collect the static assets.
 npx --yes wrangler@4.176.0 deploy --dry-run --config website/wrangler.jsonc
 ```
 
-To test the site with Cloudflare’s local asset server, run the following command.
+To test the live route and static files together with Cloudflare’s local server, run the following command.
 
 ```sh
 npx --yes wrangler@4.176.0 dev --local --config website/wrangler.jsonc
 ```
 
-Open the local URL printed by Wrangler. Visit `/docs/` and `/contact/` on desktop and mobile. Check the Contact links on the homepage, docs and 404 page. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example with its defaults and compare the result to `output` in `/demos/index.json`. In the gate demo, try a group larger than the available seats and check for `Waitlist`. In the cart demo, change the quantity to `0` and press Enter. The total should change from `15` to `0`. Only the default inputs should show “Matches native”.
+Open the local URL printed by Wrangler. Visit `/cloudflare/` and click **Run on Cloudflare**. Expect the current UTC time and a greeting. The data center code may be unavailable locally. Check that `/api/greeting?hour=0` returns HTTP 400. Visit `/docs/` and `/contact/` on desktop and mobile. Check the Contact links on the homepage, docs and 404 page. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example with its defaults and compare the result to `output` in `/demos/index.json`. In the gate demo, try a group larger than the available seats and check for `Waitlist`. In the cart demo, change the quantity to `0` and press Enter. The total should change from `15` to `0`. Only the default inputs should show “Matches native”.
 
 On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation only under `/demos/workers/`. The worker policy blocks network connections and nested workers. The page blocks inline scripts and styles.
 
-CI builds and tests the examples on Linux and archives the complete static site as `blasto-dev`. The checked-in Inter and Space Grotesk Latin variable fonts are distributed with their SIL Open Font Licenses in [public/fonts/](public/fonts/). The source for each example and matching native output are visible in the generated index.
+CI builds and tests the examples on Linux and archives the static files as `blasto-dev`. The checked-in Inter and Space Grotesk Latin variable fonts are distributed with their SIL Open Font Licenses in [public/fonts/](public/fonts/). The source for each example and matching native output are visible in the generated index.
 
 ## Production target
 
@@ -108,6 +116,6 @@ Create an [account API token](https://dash.cloudflare.com/?to=/:account/api-toke
 
 Store the token as the [Actions repository secret](https://github.com/blasto333/blasto/settings/secrets/actions/new) `CLOUDFLARE_API_TOKEN`. Keep it out of commits and chat. The account permission can deploy Workers across the selected account. Revoke the token after deployment if ongoing access is unnecessary.
 
-Run [Publish blasto.dev](https://github.com/blasto333/blasto/actions/workflows/website.yml) from `main`. With **Deploy** unchecked it compiles all three programs, compares WebAssembly with native output and checks Wrangler packaging without Cloudflare credentials. Check **Deploy** to publish.
+Run [Publish blasto.dev](https://github.com/blasto333/blasto/actions/workflows/website.yml) from `main`. With **Deploy** unchecked it compiles the pages, three browser programs and the server greeting, compares WebAssembly with native output and checks Wrangler packaging without Cloudflare credentials. Check **Deploy** to publish.
 
-[deploy.mjs](deploy.mjs) checks the active zone, Worker routes, apex address records and existing custom domain before publishing. It uploads the assets with Wrangler and attaches only the apex using Cloudflare's single-domain API. It stops on a conflicting site. If a first deployment uploads the Worker but fails during hostname setup, check that the Worker is this build before attaching the domain in Cloudflare. [verify-live.mjs](verify-live.mjs) then checks HTTPS, the content security policy, the missing-page response and the released files against the build. DNS and certificate issuance can take longer than this check. Retry the verification separately if needed.
+[deploy.mjs](deploy.mjs) checks the active zone, Worker routes, apex address records and existing custom domain before publishing. It uploads the Worker and assets with Wrangler and attaches only the apex using Cloudflare's single-domain API. It stops on a conflicting site. If a first deployment uploads the Worker but fails during hostname setup, check that the Worker is this build before attaching the domain in Cloudflare. [verify-live.mjs](verify-live.mjs) then checks the greeting, server time, HTTPS, the content security policy, the missing-page response and the released files against the build. DNS and certificate issuance can take longer than this check. Retry the verification separately if needed.

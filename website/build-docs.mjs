@@ -7,15 +7,19 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
 const publish = (file, text) => writeFileSync(join(root, "website/public", file), text);
-// The homepage is a trusted, checked-in Blasto program. Render at build time.
-// No visitor input, dynamic source or compiler is part of the deployed page.
-const home = execFileSync(compiler, ["run", "website/home.blasto"], {
-  cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,
-});
-if (!home.startsWith("<!doctype html>\n") || !home.endsWith("</html>\n")) {
-  throw new Error("Incomplete homepage output from website/home.blasto");
+// Build trusted pages ahead of time. Only the separate greeting runs on request.
+for (const [file, destination] of [
+  ["website/home.blasto", "index.html"],
+  ["website/cloudflare.blasto", "cloudflare/index.html"],
+]) {
+  const html = execFileSync(compiler, ["run", file], {
+    cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,
+  });
+  if (!html.startsWith("<!doctype html>\n") || !html.endsWith("</html>\n")) {
+    throw new Error("Incomplete page output from " + file);
+  }
+  publish(destination, html);
 }
-publish("index.html", home);
 
 const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version.", "README"],
@@ -28,7 +32,7 @@ const chapters = [
   ["change-review", "Compare two files with diff --only-body after 0.4.0.", "../CHANGE_REVIEW"],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes and try a saved fix locally on Linux with --live-hotfix in 0.4.0."],
-  ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
+  ["worker", "Try the live Blasto greeting on Cloudflare. Build a Worker with --emit=worker and run it locally. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["connect", "Save a model choice and open a verified draft PR in 0.4.0."],
   ["repair", "Write tests and check a saved suggestion offline."],

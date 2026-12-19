@@ -339,6 +339,8 @@ These are targets for deciding what to keep. A [first arithmetic benchmark](REVI
 
 **Keep templates small.** The development compiler checks `html.template` while building the program. A literal fragment can display a name, choose a branch with a boolean or repeat a fixed list. Use Blasto helpers for calculations. Keep values out of tags, links, scripts and styles. Reject malformed blocks and unrecognized markup. Verify both output targets with special characters, nested branches and the existing loop and text limits. Consider reusable page layouts only when another real page needs them.
 
+**Run a small server example.** The [live greeting](website/greeting.blasto) runs as WebAssembly on Cloudflare. Keep the pages static, the three browser demos prebuilt and only the greeting dynamic. Verify every hour, reject public overrides and compare the greeting with the server clock after publishing. Test the static 404 page and keep the server module outside public assets. This demonstrates one small route. Check costs, error rates and execution limits before extending it.
+
 Start with PHP business logic. Make a PHP application able to adopt one converted function at a time. Distinguish three outcomes in every migration report.
 
 - **Native conversion.** Parse the original program, resolve types and behavior, then emit editable Blasto. The resulting module can run without its old runtime after its dependencies are also converted or replaced.

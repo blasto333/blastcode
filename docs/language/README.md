@@ -20,6 +20,8 @@ fn main() {
 
 Each example runs in a separate Web Worker. Blasto gives the example its inputs and a way to print text. The WebAssembly program gets no access to the page, network, cookies or files. The browser stops the worker if it takes longer than two seconds. These limits apply to the website demos. Your own WebAssembly host controls the permissions it grants.
 
+For a server example, [run the live greeting](https://blasto.dev/cloudflare/). A Cloudflare Worker runs the Blasto function on each request. The browser uses JavaScript to display the answer.
+
 ## Run your first file
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.4.0`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
