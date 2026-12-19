@@ -5,6 +5,7 @@ from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
 from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-le-suc, zero-lt-suc
 from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
 from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
+from std.Nat use two, ◌^◌, pred, suc-pred-eq_of_pos, one-le-pow, max, div-le_self, div-one, le-pred_of_lt
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price * quantity
@@ -92,3 +93,58 @@ branch_agrees price quantity limit = split (dec_le (total price quantity) limit)
             (le_trans (le_of_eq (one-mul (suc limit))) (lt_of_not-le h))))
           (some low) none
         ∙ sym (product_overflows price quantity limit (lt_of_not-le h))
+
+-- Model the boundary used by the executable tests for any unsigned width.
+abbrev pub unsigned_max : ℕ → ℕ
+unsigned_max bits = pred (two ^ bits)
+
+pub unsigned_base : (bits : ℕ) → suc (unsigned_max bits) ≡ two ^ bits
+unsigned_base bits = suc-pred-eq_of_pos (one-le-pow bits two (zero-lt-suc one))
+
+-- For zero items every price in the input range is safe. Avoid division by zero.
+abbrev pub safe_price : ℕ → ℕ → ℕ
+safe_price bits quantity = unsigned_max bits / max one quantity
+
+pub price_in_range : (bits quantity : ℕ) → safe_price bits quantity ≤ unsigned_max bits
+price_in_range bits quantity = div-le_self (unsigned_max bits) (max one quantity)
+
+pub safe_prices : (bits price quantity : ℕ) → price ≤ safe_price bits quantity →
+    checked price quantity (unsigned_max bits) ≡ some (total price quantity)
+safe_prices bits price zero h = product_fits price zero (unsigned_max bits) zero-le
+safe_prices bits price (suc n) h =
+    product_fits price (suc n) (unsigned_max bits) ((le-div_iff_mul-le (zero-lt-suc n)).0 h)
+
+pub higher_prices : (bits price quantity : ℕ) → price ≤ unsigned_max bits →
+    safe_price bits quantity < price → checked price quantity (unsigned_max bits) ≡ none
+higher_prices bits price zero hp h =
+    absurd (not-le_of_lt h (le_trans hp (le_of_eq (sym (div-one (unsigned_max bits))))))
+higher_prices bits price (suc n) hp h =
+    product_overflows price (suc n) (unsigned_max bits) ((div-lt_iff_lt-mul (zero-lt-suc n)).0 h)
+
+-- This is the overflow decision made before forming a full product.
+abbrev pub guarded : ℕ → ℕ → ℕ → Option ℕ
+guarded bits price quantity =
+    ite (dec_le price (safe_price bits quantity)) (some (total price quantity)) none
+
+pub guard_agrees : (bits price quantity : ℕ) → price ≤ unsigned_max bits →
+    guarded bits price quantity ≡ checked price quantity (unsigned_max bits)
+guard_agrees bits price quantity hp = split (dec_le price (safe_price bits quantity))
+  where
+    split : Dec (price ≤ safe_price bits quantity) →
+        guarded bits price quantity ≡ checked price quantity (unsigned_max bits)
+    split (yes h) =
+        if_pos (dec_le price (safe_price bits quantity)) h (some (total price quantity)) none
+        ∙ sym (safe_prices bits price quantity h)
+    split (no h) =
+        if_neg (dec_le price (safe_price bits quantity)) h (some (total price quantity)) none
+        ∙ sym (higher_prices bits price quantity hp (lt_of_not-le h))
+
+-- With 32-bit prices the three independent arithmetic rules agree.
+pub u32_rule : (price quantity : ℕ) → price < two ^ 32 →
+    branch (lowered price quantity / (two ^ 32)) (lowered price quantity % (two ^ 32))
+      ≡ guarded 32 price quantity
+u32_rule price quantity hp =
+    ap (λ (base : ℕ). branch (lowered price quantity / base) (lowered price quantity % base))
+      (sym (unsigned_base 32))
+    ∙ branch_agrees price quantity (unsigned_max 32)
+    ∙ sym (guard_agrees 32 price quantity (le-pred_of_lt hp))
