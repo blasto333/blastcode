@@ -17,10 +17,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version of the reviewed source tag, without the v
+        description: Exact Cargo version without the v
         type: string
         required: true
-        default: '0.2.0'
+      test_current_main:
+        description: Test current main without a tag. Sign only the EXE and discard the result.
+        type: boolean
+        default: false
       sign:
         description: Request approval to sign with the individual Blasto profile
         type: boolean
@@ -52,7 +55,8 @@ jobs:
       - name: Verify and build the release source
         shell: bash
         env:
-          USE_RELEASE_COMMIT: ${{ inputs.use_release_commit }}
+          USE_RELEASE_COMMIT: ${{ inputs.use_release_commit || inputs.test_current_main }}
+          TEST_ONLY: ${{ inputs.test_current_main }}
         run: |
           set -euo pipefail
           [[ "$VERSION_INPUT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -64,6 +68,9 @@ jobs:
           git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock LICENSE src examples packaging/windows/Blasto.wxs
           git worktree add --detach release-source "$tag"
           echo "Building $tag at $(git -C release-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$TEST_ONLY" == true ]]; then
+            echo "Test only. No tag, release, or signed artifact will be published." >> "$GITHUB_STEP_SUMMARY"
+          fi
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cd release-source
           cargo test --locked
@@ -119,19 +126,33 @@ jobs:
           ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
           PROFILE: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
           PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+          CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+          TENANT: ${{ vars.AZURE_TENANT_ID }}
+          SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          TEST_ONLY: ${{ inputs.test_current_main }}
         run: |
           if ((Get-FileHash target/release/blasto.exe -Algorithm SHA256).Hash -ne $env:EXPECTED_HASH) {
             throw 'Compiler differs from the tested build.'
           }
-          if ($env:ENDPOINT -notmatch '^https://[a-z0-9-]+\.codesigning\.azure\.net/?$' -or
-              !$env:ACCOUNT -or !$env:PROFILE -or [string]::IsNullOrWhiteSpace($env:PUBLISHER)) {
-            throw 'Check the Blasto signing environment settings.'
+          if ($env:ENDPOINT -notmatch '^https://[a-z0-9-]+\.codesigning\.azure\.net/?$') {
+            throw 'Set AZURE_SIGNING_ENDPOINT to the signing account HTTPS endpoint.'
           }
+          if ([string]::IsNullOrWhiteSpace($env:ACCOUNT)) { throw 'Check AZURE_SIGNING_ACCOUNT.' }
+          if ([string]::IsNullOrWhiteSpace($env:PROFILE)) { throw 'Check AZURE_CERTIFICATE_PROFILE.' }
+          if ([string]::IsNullOrWhiteSpace($env:PUBLISHER)) { throw 'Check the AZURE_SIGNER_NAME secret.' }
+          $id = [guid]::Empty
+          if (![guid]::TryParse($env:CLIENT, [ref]$id)) { throw 'Check AZURE_CLIENT_ID.' }
+          if (![guid]::TryParse($env:TENANT, [ref]$id)) { throw 'Check AZURE_TENANT_ID.' }
+          if (![guid]::TryParse($env:SUBSCRIPTION, [ref]$id)) { throw 'Check AZURE_SUBSCRIPTION_ID.' }
+          if ($env:TEST_ONLY -eq 'true') { return }
           rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
           if ($LASTEXITCODE) { throw 'Rust installation failed.' }
           dotnet tool install wix --version 5.0.2 --tool-path .wix
           if ($LASTEXITCODE) { throw 'WiX installation failed.' }
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+      - name: Log in to Azure with the approved workload identity
+        env:
+          AZURE_CORE_OUTPUT: none
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -148,13 +169,21 @@ jobs:
           timestamp-digest: SHA256
           exclude-environment-credential: true
           exclude-azure-cli-credential: false
-      - name: Check the publisher before embedding the signed executable
+      - name: Verify executable trust, timestamp and expected publisher
         env:
           PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
+        run: ./packaging/windows/verify-publisher.ps1 -Path target/release/blasto.exe
+      - name: Discard the test executable after signing
+        if: always() && inputs.test_current_main
         run: |
-          ./packaging/windows/verify-publisher.ps1 -Path target/release/blasto.exe
-          ./packaging/windows/build.ps1
+          if (Test-Path -LiteralPath target/release/blasto.exe) {
+            Remove-Item -LiteralPath target/release/blasto.exe -Force
+          }
+      - name: Build the installer with the signed executable
+        if: ${{ !inputs.test_current_main }}
+        run: ./packaging/windows/build.ps1
       - name: Sign and timestamp the installer
+        if: ${{ !inputs.test_current_main }}
         uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
         with:
           endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
@@ -167,10 +196,12 @@ jobs:
           exclude-environment-credential: true
           exclude-azure-cli-credential: false
       - name: Check both signatures and test the final installer
+        if: ${{ !inputs.test_current_main }}
         env:
           PUBLISHER: ${{ secrets.AZURE_SIGNER_NAME }}
         run: ./packaging/windows/stage.ps1
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: ${{ !inputs.test_current_main }}
         with:
           name: signed-windows-${{ inputs.version }}
           path: |

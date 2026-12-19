@@ -59,6 +59,10 @@ The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.m
 
 The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions in five examples on native and WASI. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The manual workflow, runner-local Qwen download and live provider calls still need an owner-run trial. Pull requests run fixture tests only. No automatic publication or merge is part of this workflow.
 
+## Windows signing rehearsal
+
+The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) can check one executable from the reviewed main commit without a matching release tag. This test uses the protected environment, verifies the expected individual publisher, signature and timestamp, then discards the executable. The release route keeps the separate MSI checks. A successful unsigned build alone does not establish access to Azure.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
