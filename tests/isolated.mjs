@@ -7,11 +7,15 @@ import { Script } from 'node:vm'
 const worker = new Script(readFileSync(new URL('../src/isolated.cjs', import.meta.url), 'utf8'))
 const program = '/tmp/program.blasto'
 const reply = '/tmp/reply.json'
+const hidden = '/tmp/hidden.tests'
 const sdk = '/sdk/bin/blasto'
 const test = ['test', program, '--json']
 const fix = ['fix', program, '--reply', reply, '--json']
+const generate = ['generate', program, '--function', 'quote', '--reply', reply, '--json']
+const withHidden = ['--hidden-tests', hidden]
 const source = Buffer.from('fn main() { print("π") }\n')
 const patch = Buffer.from('{"replace":"1"}\n')
+const cases = Buffer.from('test quote(1, 1) == 1\n')
 const mounts = `10 9 0:23 / / ro,relatime - overlay overlay rw
 11 10 8:1 /sdk/bin/blasto /sdk/bin/blasto ro,relatime - ext4 /dev/sda1 rw
 12 10 8:1 /sdk/toolchain /sdk/toolchain ro,relatime - ext4 /dev/sda1 rw
@@ -29,10 +33,11 @@ const tmpfs = { type: 0x01021994n, bsize: 4096n, blocks: 65536n }
 const ready = Buffer.from('READY\n')
 const cli = { status: 0, stdout: Buffer.from('{"ok":true}\n'), stderr: Buffer.alloc(0) }
 
-function frame(data, extra = Buffer.alloc(0)) {
-  const header = Buffer.alloc(4)
-  header.writeUInt32LE(data.length)
-  return Buffer.concat([header, data, extra])
+function frame(data, proposal = Buffer.alloc(0), tests = Buffer.alloc(0)) {
+  const header = Buffer.alloc(8)
+  header.writeUInt32LE(data.length, 0)
+  header.writeUInt32LE(proposal.length, 4)
+  return Buffer.concat([header, data, proposal, tests])
 }
 
 async function run({ args = test, files = {}, stat = {}, uid = 65532, euid = 65532,
@@ -93,10 +98,12 @@ async function run({ args = test, files = {}, stat = {}, uid = 65532, euid = 655
   assert.equal(process.exitCode, result.status)
   assert.deepEqual(out, Buffer.concat([ready, result.stdout]))
   assert.deepEqual(err, result.stderr)
-  const end = 4 + input.readUInt32LE()
+  const end = 8 + input.readUInt32LE(0)
+  const replyEnd = end + input.readUInt32LE(4)
   const options = { flag: 'wx', mode: 0o600 }
-  const expected = [[program, input.subarray(4, end), options]]
-  if (args[0] === 'fix') expected.push([reply, input.subarray(end), options])
+  const expected = [[program, input.subarray(8, end), options]]
+  if (args[0] !== 'test') expected.push([reply, input.subarray(end, replyEnd), options])
+  if (args.includes('--hidden-tests')) expected.push([hidden, input.subarray(replyEnd), options])
   assert.deepEqual(writes, expected)
   assert.deepEqual(calls, [[sdk, args, {
     cwd: '/tmp', env: { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: '/tmp' },
@@ -109,13 +116,24 @@ await run({ args: [...test, '--release', '--target', 'wasm32-wasip1'],
   files: { '/proc/self/cgroup': '0::/child', '/sys/fs/cgroup/cpu.max': '25000 100000' },
   result: { status: 1, stdout: Buffer.from('failed\n'), stderr: Buffer.from([0, 255, 10]) } })
 await run({ args: fix, input: frame(source, patch) })
+await run({ args: generate, input: frame(source, patch) })
+for (const command of [fix, generate]) {
+  await run({ args: [...command, ...withHidden], input: frame(source, patch, cases) })
+}
 await run({ args: [...fix, '--function', 'total'],
   input: frame(Buffer.alloc(256 * 1024), Buffer.alloc(16 * 1024)) })
+await run({ args: [...generate, ...withHidden],
+  input: frame(Buffer.alloc(256 * 1024), Buffer.alloc(16 * 1024, 1), Buffer.alloc(16 * 1024, 2)) })
 
 for (const args of [
   ['run', program], ['test', '/other.blasto'], ['fix', program], ['fix', program, '--reply', '/other'],
   [...test, '--json'], [...test, '--reply', reply], [...test, '--target', 'other'],
-  [...fix, '--function'], [...fix, '--function', 'x/y'], [...fix, '--apply'], [...fix, '--model', 'x']
+  [...fix, '--function'], [...fix, '--function', 'x/y'], [...fix, '--apply'], [...fix, '--model', 'x'],
+  ['generate', program, '--reply', reply], ['generate', program, '--function', 'quote'],
+  ['generate', program, '--function', '3x', '--reply', reply], [...generate, '--function', 'other'],
+  [...generate, '--apply'], [...generate, '--model', 'x'], [...generate, '--target', 'wasm32-wasip1'],
+  [...test, ...withHidden], [...fix, '--hidden-tests'], [...generate, '--hidden-tests', '/other'],
+  [...fix, ...withHidden, ...withHidden]
 ]) await run({ args, failure: 'preflight' })
 
 for (const [path, ...values] of [
@@ -135,10 +153,18 @@ for (const [path, ...values] of [
 for (const invalid of [{ uid: 0 }, { euid: 0 }, { stat: { type: 1n } }, { stat: { blocks: 0n } },
   { stat: { blocks: 65537n } }, { failAccess: sdk }]) await run({ ...invalid, failure: 'preflight' })
 
-for (const input of [Buffer.alloc(3), frame(source).subarray(0, -1), frame(source, patch),
-  frame(Buffer.alloc(256 * 1024 + 1))]) await run({ input, failure: 'input' })
-for (const input of [frame(source), frame(source, Buffer.alloc(16385)),
-  frame(Buffer.alloc(256 * 1024 + 1), patch)]) await run({ args: fix, input, failure: 'input' })
+for (const input of [Buffer.alloc(7), frame(source).subarray(0, -1), frame(source, patch),
+  frame(source, undefined, cases), frame(Buffer.alloc(256 * 1024 + 1))]) await run({ input, failure: 'input' })
+for (const command of [fix, generate]) {
+  for (const input of [frame(source), frame(source, patch).subarray(0, -1), frame(source, patch, cases),
+    frame(source, Buffer.alloc(16385)), frame(Buffer.alloc(256 * 1024 + 1), patch)]) {
+    await run({ args: command, input, failure: 'input' })
+  }
+  for (const input of [frame(source, undefined, cases), frame(source, patch),
+    frame(source, patch, Buffer.alloc(16385)), frame(source, Buffer.alloc(16385), cases)]) {
+    await run({ args: [...command, ...withHidden], input, failure: 'input' })
+  }
+}
 await run({ failWrite: true, failure: 'input' })
 for (const result of [{ error: { code: 'ETIMEDOUT' } }, { error: { code: 'ENOBUFS' } },
   { status: 2 }, { signal: 'SIGKILL' }]) await run({ result: { ...cli, ...result }, failure: 'sdk' })

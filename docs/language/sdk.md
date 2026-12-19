@@ -58,13 +58,19 @@ Now you can disconnect. From the extracted SDK directory, check two guest list t
 ./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json
 ```
 
-Expect `"tests":3`, `"model_called":false` and `"applied":false` for the fix. The cart file keeps its original contents. The check runs compilation and tests inside a temporary container. Docker gets read-only access to the SDK compiler and its toolchain. The CLI sends just the selected source and reply over standard input after checking the limits. It never mounts the project directory.
+Expect `"tests":3`, `"model_called":false` and `"applied":false` for the fix. The cart file keeps its original contents. The check runs compilation and tests inside a temporary container. Docker gets read-only access to the SDK compiler and its toolchain. The CLI sends the selected source, reply and any extra test file over standard input after checking the limits. It never mounts the project directory.
+
+You can also check a saved answer for a missing calculation. The extra case checks four $5 tickets. Expect `"hidden_tests":1` for that example.
+
+```sh
+./bin/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json --hidden-tests examples/generation/quote.tests --isolate --json
+```
 
 ## Isolation limits
 
 The container runs as a non-root user without external networking, with a read-only root and up to 256 MiB of scratch space. It requires a limit of one CPU, 768 MiB of memory and 128 processes or fewer. Verification has an 80-second timeout inside the container. Each test executable still has five seconds. The host limits source files to 256 KiB and replies to 16 KiB.
 
-Use `--isolate` with `test` or `fix --reply` only. A live model request or a file edit is rejected. Set `DOCKER_HOST` to a local Unix socket if you need a different path. A custom `DOCKER_CONTEXT` is unsupported. If Docker cannot enforce the limits, the CLI stops with `isolation` and never retries on the host. Check the Docker daemon, image and SDK permissions. An isolated diagnostic may name `/tmp/program.blasto`, the copy inside the container. Use a trusted SDK and Docker daemon. Containers still share a kernel with the host.
+Use `--isolate` with `test`, `fix --reply` or `generate --reply`. With either saved reply, you can include a `--hidden-tests` file up to 16 KiB. A live model request or a file edit is rejected. Set `DOCKER_HOST` to a local Unix socket if you need a different path. A custom `DOCKER_CONTEXT` is unsupported. If Docker cannot enforce the limits, the CLI stops with `isolation` and never retries on the host. Check the Docker daemon, image and SDK permissions. An isolated diagnostic may name `/tmp/program.blasto`, the copy inside the container. Use a trusted SDK and Docker daemon. Containers still share a kernel with the host.
 
 ## Offline checks for agents
 

@@ -92,7 +92,7 @@
         <div class="eyebrow"><b>02</b> / Source preview</div>
         <h2 id="repair-title">Where does AI step in?</h2>
         <p>In a separate example, a broken cart adds 5 and 3. A test catches the $8 total when it expects $15.</p>
-        <p>With <code>--model</code>, Blasto sends the calculation and failing test to a local AI model. The model suggests a change. Blasto checks it by running all three tests again on native code and WebAssembly.</p>
+        <p>Ask a local or hosted model to suggest a fix, or try the saved reply offline. Blasto reruns all three tests on your computer, both as native code and in WebAssembly (WASI).</p>
         <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">
@@ -120,9 +120,36 @@
         <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
     </section>
+    <section class="wrap block split" id="hosted" aria-labelledby="hosted-title">
+      <div>
+        <div class="eyebrow"><b>03</b> / Source preview only</div>
+        <h2 id="hosted-title">Choose a hosted model.</h2>
+        <p>Build the latest source preview to use OpenAI, Anthropic or Google Gemini directly. You don’t need a local model server.</p>
+        <p>Blasto sends nothing by default. If the cart test fails and you chose <code>--remote</code>, Blasto sends the calculation and test in one request. Your provider may charge for it.</p>
+        <a class="textlink" href="/docs/#use-a-hosted-model">Set up a hosted model <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="commands">
+        <div class="methods">
+          <details name="provider" open>
+            <summary>OpenAI <small>OPENAI_API_KEY</small></summary>
+            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote openai --model MODEL_ID</pre>
+          </details>
+          <details name="provider">
+            <summary>Anthropic <small>ANTHROPIC_API_KEY</small></summary>
+            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote anthropic --model MODEL_ID</pre>
+          </details>
+          <details name="provider">
+            <summary>Google Gemini <small>GEMINI_API_KEY</small></summary>
+            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote gemini --model MODEL_ID</pre>
+          </details>
+        </div>
+        <p>Set the selected environment variable to your API key. Replace <code>MODEL_ID</code> with your model’s ID.</p>
+        <p>Add <code>--hidden-tests examples/repair/cart.tests</code> for extra tests that stay on your computer.</p>
+      </div>
+    </section>
     <section class="wrap block split" id="server" aria-labelledby="server-title">
       <div>
-        <div class="eyebrow"><b>03</b> / Source only</div>
+        <div class="eyebrow"><b>04</b> / Source only</div>
         <h2 id="server-title">Ship one web server.</h2>
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
         <p>Use <code>--emit=worker</code> to build a <a href="/docs/#say-hello-with-a-local-worker">local Cloudflare Worker</a> from the same functions.</p>
@@ -137,7 +164,7 @@
     </section>
     <section class="wrap block split" id="install" aria-labelledby="install-title">
       <div>
-        <div class="eyebrow"><b>04</b> / Get started</div>
+        <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
         <p>Choose one option. Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>

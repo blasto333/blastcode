@@ -39,4 +39,4 @@ The cart has a deliberate bug. It adds the price and quantity. Check the saved s
 
 Expect three passing tests on both targets. The command leaves the file untouched. Only `fix --apply` writes a verified edit. Use it on a working copy after review.
 
-For an unfinished function, try `./bin/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json`. See `docs/language/generation.md` and `docs/language/repair.md`. These saved replies work offline. A live model is involved only if you choose `--model` and provide a local model server.
+For an unfinished function, try `./bin/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json`. See `docs/language/generation.md` and `docs/language/repair.md`. These saved replies work offline. Use `--hidden-tests examples/generation/quote.tests` to check a separate example. You can combine saved replies with `--isolate` in a supported Docker environment. Use `--remote` only with explicit authorization to send selected examples and code to a provider and incur API charges. See `docs/language/fix.md`.

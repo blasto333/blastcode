@@ -5,8 +5,10 @@ const { spawnSync } = require('node:child_process')
 const sdk = '/sdk/bin/blasto'
 const source = '/tmp/program.blasto'
 const reply = '/tmp/reply.json'
+const hidden = '/tmp/hidden.tests'
 const sourceLimit = 256 * 1024
 const replyLimit = 16 * 1024
+const hiddenLimit = 16 * 1024
 
 class Rejected extends Error {}
 function check(ok, message) {
@@ -66,42 +68,52 @@ function environment() {
 
 function validate([command, path, ...args]) {
   const invalid = 'invalid isolated command'
-  check((command === 'test' || command === 'fix') && path === source, invalid)
+  check(['test', 'fix', 'generate'].includes(command) && path === source, invalid)
   const allowed = new Set(command === 'test'
-    ? ['--json', '--release', '--target'] : ['--json', '--function', '--reply'])
+    ? ['--json', '--release', '--target'] : ['--json', '--function', '--reply', '--hidden-tests'])
   for (let i = 0; i < args.length; i++) {
     const flag = args[i]
     check(allowed.delete(flag), invalid)
     if (flag === '--target') check(args[++i] === 'wasm32-wasip1', invalid)
     if (flag === '--reply') check(args[++i] === reply, invalid)
+    if (flag === '--hidden-tests') check(args[++i] === hidden, invalid)
     if (flag === '--function') check(/^[A-Za-z_]\w*$/.test(args[++i] ?? ''), invalid)
   }
-  check(!allowed.has('--reply'), 'isolated fix requires a saved reply')
+  check(!allowed.has('--reply'), 'isolated verification requires a saved reply')
+  check(command !== 'generate' || !allowed.has('--function'), 'isolated generation requires a function')
+  return { withReply: command !== 'test', withHidden: args.includes('--hidden-tests') }
 }
 
-async function receive(fix) {
-  const bytes = Buffer.alloc(4 + sourceLimit + (fix ? replyLimit : 0))
+async function receive({ withReply, withHidden }) {
+  const bytes = Buffer.alloc(8 + sourceLimit + (withReply ? replyLimit : 0) + (withHidden ? hiddenLimit : 0))
   let used = 0
   for await (const chunk of process.stdin) {
     check(used + chunk.length <= bytes.length, 'isolated input exceeds size limit')
     bytes.set(chunk, used)
     used += chunk.length
   }
-  check(used >= 4, 'missing source length')
-  const end = 4 + bytes.readUInt32LE(0)
-  check(end <= 4 + sourceLimit && end <= used, 'invalid source length')
-  check(fix ? used > end && used - end <= replyLimit : used === end, 'invalid reply length')
+  // Two little-endian byte counts delimit the program and saved reply.
+  // Only an explicit --hidden-tests permits any bytes after the reply.
+  check(used >= 8, 'missing isolated input header')
+  const sourceSize = bytes.readUInt32LE(0)
+  const replySize = bytes.readUInt32LE(4)
+  const sourceEnd = 8 + sourceSize
+  const replyEnd = sourceEnd + replySize
+  check(sourceSize <= sourceLimit && sourceEnd <= used, 'invalid source length')
+  check(replyEnd <= used && replySize <= replyLimit && (replySize > 0) === withReply, 'invalid reply length')
+  check(used - replyEnd <= hiddenLimit && (used > replyEnd) === withHidden, 'invalid hidden tests length')
   const options = { flag: 'wx', mode: 0o600 }
-  fs.writeFileSync(source, bytes.subarray(4, end), options)
-  if (fix) fs.writeFileSync(reply, bytes.subarray(end, used), options)
+  fs.writeFileSync(source, bytes.subarray(8, sourceEnd), options)
+  if (withReply) fs.writeFileSync(reply, bytes.subarray(sourceEnd, replyEnd), options)
+  if (withHidden) fs.writeFileSync(hidden, bytes.subarray(replyEnd, used), options)
 }
 
 async function main() {
   const args = process.argv.slice(1)
-  validate(args)
+  const inputs = validate(args)
   environment()
   process.stdout.write('READY\n')
-  await receive(args[0] === 'fix')
+  await receive(inputs)
   const result = spawnSync(sdk, args, {
     cwd: '/tmp', env: { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: '/tmp' },
     stdio: ['ignore', 'pipe', 'pipe'], timeout: 80000, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024

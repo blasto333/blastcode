@@ -21,6 +21,6 @@ The request contains the function signature, three examples and a revision ident
 target/release/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json
 ```
 
-Expect three passing tests on native and three on WASI. Blasto leaves the file unchanged. To try the completed program, copy the file, replace `?body` with `quantity * price` and run the copy. It prints `10`.
+Expect three passing tests on native and three on WASI. Add `--hidden-tests examples/generation/quote.tests` for one more example that stays out of the model request. Blasto leaves the file unchanged. To try the completed program, copy the file, replace `?body` with `quantity * price` and run the copy. It prints `10`.
 
 The example uses a recorded answer. No model account or network request is needed after setup. In the preview, you can also replace the `--reply` option and path with `--model` followed by an installed model name. Blasto asks local Ollama to fill the gap and runs the same tests. See the [generation reference](../../docs/language/generation.md) for the reply format and checks.

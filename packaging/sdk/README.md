@@ -51,7 +51,7 @@ docker pull "$(cat isolate-image.txt)"
 ./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json
 ```
 
-The container receives exactly one source file and one saved suggestion after verifying the resource limits. It mounts only the SDK binary and toolchain as read-only. Expect three passing tests on both targets and `applied: false`. See [isolation limits](../../docs/language/sdk.md#isolation-limits) for requirements. Missing controls stop the command.
+The container receives one source file, the saved suggestion and any `--hidden-tests` file after verifying the resource limits. The same option works with `generate --reply`. It mounts only the SDK binary and toolchain as read-only. Expect three passing tests on both targets and `applied: false`. See [isolation limits](../../docs/language/sdk.md#isolation-limits) for requirements. Missing controls stop the command.
 
 ## Other ways to check code
 

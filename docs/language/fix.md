@@ -1,8 +1,8 @@
-# Fix a bug with a local model
+# Fix a shopping cart with AI
 
 Three items cost $5 each. The shopping cart says **$8**. It added the price and the number of items. Our test says the total should be **$15**.
 
-In the 0.3.0 source preview, one command can find that mistake, ask a local AI model for a change and test the answer. You decide whether Blasto can save it.
+In the 0.3.0 source preview, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
 
 ## Try it without installing a model
 
@@ -23,7 +23,49 @@ The last command uses a saved AI suggestion. It runs offline. Look for this chan
 
 Blasto checks the new calculation with three carts, including an empty one. All three pass on your computer and in WebAssembly. The original file still contains the bug so you can try the next step.
 
-## Ask a model for a fresh fix
+## Use a hosted model
+
+Want to use OpenAI, Anthropic or Google Gemini without running a model on your computer? Build the preview and install the WebAssembly target as shown above. Node.js 22+ makes the API request and runs WebAssembly tests. You can skip Ollama.
+
+- Choose one provider and set its API key in your terminal environment or secret manager. Never paste the key into your program, a command argument, GitHub or the demo site.
+- Pick **one** command below. Replace `MODEL_ID` with an available model ID from that provider. Use a bare ID, without a path or URL.
+- Check that you can share the example. **A request can cost money.** Your provider’s billing and data policies apply.
+
+For OpenAI set `OPENAI_API_KEY` and choose a model that supports structured output through the Responses API.
+
+```sh
+target/release/blasto fix examples/cart.blasto --remote openai --model MODEL_ID
+```
+
+For Anthropic set `ANTHROPIC_API_KEY` and choose a Claude model with Messages API access.
+
+```sh
+target/release/blasto fix examples/cart.blasto --remote anthropic --model MODEL_ID
+```
+
+For Google set `GEMINI_API_KEY` and choose a Gemini model that supports JSON output.
+
+```sh
+target/release/blasto fix examples/cart.blasto --remote gemini --model MODEL_ID
+```
+
+The cart should cost $15. Blasto runs the tests first. A passing program makes no repair request. For a failure, it sends the selected function signature, its calculation and one failing example with the expected and actual results. A hosted repair needs a simple single-line calculation and a failing test that calls the helper directly with literal values. Review strings and test data for secrets before choosing a provider.
+
+Blasto sends at most one request, with a 60-second timeout and a 2,048-token output limit. It never switches providers automatically. A timeout may still incur charges. Check the result before trying again. Hosted adapters have been tested with simulated replies. Compatibility can vary by model and account.
+
+## Try an extra cart the model never sees
+
+Four items at $5 each should cost $20. This example is in `examples/repair/cart.tests`, separate from the three tests in the program. Try it with the saved answer first.
+
+```sh
+target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --hidden-tests examples/repair/cart.tests --json
+```
+
+Look for `"tests":3` and `"hidden_tests":1`. You can add the same `--hidden-tests` option to a model command. Blasto keeps this file out of the request. It checks the answer locally on both targets before saving anything. Our example is public. Keep private cases outside the repository.
+
+Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each input and expected answer must be a literal. A malformed file returns `hidden_tests`. A failed extra check returns `hidden_regression` without revealing its values. If only the extra tests fail, Blasto leaves the program unchanged and makes no model call.
+
+## Fix a bug with a local model
 
 Start [Ollama](https://ollama.com/) with a model you have installed locally. This example uses `qwen2.5-coder:7b`. Substitute your local model name if needed.
 
@@ -50,4 +92,4 @@ The program now prints `15`. Blasto saves an independent copy of the original in
 
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.
 
-The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Blasto connects to loopback only. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
+The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. Use `--remote` separately for hosted access. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.

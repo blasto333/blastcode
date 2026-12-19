@@ -45,21 +45,29 @@ One run of the [pricing benchmark](benchmarks/) compared 6,060,000 calculations 
 
 Repeat with `python3 benchmarks/pricing.py --samples 101 --json`. Timing varies with host load. This small arithmetic workload says little about application speed, memory use or model efficiency.
 
+## Hosted suggestions with local checks
+
+The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.md#use-a-hosted-model) without a local model server. This requires `--remote`, a model ID and a provider key. The selected calculation, signature and public examples can include sensitive values. Inspect them before authorizing an API request. Generation sends the direct examples for the selected helper. Repair sends one failing direct example. Each command allows at most one request. The API may charge for it.
+
+[Adapter tests](tests/model.mjs) and [CLI checks](tests/remote.mjs) use synthetic responses. They check provider selection, key handling, output validation, refusals, error handling and clean programs that skip the request. No provider account or paid model was used. A live trial with a chosen model and budget remains open.
+
+[Extra tests](tests/hidden.mjs) stay outside the model request. A proposed calculation passed the three public shopping cart examples but failed for a cart with four items. Blasto refused to save it. Tests also cover a changed test file, invalid examples, and preservation of the original and its backup. The sample tests in GitHub are public. Real evaluation cases should be stored separately.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
 
-The public repository's [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) controls enforcement. An administrator can inspect the proposed settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. After checking the plan, add `--apply` to require resolved conversations and the four CI checks, enable Dependabot alerts and security updates, turn on secret scanning with push protection and configure CodeQL default setup. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
+The [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) requires a PR, resolved conversations and the Linux, macOS, Windows and packaging checks on `main`. The API reported an empty bypass list. [CodeQL](https://github.com/blasto333/blasto/actions/runs/50445521635) completed its initial analyses. An administrator can inspect the remaining security settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. This integration cannot confirm the private Dependabot or secret protection settings. Review the output before using `--apply` to configure missing protections. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
 
 ## Isolated verification
 
-The optional Linux x64 SDK can run tests and verify a saved fix with `--isolate`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.
+The optional Linux x64 SDK can run tests and verify a saved fix or generated expression with `--isolate`, including extra cases from `--hidden-tests`. A local Docker container gets a read-only toolchain, a temporary workspace and no external network. Its first job is to verify the kernel limits. A successful handshake permits the CLI to send the selected inputs. The worker has no route to apply changes or call a model. [Setup and limits](docs/language/sdk.md#check-a-fix-in-docker) explain the requirements.
 
-The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [SDK workflow](.github/workflows/sdk.yml) exercises the full path on Linux, including native and WASI tests, the saved cart fix and a rejected proposal. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
+The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
 ## Next work in the plan
 
-- Extend isolated verification to generation and held-out tests. Review how to separate a live model server from the worker before using third-party programs.
+- Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
 - Test a repair of an imported helper across all five runtimes. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.

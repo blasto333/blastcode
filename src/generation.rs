@@ -15,12 +15,13 @@ struct Hole {
     line: usize,
     signature: String,
     original: Translation,
+    placeholder: String,
     examples: Vec<String>,
 }
 
 // The frontend has checked the expression syntax. Accept only literal examples
 // so the model cannot influence the expected values through another helper.
-fn after_literal(text: &str) -> Option<&str> {
+pub(crate) fn after_literal(text: &str) -> Option<&str> {
     if let Some(mut rest) = text.strip_prefix('"') {
         while let Some(i) = rest.find(['"', '\\']) {
             if rest.as_bytes()[i] == b'"' {
@@ -41,7 +42,7 @@ fn after_literal(text: &str) -> Option<&str> {
     (digits.len() != tail.len()).then_some(tail)
 }
 
-fn direct_call(expr: &str, name: &str) -> bool {
+pub(crate) fn direct_call(expr: &str, name: &str) -> bool {
     let Some(mut args) = expr
         .strip_prefix(name)
         .and_then(|s| s.trim_start().strip_prefix('('))
@@ -132,11 +133,17 @@ fn inspect(source: &str, name: &str) -> Result<Hole, Failure> {
         line: function.line,
         signature,
         original,
+        placeholder: masked,
         examples,
     })
 }
 
-fn verify(source: &str, hole: &Hole, edit: &str) -> Result<(), Failure> {
+fn verify(
+    source: &str,
+    hole: &Hole,
+    edit: &str,
+    hidden: &crate::hidden::Suite<'_>,
+) -> Result<(), Failure> {
     frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
     let mut filled = source.to_owned();
     filled.replace_range(hole.span.clone(), edit);
@@ -157,7 +164,7 @@ fn verify(source: &str, hole: &Hole, edit: &str) -> Result<(), Failure> {
             "the proposed expression failed a test",
         ));
     }
-    Ok(())
+    hidden.verify(&filled)
 }
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
@@ -167,11 +174,20 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         .as_deref()
         .ok_or_else(|| Failure::new("usage", "specify --function <name>"))?;
     let hole = inspect(&source, name)?;
+    let hidden = crate::hidden::Suite::load(opt, &hole.placeholder, &hole.original)?;
     let id = format!("{name}.body");
     let (rev, edit) = proposal(&source, &id, opt.reply.as_deref())?;
     // Ask rustc for metadata only. The stand-in and main are never run.
     let scratch = Scratch::new(&std::env::temp_dir())?;
     compile(&scratch, &hole.original, &Options::default(), true)?;
+    if opt.remote.is_some() {
+        // Ensure both targets are installed before sending a billable request.
+        let wasi = Options {
+            target: Some("wasm32-wasip1".into()),
+            ..Options::default()
+        };
+        compile(&scratch, &hole.original, &wasi, true)?;
+    }
     let request = format!(
         r#"{{"schema":1,"id":{},"rev":{},"line":{},"signature":{},"expression":"?body","examples":[{}]}}"#,
         quoted(&id),
@@ -182,12 +198,19 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     );
     let proposed = opt.reply.is_some() || opt.model.is_some();
     let edit = if opt.model.is_some() {
+        hidden.current()?;
+        if fs::read(&opt.source)? != source.as_bytes() {
+            return Err(Failure::new("stale", "source changed during generation"));
+        }
+        if opt.remote.is_some() && !opt.json {
+            println!("Requesting one hosted suggestion. API charges may apply.");
+        }
         crate::fix::ask(opt, &source, &id, &request)?
     } else {
         edit
     };
     if proposed {
-        verify(&source, &hole, &edit)?;
+        verify(&source, &hole, &edit, &hidden)?;
     }
     if fs::read(&opt.source)? != source.as_bytes() {
         return Err(Failure::new("stale", "source changed during generation"));
@@ -195,8 +218,9 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let count = hole.original.tests.len();
     if opt.json {
         if proposed {
+            let extra = hidden.json();
             println!(
-                r#"{},"ok":true,"replace":{},"tests":{count},"targets":["native","wasm32-wasip1"],"applied":false}}"#,
+                r#"{},"ok":true,"replace":{},"tests":{count}{extra},"targets":["native","wasm32-wasip1"],"applied":false}}"#,
                 &request[..request.len() - 1],
                 quoted(&edit)
             );
@@ -209,6 +233,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             opt.source.display(),
             hole.line
         );
+        hidden.report();
         println!("Verified {count}/{count} native and {count}/{count} WASI. Source unchanged.");
     } else {
         println!("Scope {id} at {}:{}\nRevision {rev}\nUse --json for the request or --reply <file.json> to verify an edit.", opt.source.display(), hole.line);

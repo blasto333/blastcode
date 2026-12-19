@@ -49,4 +49,5 @@ Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](htt
 - Check `blasto --version`. Only the preview supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
 - Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.
 - Use integers and strings. The preview also accepts booleans. Loops, arrays, module imports, outbound HTTP and user-defined async functions are unavailable.
+- Prefer saved replies for offline verification. Use `--remote` only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
 - Run `blasto check main.blasto --json`, fix the first error and check again. Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

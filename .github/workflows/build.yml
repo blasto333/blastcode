@@ -65,13 +65,15 @@ jobs:
       - name: Replay a saved repair on native and WASI builds
         if: runner.os == 'Linux'
         run: node tests/repair.mjs "$CLI"
-      - name: Verify local model adapters, repair and generation without a live model
+      - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |
           node tests/model.mjs
           node tests/isolated.mjs
           node tests/fix.mjs "$CLI"
           node tests/generate.mjs "$CLI"
+          node tests/hidden.mjs "$CLI"
+          node tests/remote.mjs "$CLI"
       - name: Test the local Worker and benchmark harness
         if: runner.os == 'Linux'
         run: |

@@ -47,6 +47,10 @@ def verify_isolation(sdk, work):
     original = (sdk / "examples/cart.blasto").read_bytes()
     source.write_bytes(original)
     reply = sdk / "examples/repair/cart-reply.json"
+    cart_tests = sdk / "examples/repair/cart.tests"
+    generation = sdk / "examples/generation"
+    quote = generation / "quote.blasto"
+    original_quote = quote.read_bytes()
 
     def isolated(*args, ok=True):
         result = subprocess.run([cli, *args, "--json", "--isolate"], cwd=work, text=True,
@@ -55,7 +59,9 @@ def verify_isolation(sdk, work):
         data = json.loads(result.stdout)
         assert data["ok"] == ok, data
         assert source.read_bytes() == original
+        assert quote.read_bytes() == original_quote
         assert not (work / "before.blasto.bak").exists()
+        assert not quote.with_suffix(".blasto.bak").exists()
         return data
 
     gate = sdk / "examples/gate.blasto"
@@ -70,7 +76,22 @@ def verify_isolation(sdk, work):
     proposal["replace"] = "15"
     bad.write_text(json.dumps(proposal))
     assert isolated("fix", source, "--reply", bad, ok=False)["code"] == "regression"
-    print("Isolated native and WASI tests, failure reporting, saved fix and regression rejection passed.")
+
+    fixed = isolated("fix", source, "--reply", reply, "--hidden-tests", cart_tests)
+    assert fixed == {**answer, "hidden_tests": 1}
+    generated = isolated("generate", quote, "--function", "quote",
+                         "--reply", generation / "reply.json",
+                         "--hidden-tests", generation / "quote.tests")
+    assert generated["targets"] == answer["targets"] and not generated["applied"]
+    assert generated["tests"] == 3 and generated["hidden_tests"] == 1
+
+    # All public quantities are below four. This reply charges zero for four items.
+    proposal["replace"] = "price * (quantity % 4)"
+    bad.write_text(json.dumps(proposal))
+    assert isolated("fix", source, "--reply", bad)["tests"] == 3
+    rejected = isolated("fix", source, "--reply", bad, "--hidden-tests", cart_tests, ok=False)
+    assert rejected["code"] == "hidden_regression", rejected
+    print("Isolated native and WASI tests, saved fixes, generation and hidden checks passed.")
 
 
 def verify(sdk, work):

@@ -135,6 +135,8 @@ To ask a **local model**, use the same tools and start [Ollama](https://ollama.c
 target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 ```
 
+To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the [hosted model guide](docs/language/fix.md#use-a-hosted-model). The source preview requires an explicit `--remote` choice and the provider’s API key. Selected code and examples leave your machine. API charges may apply. Add `--hidden-tests examples/repair/cart.tests` to keep a fourth example out of the request.
+
 Blasto runs the tests first. It checks the proposed change by running all three tests again, once as a native program and once in WebAssembly using WASI. The saved reply changes `price + quantity` to `price * quantity`. A live model may suggest something different.
 
 [Review the proposal](docs/language/fix.md). Blasto leaves the source untouched unless you add `--apply`, which saves a backup and writes the verified change. Use trusted programs and review the tests too. A passing test only covers the cases you wrote.

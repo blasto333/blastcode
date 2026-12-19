@@ -11,7 +11,7 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. The work below is in the **0.3.0 source preview** on `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
 
 - [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
-- [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a local model or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
+- [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a chosen local or hosted model, or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
 - [Fill a missing calculation](docs/language/generation.md) with `blasto generate`. Mark one expression `?body`, supply expected answers and verify the result before inserting it.
 - [Import one typed PHP function](docs/language/migration.md). The compiler reads a small subset of PHP as text. Unsupported code produces an error.
 - [Build a Cloudflare Worker](docs/language/worker.md) with `--emit=worker`. Use one file for a native server, WebAssembly command and local Worker. The [cart example](examples/migration/) reuses an imported PHP calculation.
@@ -21,14 +21,14 @@ The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. T
 - `blasto doc` type-checks one file, pairs `///` descriptions with parsed signatures and generates Markdown or versioned JSON. It excludes function bodies. Treat comments as untrusted input. [The guide](docs/language/documentation.md) explains how agents can look up a function by name.
 - `test actual == expected` declares a comparison at file scope. `check` validates it. `blasto test` skips the application entry point and reports failures with the line, expression, expected value and actual value. Add `--target wasm32-wasip1` to run tests on WASI.
 - `blasto replay` reproduces failures on both targets and exports a versioned request for one explicitly selected `!pure` helper. The reply names the final expression and carries a SHA-256 revision of the entire source. A change to any source byte invalidates the saved reply.
-- Replay and generation leave the source file unchanged. Verification permits a single replacement expression and rejects extra statements, helper calls, changed expectations, runtime failures and disagreements between native and WASI. Local model calls use the Ollama or OpenAI-compatible protocol on loopback. The model server is a separate trust decision and may forward prompts.
+- Replay and generation leave the source file unchanged. Verification permits a single replacement expression and rejects extra statements, helper calls, changed expectations, runtime failures and disagreements between native and WASI. Local model calls use the Ollama or OpenAI-compatible protocol on loopback. The model server is a separate trust decision and may forward prompts. [Hosted models](docs/language/fix.md#use-a-hosted-model) require `--remote` and an API key. OpenAI, Anthropic and Google Gemini each get one bounded request without the file path, revision or `--hidden-tests` examples.
 
-- Test programs have a five-second deadline and 1 MiB per output stream. By default compilation and execution happen on the host. The [Linux SDK](docs/language/sdk.md#check-a-fix-in-docker) offers `--isolate` for native or WASI tests and saved fixes. Docker must enforce the network, CPU, memory, process and scratch-space limits. The worker checks its environment before receiving bounded source and reply bytes. It cannot call a model, write a project file or publish anything.
+- Test programs have a five-second deadline and 1 MiB per output stream. By default compilation and execution happen on the host. The [Linux SDK](docs/language/sdk.md#check-a-fix-in-docker) offers `--isolate` for native or WASI tests and saved fixes or generated expressions, including extra tests. Docker must enforce the network, CPU, memory, process and scratch-space limits. The worker checks its environment before receiving bounded source and reply bytes. It cannot call a model, write a project file or publish anything.
 - [CI](tests/repair.mjs) checks the five-case demo, a deliberately stale reply and several bad edits. It also creates a separate 606-case fixture and checks the proposed calculation against it on both targets.
 
 **Documentation roadmap.** Connect each example to the function it exercises. Add per-function selection and structured parameter, result and error fields when the language can represent them. For larger programs, let agents request only the changed declarations. Test that changing a type updates the output and that broken examples fail CI.
 
-**Next milestone.** Extend isolated verification to generated expressions and separate live inference from verification. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
+**Next milestone.** Separate live inference from isolated verification. Preserve typed source spans for local variables and expressions. Compare edits on held-out tests and measure failures with real model servers. Keep remote access and production changes disabled by default.
 
 **Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 
@@ -151,7 +151,7 @@ A wrapper can enforce correct use of a C API. It cannot guarantee the library's 
 
 ## 5. Generation and automatic repair
 
-The preview supports one requested generation or repair at a time. `blasto fix` makes at most one model request, with a 60-second timeout and a 64 KiB request and response limit. Tests use saved answers and simulated local servers. A working protocol does not establish model accuracy. The steps below describe a future service.
+The preview supports one requested generation or repair at a time. `blasto fix` makes at most one model request, with a 60-second timeout and a 64 KiB request and response limit. Tests use saved answers, simulated local servers and mocked hosted responses. Extra tests are validated before any request and checked on both targets before a repair can be applied. A working protocol does not establish model accuracy. The steps below describe a future service.
 
 Add **Watch** to run checks on changes and repair reproducible failures. Keep **Infer** separate as an optional runtime call with an explicit permission, typed output validation, timeout, budget and error path. Ordinary binaries work without model access.
 
@@ -193,7 +193,7 @@ All 3 tests passed on native and WebAssembly.
 Source unchanged. Use --apply to save a verified fix.
 ```
 
-The [local model option](docs/language/fix.md) requests a fresh suggestion. The proposed incident service, automatic rollback and staged deployment still need implementation.
+The [model option](docs/language/fix.md) requests a fresh suggestion. The proposed incident service, automatic rollback and staged deployment still need implementation.
 
 #### Decide when a model can help
 

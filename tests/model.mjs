@@ -23,8 +23,9 @@ const fill = 'u64(cents) * u64(units)'
 const message = replace => ({ role: 'assistant', content: JSON.stringify({ replace }) })
 const ollama = { message: message(fix), done: true }
 const openai = { choices: [{ message: message(fill), finish_reason: 'stop' }] }
+const fakeKey = 'PRIVATE-TEST-ONLY-credential'
 
-async function run({ args = ['ollama', model], input = repair, response = ollama, fails = false }) {
+async function run({ args = ['ollama', model], input = repair, response = ollama, fails = false, key }) {
   const calls = []
   let deadline
   let stdout = ''
@@ -32,6 +33,7 @@ async function run({ args = ['ollama', model], input = repair, response = ollama
   const raw = typeof input === 'string' ? input : JSON.stringify(input)
   const process = {
     argv: ['node', ...args], exitCode: 0, stdin: Readable.from([Buffer.from(raw)]),
+    env: key === undefined ? {} : { BLASTO_REMOTE_KEY: key },
     stdout: { write: s => { stdout += s } }, stderr: { write: s => { stderr += s } }
   }
   await adapter.runInNewContext({
@@ -43,6 +45,12 @@ async function run({ args = ['ollama', model], input = repair, response = ollama
       return response instanceof Response ? response : Response.json(response)
     }
   })
+  for (const call of calls) {
+    assert.doesNotMatch(call.url + call.options.body, /PRIVATE|hidden_tests|\.blasto|\.bak/)
+    assert.equal(call.options.redirect, 'error')
+    assert.equal(call.options.credentials, 'omit')
+  }
+  assert.doesNotMatch(stdout + stderr, /PRIVATE/)
   if (fails) {
     assert.equal(process.exitCode, 1)
     assert.equal(stdout, '')
@@ -60,14 +68,22 @@ async function run({ args = ['ollama', model], input = repair, response = ollama
   assert.equal(options.credentials, 'omit')
   assert.ok(options.signal instanceof AbortSignal)
   assert.equal(deadline, 60000)
-  assert.equal(new Headers(options.headers).has('authorization'), false)
-  assert.equal(body.model, args[1])
-  assert.equal(body.stream, false)
-  assert.deepEqual(body.messages.map(m => m.role), ['system', 'user'])
   const { schema, id, rev, line, ...context } = input
-  assert.deepEqual(JSON.parse(body.messages[1].content), context)
-  assert.deepEqual(JSON.parse(stdout), { id, rev, replace: input === repair ? fix : fill })
-  return { url, body }
+  const headers = Object.fromEntries(new Headers(options.headers))
+  const common = { 'content-type': 'application/json', 'accept-encoding': 'identity' }
+  if (!args[0].startsWith('remote-')) {
+    assert.deepEqual(headers, common)
+    assert.equal(body.model, args[1])
+    assert.equal(body.stream, false)
+    assert.deepEqual(body.messages.map(m => m.role), ['system', 'user'])
+    assert.deepEqual(JSON.parse(body.messages[1].content), context)
+  } else {
+    assert.doesNotMatch(options.body, /"rev"|\.body/)
+    assert.ok(!options.body.includes(rev))
+    assert.ok(!options.body.includes(id))
+  }
+  assert.deepEqual(JSON.parse(stdout), { id, rev, replace: input.failure ? fix : fill })
+  return { url, body, headers }
 }
 
 const first = await run({})
@@ -88,7 +104,7 @@ for (const args of [
 ]) await run({ args, fails: 'before' })
 
 for (const input of [
-  '{', JSON.stringify(repair).replace('{', '{"id":"other.body",'), JSON.stringify(repair) + '{}',
+  '{', '{"id":"other.body",' + JSON.stringify(repair).slice(1), JSON.stringify(repair) + '{}',
   { ...repair, schema: true }, { ...repair, id: 'other.body' }, { ...repair, rev: 'a' },
   { ...repair, line: 0 }, { ...repair, signature: 'fn due() -> u32' }, { ...repair, failure: {} },
   { ...repair, expression: 'π'.repeat(33000) }, { ...repair, expression: '"'.repeat(20000) },
@@ -110,4 +126,120 @@ for (const choices of [[], [...openai.choices, ...openai.choices],
   [{ message: { ...message(fill), refusal: 'PRIVATE' } }]]) {
   await run({ args: ['openai', model], response: { choices }, fails: 'after' })
 }
-console.log('Local Ollama and OpenAI-compatible adapter checks passed with mocked fetch.')
+
+// A credential in the process environment must never authorize a local endpoint.
+await run({ key: fakeKey })
+const prompt = first.body.messages[0].content
+const providers = [
+  {
+    args: ['remote-openai', 'gpt-5.2'],
+    url: 'https://api.openai.com/v1/responses',
+    auth: { authorization: 'Bearer ' + fakeKey },
+    payload: (model, input) => ({
+      model, instructions: prompt, input, store: false, max_output_tokens: 2048,
+      text: { format: { type: 'json_schema', name: 'blasto_reply', strict: true,
+        schema: { type: 'object', properties: { replace: { type: 'string' } },
+          required: ['replace'], additionalProperties: false } } }
+    }),
+    answer: text => ({ status: 'completed', error: null, incomplete_details: null,
+      output: [{ type: 'reasoning', summary: [] }, { type: 'message', status: 'completed',
+        role: 'assistant', content: [{ type: 'output_text', text, annotations: [] }] }] }),
+    invalid: ({ output }) => [
+      { status: 'incomplete' }, { incomplete_details: { reason: 'max_output_tokens' } },
+      { output: [...output, output[1]] }, { output: [output[0]] },
+      { output: [{ type: 'reasoning', status: 'incomplete' }, output[1]] },
+      { output: [...output, { type: 'function_call', name: 'PRIVATE' }] },
+      { output: [{ ...output[1], status: 'incomplete' }] },
+      { output: [{ ...output[1], content: [{ type: 'refusal', refusal: 'PRIVATE' }] }] },
+      { output: [{ ...output[1], content: [...output[1].content, ...output[1].content] }] }
+    ]
+  },
+  {
+    args: ['remote-anthropic', 'claude-sonnet-4-6'],
+    url: 'https://api.anthropic.com/v1/messages',
+    auth: { 'x-api-key': fakeKey, 'anthropic-version': '2023-06-01' },
+    payload: (model, content) => ({
+      model, system: prompt, messages: [{ role: 'user', content }], max_tokens: 2048
+    }),
+    answer: text => ({ type: 'message', role: 'assistant', stop_reason: 'end_turn', content: [
+      { type: 'thinking', thinking: 'PRIVATE' }, { type: 'redacted_thinking', data: 'PRIVATE' },
+      { type: 'text', text }
+    ] }),
+    invalid: ({ content }) => [
+      { stop_reason: 'max_tokens' }, { stop_reason: 'refusal' }, { role: 'user' },
+      { content: [...content, { type: 'tool_use' }] }, { content: content.slice(0, 2) },
+      { content: [...content, { type: 'thinking' }] },
+      { content: [...content, content[2]] }
+    ]
+  },
+  {
+    args: ['remote-gemini', 'gemini-2.5-pro'],
+    url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent',
+    auth: { 'x-goog-api-key': fakeKey },
+    payload: (_, text) => ({
+      systemInstruction: { parts: [{ text: prompt }] },
+      contents: [{ role: 'user', parts: [{ text }] }],
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048 }
+    }),
+    answer: text => ({ candidates: [{ finishReason: 'STOP', content: { role: 'model',
+      parts: [{ text: 'PRIVATE', thought: true }, { text, thoughtSignature: 'PRIVATE' }] } }] }),
+    invalid: ({ candidates: [c] }) => [
+      { promptFeedback: { blockReason: 'SAFETY' } }, { candidates: [c, c] },
+      { candidates: [{ ...c, finishReason: 'MAX_TOKENS' }] },
+      { candidates: [{ ...c, finishReason: 'SAFETY' }] },
+      ...[[{ functionCall: {} }], [{ text: 'PRIVATE', thought: true, functionCall: {} }],
+        [c.content.parts[1]]].map(extra => ({ candidates: [{ ...c, content: {
+          ...c.content, parts: [...c.content.parts, ...extra]
+        } }] }))
+    ]
+  }
+]
+
+for (const provider of providers) {
+  const { args, answer, auth, invalid, payload } = provider
+  const config = { args, key: fakeKey }
+  for (const input of [repair, generate]) {
+    const { schema, id, rev, line, ...context } = input
+    const response = answer(message(input === repair ? fix : fill).content)
+    const sent = await run({ ...config, input, response })
+    assert.equal(sent.url, provider.url)
+    assert.deepEqual(sent.headers, { ...first.headers, ...auth })
+    assert.deepEqual(sent.body, payload(args[1], JSON.stringify(context)))
+  }
+  for (const key of [undefined, '', ' space', 'PRIVATE\nheader', 'π', 'a'.repeat(1025)]) {
+    await run({ args, key, fails: 'before' })
+  }
+  for (const name of ['x/y', '../outside', 'x..y', '.dot', 'x?key=bad', 'x:1234', 'x%2fy', 'a'.repeat(129)]) {
+    await run({ ...config, args: [args[0], name], fails: 'before' })
+  }
+  await run({ ...config, args: [...args, '1234'], fails: 'before' })
+  for (const input of [{ ...repair, path: 'PRIVATE' }, { ...generate, hidden_tests: [] },
+    { ...repair, expression: fakeKey }, { ...generate, expression: 'π'.repeat(33000) },
+    { ...repair, expression: '"'.repeat(20000) }]) {
+    await run({ ...config, input, fails: 'before' })
+  }
+
+  const valid = answer(message(fix).content)
+  const commented = {
+    ...repair, signature: 'fn due(// PRIVATE\ncents: u32, pct: u8) -> u32 !pure',
+    expression: 'cents - // PRIVATE\nu32(pct)',
+    failure: { ...repair.failure, expr: 'due(101, // PRIVATE\n50)' }
+  }
+  await run({ ...config, input: commented, response: valid })
+  const urlLiteral = { ...repair, expression: '"https://example.invalid/"' }
+  const literalRequest = await run({ ...config, input: urlLiteral, response: valid })
+  const { schema, id, rev, line, ...literalContext } = urlLiteral
+  assert.deepEqual(literalRequest.body, payload(args[1], JSON.stringify(literalContext)))
+  for (const response of [
+    ...invalid(valid).map(change => ({ ...valid, ...change })),
+    new Error('PRIVATE'), Response.redirect('https://example.invalid/'),
+    new Response('PRIVATE', { status: 429 }), new Response('PRIVATE', { status: 401 }),
+    // Force duplicate top-level keys while preserving the nested payload.
+    new Response('{"error":"PRIVATE","error":null,' + JSON.stringify(valid).slice(1)),
+    new Response('{'), new Response(new Uint8Array([255])),
+    { ...valid, error: { message: 'PRIVATE' } }, { ...valid, notes: 'π'.repeat(33000) },
+    ...['PRIVATE', '{"replace":"a","replace":"b"}', '{"replace":"a","id":"x"}',
+      '{"replace":42}', message('π'.repeat(8200)).content, message(fakeKey).content].map(answer)
+  ]) await run({ ...config, response, fails: 'after' })
+}
+console.log('Local and hosted adapter checks passed with mocked fetch only.')
