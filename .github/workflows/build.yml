@@ -129,6 +129,7 @@ jobs:
           python3 -B benchmarks/open-model/test_cards.py
           python3 -B benchmarks/open-model/test_focus.py
           python3 -B benchmarks/open-model/test_fresh_v2.py
+          python3 -IB -m unittest discover -s benchmarks/open-model/compact -p 'test_*.py'
       - name: Compare the repaired cart with PHP on native, WASI, browser Wasm, HTTP and a local Worker
         if: runner.os == 'Linux'
         run: |
