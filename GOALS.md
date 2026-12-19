@@ -98,7 +98,7 @@ Assembly shows what the compiler emitted for a particular processor. To learn wh
 Both an Intel server and an Apple Silicon laptop can run the same command.
 
 ```sh
-docker run --rm blasto333/blasto:0.2.0 doctor
+docker run --rm blasto333/blasto:0.2.1 doctor
 ```
 
 Docker reads the tag’s image index and pulls the appropriate Linux compiler, Rust toolchain and linker. On Intel or AMD it normally chooses amd64. On Apple Silicon it chooses arm64. The resulting executables are specific to their architecture.

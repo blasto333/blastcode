@@ -24,12 +24,12 @@ Compile and run Blasto programs on Linux amd64 and arm64 with Rust and a native 
 
 **Overview**
 
-Try Blasto 0.2.0 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
+Try Blasto 0.2.1 without installing Rust on your computer. This image runs the Blasto CLI as a non-root user. It includes everything needed to compile native Linux programs. Once Docker has pulled the image, compilation works offline.
 
 Check the bundled toolchain with one command.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.2.0 doctor
+docker run --rm --network none blasto333/blasto:0.2.1 doctor
 ```
 
 ### [npm](https://www.npmjs.com/package/blasto)
@@ -46,7 +46,7 @@ blasto doctor
 Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
 
 ```sh
-cargo install blasto --version 0.2.0 --locked
+cargo install blasto --version 0.2.1 --locked
 blasto doctor
 ```
 

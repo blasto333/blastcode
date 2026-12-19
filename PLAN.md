@@ -8,7 +8,7 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## What works in the source preview
 
-Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub offer 0.2.0. The `doc`, `test`, `replay` and `serve` commands require the source preview.
+Version 0.3.0 is in development on `main`. The [offline repair example](examples/repair/) demonstrates part of phases 1 and 2. The published [npm package](https://www.npmjs.com/package/blasto/v/0.2.1) adds direct file execution in 0.2.1. Cargo, the Homebrew tap and Docker Hub also offer 0.2.1. The `doc`, `test`, `replay` and `serve` commands require the source preview.
 
 - [Typed GET routes](docs/language/web.md) generate a standalone native web server. [Route metadata](https://blasto.dev/docs/routes.json) lets coding agents construct requests directly. The [Linux x64 SDK](packaging/sdk/) includes the development tools and precompiled server libraries for offline work.
 - [Language documentation](docs/language/) ships as a [web reference](https://blasto.dev/docs/), a [short index](https://blasto.dev/llms.txt) and [one Markdown file](https://blasto.dev/llms-full.txt). CI compiles each documented program and verifies output on both native and WASI. JSON examples are checked against real CLI responses.
@@ -496,7 +496,7 @@ blasto build --release --target=riscv64gc-unknown-linux-gnu --emit=asm
 
 ### Docker multi-architecture builds
 
-The public `blasto333/blasto:0.2.0` tag points to separate Linux amd64 and arm64 compiler images. Docker selects one by OS and architecture. Each contains its own Rust toolchain and linker. A Linux image on a Mac still builds a Linux executable.
+The public `blasto333/blasto:0.2.1` tag points to separate Linux amd64 and arm64 compiler images. Docker selects one by OS and architecture. Each contains its own Rust toolchain and linker. A Linux image on a Mac still builds a Linux executable.
 
 The [multi-stage example](examples/docker/) uses the target's compiler image as the build stage and copies the program into a non-root Debian runtime. Build and execute both variants on matching native CI hosts with a read-only filesystem and networking disabled. Verify each architecture before publishing a compiler release. For a user application, use Buildx with both platforms, then inspect the shared image index and run the same fixtures on each host. Track startup, memory and image size separately from compiler throughput. Add a new platform only when the toolchain, native dependencies and runtime all pass.
 
@@ -566,7 +566,7 @@ blasto build
 blasto run
 ```
 
-The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). Check the [npm package](https://www.npmjs.com/package/blasto) separately with `npm view blasto version`. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
+The last command prints `Hello, Blasto!`. Version 0.2.1 accepts only `.blasto` files. Install it from [crates.io](https://crates.io/crates/blasto), [Docker Hub](https://hub.docker.com/r/blasto333/blasto) or the [Homebrew tap](packaging/homebrew/). Check the [npm package](https://www.npmjs.com/package/blasto) separately with `npm view blasto version`. The [packaging tools](packaging/) prepare local test artifacts. Other public registries require separate submissions.
 
 **Single-file execution in 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`. The website shows this form with npm and keeps the longer invocation for Cargo.
 

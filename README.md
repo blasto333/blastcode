@@ -6,7 +6,7 @@
 
 **Try the compiler preview.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. The [source preview](#test-and-replay-a-saved-repair) verifies a saved AI edit offline. Live model integration and performance optimization are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
 
-**Available versions** · [npm 0.2.1](https://www.npmjs.com/package/blasto/v/0.2.1) · Cargo, Docker and Homebrew tap 0.2.0 · 0.3.0 in development on `main`
+**Available versions** · [npm 0.2.1](https://www.npmjs.com/package/blasto/v/0.2.1) · Cargo, Docker and Homebrew tap 0.2.1 · 0.3.0 in development on `main`
 
 ## Learn Blasto
 
@@ -35,7 +35,7 @@ Blasto source files use `.blasto`. A new project starts at `src/main.blasto`.
 With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
 
 ```sh
-cargo install blasto --version 0.2.0 --locked
+cargo install blasto --version 0.2.1 --locked
 blasto doctor
 blasto new hello
 cd hello
@@ -63,17 +63,17 @@ blasto doctor
 
 ## Run with Docker
 
-The 0.2.0 [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
+The 0.2.1 [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.2.0 doctor
+docker run --rm --network none blasto333/blasto:0.2.1 doctor
 ```
 
 From a checkout of this repository, use a Linux or macOS shell to mount the examples read-only at `/work`.
 
 ```sh
 docker run --rm --network none \
-  -v "$PWD:/work:ro" blasto333/blasto:0.2.0 run examples/hello.blasto
+  -v "$PWD:/work:ro" blasto333/blasto:0.2.1 run examples/hello.blasto
 ```
 
 See the [multi-architecture example](examples/docker/) to package a compiled application for both Linux architectures. Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
@@ -204,7 +204,7 @@ See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.0 --locked`. |
+| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.1 --locked`. |
 | [npm](packaging/npm/) | Install the bundled CLI with `npm install --global blasto`. Check the published version with `npm view blasto version`. |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
