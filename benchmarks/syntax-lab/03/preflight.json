@@ -1,0 +1,800 @@
+{
+  "trusted_both_target_passes": 192,
+  "trusted_corruptions_rejected": 64,
+  "opposite_spellings_rejected_by_adapter": 192,
+  "corruption_actual_code": "parse",
+  "corruption_actual_message": "expected `}`",
+  "corruption_line_mismatches": 0,
+  "corruption_wording_matches_standardized_prompt": 0,
+  "distinct_normalized_references": 96,
+  "distinct_normalized_corruptions": 32,
+  "distinct_saved_cases_per_target": 352,
+  "runtime": {
+    "architecture": "x86_64 Linux",
+    "cpu": "Intel Xeon Platinum 8573C",
+    "blasto": "0.4.0 from 900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+    "blasto_binary_sha256": "9e2ff29fe0a4d4d3ea83fc040a2b27bc9aaa9d477b64b9bfabc96ff37f6eed30",
+    "rust": "1.88.0 (6b00bc388 2025-06-23)",
+    "rust_targets": [
+      "x86_64-unknown-linux-gnu",
+      "wasm32-wasip1"
+    ],
+    "node": "24.22.3",
+    "python": "3.12.14",
+    "llama_cpp": "b8076 d61290111",
+    "validation_image_preflight": "sha256:9e0f9784ceee3ba210a9a38496c51155a6f1bd80eed4bcdc5fd53ab8f11c57f1",
+    "validation_image_reproduced": "sha256:c272027d0905f5d71839073c063dad0be49f30290a29a7cdea70096cf10d7960",
+    "copied_files_verified": 783,
+    "copied_files_manifest_sha256": "cb6312a78fb1f0dfc8709c743f6237cbf102386e0f5ce746c38a6b6d98f39d3a"
+  },
+  "normalization_index": [
+    {
+      "id": "reading/thereandback",
+      "normalized_sha256": "c10182baeb104e6280024c29ec5ce04de518b1ed7b51a608bf611b3ee5ba65ba",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/mixcase",
+      "normalized_sha256": "764784362ee7f6f74a2e36ad9c5a2318fbe14cc5d5fdf597437902c0d1bd4d2b",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/deli",
+      "normalized_sha256": "d4575c6f81fea87eb3c43bd87ef998e962fd35c87a3e8844b1db99a8230ae4be",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/deskplate",
+      "normalized_sha256": "8720f6b08cb8e9d386e3a106769fb26bee00e20525c44cfebfdec733f9237ebf",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/stencil",
+      "normalized_sha256": "c8d203061e6d316277fea2c7ed01b278e56e43a33e29d43506e959bbc4a8e74f",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/wordends",
+      "normalized_sha256": "62f28d56d85543ff0e065f01d0484900e0dd97490d6040ca299a6c04dac0a484",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/wordpair",
+      "normalized_sha256": "ca1467253d6d473247b53a5568239d2b52d32bbc5398f71e7b1868f629de1cea",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/pinata",
+      "normalized_sha256": "fb8d453e31e328d1468e67112280cfd0dd84f4014c42a222f7deaf4fcdf372b8",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/crosswalk",
+      "normalized_sha256": "254f4645791c635e3ce87b4324f2f62acced08d26043c3fc76471345377f8536",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/pancakes",
+      "normalized_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/sundae",
+      "normalized_sha256": "a44ff8f4d72520d75fe42a403c6e1a8cd5ce5adbce94c93a307e71e8a123b816",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/snooze",
+      "normalized_sha256": "27b725eec3095181fa4c4ca966b32d7d4aaafd601284133c1fdfd1f3dcfeea29",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/archery",
+      "normalized_sha256": "27cc0d4f252192703f26b0a5dee26335f279fd6f04d39e9043d5d1c039b982e5",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/earbuds",
+      "normalized_sha256": "11ac279a086a0c6274c6cc53672b51d855197685022d2c1f4f9ca8353e4c5e6c",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/woodshop",
+      "normalized_sha256": "b375bd82b521067961f1fd0fdb04fba912fb9b56d2706ea8fd4306803a7399ab",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/nursedesk",
+      "normalized_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/doorbell",
+      "normalized_sha256": "b17e5d340e650d168c1ac3619a79ca78e4a23394fc26e66b467e15465fc97c72",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/daynumber",
+      "normalized_sha256": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/thermometer",
+      "normalized_sha256": "0e858f052f09371f2b5e63616c3d019982db651c5259f0d54dfa93f7aeb74c8b",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/snowday",
+      "normalized_sha256": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/mittens",
+      "normalized_sha256": "138148f9c07970343cba7104920d5fbd71d9a6d2ab50898a01bf7615d41ce69f",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/inkpens",
+      "normalized_sha256": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/wakealarm",
+      "normalized_sha256": "f71053590257aa13b565a1329c137363f92216fdec702779b938b8ea0279304a",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/filecopy",
+      "normalized_sha256": "fd3df74acd9b87fcc946576da27b708528d776edc77a4f7c2120f23aff40872c",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/bellnotes",
+      "normalized_sha256": "ae4f00624c7c6221da48f42e64fcf0db5962fe096d20d3302c3378cdee17455d",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/porchlight",
+      "normalized_sha256": "d488aa8cedbbeddace508ef4dfe017abd85d72e27e2901faca18695f9f0af3b4",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/rainchart",
+      "normalized_sha256": "744c9cccda148de55085d8c7d01c6a8fc13753eeb5c17ee4bb9f20f243788dd3",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/bookstack",
+      "normalized_sha256": "fde3043e7a46b652cc7668cd0ac76c945125c8640fa1736cc33415fdb858a440",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/daypack",
+      "normalized_sha256": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/proofread",
+      "normalized_sha256": "287f95b3c38f6162faf850b8e2f6c58517652569ec50745c93c3b9a9dc91dfed",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/winstreak",
+      "normalized_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "reading/fruitcups",
+      "normalized_sha256": "1a696e8d7054a0890e79075d22c7c0f6c16ef1a968eb3e594ecf7ca86a1352ba",
+      "expected_cases": 1,
+      "damage_line": null
+    },
+    {
+      "id": "writing/download",
+      "normalized_sha256": "f5ab28e07fb18a012ac4b4554e2c6f494c6a7d892840d370bf4434b3ea6cd211",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/framesize",
+      "normalized_sha256": "c360dd4d21ac44d74b1057463d952670a8c50017516e358f65ade8ee3b0bc958",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/dialogue",
+      "normalized_sha256": "d1ffa9bc03d8d60ce24e542e4c86dcee6260b6019117f063f2545cc914caadd8",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/paintcode",
+      "normalized_sha256": "8bf2220249536dd151c5b2446161397fe6a850c2f4928f06173dc36573e3601f",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/lampswitch",
+      "normalized_sha256": "7c77c7d37a04549d9c7fdcc2b4e318d4dbecbf490a8e008694d28af9dd3cc793",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/flashcard",
+      "normalized_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/deskcard",
+      "normalized_sha256": "5b1a381baf56ef5d4d165ec85586d19220e7963f6803f4366696b5ce2b5ca85f",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/groceries",
+      "normalized_sha256": "eb688c8b16bffb4b87f875da222e1c8a2149e58c45c3ac417cd2266d5cec3b3f",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/doubles",
+      "normalized_sha256": "0ea2f9c9460d01187b14ddc32543aa8533415adbf155770bc7f0eafffa1db9d3",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/magicword",
+      "normalized_sha256": "93d1df346e5fb9c4d94f7779bf7d2d4810a4d3f545478eea419740ab1eded032",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/trios",
+      "normalized_sha256": "715ad0dd31205e708198a8f36479a1294568404aadb80927ba45581b5fd068d7",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/windowseat",
+      "normalized_sha256": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/chapter",
+      "normalized_sha256": "370501c6fe8d9aacbdc640a258ba8bce4cffb7bcda1b98a3492b6f3f0154d0d9",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/crossing",
+      "normalized_sha256": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/depth",
+      "normalized_sha256": "7ac51f8d59660243bfc5ac62dc2f23d349201fdaa47d8363d5ef35a6609631f0",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/bouquet",
+      "normalized_sha256": "7cb1a081787d6703dad328b80313412f04a2bb09066bc07bbdef86c6283f9566",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/chant",
+      "normalized_sha256": "9a1c4c23668a573916366605f5f99f48b29d591830ebe1bd80a41e1777d0fc0b",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/clap",
+      "normalized_sha256": "ba517ff50647637b2f9d4abf39b96133791509305542d6378c5e38a741f1d2e1",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/folds",
+      "normalized_sha256": "673e5f04c683bc24ec52fa2e63d936cf6972317f474cde77d23d4b5e300ba0e7",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/watercan",
+      "normalized_sha256": "b0e298f81169ea4fd6f0a73c80ed06ccbc555aef11b25c82901257b5959b22a4",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/hatrow",
+      "normalized_sha256": "0f85a1ab0c1c878e01c69a1c565a5fb7979395aa5824b0d60498b0238dc52065",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/hillwalk",
+      "normalized_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/freethrows",
+      "normalized_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/seedtrays",
+      "normalized_sha256": "b6be2391578a1106123e964692d1bcf610e19d0eda39747f4d0ce8ed6e0ad6cf",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/league",
+      "normalized_sha256": "c17e91724243335961f22223d9b07231a4b8b41ee2fe5ddd8d0d1bc5cb339cbf",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/woodshop",
+      "normalized_sha256": "c2bc9c0ee985cdb7d8dc085af2f5bf768d4b21211f91c4c99a388f7bb85d69b3",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/daychange",
+      "normalized_sha256": "80c5fd3fc8ddc95271eb7af8b93f108cd436c82cb15973fadd69dcdef9b8f859",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/billboard",
+      "normalized_sha256": "38bd8457f7e5614d31eb1b367626e2f2b94bf207b6aee4c2930191be22463091",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/coinflip",
+      "normalized_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/crossword",
+      "normalized_sha256": "92f508832ba8d5fe6f94e4c82aa48b25cd772f1795faa869a445ef2a254ce1eb",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/donations",
+      "normalized_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "writing/birdcall",
+      "normalized_sha256": "c4c43015230a3e8cbfb977c517bf2346fc28e8e9c5f35ae98ef3dc23041d43bf",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/ribbon",
+      "normalized_sha256": "0613b301a2f6b387946e2364ed15912a5790066c2e05df351bf9df5926b02461",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/fieldguide",
+      "normalized_sha256": "b8f52436122ef4e7a87076b4d3f7b1735cb03140a6453c3dd3a6c3505594abf0",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/airway",
+      "normalized_sha256": "5e4d6b8fb535aa53953076e3109fd8bf6cf125c2ec8755a7dd3b66d5922a80d6",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/catalog",
+      "normalized_sha256": "055025cfdd94e5306a84614fbaf00ce9c40808cc3d7c75700b9480d46f6111fe",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/recording",
+      "normalized_sha256": "60c7c66b7c944a35b316480674e08706206eaff2f5c5d84dfa023190840c1cfe",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/spine",
+      "normalized_sha256": "6d099c1d072c22074d18b09f175be628f79a698f653eaadc2fa8d48ce32b98f2",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/exhibit",
+      "normalized_sha256": "ccc32a5806998af6febaa84177ab23e75921c56fd75b1a964edcf1c2d3c0bc6c",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/mailbox",
+      "normalized_sha256": "de44e7ceed385912133aade2ce1e54cbe5dfc9fad2814867bb02be1324c536ee",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/loom",
+      "normalized_sha256": "907a962eb903378db7f3d0449c450691fa5516e40a1f69f2aa1ab27c1066e79e",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/playbill",
+      "normalized_sha256": "15b036da1fa7544c8cf6c600de1cd8f8c580f2dcb51634e336ec8840b3fdd294",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/backlog",
+      "normalized_sha256": "c5a412ceb65ae3654877a51643253ae7224c7804261103f71321e04c43b6bcf8",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/byline",
+      "normalized_sha256": "ed8c982ba9885bc0620ec1e551c23db1380ad0357d9d4b46f91c87d4fcef822e",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/hourglass",
+      "normalized_sha256": "73a0700a5305084b62771e5368ae6270ce670c4f33d9ccf60fb203c2e2babe43",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/wardrobe",
+      "normalized_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/echoes",
+      "normalized_sha256": "37ddae4912d21401b8d3a1fbf384925033ac88b113c693fad7c64ed8a4784a53",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/orchard",
+      "normalized_sha256": "7cda5c02a70ac8c773ec279f017f82680615d7bfa2c66beaacc6400a7c27ec60",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/laundry",
+      "normalized_sha256": "8fdda07c298fce339e888a9f15dfb7047cce3fda8f1ca372c7b2bbcfbade4755",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/lighthouse",
+      "normalized_sha256": "74d4e22b1fd6613fc36008f200b75c8e506d127692d5812ffe6655fe9bd84c0a",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/crane",
+      "normalized_sha256": "1a7ffa5fb8e9a64acb5a9267ff09517f3913c5e10d82828430e7aacabe6eb13b",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/archive",
+      "normalized_sha256": "3b87acd4b19a43a464db38ff6e3c0c1fc1ef115e3521ae947fcde05dfa5b371b",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/paintbox",
+      "normalized_sha256": "308f84bcbe0c6e4679cb63fd03ba819fb00b218e86af4893462e433b876e9ade",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/relay",
+      "normalized_sha256": "7eeb8e59fdd786a72c2630a93494fec4f1a1719dc73deeaa171ba1f68dfa19db",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/studio",
+      "normalized_sha256": "a114ae9ef0c10d2af35230278bfc631e4dae3710043cf3aa2d4620e1b2135654",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/greenhouse",
+      "normalized_sha256": "cb072eae1571649f154eddcab310718b548c028eb0c518cc5ab2cf4053c59140",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/fence",
+      "normalized_sha256": "d0dcc91dcefff95d99273a426ec130f1cdf57d7b0369dff57ba97fa478cff7d6",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/tally",
+      "normalized_sha256": "62a8d6b2b8601113e81e73c78907344848e4fe8c2bf004fead62cd9ef7f31c35",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/birdcall",
+      "normalized_sha256": "453fa72a757d546bd2a1fe79348e73b81c6a087ba49683a1e4b3f17644eee50b",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/attic",
+      "normalized_sha256": "345f62c591ef36fcfe6c15143995ba013c28e088675dc188faa4d42fba15df8f",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/hiking",
+      "normalized_sha256": "7c0328839122d53a72083ee47b749d2b293d7f152539cb55b0d85626093175a0",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/elevator",
+      "normalized_sha256": "1904b5e0fc71f8b78c26f230415a392654db3fe01d93877c7ce60faea1be4071",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/fabric",
+      "normalized_sha256": "b626a65cf354f7d4bce652598dc24c6b9f45ab10b0501e4c49bbef6e93cc7e41",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "repair/sail",
+      "normalized_sha256": "25f2acc5bf50cf4f5ae2f65ba38c1397131753d9d5ea24ca7a65dc1bdc6b1b74",
+      "expected_cases": 5,
+      "damage_line": null
+    },
+    {
+      "id": "damaged/ribbon",
+      "normalized_sha256": "84a5054d2756773b793365b163c0b0f8a59fdf8814970cc68ff88311439b73f8",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/fieldguide",
+      "normalized_sha256": "da24932e7d4570516669eaa126d08c34f92f80d7909030521f955738f7e8c386",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/airway",
+      "normalized_sha256": "d709339e39f80bd15f29693e0d2bcff1b3979811c546dd2e63f7d877b19728c2",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/catalog",
+      "normalized_sha256": "4ba574d60b60f9b8e4836776813956553d219999e1da8ca3810538b4ada96abe",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/recording",
+      "normalized_sha256": "dfd0703f23a9ad2125fad3b99081cdb86c531b30b6a49bc65c9c6a62bf1ac352",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/spine",
+      "normalized_sha256": "f0e31d87790dbba1345d275670cab343d52ace1388562fe4fc83b97c1c8760a5",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/exhibit",
+      "normalized_sha256": "8fbb7e4e8a0d01d87bd0ab2015da9636c4c627869eaa282ff5dff2583957591a",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/mailbox",
+      "normalized_sha256": "95cbe577e0856333861f132d818e180628adb87243f69496206657a6b119ff8d",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/loom",
+      "normalized_sha256": "71042f5eefc3e70175a60bd34c981c0dbe82591ed3812c1d6a462aac77c8825e",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/playbill",
+      "normalized_sha256": "983a09d1e936979dd56693b26fd9d22139e650c35a41950843ae8c20be518ab5",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/backlog",
+      "normalized_sha256": "828b0fb9775db7e9c4de20949fa0fac24899bccc98012b9406e05e493174a76c",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/byline",
+      "normalized_sha256": "75b3a0b1cd5461469812603571ff8107f4449288e6723bfdc15a14e0bb13ef72",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/hourglass",
+      "normalized_sha256": "02e4a276362f2ff0f4ac4083d8e3200a7cb507da6932cf7d9f555b6add45bef8",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/wardrobe",
+      "normalized_sha256": "70a664e587534aec1ceffc6be4f61cab18c71344243d021badc4bbdb3f7d010b",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/echoes",
+      "normalized_sha256": "d79f69c67b48ea754b7953f9a249bd91c4abec54bd753dac213dac756bf3d757",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/orchard",
+      "normalized_sha256": "5e58c59cb1d56af81d5924b94ce838cbe6db2dc3a16dca580d1e898bf3954c83",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/laundry",
+      "normalized_sha256": "7323a02782b5dd741da9d39252adf8102c7b990c164181cd41cf95e17c72a4ae",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/lighthouse",
+      "normalized_sha256": "5a275138472bbbee6effa616e97748424eb03eddaf184037240711e84f4b23a9",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/crane",
+      "normalized_sha256": "e418a052e059450dfe0ae5a8cc839dad9490ba51141c44303bebb6a259e23d57",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/archive",
+      "normalized_sha256": "4eefaa6aaed4b1c3a5b9acbcbf262bb4a58333f02d285c48caca57add4279a22",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/paintbox",
+      "normalized_sha256": "759d7bf3e0a0cf8d545d39ed3f6a02850f54be2a6fb50509f0018227ae4b9035",
+      "expected_cases": 0,
+      "damage_line": 3
+    },
+    {
+      "id": "damaged/relay",
+      "normalized_sha256": "9f908ea3ef1b6628e1e8e25cafe01e6ccdcb7f88beb4ffb48b172ceef961c0cb",
+      "expected_cases": 0,
+      "damage_line": 3
+    },
+    {
+      "id": "damaged/studio",
+      "normalized_sha256": "d19c40afd56ca3819abbfdf1a22bc0bbb6cd92a8780089afa583d2a12dc6ed23",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/greenhouse",
+      "normalized_sha256": "d85e72df3bac2a4d70f8fae8dd37897e69e76024416b0ca0765ff9c9956f453e",
+      "expected_cases": 0,
+      "damage_line": 2
+    },
+    {
+      "id": "damaged/fence",
+      "normalized_sha256": "77156bfe2a79e22ef0e15ce074fb590688bf9da378f601b1fd9e51a3831086f0",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/tally",
+      "normalized_sha256": "cb6149de7363889ee933f286e2362997422fadce75efa2e298904bb3b851f98f",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/birdcall",
+      "normalized_sha256": "77e8561509129c96dce1298b5856948669c98b30a4b91792748418b3d59369bb",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/attic",
+      "normalized_sha256": "8e550d2c4821e49a8d524f04a9d8297eb69342d92043c7efdb5abadeda58e522",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/hiking",
+      "normalized_sha256": "3a84ffa6b0cba59ad7ebd7644cf3756b317ff510fdaa10edfe3ca7d6d0558324",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/elevator",
+      "normalized_sha256": "6b4659540287da529d0ea38111e8de6cdd385a71406858bb8bc1a3ecbaaf1e88",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/fabric",
+      "normalized_sha256": "8316a24db43b8d32a0df77c76d7da64de240abcd7f157fb13a78214bbf472f34",
+      "expected_cases": 0,
+      "damage_line": 6
+    },
+    {
+      "id": "damaged/sail",
+      "normalized_sha256": "0eed20c512055aacff46a8eb4e588e1bb0bd0574e95fc1293ca59a50b50fc048",
+      "expected_cases": 0,
+      "damage_line": 6
+    }
+  ]
+}

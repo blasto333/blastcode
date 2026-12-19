@@ -5,6 +5,18 @@
       "choices": 8,
       "helpers": 8,
       "loops": 8
+    },
+    "writing": {
+      "formatting": 8,
+      "conditions": 8,
+      "loops": 8,
+      "helpers": 8
+    },
+    "repair": {
+      "labels": 8,
+      "lines": 8,
+      "decisions": 8,
+      "helpers": 8
     }
   },
   "summary": {
@@ -58,6 +70,181 @@
           ],
           "alternative_true": 6,
           "baseline_true": 5,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        },
+        "javascript_drift": {
+          "paired_observed": 32,
+          "both_true": 0,
+          "both_false": 32,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 0,
+          "baseline_true": 0,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        }
+      }
+    },
+    "repair": {
+      "distinct_cases": 32,
+      "conditions": {
+        "fn": {
+          "records": 32,
+          "observed": 32,
+          "passed": 32,
+          "pass_fraction_wilson_95": [
+            0.8928208017449293,
+            1.0
+          ],
+          "tokens": {
+            "prompt_tokens": 21529,
+            "completion_tokens": 1337
+          },
+          "tokens_per_success": 714.5625,
+          "replies_with_javascript_drift": 0,
+          "javascript_categories": {}
+        },
+        "function": {
+          "records": 32,
+          "observed": 32,
+          "passed": 32,
+          "pass_fraction_wilson_95": [
+            0.8928208017449293,
+            1.0
+          ],
+          "tokens": {
+            "prompt_tokens": 21529,
+            "completion_tokens": 1337
+          },
+          "tokens_per_success": 714.5625,
+          "replies_with_javascript_drift": 0,
+          "javascript_categories": {}
+        }
+      },
+      "paired": {
+        "passed": {
+          "paired_observed": 32,
+          "both_true": 32,
+          "both_false": 0,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 32,
+          "baseline_true": 32,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        },
+        "compiled": {
+          "paired_observed": 32,
+          "both_true": 32,
+          "both_false": 0,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 32,
+          "baseline_true": 32,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        },
+        "exact_restoration": {
+          "paired_observed": 32,
+          "both_true": 32,
+          "both_false": 0,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 32,
+          "baseline_true": 32,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        },
+        "javascript_drift": {
+          "paired_observed": 32,
+          "both_true": 0,
+          "both_false": 32,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 0,
+          "baseline_true": 0,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        }
+      }
+    },
+    "writing": {
+      "distinct_cases": 32,
+      "conditions": {
+        "fn": {
+          "records": 32,
+          "observed": 32,
+          "passed": 13,
+          "pass_fraction_wilson_95": [
+            0.2551963484266544,
+            0.5773997512461713
+          ],
+          "tokens": {
+            "prompt_tokens": 22102,
+            "completion_tokens": 1757
+          },
+          "tokens_per_success": 1835.3076923076924,
+          "replies_with_javascript_drift": 0,
+          "javascript_categories": {}
+        },
+        "function": {
+          "records": 32,
+          "observed": 32,
+          "passed": 13,
+          "pass_fraction_wilson_95": [
+            0.2551963484266544,
+            0.5773997512461713
+          ],
+          "tokens": {
+            "prompt_tokens": 22102,
+            "completion_tokens": 1720
+          },
+          "tokens_per_success": 1832.4615384615386,
+          "replies_with_javascript_drift": 0,
+          "javascript_categories": {}
+        }
+      },
+      "paired": {
+        "passed": {
+          "paired_observed": 32,
+          "both_true": 13,
+          "both_false": 19,
+          "alternative_only": [],
+          "baseline_only": [],
+          "alternative_true": 13,
+          "baseline_true": 13,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 1.0
+        },
+        "compiled": {
+          "paired_observed": 32,
+          "both_true": 17,
+          "both_false": 11,
+          "alternative_only": [],
+          "baseline_only": [
+            "framesize",
+            "hillwalk",
+            "lampswitch",
+            "seedtrays"
+          ],
+          "alternative_true": 17,
+          "baseline_true": 21,
+          "unobserved": [],
+          "exact_two_sided_mcnemar_p": 0.125
+        },
+        "compiler_only_passed": {
+          "paired_observed": 32,
+          "both_true": 15,
+          "both_false": 15,
+          "alternative_only": [
+            "magicword"
+          ],
+          "baseline_only": [
+            "billboard"
+          ],
+          "alternative_true": 16,
+          "baseline_true": 16,
           "unobserved": [],
           "exact_two_sided_mcnemar_p": 1.0
         },
@@ -971,6 +1158,5987 @@
       "prompt_tokens": 298,
       "completion_tokens": 12,
       "javascript_drift": []
+    },
+    {
+      "skill": "writing",
+      "id": "download",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "eb9feb49e2690b8b8d74127fd0179c948e1a2bda0f34af64b46e6df6d2e589a5",
+      "reply_sha256": "bc2348b482a78195ca39bafe91bd1eed05d3d4cf1727dbcfeeb3766756cbb2ca",
+      "prompt_tokens": 676,
+      "completion_tokens": 31,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "82acd63301b1c3e75a2b266eac848394d83fad0c922f0714b01253210ff2561f",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "download",
+      "condition": "function",
+      "family": "formatting",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "c127ca94c1d4124cd994c829be112b8b70dab129547dc51ee5ba43b377fabb1c",
+      "reply_sha256": "a66cdbdaa67017d7819581d0094f0b0c2176496874e01773dd8606c23582e6ee",
+      "prompt_tokens": 676,
+      "completion_tokens": 31,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "82acd63301b1c3e75a2b266eac848394d83fad0c922f0714b01253210ff2561f",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "framesize",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "7bf4bd15f92e40afdc366ad49092d37a0e804f22a9ef07815437f25286d6b675",
+      "reply_sha256": "3395a7c1cdb03c35e32e8a9ca95e38247ab5e0766ffc03fb4baacb8616ae907e",
+      "prompt_tokens": 681,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "72a81bcb20f7662ebd631de3f42173ebb907e0c7ecfa727c3b1ad380be418132",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "framesize",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "5822acac00bc55e6852c33d4ca066bf88c8faa7dc765bb4a07679540ba86e5d0",
+      "reply_sha256": "f4760afd9c51ed7ee8ceee29e20a53d7f8003c9d333f974b41c3634be888688f",
+      "prompt_tokens": 681,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "370318ac9a020d1d74046f54806d53b21cba61b43b6f63530f5eec0f3ca916cf",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 68,
+            "replace": ");",
+            "start": 67
+          },
+          {
+            "end": 98,
+            "replace": ");",
+            "start": 97
+          }
+        ],
+        "source_sha256": "72a81bcb20f7662ebd631de3f42173ebb907e0c7ecfa727c3b1ad380be418132",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "dialogue",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "a0886917fb3bddfc9031fbddcfdfcdde2015e345604f869f1b44f6a94073d5d9",
+      "reply_sha256": "30d3ef759e770c69d979860ad53a220084c58f0a9fed5db312c3283e941d043b",
+      "prompt_tokens": 675,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "92b939e808b0a27777ca0b19ddbb51f8e541ee7a2963afcdb32823730b166244",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "dialogue",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "0bc546bd46e328236cd9b7aa378e93210871faacccc32ee6cda1cb614a7ab9d6",
+      "reply_sha256": "aa6402df42ecfcbd1b3f269e14acf52dd859de33ca7a44e5a57d37f2ad20a3ef",
+      "prompt_tokens": 675,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "92b939e808b0a27777ca0b19ddbb51f8e541ee7a2963afcdb32823730b166244",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "paintcode",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "8361c90c5e6328feb1924421c0e18aa63c92e7ddd9c8f1f01ac5fba95d89856f",
+      "reply_sha256": "ae0057fedc64f28de2539f086179604c20cfb8c35bf20d6f51a91aff496cd32a",
+      "prompt_tokens": 671,
+      "completion_tokens": 65,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "10b64d7dd117e339b068e1ef7c825f88f1bc65978507e5444b7663cc1802e5a6",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "paintcode",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "withheld",
+      "finish_reason": "stop",
+      "request_sha256": "c20adbfb989d844dd495b8a52e4878b9560f73d1a362743f9501e7c6b6716077",
+      "reply_sha256": "607f8ecaf80a8c430ec2f7b2cf8c34a860f3d65e53f2f71e22e0d026e71d29ce",
+      "prompt_tokens": 671,
+      "completion_tokens": 58,
+      "javascript_drift": [],
+      "holds": [
+        "declaration_syntax"
+      ],
+      "dialect_error": "unsupported quote at offset 100",
+      "source_sha256": null,
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "reason": "Unsupported single-quoted character forms prevent strict adapter validation. The program omits the number sign and emits separate lines.",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "lampswitch",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "d233e4e38ee515d4f8c880a13520e644009a14b7af51bdac4cead217fb972c05",
+      "reply_sha256": "b6744b574cf13c15ecd468ea5987564d9886bb679be9d87f333e298e2a8fb9da",
+      "prompt_tokens": 672,
+      "completion_tokens": 58,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "51811ddf1ba555d437d92b531ff61df6347ec1f3f52276770280dac62d6b2928",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "lampswitch",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "07d0ab55eac7f075201cc96a5f4675d61e5a855b24656a563856d393f48766cf",
+      "reply_sha256": "f7c3d98bf77dac538ee745b90ab555f93a144af1f4395a72d40fec3c033d373f",
+      "prompt_tokens": 672,
+      "completion_tokens": 40,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a06fad731c1d3f4545ac3fbe52444915ad32b220dc311365e467ecaeefcebbd4",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "flashcard",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "7606a119d813090dd2eca17c9930be5b650fb4f54f52c239d61a57bd2951b651",
+      "reply_sha256": "488b6b303af90b4c267ad60eade89bafce8de840cd7dd9e0cfa01e2b9ea7119e",
+      "prompt_tokens": 680,
+      "completion_tokens": 32,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "99be701ffcc78c60e9fe270be37b8bd1414e5e4c2a037d23aa532e4b5b1984c3",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "flashcard",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "63eb9154cd4e1d0ab224add573e91f37cf09e0111b0907f67909b98736c662f2",
+      "reply_sha256": "b12840c9d0a3098f2bbb857906faa98fdd8746db6d7c66d8b2378ea3e3426da6",
+      "prompt_tokens": 680,
+      "completion_tokens": 32,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "99be701ffcc78c60e9fe270be37b8bd1414e5e4c2a037d23aa532e4b5b1984c3",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "deskcard",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "e0b11c21d911f1c84a5650192502af5b4eabc958be7f29bc24e5a8ec3d15a258",
+      "reply_sha256": "4270a49244b637cdf2468f7f8e5f86bc36f4cd1cc79786b76a60245bd1070734",
+      "prompt_tokens": 682,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b42a830d0693ff7a48fe0a0cfa6b054cd1289e85cb96bc6c6c33387560f62faf",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": false,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 55,
+            "replace": "text.trim(name)",
+            "start": 44
+          }
+        ],
+        "source_sha256": "ffd1d0c478afb4a975ca6dda568cd44b1be13d3602b6f049cf18a51b21db0134",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "deskcard",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "cae88ca1eaa5eb394a754ef37851f3222aaa09f0e290ee47322d57fb385b545b",
+      "reply_sha256": "ca7ce778cc8db7916dc93dcaf7048f05e30b0dcf6fe120ea01c767f576844fd1",
+      "prompt_tokens": 682,
+      "completion_tokens": 39,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "cfc8e83674e264968a629568ab80718f4c2dc817eaa0f813c90f2cb81b340a67",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": false,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 55,
+            "replace": "text.trim(name)",
+            "start": 44
+          }
+        ],
+        "source_sha256": "bbbb8944ad780e6992c5023a5c31ca324f23e3e6aa899d0e21a2eeeb902f2e74",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "groceries",
+      "condition": "fn",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "d10c99249258593a081917054f79fe4a5f6f001ee5d00128983f08f32df8cf09",
+      "reply_sha256": "7eee7564994cdc16e03b823aaf5115781479f69df5fd50819b1a2be1703f37d4",
+      "prompt_tokens": 666,
+      "completion_tokens": 28,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b8a43e526f8f5de1baa14edf98c073a7c1bbce8de2b5eaaa7c48f58598674885",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 62,
+            "replace": "text.replace(items, \",\", \"\\n\")",
+            "start": 38
+          }
+        ],
+        "source_sha256": "41da355186c62a2ca01dd1c0a8c3862b1b72e05344d066e51f63bc680139d153",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "groceries",
+      "condition": "function",
+      "family": "formatting",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "05c4cbffbf497f763d630a3d32461a62505bf1334a5f698bbe4bb0e550d3d03e",
+      "reply_sha256": "11b9e277af0ef0d75ef239b83059c0f8ba47384611a492b4b6e29cc84c9482aa",
+      "prompt_tokens": 666,
+      "completion_tokens": 28,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b8a43e526f8f5de1baa14edf98c073a7c1bbce8de2b5eaaa7c48f58598674885",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 62,
+            "replace": "text.replace(items, \",\", \"\\n\")",
+            "start": 38
+          }
+        ],
+        "source_sha256": "41da355186c62a2ca01dd1c0a8c3862b1b72e05344d066e51f63bc680139d153",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "doubles",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "de47564d287d4bef55ccbdb2bbdf6ac738b95d29df5288980bc5b3d7339a15a5",
+      "reply_sha256": "480caf7f927124db20710a894128db9d9e8099a01e421bfa206442f79873adbf",
+      "prompt_tokens": 671,
+      "completion_tokens": 50,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "14902b39677d3465220cbb57e10bc5770c5dd9c4f0394b215831c3696053d21a",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "doubles",
+      "condition": "function",
+      "family": "conditions",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "831d2bc7aad69d2a30cd24e1b13719aee0daa49f87bf0be112c0ac5392df8cda",
+      "reply_sha256": "3e5cd5eb5ba2d1bc755f3941ff6be266b5e0f5c49cd034d571c075543ee07e63",
+      "prompt_tokens": 671,
+      "completion_tokens": 50,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "14902b39677d3465220cbb57e10bc5770c5dd9c4f0394b215831c3696053d21a",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "magicword",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4f36a6a4843569721826c3dcf13d819ade5745d4bba2b6c24d83f18494a45994",
+      "reply_sha256": "08c5f41cf3e9f8c413139e9a8641eacb7dee81ebbde91b05e35c081e3f980cc3",
+      "prompt_tokens": 671,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "263a14033ecb9f941e03d44d22133a5d5657941dc66aec3b65daf20d7a678e83",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "magicword",
+      "condition": "function",
+      "family": "conditions",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2216e34c47b86072b760c72b3558cee382f4f78b065819f2f1fa7624e271640b",
+      "reply_sha256": "504947cfec07b11dc0f8942cd59c46efd13928a74f32850adf017a28793df83c",
+      "prompt_tokens": 671,
+      "completion_tokens": 47,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "27c84234548b913ea0fbf690019aa98f949b704af2d56915741191700a90e271",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 54,
+            "replace": "text.lower(word)",
+            "start": 42
+          }
+        ],
+        "source_sha256": "1d8843f0e8ec25c9e8e92906dcfc1fa8c4a653cbc9fd85a61359e9a6f8fbba87",
+        "review": "root",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "trios",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "03d61785b8c46637d13bc6dd53b3d57330e320388741353ffce2905958c9a155",
+      "reply_sha256": "6bc8a9c73013fa4b6aca5d2e1dab1ee029095abb6f3cea6d88720c19e3ae35f9",
+      "prompt_tokens": 675,
+      "completion_tokens": 38,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "08a748b4b1efb37eae19929699580846e9fd8b0edf2814f5a1b80f1f5bb4ca61",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "trios",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "cdd4219423d31505efcd5e05096f2c85274a89ea96939bca1bb2327bf16e50d1",
+      "reply_sha256": "11047863640bdf788378772e77141412bbe91fb92ab56fc83da0ae4cece8208a",
+      "prompt_tokens": 675,
+      "completion_tokens": 43,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "01caa96789094247d9e1c9e9d38edc42fa972332a012188b501dac29cf4acc73",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "windowseat",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "5043ca39468708a4f5cf8999c34ce71aedddfe0a6e797979e458e497435105c5",
+      "reply_sha256": "f01701d9dd38089f3e40d60f549b3c3ae200d4471cafafcc984218c51d294130",
+      "prompt_tokens": 691,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "ac1b6972dccca4e2e823e48179ba37745ef5944eaafa3cbe2554b308f44a7eb3",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "windowseat",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "82feeeb1dc4e3e54907ba96840a1fb65f7a3e41e6e827d8e788e8b25cd50c304",
+      "reply_sha256": "f9ff90ce317262ae4268bd42b530321ba604f287cbe08429ddd930769e074f4c",
+      "prompt_tokens": 691,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "ac1b6972dccca4e2e823e48179ba37745ef5944eaafa3cbe2554b308f44a7eb3",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "chapter",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "62ef334f7fdc6560f8cbd73241c2d2c3793c31b9fe154f04094bef9b2982d845",
+      "reply_sha256": "f6faff5609705983b8e417bb46babefb9bbfc0c25ea398cdbb693622b7f38a4a",
+      "prompt_tokens": 690,
+      "completion_tokens": 54,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c0835d2e157e23eef1ad881bcfd2cd004e238ebe90b6c3229b04898da05e529e",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "chapter",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "5ef688d7b21113647bd4b469ba29e7908bf4b1410b17e4024508609147001183",
+      "reply_sha256": "0841cb81f6e2e3de5b8199fe577310b625d7a7b45d4ffd58faffdc243274f95c",
+      "prompt_tokens": 690,
+      "completion_tokens": 54,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c0835d2e157e23eef1ad881bcfd2cd004e238ebe90b6c3229b04898da05e529e",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "crossing",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "c774e46876832fb97abae08d7f3c09e4e5b248a29ab950f2e1654d1e4c773027",
+      "reply_sha256": "531283307cc21a0e469a5e00772c4727c23bf8177f3d53660924950691d7c940",
+      "prompt_tokens": 684,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "315aa38cdb935056b25fb39eb68382725769ebaeb59965b66259eb4a08e1c3d6",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "crossing",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "f51f8f001751ef94e3e6695361d77dd3e7455329a6012bb416894c34ebbcc34a",
+      "reply_sha256": "115fe9a522e0bfcbce4cb97c1d919f159d7867ce31ea95ecc4c52ab4ce238f68",
+      "prompt_tokens": 684,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "315aa38cdb935056b25fb39eb68382725769ebaeb59965b66259eb4a08e1c3d6",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "depth",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "f063c25926e83e714b8f4b6cf3cde05fd65be54091208a4427b82b6e5111ca71",
+      "reply_sha256": "0b31b645b174a64e81eb66bc3be82e4a1fa12f89ddd8980f8ccccaaf650d6310",
+      "prompt_tokens": 678,
+      "completion_tokens": 55,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c24862ad7fd242adbd8096c796e34f740b46c84e1344d801a4be61c4604fb423",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "depth",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "eb7168680acb80b7b24546f3c77c1972b485186ac74f7db0fb2d9ffae6c7386b",
+      "reply_sha256": "5bce4cf04bbb24b0bca25470ec9a7105af97049d2ecd4659455d2458ef8c2a91",
+      "prompt_tokens": 678,
+      "completion_tokens": 55,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c24862ad7fd242adbd8096c796e34f740b46c84e1344d801a4be61c4604fb423",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "bouquet",
+      "condition": "fn",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "e6016f0c56e0bb0d682a61de4ba21f4dc769ab63496f04625d89fc66c20305fb",
+      "reply_sha256": "e390daf8dbd1763149504bcfbdfe44eadbd1793caebbd9fc2cfd404c1941bc6f",
+      "prompt_tokens": 678,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a7b84d6205167832732283520eafd08ec04c6e248da4af12a904693cad23f2ab",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "bouquet",
+      "condition": "function",
+      "family": "conditions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "cf257580367d5d4581b3426dc90eadfc0978735f304f17fea20f9f675c33394b",
+      "reply_sha256": "d88b66cf1c7209fc7eeb412e65363c03fceed5c9aef1444cc1202abf3a97cd3b",
+      "prompt_tokens": 678,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a7b84d6205167832732283520eafd08ec04c6e248da4af12a904693cad23f2ab",
+      "review": "codex-adapter-independent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "chant",
+      "condition": "fn",
+      "family": "loops",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2cee6850f78ca831fa1f48d2cf4f239ba67fa27a9a844f5f7e486eb4ad8fe9f2",
+      "reply_sha256": "2dbb8110c5116890a7b5889d7b1116a0efb12c393bc197ba75519bff33eff133",
+      "prompt_tokens": 695,
+      "completion_tokens": 50,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "2b8d58b62552379a66183deb71dc68c746ca3f50f168fe0cd422a6dec33b3ef5",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "chant",
+      "condition": "function",
+      "family": "loops",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "7e4ce15b68a02e4b81ab6e88a985a0522778c4f63e9520434e39f8bd7f02caf3",
+      "reply_sha256": "56aec829d0877956d048ee77bf259342886616280af2fb7c48eb447c0ccf839d",
+      "prompt_tokens": 695,
+      "completion_tokens": 50,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "2b8d58b62552379a66183deb71dc68c746ca3f50f168fe0cd422a6dec33b3ef5",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "clap",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "41e252f7eac95583d86ade78cf40b3787c58749dd616aebd189618af3f1a23c2",
+      "reply_sha256": "83284cf21e17dcf2c69db75a4c5453cddf5f4ebfcfc808d32aa7971cee84e2ec",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7d888e3f5fca352045ae4f64028fefdb1665650cbac29581eb0a24e7e66d7534",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "clap",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "73d5d6801b21f9d486c4ed85727e358302b6f4dd173daaa15eeb539032de1511",
+      "reply_sha256": "3d23e19e6a50bed48f75c76c6a90470bcf4a22fad704857d095ddf6407bc870a",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7d888e3f5fca352045ae4f64028fefdb1665650cbac29581eb0a24e7e66d7534",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "folds",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "0848f5d13c21eea8580f3af25a2845faec394ae98e2e1d41910dc3986236b50a",
+      "reply_sha256": "dfc73da8d371c42365b5c9424dfbfa418e152a6cec0a1ccdc5d696e303b6f581",
+      "prompt_tokens": 683,
+      "completion_tokens": 47,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "ef70f30efbfca4fc17d98d09839dc6bef45acc0e903cf4500f3c525ccb28475c",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "folds",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "0ee1de373b421d48f024a567edcebd3ce1065984c1c9084126f0ddb9f60ded42",
+      "reply_sha256": "0b3e78ae0b60d3f24643a3267c6bbe2ec469f5d43a4823b352101b944d76f059",
+      "prompt_tokens": 683,
+      "completion_tokens": 48,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "6fb257f0b34848f04cbf7278fb476b540900da231759bdd75bfd8dcd99f72826",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "watercan",
+      "condition": "fn",
+      "family": "loops",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2699afbbb99b329f784b3e8ac6b23bcc0facc5b1eade0c62cb024b8f0d898d1a",
+      "reply_sha256": "a834de3a01047ce9cceff0ec23c6c8a15b266a572036c0c664ae71e3feea75aa",
+      "prompt_tokens": 704,
+      "completion_tokens": 52,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a723bbd19e8d5a1bb4ee177ad3f623dc82ce641fca0abd0c555333adbf741e37",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "watercan",
+      "condition": "function",
+      "family": "loops",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "83822e5ad8b575c4515db0abd9c34da31619673ab45ad60eaa5952e0c6e25792",
+      "reply_sha256": "2366d74012b09128a5ae8c12b2f872f6972e78a84e3d5bc3a8fcfc777882fe25",
+      "prompt_tokens": 704,
+      "completion_tokens": 52,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a723bbd19e8d5a1bb4ee177ad3f623dc82ce641fca0abd0c555333adbf741e37",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "hatrow",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4d7ca6d8cd03e8a17380e44bc17b64338a46d217ffe2ef7d76e23cd0878fe66b",
+      "reply_sha256": "e4a1528194aeed6c0300181caad2b7f196a9fd53659e08378d8403c90a8530c1",
+      "prompt_tokens": 697,
+      "completion_tokens": 69,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "0b732bb1e3350db7bf536d789d873cc67ed3410f2b75a7ae50a41c91c9a6a87b",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "hatrow",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "267ab7026ca2a129addbe43c456654d0c10937308bcbe1f9b2bf7cbad137ee26",
+      "reply_sha256": "85e58854d734ac5cd2c96eb6ec602a09a1970ee64f3a7b94c1b4fba089813109",
+      "prompt_tokens": 697,
+      "completion_tokens": 67,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c5aa323b5a283e3e31087e8ad26588f86ce4c7334305c880841395d09ccedb46",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "hillwalk",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "d7395b0b66def026c384c856d86a45d549044f2e058965bd72eb6cd9135ae950",
+      "reply_sha256": "6c8aa92707c81425f2c2e9392461a266d2fbe50c8a56d556f4ea28d82920a894",
+      "prompt_tokens": 703,
+      "completion_tokens": 76,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e9993e968f1901d04f4ae1c338fdf3de63def1e5cf40365181c8a17e6c1f8975",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": false
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "hillwalk",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2bcd562dd75063acfefd8c78cdf4c4d4d8e959cc9fb5415427efd32675c04fd0",
+      "reply_sha256": "243b7f3895637830c22779acaea6f90f6573c777e799c41ecb9a29235844213f",
+      "prompt_tokens": 703,
+      "completion_tokens": 77,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b217797e8db3ae960dc289b03bdf8d08d58a8b9f5ee94a88b3a7f1ec84a09114",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": false
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "freethrows",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "a97d0ade5592364528afc842ea3b1e4852405b8deb22d15daaafa14879f21bd6",
+      "reply_sha256": "89cec9139f54ecd5b8c0f716f86eb53027fb184c7b97c635642e1b31ff556cfa",
+      "prompt_tokens": 690,
+      "completion_tokens": 151,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7b2fee0155a65a37b6b23dae833fd415e68f9178bfecd0c87947356f38a1b790",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 250,
+            "replace": "= count +",
+            "start": 248
+          }
+        ],
+        "source_sha256": "ed5b1e209ce318950992551e6fdec8d7eced75c4a91427cc7ab9cb67d7e3b1ae",
+        "review": "sandbox subagent",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "behavior_review_pass": false,
+          "passed": false,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": false
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "freethrows",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2e38ffd71f1131295aeb7cbd5dc1d3f2d41e06035b37e7e94caaa852b5380034",
+      "reply_sha256": "861099de1018186ada628276fa615e829087dd8f1369912aa43a8a062e3669e1",
+      "prompt_tokens": 690,
+      "completion_tokens": 105,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "32403127939e0e954753016768fbb8b36064bd746c1a511d9eb217a048c8d979",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": false
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 173,
+            "replace": "= count +",
+            "start": 171
+          },
+          {
+            "end": 321,
+            "replace": "= count +",
+            "start": 319
+          }
+        ],
+        "source_sha256": "13018ed336c66b150693f87994cc76261a2c24f77b253a9bb876c1a239a66589",
+        "review": "sandbox subagent",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "behavior_review_pass": false,
+          "passed": false,
+          "names_match": false,
+          "signature_review_pass": false
+        },
+        "passed": false
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "seedtrays",
+      "condition": "fn",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "db7615b72795c63b542a293b2141d6e62b0825b5661955c80fc741c121345b66",
+      "reply_sha256": "06cf59e13415ab1b992723bd59cee7c922de2b7b33da1be29d4836de1a8bcf29",
+      "prompt_tokens": 720,
+      "completion_tokens": 59,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e3a84c10c207b189af01666de2b32e1c15db602b9f874c78dad500299de47728",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "seedtrays",
+      "condition": "function",
+      "family": "loops",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "411d22c176bfbd2fb2b10de9b30dc3f70d6b5ba39e57fb295d3e8b61b6bb30da",
+      "reply_sha256": "3757a6db9b4e7ac4224080298b9f22caec8601378adea1b993cd607b71c722c3",
+      "prompt_tokens": 720,
+      "completion_tokens": 57,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7b8ba7e00aa013c6c1e551876adbd8406be9bd264913cd4a1741e1ea9dd44584",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "behavior_review_pass": false,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "league",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "fa54db1e99eb1d7f83de06bddb043bc680792578cc5e704de94f3d65137a9cf9",
+      "reply_sha256": "06e1300be7a5e0ac2a3285b3d6a94ab2104ff312f6defd4e2e7e35860b9963c5",
+      "prompt_tokens": 719,
+      "completion_tokens": 62,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "1420f09f0537bc14baea0de9caa66ec7962d18eae1347a91b6a920a333e97d73",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "league",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "120a523d512b5719818f29179ea68612ac4da4234132d7d673980d5527ad8b97",
+      "reply_sha256": "27b164ca006778eec673dc4ec08811cd08612b636729f24c6994c4ad5ae90c02",
+      "prompt_tokens": 719,
+      "completion_tokens": 62,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "1420f09f0537bc14baea0de9caa66ec7962d18eae1347a91b6a920a333e97d73",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "woodshop",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "bc86e22c92c44506de9c120eeca1cc69e450722e85127f76bc073a8f0628b59a",
+      "reply_sha256": "41246022076e770c51e2d503b67baca1776ecc987491c0d3de88d08da09fc909",
+      "prompt_tokens": 714,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "3eb804e3f0397a8073ee922f569f5a87e651dfe05bca59fc24d2523050955e0b",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "woodshop",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "bcc72a4fa6e819d6c7977271436ff3c3f9b298ca71ebdada2d1987d04c2b16fc",
+      "reply_sha256": "de0283ad9054bbaab0d75f9a3bc98b30090b125de764b2781a0988eecca2d72f",
+      "prompt_tokens": 714,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "3eb804e3f0397a8073ee922f569f5a87e651dfe05bca59fc24d2523050955e0b",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "daychange",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1d36af9e0a80cf981aaf2f985e5974b1ad785d480c3dff13cce6b3dfdb801ae6",
+      "reply_sha256": "8e7335dd51fb7c5ef8c9dc3174bf156552ec576f0a022fcb017eac00e00dc474",
+      "prompt_tokens": 716,
+      "completion_tokens": 60,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "60d9159f0aceac85e8527003eb494ed540878eb3167f6cb9ed4f371fec92c5f1",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "daychange",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "3c7b08e2304e63facab0b7b07b0fc2decc6c01b5a2680b9a55b9dcbb2321f109",
+      "reply_sha256": "97f72021c58ec521fa6b63bf5be42464397a3dcaa716931681b493d0a1c899da",
+      "prompt_tokens": 716,
+      "completion_tokens": 60,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "60d9159f0aceac85e8527003eb494ed540878eb3167f6cb9ed4f371fec92c5f1",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "billboard",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "6b1c2b139d808a18c78b0b633a784b6d8b73018663937dcb7917412c9302f2fb",
+      "reply_sha256": "fc195777c9c90808b194c2d970f65049ad0548f3b56521c617bfc553ca0be0fc",
+      "prompt_tokens": 692,
+      "completion_tokens": 40,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "2a1e7305a2d5a6bdb8775d212e5cda5b846543ff26bcc6434316b2efc6bedddc",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 64,
+            "replace": "text.replace(sign, \"&\", \"and\")",
+            "start": 40
+          }
+        ],
+        "source_sha256": "abbd62e1cfe139ef61624d47ebe32f389e957ec9367a6886ce2b9d79f6fe2f6e",
+        "review": "sandbox subagent",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "helper_signature_match": true,
+          "helper_directly_called": true,
+          "behavior_review_pass": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "billboard",
+      "condition": "function",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "9ffe239073f0862b854bf2bfa6b3d634e133366fd77c277f7c24ba2928319c7a",
+      "reply_sha256": "d5a9b5bcdc6623e830e46489df9f961ed69af804a7edd9ebddcc7ccb0ffff3c3",
+      "prompt_tokens": 692,
+      "completion_tokens": 73,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e69bb217b6d51f8b3ae696895eb06383a3e13e7bbecd3799e8376972564bb688",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "coinflip",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "31f3339b0dc315d708bde7be0b168686a763bddfb8c6ec824450e4725b0728c5",
+      "reply_sha256": "33e2f09bc69d844a06eebf374aa8904f6a9285c68303a8000930cdf0bdcf6cce",
+      "prompt_tokens": 709,
+      "completion_tokens": 91,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "cec34a267604a2051a9d3ab3d4419b8f8672fdd670f832ca9e634899ff30e748",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": false
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "coinflip",
+      "condition": "function",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "e5ee06c74dfe35a83c781204901e40bc7a324605ea431bfec00cc0ae179b7c59",
+      "reply_sha256": "88939927f9133a99faec4e15d0d4d33f61c13bf5b862296ba1037287dbec8c84",
+      "prompt_tokens": 709,
+      "completion_tokens": 91,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "cec34a267604a2051a9d3ab3d4419b8f8672fdd670f832ca9e634899ff30e748",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": false
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "crossword",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "664d1826086b3e747fde51a5bf65056143b9beb58a861264a7b782b02fa4af16",
+      "reply_sha256": "9750ab3c6db6f221491e7f43ba588839970fe05913e3e2fe65b9c5d4f94d41a7",
+      "prompt_tokens": 713,
+      "completion_tokens": 72,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "ccfecdb0d2029a634db481dccef67a32faea354d9676ace8fe0c99d59c80b17d",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "crossword",
+      "condition": "function",
+      "family": "helpers",
+      "passed": false,
+      "status": "withheld",
+      "finish_reason": "stop",
+      "request_sha256": "e908350fe750a5124857395823dddfd8425fd8f7bc05fd7dff5c692b755b4d81",
+      "reply_sha256": "3b2db1f6e9dd01cf7409d11878b51f17fd1466da21c8c18d7921948c375af7e9",
+      "prompt_tokens": 713,
+      "completion_tokens": 69,
+      "javascript_drift": [],
+      "holds": [
+        "declaration_syntax"
+      ],
+      "dialect_error": "unsupported quote at offset 110",
+      "source_sha256": null,
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "reason": "Withheld by the declaration adapter for a single-quoted character literal. The pure helper is called directly but the source cannot be normalized.",
+      "compiler_only_passed": false
+    },
+    {
+      "skill": "writing",
+      "id": "donations",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4850cfaccc3bfc90d6107c9a5a0ecf0b1003c2231b4eb26ff4275e5a940ff7ae",
+      "reply_sha256": "f85d833dde440fa15ccd296d726fff7fa087252d654d158acf6675277a62e3ab",
+      "prompt_tokens": 713,
+      "completion_tokens": 67,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c5dea812f6aa50b7453d8b49f0b88bac24033f6fcd3d2973ceb25d9aee3c52c4",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "donations",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "908ded1859d12350afac77b0cae1aac197f29dd4af0ccce1527cbfd82bb57e1b",
+      "reply_sha256": "ba3dffd41668fc510e3eff8e67a2e5acdea772fea05e968ed528c655e27b7702",
+      "prompt_tokens": 713,
+      "completion_tokens": 67,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "c5dea812f6aa50b7453d8b49f0b88bac24033f6fcd3d2973ceb25d9aee3c52c4",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": true,
+        "helper_signature_match": true,
+        "helper_directly_called": true,
+        "behavior_review_pass": true,
+        "passed": true,
+        "names_match": true,
+        "signature_review_pass": true
+      },
+      "compiler_only_passed": true
+    },
+    {
+      "skill": "writing",
+      "id": "birdcall",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "8cd4b802389770b8b8d44585f5fdc1f5d48b624e2ff83850e8f59fa4a4e99af6",
+      "reply_sha256": "4385b007772b3e95eaf09c9a6ea1ebcd9ca1544449c261e35a304acbd3ba97cb",
+      "prompt_tokens": 701,
+      "completion_tokens": 52,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "366e71557428ed7d0184a6e6650957a8e6cb86843c9e94c4859bb0d58c979522",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "compile",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 59,
+            "replace": "text.join([sound, \"-\", sound])",
+            "start": 40
+          }
+        ],
+        "source_sha256": "249cb66934aadcf963a1e05ca43442bac11feb693861befb8875d6803b314172",
+        "review": "sandbox subagent",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "helper_signature_match": true,
+          "helper_directly_called": true,
+          "behavior_review_pass": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "writing",
+      "id": "birdcall",
+      "condition": "function",
+      "family": "helpers",
+      "passed": false,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "8daaeae6f7f84c29283960d73b6f45f75f24690ff447f04494193822471a26f1",
+      "reply_sha256": "1a1d045c1e71e6b676a00cf387f6e4f76d0769c2d7ec32ae9806abe05cf071c9",
+      "prompt_tokens": 701,
+      "completion_tokens": 52,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "9ed1236f63ac5dd3bc99aa59c9d0a106cb1205d5fbbfe0085c923aec5fb232ca",
+      "review": "sandbox subagent",
+      "outer_fence_removed": true,
+      "compiled": false,
+      "targets": {},
+      "saved_inputs_passed": 0,
+      "saved_inputs": 5,
+      "requirements": {
+        "params_match": false,
+        "helper_signature_match": false,
+        "helper_directly_called": false,
+        "behavior_review_pass": true,
+        "passed": false,
+        "names_match": false,
+        "signature_review_pass": true
+      },
+      "diagnostic_code": "parse",
+      "compiler_only_passed": true,
+      "compiler_only": {
+        "edits": [
+          {
+            "end": 59,
+            "replace": "text.join([sound, \"-\", sound])",
+            "start": 40
+          },
+          {
+            "end": 121,
+            "replace": ");",
+            "start": 120
+          }
+        ],
+        "source_sha256": "619baa94b904fc08ed13eb65ed42d656fe6cde76f5d998a40f71dcd4b8932db5",
+        "review": "sandbox subagent",
+        "holds": [],
+        "compiled": true,
+        "requirements": {
+          "params_match": true,
+          "helper_signature_match": true,
+          "helper_directly_called": true,
+          "behavior_review_pass": true,
+          "passed": true,
+          "names_match": true,
+          "signature_review_pass": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "ribbon",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "5d5fc14c960b92f3b89318ae8424b21c7c6f33de1cc8ef9b580acfe5e2244032",
+      "reply_sha256": "d679033851f7d9ee7ab7d7f4591fa65c81ba3b51fc850d2456667558709197cd",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e0b3c4b872c96a67dab25df5f6c393d73d83a4c34f9ef83979cd4ff37a8c9498",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "ribbon",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "06b39d9285d174f565f57ad924bd1742ac7b59294dad6984a254ac05d3d936cd",
+      "reply_sha256": "753adec27aa5215d0f11afe15309d6ee831253c30f859a354148f0430d38a131",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e0b3c4b872c96a67dab25df5f6c393d73d83a4c34f9ef83979cd4ff37a8c9498",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fieldguide",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "e54e890369fe90e7528d9f438864cb36d4d4c7c8263cb14c79c825eeab04c643",
+      "reply_sha256": "d91b87c5142b8eaaa63243ffdb2df29a6affd09acacebb6cff27de623b2ad34c",
+      "prompt_tokens": 665,
+      "completion_tokens": 34,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "60be620216e4c067e4cccaa02d86f181cf80f6a5f1079f99370c9788f76dc3ae",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fieldguide",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "ede6be8c90958aef4110743b112f75f4f572862388e8dc6d120ac2080e82a5f0",
+      "reply_sha256": "bdf55e8073d7d7ac5f156e8a53a5c2cc041d33bd2faf316c39b7d900159d004a",
+      "prompt_tokens": 665,
+      "completion_tokens": 34,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "60be620216e4c067e4cccaa02d86f181cf80f6a5f1079f99370c9788f76dc3ae",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "airway",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "9777a3658aa7db3dc4c714c0d1f861f5367f2c50c786fbb1d4624c2d5717300c",
+      "reply_sha256": "79c5905772076701804d2c73bc663a2cfc64a92c6b982f75f239ca2cbeced10a",
+      "prompt_tokens": 662,
+      "completion_tokens": 31,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e438fdc5b3175689bc8097c93805f309dea669812b413126f351b0d7c15f83f6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "airway",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "d6780672509622dde1415c79d68b456ff1483400b06237b37bf12f5f2963de20",
+      "reply_sha256": "2208ba13a47f78d46f7779d1e36129e00e8081ae21de6a39b17f5e97d69c1764",
+      "prompt_tokens": 662,
+      "completion_tokens": 31,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "e438fdc5b3175689bc8097c93805f309dea669812b413126f351b0d7c15f83f6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "catalog",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "f64978ff18fd4a5b1d4372c5f85002c72c75736a2f1f998e307adafc8498812a",
+      "reply_sha256": "5a40c7573a08e7587d52e7ad1a58b22ea5a4abc225913a606c1458d46a80ab6d",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "6f5fbe05f8f7120bd535c83c39192b5e2027d7e34f41289e1fe8cad91bebe526",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "catalog",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1fb640a6fe77a6c8c93f9984b93afa26c8ab3f2f47b162158ca59d32568fcf41",
+      "reply_sha256": "01aacec3b0403aed31a9d873ceff45577364aa9bd4b101a4ec44c3e635fe416f",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "6f5fbe05f8f7120bd535c83c39192b5e2027d7e34f41289e1fe8cad91bebe526",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "recording",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "77a9f3ad82fb5a22150de2e6fc3fe22589b78717d245e3415fbbfe1f00e4a34d",
+      "reply_sha256": "859746879cba61682e054ab75f17352dc6d83a79e97ee5ee723ef87a4eb6cfeb",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d0837b4523bd4e62c9a9d7a02cb8412addaac560321d77478cd353822d96a1d1",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "recording",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "dee8b24e98414f10afb6198a7be6b3bf5944a4bfecfe2b404ed6146967ca3052",
+      "reply_sha256": "0353144ca0486e48958d7da067b3e2a270760d6367c46a6caa98d88c9eda1e3b",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d0837b4523bd4e62c9a9d7a02cb8412addaac560321d77478cd353822d96a1d1",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "spine",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "bf8166d8868de51d5fbe0a86a402dc2999421d72b0a832c01d63cb28a9ec7fbd",
+      "reply_sha256": "6ee178bf2833d895ac4f7c906c7f98fc43674e953c2fc5c4d61dbeae9276325c",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d056abff72ce9ae1322be3d0caa1fae95ec75deabef23efe4a5389f0c3e6965c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "spine",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "7f835f5ad0986b8634b29e71216fbeb9a6a1bf033abde39aebda033675736cf2",
+      "reply_sha256": "ae165eb4f61123abefda1f8bda1f8fa3ffc9fd385e1274228c0f1c0af84c8282",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d056abff72ce9ae1322be3d0caa1fae95ec75deabef23efe4a5389f0c3e6965c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "exhibit",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "480320dfa2fd81d7963cf140b139b2c23b0d377b87bc7f8937f4fad63d7698ed",
+      "reply_sha256": "22d5faa0c9e4240d1444e383bce29ab713ed047d9755e342f5c7d681fbd811de",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "931411ee7f90da82a44a88e7d141d550c51decfaff6e04a36498b548fc0d651a",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "exhibit",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "09d3692fbec55c9a82d2a3706cf7e54f029d87bc9a2d8f88dfd90f2cca07ad0e",
+      "reply_sha256": "386b6482c31bf6b6a31a71cce1e017d1888eaeec1316bb7c558f1bd45d562282",
+      "prompt_tokens": 660,
+      "completion_tokens": 29,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "931411ee7f90da82a44a88e7d141d550c51decfaff6e04a36498b548fc0d651a",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "mailbox",
+      "condition": "fn",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "c3dc7398d31a33968d04f6e627b3d99f2963b6fd2e84d197aadcf192c2cfb8f6",
+      "reply_sha256": "541357ef69c17e06666431d20592d56c38604fa92ac10c6b2cb38017b7990ce4",
+      "prompt_tokens": 659,
+      "completion_tokens": 28,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "92dc259cb2e5ed7c4a0f37ad174694a84d2885921aa40f7687eb4888100bed65",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "mailbox",
+      "condition": "function",
+      "family": "labels",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4d28a995a249260970449274d620341cd473f4d82e886102b9196aa9146ef93d",
+      "reply_sha256": "2c5fb751ada8d963e239ab6575a2c87c36ac04bf65175c5d85947d90dc03a3ec",
+      "prompt_tokens": 659,
+      "completion_tokens": 28,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "92dc259cb2e5ed7c4a0f37ad174694a84d2885921aa40f7687eb4888100bed65",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "loom",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "00865c89a05e4be08c5126ccaf71df2d0ac4efc7cc0bda2a8f3bdaaf0c7cb189",
+      "reply_sha256": "074bc8e1aa91a3ce2eb39673003054609df844d66689144050461fce6ba028ae",
+      "prompt_tokens": 668,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "4b548b329ec20c6d592213d01c150c8c999ce9384087410665422181d10dab19",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "loom",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "513caaff73a47e345292b73b1686efe7c491826983970cfacd06dee754bed858",
+      "reply_sha256": "c23ffbe6cb946dce87f5a91b787e7f2cef301736e8f1caeabd2c03403bfa6380",
+      "prompt_tokens": 668,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "4b548b329ec20c6d592213d01c150c8c999ce9384087410665422181d10dab19",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "playbill",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "807a526e4e7c922f5c921a521157d59b3be8bba4312e83891a31747513ca3497",
+      "reply_sha256": "176600edb42aa9494f1bef25085f06bbfb5b7fff3d5d9229f0b91021d1487239",
+      "prompt_tokens": 663,
+      "completion_tokens": 32,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "980ad1d526ba00f61b69eefd71a6054875438574b498ba403602e0540c4b0e74",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "playbill",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "b92657586013909d4fb37f83b695437279bea44a45d9b43057784e9dd6e97607",
+      "reply_sha256": "00c734b2acd9dddc9f28cf998c740827e0dd3226bb8cfa0867b5a484dfe31fa4",
+      "prompt_tokens": 663,
+      "completion_tokens": 32,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "980ad1d526ba00f61b69eefd71a6054875438574b498ba403602e0540c4b0e74",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "backlog",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "ac8aa0dedf35abd7faab8d70390b8411466dd1245c20996e621f1bd1fbb3eeb7",
+      "reply_sha256": "71ffa398251ee00ec149e7f8a5db13316265ec13077ff85a88aa72d9a26b5116",
+      "prompt_tokens": 670,
+      "completion_tokens": 39,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d12fc0d5044fe4b32e74c8ab98566f49cc30b24a923c5815aebfe0db28bead6a",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "backlog",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "3c5e8fa05a585eb58c84c036114541d3edc9af06bc205b274b6c2aba906e091e",
+      "reply_sha256": "b3f693bddbf295eec31c4f8244f1f4a8f01eebea0b1cd912a492e8f0877159b7",
+      "prompt_tokens": 670,
+      "completion_tokens": 39,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d12fc0d5044fe4b32e74c8ab98566f49cc30b24a923c5815aebfe0db28bead6a",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "byline",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2fc4b583115329527b43cd1cf738ec12bca8982d6a77f3670f3d699cb9e263ef",
+      "reply_sha256": "68d4f5b763c67d5999b25e125e1f91263cfbcb03c4ee58398c04be0c8ed64bbd",
+      "prompt_tokens": 668,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "af270e44da063718523dbd8a4c269c4b5915a1fc774a715b9bc3a467d9f9f2bf",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "byline",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "6ed62a98d3eee158ca8ddd96416e2e63ee582744136a82cc550dd4aeef9b2e50",
+      "reply_sha256": "0a04376830e061094a6aae2531913f62a4a3c2b1afcc7d13e67e417c85dd3264",
+      "prompt_tokens": 668,
+      "completion_tokens": 37,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "af270e44da063718523dbd8a4c269c4b5915a1fc774a715b9bc3a467d9f9f2bf",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "hourglass",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4a19bf83c753e4d1a4f9811768de50569825ba7589da04f9b8ff028c25a642fd",
+      "reply_sha256": "8a9b2708fad5bbed9630474a39758c6ec622eb501320ba7f90b4dfe2bb3bebff",
+      "prompt_tokens": 669,
+      "completion_tokens": 38,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "bd668a832916b98d0521b91f16c7b24bb57ca1d895c8b4184c24a578bcc03083",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "hourglass",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "510b569d4f1850c5fc072ed4f9cfe24afd963328bae28f2c18dea504d116482f",
+      "reply_sha256": "7318d308ce62d98f748fb5573c123241a98d10754104d08cacf3255bcc320444",
+      "prompt_tokens": 669,
+      "completion_tokens": 38,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "bd668a832916b98d0521b91f16c7b24bb57ca1d895c8b4184c24a578bcc03083",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "wardrobe",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "b79c6dac006d778cfd1b16925bcff8f4321c094b5d49838639b8499356cebf1d",
+      "reply_sha256": "cd40b950ccb96372fb960e11ccd7912095cd5536c1fa769913069c9f274fa96f",
+      "prompt_tokens": 669,
+      "completion_tokens": 38,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7c05c638fec4347b8c49e05c514e7072204693cc42f5d9cecb31405d99e7c8c5",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "wardrobe",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "84f057b663422478d9171ffbc80c985eb7b38f4dd88f7566188e9a8f56dcd2f9",
+      "reply_sha256": "a295e843b7530756d658dd40f51121aa5410254399eceb9876e0d07c4109a595",
+      "prompt_tokens": 669,
+      "completion_tokens": 38,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7c05c638fec4347b8c49e05c514e7072204693cc42f5d9cecb31405d99e7c8c5",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "echoes",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "b4fa9ef576a6ff86f859963c3ffccd21eb71cccbee7950a39673f2209cd76a61",
+      "reply_sha256": "7b95d615bdcb9f084a8be038df0215d16825f0ad0087c9c46d8394876d938f8a",
+      "prompt_tokens": 658,
+      "completion_tokens": 27,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "f8945bf65e79792823513531fae8d0ea432c007232006df3d52fe2d5c92450f4",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "echoes",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "8a867472dc648ea110ecf90f52e300250d078f949cb915e6145a4bcc20dba409",
+      "reply_sha256": "6bc37f97e5cd21fb3ec91082652d8b2f99190a379c1258e6839c5cd0ad79420f",
+      "prompt_tokens": 658,
+      "completion_tokens": 27,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "f8945bf65e79792823513531fae8d0ea432c007232006df3d52fe2d5c92450f4",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "orchard",
+      "condition": "fn",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "9ec9eef8435d09fbb5addb39e888ac9680d73f7e99bd30bea0cbcc92ce20ff4e",
+      "reply_sha256": "10d4a2113e0eb1013afbddd79329574ab1a8db149cbc44ca0e06c944b5074cb9",
+      "prompt_tokens": 675,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "8935a002fc158266946b8897b0e6eaa0f7166d0562fb4c543ce97941b6875e2f",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "orchard",
+      "condition": "function",
+      "family": "lines",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "f2765da6bbd5153f56dc9179f22e99d87ec2f5ffcd638a4c604eb7b7c88504a3",
+      "reply_sha256": "08149283cef6d6816d522e6cb3a8a59ad86d519b3b4cf4d04a85c9c373cc7faa",
+      "prompt_tokens": 675,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "8935a002fc158266946b8897b0e6eaa0f7166d0562fb4c543ce97941b6875e2f",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "laundry",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "967c24d06088913f29683d346e4fcce46c566b9ffae2f22d0d3bf8eee44bd29f",
+      "reply_sha256": "a053b2d2eb9810f5df4c877b87cf8401a548b42d2190457c2fb5e2cb0b95318a",
+      "prompt_tokens": 671,
+      "completion_tokens": 40,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a58ef9621bc5c67f4d333648dcf8ba0611e65407681ee30d6ae9892cd2681ba6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "laundry",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "92d5262e3e437a1ef90fb9135b2504b69ed3148834621b43ed7a4965d3909750",
+      "reply_sha256": "7dd0c460d0b3d719ecbef014dea47b63538206bdd49344d376c968dc1182ff8b",
+      "prompt_tokens": 671,
+      "completion_tokens": 40,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a58ef9621bc5c67f4d333648dcf8ba0611e65407681ee30d6ae9892cd2681ba6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "lighthouse",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "235c187d74b04a132ddb9b68e8b6f919fec675a0c54e42f66bf4ef9d780c6d9c",
+      "reply_sha256": "dbd8c4abbf9ec7cb81f2cb1e9a950cdf9b0a497a678af93fc0823431b7c764ce",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "168e0c0c943c51e3002f5a9c640dc5ab88cff5fada7443eb7e0c81c46646acd7",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "lighthouse",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "a3f2ce256aa82b29eaf80772f6dc1f2142a61dadaeb57fbe9b361757ea637221",
+      "reply_sha256": "abfd8aded7a1e8669d1ee2ce2d82c1e927ba761ecbba26261ea7f818b69a084c",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "168e0c0c943c51e3002f5a9c640dc5ab88cff5fada7443eb7e0c81c46646acd7",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "crane",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2832fa368de80e536cb7d9d37ea474247afab72616ba1be5d46fced45c864919",
+      "reply_sha256": "ff7fe41e55e43e183189f8b44410092b26f9d4d8992e2247e7a03bd78d90e226",
+      "prompt_tokens": 672,
+      "completion_tokens": 41,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "5bdc1a0f955461eabc86098c349f4da25411795a69fc76641a0373b1bda4e6d6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "crane",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "59095a2fdb0be2ab4016aa4e633083fcfefd7af0eb5f58d4f957a09412417507",
+      "reply_sha256": "25286d47bf3c3800f1c908effb60f469de031484cf6282d371d4f9e1b5488401",
+      "prompt_tokens": 672,
+      "completion_tokens": 41,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "5bdc1a0f955461eabc86098c349f4da25411795a69fc76641a0373b1bda4e6d6",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "archive",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "a0f4b9e4243ae7086a29f19c33254de62ab3099503956a58290125173707c726",
+      "reply_sha256": "c816e810c662a8ddfaa84b56271e59a60128cc63541579bb26c660c0830bd48f",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "3b4e84cc5f3519d6e099549c8ee915f634374bc17014fbd230c50ad0142b0161",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "archive",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "61c2562b0746251324787d6f15e32c7254cd7d3f8598af4fb9d6c53a2328e371",
+      "reply_sha256": "30a3f5b05e8f741362ee28539248fb9ec194f3a3df00205b324ae6d8cc081dc8",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "3b4e84cc5f3519d6e099549c8ee915f634374bc17014fbd230c50ad0142b0161",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "paintbox",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "56b7e99b1cb887f1928dc08f60e73f4915b4f613a010a67b0ff76d45189c58d1",
+      "reply_sha256": "4bd02beda4b7d1bbb5a53ef096816dea11f83f46f308598510e135b8d013e843",
+      "prompt_tokens": 686,
+      "completion_tokens": 55,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "9a4ec8847c46c936dcca69f57d0d09c2cf40611655bd76e1eb1b3b6b99541d96",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "paintbox",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1d7f8a7d9f7892e1240a916b71043565562bb66d6d0824190a04d4d06f62ea0f",
+      "reply_sha256": "19164a6e8708f8e57225b1b894132962a00fc56ad08f21f780ca4b7dfc60b5e8",
+      "prompt_tokens": 686,
+      "completion_tokens": 55,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "9a4ec8847c46c936dcca69f57d0d09c2cf40611655bd76e1eb1b3b6b99541d96",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "relay",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "049dcef8c67813969b7701157ee99dd2943685bb00f479af577274a0c1e07005",
+      "reply_sha256": "c0212993505865842bd923a5368908efb04ddb6889a94da5b613e5465de86a05",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "bfbe7f831acb6d0fdda8f3039c4f9bcd188c8dace1466c7cd1183f27a9e1ac3c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "relay",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "6a5d93990652de820f2c456fd9ac7db8e9565584467896b8da6f7d3ccc377015",
+      "reply_sha256": "8d27ffee092529d1408cf656c4a9d2f89d0d9eb7928b995d55ab9005dc10b35a",
+      "prompt_tokens": 677,
+      "completion_tokens": 46,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "bfbe7f831acb6d0fdda8f3039c4f9bcd188c8dace1466c7cd1183f27a9e1ac3c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "studio",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "cea38fff2a03bfeab2932e01bffee21a29b6b777d63e777714bf28addc2858df",
+      "reply_sha256": "03c9ece5f67a717ca0d86e9bf18b87ba3df456148725dc6ddfd289cca587247f",
+      "prompt_tokens": 673,
+      "completion_tokens": 42,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d1b7ef7925b83ecfbe3aafb1e673a500be76bb2dd2ec4e37f70ddfed3a76a286",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "studio",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "228c062ce8a03dae057535b0afc0e55450d141917adf4acdbac59884802190de",
+      "reply_sha256": "fa30b59d8dea94be9154bab21bcb3b3f0ab5da5521954c4a33b5ffb64b89d5ca",
+      "prompt_tokens": 673,
+      "completion_tokens": 42,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "d1b7ef7925b83ecfbe3aafb1e673a500be76bb2dd2ec4e37f70ddfed3a76a286",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "greenhouse",
+      "condition": "fn",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "c6c3c9ed5055b419818e763a2b3b2a25307a06c29af9f6a9cadc866a138cbdc0",
+      "reply_sha256": "667f923eb15cd6745ef1eee51f6e3c69b33f6afcfdfc4d6d377a728538dde8bd",
+      "prompt_tokens": 673,
+      "completion_tokens": 42,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "36bb15f78b86713c9ecded3a09de12c717388e03432b6d69e7a0c6652c2edc16",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "greenhouse",
+      "condition": "function",
+      "family": "decisions",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "4f630770dea8d6ae4036e3ff61c853320f67edbaa64ca8ede0ee99a1204147af",
+      "reply_sha256": "bce197360e89a325681dfd40f373f0c0288f9667adce16e285e53d52b9df2914",
+      "prompt_tokens": 673,
+      "completion_tokens": 42,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "36bb15f78b86713c9ecded3a09de12c717388e03432b6d69e7a0c6652c2edc16",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fence",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "880c19725b7d562a461c5589ad7b86ea897b675fbaa8d458b9dd0156095bae3c",
+      "reply_sha256": "1428697bca8102ac3fa9eafc4b05c97a91475a73f7ca91ef7a772d21b40c7c09",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "8693afabd338cc71325d14f0ddcf57f39d2c8b398d6e7b8d08b4d0b1a54f1b08",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fence",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2bb94ae62b38c756b74e8d1ce2ea10d2dfcc8d453ba1d06b3b2f8cf3663f8abd",
+      "reply_sha256": "5b5e5ba420e56b4bba4894e5d298021b514f07718432ee83e392571de9a3b3e2",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "8693afabd338cc71325d14f0ddcf57f39d2c8b398d6e7b8d08b4d0b1a54f1b08",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "tally",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1cd1dfcc470196c3ef87241d136d7648bca0ba017cb4aa6bd5a1376a5c3b9109",
+      "reply_sha256": "6fd875c57a1f1891f5afaf8a1b46d91c9cb9763dd1de3c23f60e0f2c6aa280ce",
+      "prompt_tokens": 693,
+      "completion_tokens": 62,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "dfb50dbe68111cd6ca8040f3c29af6694fa6885036c31779c14122a02fae94b4",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "tally",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "bd2264f55e5c18943c212c13c67a61406c1b533c720cc48504609fc0437c19e0",
+      "reply_sha256": "25e516e82e0c293cae292cbff50539ba686c454973062672070f07402d26c5ad",
+      "prompt_tokens": 693,
+      "completion_tokens": 62,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "dfb50dbe68111cd6ca8040f3c29af6694fa6885036c31779c14122a02fae94b4",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "birdcall",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "bc574c15fc3c3866f373f3401110a66352568df7a226a0c5df4c9ded73af348a",
+      "reply_sha256": "3ac9ab3e64823fc4d4a9ded8ca092ad6f3ea4c5a79a0bb7f5f8f43803c0c93f0",
+      "prompt_tokens": 676,
+      "completion_tokens": 45,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7eefa04ea42d350f845459a54c344211cad86596770160504ce125c415c800fd",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "birdcall",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "0041c7f7984a06527d1f9d789d902d45ed7db446b9e1634b6882ba7858c8dd06",
+      "reply_sha256": "8af14a2eb7df74586a89df276bd72e83ed8a1a007769bedf06a515f088d5dc12",
+      "prompt_tokens": 676,
+      "completion_tokens": 45,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "7eefa04ea42d350f845459a54c344211cad86596770160504ce125c415c800fd",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "attic",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "79c968a1825abefba932b6f6d185a1d9423377328e38750b95ab5214b89021f3",
+      "reply_sha256": "cfe09b15b058e495dd57b39ad1cfd91f5a5c1ec9b1d33144c1352576d9a5c63c",
+      "prompt_tokens": 682,
+      "completion_tokens": 51,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a4c1fd88e377eed457c171aae9e3f9edcc853263bddd4f5649ae37291e3e9276",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "attic",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "96eca3a09ea8627e75052d41cc0af6ab7fb17cd00470fb68bca12b07f6a31fcd",
+      "reply_sha256": "8acaf02ffc2b8ccd8925ebda31bec5b410cfa688fd2d66eb4a514205d50b1032",
+      "prompt_tokens": 682,
+      "completion_tokens": 51,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "a4c1fd88e377eed457c171aae9e3f9edcc853263bddd4f5649ae37291e3e9276",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "hiking",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "64de94d2f639330160df0d971694b35c8968309ceb40bd9158d7abb43de5d707",
+      "reply_sha256": "0fc3a0acacd3d757c6de1161a76931321f81dc1cba1af701852d92513236f052",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "872a507bb85ecdebe690cbe9662c21cab4cf4c112eace1e0789aa70e11bd130c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "hiking",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2e0c78ed9de55df75338e5736a386b01d5e6e942af7389f9c9e80a798b7e381f",
+      "reply_sha256": "6e7e948b97620417162150219ee167d9d4451c3e4cc5353f8c32a1fc83370a40",
+      "prompt_tokens": 692,
+      "completion_tokens": 61,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "872a507bb85ecdebe690cbe9662c21cab4cf4c112eace1e0789aa70e11bd130c",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "elevator",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "060c0bdace12fa82749f539dc464d07df3e19b65de16e24092f106a846401089",
+      "reply_sha256": "5c75eff35e7b5525f0a2fc65868f709474a2729f55b180db4fb4b0f7590e269a",
+      "prompt_tokens": 698,
+      "completion_tokens": 67,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "045f767b4c07abbe43b14536bf056d89988690532370798ad490391cb6cd0094",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "elevator",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "2aacff77de493125a86cb08a7b2814ed84ce5793d87f3d705d7799206562059f",
+      "reply_sha256": "e645b55052139c34cf0c79ffdd29fffab6014fe298c0a3b159ec4ecbf909ac25",
+      "prompt_tokens": 698,
+      "completion_tokens": 67,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "045f767b4c07abbe43b14536bf056d89988690532370798ad490391cb6cd0094",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fabric",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "54d217d3b2068b77a7e74a1d16a83e538da61a5626ff498b6864a03651dd505c",
+      "reply_sha256": "2fce1711f8201d4a750df6910ef958fa6dc66e8c3b1fdc96bd3dc522c6a3cd3e",
+      "prompt_tokens": 675,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b54b34eede1228b973c4a159b719c8313721e2eb44c483b1c7c94737dc16a2cc",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "fabric",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1f7142453ce37823e92559161507140a34bb37acc7d3eebc4a8f92f635309a74",
+      "reply_sha256": "79594337bd0cf526ea3e6948b3c495107ca5e38dd77ad0cb7ee4800985e34a17",
+      "prompt_tokens": 675,
+      "completion_tokens": 44,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "b54b34eede1228b973c4a159b719c8313721e2eb44c483b1c7c94737dc16a2cc",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "sail",
+      "condition": "fn",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "1dd6e3405aa4a9cad0699c517171e4cac19fdc7f2468ccbdcb581cad6666f573",
+      "reply_sha256": "9f96357a4322e82529626c320dbc64769c246b21afa1e6bfc33c8a8565a4b61e",
+      "prompt_tokens": 689,
+      "completion_tokens": 58,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "427ceff212f2897aaf82669d527909776f26e4aadd15039af0ed2a418df80568",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
+    },
+    {
+      "skill": "repair",
+      "id": "sail",
+      "condition": "function",
+      "family": "helpers",
+      "passed": true,
+      "status": "scored",
+      "finish_reason": "stop",
+      "request_sha256": "a92f381f9f0c5d522718fcaca0f93f356ea0e7cc5beab26b8021bb0b43283cd9",
+      "reply_sha256": "442cb8148aed2982e3610ad2b5169928abe23c0a97f8b5ff8ae2d9dd574b1c69",
+      "prompt_tokens": 689,
+      "completion_tokens": 58,
+      "javascript_drift": [],
+      "holds": [],
+      "dialect_error": null,
+      "source_sha256": "427ceff212f2897aaf82669d527909776f26e4aadd15039af0ed2a418df80568",
+      "review": "Codex repair inspector",
+      "outer_fence_removed": true,
+      "compiled": true,
+      "protected_code": true,
+      "exact_restoration": true,
+      "targets": {
+        "native": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "wasi": {
+          "compiled": true,
+          "inputs_matched": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      "saved_inputs_passed": 5,
+      "saved_inputs": 5
     }
   ]
 }
