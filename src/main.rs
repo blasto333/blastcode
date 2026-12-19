@@ -9,19 +9,19 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blast");
-const VERSION: &str = concat!("blastc ", env!("CARGO_PKG_VERSION"));
+const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
-Blastcode compiler
+Blasto compiler
 
 Usage:
-  blastc new <directory>                   Create a project with src/main.blast
-  blastc doctor                            Check the native compiler and linker
-  blastc check [file] [--json]             Parse and type-check
-  blastc run [file] [--release]            Compile and run on the host
-  blastc build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
-  blastc --version
+  blasto new <directory>                   Create a project with src/main.blast
+  blasto doctor                            Check the native compiler and linker
+  blasto check [file] [--json]             Parse and type-check
+  blasto run [file] [--release]            Compile and run on the host
+  blasto build [file] [--release] [-o path] [--emit=bin|asm|rust] [--target triple]
+  blasto --version
 
-Default source: src/main.blast. Outputs: target/blast/[target/]<debug|release>/.
+Default source: src/main.blast. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
 #[derive(Default)]
@@ -63,7 +63,7 @@ impl Options {
                 (_, s) if !s.starts_with('-') && source.is_none() => source = Some(arg),
                 _ => {
                     return Err(format!(
-                        "unexpected argument {arg:?} for {command}. See blastc --help"
+                        "unexpected argument {arg:?} for {command}. See blasto --help"
                     ))
                 }
             }
@@ -79,7 +79,7 @@ impl Options {
         if let Some(path) = &self.output {
             return path.clone();
         }
-        let mut path = PathBuf::from("target/blast");
+        let mut path = PathBuf::from("target/blasto");
         if let Some(target) = &self.target {
             path.push(target);
         }
@@ -106,7 +106,7 @@ fn new_project(path: &Path) -> Result<(), String> {
         .and_then(|_| fs::write(path.join(".gitignore"), "/target/\n"))
         .map_err(|e| e.to_string())?;
     println!(
-        "Created {}. Run blastc run inside the project.",
+        "Created {}. Run blasto run inside the project.",
         path.display()
     );
     Ok(())
@@ -116,7 +116,7 @@ fn main() -> ExitCode {
     match cli() {
         Ok(status) => status,
         Err(error) => {
-            eprintln!("blastc: {error}");
+            eprintln!("blasto: {error}");
             ExitCode::FAILURE
         }
     }
@@ -137,9 +137,9 @@ fn cli() -> Result<ExitCode, String> {
             backend::doctor()?;
         }
         "new" => {
-            let path = args.next().ok_or("usage: blastc new <directory>")?;
+            let path = args.next().ok_or("usage: blasto new <directory>")?;
             if args.next().is_some() {
-                return Err("usage: blastc new <directory>".into());
+                return Err("usage: blasto new <directory>".into());
             }
             new_project(Path::new(&path))?;
         }
@@ -147,7 +147,7 @@ fn cli() -> Result<ExitCode, String> {
             let opt = Options::parse(&command, args)?;
             return execute(&command, &opt);
         }
-        _ => return Err(format!("unknown command {command:?}. See blastc --help")),
+        _ => return Err(format!("unknown command {command:?}. See blasto --help")),
     }
     Ok(ExitCode::SUCCESS)
 }

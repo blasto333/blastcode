@@ -16,7 +16,7 @@ def main():
     repo = package["repository"]
 
     def platform(system, host, arch):
-        archive = dist / f"blastcode-{version}-{host}.tar.gz"
+        archive = dist / f"blasto-{version}-{host}.tar.gz"
         checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
         return f'''  on_{system} do
     depends_on arch: :{arch}
@@ -25,8 +25,8 @@ def main():
     sha256 "{checksum}"
   end'''
 
-    print(f'''class Blastcode < Formula
-  desc "Compiler and command-line tools for Blastcode"
+    print(f'''class Blasto < Formula
+  desc "Compiler and command-line tools for Blasto"
   homepage "{repo}"
   version "{version}"
 
@@ -37,12 +37,12 @@ def main():
   depends_on "rust"
 
   def install
-    bin.install "blastc"
+    bin.install "blasto"
   end
 
   test do
-    (testpath/"hello.blast").write('fn main() {{ print("Hello, Blastcode!") }}')
-    assert_equal "Hello, Blastcode!", shell_output("#{{bin}}/blastc run hello.blast").strip
+    (testpath/"hello.blast").write('fn main() {{ print("Hello, Blasto!") }}')
+    assert_equal "Hello, Blasto!", shell_output("#{{bin}}/blasto run hello.blast").strip
   end
 end''')
 

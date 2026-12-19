@@ -24,7 +24,7 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        let path = parent.join(format!(".blast-{}-{nonce}", std::process::id()));
+        let path = parent.join(format!(".blasto-{}-{nonce}", std::process::id()));
         #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;
@@ -189,7 +189,7 @@ pub fn compile(
     cmd.current_dir(&scratch.0).args([
         "input.rs",
         "--crate-name",
-        "blast_main",
+        "blasto_main",
         "--edition=2021",
         "--error-format=short",
         "--color=never",
@@ -201,7 +201,7 @@ pub fn compile(
         file,
     ]);
     if opt.release {
-        cmd.arg("-O");
+        cmd.args(["-O", "-C", "strip=debuginfo"]);
     }
     if let Some(target) = &opt.target {
         cmd.arg("--target").arg(target);

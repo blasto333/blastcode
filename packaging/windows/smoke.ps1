@@ -1,7 +1,7 @@
 # Run only on a fresh disposable Windows runner, elevated.
 . "$PSScriptRoot/common.ps1"
-$installDir = Join-Path $env:ProgramFiles 'Blastcode'
-$installed = Join-Path $installDir 'blastc.exe'
+$installDir = Join-Path $env:ProgramFiles 'Blasto'
+$installed = Join-Path $installDir 'blasto.exe'
 
 function Test-PathEntry {
     $entries = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';'
@@ -12,11 +12,11 @@ if ((Test-Path $installDir) -or (Test-PathEntry)) { throw 'Refusing to modify an
 Invoke-Installer /i
 try {
     if (-not (Test-PathEntry)) { throw 'Installation did not add the compiler to PATH.' }
-    if ((& $installed --version) -ne "blastc $version" -or $LASTEXITCODE) {
+    if ((& $installed --version) -ne "blasto $version" -or $LASTEXITCODE) {
         throw 'Installed CLI version check failed.'
     }
     Invoke-Installer /fa
-    if ((& $installed run "$root/examples/hello.blast") -ne 'Hello, Blastcode!' -or $LASTEXITCODE) {
+    if ((& $installed run "$root/examples/hello.blast") -ne 'Hello, Blasto!' -or $LASTEXITCODE) {
         throw 'Sample program failed after repair.'
     }
 } finally {

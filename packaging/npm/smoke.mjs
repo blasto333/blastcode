@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, copyFileSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { name, npm, packLauncher, packNative, version } from './pack.mjs'
+import { name, nativeName, npm, packLauncher, packNative, version } from './pack.mjs'
 
-const source = process.argv[2]
-if (!source) throw new Error('Usage: node packaging/npm/smoke.mjs <native-executable>')
+const standalone = process.argv[2] === '--standalone'
+const source = process.argv[standalone ? 3 : 2]
+if (!source) throw new Error('Usage: node packaging/npm/smoke.mjs <native-executable> | --standalone <tarball>')
 const target = process.platform + '-' + process.arch
-const cwd = mkdtempSync(join(tmpdir(), 'blastcode npm smoke-'))
+const cwd = mkdtempSync(join(tmpdir(), 'blasto npm smoke-'))
 const win = process.platform === 'win32'
-const cmd = join('node_modules', '.bin', win ? 'blastc.cmd' : 'blastc')
+const cmd = join('node_modules', '.bin', win ? 'blasto.cmd' : 'blasto')
 function run(...args) {
   // Some CI sandboxes restrict pipe-based subprocess capture.
   const output = join(cwd, 'output.log')
@@ -31,22 +32,33 @@ function check(...args) {
 }
 
 try {
-  const platform = packNative(cwd, target, source)
-  const cli = packLauncher(cwd)
   writeFileSync(join(cwd, 'package.json'), '{}')
-  npm(cwd, 'install', '--include=optional', './' + platform, './' + cli)
-  assert.equal(check('--version'), 'blastc ' + version)
+  if (standalone) {
+    copyFileSync(source, join(cwd, 'standalone.tgz'))
+    npm(cwd, 'install', '--omit=optional', './standalone.tgz')
+    const cli = JSON.parse(readFileSync(join(cwd, 'node_modules', name, 'package.json'), 'utf8'))
+    assert.equal(cli.optionalDependencies, undefined)
+    assert.ok(cli.blastoBundled.includes(target))
+  } else {
+    const platform = packNative(cwd, target, source)
+    const cli = packLauncher(cwd)
+    assert.equal(cli, 'blasto-' + version + '.tgz')
+    npm(cwd, 'install', '--include=optional', './' + platform, './' + cli)
+  }
+  assert.equal(check('--version'), 'blasto ' + version)
   check('new', 'hello')
-  assert.equal(check('run', 'hello/src/main.blast'), 'Hello, Blastcode!')
+  assert.equal(check('run', 'hello/src/main.blast'), 'Hello, Blasto!')
   assert.equal(run('unknown-command').status, 1)
 
-  const native = join(cwd, 'node_modules', name + '-' + target)
-  const manifest = join(native, 'package.json')
-  const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
-  writeFileSync(manifest, JSON.stringify({ ...pkg, version: '0.0.0-test' }))
-  assert.match(run().output, /Reinstall matching packages/)
-  rmSync(native, { recursive: true })
-  assert.match(run().output, /--include=optional/)
+  if (!standalone) {
+    const native = join(cwd, 'node_modules', nativeName(target))
+    const manifest = join(native, 'package.json')
+    const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
+    writeFileSync(manifest, JSON.stringify({ ...pkg, version: '0.0.0-test' }))
+    assert.match(run().output, /Reinstall matching packages/)
+    rmSync(native, { recursive: true })
+    assert.match(run().output, /--include=optional/)
+  }
   console.log('Offline npm install and launcher checks passed for ' + target)
 } finally {
   rmSync(cwd, { recursive: true, force: true })

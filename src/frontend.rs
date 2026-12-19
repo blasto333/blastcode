@@ -1,4 +1,4 @@
-//! Parser and safe Rust emitter for the initial Blastcode subset.
+//! Parser and safe Rust emitter for the initial Blasto subset.
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 

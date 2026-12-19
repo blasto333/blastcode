@@ -1,6 +1,6 @@
-# Blastcode
+# Blasto
 
-**Compiler preview · 0.1.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blastc` CLI parses Blastcode and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
+**Compiler preview · 0.1.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blasto` CLI parses Blasto and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
 
 ```text
 fn due(cents: u32, pct: u8) -> u32 !pure {
@@ -20,36 +20,36 @@ Install [Rust](https://rustup.rs/) 1.88 or newer with Cargo and a host linker. O
 
 ```sh
 cargo install --locked --path .
-blastc doctor
-blastc new hello
+blasto doctor
+blasto new hello
 cd hello
-blastc check
-blastc run
+blasto check
+blasto run
 ```
 
-The last line prints `Hello, Blastcode!`. If your shell cannot find `blastc`, add Cargo's bin directory to PATH. A compiled native application runs without Cargo or rustc, subject to the usual system libraries.
+The last line prints `Hello, Blasto!`. If your shell cannot find `blasto`, add Cargo's bin directory to PATH. A compiled native application runs without Cargo or rustc, subject to the usual system libraries.
 
-The command is **blastc**. The Homebrew formula `blast` and the npm packages `blast` and `blastcode` belong to other projects. This preview does not install a global `blast` alias.
+The executable is **blasto**. Source files use the `.blast` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
 
 ## Build and inspect
 
 From the repository root after installation:
 
 ```sh
-blastc check examples/discount.blast --json
-blastc run examples/discount.blast --release
-blastc build examples/discount.blast --release
-blastc build examples/discount.blast --release --emit=asm -o target/discount.s
-blastc build examples/discount.blast --emit=rust -o target/discount.rs
+blasto check examples/discount.blast --json
+blasto run examples/discount.blast --release
+blasto build examples/discount.blast --release
+blasto build examples/discount.blast --release --emit=asm -o target/discount.s
+blasto build examples/discount.blast --emit=rust -o target/discount.rs
 ```
 
-Without a filename the CLI reads `src/main.blast`. By default, builds go to `target/blast/[target/]<debug|release>/`. Use `-o` to choose an output file. Successful builds replace the previous output. Failed builds leave it intact. Rust source emission stops before type checking. Use `check` to run the backend checks.
+Without a filename the CLI reads `src/main.blast`. By default, builds go to `target/blasto/[target/]<debug|release>/`. Use `-o` to choose an output file. Successful builds replace the previous output. Failed builds leave it intact. Rust source emission stops before type checking. Use `check` to run the backend checks.
 
 For a WebAssembly command with WASI Preview 1, install the target and run the module under a compatible runtime such as Wasmtime.
 
 ```sh
 rustup target add wasm32-wasip1
-blastc build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
+blasto build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
 wasmtime target/hello.wasm
 ```
 
@@ -73,14 +73,14 @@ The repository contains staging tools for the following channels. No public pack
 | [Homebrew](packaging/homebrew/) | Generate the tap formula from the Linux and macOS release archives |
 | [MSI and WinGet](packaging/windows/) | WiX installer and smoke test, plus a manifest generator for signed release files |
 
-To develop locally, run the following from the checkout. The compiler has no third-party Rust dependencies. The npm test uses Node.js 22+ and npm with a fresh offline cache. On Windows use `target/release/blastc.exe`.
+To develop locally, run the following from the checkout. The compiler has no third-party Rust dependencies. The npm test uses Node.js 22+ and npm with a fresh offline cache. On Windows use `target/release/blasto.exe`.
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 cargo build --release --locked
-node packaging/npm/smoke.mjs target/release/blastc
+node packaging/npm/smoke.mjs target/release/blasto
 ```
 
 Tests include 606 discount calculations checked against an independent integer formula. The [build workflow](.github/workflows/build.yml) prepares artifacts for review. Only a matching version tag can trigger a draft release.

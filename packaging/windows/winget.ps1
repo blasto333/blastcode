@@ -16,17 +16,17 @@ Assert-ReleaseSignature $msi
 $extract = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
 try {
     Invoke-Installer /a "TARGETDIR=`"$($extract.FullName)`""
-    $payload = @(Get-ChildItem -Path $extract.FullName -Recurse -Filter blastc.exe -File)
+    $payload = @(Get-ChildItem -Path $extract.FullName -Recurse -Filter blasto.exe -File)
     if ($payload.Count -ne 1) { throw 'Expected one compiler in the installer.' }
     Assert-ReleaseSignature $payload[0].FullName
-    if ((& $payload[0].FullName --version) -ne "blastc $version" -or $LASTEXITCODE) {
+    if ((& $payload[0].FullName --version) -ne "blasto $version" -or $LASTEXITCODE) {
         throw 'Packaged compiler version mismatch.'
     }
 } finally {
     Remove-Item -LiteralPath $extract.FullName -Recurse -Force
 }
 
-$id = 'Blasto333.Blastcode'
+$id = 'Blasto333.Blasto'
 $repo = 'https://github.com/blasto333/blasto'
 $sha = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
 $productCode = Get-ProductCode
@@ -44,10 +44,10 @@ PackageIdentifier: $id
 PackageVersion: $version
 PackageLocale: en-US
 Publisher: Blasto333
-PackageName: Blastcode
+PackageName: Blasto
 PackageUrl: $repo
 License: '$License'
-ShortDescription: Compiler and command-line tools for Blastcode.
+ShortDescription: Compiler and command-line tools for Blasto.
 ManifestType: defaultLocale
 ManifestVersion: 1.9.0
 "@ | Set-Content "$dir/$id.locale.en-US.yaml" -Encoding utf8NoBOM
@@ -58,7 +58,7 @@ InstallerType: wix
 Scope: machine
 Installers:
   - Architecture: x64
-    InstallerUrl: $repo/releases/download/v$version/Blastcode-$version-x64.msi
+    InstallerUrl: $repo/releases/download/v$version/Blasto-$version-x64.msi
     InstallerSha256: $sha
     ProductCode: '$productCode'
 ManifestType: installer

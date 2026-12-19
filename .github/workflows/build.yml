@@ -1,4 +1,4 @@
-name: Test and package Blastcode
+name: Test and package Blasto
 
 on:
   push:
@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {runner: ubuntu-22.04, host: linux-x64, exe: blastc}
-          - {runner: macos-15, host: darwin-arm64, exe: blastc}
-          - {runner: windows-2022, host: win32-x64, exe: blastc.exe}
+          - {runner: ubuntu-22.04, host: linux-x64, exe: blasto}
+          - {runner: macos-15, host: darwin-arm64, exe: blasto}
+          - {runner: windows-2022, host: win32-x64, exe: blasto.exe}
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -47,7 +47,7 @@ jobs:
           cargo build --release --locked
       - name: Verify native CLI and offline npm installation
         run: |
-          "$CLI" run examples/hello.blast | tr -d '\r' | grep -Fx 'Hello, Blastcode!'
+          "$CLI" run examples/hello.blast | tr -d '\r' | grep -Fx 'Hello, Blasto!'
           node packaging/npm/smoke.mjs "$CLI"
           python packaging/release/package.py stage "${{ matrix.host }}" "$CLI" dist
       - name: Compile and run WASI example
@@ -55,7 +55,7 @@ jobs:
         run: |
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
-          node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blastcode!'
+          node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
       - name: Build and test unsigned MSI
         if: runner.os == 'Windows'
         shell: pwsh
@@ -67,7 +67,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: unsigned-msi-test
-          path: target/windows/Blastcode-*-x64.msi
+          path: target/windows/Blasto-*-x64.msi
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -98,13 +98,15 @@ jobs:
           python3 packaging/release/package.py bundle --complete dist
           (cd dist/downloads && sha256sum -c SHA256SUMS)
           tar -xzf dist/downloads/*-linux-x64.tar.gz -C "$RUNNER_TEMP"
-          "$RUNNER_TEMP/blastc" --version
+          "$RUNNER_TEMP/blasto" --version
       - name: Stage Homebrew and npm packages
         run: |
           mkdir -p dist/Formula
-          python3 packaging/homebrew/formula.py dist/downloads > dist/Formula/blastcode.rb
-          ruby -c dist/Formula/blastcode.rb
+          python3 packaging/homebrew/formula.py dist/downloads > dist/Formula/blasto.rb
+          ruby -c dist/Formula/blasto.rb
           node packaging/npm/pack.mjs dist dist/npm
+          node packaging/npm/pack.mjs --standalone dist dist/standalone
+          node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-*.tgz
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: downloads
@@ -116,6 +118,7 @@ jobs:
           path: |
             dist/Formula/
             dist/npm/
+            dist/standalone/
           if-no-files-found: error
 
   draft:

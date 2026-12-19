@@ -10,7 +10,7 @@ impl Work {
     fn new() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "blast tests {} {}",
+            "blasto tests {} {}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -19,7 +19,7 @@ impl Work {
     }
 
     fn output(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_blastc"))
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
             .current_dir(&self.0)
             .args(args)
             .output()
@@ -47,10 +47,10 @@ fn fresh_project_build_run_and_rebuild() {
     assert!(!work.output(&["new", "project"]).status.success());
     work.0.push("project");
     assert_eq!(work.ok(&["check", "--json"]).trim(), r#"{"ok":true}"#);
-    assert_eq!(work.ok(&["run"]), "Hello, Blastcode!\n");
+    assert_eq!(work.ok(&["run"]), "Hello, Blasto!\n");
     work.ok(&["build", "--release"]);
     let exe = work.0.join(format!(
-        "target/blast/release/main{}",
+        "target/blasto/release/main{}",
         std::env::consts::EXE_SUFFIX
     ));
     let good = fs::read(&exe).unwrap();
@@ -61,7 +61,7 @@ fn fresh_project_build_run_and_rebuild() {
         String::from_utf8(Command::new(&exe).output().unwrap().stdout)
             .unwrap()
             .trim(),
-        "Hello, Blastcode!"
+        "Hello, Blasto!"
     );
     work.0.pop();
 }
@@ -147,7 +147,7 @@ fn discount_agrees_with_independent_integer_reference() {
 #[test]
 fn doctor_reports_a_missing_rust_compiler() {
     let work = Work::new();
-    let result = Command::new(env!("CARGO_BIN_EXE_blastc"))
+    let result = Command::new(env!("CARGO_BIN_EXE_blasto"))
         .current_dir(&work.0)
         .env("PATH", &work.0)
         .arg("doctor")

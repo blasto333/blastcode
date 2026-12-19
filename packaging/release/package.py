@@ -1,4 +1,4 @@
-"""Prepare native Blastcode archives without uploading anything. Python 3.11+."""
+"""Prepare native Blasto archives without uploading anything. Python 3.11+."""
 
 import argparse
 import gzip
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
-HOSTS = {"linux-x64": "blastc", "darwin-arm64": "blastc", "win32-x64": "blastc.exe"}
+HOSTS = {"linux-x64": "blasto", "darwin-arm64": "blasto", "win32-x64": "blasto.exe"}
 
 
 def stage(host, binary, dist):
@@ -25,7 +25,7 @@ def stage(host, binary, dist):
 
 def archive(host, binary, output):
     # Normalize permissions and timestamps, including after CI artifact download.
-    name = f"blastcode-{VERSION}-{host}"
+    name = f"blasto-{VERSION}-{host}"
     data = binary.read_bytes()
     if not data:
         raise ValueError(f"Empty executable: {binary}")

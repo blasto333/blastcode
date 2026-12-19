@@ -9,9 +9,9 @@ $metadata = cargo metadata --manifest-path "$root/Cargo.toml" --no-deps --locked
 if ($LASTEXITCODE) { throw 'Cannot read the locked Cargo project.' }
 $version = ($metadata | ConvertFrom-Json).packages[0].version
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Expected a numeric MSI version, got $version." }
-$compiler = Join-Path $root "target/release/blastc.exe"
+$compiler = Join-Path $root "target/release/blasto.exe"
 $outDir = Join-Path $root "target/windows"
-$msi = Join-Path $outDir "Blastcode-$version-x64.msi"
+$msi = Join-Path $outDir "Blasto-$version-x64.msi"
 
 function Invoke-Installer([string] $Operation, [string] $Options = '') {
     $arguments = "$Operation `"$msi`" /qn /norestart $Options"
