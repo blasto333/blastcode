@@ -86,6 +86,14 @@ def server(cli, replacement=None, program=SOURCE):
                 slave = None
                 try:
                     yield child, master
+                    # The trial server can answer requests while the CLI is still
+                    # unlinking its private Cargo tree. SIGKILL stops both, so
+                    # require cleanup while the CLI still has a chance to finish.
+                    deadline = time.monotonic() + 10
+                    while list(root.glob(".blasto-*")):
+                        if child.poll() is not None or time.monotonic() >= deadline:
+                            raise AssertionError("Trial did not remove its private build directory")
+                        time.sleep(0.02)
                 finally:
                     # A failed assertion during compilation must also stop Cargo and rustc.
                     try:

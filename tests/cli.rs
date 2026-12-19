@@ -691,6 +691,13 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         ("a.blasto", "fn main(){print(?body)}", "missing-expression"),
         ("a.blasto", "fn main(){print(secret)}", "unknown-name"),
         ("a.blasto", "fn main(){print(secret())}", "unknown-name"),
+        ("a.blasto", "fn main(){print(secret.foo_trim())}", "unknown-name"),
+        ("a.blasto", "fn main(secret:str){print(secret.trim())}", "text-functions"),
+        ("a.blasto", r#"fn main(){print(" secret ".trim())}"#, "text-functions"),
+        ("a.blasto", "fn main(){let mut secret=0; secret += 1;}", "changing-a-value"),
+        ("a.blasto", "fn main(){let mut secret=2; secret -= 1;}", "changing-a-value"),
+        ("a.blasto", "fn main(){let secret=0; secret = 1;}", "changing-a-value"),
+        ("a.blasto", "fn f(secret:u32)->u32{secret = 1; secret} fn main(){}", "changing-a-value"),
         (
             "a.blasto",
             "fn secret()->u32{true} fn main(){}",
@@ -707,6 +714,15 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         let (_, help) = text.trim_end().split_once("\nHint: ").unwrap();
         let (hint, docs) = help.split_once("\nDocs: ").unwrap();
         assert!(!hint.is_empty() && !help.contains("secret"));
+        if section == "changing-a-value" {
+            assert!(hint.contains("let mut"));
+            if source.contains("+=") || source.contains("-=") {
+                assert!(hint.contains("n = n + 1;") && hint.contains("n = n - 1;"));
+            }
+        }
+        if section == "text-functions" {
+            assert!(hint.contains("text.trim(name)"));
+        }
         if section == "unknown-field" {
             assert!(hint.contains("record declaration") && !hint.contains("blasto doc"));
         }
@@ -728,6 +744,17 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
     let file = work.output(&["secret.txt"]);
     assert!(String::from_utf8_lossy(&file.stderr).contains("#file-extension"));
     fs::write(work.0.join("a.blasto"), "fn main(){}").unwrap();
+    assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
+}
+
+#[test]
+fn trim_can_still_name_a_declared_helper() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("a.blasto"),
+        r#"fn menu.trim() -> str { "Tea" } fn main(){print(menu.trim())}"#,
+    )
+    .unwrap();
     assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
 }
 
@@ -1189,6 +1216,87 @@ fn main() {
     fs::write(work.0.join("pick.blasto"), source).unwrap();
     work.ok(&["test", "pick.blasto"]);
     assert_eq!(work.ok(&["pick.blasto"]), "Milk\nEmpty\nEmpty\n");
+}
+
+#[test]
+fn decimal_text_conversions_handle_owned_and_borrowed_values() {
+    let work = Work::new();
+    let source = r#"fn small(text: str) -> i16 !pure {
+    if let n = checked_u8(text) { i16(n) } else { -1 }
+}
+fn main() {
+    print(small("025"));
+    print(small("255"));
+    print(small("256"));
+    print(small(""));
+    print(small("+2"));
+    print(small("-0"));
+    print(small(" 2"));
+    print(small("2 "));
+    print(small("3.0"));
+    print(small("0x10"));
+    print(small("1_000"));
+    print(small("９"));
+    print(small("9\n"));
+    print(i8("-128"));
+    print(i64("-9223372036854775808"));
+    print(u64("18446744073709551615"));
+    print(u32(true));
+    print(checked_i8(false))
+}"#;
+    fs::write(work.0.join("counts.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["run", "counts.blasto", "--release"]),
+        "25\n255\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-128\n-9223372036854775808\n18446744073709551615\n1\n0\n"
+    );
+    let source = r#"fn sum(input: str) -> i32 !pure {
+    let mut parts: [str] = text.split(input, ",");
+    let mut total = 0;
+    for part in parts {
+        if let n = i32(text.trim(part)) { total = total + n; } else {}
+    }
+    total
+}
+test sum("5, -3, 2") == 4
+test sum("5, , invalid, 2147483648") == 5
+fn main() { print(sum("1,2")) }"#;
+    fs::write(work.0.join("sum.blasto"), source).unwrap();
+    work.ok(&["test", "sum.blasto"]);
+    assert_eq!(work.ok(&["sum.blasto"]), "3\n");
+}
+
+#[test]
+fn invalid_decimal_text_is_private_and_not_available_to_replacement_expressions() {
+    let work = Work::new();
+    let original = "fn seats(text: str) -> u8 !pure { 1 } fn main() { print(seats(\"2\")) }";
+    fs::write(work.0.join("before.blasto"), original).unwrap();
+    for value in ["u8(text)", "checked_u8(\"2\")"] {
+        let source = original.replace("{ 1 }", &format!("{{ {value} }}"));
+        fs::write(work.0.join("after.blasto"), source).unwrap();
+        work.ok(&["check", "after.blasto"]);
+        work.ok(&["diff", "before.blasto", "after.blasto"]);
+        let diff = work.output(&[
+            "diff",
+            "before.blasto",
+            "after.blasto",
+            "--only-body",
+            "seats",
+        ]);
+        assert!(!diff.status.success());
+    }
+    let source = "fn main(input: str) { print(u32(input)) }";
+    fs::write(work.0.join("parse.blasto"), source).unwrap();
+    for bad in ["private-order", "-1", "4294967296"] {
+        let run = work.output(&["run", "parse.blasto", "--release", "--", bad]);
+        assert!(!run.status.success());
+        assert!(run.stdout.is_empty());
+        let message = String::from_utf8_lossy(&run.stderr);
+        assert!(
+            message.contains("integer out of range for u32"),
+            "{message}"
+        );
+        assert!(!message.contains(bad), "{message}");
+    }
 }
 
 #[test]

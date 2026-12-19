@@ -61,7 +61,7 @@ Copy `id` and `rev` exactly. The revision is the SHA-256 digest of the original 
 }
 ```
 
-Supply one single-line expression using in-scope names, numbers, strings, arithmetic or checked integer conversions. Omit statements, comments, branches and helper calls.
+Supply one single-line expression using in-scope names, numbers, strings, arithmetic or checked integer conversions. In a proposed expression, only convert numbers. Leave text parsing in the surrounding program. Omit statements, comments, branches and helper calls.
 
 ```sh
 target/release/blasto generate examples/generation/quote.blasto --function quote --reply examples/generation/reply.json --json

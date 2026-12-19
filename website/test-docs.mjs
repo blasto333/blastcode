@@ -210,6 +210,8 @@ try {
   }
   assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
   assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
+  assert.ok(asset("index.html").includes('href="/docs/#read-a-number-from-text"'));
+  assert.ok(asset("docs/syntax.md").includes("examples/expenses.blasto"));
   const card = read("docs/language/agent-card.md").trim();
   assert.ok(asset("llms.txt").includes(card));
   const [, snippet, result] = card.match(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/m);

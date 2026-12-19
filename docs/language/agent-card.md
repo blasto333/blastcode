@@ -30,4 +30,5 @@ In the development checkout after 0.4.0, use these forms.
 - `let names = ["A", "B"];` then `for name in names { print(name); }`. Use `len(names)` and `if let name = names[i] { print(name); } else { print("None"); }`.
 - `record Book { title: str, pages: u32 }` then `let b = Book(title: "Sky", pages: 8);` and `print(b.title)`.
 - Call `text.trim(s)`, `text.upper(s)`, `text.bytes(s)` or `json.encode(values)`. Guard a checked integer conversion with `if let small = u8(n) { print(small); } else { print("Too big"); }`.
+- Read decimal text with `if let n = u32(text.trim(s)) { print(n); } else { print("Invalid"); }`. Use `i32` for signed 32-bit values. Use one `print` per line.
 - A complete file contains only Blasto declarations and code. Check it with `blasto check main.blasto --json` and run its tests with `blasto test main.blasto`.

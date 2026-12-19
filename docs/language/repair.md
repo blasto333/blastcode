@@ -15,6 +15,8 @@ fn main() { print(twice(6)) }
 
 Save this as `twice.blasto`. From the [source preview](https://blasto.dev/docs/quickstart.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
 
+In the source preview, a program can [read a number from text](https://blasto.dev/docs/#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
+
 ## Check a saved suggestion
 
 [The shopping cart](https://github.com/blasto333/blasto/blob/main/examples/cart.blasto) adds $5 and 3 when it should multiply them. Run these commands separately. The first fails on purpose. The second checks a proposed fix without editing the file or contacting a model.

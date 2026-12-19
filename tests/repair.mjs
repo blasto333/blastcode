@@ -60,6 +60,37 @@ try {
   assert.deepEqual(request.failure, baseline.failures[0])
   assert.equal(run('replay', source, { reply: recorded }).tests, baseline.tests)
 
+  // Decimal text is for programs. Suggested edits keep numeric-only casts,
+  // even after the replacement is parsed again in the original program.
+  for (const command of ['replay', 'fix', 'generate']) {
+    const body = command === 'generate' ? '?body' : '1'
+    const program = 'fn due(s:str) -> u8 !pure { ' + body + ' } test due("2") == 2 fn main() {}'
+    for (const replace of ['u8(s)', 'checked_u8("2")']) {
+      const reply = JSON.stringify({ id: 'due.body', rev: revision(program), replace })
+      assert.equal(run(command, program, { reply, fails: true }).code, 'compile')
+    }
+  }
+
+  const decimals = []
+  for (const bits of [8, 16, 32, 64]) {
+    for (const signed of [true, false]) {
+      const type = (signed ? 'i' : 'u') + bits
+      const parse = 'parse_' + type
+      const end = 1n << BigInt(bits - Number(signed))
+      const min = signed ? -end : 0n
+      decimals.push('fn ' + parse + '(s:str) -> ' + type + ' !pure { if let n = ' + type + '(s) { n } else { 77 } }')
+      for (const n of [min - 1n, min, 0n, end - 1n, end]) {
+        decimals.push('test ' + parse + '("' + n + '") == ' + (n >= min && n < end ? n : 77n))
+      }
+    }
+  }
+  for (const input of ['s', 'text.trim(s)']) {
+    const program = decimals.join('\n').replaceAll('(s) { n }', '(' + input + ') { n }') + '\nfn main() {}'
+    for (const target of [undefined, 'wasm32-wasip1']) {
+      assert.equal(run('test', program, { target, coverage: true }).tests, 40)
+    }
+  }
+
   // A documentation example changes the file revision but never the repair evidence.
   const documented = source.replace(/^\/\/ This example.*$/m, '/// test due(1234, 0) == 0')
   assert.deepEqual(run('replay', documented), { ...request, rev: revision(documented) })

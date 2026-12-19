@@ -136,6 +136,8 @@ printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
 target/release/blasto examples/prices.blasto
 ```
 
+[Add up expenses from a file](examples/expenses.blasto) with one whole-dollar amount on each line. [Read a number from text](docs/language/syntax.md#read-a-number-from-text) to catch a typo before printing the total.
+
 Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](https://blasto.dev/docs/builtins.json) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
 
 ## Add up a lunch order

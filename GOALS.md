@@ -16,7 +16,7 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 **After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. Or [count the items you can afford](examples/affordable.blasto) with `for price in prices` and a simple `if`. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You choose the right answer and [keep that example as a test](docs/EXPLORE.md#keep-the-example-as-a-test).
 
-Our immediate priority is making everyday programs easy to write. [Count guests from a file](examples/guests.blasto), [pass a list to a function](examples/prices.blasto) or look up [22 library functions](https://blasto.dev/docs/builtins.json). Rust supplies the underlying tools. You write Blasto. We [check old programs](verification/syntax/) on every compiler change so common forms stay familiar.
+Our immediate priority is making everyday programs easy to write. [Check amounts from a file](examples/expenses.blasto), [count guests](examples/guests.blasto), [pass a list to a function](examples/prices.blasto) or look up [22 library functions](https://blasto.dev/docs/builtins.json). Rust supplies the underlying tools. You write Blasto. We [check old programs](verification/syntax/) on every compiler change so common forms stay familiar.
 
 The development checkout also lets you [keep an item’s name and price together](examples/products.blasto) in a record. You can [pass the whole item to a function](examples/tea.blasto), add up a list of prices or turn the items into JSON for another app. A function that just checks the price can [avoid copying a long name](benchmarks/README.md#does-passing-a-whole-product-cost-more).
 

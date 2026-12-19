@@ -139,14 +139,15 @@ impl Failure {
                     .map(str::trim)
                     .filter(|s| s.starts_with("error"))
                 {
+                    let restored = source_names(message);
                     return Self {
                         code: "compile",
                         line: line
                             .and_then(|i| i.checked_sub(1))
                             .and_then(|i| code.lines.get(i).copied()),
                         column: None,
-                        message: source_names(message),
-                        hint: Hint::compiler(message),
+                        hint: Hint::compiler(message, &restored),
+                        message: restored,
                     };
                 }
             }

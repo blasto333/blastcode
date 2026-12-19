@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Read a file of expenses
+
+[The expense example](examples/expenses.blasto) checks each amount before printing a total. A typed `main` parameter still accepts `+2`. Explicit text conversions use a smaller rule with decimal digits and an optional minus on signed types. A 64-bit total holds even 1,024 maximum 32-bit amounts. Files with more than 1,024 parts, counting blank lines and the final newline’s empty part, need a future streaming reader.
+
+We kept the [AI edit checks](tests/repair.mjs) numeric when compiling a suggested expression, including during generation and single-body review. The compiler gives local hints for compound assignments, immutable values and a common text call. It never asks a model automatically.
+
 ## Priorities and language compatibility
 
 The immediate target is a useful language for everyday programs. Spend about 70% of development effort on syntax, functions and Rust-backed libraries. Keep the [fully verified compiler in Rattle](verification/rattle/COMPILER.md) as a long-term goal. The existing Rust compiler is still the development path.
