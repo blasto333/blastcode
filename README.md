@@ -1,11 +1,33 @@
-# Blasto
+<h1 align="center"><a href="https://blasto.dev/#examples"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run native." width="100%"></a></h1>
 
-Write a `.blasto` file and run it with one command. Blasto translates your program into Rust, then builds a native executable or a WebAssembly program. You can ask AI for help while you write code. The finished program runs without a model.
+<p align="center">
+  <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
+  <a href="#get-blasto">Install Blasto</a> ·
+  <a href="https://blasto.dev/docs/">Learn the language</a> ·
+  <a href="https://blasto.dev/llms.txt">Guide for coding agents</a> ·
+  <a href="GOALS.md">Our vision</a>
+</p>
 
-**[Try Blasto in your browser](https://blasto.dev/#examples)** · [Language guide](https://blasto.dev/docs/) · [Why Blasto?](GOALS.md)
+**Blasto is a programming language that can test an AI’s fix before you accept it.** Write one `.blasto` file and compile it to native code or WebAssembly. Your finished program runs without a model, an API key or an inference bill.
 
-- **0.2.1 is the published version.** Choose [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker).
-- **0.3.0 is a source preview.** [Build it from GitHub](#install-from-source) to try command-line inputs, tests, local web servers and [AI-assisted fixes](#test-and-replay-a-saved-repair).
+## Watch a bug become a fix
+
+Three items at $5 each. Your cart says **$8**. A test expects **$15**. Ask Blasto to fix it, and a model can suggest a one-line change.
+
+```diff
+-    price + quantity
++    price * quantity
+```
+
+Blasto tries the change on a copy. It checks all three carts on both native code and WebAssembly, including an empty cart that catches a shortcut like “always return 15.” You decide whether to save the fix.
+
+[Try the saved fix offline](#test-and-replay-a-saved-repair) · [See how Auto PR works](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) · [Build a web server](docs/language/web.md)
+
+## Get Blasto
+
+- **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
+- **Build from source · 0.3.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
+- **Package managers · 0.2.1** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These packages support the first program below.
 
 ## Run a single file
 
@@ -83,11 +105,11 @@ blasto build main.blasto --release
 blasto build main.blasto --release --emit=asm -o main.s
 ```
 
-Blasto prints the executable’s location. You can run that file on a compatible computer without installing Blasto or Rust. See the [command guide](docs/language/cli.md) for WebAssembly builds and other options.
+The Blasto compiler generates Rust and uses the Rust toolchain to build your program. Blasto prints the executable’s location. You can run that file on a compatible computer without installing Blasto or Rust. See the [command guide](docs/language/cli.md) for WebAssembly builds and other options.
 
 ## Install from source
 
-**The examples below use the 0.3.0 source preview.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+**The examples below use a 0.3.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
@@ -182,7 +204,7 @@ Start with the [quick start](docs/language/), [syntax guide](docs/language/synta
 
 ## Website
 
-[blasto.dev](https://blasto.dev/) runs examples in your browser and shows the generated Rust. See [how to build the site](website/README.md).
+[blasto.dev](https://blasto.dev/) runs three prebuilt examples in a separate browser worker and shows the generated Rust. The demos receive only your example inputs and return plain text. Each run has a two-second limit. See [how to build the site](website/README.md).
 
 ## Installers and testing
 

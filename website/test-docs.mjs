@@ -11,6 +11,15 @@ const compiler = join(root, "target/release", process.platform === "win32" ? "bl
 const read = file => readFileSync(join(root, file), "utf8").replaceAll("\r\n", "\n");
 const asset = name => read("website/public/" + name);
 const full = asset("llms-full.txt");
+for (const page of ["index.html", "docs/index.html"]) {
+  assert.ok(asset(page).includes('property="og:image" content="https://blasto.dev/blasto-social.png"'));
+}
+for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-banner.png", 1280, 464]]) {
+  const png = readFileSync(join(root, "website/public", file));
+  assert.equal(png.toString("ascii", 1, 4), "PNG");
+  assert.equal(png.readUInt32BE(16), width);
+  assert.equal(png.readUInt32BE(20), height);
+}
 assert.equal(asset("docs/language.md"), full);
 assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
 assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
@@ -26,7 +35,11 @@ assert.ok(asset("index.html").includes('href="/docs/#check-a-fix-in-docker"'));
 assert.ok(asset("docs/sdk.md").includes("## Check a fix in Docker\n"));
 assert.ok(asset("docs/sdk.md").includes("--isolate --json"));
 for (const [, file] of (asset("llms.txt") + full).matchAll(/\]\(https:\/\/blasto\.dev\/([^)]+)\)/g)) {
-  assert.ok(asset(file).length > 0, file);
+  if (file.startsWith("#")) {
+    assert.ok(asset("index.html").includes('id="' + file.slice(1) + '"'), file);
+  } else {
+    assert.ok(asset(file).length > 0, file);
+  }
 }
 
 const cwd = mkdtempSync(join(tmpdir(), "blasto-docs-"));

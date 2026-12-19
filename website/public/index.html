@@ -4,8 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
-  <title>Blasto — An AI-native programming language built for speed</title>
-  <meta name="description" content="Explore Blasto, an AI-native language built for speed. Run WebAssembly in your browser, inspect generated Rust and install the native compiler.">
+  <title>Blasto — Build with AI. Run native.</title>
+  <meta name="description" content="Blasto is a typed programming language for native code and WebAssembly. Try it in your browser and see how Blasto tests an AI’s fix before you accept it.">
+  <meta property="og:site_name" content="Blasto">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blasto.dev/">
+  <meta property="og:title" content="Blasto — Build with AI. Run native.">
+  <meta property="og:description" content="Blasto is a typed programming language for native code and WebAssembly. Try it in your browser and see how Blasto tests an AI’s fix before you accept it.">
+  <meta property="og:image" content="https://blasto.dev/blasto-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blasto — Build with AI. Run native. Native code and WebAssembly.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://blasto.dev/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
@@ -32,8 +42,8 @@
     <section class="wrap hero" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Compiler preview <span>/</span> Native + Wasm</div>
-        <h1 id="title">AI-native.<br><em>Built for speed.</em></h1>
-        <p>We’re building Blasto so AI agents can write, test and optimize your code. Compile to native executables or WebAssembly and run offline without a model. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
+        <h1 id="title">Build with AI.<br><em>Run native.</em></h1>
+        <p>Blasto is a programming language that can test an AI’s fix on native code and WebAssembly before you accept it. Compile once and run offline without a model. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
         <div class="actions">
           <a class="button primary" href="#install">Install Blasto <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#examples"><svg viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg> Try in browser</a>
@@ -47,7 +57,7 @@
           <div class="eyebrow"><b>01</b> / Examples</div>
           <h2 id="ex-title">Run Blasto in your browser.</h2>
         </div>
-        <p>Choose <code>cart.blasto</code> and press Run. Three $5 items cost $15. Change the quantity and run it again.</p>
+        <p>Choose <code>cart.blasto</code> and press Run. Three $5 items cost $15. <a href="/docs/#try-the-website-examples">Inputs stay in your browser.</a></p>
       </div>
       <form class="console" id="demo" autocomplete="off">
         <div class="files" role="group" aria-label="Select a program">
@@ -89,10 +99,10 @@
     </section>
     <section class="wrap block split" id="repair" aria-labelledby="repair-title">
       <div>
-        <div class="eyebrow"><b>02</b> / Source preview</div>
-        <h2 id="repair-title">Where does AI step in?</h2>
-        <p>In a separate example, a broken cart adds 5 and 3. A test catches the $8 total when it expects $15.</p>
-        <p>Ask a local or hosted model to suggest a fix, or try the saved reply offline. Blasto reruns all three tests on your computer, both as native code and in WebAssembly (WASI).</p>
+        <div class="eyebrow"><b>02</b> / AI repair · v0.3.0</div>
+        <h2 id="repair-title">From a failing test to a fix.</h2>
+        <p>Three items at $5 each. The cart says $8. A test expects $15. Select <strong>Saved fix</strong> to see the one-line change a model suggested.</p>
+        <p>With <code>blasto fix</code>, you can ask a model for a new suggestion or check the saved one offline. Blasto tests all three carts on native code and WebAssembly (WASI) before you decide what to keep.</p>
         <a class="textlink" href="/docs/#fix-a-bug-with-a-local-model">Ask a local model with Ollama <span aria-hidden="true">→</span></a>
       </div>
       <div class="commands">
@@ -122,9 +132,9 @@
     </section>
     <section class="wrap block split" id="hosted" aria-labelledby="hosted-title">
       <div>
-        <div class="eyebrow"><b>03</b> / Source preview only</div>
+        <div class="eyebrow"><b>03</b> / Model options · v0.3.0</div>
         <h2 id="hosted-title">Choose a hosted model.</h2>
-        <p>Build the latest source preview to use OpenAI, Anthropic or Google Gemini directly. You don’t need a local model server.</p>
+        <p>Use OpenAI, Anthropic or Google Gemini directly from the command line. No local model server is required.</p>
         <p>Blasto sends nothing by default. If the cart test fails and you chose <code>--remote</code>, Blasto sends the calculation and test in one request. Your provider may charge for it.</p>
         <a class="textlink" href="/docs/#use-a-hosted-model">Set up a hosted model <span aria-hidden="true">→</span></a>
         <p>Every PR tests five examples without a model. If an eligible calculation fails on <code>main</code>, the owner can <a href="/docs/#run-example-tests-on-github">request a fix on GitHub</a>. <a href="/docs/#send-a-fix-for-review-on-github">Auto PR</a> proposes a tested change as a draft. You decide what gets merged.</p>
@@ -150,8 +160,8 @@
     </section>
     <section class="wrap block split" id="server" aria-labelledby="server-title">
       <div>
-        <div class="eyebrow"><b>04</b> / Source only</div>
-        <h2 id="server-title">Ship one web server.</h2>
+        <div class="eyebrow"><b>04</b> / Web servers · v0.3.0</div>
+        <h2 id="server-title">One file. A working API.</h2>
         <p>Put <code>@GET</code> above a Blasto function to give it a local URL. The compiled executable includes the HTTP server. It runs without Blasto, Rust or Node installed.</p>
         <p>Use <code>--emit=worker</code> to build a <a href="/docs/#say-hello-with-a-local-worker">local Cloudflare Worker</a> from the same functions.</p>
         <a class="textlink" href="/docs/#local-http-routes">Build your first route <span aria-hidden="true">→</span></a>
@@ -167,9 +177,11 @@
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p>Choose one option. Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
+        <p><strong>Windows x64 · v0.3.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi">Signed MSI</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip">Compiler ZIP</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS">Checksums</a></p>
+        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK. To follow the v0.3.0 examples on macOS or Linux, <a href="https://github.com/blasto333/blasto#install-from-source">build from source</a>.</p>
+        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
-        <a class="textlink" href="https://github.com/blasto333/blasto#install-with-cargo">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+        <a class="textlink" href="https://github.com/blasto333/blasto#get-blasto">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
       </div>
       <div class="commands methods">
         <details name="method" open>
