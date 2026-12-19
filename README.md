@@ -5,12 +5,13 @@
   <a href="#get-blasto">Install Blasto</a> ·
   <a href="https://blasto.dev/docs/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
-  <a href="GOALS.md">Our vision</a>
+  <a href="GOALS.md">Our vision</a> ·
+  <a href="#blasto-vs-rattle">Blasto vs. Rattle</a>
 </p>
 
 ## Build fast apps. Spend less time fixing bugs.
 
-Blasto is a programming language that lets you ask AI for help when a test fails. Blasto tries the fix on a copy and shows you exactly what changed. **You decide what ships.** Your app runs on its own, even offline.
+Blasto is a general-purpose programming language for building fast apps. When a test fails, you can ask AI for a fix. Blasto tries the fix on a copy and shows you exactly what changed. **You decide what ships.** Your app runs on its own, even offline.
 
 <p align="center">
   <a href="https://blasto.dev/#film">
@@ -29,9 +30,17 @@ Blasto is a programming language that lets you ask AI for help when a test fails
 
 ## Blasto vs. Rattle
 
-**An empty cart should cost $0.** [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview) lets you prove a rule like that for every allowed input under stated assumptions. Blasto tests the inputs you choose and blocks an AI fix if any fail.
+**Rattle helps you prove code is correct.**<br>
+**Blasto helps you find a bug, test an AI fix and decide whether to ship it.**
 
-In the [Blasto source preview](docs/language/syntax.md#test-a-rule-across-several-prices) after 0.4.0, this rule checks every whole-dollar price from $0 through $15.
+| | [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview) | [Blasto](https://blasto.dev/#rattle) |
+| --- | --- | --- |
+| Best fit today | Research into high-performance systems software | Small apps and tools with AI-assisted bug fixes |
+| What AI does | Can help write mathematical proofs | Suggests a fix that Blasto tests on a copy |
+| What a pass means | A proven rule holds under its stated assumptions | The fix passed the tests you ran. Other inputs may still fail. |
+| Where it runs | Its verified compiler targets x86-64 Linux | Native apps on Linux, macOS and Windows, plus WebAssembly |
+
+**An empty cart should always cost $0.** Rattle inspired us to put rules like this right next to the code. In the [Blasto source preview](docs/language/syntax.md#test-a-rule-across-several-prices) after 0.4.0, one line checks every whole-dollar price from $0 through $15. If any price fails, Blasto blocks the fix before it opens a draft PR.
 
 ```text
 test for price in 0..16 { total(price, 0) == 0 }

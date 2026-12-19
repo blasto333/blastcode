@@ -2274,6 +2274,28 @@ fn html_templates_escape_values_and_render_only_the_selected_branch() {
 }
 
 #[test]
+fn table_cells_escape_text_and_keep_headers_fixed() {
+    let work = Work::new();
+    let file = "menu.blasto";
+    fs::write(
+        work.0.join(file),
+        r#"fn main(item: str) {
+            print(html.template("""<table><caption>Menu</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>
+<tbody><tr><th scope="row">{{ item }}</th><td>$2</td></tr></tbody></table>"""))
+        }"#,
+    )
+    .unwrap();
+    assert_eq!(
+        work.ok(&[file, "--", "Tea & </th><td>"]),
+        r#"<table><caption>Menu</caption>
+<thead><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>
+<tbody><tr><th scope="row">Tea &amp; &lt;/th&gt;&lt;td&gt;</th><td>$2</td></tr></tbody></table>
+"#
+    );
+}
+
+#[test]
 fn html_templates_reject_invalid_bindings_and_unsafe_contexts_at_check_time() {
     let work = Work::new();
     let file = "bad.blasto";
@@ -2291,6 +2313,9 @@ fn html_templates_reject_invalid_bindings_and_unsafe_contexts_at_check_time() {
         r#""<{{ shop }}>""#,
         r#""<script>{{ shop }}</script>""#,
         r#""<style>{{ shop }}</style>""#,
+        r#""""<th scope="{{ shop }}">Item</th>""""#,
+        r#""<tr><td>{{ shop }}</th></tr>""#,
+        r#""<tr>{% if open %}<td>{{ shop }}{% endif %}</td></tr>""#,
         r#""<!-- {{ shop }} -->""#,
     ] {
         let source = format!(

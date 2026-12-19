@@ -711,9 +711,26 @@ fn main() {
 
 Use the name of a fixed or growable list after `in`. The current item, `shop`, is available inside the loop. Each item counts toward the shared limit of 1,000,000 iterations. Files with template loops have the same AI repair restrictions as files with range loops.
 
+### Put a price in a table
+
+**Source preview after 0.4.0.** This menu has one row. The shop name stays in the first cell, even if it contains an ampersand.
+
+```blasto
+fn main() {
+    let shop = "Tea & Cake";
+    print(html.template("""<table><tr><th scope="row">{{ shop }}</th><td>$2</td></tr></table>"""))
+}
+```
+
+```output
+<table><tr><th scope="row">Tea &amp; Cake</th><td>$2</td></tr></table>
+```
+
 ### Template limits
 
 - Pair each opening tag with its closing tag. Use `h1` through `h6`, `p`, `ul`, `ol`, `li`, `summary`, `small`, `pre`, `b`, `span`, `div`, `strong`, `section`, `em`, `header`, `footer`, `main`, `article` or `code`. Only `br` and `hr` stand alone.
+- For tables, use `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th` and `td`. On a header cell (`th`), `scope` can be `"row"`, `"col"`, `"rowgroup"` or `"colgroup"`. Blasto checks that tags match. Choose the correct order for the table yourself.
+- Use `aria-hidden="true"` to hide a repeated label from screen readers. The only other supported value is `"false"`.
 - Use fixed, double-quoted values for `class`, `id`, `title`, `role`, `tabindex` and `aria-label`. Use each attribute at most once per tag. Keep braces and angle brackets out of attribute values. For example, write `<p class="hours">{{ hours }}</p>` inside triple quotes.
 - HTML tags, conditions and loops can nest 16 levels deep in total. Each template can use up to 256 markers, counting both `{{ ... }}` and `{% ... %}`.
 

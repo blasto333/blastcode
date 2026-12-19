@@ -11,8 +11,18 @@ pub(crate) enum Tag<'a> {
 const ELEMENTS: &[&str] = &[
     "h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "li", "summary", "small", "pre", "b",
     "span", "div", "strong", "section", "em", "header", "footer", "main", "article", "code",
+    "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td",
 ];
-const ATTRIBUTES: &[&str] = &["class", "id", "title", "role", "tabindex", "aria-label"];
+const ATTRIBUTES: &[&str] = &[
+    "class",
+    "id",
+    "title",
+    "role",
+    "tabindex",
+    "aria-label",
+    "aria-hidden",
+    "scope",
+];
 
 fn space(ch: char) -> bool {
     matches!(ch, ' ' | '\n' | '\t' | '\r')
@@ -57,11 +67,22 @@ pub(crate) fn parse(tag: &str) -> Result<Tag<'_>, &'static str> {
             return Err("duplicate HTML attribute");
         }
         seen[index] = true;
-        let (_, tail) = value
+        let (literal, tail) = value
             .trim_start_matches(space)
             .strip_prefix('"')
             .and_then(|s| s.split_once('"'))
             .ok_or("use double quotes around each HTML attribute value")?;
+        match key {
+            "scope"
+                if name != "th" || !matches!(literal, "row" | "col" | "rowgroup" | "colgroup") =>
+            {
+                return Err("use scope on th with row, col, rowgroup or colgroup");
+            }
+            "aria-hidden" if !matches!(literal, "true" | "false") => {
+                return Err("aria-hidden must be true or false");
+            }
+            _ => {}
+        }
         if !tail.is_empty() && !tail.starts_with(space) {
             return Err("separate HTML attributes with whitespace");
         }
@@ -90,6 +111,10 @@ mod tests {
         for tag in [
             "<script>",
             "<style>",
+            r#"<td scope="row">"#,
+            r#"<th scope="invalid">"#,
+            r#"<th scope="row" scope="col">"#,
+            r#"<span aria-hidden="yes">"#,
             "<svg>",
             "<!-- x -->",
             "<a href=\"/\">",

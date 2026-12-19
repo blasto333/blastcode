@@ -100,11 +100,12 @@ fn hero() -> str {
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
         <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
-        <p>Blasto is a programming language for fast apps. When a test fails, AI can suggest a fix. Blasto tests it on a copy. You decide what to keep.</p>
+        <p>Blasto is a general-purpose language for building fast apps. When a test fails, AI can suggest a fix. Blasto tests it on a copy. You decide what to keep.</p>
         <div class="actions">
           <a class="button primary" href="#examples">Try in browser <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#install">Install Blasto</a>
         </div>
+        <a class="textlink compare-link" href="#rattle">Blasto vs. Rattle <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="film" id="film">
         <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="How Blasto fixes a missing seat" aria-describedby="film-description">
@@ -285,16 +286,36 @@ fn repair() -> str {
 }
 
 fn compare_rattle() -> str {
-    """    <section class="wrap split comparison" id="rattle" aria-labelledby="rattle-title">
-      <div>
-        <h2 id="rattle-title">Blasto vs. Rattle</h2>
-        <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
-      </div>
-      <div>
-        <p><strong>An empty cart should cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> lets you prove a rule like that for every allowed input under stated assumptions.</p>
-        <p><strong>Blasto tests the inputs you choose.</strong> In the source preview after 0.4.0, one line checks prices from $0 through $15. If any check fails, Blasto <a href="/docs/#keep-a-rule-during-a-fix">blocks the AI fix</a> before it opens a draft PR.</p>
-      </div>
+    text.join([
+        """    <section class="wrap comparison" id="rattle" aria-labelledby="rattle-title">
+      <h2 id="rattle-title">Blasto vs. Rattle</h2>
+      <p class="comparison-lead">Rattle helps you prove code is correct.<br>
+        <strong>Blasto helps you find a bug, test an AI fix and decide whether to ship it.</strong></p>
+      <table aria-labelledby="rattle-title">
+        <thead>
+          <tr><td></td><th scope="col">Rattle</th><th scope="col">Blasto</th></tr>
+        </thead>
+        <tbody>
+""",
+        compare_row("Best fit today", "Research into high-performance systems software", "Small apps and tools with AI-assisted bug fixes"),
+        compare_row("What AI does", "Can help write mathematical proofs", "Suggests a fix that Blasto tests on a copy"),
+        compare_row("What a pass means", "A proven rule holds under its stated assumptions", "The fix passed the tests you ran. Other inputs may still fail."),
+        compare_row("Where it runs", "Its verified compiler targets x86-64 Linux", "Native apps on Linux, macOS and Windows, plus WebAssembly"),
+        """        </tbody>
+      </table>
+      <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. In the source preview after 0.4.0, Blasto checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
+      <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
     </section>"""
+    ])
+}
+
+fn compare_row(topic: str, rattle: str, blasto: str) -> str {
+    html.template("""          <tr>
+            <th scope="row">{{ topic }}</th>
+            <td><span aria-hidden="true">Rattle</span>{{ rattle }}</td>
+            <td><span aria-hidden="true">Blasto</span>{{ blasto }}</td>
+          </tr>
+""")
 }
 
 fn provider(name: str, key_name: str, flag: str) -> str {
@@ -477,6 +498,7 @@ fn footer() -> str {
         """  <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="https://github.com/blasto333/blasto/blob/main/website/home.blasto">Built with Blasto</a>
+    <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Our goals</a>
     <a href="/contact/">Contact</a>
     <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues """,
         external_arrow(),

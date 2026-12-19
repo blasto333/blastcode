@@ -26,6 +26,14 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## Where Blasto runs and how it checks a fix
+
+The [goals](GOALS.md#one-codebase-optimized-for-each-target) separate working command-line, Docker and web examples from the longer-term goal of supporting all kinds of software. The [first embedded test](PLAN.md#processor-coverage) needs a real board. There is no tested firmware build yet.
+
+The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#rattle) compare Blasto with [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview). Rattle’s proof covers a stated rule under assumptions. A Blasto test covers the inputs it ran. Keep the comparison accessible from the top of each page. Check the same four rows in both places, native and WASI page output, and stacked answers on narrow screens.
+
+The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
+
 ## A rule that stays in place during a repair
 
 In the source preview after 0.4.0, run `target/release/blasto test examples/empty-cart.blasto`. Two $2 mugs cost $4. Adding the numbers also gives $4. The [empty-cart rule](docs/language/syntax.md#test-a-rule-across-several-prices) catches that mistake. It checks every whole-dollar price from $0 through $15.
