@@ -1,0 +1,10 @@
+fn seats(rows: u32, per_row: u32) -> u32 !pure {
+    rows * per_row
+}
+
+test seats(2, 3) == 6
+test seats(3, 4) == 12
+
+fn main() {
+    print(seats(2, 3))
+}
