@@ -329,6 +329,7 @@ true
 - `push` adds one item at the end. The two cartons have the same name, so use their positions to tell them apart. Positions start at zero.
 - `set(1, ...)` replaces the second item with a checked one. Each record stays read-only.
 - `remove(0)` takes out the first carton. The second carton moves to position `0`.
+- If you write `cart.set(1)`, `check` shows `cart.set(index, value)`. Give the position and the new item. Blasto also shows the expected arguments for `push` and `remove`, including inside `if try`.
 
 ### Growable list limits
 
