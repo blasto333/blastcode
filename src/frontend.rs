@@ -309,6 +309,7 @@ fn generate_with_text(
             output.emit(1, line);
         }
     }
+    output.has_loops |= parser.template_loops;
     if parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
@@ -478,6 +479,7 @@ struct Parser<'a> {
     list_items: usize,
     list_ops: bool,
     builtins: bool,
+    template_loops: bool,
     owned: bool,
     needs_text: bool,
     saw_main: bool,
@@ -496,6 +498,7 @@ impl<'a> Parser<'a> {
             list_items: 0,
             list_ops: false,
             builtins: false,
+            template_loops: false,
             owned: false,
             needs_text: false,
             saw_main: false,
@@ -1137,6 +1140,23 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error("only integer conversions can be called in a replacement");
         }
+        if builtin.is_some_and(|entry| entry.name == "html.template") {
+            let literal = self.rest;
+            if !literal.starts_with('"') {
+                return self.error("html.template requires one string literal");
+            }
+            let value = self.string_value()?;
+            self.expect(")")?;
+            let template = match crate::template::compile(&value) {
+                Ok(template) => template,
+                Err(message) => {
+                    self.rest = literal;
+                    return self.error(format!("html.template: {message}"));
+                }
+            };
+            self.template_loops |= template.loops;
+            return Ok(template.rust);
+        }
         self.list_ops |= builtin.is_none() && name == "len";
         if self.mode == Mode::Documentation && builtin.is_none() {
             self.calls.push(name.to_owned());
@@ -1170,8 +1190,11 @@ impl<'a> Parser<'a> {
     }
 
     fn string(&mut self) -> Parsed<String> {
-        // Block strings are inert data. One escaped Rust literal keeps Blasto
-        // line mappings intact even when a template spans hundreds of lines.
+        // One escaped Rust literal keeps source line mappings intact.
+        Ok(format!("{:?}", self.string_value()?))
+    }
+
+    fn string_value(&mut self) -> Parsed<String> {
         if self.mode != Mode::Replacement {
             if let Some(after) = self.rest.strip_prefix("\"\"\"") {
                 let Some((body, rest)) = after.split_once("\"\"\"") else {
@@ -1179,7 +1202,7 @@ impl<'a> Parser<'a> {
                 };
                 self.rest = rest;
                 self.skip();
-                return Ok(format!("{:?}", body.replace("\r\n", "\n")));
+                return Ok(body.replace("\r\n", "\n"));
             }
         }
         self.rest = &self.rest[1..];
@@ -1189,8 +1212,7 @@ impl<'a> Parser<'a> {
                 '"' => {
                     self.rest = &self.rest[1..];
                     self.skip();
-                    // Rust's string Debug rendering quotes and escapes the decoded data.
-                    return Ok(format!("{value:?}"));
+                    return Ok(value);
                 }
                 '\\' => {
                     let escape = match self.rest.as_bytes().get(1) {
@@ -1218,6 +1240,15 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn template_loops_follow_the_same_repair_rules_as_other_loops() {
+        let code = translate(include_str!("../examples/shops.blasto")).unwrap();
+        assert!(code.has_loops && code.owned_text);
+        assert!(validate_replacement(r#"html.template("{{ value }}")"#).is_err());
+        let plain = translate(r#"fn main() { print("{% for x in y %}") }"#).unwrap();
+        assert!(!plain.has_loops && !plain.owned_text);
+    }
 
     #[test]
     fn loops_are_statements_and_keep_the_final_expression_separate() {

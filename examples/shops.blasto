@@ -1,0 +1,6 @@
+fn main() {
+    let shops = ["Tea & Cake", "Book Nook"];
+    print(html.template("""<ul>
+{% for shop in shops %}  <li>{{ shop }}</li>
+{% endfor %}</ul>"""))
+}

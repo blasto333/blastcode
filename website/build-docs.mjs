@@ -19,7 +19,7 @@ publish("index.html", home);
 
 const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version.", "README"],
-  ["syntax", "Types, grammar and limits. After 0.4.0, try lists, loops, JSON, text and HTML templates."],
+  ["syntax", "Types, grammar and limits. After 0.4.0, try lists, loops, JSON and html.template for web pages."],
   ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly."],
   ["error-help", "Read optional hint and docs fields for common errors after 0.4.0.", "../ERROR_HELP"],
   ["documentation", "Generate Markdown and JSON from /// comments. After 0.4.0, use doc --affected and doc --openapi."],
@@ -43,7 +43,7 @@ const index = [
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
   "Version 0.2.1 adds `blasto main.blasto`. Use 0.3.0 or later for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
   "", "Blasto 0.4.0 adds `test --coverage`, `suggest-tests`, `connect`, `fix --pr`, `fix --auto-pr`, `serve --watch-ms` and `alerts`. Check `blasto --help`. Only the signature goes to a test suggestion model. Choose expected answers from requirements.",
-  "", "Source experiments after 0.4.0 require a fresh checkout. Build with `cargo build --release --locked`. The first build fetches pinned dependencies and needs C build tools. Look for `--affected` in `target/release/blasto --help`. Look for `--list` for the Tree-sitter PHP importer and the Blasto homepage example. Only `test --doc` runs examples in comments. Run ordinary tests separately. Keep loops and mutable locals out of files for AI repairs.",
+  "", "Source experiments after 0.4.0 require a fresh checkout. Build with `cargo build --release --locked`. The first build fetches pinned dependencies and needs C build tools. Look for `--affected` in `target/release/blasto --help`. Look for `--list` for the Tree-sitter PHP importer and the Blasto homepage example. Run `target/release/blasto check examples/shops.blasto` before using html.template. Use {{ name }} only in text between fixed tags. Only `test --doc` runs examples in comments. Run ordinary tests separately. Keep loops and mutable locals out of files for AI repairs.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
   "Module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote or a saved hosted model with --configured only with permission to share code and incur API charges.", "", "## Language reference", ""

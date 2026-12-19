@@ -90,6 +90,31 @@ fn blasto_text_join<const N: usize>(parts: &[String; N]) -> String {
 fn blasto_html_escape(value: String) -> String {
     blasto_check_text(value.len());
     let mut out = String::with_capacity(value.len());
+    blasto_html_append(&mut out, &value);
+    out
+}
+
+fn blasto_template_add(out: &mut String, text: &str) {
+    blasto_check_text(out.len().saturating_add(text.len()));
+    out.push_str(text);
+}
+
+fn blasto_template_value(out: &mut String, value: &impl std::fmt::Display) {
+    // Stream directly into the page. Strings and repeated items stay borrowed.
+    struct Escaped<'a>(&'a mut String);
+    impl std::fmt::Write for Escaped<'_> {
+        fn write_str(&mut self, text: &str) -> std::fmt::Result {
+            blasto_html_append(self.0, text);
+            Ok(())
+        }
+    }
+
+    use std::fmt::Write as _;
+    write!(Escaped(out), "{value}").expect("writing to a String cannot fail");
+}
+
+fn blasto_html_append(out: &mut String, value: &str) {
+    blasto_check_text(out.len().saturating_add(value.len()));
     for ch in value.chars() {
         blasto_check_text(out.len());
         match ch {
@@ -102,7 +127,6 @@ fn blasto_html_escape(value: String) -> String {
         }
     }
     blasto_check_text(out.len());
-    out
 }
 
 fn blasto_text_bytes(value: String) -> i64 {

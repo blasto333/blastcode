@@ -1242,6 +1242,103 @@ fn main(name: str) {
 }
 
 #[test]
+fn html_templates_escape_values_and_render_only_the_selected_branch() {
+    let work = Work::new();
+    let file = "shops.blasto";
+    let source = r#"fn main(shop: str, open: bool) {
+        let shops = [shop, "{{ open }}"];
+        let count = len(shops);
+        print(html.template("<h1>{{ shop }}</h1>"));
+        print(html.template("""<p>{{ count }} / {{ open }}</p>
+{% if open %}<ul>{% for item in shops %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}Closed{% endif %}"""))
+    }"#;
+    fs::write(work.0.join(file), source.replace('\n', "\r\n")).unwrap();
+    let escaped = "&lt;Q&amp;&quot;&#39;&gt;";
+    let literal = "{{ open }}";
+    assert_eq!(
+        work.ok(&[file, "--", "<Q&\"'>", "true"]),
+        format!(
+            "<h1>{escaped}</h1>\n<p>2 / true</p>\n<ul><li>{escaped}</li><li>{literal}</li></ul>\n"
+        )
+    );
+    assert_eq!(
+        work.ok(&[file, "--", "Tea", "false"]),
+        "<h1>Tea</h1>\n<p>2 / false</p>\nClosed\n"
+    );
+}
+
+#[test]
+fn html_templates_reject_invalid_bindings_and_unsafe_contexts_at_check_time() {
+    let work = Work::new();
+    let file = "bad.blasto";
+    for argument in [
+        "shop",
+        r#""{{ unknown }}""#,
+        r#""{{ shops }}""#,
+        r#""{{ text.upper(shop) }}""#,
+        r#""{% if shop %}Open{% endif %}""#,
+        r#""{% for item in shop %}{{ item }}{% endfor %}""#,
+        r#""{% for item in shops %}{{ item }}{% endfor %}{{ item }}""#,
+        r#""{% if open %}Open{% endfor %}""#,
+        r#""<p>{{ shop </p>""#,
+        r#""""<p class="{{ shop }}">Tea</p>""""#,
+        r#""<{{ shop }}>""#,
+        r#""<script>{{ shop }}</script>""#,
+        r#""<style>{{ shop }}</style>""#,
+        r#""<!-- {{ shop }} -->""#,
+    ] {
+        let source = format!(
+            "fn main(shop: str, open: bool) {{ let shops = [shop]; print(html.template({argument})) }}"
+        );
+        fs::write(work.0.join(file), source).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(
+            !result.status.success()
+                && String::from_utf8_lossy(&result.stdout).contains(r#""ok":false"#),
+            "{argument}: {result:?}"
+        );
+    }
+}
+
+#[test]
+fn template_loops_borrow_items_and_obey_both_limits() {
+    let work = Work::new();
+    let file = "menu.blasto";
+    let path = work.0.join(file);
+    let menu = r#"fn main() {
+        let flags = [true, false];
+        let item = "Outside";
+        print(html.template("{% for item in flags %}{% if item %}Yes{% else %}No{% endif %}{% endfor %} {{ item }}"))
+    }"#;
+    fs::write(&path, menu).unwrap();
+    assert_eq!(work.ok(&[file]), "YesNo Outside\n");
+
+    for (body, error) in [
+        (
+            r#"for n in 0..999999 {}
+            print(html.template("{% for item in flags %}Hi{% endfor %}"))"#,
+            "loop limit exceeded",
+        ),
+        (
+            r#"let mut message = "&";
+            for n in 0..17 { message = text.join([message, message]); }
+            print(html.template("{% for item in flags %}{{ message }}{% endfor %}"))"#,
+            "text result exceeds 1 MiB",
+        ),
+    ] {
+        fs::write(
+            &path,
+            format!("fn main() {{ let flags = [true, false]; {body} }}"),
+        )
+        .unwrap();
+        let result = work.output(&[file]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains(error));
+        assert!(result.stdout.is_empty());
+    }
+}
+
+#[test]
 fn blasto_stops_repeated_text_growth() {
     let work = Work::new();
     fs::write(

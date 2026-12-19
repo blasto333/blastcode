@@ -335,7 +335,9 @@ These are targets for deciding what to keep. A [first arithmetic benchmark](REVI
 
 **Keep the library small.** Use one reviewed Blasto name per operation. Implement it with Rust where the behavior matches, including timing and failure modes that matter to the caller. Test the same code on native and WASI. A PHP name is an importer rule. It does not add a second spelling in Blasto. Do not expose arbitrary Rust symbols. Keep a short compatibility list in the [language guide](docs/language/migration.md).
 
-**Try each feature in our own software.** The [homepage](website/home.blasto) builds navigation, section markup, provider choices and package commands using block strings, functions, `text.join` and `html.escape`. Keep HTML generation in the build. Test the prebuilt browser demos, mobile layout and links separately. Next measure binary size and allocations when building larger pages, then consider moving a second page if it reduces duplication.
+**Try each feature in our own software.** The [homepage](website/home.blasto) builds navigation, section markup, provider choices and package commands using block strings, functions, `text.join`, `html.escape` and [HTML templates](docs/language/syntax.md#html-templates). Keep HTML generation in the build. Test the prebuilt browser demos, mobile layout and links separately. Next measure binary size and allocations when building larger pages, then consider moving a second page if it reduces duplication.
+
+**Keep templates small.** The development compiler checks `html.template` while building the program. A literal fragment can display a name, choose a branch with a boolean or repeat a fixed list. Use Blasto helpers for calculations. Keep values out of tags, links, scripts and styles. Reject malformed blocks and unrecognized markup. Verify both output targets with special characters, nested branches and the existing loop and text limits. Consider reusable page layouts only when another real page needs them.
 
 Start with PHP business logic. Make a PHP application able to adopt one converted function at a time. Distinguish three outcomes in every migration report.
 

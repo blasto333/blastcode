@@ -80,7 +80,7 @@ Box "A"
 Shelf 2
 ```
 
-Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Ordinary strings cannot contain literal line breaks. The development checkout adds block strings in the section on building a web page below. Braces print as written.
+Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Ordinary strings cannot contain literal line breaks. The development checkout adds block strings in the section on building a web page below. Braces print as written outside `html.template`.
 
 Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in` and `mut` have special meanings in loop and variable declarations.
 
@@ -225,7 +225,7 @@ Write `test left == right` outside functions. The semicolon is optional. Both va
 
 ## Built-in functions
 
-**Development checkout after 0.4.0.** Check for `import php` with `--list` in the help. This is also the first checkout with the library functions below. Use `target/release/blasto` for the examples.
+**Development checkout after 0.4.0.** Use `target/release/blasto` for the examples. Check for `import php` with `--list` in the help for the first set of library functions. HTML templates need a newer checkout with [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto).
 
 Send a list of three prices as JSON. Blasto creates a string containing the prices. The same code runs on your computer or in WebAssembly.
 
@@ -244,7 +244,73 @@ fn main() {
 
 ### Build a web page
 
-Give the store **Tea & Cake** a heading. A browser treats the ampersand as text when the HTML contains `&amp;`.
+**Latest source after 0.4.0 only.** Give **Tea & Cake** a heading. The browser shows the shop name with an ampersand. In the HTML you’ll see `&amp;` because Blasto escapes the name automatically.
+
+```blasto
+fn main() {
+    let shop = "Tea & Cake";
+    print(html.template("<h1>{{ shop }}</h1>"))
+}
+```
+
+```output
+<h1>Tea &amp; Cake</h1>
+```
+
+### HTML templates
+
+Write the HTML directly inside `html.template` with ordinary or triple quotes. The compiler checks the names. The result is a string you can save or print.
+
+- `{{ shop }}` fills in a string, whole number or boolean. Blasto escapes `&`, `<`, `>` and both kinds of quotes once. Pass the original value.
+- Use one name at a time. Do calculations and call functions in Blasto first, then use the result’s name in the template.
+- Keep tags and quoted attributes fixed. Use placeholders only for visible text. Keep scripts and styles separate. There is no option to insert a value as raw HTML.
+
+Show whether the shop is open. Change `open` to `false` to see **Closed**.
+
+```blasto
+fn main() {
+    let open = true;
+    print(html.template("<p>{% if open %}Open{% else %}Closed{% endif %}</p>"))
+}
+```
+
+```output
+<p>Open</p>
+```
+
+The condition must be a boolean. Close each branch’s HTML tags inside that branch.
+
+Make one list item for each shop. In [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto), the line break after `</li>` repeats with each name.
+
+```blasto
+fn main() {
+    let shops = ["Tea & Cake", "Book Nook"];
+    print(html.template("""<ul>
+{% for shop in shops %}  <li>{{ shop }}</li>
+{% endfor %}</ul>"""))
+}
+```
+
+```output
+<ul>
+  <li>Tea &amp; Cake</li>
+  <li>Book Nook</li>
+</ul>
+```
+
+Use the name of a fixed list after `in`. The current item, `shop`, is available inside the loop. Each item counts toward the shared limit of 1,000,000 iterations. Files with template loops have the same AI repair restrictions as files with range loops.
+
+### Template limits
+
+- Pair each opening tag with its closing tag. Use `h1` through `h6`, `p`, `ul`, `ol`, `li`, `summary`, `small`, `pre`, `b`, `span`, `div`, `strong`, `section`, `em`, `header`, `footer`, `main`, `article` or `code`. Only `br` and `hr` stand alone.
+- Use fixed, double-quoted values for `class`, `id`, `title`, `role`, `tabindex` and `aria-label`. Use each attribute at most once per tag. Keep braces and angle brackets out of attribute values. For example, write `<p class="hours">{{ hours }}</p>` inside triple quotes.
+- HTML tags, conditions and loops can nest 16 levels deep in total. Each template can use up to 256 markers, counting both `{{ ... }}` and `{% ... %}`.
+
+### Join text and write fixed HTML
+
+`text.join` combines a fixed list of strings. When building HTML by hand, use `html.escape` on plain text and quoted attribute values. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
+
+This helper builds the same shop heading one piece at a time.
 
 ```blasto
 fn heading(name: str) -> str {
@@ -259,8 +325,6 @@ fn main() {
 ```output
 <h1>Tea &amp; Cake</h1>
 ```
-
-`text.join` combines a fixed list of strings. `html.escape` encodes `&`, `<`, `>` and both kinds of quotes. Use it for plain text and quoted HTML attributes. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
 
 For a section of fixed HTML, use three double quotes at each end. Everything between them is literal text, including spaces, backslashes, quotes and line breaks. Windows line endings become a single newline. There is no interpolation. The closing three quotes end the block. Use ordinary quoted strings with escapes when you need those three characters in the output.
 
@@ -288,7 +352,7 @@ fn main() {
 - `text.contains`, `text.starts_with` and `text.ends_with` each take two strings and return a boolean. Searches are case-sensitive. They correspond to `str_contains`, `str_starts_with` and `str_ends_with`.
 - `math.min` and `math.max` compare two `i64` numbers. `math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](https://blasto.dev/docs/migration.md) only when these limits fit your data.
 
-The result of `json.encode`, `text.join` or `html.escape` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
+The result of `json.encode`, `text.join`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
 The dot selects a known library function. It does not load arbitrary Rust packages, fetch software or grant file or network access.
 
@@ -332,4 +396,4 @@ primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as`, `println!` and string interpolation. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, `while` loops, resizable lists, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, `while` loops, resizable lists, import statements or package calls.

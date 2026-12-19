@@ -2,7 +2,11 @@
 
 ## The homepage is a Blasto program
 
-Edit [home.blasto](home.blasto). Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another. `text.join` combines the parts. `html.escape` protects plain text and quoted attribute values. Keep destinations fixed and reviewed. Never use untrusted input in scripts, style rules, raw tags or links.
+Edit [home.blasto](home.blasto) using the development checkout after 0.4.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
+
+Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
+
+Use placeholders only between tags. Keep each template's tags balanced. For the rest of the page, `text.join` combines the parts and `html.escape` escapes plain text and quoted attribute values. Keep destinations fixed and reviewed. Never use untrusted input in scripts, style rules, raw tags or links.
 
 Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters. The [build below](#build-the-demos-and-documentation) writes the page to `public/index.html`. Leave this generated file out of Git. CI compares the native page with a separate WebAssembly build.
 

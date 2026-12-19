@@ -119,14 +119,14 @@ The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list
 
 [The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.
 
-**Development checkout after 0.4.0.** [Build from source](#install-from-source) and check that `target/release/blasto --help` includes `import php` with `--list`. Try the following commands in the repository.
+**Development checkout after 0.4.0.** [Build from source](#install-from-source) and try these commands in the repository.
 
 ```sh
 target/release/blasto test website/home.blasto
 target/release/blasto website/home.blasto
 ```
 
-The tests check links and special characters. The second command prints the page. Start with a [small heading](docs/language/syntax.md#build-a-web-page) to try it yourself.
+The tests check links and special characters. The second command prints the page. To make your own page, try a [shop heading](docs/language/syntax.md#build-a-web-page) or [a list of shops](examples/shops.blasto). Write `<h1>{{ shop }}</h1>` in `html.template`. Blasto checks the name and escapes the text so **Tea & Cake** displays as written.
 
 ## Build and inspect
 

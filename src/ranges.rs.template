@@ -17,3 +17,9 @@ fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
     BLASTO_REMAINING.set(remaining - count);
     start..end
 }
+
+// Share the ordinary loop allowance, including nested template loops.
+fn blasto_template_items<T, const N: usize>(items: &[T; N]) -> std::slice::Iter<'_, T> {
+    let _ = blasto_range(0, N as u32);
+    items.iter()
+}
