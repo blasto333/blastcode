@@ -151,9 +151,29 @@ fn main() {
 - Mark the function `!pure`. You can also pass a list of strings, booleans or records. Write tests directly in the file. Automatic expression repair skips files with list parameters.
 - A helper can read a list internally even when your program starts in `main`, a web route or a JavaScript call. Those entry points still take individual values.
 
+### Include the last number
+
+**Source preview after 0.4.0.** Print seat numbers 1 through 3. The equals sign in `1..=3` includes the last seat.
+
+```blasto
+fn main() {
+    for seat in 1..=3 {
+        print(seat);
+    }
+}
+```
+
+```output
+1
+2
+3
+```
+
+Run `target/release/blasto examples/seat-numbers.blasto`. Change the range to `1..3` in a copy and it prints only 1 and 2.
+
 ### Ranges and assignments
 
-- A `for` loop reads its list or range once. Both ends of a range must have the same integer type. Blasto reads them left to right. Equal or reversed ends give an empty range.
+- A `for` loop reads its list or range once. Both ends of a range must have the same integer type. Blasto reads them left to right. A reversed range runs zero times. With equal ends, `3..3` runs zero times and `3..=3` runs once.
 - End assignments with `;` and keep the same type. Plain `let` names, parameters and loop variables are read-only. Use `set` to replace an item in a growable list. Names declared in a loop or branch stay inside it. A `!pure` helper can update its own locals.
 
 ### Loop limits
@@ -635,14 +655,14 @@ fn main() {
 0
 ```
 
-Run `target/release/blasto test examples/empty-cart.blasto`. Expect `17 passed, 0 failed`. The first test checks two $2 items. The rule checks the empty cart once for each whole-dollar price from $0 through $15. The end of `0..16` is left out.
+Run `target/release/blasto test examples/empty-cart.blasto`. Expect `17 passed, 0 failed`. The first test checks two $2 items. The rule checks the empty cart once for each whole-dollar price from $0 through $15. The end of `0..16` is left out. Write `test for price in 0..=15` to check the same 16 prices.
 
 In a copy, change `price * quantity` to `price + quantity`. Two plus two still gives four. The first empty cart that fails is `total(1, 0)`. Blasto shows which calls failed and points back to the rule. A [suggested fix](https://blasto.dev/docs/#keep-a-rule-during-a-fix) must pass every case. The checks cover the prices you chose. They say nothing about $16 or higher.
 
 ### Limits for test ranges
 
 - Use one direct call to a helper in this file. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number or a boolean. Use ordinary tests for strings and calculations. Keep the comparison within 512 bytes.
-- Use two nonnegative whole numbers that fit in `u64`. The end must be greater than the start. Every call and answer must fit the helper’s types. All ranges together can produce up to 256 cases, including any hidden ranges. Ordinary tests do not count toward this limit.
+- Use two nonnegative whole numbers that fit in `u64`. A test range needs at least one value. For `..` the end must be greater than the start. With `..=` they can be equal. Every call and answer must fit the helper’s types. All ranges together can produce up to 256 cases, including any hidden ranges. Ordinary tests do not count toward this limit.
 - Each value counts as one test in `test --json`, `test --coverage` and `doc --affected`. Run `test` to check the range. `test --doc` runs examples in comments separately. Like other tests, a range adds no work to a running app.
 
 ## Group helpers with namespaces
@@ -934,7 +954,8 @@ guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" list_re
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
 conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "checked_u64"
            | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64"
-loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
+loop    = "for" name "in" expr [ range_op expr ] block | "while" expr block
+range_op = "..=" | ".."
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
@@ -942,7 +963,7 @@ list_start = "[" "]" | list_read
 list_read = "json.decode" "(" expr ")" | "text.split" "(" expr "," expr ")"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ] | range_test
-range_test = "test" "for" name "in" decimal ".." decimal "{"
+range_test = "test" "for" name "in" decimal range_op decimal "{"
              helper_name "(" value { "," value } ")" "==" value [ ";" ] "}" [ ";" ]
 value   = name | decimal | "true" | "false"
 side    = side_and { "||" side_and }

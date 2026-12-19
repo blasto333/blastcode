@@ -2,7 +2,7 @@
 
 **Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** We tried two small LoRA adapters. Neither beat the best untuned setup on its primary evaluation. Both stay experimental.
 
-Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [writing guide](contexts/short.txt) offline. [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v2.txt) offline. The measurements below use the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
 ## Writing
 
@@ -44,6 +44,18 @@ Each pair shows the first answer and the score after one local suggestion pass. 
 The previous guide produced eight complete solutions with 73,744 prompt tokens. The short guide used 21,648, about 71% fewer. It solved `signal` and missed `score`, which the previous guide got right. With the previous guide, the ferry code used division and a remainder. The compiler corrected the increment, raising its complete solution count to nine.
 
 The short guide gave 16 programs that compiled and eight complete solutions. The compiler edits brought the compile count to 17. The ferry program then passed three more inputs, but subtracting the full capacity on a partially loaded trip can make an unsigned count go below zero. It still failed the task. Keep the original test cases and look at the outputs even after a successful check.
+
+## Inclusive range replay
+
+We saw `1..=n` in saved replies, then added [inclusive ranges](../../docs/language/syntax.md#include-the-last-number) to the compiler. We rescored the same 96 first answers without changing their text or asking the model again. These are development results on known mistakes. They do not measure the updated guide or predict performance on unseen tasks.
+
+| Frozen guide | First answers before / after | With compiler suggestions before / after |
+| --- | ---: | ---: |
+| Previous | 8 / 9 | 9 / 12 |
+| Short | 8 / 11 | 8 / 11 |
+| Short with library examples | 9 / 12 | 9 / 12 |
+
+Each score counts complete tasks out of 32. All three prompts gained `squares`. The short prompts also gained `stamps` and `payments` directly. The previous guide needed the suggested assignment changes for those two. No previously passing task failed. To repeat the comparison, keep the replies unchanged and run the compiler trial with the build from [PR 59](https://github.com/blasto333/blasto/pull/59) and then with inclusive ranges. Use different output directories.
 
 ## Reading
 

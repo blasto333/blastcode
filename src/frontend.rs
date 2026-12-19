@@ -1792,6 +1792,7 @@ mod tests {
         assert_eq!(code.lines.len(), code.rust.lines().count());
         for edit in [
             "for i in 0..1 {}",
+            "for i in 0..=1 {}",
             "let mut s = 0; s",
             "s = 1",
             "s; s = 1; s",
@@ -1895,7 +1896,10 @@ fn main() { if true { print(count(true)) } }"#;
         for body in [
             "for i in 0.. {}",
             "for i in ..5 {}",
-            "for i in 1..=3 {}",
+            "for i in 1..= {}",
+            "for i in ..=3 {}",
+            "for i in 1.. =3 {}",
+            "for i in 1..=2..3 {}",
             "for i in 1..2..3 {}",
             "for i in 1..2 { i }",
             "for i in 1..2 { print(i) }",

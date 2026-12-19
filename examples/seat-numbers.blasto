@@ -1,0 +1,5 @@
+fn main() {
+    for seat in 1..=3 {
+        print(seat);
+    }
+}

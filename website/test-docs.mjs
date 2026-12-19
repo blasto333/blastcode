@@ -34,7 +34,7 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
-assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short.txt"));
+assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v2.txt"));
 assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
   { cwd: root, encoding: "utf8" })).guide);
 for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
@@ -212,6 +212,9 @@ try {
     assert.ok(rules.has(name), "Missing grammar rule " + name);
   }
   assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
+  assert.ok(programs.some(([, code]) => code === read("examples/seat-numbers.blasto")));
+  assert.ok(grammar.includes('range_op = "..=" | ".."'));
+  for (const guide of ["llms.txt", "llms-short.txt"]) assert.ok(asset(guide).includes("1..=3"));
   assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
   assert.ok(asset("index.html").includes('href="/docs/#read-a-number-from-text"'));
   assert.ok(asset("docs/syntax.md").includes("examples/expenses.blasto"));

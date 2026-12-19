@@ -98,7 +98,7 @@ try {
   // A changed comment also invalidates a previously valid proposal.
   const stale = run('replay', source + '// edited\n', { reply: recorded, fails: true })
   assert.equal(stale.code, 'stale')
-  for (const loop of ['for i in 0..n {}', 'for i in [n] { break; }', 'while false {}']) {
+  for (const loop of ['for i in 0..n {}', 'for i in 0..=n {}', 'for i in [n] { break; }', 'while false {}']) {
     const withLoop = source + '\nfn other(n:u32)->u32 { ' + loop + ' n }\n'
     assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
   }
@@ -314,6 +314,24 @@ try {
     assert.deepEqual(run('test', loops, { target, coverage: true }).coverage.calls,
       { bound: 6, add: 4, sum: 3 })
 
+    // Both bounds are evaluated once, even for a reversed range. The last
+    // iteration must finish without incrementing a maximum integer.
+    const inclusive = [
+      'fn bound(n:i64)->i64 { n }',
+      'fn sum(a:i64,b:i64)->i64 { let mut s = 0;',
+      '    for i in bound(a)..=bound(b) { s = s + i; } s }',
+      'test sum(-2, 1) == -2',
+      'test sum(-9223372036854775808, -9223372036854775808) == -9223372036854775808',
+      'test sum(9223372036854775807, 9223372036854775807) == 9223372036854775807',
+      'test sum(9223372036854775807, -9223372036854775808) == 0',
+      'fn last(a:u64,b:u64)->u64 { let mut n = 0; for i in a..=b { n = i; } n }',
+      'test for n in 18446744073709551614..=18446744073709551615 { last(n, n) == n }',
+      'test last(18446744073709551614, 18446744073709551615) == 18446744073709551615',
+      'fn main() {}'
+    ].join('\n')
+    assert.deepEqual(run('test', inclusive, { target, coverage: true }).coverage.calls,
+      { bound: 8, sum: 4, last: 3 })
+
     // A break ends only the inner loop. Count each condition check, including
     // the final false check when the loop reaches the end without a break.
     const groups = [
@@ -342,6 +360,11 @@ try {
     // The while loop charges only its two iterations, despite continue.
     const limit = [
       'fn work(n:u64)->u64 { for i in 0..n {} n }',
+      'fn through(n:u64)->u64 {',
+      '    for i in 2..=0 {}',
+      '    for i in 0..=n { break; }',
+      '    work(1)',
+      '}',
       'fn outer(n:u64)->u64 { for j in 0..2 { let x = work(n); } n }',
       'fn mixed(n:u64)->u64 {',
       '    for i in 0..n { break; }',
@@ -351,12 +374,16 @@ try {
       '    ticks',
       '}',
       'test work(1000000) == 1000000',
+      'test through(999998) == 1',
       'test outer(499999) == 499999',
       'test mixed(999996) == 2',
       'fn main() {}'
     ].join('\n')
-    assert.equal(run('test', limit, { target, coverage: true }).tests, 3)
-    for (const test of ['outer(500000)', 'work(18446744073709551615)', 'mixed(999997)']) {
+    assert.equal(run('test', limit, { target, coverage: true }).tests, 4)
+    for (const test of [
+      'outer(500000)', 'work(18446744073709551615)', 'mixed(999997)',
+      'through(999999)', 'through(18446744073709551615)'
+    ]) {
       const over = run('test', limit + '\ntest ' + test + ' == 0', { target, coverage: true, fails: true })
       assert.equal(over.code, 'runtime')
       assert.match(over.message, /loop limit exceeded/)

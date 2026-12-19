@@ -2,9 +2,15 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Include the last number
+
+Write `1..=3` to visit all three seats. In the source preview this works for loops and generated tests. Existing `1..3` still gives 1 and 2. Both bounds are read once. Wider counting keeps the final value safe even at the largest integer. Loops reserve the full budget before starting and test ranges still share 256 cases. Core syntax v1 stays unchanged.
+
+We replayed the original [small-model answers](benchmarks/open-model/EXPERIMENTS.md#inclusive-range-replay) after seeing this mistake in several programs. The short guide’s saved answers went from 8 to 11 complete solutions out of 32 without edits. This measures a compiler improvement on known programs. Use new tasks to evaluate the updated guide.
+
 ## Small models come first
 
-Try `blasto doc --agent` in the latest source. It prints a short [writing guide](https://blasto.dev/llms-short.txt) offline. On 16 new tasks it improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither model retry rescued any of the eight rejected programs.
+Try `blasto doc --agent` in the latest source. It prints a short [writing guide](https://blasto.dev/llms-short.txt) offline. On 16 new tasks the first version improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither model retry rescued any of the eight rejected programs.
 
 On 32 blind reading tasks, Qwen predicted four outputs with the previous guide. Naming the inputs and giving two examples raised this to eight. A separate reading adapter scored seven. [Both LoRA trials](benchmarks/open-model/EXPERIMENTS.md) stay experimental. Use the untuned model with named arguments for reading and the short guide for writing. Run trusted code before relying on any answer.
 

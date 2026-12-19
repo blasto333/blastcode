@@ -58,7 +58,10 @@ impl Parser<'_> {
                 return self.error_with_hint("expected `in`", Hint::LoopIn);
             }
             let first = self.expression(0)?;
-            let items = if self.take("..") {
+            let items = if self.take("..=") {
+                let end = self.expression(0)?;
+                format!("blasto_range_inclusive({first}, {end})")
+            } else if self.take("..") {
                 let end = self.expression(0)?;
                 format!("blasto_range({first}, {end})")
             } else {

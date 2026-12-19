@@ -44,13 +44,18 @@ impl<'a> Parser<'a> {
         self.expect("for")?;
         let variable = self.name()?;
         self.expect("in")?;
-        let start = self.test_number()?;
-        self.expect("..")?;
-        let end = self.test_number()?;
+        // The exclusive stop can be one past u64::MAX. Keep the original
+        // bound checks on both literals and widen before adding one.
+        let start = u128::from(self.test_number()?);
+        let inclusive = self.take("..=");
+        if !inclusive {
+            self.expect("..")?;
+        }
+        let end = u128::from(self.test_number()?) + u128::from(inclusive);
         if end <= start {
             return self.error("a test range needs at least one case, as in 0..3");
         }
-        if end - start > *remaining as u64 {
+        if end - start > *remaining as u128 {
             return self.error("test ranges can make at most 256 cases in one file");
         }
         *remaining -= (end - start) as usize;

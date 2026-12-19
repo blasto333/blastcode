@@ -23,6 +23,13 @@ fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
     start..end
 }
 
+#[track_caller]
+fn blasto_range_inclusive<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::RangeInclusive<T> {
+    // Count in i128 so the last value can be the maximum of its type.
+    blasto_charge((end.into() - start.into() + 1).max(0));
+    start..=end
+}
+
 // A template borrows each item. A regular loop takes its own copy.
 #[track_caller]
 fn blasto_items<T>(items: &[T]) -> std::slice::Iter<'_, T> {

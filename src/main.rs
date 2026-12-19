@@ -40,7 +40,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
-const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short.txt");
+const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v2.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
@@ -88,6 +88,7 @@ Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 --watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Use --coverage to see which helpers ran and which were missed.
+Use 1..3 to stop before 3 or 1..=3 to include it in for and test for.
 Write test for price in 0..16 { total(price, 0) == 0 } to check prices 0 through 15.
 Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helper.
 Explore checks a boolean rule or compares two helpers offline on native and WASI.
