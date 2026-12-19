@@ -1,0 +1,2864 @@
+{
+  "session": "08",
+  "shared_protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "base_and_compiler": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-08",
+  "base_branch": "main",
+  "arms": {
+    "bare": "if ready { ... }",
+    "paren": "if (ready) { ... }"
+  },
+  "contrast": "Require the indicated outer spelling at every boolean if. Keep inner grouping, operands, operators, braces and both branches unchanged. Validate then build directly with the stock compiler.",
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "quantization": "untuned Q4_K_M",
+  "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+  "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "server": "llama.cpp b8076, CPU, -c 4096 -np 1 -t 4 -ngl 0, loopback only",
+  "generation": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": {
+      "read": 64,
+      "write": 384,
+      "repair": 64
+    },
+    "answers_per_arm": 1
+  },
+  "prompts": {
+    "exact": "study.py request() at freeze. SHA-256 over ordered [(skill, path/id, arm), payload] pairs per stage, UTF-8 JSON sorted keys. Alternate first arm, fresh two-message chat each time.",
+    "read": "Existing reading.txt and generate.bound_prompt with named inputs. Only source wrappers vary.",
+    "write": "Existing focus-write.txt and generate.writing_prompt plus required if instruction. Only the ready wrappers in example and instruction vary.",
+    "repair": "Task and damaged source only. Mask the final if header including keyword and wrapper with [MISSING], including the inner laundry choice. Same ready example, adjusted wrappers. Return just that header."
+  },
+  "selection": "All boolean if rows, in file order in PRIMARY. Other primary rows lack a boolean if (including snooze, a checked if let). Repair reuses all writing IDs. Repeat reserved for direct starts_with, ends_with or contains predicates from REPEAT. No score selection.",
+  "training_rows_excluded": 496,
+  "open_model_sha256": {
+    "blind-reading.json": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+    "blind-writing.json": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+    "cards-reading.json": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+    "cards-writing.json": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+    "compose-reading.json": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+    "contexts/focus-write.txt": "31a926a6b122a0e8d63ca66e41a6d48d7a5c8b1b83153008a7c66d626c7950ac",
+    "contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+    "fresh-reading-v2/reading.json": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+    "fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+    "generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+    "header-writing.json": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+    "labels-reading.json": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+    "labels-writing.json": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+    "mixed-reading.json": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+    "mixed-writing.json": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+    "paired-writing.json": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+    "reading.json": "f75e3ab99cc1899a4b4f74d3d9928879604118baf57cc1d7c382fd36b4817b91"
+  },
+  "scoring": {
+    "all": "Keep failures, wrong dialects and truncations in the denominator. Review before compiling. Bounded offline disposable builds, Linux and wasm32-wasip1. Verify both reference arms against every saved case, exact stdout plus LF and zero exit.",
+    "read": "Require stop and exact expected text with zero or one trailing LF. No stripping.",
+    "write": "Allow one outer Markdown fence per open-model score.py. Count dialect builds and complete separately. Require at least one if, exact main names/types/order, required helper signature and use in main, explicit purity if the exercise itself requests it, required loop doing the work, passing inline tests and all saved cases. Review actual use.",
+    "compiler": "Separately carry first answers forward plus at most one reviewed check --json --suggest edit batch on failed writing builds that pass the spelling gate. Recheck all requirements. No model retries.",
+    "repair": "Trim surrounding whitespace only. Permit one header only, no braces, comments or additional statements. Splice into an otherwise byte-identical copy, preserve external tests. Score safe behavior by the writing requirements. Record literal header equality separately.",
+    "report": "By skill and stage count paired gains and regressions (paren vs bare), both and neither, family totals, total prompt and answer tokens per success, descriptive 95% Wilson intervals and two-sided exact discordant-pair test. Public, related tasks are exploratory."
+  },
+  "decision": {
+    "repeat_if": "Run the disjoint text predicate family once only if paren gains net complete first writes, with no net loss on reading, after compiler or safe repair and no safety or reference mismatch.",
+    "advance": "Only for independent confirmation if the repeat also meets that direction, both stages have safe parity and primary paren reaches 26/32 read and 26/32 write after at most one compiler pass.",
+    "keep": "Keep bare as the default when paren has no net improvement on any primary behavioral endpoint (including ties).",
+    "defer": "Mixed, insufficient, blocked or unconfirmed evidence. No production decision or inference about unseen exercises."
+  },
+  "primary": {
+    "exercises": [
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "crosswalk",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "254f4645791c635e3ce87b4324f2f62acced08d26043c3fc76471345377f8536",
+        "cases": [
+          [
+            [
+              "walk",
+              "true"
+            ],
+            "Wait for the car"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "pancakes",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+        "cases": [
+          [
+            [
+              "7",
+              "0"
+            ],
+            "Per plate: 0\nLeft: 7"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "sundae",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "a44ff8f4d72520d75fe42a403c6e1a8cd5ce5adbce94c93a307e71e8a123b816",
+        "cases": [
+          [
+            [
+              "mint",
+              "true"
+            ],
+            "mint\nFudge"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "archery",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "27cc0d4f252192703f26b0a5dee26335f279fd6f04d39e9043d5d1c039b982e5",
+        "cases": [
+          [
+            [
+              "-2"
+            ],
+            "On target"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "earbuds",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "11ac279a086a0c6274c6cc53672b51d855197685022d2c1f4f9ca8353e4c5e6c",
+        "cases": [
+          [
+            [
+              "6",
+              "true"
+            ],
+            "Volume 6"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "woodshop",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "b375bd82b521067961f1fd0fdb04fba912fb9b56d2706ea8fd4306803a7399ab",
+        "cases": [
+          [
+            [
+              "9",
+              "5"
+            ],
+            "Too short for another cut\n4 cm left"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "nursedesk",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+        "cases": [
+          [
+            [
+              "3",
+              "Mia"
+            ],
+            "West desk\nNurse Mia"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "daynumber",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+        "cases": [
+          [
+            [
+              "6"
+            ],
+            "1"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "snowday",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+        "cases": [
+          [
+            [
+              "4"
+            ],
+            "Wear boots"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "rainchart",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "744c9cccda148de55085d8c7d01c6a8fc13753eeb5c17ee4bb9f20f243788dd3",
+        "cases": [
+          [
+            [
+              "2"
+            ],
+            "Day 1 got 2 mm\nDay 3 got 4 mm"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "daypack",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501",
+        "cases": [
+          [
+            [
+              "7"
+            ],
+            "2 kg left"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-reading-v2/reading.json",
+        "id": "winstreak",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+        "cases": [
+          [
+            [
+              "true"
+            ],
+            "2 in a row"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "laundry",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "aa5cc9b519f5f5dcbb882dbcbbf66b66baa653d6a3c168a1e519ed626db4dd71",
+        "cases": [
+          [
+            [
+              "false"
+            ],
+            "Dryer"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "matinee",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "995ec8b95c45d11e99dbc2516e512885789f7d052d52550f04bcac344dce904b",
+        "cases": [
+          [
+            [
+              "11",
+              "3"
+            ],
+            "Tickets: $12"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "parcel",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "b5e25a31b56fbbd784f368185e3e2b8d6c61f5637d1d24e594e7b48ffc887d1c",
+        "cases": [
+          [
+            [
+              "Kai",
+              "true",
+              "false"
+            ],
+            "For Kai\nRing the bell"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "battery",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "b6b97feb53642926992884c55381bfb1d7b5417dd1f15c52d201b9dfbfea5ed3",
+        "cases": [
+          [
+            [
+              "20"
+            ],
+            "Charge soon"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "pastries",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "57839fe9dfd17faebc1d2f8376829d1e61ef6e33ff60ec86152595a844ad5836",
+        "cases": [
+          [
+            [
+              "bun",
+              "1"
+            ],
+            "1 bun"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "meeting",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "72b14b6d408ab4c7c9016c0258f4814ce2a75bbc4045b4e345f9f51c54111529",
+        "cases": [
+          [
+            [
+              "Sunday",
+              "false"
+            ],
+            "No meeting"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "scarves",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "cbc252d4c45ec4dc39e2b30a5f199e6d862d6a1eaebf156150f20aae480bebee",
+        "cases": [
+          [
+            [
+              "6",
+              "9"
+            ],
+            "Knit 3 more"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "sandwich",
+        "family": "choices",
+        "skill": "read",
+        "sites": 2,
+        "source_sha256": "1e69006431dd1444772b667cad0a0e163ab2c5e97582cd5c255d9147bde06c0c",
+        "cases": [
+          [
+            [
+              "Rye",
+              "false",
+              "true"
+            ],
+            "Rye\nAdd tomato"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "picnic",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+        "cases": [
+          [
+            [
+              "3",
+              "true"
+            ],
+            "8 slices"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "library",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "aee957d60b282987f208adca91d0ddbad4d8e21efa951f401826a062d3b53af9",
+        "cases": [
+          [
+            [
+              "Nia",
+              "9"
+            ],
+            "Nia, please renew"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "rental",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+        "cases": [
+          [
+            [
+              "Boat",
+              "false"
+            ],
+            "Boat\nReturn by sunset"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "signups",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "30aeefac7a4839795a6c78488a7fa955f704453d394a9651fad33bf21ef63ce7",
+        "cases": [
+          [
+            [
+              "Mia",
+              "true",
+              "2"
+            ],
+            "Mia\nGuest 1\nGuest 2"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "bakery",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "3675de917e821be864a366d308ca63f7f7e8275150717e91377163aa12670694",
+        "cases": [
+          [
+            [
+              "bagel"
+            ],
+            "roll\nbun"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "train",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "0815a84bf0aa3c03cae3e95edcbaa1beef02bff806c069d779864b0b6ded204d",
+        "cases": [
+          [
+            [
+              "Mill"
+            ],
+            "Oak\nMill"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-reading.json",
+        "id": "walking",
+        "family": "loops",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d",
+        "cases": [
+          [
+            [
+              "4",
+              "6",
+              "3"
+            ],
+            "2 long walks"
+          ]
+        ]
+      },
+      {
+        "path": "compose-reading.json",
+        "id": "meter",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "ea1e31eeeade2bd74844c8e302a155bc736aaed3f6719ea047ebf35d40d64654",
+        "cases": [
+          [
+            [
+              "30",
+              "30"
+            ],
+            "Move car"
+          ]
+        ]
+      },
+      {
+        "path": "compose-reading.json",
+        "id": "movienight",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "36dc12bfdfd02578b0929ce99e6f8b71a89696456b399e0d7e9cfbbc3c2e6b77",
+        "cases": [
+          [
+            [
+              "false",
+              "true"
+            ],
+            "Subtitles on"
+          ]
+        ]
+      },
+      {
+        "path": "compose-reading.json",
+        "id": "lockerkey",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "4170b24d61f018f2c19e3ac599cc7043cc7311fe3a200340a09d322e1198c418",
+        "cases": [
+          [
+            [
+              "purple",
+              "19"
+            ],
+            "Locker 19\nSide hall"
+          ]
+        ]
+      },
+      {
+        "path": "compose-reading.json",
+        "id": "picnic",
+        "family": "choices",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "3b5acae05c45e6637fbd84bce615b7d6b714d09791340f6d77fba87ee688e469",
+        "cases": [
+          [
+            [
+              "7",
+              "4"
+            ],
+            "Two tables"
+          ]
+        ]
+      },
+      {
+        "path": "compose-reading.json",
+        "id": "refill",
+        "family": "helpers",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "536d70dfeaa10d3376af87dd6a5e75e1cf230469b9d9b6bba326556233947db0",
+        "cases": [
+          [
+            [
+              "false",
+              "orange"
+            ],
+            "orange"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "doubles",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "0ea2f9c9460d01187b14ddc32543aa8533415adbf155770bc7f0eafffa1db9d3",
+        "cases": [
+          [
+            [
+              "1",
+              "1"
+            ],
+            "Roll again"
+          ],
+          [
+            [
+              "2",
+              "5"
+            ],
+            "Pass"
+          ],
+          [
+            [
+              "5",
+              "2"
+            ],
+            "Pass"
+          ],
+          [
+            [
+              "6",
+              "6"
+            ],
+            "Roll again"
+          ],
+          [
+            [
+              "4",
+              "3"
+            ],
+            "Pass"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "magicword",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "93d1df346e5fb9c4d94f7779bf7d2d4810a4d3f545478eea419740ab1eded032",
+        "cases": [
+          [
+            [
+              "please"
+            ],
+            "Open"
+          ],
+          [
+            [
+              "PLEASE"
+            ],
+            "Open"
+          ],
+          [
+            [
+              "PleaSe"
+            ],
+            "Open"
+          ],
+          [
+            [
+              " please"
+            ],
+            "Locked"
+          ],
+          [
+            [
+              "pleased"
+            ],
+            "Locked"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "trios",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "715ad0dd31205e708198a8f36479a1294568404aadb80927ba45581b5fd068d7",
+        "cases": [
+          [
+            [
+              "2"
+            ],
+            "No"
+          ],
+          [
+            [
+              "3"
+            ],
+            "Yes"
+          ],
+          [
+            [
+              "4"
+            ],
+            "No"
+          ],
+          [
+            [
+              "6"
+            ],
+            "Yes"
+          ],
+          [
+            [
+              "11"
+            ],
+            "No"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "windowseat",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+        "cases": [
+          [
+            [
+              "8B",
+              "8A",
+              "true"
+            ],
+            "8A"
+          ],
+          [
+            [
+              "8B",
+              "8A",
+              "false"
+            ],
+            "8B"
+          ],
+          [
+            [
+              "12C",
+              "",
+              "true"
+            ],
+            "12C"
+          ],
+          [
+            [
+              "Seat 7",
+              "Seat 8",
+              "true"
+            ],
+            "Seat 8"
+          ],
+          [
+            [
+              "F",
+              "",
+              "false"
+            ],
+            "F"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "chapter",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "370501c6fe8d9aacbdc640a258ba8bce4cffb7bcda1b98a3492b6f3f0154d0d9",
+        "cases": [
+          [
+            [
+              "7",
+              "8",
+              "12"
+            ],
+            "Out"
+          ],
+          [
+            [
+              "8",
+              "8",
+              "12"
+            ],
+            "In"
+          ],
+          [
+            [
+              "9",
+              "8",
+              "12"
+            ],
+            "In"
+          ],
+          [
+            [
+              "7",
+              "2",
+              "7"
+            ],
+            "In"
+          ],
+          [
+            [
+              "8",
+              "2",
+              "7"
+            ],
+            "Out"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "crossing",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+        "cases": [
+          [
+            [
+              "red",
+              "false"
+            ],
+            "Wait"
+          ],
+          [
+            [
+              "green",
+              "false"
+            ],
+            "Walk"
+          ],
+          [
+            [
+              "red",
+              "true"
+            ],
+            "Walk"
+          ],
+          [
+            [
+              "green",
+              "true"
+            ],
+            "Walk"
+          ],
+          [
+            [
+              "Green",
+              "false"
+            ],
+            "Wait"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "depth",
+        "family": "choices",
+        "skill": "write",
+        "sites": 2,
+        "source_sha256": "7ac51f8d59660243bfc5ac62dc2f23d349201fdaa47d8363d5ef35a6609631f0",
+        "cases": [
+          [
+            [
+              "-8"
+            ],
+            "Below"
+          ],
+          [
+            [
+              "-1"
+            ],
+            "Below"
+          ],
+          [
+            [
+              "0"
+            ],
+            "Sea level"
+          ],
+          [
+            [
+              "1"
+            ],
+            "Above"
+          ],
+          [
+            [
+              "27"
+            ],
+            "Above"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "bouquet",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "7cb1a081787d6703dad328b80313412f04a2bb09066bc07bbdef86c6283f9566",
+        "cases": [
+          [
+            [
+              "Rose",
+              "false"
+            ],
+            "Rose"
+          ],
+          [
+            [
+              "Rose",
+              "true"
+            ],
+            "Rose\nAdd a card"
+          ],
+          [
+            [
+              "Red tulip",
+              "true"
+            ],
+            "Red tulip\nAdd a card"
+          ],
+          [
+            [
+              "Lily",
+              "false"
+            ],
+            "Lily"
+          ],
+          [
+            [
+              "Iris",
+              "true"
+            ],
+            "Iris\nAdd a card"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "clap",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "ba517ff50647637b2f9d4abf39b96133791509305542d6378c5e38a741f1d2e1",
+        "cases": [
+          [
+            [
+              "1"
+            ],
+            "1"
+          ],
+          [
+            [
+              "2"
+            ],
+            "1\n2"
+          ],
+          [
+            [
+              "3"
+            ],
+            "1\n2\nClap"
+          ],
+          [
+            [
+              "4"
+            ],
+            "1\n2\nClap\n4"
+          ],
+          [
+            [
+              "10"
+            ],
+            "1\n2\nClap\n4\n5\nClap\n7\n8\nClap\n10"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "hatrow",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "0f85a1ab0c1c878e01c69a1c565a5fb7979395aa5824b0d60498b0238dc52065",
+        "cases": [
+          [
+            [
+              "tan"
+            ],
+            "1"
+          ],
+          [
+            [
+              "red"
+            ],
+            "2"
+          ],
+          [
+            [
+              "blue"
+            ],
+            "4"
+          ],
+          [
+            [
+              "pink"
+            ],
+            "5"
+          ],
+          [
+            [
+              "Tan"
+            ],
+            "0"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "hillwalk",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+        "cases": [
+          [
+            [
+              "-2",
+              "-1",
+              "-3"
+            ],
+            "0"
+          ],
+          [
+            [
+              "0",
+              "8",
+              "0"
+            ],
+            "8"
+          ],
+          [
+            [
+              "7",
+              "-9",
+              "4"
+            ],
+            "11"
+          ],
+          [
+            [
+              "3",
+              "3",
+              "3"
+            ],
+            "9"
+          ],
+          [
+            [
+              "-50",
+              "-5",
+              "50"
+            ],
+            "50"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "freethrows",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+        "cases": [
+          [
+            [
+              "false",
+              "true",
+              "true"
+            ],
+            "0"
+          ],
+          [
+            [
+              "true",
+              "false",
+              "true"
+            ],
+            "1"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "false"
+            ],
+            "2"
+          ],
+          [
+            [
+              "true",
+              "true",
+              "true"
+            ],
+            "3"
+          ],
+          [
+            [
+              "false",
+              "false",
+              "false"
+            ],
+            "0"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "coinflip",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+        "cases": [
+          [
+            [
+              "Sam",
+              "Lee",
+              "true"
+            ],
+            "Sam then Lee"
+          ],
+          [
+            [
+              "Sam",
+              "Lee",
+              "false"
+            ],
+            "Lee then Sam"
+          ],
+          [
+            [
+              "Bo Li",
+              "Jo",
+              "true"
+            ],
+            "Bo Li then Jo"
+          ],
+          [
+            [
+              "Jo",
+              "Zoë",
+              "false"
+            ],
+            "Zoë then Jo"
+          ],
+          [
+            [
+              "Sky",
+              "Sky",
+              "false"
+            ],
+            "Sky then Sky"
+          ]
+        ]
+      },
+      {
+        "path": "fresh-writing-v2/tasks.json",
+        "id": "donations",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+        "cases": [
+          [
+            [
+              "0",
+              "true"
+            ],
+            "0"
+          ],
+          [
+            [
+              "1",
+              "false"
+            ],
+            "1"
+          ],
+          [
+            [
+              "7",
+              "true"
+            ],
+            "14"
+          ],
+          [
+            [
+              "7",
+              "false"
+            ],
+            "7"
+          ],
+          [
+            [
+              "100",
+              "true"
+            ],
+            "200"
+          ]
+        ]
+      },
+      {
+        "path": "header-writing.json",
+        "id": "greenhouse",
+        "family": "choices",
+        "skill": "write",
+        "sites": 2,
+        "source_sha256": "f26a0b118a74bce7a960acc5195137a621eb4d44bd5604e2672f927794dc3f63",
+        "cases": [
+          [
+            [
+              "14",
+              "16"
+            ],
+            "heat"
+          ],
+          [
+            [
+              "17",
+              "16"
+            ],
+            "vent"
+          ],
+          [
+            [
+              "16",
+              "16"
+            ],
+            "hold"
+          ],
+          [
+            [
+              "-2",
+              "0"
+            ],
+            "heat"
+          ],
+          [
+            [
+              "0",
+              "-1"
+            ],
+            "vent"
+          ]
+        ]
+      },
+      {
+        "path": "header-writing.json",
+        "id": "bikehire",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "5d06019fad9077a937055b681f77e0f09e7d8373e1bc896260172ede0704dfdd",
+        "cases": [
+          [
+            [
+              "true",
+              "18",
+              "false"
+            ],
+            "ride"
+          ],
+          [
+            [
+              "true",
+              "17",
+              "false"
+            ],
+            "wait"
+          ],
+          [
+            [
+              "true",
+              "12",
+              "true"
+            ],
+            "ride"
+          ],
+          [
+            [
+              "false",
+              "42",
+              "true"
+            ],
+            "wait"
+          ],
+          [
+            [
+              "false",
+              "16",
+              "true"
+            ],
+            "wait"
+          ]
+        ]
+      },
+      {
+        "path": "header-writing.json",
+        "id": "lostscarf",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "a50bf7ac7f9e5836174344b133f2fd8d8778ca5db90f9a5297ab4e515cbb8e3a",
+        "cases": [
+          [
+            [
+              "Wren",
+              "Wren"
+            ],
+            "Wren"
+          ],
+          [
+            [
+              "Felix",
+              "felix"
+            ],
+            "check"
+          ],
+          [
+            [
+              "Mei Wu",
+              "Mei Wu"
+            ],
+            "Mei Wu"
+          ],
+          [
+            [
+              "Iris ",
+              "Iris"
+            ],
+            "check"
+          ],
+          [
+            [
+              "Gus",
+              "Pat"
+            ],
+            "check"
+          ]
+        ]
+      },
+      {
+        "path": "header-writing.json",
+        "id": "laundry",
+        "family": "choices",
+        "skill": "write",
+        "sites": 2,
+        "source_sha256": "f163c603bdd4031f2460f8a788537ea7018980fd5a7b47a99e113b98043cb62c",
+        "cases": [
+          [
+            [
+              "0",
+              "Towels",
+              "false"
+            ],
+            "Towels"
+          ],
+          [
+            [
+              "15",
+              "Darks",
+              "false"
+            ],
+            "washing"
+          ],
+          [
+            [
+              "0",
+              "Socks",
+              "true"
+            ],
+            "paused"
+          ],
+          [
+            [
+              "6",
+              "Whites",
+              "true"
+            ],
+            "paused"
+          ],
+          [
+            [
+              "0",
+              "Bed sheets",
+              "false"
+            ],
+            "Bed sheets"
+          ]
+        ]
+      },
+      {
+        "path": "header-writing.json",
+        "id": "dogwalk",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "53b72ff63fc902f122a1e979cca1ee9394a302e58f81bc75f09bc2e0fa4b9a3f",
+        "cases": [
+          [
+            [
+              "Dot",
+              "false",
+              "lake"
+            ],
+            "Dot lake"
+          ],
+          [
+            [
+              "Bear",
+              "true",
+              "field"
+            ],
+            "Bear porch"
+          ],
+          [
+            [
+              "Sir Rex",
+              "false",
+              "East Park"
+            ],
+            "Sir Rex East Park"
+          ],
+          [
+            [
+              "Juno",
+              "true",
+              "pier"
+            ],
+            "Juno porch"
+          ],
+          [
+            [
+              "Bax",
+              "false",
+              "woods"
+            ],
+            "Bax woods"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "laundry",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "dccac7d4cc806252884da740a969d4ae03531cf01559f5ccf4e33c5fc93c20af",
+        "cases": [
+          [
+            [
+              "socks",
+              "true"
+            ],
+            "Wear socks"
+          ],
+          [
+            [
+              "socks",
+              "false"
+            ],
+            "Wash socks"
+          ],
+          [
+            [
+              "red shirt",
+              "false"
+            ],
+            "Wash red shirt"
+          ],
+          [
+            [
+              "blue jeans",
+              "true"
+            ],
+            "Wear blue jeans"
+          ],
+          [
+            [
+              "hat",
+              "true"
+            ],
+            "Wear hat"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "inbox",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "d629452b16e62d63fa91df4398ddad188394b60736f5484e279b9aac1c448d43",
+        "cases": [
+          [
+            [
+              "0"
+            ],
+            "0 messages"
+          ],
+          [
+            [
+              "1"
+            ],
+            "1 message"
+          ],
+          [
+            [
+              "2"
+            ],
+            "2 messages"
+          ],
+          [
+            [
+              "11"
+            ],
+            "11 messages"
+          ],
+          [
+            [
+              "21"
+            ],
+            "21 messages"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "daypart",
+        "family": "choices",
+        "skill": "write",
+        "sites": 2,
+        "source_sha256": "41c2697b8493f3bb2374f59621016001e7827127062cd8f0c1cdc2d17f803e56",
+        "cases": [
+          [
+            [
+              "0"
+            ],
+            "Morning"
+          ],
+          [
+            [
+              "11"
+            ],
+            "Morning"
+          ],
+          [
+            [
+              "12"
+            ],
+            "Afternoon"
+          ],
+          [
+            [
+              "17"
+            ],
+            "Afternoon"
+          ],
+          [
+            [
+              "18"
+            ],
+            "Evening"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "paintmatch",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "7172051df06a24ac8efed6978ac6d16379adeb05bb1905d1d2531cb944af3960",
+        "cases": [
+          [
+            [
+              "Sand",
+              "Sand"
+            ],
+            "Match"
+          ],
+          [
+            [
+              "Mint",
+              "mint"
+            ],
+            "Try again"
+          ],
+          [
+            [
+              "Sky",
+              "Sky "
+            ],
+            "Try again"
+          ],
+          [
+            [
+              "Dark Blue",
+              "Dark Blue"
+            ],
+            "Match"
+          ],
+          [
+            [
+              "Red",
+              "Rust"
+            ],
+            "Try again"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "cashdesk",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "61f715a026ad22f35bc592f92862b0ce442070ada400116e0f88dc0851e45531",
+        "cases": [
+          [
+            [
+              "8",
+              "10"
+            ],
+            "Change 2"
+          ],
+          [
+            [
+              "9",
+              "9"
+            ],
+            "Change 0"
+          ],
+          [
+            [
+              "10",
+              "8"
+            ],
+            "Short 2"
+          ],
+          [
+            [
+              "6",
+              "0"
+            ],
+            "Short 6"
+          ],
+          [
+            [
+              "13",
+              "20"
+            ],
+            "Change 7"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "delivery",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "5721587a2f291ea113f48863c08a8911feccb692da18987d8a4729ae7302bd20",
+        "cases": [
+          [
+            [
+              "24",
+              "false"
+            ],
+            "Fee"
+          ],
+          [
+            [
+              "25",
+              "false"
+            ],
+            "Free"
+          ],
+          [
+            [
+              "24",
+              "true"
+            ],
+            "Free"
+          ],
+          [
+            [
+              "32",
+              "true"
+            ],
+            "Free"
+          ],
+          [
+            [
+              "8",
+              "false"
+            ],
+            "Fee"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "watering",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "101c30753390ca96631c7719c1d3e6757c35afc8543ba4b29f4085f9c61782e3",
+        "cases": [
+          [
+            [
+              "Basil",
+              "true",
+              "false"
+            ],
+            "Basil"
+          ],
+          [
+            [
+              "Basil",
+              "true",
+              "true"
+            ],
+            "Wait"
+          ],
+          [
+            [
+              "Mint",
+              "false",
+              "false"
+            ],
+            "Wait"
+          ],
+          [
+            [
+              "Rose",
+              "false",
+              "true"
+            ],
+            "Wait"
+          ],
+          [
+            [
+              "Sweet pea",
+              "true",
+              "false"
+            ],
+            "Sweet pea"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "streetside",
+        "family": "choices",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "b3648fe2d88d5f2b201ff2c3d4d861992a72942f49007671263f38912c377cc1",
+        "cases": [
+          [
+            [
+              "1"
+            ],
+            "Right"
+          ],
+          [
+            [
+              "2"
+            ],
+            "Left"
+          ],
+          [
+            [
+              "9"
+            ],
+            "Right"
+          ],
+          [
+            [
+              "14"
+            ],
+            "Left"
+          ],
+          [
+            [
+              "100"
+            ],
+            "Left"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "nickname",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "009d6e0cbce929ace478acbfdc57105102148c03ac14a897eb5739563204b58b",
+        "cases": [
+          [
+            [
+              "Elizabeth",
+              "Liz"
+            ],
+            "Liz"
+          ],
+          [
+            [
+              "Jack",
+              ""
+            ],
+            "Jack"
+          ],
+          [
+            [
+              "Mo Lee",
+              ""
+            ],
+            "Mo Lee"
+          ],
+          [
+            [
+              "Diego",
+              "DJ"
+            ],
+            "DJ"
+          ],
+          [
+            [
+              "Anna",
+              "Red Fox"
+            ],
+            "Red Fox"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "fare",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "98eb03e36eebc8f885d8114826efaa74c27da57939600b84d54b876e726976d6",
+        "cases": [
+          [
+            [
+              "8",
+              "true"
+            ],
+            "4"
+          ],
+          [
+            [
+              "8",
+              "false"
+            ],
+            "8"
+          ],
+          [
+            [
+              "9",
+              "true"
+            ],
+            "4"
+          ],
+          [
+            [
+              "13",
+              "false"
+            ],
+            "13"
+          ],
+          [
+            [
+              "1",
+              "true"
+            ],
+            "0"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "bestlap",
+        "family": "helpers",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "e7997610f2032afcdfc9de6ab6fd806410b2b1b436ff3070d9a38cf21f2569b1",
+        "cases": [
+          [
+            [
+              "41",
+              "44"
+            ],
+            "41"
+          ],
+          [
+            [
+              "44",
+              "41"
+            ],
+            "41"
+          ],
+          [
+            [
+              "50",
+              "50"
+            ],
+            "50"
+          ],
+          [
+            [
+              "59",
+              "60"
+            ],
+            "59"
+          ],
+          [
+            [
+              "100",
+              "98"
+            ],
+            "98"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "closedgate",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "ffa3bd5a8c2af8befb1f48729410fecf1c943db8644736d5f303d2a7dbca25a4",
+        "cases": [
+          [
+            [
+              "2",
+              "1"
+            ],
+            "2"
+          ],
+          [
+            [
+              "2",
+              "2"
+            ],
+            "1"
+          ],
+          [
+            [
+              "4",
+              "2"
+            ],
+            "1\n3\n4"
+          ],
+          [
+            [
+              "5",
+              "5"
+            ],
+            "1\n2\n3\n4"
+          ],
+          [
+            [
+              "6",
+              "4"
+            ],
+            "1\n2\n3\n5\n6"
+          ]
+        ]
+      },
+      {
+        "path": "mixed-writing.json",
+        "id": "warmdays",
+        "family": "loops",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+        "cases": [
+          [
+            [
+              "15"
+            ],
+            "5"
+          ],
+          [
+            [
+              "16"
+            ],
+            "4"
+          ],
+          [
+            [
+              "18"
+            ],
+            "3"
+          ],
+          [
+            [
+              "21"
+            ],
+            "1"
+          ],
+          [
+            [
+              "22"
+            ],
+            "0"
+          ]
+        ]
+      }
+    ],
+    "ordered_requests_sha256": "635c0024aec581970f4cc96636619ae7d32b9cc2994377384a7d1f646fd618fb"
+  },
+  "repeat": {
+    "exercises": [
+      {
+        "path": "blind-reading.json",
+        "id": "package",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "5bed99a67e5aea8c844a758ee65092f6637b35cd4865e849827d546f89721863",
+        "cases": [
+          [
+            [
+              "Rail"
+            ],
+            "Rail local"
+          ]
+        ]
+      },
+      {
+        "path": "cards-reading.json",
+        "id": "closet",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "4ffd1b168dedf582113913fe35d35d9093781b8f44f9d8ba459ecc360718972b",
+        "cases": [
+          [
+            [
+              "Raincoat"
+            ],
+            "false\nWear it"
+          ]
+        ]
+      },
+      {
+        "path": "labels-reading.json",
+        "id": "train",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "5f01ecd5ea6da1a258b6f1ebfaf847f839c8e0f22378355ca4064f26b5a9a5f1",
+        "cases": [
+          [
+            [
+              "EX42"
+            ],
+            "Express train"
+          ]
+        ]
+      },
+      {
+        "path": "labels-reading.json",
+        "id": "audio",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "91d4fdbae907d9eff6c5d920010f38185cea89bb8fd6dcbe5f4f174488205d81",
+        "cases": [
+          [
+            [
+              "cover.png"
+            ],
+            "cover.png\nSkip file"
+          ]
+        ]
+      },
+      {
+        "path": "labels-reading.json",
+        "id": "rhyme",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "329ee3f25e60a35e522e2fec949323229f5128fdd8555dac04c10536b132a6a9",
+        "cases": [
+          [
+            [
+              "lake"
+            ],
+            "lake ends like cake"
+          ]
+        ]
+      },
+      {
+        "path": "reading.json",
+        "id": "trail",
+        "family": "text predicates",
+        "skill": "read",
+        "sites": 1,
+        "source_sha256": "3f682d1226b821e7963178ded5536d623a85a06d4ca949c7a64e57b5e5d7dc50",
+        "cases": [
+          [
+            [
+              "Red Hill"
+            ],
+            "Red Hill Trail"
+          ]
+        ]
+      },
+      {
+        "path": "blind-writing.json",
+        "id": "photo",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "4bc026ed2b0856055440884a6ff8c46cdc348ab9ffb1717d1525a5fdede341b5",
+        "cases": [
+          [
+            [
+              "map.png"
+            ],
+            "Photo"
+          ],
+          [
+            [
+              "PORTRAIT.JpG"
+            ],
+            "Photo"
+          ],
+          [
+            [
+              "logo.PNG"
+            ],
+            "Photo"
+          ],
+          [
+            [
+              "1.jpg.bak"
+            ],
+            "Other"
+          ],
+          [
+            [
+              "xjpeg"
+            ],
+            "Other"
+          ],
+          [
+            [
+              "plainjpg"
+            ],
+            "Other"
+          ],
+          [
+            [
+              "a.jpeg"
+            ],
+            "Other"
+          ]
+        ]
+      },
+      {
+        "path": "cards-writing.json",
+        "id": "pictures",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "082e307c000f512886009edd0da8c8b02eee6941b645ecba56c2034854534504",
+        "cases": [
+          [
+            [
+              "lake.jpg"
+            ],
+            "Photo"
+          ],
+          [
+            [
+              "A.JPG"
+            ],
+            "Other"
+          ],
+          [
+            [
+              "cat.jpg.txt"
+            ],
+            "Other"
+          ],
+          [
+            [
+              "é.jpg"
+            ],
+            "Photo"
+          ],
+          [
+            [
+              "jpg"
+            ],
+            "Other"
+          ]
+        ]
+      },
+      {
+        "path": "cards-writing.json",
+        "id": "diet",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "218272f8a01a663796dbc3af9d016379993416eead7a861e059226c5a8c039ce",
+        "cases": [
+          [
+            [
+              "nut bar"
+            ],
+            "Check"
+          ],
+          [
+            [
+              "peanut"
+            ],
+            "Check"
+          ],
+          [
+            [
+              "NUT"
+            ],
+            "Clear"
+          ],
+          [
+            [
+              "café"
+            ],
+            "Clear"
+          ],
+          [
+            [
+              "donuts"
+            ],
+            "Check"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "train",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "5165a20e6cd872737eecdc98414b84378256ce65b8915a270799e4fd8e09972b",
+        "cases": [
+          [
+            [
+              "EX12"
+            ],
+            "express"
+          ],
+          [
+            [
+              "EX"
+            ],
+            "express"
+          ],
+          [
+            [
+              "ex12"
+            ],
+            "local"
+          ],
+          [
+            [
+              "3EX"
+            ],
+            "local"
+          ],
+          [
+            [
+              ""
+            ],
+            "local"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "sale",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "498e97cd4b3a9c3ef97e0a6cc858b196800629a6b08d2dfa400e6b917b02e2e3",
+        "cases": [
+          [
+            [
+              "$15"
+            ],
+            "cash"
+          ],
+          [
+            [
+              "$"
+            ],
+            "cash"
+          ],
+          [
+            [
+              "15$"
+            ],
+            "points"
+          ],
+          [
+            [
+              " $15"
+            ],
+            "points"
+          ],
+          [
+            [
+              ""
+            ],
+            "points"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "shelf",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "1df46033b91326303bf89645b508f08204704b92e3332e6078ab8fbd89e6dee9",
+        "cases": [
+          [
+            [
+              "Kids Fiction"
+            ],
+            "youth"
+          ],
+          [
+            [
+              "Kids"
+            ],
+            "youth"
+          ],
+          [
+            [
+              "kids Fiction"
+            ],
+            "general"
+          ],
+          [
+            [
+              "For Kids"
+            ],
+            "general"
+          ],
+          [
+            [
+              ""
+            ],
+            "general"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "photo",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "06df2f42d5f1771dfce3b06fd3700415bba261be3a6a84ea2d77491268953f99",
+        "cases": [
+          [
+            [
+              "hill.jpg"
+            ],
+            "picture"
+          ],
+          [
+            [
+              ".jpg"
+            ],
+            "picture"
+          ],
+          [
+            [
+              "hill.JPG"
+            ],
+            "other"
+          ],
+          [
+            [
+              "hill.jpg.bak"
+            ],
+            "other"
+          ],
+          [
+            [
+              ""
+            ],
+            "other"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "coupon",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "68b9ddd20e4ad595e4f35a3dc03c79cface502cc94bef9324e25ebb677718d24",
+        "cases": [
+          [
+            [
+              "SHOP25"
+            ],
+            "discount"
+          ],
+          [
+            [
+              "25"
+            ],
+            "discount"
+          ],
+          [
+            [
+              "25SHOP"
+            ],
+            "regular"
+          ],
+          [
+            [
+              "5"
+            ],
+            "regular"
+          ],
+          [
+            [
+              ""
+            ],
+            "regular"
+          ]
+        ]
+      },
+      {
+        "path": "labels-writing.json",
+        "id": "note",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "0e42af6ad61c289acda7f9a096b12389e8c04442a4525bc2eef899b4dbfbed80",
+        "cases": [
+          [
+            [
+              "Ready?"
+            ],
+            "ask"
+          ],
+          [
+            [
+              "?"
+            ],
+            "ask"
+          ],
+          [
+            [
+              "?Wait"
+            ],
+            "tell"
+          ],
+          [
+            [
+              "Sure? "
+            ],
+            "tell"
+          ],
+          [
+            [
+              ""
+            ],
+            "tell"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "forecast",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "1d8945ab0f2379816ecfc45c981b19cfb6f178bc5e77c9d40c7c5034ea0953eb",
+        "cases": [
+          [
+            [
+              "rain"
+            ],
+            "umbrella"
+          ],
+          [
+            [
+              "light rain later"
+            ],
+            "umbrella"
+          ],
+          [
+            [
+              "rainy"
+            ],
+            "umbrella"
+          ],
+          [
+            [
+              "Rain"
+            ],
+            "hat"
+          ],
+          [
+            [
+              "clear"
+            ],
+            "hat"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "locker",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "87746a77626cc49501848f2121647fdb9339ce4479f653fb5e6d4401b0cb5f87",
+        "cases": [
+          [
+            [
+              "E-003",
+              "E-"
+            ],
+            "here"
+          ],
+          [
+            [
+              "B-E-003",
+              "E-"
+            ],
+            "next aisle"
+          ],
+          [
+            [
+              "a9",
+              "A"
+            ],
+            "next aisle"
+          ],
+          [
+            [
+              "21",
+              "21"
+            ],
+            "here"
+          ],
+          [
+            [
+              "A",
+              "AB"
+            ],
+            "next aisle"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "response",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "507dfed5d906e1f136ca2b910db597781ac032529062809d82ce8e30d822a860",
+        "cases": [
+          [
+            [
+              "Coming?"
+            ],
+            "reply"
+          ],
+          [
+            [
+              "?"
+            ],
+            "reply"
+          ],
+          [
+            [
+              "Who? Me."
+            ],
+            "read"
+          ],
+          [
+            [
+              "Ok? "
+            ],
+            "read"
+          ],
+          [
+            [
+              ""
+            ],
+            "read"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "shelf",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "fce87480bcd00c49b2d4a02a9abfd4a73376fcc7ecdc03bd58c94739f3032667",
+        "cases": [
+          [
+            [
+              "Baking supplies",
+              "ing"
+            ],
+            "Baking supplies"
+          ],
+          [
+            [
+              "Tins",
+              "tins"
+            ],
+            "absent"
+          ],
+          [
+            [
+              "Pasta",
+              "Pasta"
+            ],
+            "Pasta"
+          ],
+          [
+            [
+              "Oil",
+              "Oil cans"
+            ],
+            "absent"
+          ],
+          [
+            [
+              "Tea / coffee",
+              "coffee"
+            ],
+            "Tea / coffee"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "receipt",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "fcebd73c024bbc1b329ce4b698ed8075322cb59499ac9c9f7389f181b9a7ed73",
+        "cases": [
+          [
+            [
+              "6-BZ",
+              "BZ"
+            ],
+            "ok"
+          ],
+          [
+            [
+              "BZ-6",
+              "BZ"
+            ],
+            "check"
+          ],
+          [
+            [
+              "49x",
+              "X"
+            ],
+            "check"
+          ],
+          [
+            [
+              "16",
+              "016"
+            ],
+            "check"
+          ],
+          [
+            [
+              "Desk-A7",
+              "-A7"
+            ],
+            "ok"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "stadium",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "a36e8a9e5ecd5361209dd7e0e36c3dd04c07ed819b1ac529d2af94378148e1ea",
+        "cases": [
+          [
+            [
+              "Go home team!"
+            ],
+            "GO HOME TEAM!"
+          ],
+          [
+            [
+              "WIN"
+            ],
+            "WIN!"
+          ],
+          [
+            [
+              "café 7"
+            ],
+            "CAFé 7!"
+          ],
+          [
+            [
+              "ßeta!!"
+            ],
+            "ßETA!!"
+          ],
+          [
+            [
+              "go! go"
+            ],
+            "GO! GO!"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "handle",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "2cd56f0ffa171cdd8177c103c902a79adfe57403849d5b4f517f0c21d33b24fc",
+        "cases": [
+          [
+            [
+              "  Leo "
+            ],
+            "@leo"
+          ],
+          [
+            [
+              " @RIN "
+            ],
+            "@rin"
+          ],
+          [
+            [
+              "A@B"
+            ],
+            "@a@b"
+          ],
+          [
+            [
+              "@@Hill"
+            ],
+            "@@hill"
+          ],
+          [
+            [
+              "   "
+            ],
+            "@"
+          ]
+        ]
+      },
+      {
+        "path": "paired-writing.json",
+        "id": "signoff",
+        "family": "text predicates",
+        "skill": "write",
+        "sites": 1,
+        "source_sha256": "1b5f9bf989cc93bd8ad90e44ce8e8684197c3ddae73552b4cd72680efc15f9e8",
+        "cases": [
+          [
+            [
+              "  See you",
+              "Ali"
+            ],
+            "See you. - Ali"
+          ],
+          [
+            [
+              "Thanks.  ",
+              "Pat"
+            ],
+            "Thanks. - Pat"
+          ],
+          [
+            [
+              "Meet at 2.30",
+              "Li"
+            ],
+            "Meet at 2.30. - Li"
+          ],
+          [
+            [
+              "Hello!",
+              "Jay"
+            ],
+            "Hello!. - Jay"
+          ],
+          [
+            [
+              "Wait...",
+              "Bo"
+            ],
+            "Wait... - Bo"
+          ]
+        ]
+      }
+    ],
+    "ordered_requests_sha256": "e8eb45ef34f034bf371a037f91b398f0d17a31ce3b31560c7f60c3d834396f55"
+  }
+}
