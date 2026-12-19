@@ -1,12 +1,18 @@
 # Blasto · Language and compiler plan
 
-Read [Why Blasto?](GOALS.md) for a short introduction to the language goals and design choices.
+**Build an AI-native language that turns performance requirements into tests a coding agent can run.** Developers should be able to set correctness, memory and latency budgets, compare model-generated solutions on their hardware and ship optimized code that runs independently of the model. Read [Why Blasto?](GOALS.md) for the high-level design.
 
 The [compiler preview](README.md) runs a small language subset today. The sections below describe the proposed language, tools and performance targets unless marked as available.
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
-## Recommended first end-to-end demonstration
+## The performance demonstration
+
+Give a coding agent one million product records and a fixed workload of search queries. Ask it to optimize the search function for offline use on a named laptop. Check the top ten results against a reference implementation, including ties, missing products and Unicode text. Keep the test corpus and benchmarks outside the model’s edit permissions.
+
+Start with an illustrative budget of 50 ms at the 95th percentile. Publish hardware details, dataset size, index build time, cold and warm latency, memory use, model costs and the fastest correct baseline. Compare the native and browser builds separately. This experiment requires collections, string operations, profiling and a model interface. It is a target for the general-purpose phase.
+
+## First end-to-end milestone
 
 **Build on the preview's [pricing example](examples/discount.blasto).** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
 

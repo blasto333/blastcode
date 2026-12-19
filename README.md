@@ -2,19 +2,9 @@
 
 [Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md)
 
-**Compiler preview · 0.2.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blasto` CLI parses Blasto and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
+**An AI-native language built for speed.** We’re designing Blasto so you can give a coding agent a performance target, let it optimize one function and verify the speedup on your own hardware. Once compiled, the program runs without the model.
 
-```text
-fn due(cents: u32, pct: u8) -> u32 !pure {
-    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
-}
-
-fn main() {
-    print(due(101, 50))
-}
-```
-
-This prints `50`. The [full example](examples/discount.blasto) also tests a price large enough to overflow a 32-bit multiplication.
+**Try the 0.2.0 compiler.** Build native executables or WebAssembly, inspect optimized assembly and get machine-readable diagnostics. The compiler translates a small typed language into safe Rust. Model-assisted optimization and repair are [on the roadmap](PLAN.md#5-generation-and-automatic-repair).
 
 ## Install with Cargo
 
@@ -84,6 +74,18 @@ The last line prints `Hello, Blasto!`. If your shell cannot find `blasto`, add C
 The executable is **blasto**. Source files use the `.blasto` extension. For build and release details, see the [distribution plan](PLAN.md#11-installation-and-package-manager-rollout).
 
 ## Build and inspect
+
+```text
+fn due(cents: u32, pct: u8) -> u32 !pure {
+    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
+}
+
+fn main() {
+    print(due(101, 50))
+}
+```
+
+This prints `50`. The [full example](examples/discount.blasto) also tests a price large enough to overflow a 32-bit multiplication.
 
 From the repository root after installation:
 

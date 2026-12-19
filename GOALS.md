@@ -1,20 +1,28 @@
-# Why Blasto? Language goals
+# Blasto · An AI-native language built for speed
 
-A price is 101 cents. Apply a 50% discount and round the amount due down to a whole cent. Should the customer pay 50 or 51 cents?
+**What if you could tell your coding agent exactly how fast your software needs to be?**
 
-Rounding the amount due down gives 50. Rounding the discount down first and subtracting it gives 51. A language model can easily write either calculation. Both can compile, look reasonable in review and agree on every even price. **The useful thing to tell the model is which rule matters, where it failed and what it may change.**
+> Search a million products on this laptop. Return the best ten matches in under 50 milliseconds for 95% of searches. Make it work offline.
 
-Blasto is a general-purpose language project built around that idea. We want a model to work on a small piece of a program, a compiler to check its work, and the finished program to run efficiently with the model disconnected.
+With Blasto, we want that request to become a native program **and a benchmark you can run yourself**. The compiler tells the agent which functions it can change. Tests check that the fastest version still finds the right products. A benchmark on your laptop decides whether the change is fast enough.
 
-**What works today.** The [0.2.0 preview](README.md) compiles small, typed, single-file programs into native executables or WebAssembly. The compiler is written in Rust. It translates Blasto into Rust with unsafe code forbidden and invokes the Rust compiler. You can inspect the generated Rust and assembly, run the [pricing example](examples/discount.blasto) or [try it in a browser](https://blasto.dev/#examples).
+Then disconnect the model. The next million searches run as native code on your hardware, without an inference bill or a network round trip.
 
-**Why a language for AI?** A general chat prompt has to explain the intention, the APIs in scope, the project’s rules and how to tell whether an answer worked. In Blasto, we want those facts to live alongside the program and stay available to any model. A compact grammar, typed edits and machine-readable errors could reduce how much code a model needs to read and regenerate. A developer should still be able to inspect, test and change every result.
+That’s the ambition behind Blasto. The 50 ms budget is an example of a requirement a developer could set. We haven’t measured that workload yet.
 
-The following sections distinguish that design from the pieces you can try today.
+## Why build a language for AI?
+
+A model working on a large application spends tokens rediscovering rules scattered across source files, tests and documentation. If it changes a function that takes a few microseconds and runs millions of times, one extra allocation can matter more than the size of the patch.
+
+We want the compiler to give any model a focused task. Here’s the function, the types it accepts, the memory it can use, the operations it may perform and the test it just failed. The model can propose a smaller edit. The compiler can reject an invalid one immediately. The developer can inspect the source, compare benchmarks and decide what ships.
+
+We would borrow Rust’s ownership checks, Go’s integrated tools, Python’s direct syntax, TypeScript’s local type inference and Erlang’s approach to isolating failures. We want a compact language that costs less to generate and a debugger that makes every change understandable to a person.
+
+**What you can run today.** The [0.2.0 preview](README.md) compiles small, typed programs to native executables and WebAssembly. The compiler is written in Rust and generates Rust with unsafe code forbidden. You can inspect the generated assembly, get structured errors with `blasto check --json` and [run live examples in your browser](https://blasto.dev/#examples). The agent-driven optimization and repair loop is a design goal.
 
 ## One codebase, optimized for each target
 
-A store might need the same pricing rule on a server, a cashier’s laptop, a phone with no signal and a web checkout. A customer should get the same answer in all four places. We want a team to write and test that rule once, compile it for each environment and keep the interface appropriate to the device.
+Take that search engine from the laptop to a phone, a web store and a server. Each needs a different interface. The same query against the same catalog should still produce the same ten matches. We want teams to write and test the search logic once and compile it for each environment.
 
 | Where it runs | What we want to ship | What matters most |
 | --- | --- | --- |
@@ -24,7 +32,7 @@ A store might need the same pricing rule on a server, a cashier’s laptop, a ph
 | Browsers | WebAssembly with JavaScript bindings | Download size, startup and time on the UI thread |
 | Cloudflare Workers | WebAssembly with a small request handler using host APIs | CPU time, memory, cold starts and latency near users |
 
-The target is native speed where machine code is available and measured performance on each WebAssembly host. Crossing a JavaScript boundary thousands of times can erase a fast computation’s advantage. A batch of prices should cross once. A phone can calculate a quote offline, while the server independently validates the final price before charging anyone.
+The target is native speed where machine code is available and measured performance on each WebAssembly host. Crossing a JavaScript boundary thousands of times can erase a fast computation’s advantage. Send one batch of search results to the interface instead of making a separate call for every product. On a phone, search a local index while offline and refresh it when the connection returns.
 
 The build should identify unsupported features before deployment. If a package needs local disk on a Worker, the compiler should trace the dependency to the calling function and suggest a storage binding. Developers should be able to inspect what each build includes and which permissions it needs.
 
@@ -108,9 +116,9 @@ Our [worked comparison](examples/migration/) uses 64-bit PHP and a hand-written 
 
 That gives us a test for a future importer. It leaves open questions such as whether an input can be null or a numeric string. PHP treats `"0"` as false. If a converter cannot preserve a rule like that, it should identify the exact line and keep the original path available. Full automatic application conversion is a much harder problem.
 
-## Give the model a smaller job
+## What happens when AI gets it wrong?
 
-We would borrow Rust's ownership checks, Go's integrated tools, Python's direct expression of common operations, TypeScript's local type inference and Erlang's approach to isolating failures. We also want source-level debugging, profiling and deterministic builds so a person can reproduce a model’s change without the model. Here is how a repair could work.
+Consider a half-price sale on an item that costs 101 cents. Rounding the discount down first and rounding the final amount down give different answers. Both programs compile. A useful repair starts with the business rule.
 
 1. A test shows that the customer was charged 51 cents. The contract says to round the final amount down to 50.
 2. The compiler supplies the model with the failing input, expected result, types and one editable expression. A pure calculation has no reason to receive network credentials or access to the checkout database.

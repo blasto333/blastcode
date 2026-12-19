@@ -23,7 +23,7 @@ nav a,.git,footer a{font-size:14px;font-weight:550}
 .eyebrow i{background:var(--accent);height:8px;width:8px;border-radius:50%;box-shadow:0 0 0 4px #fce3d6;margin:0 4px}
 .eyebrow span{color:#99998e}
 .eyebrow b{color:#c63708}
-h1{font-size:clamp(64px,6.94vw,94px);line-height:.995;letter-spacing:-.067em;margin:29px 0 26px}
+h1{font-size:clamp(64px,6.45vw,88px);line-height:.995;letter-spacing:-.067em;margin:29px 0 26px}
 em{font-style:normal;color:var(--accent)}
 p{margin:0;color:var(--muted);letter-spacing:-.016em}
 .hero p{font-size:clamp(17px,1.47vw,20px);max-width:490px;line-height:1.55}
