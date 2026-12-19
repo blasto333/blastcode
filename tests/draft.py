@@ -183,7 +183,7 @@ def run(cli, folder):
     for case, expected in cases.items():
         calls.unlink(missing_ok=True)
         (folder / "mock.json").write_text(json.dumps(dict(state, case=case)))
-        extra = {"repeat": "test total(5,3) == 15", "regression": "test total(77, 13) == 999"}
+        extra = {"repeat": "test total(05,3) == 15", "regression": "test total(77, 13) == 999"}
         (folder / "hidden").write_text(extra.get(case, "test total(77, 13) == 1001"))
         if case == "staged":
             (folder / FILE).write_bytes(original + b"\n")

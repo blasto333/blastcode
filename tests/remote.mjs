@@ -43,7 +43,11 @@ function shim() {
       url + options.body)) record('private evidence disclosed')
     const body = JSON.parse(options.body)
     const evidence = JSON.parse(body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text)
-    if (evidence.expression === '?body') {
+    const suggest = Object.keys(evidence).length === 1 &&
+      evidence.signature === 'fn total(price: u32, quantity: u32) -> u32 !pure'
+    if (suggest) {
+      if (options.body.includes('price + quantity')) record('function body disclosed')
+    } else if (evidence.expression === '?body') {
       if (evidence.examples?.length !== 3) record('unexpected public examples')
     } else if (evidence.expression === 'price / quantity') {
       const { expr, got, want } = evidence.failure
@@ -51,7 +55,7 @@ function shim() {
           /input\.rs|wasm\.|panicked|BLASTO_ARITHMETIC|backtrace/.test(options.body)) record('wrong crash evidence')
     } else if (evidence.failure?.expr !== 'total(5, 3)') record('wrong failure')
     if (fs.existsSync(__dirname + '/deny')) return new Response('PRIVATE ' + key, { status: 401 })
-    const text = JSON.stringify({ replace: 'price * quantity' })
+    const text = JSON.stringify(suggest ? { inputs: ['4, 2'] } : { replace: 'price * quantity' })
     if (provider === 'openai') return Response.json({ status: 'completed', output: [{
       type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text }]
     }] })
@@ -173,6 +177,8 @@ try {
     assert.equal(setup.status, 0, setup.stderr)
     assert.equal(readFileSync(join(cwd, '.blasto', 'ai'), 'utf8'), provider + '\ndemo\n')
     assert.equal(run([...command, '--configured'], { call: provider }).applied, false)
+    const suggested = run(['suggest-tests', 'cart.blasto', '--function', 'total', '--configured'], { call: provider })
+    assert.deepEqual(suggested.suggestions, ['test total(4, 2) == ?'])
     const json = run([...command, ...remote(provider)], { call: provider })
     assert.equal(json.replace, 'price * quantity')
     assert.equal(json.hidden_tests, 1)

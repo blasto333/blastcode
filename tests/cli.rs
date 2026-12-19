@@ -53,6 +53,18 @@ fn draft_pr_requires_hidden_tests_and_interactive_review() {
         );
     };
     rejected(&base, "--pr requires --hidden-tests");
+    rejected(
+        &["fix", "--auto-pr", "test/owner", "--reply", "reply.json"],
+        "--auto-pr requires --configured",
+    );
+    rejected(
+        &["fix", "--configured", "--auto-pr", "test/owner", "--pr"],
+        "cannot use --pr",
+    );
+    rejected(
+        &["fix", "--configured", "--auto-pr", "test/owner"],
+        "requires --hidden-tests",
+    );
     args.extend(["--hidden-tests", "extra.tests"]);
     rejected(&args, "interactive terminal");
     for flag in ["--apply", "--json", "--isolate"] {

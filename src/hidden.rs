@@ -76,14 +76,16 @@ impl<'a> Suite<'a> {
         let combined = suite.combined(source)?;
         if opt.pr {
             // A second copy of a public case adds no extra coverage.
-            let compact = |expr: &str| expr.split_whitespace().collect::<String>();
+            let direct =
+                |case: &frontend::TestCase| frontend::literal_call(&case.expr, &helper.name, false);
             let public: std::collections::HashSet<_> =
-                program.tests.iter().map(|t| compact(&t.expr)).collect();
+                program.tests.iter().filter_map(direct).collect();
             if combined
                 .tests
                 .iter()
                 .skip(program.tests.len())
-                .all(|t| public.contains(&compact(&t.expr)))
+                .filter_map(direct)
+                .all(|call| public.contains(&call))
             {
                 return Err(Failure::new(
                     "hidden_tests",
