@@ -93,7 +93,7 @@ The GitHub README and [blasto.dev](https://blasto.dev/) show the same cart corre
 
 ## Website demo safeguards
 
-The [browser runner](website/README.md#what-the-browser-demos-can-do) checks the downloaded module against the build before starting a worker. [Tests](website/test-demos.mjs) checked all three native results, input and download limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
+The [browser runner](website/README.md#what-the-browser-demos-can-do) starts one worker with a fixed program embedded at build time. The worker checks the module hash and rejects messages containing executable bytes. [Tests](website/test-demos.mjs) checked all three native results, input limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
 
 ## Isolated verification
 

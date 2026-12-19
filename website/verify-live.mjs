@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 const origin = "https://blasto.dev/";
 const assets = [
-  "index.html", "app.js", "styles.css", "runner.js", "demo-worker.js", "mark.svg", "stack.svg",
+  "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
   "blasto-banner.png", "blasto-social.png",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
@@ -13,6 +13,7 @@ const assets = [
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
   "docs/fix.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
   "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/tickets.md", "docs/tickets.json",
+  "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm", "404.html"
 ];
 async function verify(file) {
@@ -24,7 +25,7 @@ async function verify(file) {
     assert.match(policy, /worker-src 'self'/);
     assert.doesNotMatch(policy, /wasm-unsafe-eval/);
   }
-  if (file === "demo-worker.js") {
+  if (file.startsWith("demos/workers/")) {
     assert.match(policy, /script-src 'wasm-unsafe-eval'/);
     assert.match(policy, /connect-src 'none'/);
     assert.match(policy, /worker-src 'none'/);

@@ -10,7 +10,8 @@ const blasto = (...args) => execFileSync(compiler, args, { cwd: root, encoding: 
 const demos = join(root, "website/public/demos");
 const index = {};
 const hashes = {};
-mkdirSync(demos, { recursive: true });
+const worker = readFileSync(join(root, "website/demo-worker.js"), "utf8");
+mkdirSync(join(demos, "workers"), { recursive: true });
 
 for (const [input, args] of [
   ["examples/hello.blasto", []],
@@ -27,7 +28,11 @@ for (const [input, args] of [
   execFileSync("rustc", [rust, "--crate-name", "blasto_main", "--edition=2021",
     "--target", "wasm32-wasip1", "-O", "-C", "overflow-checks=yes", "-C", "strip=debuginfo",
     "-C", "link-arg=--import-memory", "-C", "link-arg=--max-memory=4194304", "-o", wasm]);
-  hashes[slug] = createHash("sha256").update(readFileSync(wasm)).digest("base64");
+  const bytes = readFileSync(wasm);
+  if (bytes.length > 256 * 1024) throw new Error("Demo exceeds 256 KiB");
+  hashes[slug] = createHash("sha256").update(bytes).digest("base64");
+  writeFileSync(join(demos, "workers", slug + ".js"),
+    'const programBase64 = "' + bytes.toString("base64") + '";\n' + worker);
   index[slug] = {
     file,
     args,

@@ -1,5 +1,13 @@
 // Minimal WASI Preview 1 host. No browser APIs are passed into WebAssembly.
-async function run({ bytes, argv }) {
+// The build embeds one fixed program in each worker. Never compile message data.
+async function run(message) {
+  if (Object.keys(message).length !== 2 || !Object.hasOwn(message, "expected") || !Object.hasOwn(message, "argv")) {
+    throw new Error("Invalid demo message");
+  }
+  const { argv, expected } = message;
+  const bytes = Uint8Array.from(atob(programBase64), c => c.charCodeAt(0));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  if (btoa(String.fromCharCode(...new Uint8Array(digest))) !== expected) throw new Error("Unexpected build");
   const module = await WebAssembly.compile(bytes);
   // 64 pages of 64 KiB each. The module cannot grow this memory.
   const ram = new WebAssembly.Memory({ initial: 64, maximum: 64 });
