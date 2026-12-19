@@ -85,7 +85,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python3 -I verification/rattle/test_mapping.py
-          python3 -I verification/rattle/check.py --blasto "$CLI"
+          python3 -I verification/rattle/test_machine.py
+          python3 -I verification/rattle/check.py --blasto "$CLI" --machine
       - name: Test JavaScript calls, the CGI ticket desk and the offline shopping list
         if: runner.os == 'Linux'
         run: |
