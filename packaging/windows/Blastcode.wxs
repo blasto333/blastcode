@@ -1,0 +1,19 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Blastcode" Manufacturer="Blasto333" Version="$(var.Version)"
+           UpgradeCode="35D7D979-8185-427D-A07F-1FE1EFFC840F" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Blastcode">
+        <Component Id="Compiler" Guid="1682061C-58CF-44AF-A069-6934D2788F00">
+          <File Id="Blastc" Source="$(var.Compiler)" KeyPath="yes" />
+          <Environment Id="CompilerPath" Name="PATH" Value="[INSTALLFOLDER]"
+                       Action="set" Part="last" System="yes" Permanent="no" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Complete" Title="Blastcode">
+      <ComponentRef Id="Compiler" />
+    </Feature>
+  </Package>
+</Wix>
