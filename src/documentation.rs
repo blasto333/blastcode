@@ -44,12 +44,25 @@ pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failur
         .declarations
         .iter()
         .filter(|f| f.name != name && affected.contains(f.name.as_str()));
+    let direct = |f: &Declaration| f.calls.iter().any(|call| call == name);
+    // A handler can itself be the selected function, even with no callers.
+    let routes = code
+        .routes
+        .iter()
+        .filter(|r| affected.contains(r.helper.as_str()));
     let tests = code
         .tests
         .iter()
         .enumerate()
         .filter(|(_, t)| t.calls.iter().any(|call| affected.contains(call.as_str())));
     if json {
+        // Preserve the v1 caller records for existing clients.
+        let direct_callers = functions
+            .clone()
+            .filter(|f| direct(f))
+            .map(|f| quoted(&f.name))
+            .collect::<Vec<_>>()
+            .join(",");
         let functions = functions
             .map(|f| format!(r#"{{"name":{},"line":{}}}"#, quoted(&f.name), f.line))
             .collect::<Vec<_>>()
@@ -58,18 +71,40 @@ pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failur
             .map(|(i, t)| format!(r#"{{"number":{},"line":{}}}"#, i + 1, t.line))
             .collect::<Vec<_>>()
             .join(",");
+        let routes = routes
+            .map(|r| {
+                format!(
+                    r#"{{"method":"GET","path":{},"handler":{},"line":{}}}"#,
+                    quoted(&r.path),
+                    quoted(&r.helper),
+                    r.line
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
         println!(
-            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},"line":{},"callers":[{functions}],"tests":[{tests}]}}"#,
+            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},"line":{},"callers":[{functions}],"tests":[{tests}],"direct_callers":[{direct_callers}],"routes":[{routes}]}}"#,
             quoted(name),
             target.line
         );
     } else {
         println!("Possible effects of changing {name} (line {})", target.line);
-        if functions.clone().next().is_none() && tests.clone().next().is_none() {
-            println!("No callers or related tests found in this file.");
+        if functions.clone().next().is_none()
+            && routes.clone().next().is_none()
+            && tests.clone().next().is_none()
+        {
+            println!("No callers, routes or related tests found in this file.");
         }
         for f in functions {
-            println!("- Function {} (line {})", f.name, f.line);
+            let how = if direct(f) {
+                "directly"
+            } else {
+                "through another function"
+            };
+            println!("- Function {} (line {}) calls {name} {how}", f.name, f.line);
+        }
+        for r in routes {
+            println!("- GET {} uses {} (line {})", r.path, r.helper, r.line);
         }
         for (i, t) in tests {
             println!("- Test {} (line {})", i + 1, t.line);

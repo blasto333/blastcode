@@ -113,7 +113,7 @@ target/release/blasto examples/order.blasto
 target/release/blasto test examples/order.blasto --doc --coverage
 ```
 
-The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
+The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which web routes and tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
 
 ## Build a page with Blasto
 
