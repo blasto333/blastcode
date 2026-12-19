@@ -6,6 +6,8 @@ The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) 
 
 ## Set up Azure Artifact Signing
 
+An independent maintainer can sign under their own verified name. If the portal asks for formation documents, check which identity you selected. The organization and individual requests are separate. Check for an existing individual request before starting another. Keep identity documents private. A project contact page cannot replace the legal records Microsoft requests for an organization.
+
 1. Check [individual eligibility and billing](https://learn.microsoft.com/azure/artifact-signing/quickstart). Public Trust for individuals requires US or Canadian residency and an Azure subscription billed to an **Individual** account. Confirm the legal name and sold-to address match the government ID before applying. Review service charges.
 2. Register `Microsoft.CodeSigning` and create an Artifact Signing account in a supported Azure region. The setup operator needs permission to create the resources and assign roles. Grant the person completing verification subscription Reader access and **Artifact Signing Identity Verifier** on the account.
 3. In **Identity validations**, switch to **Individual** and select **New identity → Public**. Choose the subscription's billing account, review the read-only details and preview the certificate subject. Use an email address accessible with the matching Microsoft account.
