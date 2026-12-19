@@ -73,10 +73,11 @@ fn location(home: &Path, root: &Path) -> io::Result<PathBuf> {
     let mut dir = home.to_owned();
     for part in [".blasto", "maps"] {
         dir.push(part);
-        let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
-        builder.mode(0o700);
-        if let Err(e) = builder.create(&dir) {
+        let created = fs::DirBuilder::new().mode(0o700).create(&dir);
+        #[cfg(not(unix))]
+        let created = fs::create_dir(&dir);
+        if let Err(e) = created {
             if e.kind() != io::ErrorKind::AlreadyExists {
                 return Err(e);
             }
