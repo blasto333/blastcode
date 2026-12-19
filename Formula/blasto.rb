@@ -1,9 +1,9 @@
 class Blasto < Formula
-  desc "Compiler and command-line tools for Blasto"
+  desc "Blasto compiler for native code and WebAssembly"
   homepage "https://github.com/blasto333/blasto"
-  url "https://github.com/blasto333/blasto/archive/86efea7e811f0dfd0c25bc582e04ab9ea6b10441.tar.gz"
-  version "0.1.0"
-  sha256 "438c5634121e2440eebe8fc1ce409944e9cd88f9df8c0c1ffa1ba16ed45c53c5"
+  url "https://github.com/blasto333/blasto/archive/9a8425f0e24abbc1bd0a492d08f44a4412342381.tar.gz"
+  version "0.2.0"
+  sha256 "08862de4231329e2b10cd73c64438eb24237c5fb770ae699f012176bf7712673"
   license "MIT"
 
   # The installed CLI uses rustc when building user programs.
@@ -14,7 +14,7 @@ class Blasto < Formula
   end
 
   test do
-    (testpath/"hello.blast").write('fn main() { print("Hello, Blasto!") }')
-    assert_equal "Hello, Blasto!", shell_output("#{bin}/blasto run hello.blast").strip
+    (testpath/"hello.blasto").write('fn main() { print("Hello, Blasto!") }')
+    assert_equal "Hello, Blasto!", shell_output("#{bin}/blasto run hello.blasto").strip
   end
 end

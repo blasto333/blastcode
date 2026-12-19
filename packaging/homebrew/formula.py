@@ -26,7 +26,7 @@ def main():
   end'''
 
     print(f'''class Blasto < Formula
-  desc "Compiler and command-line tools for Blasto"
+  desc "Blasto compiler for native code and WebAssembly"
   homepage "{repo}"
   version "{version}"
   license "MIT"
