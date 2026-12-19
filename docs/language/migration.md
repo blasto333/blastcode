@@ -136,6 +136,32 @@ python3 examples/migration/cart.py --docker-php --blasto target/release/blasto -
 
 Look for `Chromium matched PHP for 5 carts`. The page loads the repaired `total` function and calls it locally. Only the calculation goes into the browser build. The checkout route, tests and saved replies stay on your computer. This is a local test. It leaves your project files and live site alone.
 
+## Keep the cart open while you edit
+
+Three $5 items cost $15. Break the formula in a copy and the page still shows $15. Only a change that passes the checks takes over.
+
+**Source preview after 0.4.0.** Use a trusted local copy of this example on Linux or macOS. You need Python 3.11+, Docker, Node.js 22.19+, Rust and the WASI target. From the project folder, start the preview in one terminal.
+
+```sh
+cargo build --release --locked
+rustup target add wasm32-wasip1
+work=$(mktemp -d)
+cp examples/migration/cart.blasto "$work/cart.blasto"
+echo "$work/cart.blasto"
+python3 examples/migration/cart_dev.py --blasto target/release/blasto --docker-php "$work/cart.blasto"
+```
+
+Open `http://127.0.0.1:3000/cart?price=5&quantity=3` in your browser. Look for `{"total": 15}`.
+
+1. Open the file whose path the command printed. Replace `price * quantity` with `price + quantity`. Save the file.
+2. Type `reload` in the terminal and press Enter. The test catches $8. Look for `Kept previous cart.` Refresh the page. It still shows $15.
+3. Change the formula to `quantity * price`, save and type `reload` again. This time you see `Loaded new cart.`
+4. Type `quit` to stop. The file you edited stays where you saved it.
+
+The [preview](https://github.com/blasto333/blasto/blob/main/examples/migration/cart_dev.py) runs the tests on native and WASI builds. It checks five orders against PHP and rejects four invalid requests before switching. If you edit the file again during the build, type `reload` once more to check the latest version.
+
+Python keeps the local address open. A compiled Blasto [CGI program](https://blasto.dev/docs/web.md) answers each cart request. This example accepts only the sample cart route. It runs on your computer without calling AI, changing the source file or publishing anything.
+
 ## Import as JSON
 
 ```sh

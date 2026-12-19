@@ -37,7 +37,7 @@ const chapters = [
   ["connect", "Save a model choice and open a verified draft PR in 0.4.0."],
   ["repair", "Write tests and check a saved suggestion offline."],
   ["generation", "Fill a missing expression with a saved reply or a model."],
-  ["migration", "Translate one PHP calculation in 0.4.0. In the development checkout, select functions with their helpers and compare a repaired cart with PHP in Chromium."],
+  ["migration", "Translate one PHP calculation in 0.4.0. In the development checkout, select functions with their helpers, compare a repair in Chromium and keep a working cart open while you edit."],
 ];
 
 const description = "Blasto compiles typed .blasto files to native programs and WASI WebAssembly through Rust.";

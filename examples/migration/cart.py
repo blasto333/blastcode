@@ -16,6 +16,7 @@ from compare import PHP_IMAGE, ROOT
 PHP = ROOT / "examples/migration/cart.php"
 BLASTO = PHP.with_suffix(".blasto")
 CASES = [(5, 3), (5, 0), (0, 3), (7, 1), (4, 6)]
+BAD_QUERIES = ("price=5", "price=5&price=6", "quantity=-1&price=5", "quantity=65536&price=5")
 
 
 def local_port(url):
@@ -171,7 +172,7 @@ def check_browser(cli, source, helper, folder, totals, chromium):
 
 
 def check_http(label, port, totals):
-    for query in ("price=5", "price=5&price=6", "quantity=-1&price=5", "quantity=65536&price=5"):
+    for query in BAD_QUERIES:
         connection = HTTPConnection("127.0.0.1", port, timeout=5)
         try:
             connection.request("GET", "/cart?" + query)

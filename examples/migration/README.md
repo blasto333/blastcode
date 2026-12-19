@@ -75,6 +75,18 @@ To see the repaired calculation work in Chromium, [install Python Playwright and
 
 To include the Worker, add `--wrangler /path/to/wrangler` with the path to your Wrangler 4.176.0 executable. The script starts a new local Worker from the repaired file and checks that all five totals match PHP. A server you already started might be running a different build, so `--repair` rejects `--worker`.
 
+### Keep a working cart during edits
+
+[Follow the local walkthrough](../../docs/language/migration.md#keep-the-cart-open-while-you-edit). The [Python preview](cart_dev.py) serves a compiled Blasto CGI program on `127.0.0.1`. Start from a working cart. Save your edit and type `reload`. Type `quit` to stop. Use a regular `.blasto` file up to 1 MiB. The preview refuses symbolic links.
+
+The [Linux test](test-cart-dev.py) holds a build open and checks that the original address still works. It tries invalid edits and a save during compilation. It then loads a valid edit followed by the cart from the offline repair exercise. To run it from the project root with Docker and the development build, use this command.
+
+```sh
+python3 examples/migration/test-cart-dev.py target/release/blasto
+```
+
+Only use this local example with trusted code. Its five orders and four invalid requests cover the sample's behavior. They cannot prove a change is correct for every order. There is no remote reload command, production rollout or automatic rollback after a successful switch.
+
 ## Compare 606 inputs
 
 [compare.py](compare.py) imports the function in [typed.php](typed.php) with `blasto import php --json`. It first checks that the function matches the one in [discount.php](discount.php). The separate file keeps the PHP input and output code outside the importer.
