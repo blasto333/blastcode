@@ -312,6 +312,7 @@ Run `target/release/blasto examples/groceries.blasto` in the source checkout aft
 Run `target/release/blasto examples/products.blasto` from the latest checkout after 0.4.0. Tea and soup cost $9. Use `doc examples/products.blasto --json` to read the field names and types without seeing the values inside the function.
 
 - A record has 1 to 16 scalar fields. A file can declare 32 types. The compiler checks all fields, including when the type appears below the code that uses it. Reading a field leaves the record available for another use. A record can live in a fixed or growable list.
+- Blasto checks the whole set of field names before suggesting a spelling. It lists missing fields in declaration order with example values. The [record checks](tests/record_guidance.rs) compare terminal and JSON messages, cover ambiguous spellings and repeated fields, and check that values and comments stay out of those errors.
 - `json.encode` writes fields in declaration order. Tests cover strings, booleans, numbers, escaping and the shared 1 MiB output cap. The compiler uses owned text in files with records. Passing a named record to a helper borrows it for that call. Reading a text field, returning a record and copying items out of a list may still copy data.
 - Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes saving changes to a chosen file.
 
