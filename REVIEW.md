@@ -1,6 +1,6 @@
 # Blasto development review
 
-**0.3.0 is a source preview.** The published CLI is still 0.2.1. This development pass updates GitHub, the website and temporary test artifacts. It leaves releases and registries alone.
+**Blasto 0.3.0 is available for [Windows x64](README.md#get-blasto) and from source.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
 
 ## Try these first
 
@@ -75,7 +75,7 @@ The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signatur
 
 The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112) built the executable. The first two attempts stopped during Azure login. After the [app access checks](packaging/windows/SIGNING.md#azure-reports-no-subscriptions-found), [attempt 3](https://github.com/blasto333/blasto/actions/runs/50448166112/attempts/3) signed and timestamped one EXE, verified Windows trust and the expected publisher, and discarded the signed file. The trial published nothing. The [migration script](.github/Blasto-Move-Azure.py) can narrow six repository variables to the protected signing environment. It grants no Azure access. [Simulated tests](.github/test-move-azure.py) covered preview, conflicting values, incomplete copies, changes before deletion and reruns. Live settings require the owner’s GitHub CLI access.
 
-The [first combined run](https://github.com/blasto333/blasto/actions/runs/50450911099) received all six variables, but the publisher value was empty on both attempts. It stopped before signing. The [caller](.github/workflows/release.yml) now passes the repository publisher as a distinct fallback to signing and WinGet. Each protected job prefers its own environment secret and checks the exact name. Workflow lint and a simulated selection check cover this change. A new run must still demonstrate the complete handoff.
+The [first combined run](https://github.com/blasto333/blasto/actions/runs/50450911099) received all six variables, but the publisher value was empty on both attempts. It stopped before signing. The [caller](.github/workflows/release.yml) now passes the repository publisher as a distinct fallback to signing and WinGet. Each protected job prefers its own environment secret and checks the exact name. Workflow lint and a simulated selection check cover this change. The [successful run](https://github.com/blasto333/blasto/actions/runs/50451595545) signed and tested version 0.3.0. Both public downloads matched the published SHA-256 checksums.
 
 ### Windows-only downloads
 
@@ -86,6 +86,14 @@ Use [Release Blasto](packaging/release/README.md) with the `windows` channel to 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
 
 The [GitHub ruleset](https://github.com/blasto333/blasto/settings/rules/29965230) requires a PR, resolved conversations and the Linux, macOS, Windows and packaging checks on `main`. The API reported an empty bypass list. [CodeQL](https://github.com/blasto333/blasto/actions/runs/50445521635) completed its initial analyses. An administrator can inspect the remaining security settings with `python3 .github/Blasto-GitHub.py` from a checkout using their own GitHub CLI login. This integration cannot confirm the private Dependabot or secret protection settings. Review the output before using `--apply` to configure missing protections. The script checks each change separately. Review any partial failures in GitHub settings. This is a manual administration tool. CI never receives an admin credential.
+
+## Introducing Blasto
+
+The GitHub README and [blasto.dev](https://blasto.dev/) show the same cart correction, where the model helps and where the tests run. The banner and social preview use the site’s original processor illustration. The installation guide lists Windows downloads separately so readers can choose a version that supports the example.
+
+## Website demo safeguards
+
+The [browser runner](website/README.md#what-the-browser-demos-can-do) starts one worker with a fixed program embedded at build time. The worker checks the module hash and rejects messages containing executable bytes. [Tests](website/test-demos.mjs) checked all three native results, input limits, output exactly at and above 4 KiB, cancellation of a stalled worker and recovery. Local Chromium checks on phone and desktop layouts confirmed a responsive page during a stalled run, refusal of mismatched bytes and literal display of HTML-like names. The worker policy blocks network requests. WebAssembly gets a fixed 4 MiB of linear memory. Developer tools can still download the public code. These restrictions apply only to reviewed demos on the site.
 
 ## Isolated verification
 

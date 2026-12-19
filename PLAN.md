@@ -8,7 +8,7 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## What works in the source preview
 
-The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. The work below is in the **0.3.0 source preview** on `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
+The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. [Signed Windows x64 downloads](README.md#get-blasto) are available for 0.3.0. The examples below use a checkout of `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
 
 - [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
 - [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a chosen local or hosted model, or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
@@ -358,6 +358,8 @@ The last command should fail if a legacy interpreter or managed runtime is still
 
 ## 9. Security guarantees and limits
 
+**Browser demos.** The [website runner](website/README.md#what-the-browser-demos-can-do) permits three prebuilt modules. It embeds each program in a separate worker at build time, checks the embedded bytes against the build manifest, runs one worker at a time and grants a fixed 4 MiB memory plus a limited WASI interface. The worker cannot connect to the network. Test mismatched bytes, oversized inputs and output, timeouts, recovery and the deployed security headers. Keep arbitrary user-provided binaries outside this trust boundary.
+
 Treat inputs, converted code, third-party packages, model replies and generated programs as untrusted. Protect application data, credentials, the build environment and deployment authority. Memory safety is one layer. Authorization mistakes, compromised dependencies, resource exhaustion and incorrect business rules remain possible.
 
 | Control | Acceptance test |
@@ -539,7 +541,7 @@ The server executable includes the HTTP stack in either installation. [Go’s st
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
 | 2 | [npm](packaging/npm/) | The public `blasto` package bundles all three binaries. GitHub Actions uses npm trusted publishing with provenance. Verify the tarball offline before each release and wait for the registry checksum after upload. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
 | 2 | [crates.io](https://crates.io/crates/blasto) | Install the released compiler with `cargo install blasto --locked`. Use the [manual workflow](.github/workflows/crates.yml) for future approved releases. |
-| 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. [Test a single EXE signature](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) on reviewed `main` without uploading signed files. Publish the tested MSI, validate the manifests against those bytes and submit `Blasto333.Blasto` to WinGet. |
+| 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. [Test a single EXE signature](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) on reviewed `main` without uploading signed files. The [0.3.0 release](https://github.com/blasto333/blasto/releases/tag/v0.3.0) includes the signed MSI and a ZIP containing the signed compiler. Validate each WinGet submission against those public bytes. Check Microsoft’s catalog before recommending a WinGet command. |
 | 2 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | The public [compiler image](README.md#run-with-docker) includes Rust and the linker on Linux amd64 and arm64. Test both architectures and anonymous pulls on each release. Keep future [application images](#native-deployment-details) minimal. |
 | 3 | Additional registries | Consider Scoop for Windows and Linux distribution packages as demand grows. |
 
