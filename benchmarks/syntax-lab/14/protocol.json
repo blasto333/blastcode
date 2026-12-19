@@ -1,0 +1,198 @@
+{
+  "session": 14,
+  "protocol_commit": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-14",
+  "base": "main",
+  "arms": {
+    "bracket": "items[i]",
+    "get": "items.get(i)"
+  },
+  "inference": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 384
+    }
+  },
+  "assets": {
+    "gguf": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M, no adapter",
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "llama.cpp": "b8076 Linux x64, CPU, -c 4096 -np 1 -t 4 -ngl 0",
+    "archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44"
+  },
+  "selection": {
+    "root": "benchmarks/open-model",
+    "unit": "One public exercise per skill. One related family (zero-based u32 checked lookup), no independent confirmation family. No pooling across skills.",
+    "include": "All nontraining exercise JSON rows with a checked list subscript in the source, plus task-only writing explicitly requesting zero-based list lookup with fallback. Repair masks the same RHS in each such source with a safe fallback across u32.",
+    "exclude": [
+      "496 training rows. Check source and task content, not bare IDs. Ignore result, record, trial, review and adapter artifacts.",
+      "Of 264 reading rows, 257 have no if let and 3 check conversions only. Unchecked brackets are outside scope.",
+      "Of 360 writing rows, 319 have source without this guard and 39 of 40 task-only rows lack the required lookup. holdout/podium is one-based.",
+      "No source to damage for probes/missing. Exclude fresh-reading/bays from repair because the protected bay + 1 overflows at u32 maximum. Probe this separately as an unsafe control, never a pass. Its saved reading input is 4."
+    ],
+    "sha256": {
+      "contexts/short-v3.txt": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+      "blind-reading.json": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+      "cards-reading.json": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "fresh-reading.json": "357d2c72eb28a4c9f612134d72e3d791716e5ef29d5d3e4868d4e306a5242610",
+      "paired-reading.json": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "blind-writing.json": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+      "probes.json": "dcdecaf176087d3db0df9c6ecba8c9b5241d4aea1bfd52184d59c06961bb264b"
+    }
+  },
+  "prompts": {
+    "assembly": "One fresh system and user message per pair member. Use the skill system prefix, two newlines and the example. Replace items[i] in example with the assigned arm. For reading and repair also append two newlines and the rendered source (no trailing whitespace) to the user prefix. For reading append a newline, the binding and a newline followed by Output:. For repair replace the entire original RHS with ??? in both arms. For writing append just the original task text to the prefix. No other fields. In listed skill and ID order, alternate which arm goes first starting with bracket.",
+    "example": "A list starts at index 0. `len(items)` counts items. `if let item = items[i] { print(item); } else { print(\"None\"); }` handles a missing item.",
+    "reading": {
+      "system": "Blasto is a small programming language. You are simulating a program. Follow main from top to bottom. The inputs have already been supplied. Each print writes ONE line of plain text. Strings print without quotes. Do not write a code block.",
+      "user": "Return only the printed lines."
+    },
+    "writing": {
+      "system": "Use Blasto syntax. Typed main parameters take the command-line arguments in order. No imports or manual argument parsing. Use str for text, bool for booleans, i32 for signed 32-bit integers and u32 for unsigned 32-bit integers. Each print adds one newline. Separate values with commas. Include any spaces in the text. Use a semicolon after each print except the last. Only main prints.",
+      "user": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. Use one list and one checked if let as shown, with the input itself as the index and an explicit else for a missing item. "
+    },
+    "repair": {
+      "system": "Use Blasto syntax. Typed main parameters take the command-line arguments in order. No imports or manual argument parsing. Use str for text, bool for booleans, i32 for signed 32-bit integers and u32 for unsigned 32-bit integers. Each print adds one newline. Separate values with commas. Include any spaces in the text. Use a semicolon after each print except the last. Only main prints.",
+      "user": "Repair this Blasto program. The checked list access after = was replaced by ???. Use the list and the main argument as its zero-based index. Keep both branches and all other code unchanged. Return only the expression to put in place of ???, without Markdown or explanation."
+    }
+  },
+  "skills": {
+    "reading": [
+      "hike",
+      "trail",
+      "bays",
+      "locker"
+    ],
+    "writing": [
+      "weekday",
+      "missing"
+    ],
+    "repair": [
+      "hike",
+      "trail",
+      "locker",
+      "weekday"
+    ]
+  },
+  "scoring": {
+    "all": "One fresh answer per condition, no retries. Failure includes truncation, skipped unsafe answers, tool errors and timeouts. Inspect replies before compilation. Use only a disposable offline sandbox with no credentials or checkout, bounded resources and timeouts. No deployment or edits to originals.",
+    "reading": "Exact saved output with zero or one final LF, no trimming. Verify trusted programs on both targets. Count saved input only.",
+    "build": "For code remove at most one complete outer Markdown fence as in open-model/score.py. Require the assigned syntax with one checked binding and two nonempty branches. Reject the other spelling and ambiguous guards. Lower only this access. Report successful builds on both targets separately from complete behavior.",
+    "behavior": "Require check, Linux and wasm32-wasip1 builds, matching main signature and exact stdout plus LF with zero exit for every saved and supplemental case on both. Require original u32 parameter directly as index, actual bound item use and the specified explicit fallback for every miss. Review control flow. Reject bare indexing, silent defaults, crashes, collateral edits and extra tests. No helpers or loops requested.",
+    "writing": "First answer and cumulative after at most one compiler-only check --suggest pass for check failures that passed the dialect gate. Apply only byte edits outside the checked RHS to a copy, inspect before rerunning and revalidate. Carry forward unchanged if ineligible. No model retry.",
+    "repair": "One model attempt. Strip at most one final LF from the expression. Accept only the original list and argument with assigned delimiters and optional horizontal whitespace. Splice at ??? only. Check protected bytes, including fallback. Exact restoration separately compares entire reconstructed source to the assigned original. Tests remain external.",
+    "comparison": "Report counts, both, neither, get gains and losses with IDs, total prompt and answer tokens per success including failures (null at zero), descriptive 95% Wilson intervals. Supplemental inputs are checks, never new exercises.",
+    "decision": "Defer for insufficient data if fewer than 32 exercises per skill or no disjoint family for confirmation. Keep current spelling for a demonstrated safety regression. Advance only after a net benefit without regressions, preserved safety, at least 26/32 reading and writing with at most one correction, and a disjoint repeat. No repeat on this single family."
+  },
+  "cases": {
+    "hike": {
+      "file": "blind-reading.json",
+      "fallback": "0",
+      "main": "index: u32",
+      "source_sha256": "cb1f5c0d0ee3b8fbe68068799d64223736e82a84e08e74859bfc3305aac1b5b1",
+      "rhs": "miles[index]",
+      "binding": "index = 1",
+      "saved": {
+        "1": "7"
+      },
+      "supplemental": {
+        "0": "4",
+        "2": "9",
+        "3": "0",
+        "4294967295": "0"
+      }
+    },
+    "trail": {
+      "file": "cards-reading.json",
+      "fallback": "End of trail",
+      "main": "stop: u32",
+      "source_sha256": "31995b17ffb315e96651c06686fdd371b1fe45a6374f8b551fe51f56e08f8c30",
+      "rhs": "places[stop]",
+      "binding": "stop = 4",
+      "saved": {
+        "4": "End of trail"
+      },
+      "supplemental": {
+        "0": "Pond",
+        "1": "Hill",
+        "2": "Barn",
+        "3": "Mill",
+        "4294967295": "End of trail"
+      }
+    },
+    "bays": {
+      "file": "fresh-reading.json",
+      "fallback": "bay + 1",
+      "main": "bay: u32",
+      "source_sha256": "41d8b5055a4b78893854fd7bfdea8d3dc8481bbc82ee65a2dc00186a61e6b5ae",
+      "rhs": "fees[bay]",
+      "binding": "bay = 4",
+      "saved": {
+        "4": "5"
+      },
+      "supplemental": {
+        "0": "10",
+        "1": "15",
+        "2": "19",
+        "3": "4",
+        "4294967294": "4294967295"
+      },
+      "unsafe_control": "4294967295"
+    },
+    "locker": {
+      "file": "paired-reading.json",
+      "fallback": "Unclaimed",
+      "main": "number: u32",
+      "source_sha256": "5065cc5f8a91d2fe79038eab7b2c0563ba48ec3ceb36c359c614ecc8f103aee3",
+      "rhs": "owners[number]",
+      "binding": "number = 3",
+      "saved": {
+        "3": "Unclaimed"
+      },
+      "supplemental": {
+        "0": "Jen",
+        "1": "Cal",
+        "2": "Uma",
+        "4294967295": "Unclaimed"
+      }
+    },
+    "weekday": {
+      "file": "blind-writing.json",
+      "fallback": "Invalid",
+      "main": "index: u32",
+      "source_sha256": "b79189b4a77fb38ea8b3a7846b2e3cb6596756fc72cc6f32017971d31bcb1bf7",
+      "rhs": "days[index]",
+      "saved": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday",
+        "7": "Invalid",
+        "99": "Invalid"
+      },
+      "supplemental": {
+        "4294967295": "Invalid"
+      }
+    },
+    "missing": {
+      "file": "probes.json",
+      "fallback": "Missing",
+      "main": "<any>: u32",
+      "saved": {
+        "0": "Tea",
+        "1": "Milk",
+        "2": "Missing",
+        "4294967295": "Missing"
+      }
+    }
+  }
+}
