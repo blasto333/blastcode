@@ -2,13 +2,15 @@
 
 A price is 101 cents. Apply a 50% discount and round the amount due down to a whole cent. Should the customer pay 50 or 51 cents?
 
-A language model can easily write either calculation. Both can compile, look reasonable in review and agree on every even price. **The useful thing to tell the model is which rule matters, where it failed and what it may change.**
+Rounding the amount due down gives 50. Rounding the discount down first and subtracting it gives 51. A language model can easily write either calculation. Both can compile, look reasonable in review and agree on every even price. **The useful thing to tell the model is which rule matters, where it failed and what it may change.**
 
 Blasto is a general-purpose language project built around that idea. We want a model to work on a small piece of a program, a compiler to check its work, and the finished program to run efficiently with the model disconnected.
 
 **What works today.** The [0.2.0 preview](README.md) compiles small, typed, single-file programs into native executables or WebAssembly. The compiler is written in Rust. It translates Blasto into Rust with unsafe code forbidden and invokes the Rust compiler. You can inspect the generated Rust and assembly, run the [pricing example](examples/discount.blasto) or [try it in a browser](https://blasto.dev/#examples).
 
-The rest of this document describes the design we want to test.
+**Why a language for AI?** A general chat prompt has to explain the intention, the APIs in scope, the project’s rules and how to tell whether an answer worked. In Blasto, we want those facts to live alongside the program and stay available to any model. A compact grammar, typed edits and machine-readable errors could reduce how much code a model needs to read and regenerate. A developer should still be able to inspect, test and change every result.
+
+The following sections distinguish that design from the pieces you can try today.
 
 ## One codebase, optimized for each target
 
@@ -113,7 +115,7 @@ We would borrow Rust's ownership checks, Go's integrated tools, Python's direct 
 1. A test shows that the customer was charged 51 cents. The contract says to round the final amount down to 50.
 2. The compiler supplies the model with the failing input, expected result, types and one editable expression. A pure calculation has no reason to receive network credentials or access to the checkout database.
 3. The model proposes rounding the final amount after multiplying in a wider integer type. Independent tests check odd prices, large values, zero and full discounts on native and WebAssembly builds.
-4. A failed candidate is discarded. A passing candidate can be tried in development. Production changes follow the project's review and rollback policy.
+4. The model cannot edit the tests, relax permissions or approve its own release. A failed candidate is discarded. A passing candidate can be tried in development. Production changes follow the project's review and rollback policy.
 
 The [Blasto Heal design](PLAN.md#blasto-heal) keeps recovery separate from repair. A service can return to a known good build immediately while a model investigates the failure in isolation.
 

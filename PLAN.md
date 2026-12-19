@@ -356,7 +356,7 @@ Use a typed binding before attempting to translate a working dependency. The [br
 
 ### Evidence and importer milestones
 
-The [migration check](examples/migration/) compares a hand-translated pricing function with a PHP reference and an independent rounding formula. Each of PHP, native Blasto and WebAssembly passed 606 inputs. Use this as a regression suite. The current compiler has no source importer.
+The [migration check](examples/migration/) compares a hand-translated pricing function with a PHP reference and an independent rounding formula. Each of PHP, native Blasto and WebAssembly passed 606 inputs. The Linux build runs this comparison as a regression test. The current compiler has no source importer.
 
 | Milestone | Deliverable | Acceptance check |
 | --- | --- | --- |

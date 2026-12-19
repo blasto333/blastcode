@@ -36,7 +36,11 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 | Variable | `AZURE_CERTIFICATE_PROFILE` | Release certificate profile name |
 | Secret | `AZURE_SIGNER_NAME` | Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
 
-## Rehearse, approve and stage
+## Coordinated release
+
+Choose `github` or `all` in [Release Blasto](../release/README.md). The coordinated path builds the selected main commit, then awaits the configured signing approval on a publish run. Approving that job permits the workflow to publish the resulting signed downloads and create the tag. With `all`, the WinGet submission can proceed after verification. Review the configuration, source revision and certificate disclosure first.
+
+## Rehearse, approve and stage a standalone signing run
 
 1. In **Actions → Prepare Blasto for Windows signing**, run from `main` with the numeric version (for example, `0.2.0`) and signing unchecked. The matching tag must point to a commit in the history of `main`. The Cargo files, license, source, examples and WiX definition must match `main`. Review the tag commit, build, test and installer results. A rehearsal exercises packaging without testing Azure access or signatures.
 2. Run again with signing checked. Review the workflow revision, tag commit, compiler SHA-256, publisher settings and disclosure before approving the pending deployment. The workflow requests signatures and timestamps for the EXE and then the MSI. It checks the expected publisher, embedded compiler and installer behavior, then computes package hashes.

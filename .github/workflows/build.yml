@@ -58,6 +58,9 @@ jobs:
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blasto --target wasm32-wasip1 --release -o target/hello.wasm
           node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
+      - name: Compare PHP, native Blasto and WebAssembly pricing results
+        if: runner.os == 'Linux'
+        run: python3 examples/migration/compare.py --docker-php --blasto "$CLI"
       - name: Build and test website demos
         if: runner.os == 'Linux'
         run: |
