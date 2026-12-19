@@ -107,6 +107,19 @@ The command exits with an error. No `checked.json` is created. Change `'['` to `
 
 In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if let` in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
+## Give a small model a writing guide
+
+**Source preview after 0.4.0.** Copy the first command’s output into your coding assistant. Add one request, such as “Write a Blasto program that prints a name twice, once on each line.” The command works offline, even outside a project. It does not call a model.
+
+```sh
+target/release/blasto doc --agent
+target/release/blasto doc --agent --json
+```
+
+The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
+
+To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See how well this worked](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md).
+
 ## Look up library functions
 
 **Source preview after 0.4.0.** Want to replace a word? The first command shows how to call `text.replace`. The second gives a coding agent the same information as JSON.

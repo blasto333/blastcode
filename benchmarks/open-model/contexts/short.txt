@@ -1,0 +1,43 @@
+# Blasto in one file
+
+Use Blasto syntax. Typed main parameters take the command-line arguments in order. No imports or manual argument parsing. Use str for text, bool for booleans, i32 for signed 32-bit integers and u32 for unsigned 32-bit integers. Every print takes one value and prints one line. Use a semicolon after each print except the last. Only main prints.
+
+```blasto
+fn cost(days: u32) -> u32 !pure {
+    days * 3
+}
+
+test cost(2) == 6
+
+fn main(name: str, days: u32) {
+    print(text.join(["Hello ", name]));
+    print(cost(days))
+}
+```
+
+With arguments Jo and 2, stdout is exactly
+```output
+Hello Jo
+6
+```
+
+End a helper with its answer as an expression. Text can be used repeatedly. Call text.bytes(s) for UTF-8 length, text.chars(s) for character count, text.trim(s) to remove surrounding spaces, text.upper(s) or text.lower(s) for ASCII. Join parts with text.join(["Hi ", s]). No methods, macros or return keyword.
+
+```blasto
+fn main(limit: u32) {
+    let values = [3, 8, 5];
+    let mut total = 0;
+    for value in values {
+        if value < limit {
+            total = total + value;
+        }
+    }
+    print(total)
+}
+```
+
+For limit 6, start at 0, add 3, skip 8, add 5. This prints 8.
+Use `for i in 0..n { print(i); }`, stopping before n. Use `if ok { "On" } else { "Off" }` for a value. Compare with `==`. Use `let mut` for changes and end assignments with a semicolon.
+A list starts at index 0. `len(items)` counts items. `if let item = items[i] { print(item); } else { print("None"); }` handles a missing item. `if let small = u8(n) { print(small); } else { print("Too big"); }` checks a conversion. Use `json.encode(items)` for JSON.
+Declare a record before using it. `record Car { name: str, seats: u32 }` then `let car = Car(name: "Van", seats: 5);` then `print(car.seats)`.
+When reading code, bind each parameter to its argument first. Update one variable at a time. Evaluate inner calls first. Print only what main prints, in order, with a newline between values. Don't add quotes or labels.

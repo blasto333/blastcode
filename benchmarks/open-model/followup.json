@@ -1,0 +1,299 @@
+{
+  "base": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "compiler": "e932b5dab418821366ea4d75cae6c25877058e74",
+  "correction": {
+    "compiler": "00697ed35c797174676ed30cfb94547d46087317",
+    "with_failed_answer": {"attempted": 8, "changed": 0, "rescued": 0, "extra_prompt": 6470, "extra_answer": 564},
+    "restart": {"attempted": 8, "changed": 6, "rescued": 0, "extra_prompt": 5866, "extra_answer": 512}
+  },
+  "reading": {
+    "pilot": {
+      "empty": {
+        "passed": 5,
+        "total": 16,
+        "prompt": 1781,
+        "answer": 59,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "team"
+        ]
+      },
+      "original": {
+        "passed": 5,
+        "total": 16,
+        "prompt": 26933,
+        "answer": 51,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "team"
+        ]
+      },
+      "updated": {
+        "passed": 6,
+        "total": 16,
+        "prompt": 36661,
+        "answer": 66,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "train",
+          "team"
+        ]
+      },
+      "lora": {
+        "passed": 6,
+        "total": 16,
+        "prompt": 36661,
+        "answer": 144,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "library",
+          "team"
+        ]
+      },
+      "bare-lora": {
+        "passed": 6,
+        "total": 16,
+        "prompt": 1781,
+        "answer": 80,
+        "correct_ids": [
+          "shuttle",
+          "garden",
+          "trail",
+          "library",
+          "train",
+          "team"
+        ]
+      },
+      "short": {
+        "passed": 5,
+        "total": 16,
+        "prompt": 10613,
+        "answer": 64,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "team"
+        ]
+      },
+      "bound": {
+        "passed": 7,
+        "total": 16,
+        "prompt": 4475,
+        "answer": 83,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "trail",
+          "library",
+          "boats",
+          "team"
+        ]
+      },
+      "reader": {
+        "passed": 6,
+        "total": 16,
+        "prompt": 4475,
+        "answer": 126,
+        "correct_ids": [
+          "postcard",
+          "shuttle",
+          "garden",
+          "library",
+          "boats",
+          "team"
+        ]
+      },
+      "trace": {
+        "passed": 4,
+        "total": 16,
+        "prompt": 11045,
+        "answer": 1559,
+        "correct_ids": [
+          "postcard",
+          "garden",
+          "train",
+          "team"
+        ]
+      }
+    },
+    "second": {
+      "updated": {
+        "passed": 2,
+        "total": 24,
+        "prompt": 54939,
+        "answer": 108,
+        "correct_ids": [
+          "station",
+          "path"
+        ]
+      },
+      "short": {
+        "passed": 1,
+        "total": 24,
+        "prompt": 15867,
+        "answer": 127,
+        "correct_ids": [
+          "station"
+        ]
+      },
+      "bound": {
+        "passed": 8,
+        "total": 24,
+        "prompt": 6655,
+        "answer": 103,
+        "correct_ids": [
+          "palette",
+          "window",
+          "station",
+          "shelves",
+          "park",
+          "frame",
+          "stage",
+          "path"
+        ]
+      },
+      "reader": {
+        "passed": 7,
+        "total": 24,
+        "prompt": 6655,
+        "answer": 104,
+        "correct_ids": [
+          "palette",
+          "station",
+          "shelves",
+          "park",
+          "paint",
+          "frame",
+          "path"
+        ]
+      }
+    },
+    "blind": {
+      "updated": {
+        "passed": 4,
+        "total": 32,
+        "prompt": 73331,
+        "answer": 207,
+        "correct_ids": [
+          "memo",
+          "carwash",
+          "screen",
+          "chess"
+        ]
+      },
+      "bound": {
+        "passed": 8,
+        "total": 32,
+        "prompt": 8961,
+        "answer": 193,
+        "correct_ids": [
+          "memo",
+          "carwash",
+          "antenna",
+          "theater",
+          "hike",
+          "folder",
+          "locker",
+          "chess"
+        ]
+      },
+      "reader": {
+        "passed": 7,
+        "total": 32,
+        "prompt": 8961,
+        "answer": 136,
+        "correct_ids": [
+          "memo",
+          "carwash",
+          "antenna",
+          "theater",
+          "hike",
+          "locker",
+          "chess"
+        ]
+      }
+    }
+  },
+  "writing": {
+    "lora-holdout": {
+      "compiled": 2,
+      "correct_outputs": 1,
+      "total": 8,
+      "prompt": 18246,
+      "answer": 343,
+      "all_outputs_passed": [
+        "weather"
+      ],
+      "inline_test_failures": []
+    },
+    "write-short": {
+      "compiled": 5,
+      "correct_outputs": 4,
+      "total": 8,
+      "prompt": 5222,
+      "answer": 478,
+      "all_outputs_passed": [
+        "clock",
+        "podium",
+        "savings",
+        "weather"
+      ],
+      "inline_test_failures": []
+    },
+    "lora-probes": {
+      "compiled": 0,
+      "correct_outputs": 0,
+      "total": 4,
+      "prompt": 9100,
+      "answer": 181,
+      "all_outputs_passed": [],
+      "inline_test_failures": []
+    },
+    "fresh-write-updated": {
+      "compiled": 5,
+      "correct_outputs": 2,
+      "total": 16,
+      "prompt": 36742,
+      "answer": 1340,
+      "all_outputs_passed": [
+        "nightshift",
+        "intercom"
+      ],
+      "inline_test_failures": []
+    },
+    "fresh-write-short": {
+      "compiled": 8,
+      "correct_outputs": 6,
+      "total": 16,
+      "prompt": 10694,
+      "answer": 1136,
+      "all_outputs_passed": [
+        "catalog",
+        "nightshift",
+        "floor",
+        "aisle",
+        "film",
+        "intercom"
+      ],
+      "inline_test_failures": [
+        "courier",
+        "film"
+      ]
+    }
+  }
+}

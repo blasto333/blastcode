@@ -1,0 +1,230 @@
+[
+  {
+    "id": "palette",
+    "group": "basics",
+    "source": "fn main(shade: str) {\n    print(text.upper(shade));\n    print(text.lower(shade))\n}\n",
+    "args": [
+      "Indigo"
+    ],
+    "expected": "INDIGO\nindigo"
+  },
+  {
+    "id": "blocks",
+    "group": "basics",
+    "source": "fn main(rows: u32, spare: u32) {\n    let seats = (rows + 1) * 4;\n    print(seats - spare)\n}\n",
+    "args": [
+      "5",
+      "2"
+    ],
+    "expected": "22"
+  },
+  {
+    "id": "window",
+    "group": "basics",
+    "source": "fn main(height: i32, tilt: i32) {\n    print(height - tilt);\n    print(height + tilt)\n}\n",
+    "args": [
+      "4",
+      "9"
+    ],
+    "expected": "-5\n13"
+  },
+  {
+    "id": "station",
+    "group": "basics",
+    "source": "fn main(line: str, stop: str) {\n    let sign = text.join([line, \" to \", stop]);\n    print(sign)\n}\n",
+    "args": [
+      "Green",
+      "Hove"
+    ],
+    "expected": "Green to Hove"
+  },
+  {
+    "id": "relay",
+    "group": "basics",
+    "source": "fn main(laps: u32) {\n    let mut total = 5;\n    for lap in 0..laps {\n        total = total + 4;\n    }\n    print(total)\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "17"
+  },
+  {
+    "id": "stamp",
+    "group": "basics",
+    "source": "fn main(code: str) {\n    let pair = text.join([code, code]);\n    print(pair);\n    print(text.bytes(pair))\n}\n",
+    "args": [
+      "oak"
+    ],
+    "expected": "oakoak\n6"
+  },
+  {
+    "id": "bridge",
+    "group": "branches",
+    "source": "fn main(weight: u32, limit: u32) {\n    let toll = if weight > limit { 9 } else { 4 };\n    print(toll + 3)\n}\n",
+    "args": [
+      "6",
+      "6"
+    ],
+    "expected": "7"
+  },
+  {
+    "id": "cabin",
+    "group": "branches",
+    "source": "fn main(name: str, snowy: bool) {\n    if snowy {\n        print(text.join([\"North \", name]));\n    } else {\n        print(text.join([\"South \", name]));\n    }\n}\n",
+    "args": [
+      "Pines",
+      "false"
+    ],
+    "expected": "South Pines"
+  },
+  {
+    "id": "kite",
+    "group": "branches",
+    "source": "fn main(wind: u32, height: u32) {\n    if wind < 5 {\n        print(height - 1);\n    } else if wind < 10 {\n        print(height + 2);\n    } else {\n        print(height + 4);\n    }\n}\n",
+    "args": [
+      "7",
+      "12"
+    ],
+    "expected": "14"
+  },
+  {
+    "id": "shelves",
+    "group": "branches",
+    "source": "fn main(section: str, book: str) {\n    if section == \"Kids\" || section == \"Art\" {\n        print(text.upper(book));\n    } else {\n        print(text.lower(book));\n    }\n}\n",
+    "args": [
+      "Art",
+      "Maps"
+    ],
+    "expected": "MAPS"
+  },
+  {
+    "id": "park",
+    "group": "branches",
+    "source": "fn main(bikes: u32, open: bool) {\n    let mut spaces = 24;\n    if open && bikes > 0 {\n        spaces = spaces - bikes;\n    }\n    print(spaces);\n    print(spaces + 1)\n}\n",
+    "args": [
+      "6",
+      "true"
+    ],
+    "expected": "18\n19"
+  },
+  {
+    "id": "river",
+    "group": "branches",
+    "source": "fn main(flow: i32) {\n    if flow < 0 {\n        print(0 - flow);\n    } else {\n        print(flow + 1);\n    }\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "9"
+  },
+  {
+    "id": "paint",
+    "group": "lists",
+    "source": "fn main(first: str, second: str, third: str) {\n    let colors = [second, first, third];\n    print(text.join([colors[2], \"-\", colors[0]]))\n}\n",
+    "args": [
+      "red",
+      "blue",
+      "gold"
+    ],
+    "expected": "gold-blue"
+  },
+  {
+    "id": "steps",
+    "group": "lists",
+    "source": "fn main(start: u32) {\n    let climbs = [2, 4, 3];\n    let mut floor = start;\n    for climb in climbs {\n        floor = floor + climb;\n    }\n    print(floor)\n}\n",
+    "args": [
+      "7"
+    ],
+    "expected": "16"
+  },
+  {
+    "id": "birds",
+    "group": "lists",
+    "source": "fn main(a: str, b: str) {\n    let birds = [b, a];\n    for bird in birds {\n        print(text.upper(bird));\n    }\n}\n",
+    "args": [
+      "hawk",
+      "wren"
+    ],
+    "expected": "WREN\nHAWK"
+  },
+  {
+    "id": "drawers",
+    "group": "lists",
+    "source": "fn main(pens: u32) {\n    let mut stock: [u32] = [];\n    stock.push(6);\n    stock.push(pens);\n    stock.push(8);\n    stock.remove(0);\n    print(stock[0] + stock[1])\n}\n",
+    "args": [
+      "13"
+    ],
+    "expected": "21"
+  },
+  {
+    "id": "bays",
+    "group": "lists",
+    "source": "fn main(bay: u32) {\n    let fees = [8, 13, 17];\n    if let fee = fees[bay] {\n        print(fee + 2);\n    } else {\n        print(bay + 1);\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "5"
+  },
+  {
+    "id": "choir",
+    "group": "lists",
+    "source": "fn main(name: str) {\n    let mut row: [str] = [];\n    row.push(\"Bea\");\n    row.push(\"Kim\");\n    row.set(0, name);\n    print(text.join(row));\n    print(text.lower(row[0]))\n}\n",
+    "args": [
+      "LUCY"
+    ],
+    "expected": "LUCYKim\nlucy"
+  },
+  {
+    "id": "oars",
+    "group": "helpers",
+    "source": "fn crew(boats: u32) -> u32 !pure {\n    boats * 4 + 1\n}\n\nfn main(boats: u32) {\n    print(crew(boats));\n    print(crew(boats + 1))\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "25\n29"
+  },
+  {
+    "id": "artist",
+    "group": "helpers",
+    "source": "fn signature(name: str) -> str !pure {\n    text.join([\"by \", text.upper(name)])\n}\n\nfn main(painter: str) {\n    print(signature(painter))\n}\n",
+    "args": [
+      "Milo"
+    ],
+    "expected": "by MILO"
+  },
+  {
+    "id": "frame",
+    "group": "helpers",
+    "source": "record Photo { width: u32, height: u32 }\n\nfn area(photo: Photo) -> u32 !pure {\n    photo.width * photo.height\n}\n\nfn main(side: u32) {\n    let picture = Photo(width: 5, height: side);\n    print(area(picture))\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "30"
+  },
+  {
+    "id": "stage",
+    "group": "helpers",
+    "source": "fn entrance(name: str, early: bool) -> str !pure {\n    if early { text.lower(name) } else { text.upper(name) }\n}\n\nfn main(name: str) {\n    print(entrance(name, true));\n    print(entrance(name, false))\n}\n",
+    "args": [
+      "Elise"
+    ],
+    "expected": "elise\nELISE"
+  },
+  {
+    "id": "ribbon",
+    "group": "helpers",
+    "source": "fn snip(length: u32, cut: u32) -> u32 !pure {\n    length - cut\n}\n\nfn main(length: u32) {\n    let rest = snip(length, 6);\n    print(snip(rest, 3))\n}\n",
+    "args": [
+      "20"
+    ],
+    "expected": "11"
+  },
+  {
+    "id": "path",
+    "group": "helpers",
+    "source": "fn segment(start: str, end: str) -> str !pure {\n    text.join([start, \"/\", end])\n}\n\nfn main(town: str, port: str) {\n    print(segment(port, town))\n}\n",
+    "args": [
+      "Dover",
+      "Calais"
+    ],
+    "expected": "Calais/Dover"
+  }
+]

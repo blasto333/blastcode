@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Small models come first
+
+Try `blasto doc --agent` in the latest source. It prints a short [writing guide](https://blasto.dev/llms-short.txt) offline. On 16 new tasks it improved fully checked answers from two to five and used 71% fewer prompt tokens. Six answers got all outputs right. One failed its own test. Neither form of compiler feedback rescued any of the eight rejected programs.
+
+On 32 blind reading tasks, Qwen predicted four outputs with the previous guide. Naming the inputs and giving two examples raised this to eight. A separate reading adapter scored seven. [Both LoRA trials](benchmarks/open-model/EXPERIMENTS.md) stay experimental. Use the untuned model with named arguments for reading and the short guide for writing. Run trusted code before relying on any answer.
+
+We verified 216 distinct training and reading programs on native Linux and WASI. Use new independent programs for the next comparison. Prioritize exact edits for common mistakes, especially assignment and library calls. Verify every edit without weakening a test. Keep the [Rattle objective](verification/rattle/COMPILER.md) and target-specific proof gaps separate from the model scores.
+
 ## Read a file of expenses
 
 [The expense example](examples/expenses.blasto) checks each amount before printing a total. A typed `main` parameter still accepts `+2`. Explicit text conversions use a smaller rule with decimal digits and an optional minus on signed types. A 64-bit total holds even 1,024 maximum 32-bit amounts. Files with more than 1,024 parts, counting blank lines and the final newline’s empty part, need a future streaming reader.

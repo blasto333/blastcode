@@ -34,6 +34,9 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
+assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short.txt"));
+assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
+  { cwd: root, encoding: "utf8" })).guide);
 for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
@@ -279,6 +282,16 @@ try {
         assert.equal(result.ok, true);
       }
     }
+  }
+
+  const shortPrograms = [...asset("llms-short.txt").matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
+  assert.equal(shortPrograms.length, 2);
+  for (const [i, args, expected] of [[0, ["Jo", "2"], "Hello Jo\n6\n"], [1, ["6"], "8\n"]]) {
+    writeFileSync(join(cwd, "agent.blasto"), shortPrograms[i][1]);
+    assert.equal(blasto("run", "agent.blasto", "--", ...args), expected);
+    blasto("build", "agent.blasto", "--target", "wasm32-wasip1", "-o", "agent.wasm");
+    assert.equal(execFileSync(process.execPath,
+      ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
   }
 
   const api = JSON.parse(asset("docs/tickets.json"));

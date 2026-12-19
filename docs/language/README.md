@@ -110,6 +110,8 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 ## Before generating code
 
+For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). Always run tests on trusted code to check the result.
+
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
 - Blasto 0.4.0 adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.

@@ -3,6 +3,8 @@
 !Cargo.lock
 !src/*.rs
 !src/fix/*.rs
+!src/frontend/*.rs
+!benchmarks/open-model/contexts/short.txt
 !src/*.cjs
 !src/isolate-image.txt
 !src/*.template
