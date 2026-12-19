@@ -76,9 +76,11 @@ jobs:
         run: |
           node tests/repair.mjs "$CLI"
           node tests/explore.mjs "$CLI"
-      - name: Call Blasto WebAssembly from JavaScript
+      - name: Test JavaScript calls and the CGI ticket desk package
         if: runner.os == 'Linux'
-        run: node tests/browser.mjs "$CLI"
+        run: |
+          node tests/browser.mjs "$CLI"
+          python3 examples/browser/test-hosting.py --blasto "$CLI"
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |
@@ -111,7 +113,7 @@ jobs:
       - name: Check native HTTP routes and a standalone server
         if: runner.os == 'Linux'
         run: |
-          rustfmt --edition 2021 --check src/http.rs.template
+          rustfmt --edition 2021 --check src/http.rs.template src/cgi.rs.template src/query.rs.template
           node tests/serve.mjs "$CLI"
           rustfmt --edition 2021 --check src/hotfix.rs.template
           python3 tests/hotfix.py "$CLI"

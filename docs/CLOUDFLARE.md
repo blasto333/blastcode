@@ -60,6 +60,10 @@ The [development compiler after 0.4.0](language/cli.md#call-blasto-from-javascri
 
 Change the ticket count after the page loads and the seats update offline. Click **Ask for a price** and JavaScript sends the count to a separate Worker. Keep the price rules and any secrets on the server. Anyone can inspect the files the browser downloads.
 
+## Can I run the ticket desk on my own host?
+
+Yes. The same [price rule](../examples/browser/server/quote.blasto) works with a [standalone server behind Apache or Nginx](../examples/browser/proxy/) or a [CGI program](../examples/browser/cgi/). The development checkout after 0.4.0 includes both examples. Choose CGI if your host supports native programs and can pass the route to them. The server starts a new program for each price request. The seating calculation still runs in the browser.
+
 ## Is WebAssembly running in my browser?
 
 **Yes, for the demos.** WebAssembly, often called Wasm, is a format for a compiled program. Where it runs depends on who loads it.

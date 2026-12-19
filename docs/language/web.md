@@ -53,6 +53,39 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 ./target/greeting --port 3000
 ```
 
+## Use Apache or Nginx
+
+**Ticket desk example in the development checkout after 0.4.0.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blasto333/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
+
+Stop the greeting server with Ctrl+C to free port 3000. From the repository root, build and start the price server.
+
+```sh
+target/release/blasto build examples/browser/server/quote.blasto --emit=server --release -o target/ticket-server
+./target/ticket-server --port 3000
+```
+
+In another terminal, check the price directly.
+
+```sh
+curl -sS 'http://127.0.0.1:3000/quote?quantity=5'
+```
+
+```json
+{"dollars":20}
+```
+
+Follow the [Apache and Nginx examples](https://github.com/blasto333/blasto/tree/main/examples/browser/proxy) to build the browser files and connect the page to this server. The browser checks the seating locally. The server sets the price.
+
+## Use CGI on shared hosting
+
+**Latest source after 0.4.0 only.** A shared host can run the same ticket price route without root access or a server process you manage. With CGI, the host starts the program for one request and the program exits after sending its answer. FastCGI is unsupported.
+
+Ask your provider whether your plan allows native CGI programs and passes `PATH_INFO` to them. A cPanel account alone does not guarantee either feature.
+
+- Build `tickets.cgi` with `--emit=cgi` on a machine that matches the host’s operating system, processor and system libraries. Follow the [CGI walkthrough](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi).
+- Upload the executable to the host’s CGI folder. Set the file permissions your provider requires to run it.
+- For a host using `cgi-bin`, open `/cgi-bin/tickets.cgi/quote?quantity=5` on your site. The host passes `/quote` as `PATH_INFO`. Five tickets should return `{"dollars":20}`.
+
 ## Spot a server problem
 
 **In Blasto 0.4.0.** Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.

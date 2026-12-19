@@ -1,0 +1,60 @@
+pub fn valid_path(path: &str) -> bool {
+    path == "/"
+        || path.strip_prefix('/').is_some_and(|suffix| {
+            suffix.split('/').all(|s| {
+                !s.is_empty()
+                    && s.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+            })
+        })
+}
+
+// Accept exactly the declared set of raw, ASCII decimal fields. Bounds are
+// checked here, before any user code receives a value.
+fn parse_query<const N: usize>(query: &str, fields: [(&str, u32); N]) -> Result<[u32; N], u16> {
+    let mut seen = [false; N];
+    let mut values = [0; N];
+    if !query.is_empty() {
+        for part in query.split('&') {
+            let (key, text) = part.split_once('=').ok_or(400u16)?;
+            let index = fields
+                .iter()
+                .position(|(name, _)| *name == key)
+                .ok_or(400u16)?;
+            if seen[index] || !text.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(400);
+            }
+            let value = text.parse::<u32>().map_err(|_| 400u16)?;
+            if value > fields[index].1 {
+                return Err(400);
+            }
+            seen[index] = true;
+            values[index] = value;
+        }
+    }
+    if seen.contains(&false) {
+        return Err(400);
+    }
+    Ok(values)
+}
+
+// The server and CGI send exactly the same JSON, including the final newline.
+fn web_response(result: Result<String, u16>) -> (u16, &'static str, String) {
+    let (status, reason, mut body) = match result {
+        Ok(json) => (200, "OK", json),
+        Err(400) => (400, "Bad Request", r#"{"error":"invalid_request"}"#.into()),
+        Err(404) => (404, "Not Found", r#"{"error":"not_found"}"#.into()),
+        Err(405) => (
+            405,
+            "Method Not Allowed",
+            r#"{"error":"method_not_allowed"}"#.into(),
+        ),
+        Err(_) => (
+            500,
+            "Internal Server Error",
+            r#"{"error":"calculation_failed"}"#.into(),
+        ),
+    };
+    body.push('\n');
+    (status, reason, body)
+}

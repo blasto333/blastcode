@@ -15,6 +15,7 @@ pub enum Emit {
     Asm,
     Rust,
     Server,
+    Cgi,
     Worker,
     Browser,
 }

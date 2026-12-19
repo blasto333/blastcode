@@ -152,7 +152,13 @@ fn guide() -> str {
       </div>
 """,
         browser_example(),
-        """      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
+        """      <details class="source" id="own-hosting">
+        <summary>Can I run this on my own hosting?</summary>
+        <p><strong>Shared hosting.</strong> Ask if your host allows native CGI programs. If it does, <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/cgi">build the ticket example with <code>--emit=cgi</code></a>. Your host starts the program for each price request.</p>
+        <p><strong>Your own server.</strong> Build with <code>--emit=server</code> and keep the ticket program running. <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/proxy">Set up Apache or Nginx</a> to serve the page and send price requests to that program.</p>
+        <p>The browser example and CGI support need the development source after 0.4.0.</p>
+      </details>
+      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
     </section>"""
     ])
 }

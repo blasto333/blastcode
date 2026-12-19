@@ -36,6 +36,8 @@ The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about
 
 The [guide](https://blasto.dev/cloudflare/#browser-example) also shows how to call `shop.seating(5)` in a separate [ticket desk example](../examples/browser/). The development build generates the JavaScript and WebAssembly files for that example. The guide displays the code as text and preserves the three fixed demos on blasto.dev.
 
+The [hosting section](https://blasto.dev/cloudflare/#own-hosting) links to the [CGI upload guide](../examples/browser/cgi/) and [Apache and Nginx examples](../examples/browser/proxy/). Keep native programs, server configuration and CGI files outside the Cloudflare assets.
+
 ## What the browser demos can do
 
 Only `hello`, `gate` and `cart` are available. The build embeds one module of at most 256 KiB into each worker. The page sends only arguments and the expected SHA-256. The worker rejects extra message fields and checks the embedded program against the build manifest before compiling it. The manifest catches a mismatched file. It cannot protect a page if its scripts and manifest are both replaced. Treat the entire site, including the generated Rust and WebAssembly, as public.
