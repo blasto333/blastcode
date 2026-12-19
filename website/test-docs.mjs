@@ -14,13 +14,17 @@ const full = asset("llms-full.txt");
 for (const page of ["index.html", "docs/index.html"]) {
   assert.ok(asset(page).includes('property="og:image" content="https://blasto.dev/blasto-social.png"'));
 }
-for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-banner.png", 1280, 464]]) {
+for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-banner.png", 1280, 464], ["blasto-repair.png", 1440, 728]]) {
   const png = readFileSync(join(root, "website/public", file));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
   assert.equal(png.readUInt32BE(16), width);
   assert.equal(png.readUInt32BE(20), height);
 }
 assert.equal(asset("docs/language.md"), full);
+for (const id of ["seat-count", "seat-request", "seat-check", "seat-pr", "seat-review"]) {
+  assert.ok(asset("index.html").includes('aria-controls="' + id + '"'));
+  assert.ok(asset("index.html").includes('<article id="' + id + '"'));
+}
 assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
 assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));

@@ -1,6 +1,6 @@
 # Blasto · An AI-native language built for speed
 
-**Use AI to help write a program. Run the finished program without AI.**
+**Build with AI. Run fast.** Ask for help with a bug and [see what changes](https://blasto.dev/#walkthrough). Your app can run on its own, even offline.
 
 Imagine a cashier searching for a blue mug while the store’s internet connection is down. With the catalog on the laptop, the cashier should still see the right products and prices as they type. The store search is a goal for Blasto. The compiler and smaller examples are available today.
 

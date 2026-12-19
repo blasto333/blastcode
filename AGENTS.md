@@ -22,7 +22,7 @@ Use the [language guide](docs/language/README.md) and [syntax](docs/language/syn
 
 ## Keep every example simple
 
-Write for an intermediate programmer who is new to Blasto. Apply this to the README, website, language and package guides, CLI help, goals, plan and sample programs. Teach one idea at a time. Use familiar tasks, small inputs and short names. Explain what to expect in plain language before showing the code. Identify exactly when AI is involved and what happens automatically.
+Write for someone learning to program. Lead the README and homepage with what someone can build and why it helps. Use short, everyday words. Show the result first and save compiler terms for the technical guide. Apply this to the README, website, language and package guides, CLI help, goals, plan and sample programs. Teach one idea at a time. Use familiar tasks, small inputs and short names. Explain what to expect in plain language before showing the code. Identify exactly when AI is involved and what happens automatically.
 
 Keep tricky arithmetic, stress cases and unusually large inputs in tests. Put detailed syntax, JSON fields and platform caveats after the example or in a linked reference. During each documentation pass, run the example and check that a reader can understand its purpose and result without reading the compiler code.
 
