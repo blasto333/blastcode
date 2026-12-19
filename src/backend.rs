@@ -100,9 +100,18 @@ impl Failure {
     }
 
     pub fn json(&self, path: &Path) -> String {
+        self.json_with_edits(path, None)
+    }
+
+    pub fn json_with_edits(&self, path: &Path, edits: Option<&[crate::frontend::Edit]>) -> String {
+        let extra = edits.map_or_else(String::new, |edits| {
+            let data =
+                serde_json::to_string(edits).expect("edits contain only strings and offsets");
+            format!(r#","edits":{data}"#)
+        });
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(
-            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}}}"#,
+            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}{extra}}}"#,
             self.code,
             quoted(&path.to_string_lossy()),
             num(self.line),

@@ -58,6 +58,7 @@ Usage:
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
+  blasto check [file] --json --suggest     Show possible edits after checking a copy
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
   blasto doc --builtins [--json]           List library functions and examples offline
@@ -158,6 +159,7 @@ struct Options {
     json: bool,
     openapi: bool,
     agent: bool,
+    suggest: bool,
     builtins: bool,
     emit: Emit,
     function: Option<String>,
@@ -206,6 +208,7 @@ impl Options {
                 ("doctor", "--target=cloudflare-workers") if matches!(opt.emit, Emit::Bin) => {
                     opt.emit = Emit::Worker;
                 }
+                ("check", "--suggest") if !opt.suggest => opt.suggest = true,
                 ("doc", "--agent") if !opt.agent => opt.agent = true,
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
@@ -393,6 +396,9 @@ impl Options {
             return Err(
                 "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
             );
+        }
+        if opt.suggest && !opt.json {
+            return Err("use check --suggest with --json".into());
         }
         if opt.agent && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
         {
@@ -686,6 +692,7 @@ fn cli() -> Result<ExitCode, String> {
 }
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
+    let mut edits = None;
     let result = if command == "explore" {
         explore::execute(opt)
     } else if let Some(path) = opt.extra_tests.as_deref() {
@@ -701,6 +708,16 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
                 Err(fix::namespaced_target())
             }
             _ if opt.isolate => isolate::execute(command, opt),
+            "check" => fs::read_to_string(&opt.source)
+                .map_err(backend::Failure::from)
+                .and_then(|source| {
+                    let result = type_check(&source, opt);
+                    if opt.suggest && result.is_err() {
+                        edits =
+                            frontend::suggest_edits(&source, |copy| type_check(copy, opt).is_ok());
+                    }
+                    result.map(|()| ExitCode::SUCCESS)
+                }),
             "doc" if opt.agent => {
                 if opt.json {
                     println!(
@@ -728,17 +745,27 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     };
     match result {
         Ok(status) => {
-            if command == "check" && opt.json {
-                println!("{{\"ok\":true}}");
+            if command == "check" {
+                if opt.json {
+                    println!("{{\"ok\":true}}");
+                } else {
+                    println!("Checked {}", opt.source.display());
+                }
             }
             Ok(status)
         }
         Err((file, error)) if opt.json => {
-            println!("{}", error.json(file));
+            println!("{}", error.json_with_edits(file, edits.as_deref()));
             Ok(ExitCode::FAILURE)
         }
         Err((file, error)) => Err(error.display(file)),
     }
+}
+
+fn type_check(source: &str, opt: &Options) -> Result<(), backend::Failure> {
+    let code = frontend::translate(source)?;
+    compile(&Scratch::new(&env::temp_dir())?, &code, opt, true)?;
+    Ok(())
 }
 
 fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Failure> {
@@ -809,7 +836,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         compile(&scratch, &code, opt, true)?;
         web::compile(&scratch, frontend::translate_server(&source)?, opt, None)?
     } else {
-        compile(&scratch, &code, opt, matches!(command, "check" | "doc"))?
+        compile(&scratch, &code, opt, command == "doc")?
     };
     match command {
         "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
@@ -817,11 +844,6 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             Some(name) => documentation::affected(&code, name, opt.json)?,
             None => documentation::print(&code, opt.json),
         },
-        "check" => {
-            if !opt.json {
-                println!("Checked {}", opt.source.display())
-            }
-        }
         "serve" => {
             fs::rename(artifact, &dest)?;
             drop(scratch);

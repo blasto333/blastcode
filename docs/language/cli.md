@@ -120,6 +120,26 @@ The second command returns `blasto.agent.v1` with the same text in `guide`. The 
 
 To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See how well this worked](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md).
 
+## Preview a compiler suggestion
+
+**Source preview after 0.4.0.** Suppose a coding assistant writes `count += 1;`. Blasto can suggest `count = count + 1;` without asking the model again. Save `fn main() { let mut count = 3; count += 1; print(count) }` as `guests.blasto`.
+
+```sh
+target/release/blasto check guests.blasto --json --suggest
+```
+
+The original file still has an error, so the command exits with status 1. Look for this part of the reply.
+
+```json
+{"edits":[{"start":37,"end":39,"replace":"= count +"}]}
+```
+
+Review the change on a copy. Run the trusted copy and check that it prints `4`. Blasto checks the types in the proposed copy. It does not run the program, change your file, call a model or change a test.
+
+For a tool, `start` is the first byte to replace and `end` is the first byte to keep. Count UTF-8 bytes from zero in the original file. Check the file has not changed. Apply the whole list to a copy from last to first, then review and test it. The replacements can contain local names. Keep them private.
+
+Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()` and `items.len()`. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
+
 ## Look up library functions
 
 **Source preview after 0.4.0.** Want to replace a word? The first command shows how to call `text.replace`. The second gives a coding agent the same information as JSON.

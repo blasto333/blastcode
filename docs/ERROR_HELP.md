@@ -4,6 +4,8 @@ Run `blasto check main.blasto` to check your file without running the program. S
 
 The source preview after 0.4.0 adds a short hint and a link when Blasto recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
 
+In the development build, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) with `target/release/blasto check main.blasto --json --suggest`. You choose whether to use it.
+
 ## File extension
 
 Save the program as plain text with the lowercase extension `.blasto`. If your editor adds `.txt`, rename `main.blasto.txt` to `main.blasto`. Run `blasto check main.blasto` from the same folder.
