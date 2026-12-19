@@ -137,7 +137,7 @@
         <p>Use OpenAI, Anthropic or Google Gemini directly from the command line. No local model server is required.</p>
         <p>Blasto sends nothing by default. If the cart test fails and you chose <code>--remote</code>, Blasto sends the calculation and test in one request. Your provider may charge for it.</p>
         <a class="textlink" href="/docs/#use-a-hosted-model">Set up a hosted model <span aria-hidden="true">→</span></a>
-        <p>Only the owner can <a href="/docs/#run-example-tests-on-github">request a fix on GitHub</a>. By default, <a href="/docs/#send-a-fix-for-review-on-github">Auto PR</a> opens a draft for a verified fix to a real failure. You decide what gets merged.</p>
+        <p>Every PR tests five examples without a model. If an eligible calculation fails on <code>main</code>, the owner can <a href="/docs/#run-example-tests-on-github">request a fix on GitHub</a>. <a href="/docs/#send-a-fix-for-review-on-github">Auto PR</a> proposes a tested change as a draft. You decide what gets merged.</p>
       </div>
       <div class="commands">
         <div class="methods">

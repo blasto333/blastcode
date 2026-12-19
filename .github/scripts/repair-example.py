@@ -1,4 +1,4 @@
-"""Ask Blasto for a proposed change in a temporary copy, never in the checkout."""
+"""Test examples in CI or verify an owner-requested repair in a temporary copy."""
 import argparse
 import base64
 import binascii
@@ -6,6 +6,7 @@ import difflib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -72,15 +73,31 @@ def summary(message):
             file.write(message + "\n\n")
 
 
-def check(suite):
+def report_ci_failure(candidate):
+    env = os.environ
+    sha = env.get("GITHUB_SHA", "")
+    if (candidate and env.get("GITHUB_EVENT_NAME") == "push"
+            and env.get("GITHUB_REF") == "refs/heads/main"
+            and env.get("GITHUB_REPOSITORY") == "blasto333/blasto"
+            and env.get("GITHUB_REPOSITORY_ID") == "1502668050"
+            and re.fullmatch("[0-9a-f]{40}", sha)):
+        path, name, _ = PROJECTS[candidate]
+        summary(f"`{name}` in `{path.relative_to(ROOT)}` failed at `{sha}`. "
+                "The owner can [run the example tests](https://github.com/blasto333/blasto/actions/workflows/repair.yml) "
+                "on the latest `main` and select **Try a fix**. Auto PR can open a draft for review.")
+    raise SystemExit("Example tests failed. CI did not request a model or a repair.")
+
+
+def check(suite, *, ci=False):
     require(suite in ("examples", "cart-demo"), "Unknown example suite.")
+    require(not ci or suite == "examples", "CI only checks the working examples.")
     failures = []
     for key in PROJECTS if suite == "examples" else ["cart-demo"]:
         path, name, _ = sample(key)
         result = test(path)
         count = len(result["failures"])
-        summary(f"`{path.relative_to(ROOT)}` passed {result['tests'] - count} of "
-                f"{result['tests']} tests on each target.")
+        outcome = f"failed {count}" if count else f"passed {result['tests']}"
+        summary(f"`{path.relative_to(ROOT)}` {outcome} of {result['tests']} tests on each target.")
         if count:
             # The local adapter uses the first failure. Skip unrelated helpers.
             first = result["failures"][0]["expr"]
@@ -89,8 +106,11 @@ def check(suite):
     if not failures:
         summary("All examples passed. No model request.")
         return
-    require(os.environ.get("TRY_FIX") == "true", "Test failed. Try a fix was not selected.")
     candidate = next((key for key, eligible in failures if eligible), None)
+    # CI only reports failures. Only the manual workflow may emit a candidate.
+    if ci:
+        return report_ci_failure(candidate)
+    require(os.environ.get("TRY_FIX") == "true", "Test failed. Try a fix was not selected.")
     require(candidate, "These examples need manual review. No repairable calculation failed.")
     # Emit only an allowlisted identifier, never program text, paths or test data.
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
@@ -167,11 +187,11 @@ def job_output(key, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["check", "runner", "offline", "recheck", *HOSTED])
+    parser.add_argument("mode", choices=["ci", "check", "runner", "offline", "recheck", *HOSTED])
     parser.add_argument("example")
     args = parser.parse_args()
-    if args.mode == "check":
-        return check(args.example)
+    if args.mode in ("ci", "check"):
+        return check(args.example, ci=args.mode == "ci")
     path, name, extra = sample(args.example)
     require(name, "This file needs a maintainer to review it.")
     if args.mode == "recheck":
