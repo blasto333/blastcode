@@ -6,4 +6,8 @@ The plan selects 32 reading, 32 writing and 32 repair exercises by their existin
 
 See [the frozen protocol](protocol.json) for exercise IDs, source and request digests, scoring, and the decision rule. It follows the [shared protocol](https://github.com/blasto333/blasto/blob/56f31debff0de19be12265c1f33cfac3e9c2ea23/benchmarks/syntax-lab/README.md) and uses compiler and data commit `900e0cbce6f309ec62406faf692cfc38e03b9f2a`.
 
-Measurements and conclusions are pending.
+## First measurements
+
+On 32 paired reading exercises, `fn` got 5 exact predictions and `function` got 6. `function` gained `crosswalk` and `archery` and lost `wordends`. Neither arm produced an unrelated JavaScript form in its reading replies. Each arm had two token-limit stops, which count as failures.
+
+The [reading replies](reading-replies.jsonl) and [scores](results.json) include the frozen request hashes and token counts. Writing, safe repair and the overall decision are pending.
