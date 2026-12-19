@@ -5,6 +5,24 @@ use super::{ident_start, rust_helper, Mode, Parsed, Parser, TestCase, Translatio
 pub(super) const CASE_BUDGET: usize = 256;
 const MAX_BODY_BYTES: usize = 512;
 
+enum TestValue<'a> {
+    Variable,
+    Literal(&'a str),
+    Text { source: &'a str, rust: String },
+}
+
+impl TestValue<'_> {
+    // Reports need the original Blasto spelling, even when the harness
+    // needs different escapes or an owned String.
+    fn expand<'a>(&'a self, value: &'a str) -> (&'a str, &'a str) {
+        match self {
+            Self::Variable => (value, value),
+            Self::Literal(s) => (s, s),
+            Self::Text { source, rust } => (source, rust),
+        }
+    }
+}
+
 impl<'a> Parser<'a> {
     // Preserve calls to a helper named `for`, including `for.total(...)`.
     pub(super) fn starts_test_range(&self) -> bool {
@@ -20,17 +38,26 @@ impl<'a> Parser<'a> {
         }
     }
 
-    // None stands for the range variable. Never replace text inside names,
-    // comments or expressions. Both sides become literal data for each case.
-    fn test_value(&mut self, variable: &str) -> Parsed<Option<&'a str>> {
+    fn test_value(&mut self, variable: &str) -> Parsed<TestValue<'a>> {
         if self.take(variable) {
-            return Ok(None);
+            return Ok(TestValue::Variable);
         }
         let start = self.offset();
+        if self.rest.starts_with('"') {
+            if self.rest.starts_with("\"\"\"") {
+                return self.error("use quoted text instead of a block string in a test range");
+            }
+            // Parse only the literal, without postfix operations or expressions.
+            let rust = self.primary(0)?;
+            return Ok(TestValue::Text {
+                source: &self.source[start..self.token_end],
+                rust,
+            });
+        }
         if !self.take("true") && !self.take("false") {
             self.test_number()?;
         }
-        Ok(Some(&self.source[start..self.token_end]))
+        Ok(TestValue::Literal(&self.source[start..self.token_end]))
     }
 
     pub(super) fn test_range(
@@ -80,7 +107,7 @@ impl<'a> Parser<'a> {
             }
             self.expect(",")?;
         }
-        if !args.contains(&None) {
+        if !args.iter().any(|arg| matches!(arg, TestValue::Variable)) {
             return self.error("use the test range variable in at least one argument");
         }
         self.expect("==")?;
@@ -98,23 +125,23 @@ impl<'a> Parser<'a> {
         let rust = rust_helper(helper);
         for n in start..end {
             let value = n.to_string();
-            let inputs = args
-                .iter()
-                .map(|arg| arg.unwrap_or(&value))
-                .collect::<Vec<_>>()
-                .join(", ");
-            let want = answer.unwrap_or(&value).to_owned();
+            let (inputs, rust_inputs): (Vec<_>, Vec<_>) =
+                args.iter().map(|arg| arg.expand(&value)).unzip();
+            let (want, rust_want) = answer.expand(&value);
             output.tests.push(TestCase {
                 line,
-                expr: format!("{helper}({inputs})"),
-                want: want.clone(),
+                expr: format!("{helper}({})", inputs.join(", ")),
+                want: want.to_owned(),
                 calls: if self.mode == Mode::Documentation {
                     vec![helper.to_owned()]
                 } else {
                     Vec::new()
                 },
             });
-            comparisons.push((format!("{rust}({inputs})"), want));
+            comparisons.push((
+                format!("{rust}({})", rust_inputs.join(", ")),
+                rust_want.to_owned(),
+            ));
         }
         Ok(())
     }
@@ -123,6 +150,23 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::super::{translate, translate_doc_tests, translate_docs, translate_tests};
+
+    #[test]
+    fn range_text_keeps_literal_spelling_in_test_metadata() {
+        // An actual tab in Blasto becomes an escape in generated Rust.
+        let source = "fn label(n:u8)->str { \"n\t\" }\n\
+                      test for n in 1..3 { label(n) == \"n\t\" }\n\
+                      fn main(){}";
+        let code = translate_docs(source).unwrap();
+        assert_eq!(code.tests.len(), 2);
+        for (n, case) in (1..3).zip(&code.tests) {
+            assert_eq!(case.expr, format!("label({n})"));
+            assert_eq!(case.want, "\"n\t\"");
+            assert_eq!(case.calls, ["label"]);
+            assert_eq!(case.line, 2);
+        }
+        assert!(translate_doc_tests(source, false).unwrap().tests.is_empty());
+    }
 
     #[test]
     fn range_cases_preserve_order_lines_and_names() {
