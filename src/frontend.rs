@@ -60,6 +60,16 @@ pub struct Declaration {
     pub pure: bool,
 }
 
+impl Declaration {
+    // External interfaces have no representation for a whole record yet.
+    pub fn has_scalar_signature(&self) -> bool {
+        self.parameter_types
+            .iter()
+            .chain(&self.result_type)
+            .all(|ty| scalar_type(ty))
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct Translation {
     pub rust: String,
@@ -454,13 +464,16 @@ fn doc_example(
 
 pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
-fn rust_type(ty: &str, owned: bool) -> &str {
-    if owned && ty == "str" {
-        "String"
-    } else if ty == "str" {
-        "&'s str"
-    } else {
-        ty
+fn scalar_type(ty: &str) -> bool {
+    matches!(ty, "str" | "bool") || INTEGERS.contains(&ty)
+}
+
+fn rust_type(ty: &str, owned: bool) -> std::borrow::Cow<'_, str> {
+    match ty {
+        "str" if owned => "String".into(),
+        "str" => "&'s str".into(),
+        _ if scalar_type(ty) => ty.into(),
+        _ => format!("Record_{ty}").into(),
     }
 }
 
@@ -679,15 +692,23 @@ impl<'a> Parser<'a> {
         Ok(&self.source[start..self.token_end])
     }
 
-    fn ty(&mut self) -> Parsed<&'a str> {
+    fn ty(&mut self, allow_record: bool) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        if matches!(name, "str" | "bool") || INTEGERS.contains(&name) {
-            Ok(name)
-        } else {
-            self.rest = start;
-            self.error(format!("unsupported type `{name}`"))
+        if scalar_type(name) {
+            return Ok(name);
         }
+        if allow_record && name.as_bytes()[0].is_ascii_uppercase() {
+            // Force a second pass even if a type is mentioned but never declared.
+            self.needs_text = true;
+            if !self.owned || self.record_types.iter().any(|r| r.name == name) {
+                return Ok(name);
+            }
+            self.rest = start;
+            return self.error(format!("unknown record `{name}`"));
+        }
+        self.rest = start;
+        self.error(format!("unsupported type `{name}`"))
     }
 
     fn doc_lines(&self, start: usize, line: usize) -> Vec<&'a str> {
@@ -800,6 +821,7 @@ impl<'a> Parser<'a> {
             return self.error(format!("`{name}` already names a record"));
         }
         self.expect("(")?;
+        let internal = !main && route.is_none();
         let mut params = Vec::new();
         let mut names = std::collections::HashSet::new();
         if !self.take(")") {
@@ -810,7 +832,7 @@ impl<'a> Parser<'a> {
                     return self.error("duplicate parameter name");
                 }
                 self.expect(":")?;
-                let ty = self.ty()?;
+                let ty = self.ty(internal)?;
                 if let Some(route) = &mut route {
                     if let Err(message) = route.add_param(param, ty) {
                         return self.error(message);
@@ -852,10 +874,12 @@ impl<'a> Parser<'a> {
             (None, false)
         } else {
             self.expect("->")?;
-            let ty = self.ty()?;
+            let ty = self.ty(internal)?;
             let pure = self.take("!");
             if pure {
                 self.expect("pure")?;
+            } else if !scalar_type(ty) || params.iter().any(|p| !scalar_type(p.1)) {
+                return self.error("mark a helper that takes or returns a record with `!pure`");
             }
             let args = params
                 .iter()

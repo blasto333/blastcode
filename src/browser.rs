@@ -34,6 +34,12 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         .iter()
         .find(|item| item.name == name && item.pure)
         .ok_or_else(|| Failure::new("browser", "select a helper marked !pure with --function"))?;
+    if !helper.has_scalar_signature() {
+        return Err(Failure::new(
+            "browser",
+            "use only integers, strings or booleans for browser inputs and results. Use `json.encode` to return a record as text.",
+        ));
+    }
     let line = helper.line;
     let params = &helper.parameter_types;
     if params.len() > 32 {

@@ -27,7 +27,7 @@ Keep one obvious spelling for common operations. Avoid silent conversion, hidden
 | --- | --- | --- |
 | Functions and local values | Give the number of seats a name. Mark a running total as changeable only when needed. | Assigning to a read-only value fails at its source line. |
 | Conditions and loops | Check that tickets are available and paid for. Walk through a cart once. | A skipped condition cannot trigger an error. An empty range does no work. A long loop has a clear limit. |
-| Lists and records | In the latest source, [give each product a name and price](examples/products.blasto) and loop over a list of products. | Reject mixed element types, missing fields and out-of-range access. Check native and WebAssembly results. |
+| Lists and records | In the latest source, [give each product a name and price](examples/products.blasto) and [pass a product to a helper](examples/tea.blasto). | Reject mixed element types, missing fields and out-of-range access. Check native and WebAssembly results. |
 | [Single-file namespaces](examples/totals.blasto) in the latest source | `cart.total` and `invoice.total` make it clear which rule the caller uses. | Allow the same short name in both places. Resolve it without guessing or searching the whole machine. |
 | Traits | Let a delivery company and an offline test double both implement one shipping quote operation. | Run one set of tests on both. Report a missing operation before execution. |
 | Money | Three items at $4.99 cost $14.97. | Specify currency and rounding. Reject accidental mixing of currencies and check overflow. |

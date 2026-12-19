@@ -27,7 +27,7 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 - `let count = 3;` sets a value the compiler can type automatically. End each `let` with a semicolon. You can reuse the name with a new `let`.
 - `print(count)` writes one value and a newline. Only `main` can print. End each `print` with a semicolon unless it comes just before `}`.
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
-- A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The optional `!pure` marker follows the result type. Arithmetic can still fail in a marked helper.
+- A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The `!pure` marker goes after the result type. It is required for web handlers and for helpers that take or return a whole record. Arithmetic can still fail in a marked helper.
 
 ## Add up a list of prices
 
@@ -166,7 +166,46 @@ fn main() {
 - You can loop over a fixed list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `let first = menu[0];` and then use `first.price`.
 - For HTML, give the field a local name first. Write `let label = tea.name;` and use `html.template("<p>{{ label }}</p>")`.
 
-Start each record type name with `A` through `Z`. Give it a different name from any helper. A file can declare up to 32 record types, each with 1 to 16 fields. Each field holds an integer, a string or a boolean. Records stay local and read-only. Functions can take or return individual fields. Whole records cannot be inputs or results. Automatic repair is unavailable in files that declare records.
+### Pass a record to a helper
+
+**Latest source after 0.4.0 only.** [This menu](https://github.com/blasto333/blasto/blob/main/examples/tea.blasto) prints `Tea` and its price, `4`. One helper makes a product. The other reads its price.
+
+```blasto
+record Product { name: str, price: u32 }
+
+/// Make one menu item.
+fn tea() -> Product !pure {
+    Product(name: "Tea", price: 4)
+}
+
+/// Read the price of any menu item.
+fn price(item: Product) -> u32 !pure {
+    item.price
+}
+
+test price(tea()) == 4
+
+fn main() {
+    let drink = tea();
+    print(drink.name);
+    print(price(drink))
+}
+```
+
+```output
+Tea
+4
+```
+
+- `-> Product` means `tea()` returns the whole product. Give it a name with `let drink = tea();` before reading `drink.name`.
+- `item: Product` means `price` takes a product. It can read the fields. The original stays unchanged.
+- Mark both helpers `!pure`. Your `main` function, `@GET` handlers and functions exposed to JavaScript can call these helpers. They cannot take or return whole records themselves.
+
+### Record limits
+
+Start each record type name with `A` through `Z`. Give it a different name from any helper. A file can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. Records cannot contain other records.
+
+For `suggest-tests`, choose a helper that takes individual values and returns one. You can write tests for record helpers directly, as in `test price(tea()) == 4`. Automatic repair is unavailable in files that declare records.
 
 ## Names and strings
 
@@ -522,11 +561,17 @@ create  = record_name "(" field { "," field } ")"
 field   = name ":" expr
 main    = "fn" "main" "(" [ param { "," param } ] ")" block
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
-helper  = (route "fn" name | "fn" helper_name) "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
-          "{" { statement } expr "}"
+helper  = signature "{" { statement } expr "}"
+signature = "fn" helper_name "(" [ param { "," param } ] ")" "->" type
+          | "fn" helper_name "(" [ pure_param { "," pure_param } ] ")" "->" pure_type "!" "pure"
+          | route "fn" name "(" [ query { "," query } ] ")" "->" (query_type | "str") "!" "pure"
 helper_name = name [ "." name ]
 param   = name ":" type
 type    = integer_type | "str" | "bool"
+pure_param = name ":" pure_type
+pure_type = type | record_name
+query   = name ":" query_type
+query_type = "u8" | "u16" | "u32"
 block   = "{" { statement | print ";" } [ print ] "}"
 statement = binding | assign | branch | loop | ("break" | "continue") ";"
 branch  = "if" expr block { "else" "if" expr block } [ "else" block ]

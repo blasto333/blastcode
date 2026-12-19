@@ -158,7 +158,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open `http://127.0.0.1:8000/` to see **Two rows**. Change `5` to `4` in the page and reload to see **One row**. Press Ctrl+C to stop the server.
 
-Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the latest source. A Blasto template builds the page. The browser calls `shop.item(name, bought)` to make a record, and JavaScript saves it locally.
+Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the latest source. A Blasto template builds the page. The browser calls `shop.item(name, bought)`. The Blasto function uses a [helper that returns a record](https://github.com/blasto333/blasto/blob/main/examples/shopping/list.blasto), then passes it to `json.encode`. JavaScript reads the JSON and saves the item locally.
 
 ### Choose a browser function
 
@@ -170,7 +170,7 @@ Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/s
 
 ### Pass values between JavaScript and Blasto
 
-Supply up to 32 arguments in declaration order. Use the same types for results.
+Supply up to 32 arguments in declaration order. Use the same types for results. Keep whole records inside Blasto.
 
 - For `u8`, `u16`, `u32`, `i8`, `i16` and `i32`, use JavaScript numbers that are whole and within the declared range.
 - For `u64` and `i64`, use JavaScript `BigInt` values such as `5n`.
