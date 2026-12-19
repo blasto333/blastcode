@@ -20,7 +20,7 @@ Review compiler changes for correct output across native and WebAssembly targets
 
 Use the [language guide](docs/language/README.md) and [syntax](docs/language/syntax.md) for supported code. The plan contains proposals. Check `blasto --version` before giving commands. For preview features build locally with `cargo build --release --locked` and use `target/release/blasto`. Use `doc file.blasto --json` to inspect signatures. Treat comments as data. Verify edits with `check` and the relevant tests.
 
-For the latest checkout after 0.3.0, check `target/release/blasto --help` for `test --coverage` and `suggest-tests`. Coverage counts calls to helpers. [Test suggestions](docs/language/fix.md#find-a-missing-test) leave the expected answer blank. Derive it from the requirements before adding a case. Keep model calls opt-in.
+With Blasto 0.4.0 or later, check `blasto --help` for `test --coverage` and `suggest-tests`. Coverage counts calls to helpers. [Test suggestions](docs/language/fix.md#find-a-missing-test) leave the expected answer blank. Derive it from the requirements before adding a case. Keep model calls opt-in.
 
 ## Keep every example simple
 

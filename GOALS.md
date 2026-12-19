@@ -8,15 +8,15 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 ## What you can try today
 
-- **Cargo, npm, Homebrew and Docker · 0.2.1.** [Install Blasto](README.md#install-with-cargo). Save a program as `main.blasto` and run `blasto main.blasto`.
-- **Windows x64 · 0.3.0.** [Get the signed Windows download or check WinGet](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
-- **0.4.0 source preview.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
+- **Cargo, npm, Homebrew and Docker · 0.4.0.** [Install Blasto](README.md#install-with-cargo). Save a program as `main.blasto` and run `blasto main.blasto`.
+- **Windows x64 · 0.4.0.** [Get the signed Windows download or check WinGet](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
+- **Test coverage in 0.4.0.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
 
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.
 
-In 0.3.0, `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
+In 0.4.0, `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
 You can also [check a saved suggestion inside Docker](docs/language/sdk.md#check-a-fix-in-docker). The Linux SDK sends the program, suggestion and any extra tests into a temporary container with no external network access.
 

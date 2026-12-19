@@ -22,7 +22,7 @@ Running the program calls `main` and prints the greeting. Serving it calls `hell
 
 ## Start the server
 
-Use the **0.4.0 source preview** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
+Use **Blasto 0.4.0** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked
@@ -55,7 +55,7 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 
 ## Spot a server problem
 
-**Latest development checkout only.** Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.
+**In Blasto 0.4.0.** Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.
 
 ```sh
 target/release/blasto serve examples/web.blasto --watch-ms 500
@@ -69,7 +69,7 @@ Use a positive whole number of milliseconds. The same flag works when starting a
 
 ## Try a fix on your computer
 
-**Local experiment in the latest source checkout.** The signed Windows 0.3.0 download and earlier packages do not include this option. Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
+**Local experiment in Blasto 0.4.0.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
 
 Three guests and one staff member need four seats. The [example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the guests. A saved reply suggests `guests + staff`. Start the experiment from the repository root.
 

@@ -2,7 +2,7 @@
 
 Three items cost $5 each. The shopping cart says **$8**. It added the price and the number of items. Our test says the total should be **$15**.
 
-In the 0.4.0 source preview, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
+In Blasto 0.4.0, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
 
 ## Try it without installing a model
 
@@ -90,7 +90,7 @@ The program now prints `15`. Blasto saves an independent copy of the original in
 
 ## Find a missing test
 
-**Latest checkout only, after 0.3.0.** Build from source with Rust 1.88+ and use Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
+**Available in 0.4.0.** Build from source with Rust 1.88+ and use Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
 
 ```sh
 cargo build --release --locked
@@ -131,7 +131,7 @@ The [0.4.0 connection guide](https://blasto.dev/docs/connect.md) shows when to u
 
 ## Check a browser failure
 
-**Latest development checkout only.** Three guests and a guide need four seats. A browser test sees three. The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and tries them on a copy of the program. Keep page contents, addresses and logs out of the report.
+**Example from the repository.** Three guests and a guide need four seats. A browser test sees three. The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and tries them on a copy of the program. Keep page contents, addresses and logs out of the report.
 
 Both native and WebAssembly builds must give the same wrong answer. The example checks a saved reply offline and writes a separate candidate. Only choosing `--model` requests a new suggestion. Review the change and run the original browser test against the candidate. Your source and tests stay in place.
 
