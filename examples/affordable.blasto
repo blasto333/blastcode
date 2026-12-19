@@ -1,0 +1,19 @@
+/// Count menu items that cost at most the given amount.
+/// test affordable(5) == 2
+fn affordable(limit: u32) -> u32 !pure {
+    let prices = [4, 5, 6];
+    let mut count = 0;
+    for price in prices {
+        if price <= limit {
+            count = count + 1;
+        }
+    }
+    count
+}
+
+test affordable(3) == 0
+test affordable(6) == 3
+
+fn main() {
+    print(affordable(5))
+}

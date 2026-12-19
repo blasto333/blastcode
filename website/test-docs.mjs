@@ -124,6 +124,7 @@ try {
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
   assert.ok(programs.some(([, code]) => code === read("examples/shops.blasto")), "Keep the HTML template example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/affordable.blasto")), "Keep the menu loop example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");
   assert.ok(programs.some(([, code]) => code.includes("0..len(prices)") && code.includes("prices[i]")));
   assert.ok(programs.some(([, code]) => code.includes("/// test seats(")));

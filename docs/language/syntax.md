@@ -25,7 +25,7 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 
 - Write one `main` function per UTF-8 `.blasto` file. Use `fn main()` when it takes no inputs. Omit the result type and `!pure` on `main`.
 - `let count = 3;` sets a value the compiler can type automatically. End each `let` with a semicolon. You can reuse the name with a new `let`.
-- `print(count)` writes one value and a newline. Only `main` can print. Separate consecutive statements with semicolons. The final `print` can omit its semicolon.
+- `print(count)` writes one value and a newline. Only `main` can print. End each `print` with a semicolon unless it comes just before `}`.
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
 - A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The optional `!pure` marker follows the result type. Arithmetic can still fail in a marked helper.
 
@@ -52,17 +52,83 @@ fn main() {
 - `0..3` visits positions 0, 1 and 2. It stops before 3.
 - `let mut` lets the total change. It goes from 0 to 4, then 9, then 15. Add another price inside the brackets and the same loop picks it up.
 
+### Check each price
+
+**Latest source after 0.4.0 only.** How many menu items cost $5 or less? The $4 and $5 items qualify, so [this example](https://github.com/blasto333/blasto/blob/main/examples/affordable.blasto) prints `2`.
+
+```blasto
+/// Count menu items that cost at most the given amount.
+/// test affordable(5) == 2
+fn affordable(limit: u32) -> u32 !pure {
+    let prices = [4, 5, 6];
+    let mut count = 0;
+    for price in prices {
+        if price <= limit {
+            count = count + 1;
+        }
+    }
+    count
+}
+
+test affordable(3) == 0
+test affordable(6) == 3
+
+fn main() {
+    print(affordable(5))
+}
+```
+
+```output
+2
+```
+
+- `for price in prices` gives you each price in order. You can also write `for price in [4, 5, 6]`. Use a [range](https://github.com/blasto333/blasto/blob/main/examples/order.blasto) when you need the positions.
+- The `if` block adds one to the count only when the price is within your limit. A block can contain several statements. Use `else if` to try another condition and `else` for everything left over. Both are optional.
+- Use these blocks in `main`, helpers and loops. Leave off the semicolon after a block. The helper ends with `count` as its result.
+
+### Repeat while a condition is true
+
+**Latest source after 0.4.0 only.** Count down from three. When the count reaches zero, print `Go!`.
+
+```blasto
+fn main() {
+    let mut seconds = 3;
+    while seconds > 0 {
+        print(seconds);
+        seconds = seconds - 1;
+    }
+    print("Go!")
+}
+```
+
+```output
+3
+2
+1
+Go!
+```
+
+A `while` loop checks its condition before each turn. Start at zero and you see only `Go!`. Both `if` and `while` require a boolean.
+
+Inside a `for` or `while` loop, `continue;` skips to the next turn and `break;` ends the nearest loop. For example, `if price > limit { continue; }` skips a price you cannot afford.
+
 ### Fixed lists
 
 Each list holds 1 to 64 values of the same type. Use integers of the same type, strings or booleans. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
+
+If an `if` expression chooses between two list literals, give the result a name with `let` before using `len` or reading a position.
 
 Positions and lengths use `u32`. Check `i < len(prices)` before using a position from outside the program. An invalid position stops the calculation even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
 
 ### Ranges and assignments
 
-- Both ends of a range must have the same integer type. Blasto reads them once, left to right. Equal or reversed ends give an empty range.
-- End assignments with `;` and keep the same type. Plain `let` names, parameters and the loop index are read-only. Names declared inside a loop stay inside it. A `!pure` helper can update its own locals.
-- A program run, individual test or web request has a shared limit of 1,000,000 iterations across all loops and helper calls. Loops can nest 16 levels deep. If a range would exceed the remaining limit, the calculation stops before that loop starts. A web handler returns HTTP 500. These limits apply only to loops.
+- A `for` loop reads its list or range once. Both ends of a range must have the same integer type. Blasto reads them left to right. Equal or reversed ends give an empty range.
+- End assignments with `;` and keep the same type. Plain `let` names, parameters, loop positions and list items are read-only. Names declared in a loop or branch stay inside it. A `!pure` helper can update its own locals.
+
+### Loop limits
+
+- Each run, test or web request gets 1,000,000 iterations across all loops and helper calls. A `for` loop counts the entire range or list before it starts, even if you use `break;`. A `while` loop counts one iteration each time it enters the body. Exceeding the limit stops the calculation. A web handler returns HTTP 500.
+- You can nest statement blocks 32 levels deep, including up to 16 loops. Each `else if` counts as another level.
 - Files with loops or mutable locals support tests and coverage. The current `fix`, `replay`, `generate` and live hotfix commands reject them.
 
 ## Names and strings
@@ -82,7 +148,7 @@ Shelf 2
 
 Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Ordinary strings cannot contain literal line breaks. The development checkout adds block strings in the section on building a web page below. Braces print as written outside `html.template`.
 
-Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in` and `mut` have special meanings in loop and variable declarations.
+Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in`, `while`, `break`, `continue` and `mut` have special meanings in statements.
 
 Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
@@ -166,7 +232,7 @@ Welcome
 Waitlist
 ```
 
-`fits` has type `bool`. Its value is `true` or `false`. Both branches are required and each contains one expression without a trailing semicolon. Both must give the same type. Only the selected branch runs.
+`fits` has type `bool`. Its value is `true` or `false`. When `if` chooses a value, both branches are required and each contains one expression without a trailing semicolon. Both must give the same type. Only the selected branch runs.
 
 Use `==`, `!=`, `<`, `<=`, `>` or `>=` to compare values of the same type. Arithmetic comes first. Compare two values at a time. Strings compare in dictionary order by their UTF-8 bytes. For booleans, `false` comes before `true`. Printing a boolean uses lowercase text.
 
@@ -360,7 +426,7 @@ The dot selects a known library function. It does not load arbitrary Rust packag
 
 ## Compact grammar
 
-This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition.
+This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print`, including in its nested blocks. Use `break` and `continue` only inside a loop.
 
 ```text
 file    = { main | helper | test }
@@ -370,9 +436,10 @@ helper  = [ route ] "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "p
           "{" { statement } expr "}"
 param   = name ":" type
 type    = integer_type | "str" | "bool"
-block   = "{" { binding | assign | range block | print ";" } [ print ] "}"
-statement = binding | assign | range "{" { statement } "}"
-range   = "for" name "in" expr ".." expr
+block   = "{" { statement | print ";" } [ print ] "}"
+statement = binding | assign | branch | loop | ("break" | "continue") ";"
+branch  = "if" expr block { "else" "if" expr block } [ "else" block ]
+loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
 print   = "print" "(" expr ")"
@@ -398,4 +465,4 @@ primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, `while` loops, resizable lists, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, resizable lists, import statements or package calls.

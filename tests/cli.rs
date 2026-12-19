@@ -237,9 +237,68 @@ fn ranges_snapshot_their_endpoints_and_scope_each_iteration() {
 }
 
 #[test]
-fn range_type_and_binding_errors_point_to_the_statement() {
+fn branches_and_list_loops_scope_names_and_keep_the_original_strings() {
+    let work = Work::new();
+    let source = r#"fn main() {
+        let name = "Outside";
+        let guests = ["", "Sam", "Alex", "Stop", "Late"];
+        for name in guests {
+            if name == "" {
+                continue;
+            } else if name == "Stop" {
+                break;
+            } else {
+                let name = text.upper(name);
+                print(name)
+            }
+        }
+        if name == "Outside" { print(guests[1]) }
+        print(name);
+        for drink in if name == "Outside" { ["Tea"] } else { ["Milk"] } {
+            print(drink)
+        }
+    }"#;
+    fs::write(work.0.join("guests.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["guests.blasto"]),
+        "SAM\nALEX\nSam\nOutside\nTea\n"
+    );
+}
+
+#[test]
+fn loop_controls_need_a_loop_and_helpers_cannot_print_from_a_branch() {
+    let work = Work::new();
+    for source in [
+        "fn main() { if true { break; } }",
+        "fn main() { while false {} continue; }",
+        "fn main() { for n in [1] { break } }",
+        "fn main() { while true { continue } }",
+        "fn main() {} fn f() -> u8 { if false { print(1) } 2 }",
+        "fn main() {} fn f() -> u8 { if true { 1 } }",
+    ] {
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(
+            !result.status.success() && json.contains(r#""code":"parse""#),
+            "{source}: {json}"
+        );
+    }
+}
+
+#[test]
+fn control_flow_type_and_binding_errors_point_to_the_statement() {
     let work = Work::new();
     for (statement, line) in [
+        ("if count {}", 2),
+        ("if true {}\nelse if count {}", 3),
+        ("if true { let x = count; }\nprint(x)", 3),
+        ("if false {\nlet x = missing;\n}", 3),
+        ("while count {}", 2),
+        ("while false { let x = count; }\nprint(x)", 3),
+        ("for item in count {}", 2),
+        ("for item in [1, 2] {\nitem = 3;\n}", 3),
+        ("for item in [1, 2] {}\nprint(item)", 3),
         ("for i in true..false {}", 2),
         ("for i in \"a\"..\"b\" {}", 2),
         ("for i in u8(1)..u16(2) {}", 2),
@@ -575,6 +634,8 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
             "missing-semicolon",
         ),
         ("a.blasto", "test 1 = 1 fn main(){}", "test-equality"),
+        ("a.blasto", "fn main(){break;}", "loop-control"),
+        ("a.blasto", "fn main(){for secret 0..3{}}", "missing-in"),
         (
             "a.blasto",
             "fn f()->u8{let n=2\n n} fn main(){}",

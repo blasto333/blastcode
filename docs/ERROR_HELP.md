@@ -10,7 +10,7 @@ Save the program as plain text with the lowercase extension `.blasto`. If your e
 
 ## Missing semicolon
 
-Look just before the reported position. A `let` statement always ends with `;`. Put a semicolon between two `print` statements too. The last `print` in `main` can omit it.
+Look just before the reported position. End each `let`, assignment, `break` and `continue` with `;`. Put a semicolon between two `print` statements too. The last `print` in a block can omit it.
 
 ```blasto
 fn main() {
@@ -21,6 +21,32 @@ fn main() {
 
 ```output
 4
+```
+
+## Missing `in`
+
+Put `in` after the name you give each item. Use `for price in prices` for a list or `for seat in 1..4` for seats 1, 2 and 3.
+
+## Loop control
+
+Use `continue;` to skip one turn or `break;` to stop the nearest loop. Both belong inside a `for` or `while` loop. Check for a closing brace that ends the loop too soon.
+
+Seat 2 is taken. Skip it and print the two free seats.
+
+```blasto
+fn main() {
+    for seat in 1..4 {
+        if seat == 2 {
+            continue;
+        }
+        print(seat)
+    }
+}
+```
+
+```output
+1
+3
 ```
 
 ## Test equality
