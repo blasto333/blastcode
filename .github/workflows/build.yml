@@ -83,7 +83,9 @@ jobs:
           node tests/explore.mjs "$CLI"
       - name: Check the cart calculation on native and WASI
         if: runner.os == 'Linux'
-        run: python3 -I verification/rattle/check.py --blasto "$CLI"
+        run: |
+          python3 -I verification/rattle/test_mapping.py
+          python3 -I verification/rattle/check.py --blasto "$CLI"
       - name: Test JavaScript calls, the CGI ticket desk and the offline shopping list
         if: runner.os == 'Linux'
         run: |

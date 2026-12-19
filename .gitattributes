@@ -5,6 +5,9 @@ examples/cart.blasto text eol=lf
 examples/repair/seats.blasto text eol=lf
 examples/browser-repair/seats.blasto text eol=lf
 examples/alerts/empty-cart.blasto text eol=lf
+# Compare extracted cart arithmetic with the reviewed proof byte for byte.
+examples/empty-cart.blasto text eol=lf
+verification/rattle/*.antt text eol=lf
 # Preserve the exact prompts and test sets used in the open-model experiment.
 benchmarks/open-model/contexts/*.txt text eol=lf
 benchmarks/open-model/*.json text eol=lf

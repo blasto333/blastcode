@@ -167,12 +167,12 @@ The proposal is `quantity * price`. Blasto checks the surrounding program, tries
 
 Future versions should include the types of local variables, ownership constraints and permitted effects at each blank. Identify which properties are proved, checked at runtime or only sampled.
 
-### Check two cart rules with Rattle’s proof checker
+### Compare the cart calculation in Blasto and Rust with Rattle
 
-- [Ordinary CI](.github/workflows/build.yml) checks the [cart](examples/empty-cart.blasto), the emitted Rust helper and all generated cases against independent expected answers. Require 41 calls each on native and WASI. Include both ends of the `u32` price range.
-- After relevant changes reach protected `main`, [build AnTT from a pinned Rattle commit](.github/workflows/rattle.yml). Check the [model](verification/rattle/Cart.antt) for zero items and one item over the natural numbers. Recheck both named theorems with `antt-core` and reject an addition model using a fresh cache. Stop if the source, lowering or statements no longer match.
-- Keep proof and execution results separate. A proof of these identities assumes ordinary multiplication. Zero and one keep the result within `u32`. The checks do not establish that the compiler preserves the meaning of other programs or that arbitrary multiplication fits.
-- Next, generate the proof input from a checked, typed expression for this subset. Model overflow explicitly before considering more quantities. Test that a changed operator, missing proof or different result type cannot pass unnoticed.
+- [Linux PR checks](.github/workflows/build.yml) read the expression in the [cart](examples/empty-cart.blasto) and its generated Rust separately. Use the type-checked helper’s location and signature. Accept only the reviewed multiplication of two unsigned 32-bit inputs. Require the generated [proof file](verification/rattle/Cart.antt) to match the reviewed copy byte for byte.
+- On Linux and WASI, require the original program to print zero, 41 calls to return the expected answers and release builds to handle the last safe two-item price and the first price that overflows.
+- After relevant changes reach protected `main`, [build AnTT from a pinned Rattle commit](.github/workflows/rattle.yml). Check agreement of the two models, the zero and one item rules and two size bounds. Require the second checker to accept all five proofs. Changing one operator must break agreement. Changing both to addition must break the two rules.
+- Next, specify checked multiplication for any quantity. Prove when it returns a value or stops with overflow. Track the [remaining assumptions by target](verification/rattle/COMPILER.md#what-we-have-checked-by-target), including extraction and the path to executable bytes.
 
 ### Check a rule before accepting a fix
 

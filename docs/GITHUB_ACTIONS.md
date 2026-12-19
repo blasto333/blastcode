@@ -13,9 +13,9 @@ Only the `blasto333` account can run these jobs. GitHub may show the button to o
 
 ## Verify the cart with Rattle
 
-Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the proof or its workflow reach protected `main`.
+Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the WASI runner, the proof or its workflow reach protected `main`.
 
-Read the summary for two results. AnTT checks the [mathematical model](../verification/rattle/Cart.antt) for empty carts and single items. Blasto runs 41 cases on each target. [The verification guide](../verification/rattle/) explains what a failure means. Pull requests run the quick execution checks in the Linux build. They never start the full proof job.
+The summary lists five proofs about the [cart calculations](../verification/rattle/Cart.antt), the results of the compiled program and two deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
 
 ## From CI to a reviewed fix
 

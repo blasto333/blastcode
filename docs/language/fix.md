@@ -81,9 +81,11 @@ Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each inp
 
 A mug costs $5. Buy none and you owe $0. Buy one and you owe $5. Would those answers still make sense at every other price?
 
-The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It proves these two rules for every nonnegative whole-number price in a small math model. We deliberately try addition in place of multiplication and require the proof to fail.
+The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It reads the calculation in [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates. In a math model, we prove the calculations agree, both cart rules hold and neither total gets too large if the price fits.
 
-The workflow also checks that [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates use multiplication. It runs 41 examples each on Linux and WebAssembly. Those tests can catch mistakes in the compiler. The proof only covers the math model. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
+What if the compiler adds the numbers by mistake? We change the Rust calculation in a copy and check that the proof fails. If both copies use addition, they agree but both cart rules fail.
+
+The proof covers the math model. We separately run the program and 41 test cases on Linux and WebAssembly. We also try two items at the highest price that works and at the next price, where the program must report an overflow. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
 
 ## Fix a bug with a local model
 

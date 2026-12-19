@@ -1,11 +1,23 @@
-from std.Nat use ℕ, zero, one, ◌*◌, mul-one
+from std.Nat use ℕ, zero, one, ◌*◌, mul-one, ◌≤◌, zero-le, le_of_eq, le_trans
 from std.Path use ◌≡◌, refl
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price * quantity
+
+abbrev pub lowered : ℕ → ℕ → ℕ
+lowered price quantity = price * quantity
+
+pub same_product : (price quantity : ℕ) → total price quantity ≡ lowered price quantity
+same_product price quantity = refl
 
 pub empty_cart : (price : ℕ) → total price zero ≡ zero
 empty_cart price = refl
 
 pub one_item : (price : ℕ) → total price one ≡ price
 one_item price = mul-one price
+
+pub empty_fits : (price limit : ℕ) → price ≤ limit → total price zero ≤ limit
+empty_fits price limit h = le_trans (le_of_eq (empty_cart price)) zero-le
+
+pub one_fits : (price limit : ℕ) → price ≤ limit → total price one ≤ limit
+one_fits price limit h = le_trans (le_of_eq (one_item price)) h

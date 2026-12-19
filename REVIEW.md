@@ -99,13 +99,15 @@ The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#ratt
 
 The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
 
-## A proof check for two cart rules
+## From a cart helper to five checked claims
 
-The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a fixed [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt). It runs on relevant pushes to protected `main` or an owner dispatch. It can read the public code and has no signing, publishing or model access. The [quick checks](verification/rattle/check.py) also run in Linux PR builds.
+The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a pinned [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt) after relevant changes to protected `main` or an owner dispatch. It can read public code and has no signing, publishing or model access. The [Linux PR check](verification/rattle/check.py) runs without the proof tools.
 
-Locally, AnTT checked [both theorems](verification/rattle/Cart.antt). The second checker reported no axioms for either one. Replacing multiplication with addition in a separate copy caused both theorems to fail. Blasto ran 41 calls per target including prices 0 and 4,294,967,295. Native and WASI gave the expected answers. Negative checks rejected a changed operator, a missing price, a mismatched Rust function, a different statement, a changed model and an unfinished proof. The exact-source and emitted-function checks are deliberately narrow. Changing the helper requires reviewing the model again.
+The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Five [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators and missing claims.
 
-[AnTT](https://github.com/anthropics/rattle/tree/main/antt) fits on a standard Linux runner. A full Rattle bootstrap calls for 32 GiB of memory. We rely on the pinned research checker and its dependencies. This proof does not verify the Blasto compiler, machine code, WebAssembly or all possible quantities. Next, connect a typed expression to a proof automatically and check overflow separately.
+Locally, AnTT and its second checker accepted five proofs with no axioms. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
+
+We still trust the extraction and the mapping to whole numbers. Proving overflow behavior for all inputs and verifying the [compiler on each target](verification/rattle/COMPILER.md) remain open.
 
 ## A rule that stays in place during a repair
 

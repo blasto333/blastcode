@@ -1,35 +1,42 @@
-# Check two cart rules with Rattle
+# Check one cart calculation with Rattle
 
-Put a $5 mug in your cart. You owe $5. Take it out. You owe $0. Does that work for every price?
+Put a $5 mug in your cart. You owe $5. Take it out. You owe $0. Can we check those two rules for every price and catch a compiler that turns multiplication into addition?
 
 Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) to see the latest result. The owner can select **Run workflow** on `main`. No API key or AI model is involved.
 
 ## What a green check means
 
+The [check](check.py) asks Blasto to type-check [the cart](../../examples/empty-cart.blasto) and emit Rust from the same source bytes. It reads the calculation from each language separately. The example must have one pure helper with two unsigned 32-bit inputs and the same result type. Its whole body must multiply those two inputs in order. A change to the types, a new statement or an unfamiliar expression stops the check.
+
+The script generates two definitions using ordinary whole numbers. It checks the complete generated proof file against the reviewed [Cart.antt](Cart.antt). Only fixed symbols enter the proof. Parameter names stay local to each language.
+
 | Check | What it covers |
 | --- | --- |
-| [Rattle’s AnTT](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt) | In the [math model](Cart.antt), any nonnegative whole-number price times zero is zero. That price times one is the original price. |
-| `antt-core` | A second checker rechecks both named proofs from the fresh proof cache. We require both reports to list no axioms. |
-| [Blasto](../../examples/empty-cart.blasto) | [The script](check.py) looks for the reviewed multiplication in the Blasto helper and its generated Rust. It compares all generated cases with the expected answers and checks the number of calls at runtime. |
-| Native Linux and WebAssembly (WASI) | Both run the same 41 cases. We try 20 prices at both zero and one item, then two $2 items. Prices include 0 through 16, 65,535, 2,147,483,648 and 4,294,967,295. |
+| `same_product` | Both extracted expressions have the same mathematical result for every nonnegative price and quantity. |
+| `empty_cart` and `one_item` | Zero items cost zero. One item costs its price. |
+| `empty_fits` and `one_fits` | If the price fits a limit, both totals fit that limit too. This includes the largest unsigned 32-bit value, 4,294,967,295. |
+| `antt-core` | A second checker rechecks all five named proofs from a fresh cache. We require reports with no axioms or answers from native extensions. |
+| Native Linux and WebAssembly (WASI) | Each must print exactly `0` and a newline from the original release build. Each also runs 41 test calls with coverage. We check 20 prices at both zero and one item, then two $2 items. Prices include 0 through 16, 65,535, 2,147,483,648 and 4,294,967,295. |
+| Release builds on both targets | Two items at 2,147,483,647 each give 4,294,967,294. At the next price, the program must report overflow. These are two execution tests. |
 
-The proof covers the model. The connection to Blasto relies on human review, exact code checks and tests. Zero and one keep the result within the unsigned 32-bit range. Larger quantities can overflow. This does not verify all Blasto programs, the compiler, the generated binaries or the rest of an application.
+**Scope.** The proof covers two extracted natural-number calculations. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proof leaves overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
 
-The workflow builds only the proof checker from [Anthropic’s research preview](https://github.com/anthropics/rattle#rattle). It does not compile Blasto with Rattle. Review any change to the pinned commit, Rust toolchain, model or expected statements together. Run only on trusted inputs.
+The workflow builds the proof tools from [Anthropic’s research preview](https://github.com/anthropics/rattle#rattle). Blasto still compiles through Rust. Review any change to the pinned commit, Rust toolchain, model or expected statements together. Run only on trusted inputs.
 
 ## What runs and when
 
 - On pull requests, the Linux build runs the Blasto checks without fetching Rattle.
-- On protected `main`, changes to the compiler, Cargo files, example, proof or workflow run the [full check](../../.github/workflows/rattle.yml). A failed run on `main` reports a problem after merge. It cannot edit code, approve a change, publish a release or roll one back.
-- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. The check deliberately tries addition in a temporary copy. Both proofs must fail with a type mismatch.
+- On protected `main`, changes to the compiler, Cargo files, example, WASI runner, proof or workflow run the [full check](../../.github/workflows/rattle.yml). A failed run on `main` reports a problem after merge. It cannot edit code, approve a change, publish a release or roll one back.
+- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. In one temporary copy, the script changes only the Rust multiplication to addition. The two models must then disagree. In another, both sides add. The two cart rules must fail. Each negative check requires the expected theorem names and type errors in a fresh cache.
 
 ## Run locally on Linux x64
 
-Use a checkout after Blasto 0.4.0 with Rust 1.88, a C compiler, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks just the compiled examples.
+Use a checkout after Blasto 0.4.0 with Rust 1.88, a C compiler, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks the extraction, proof file and compiled examples. It does not run the prover.
 
 ```sh
 rustup target add wasm32-wasip1
 cargo build --release --locked
+python3 -I verification/rattle/test_mapping.py
 python3 -I verification/rattle/check.py
 ```
 
@@ -50,4 +57,4 @@ git -C target/rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
 python3 -I verification/rattle/check.py --antt target/rattle/antt
 ```
 
-Look for both `blasto.empty_cart` and `blasto.one_item` followed by `AnTT rejected addition in the broken model.` The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.
+Look for all five theorem names followed by `AnTT rejected wrong-lowering.` and `AnTT rejected both-add.` The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.

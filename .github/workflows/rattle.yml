@@ -9,6 +9,7 @@ on:
       - 'Cargo.lock'
       - 'examples/empty-cart.blasto'
       - 'verification/rattle/**'
+      - 'tests/wasi.mjs'
       - '.github/workflows/rattle.yml'
 
 permissions:
@@ -62,17 +63,18 @@ jobs:
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cargo build --release --locked -j 3 -p antt -p antt-core
-      - name: Check both proofs and compare with compiled Blasto
+      - name: Check five proofs and compare with compiled Blasto
         run: |
+          python3 -I verification/rattle/test_mapping.py
           python3 -I verification/rattle/check.py --antt target/rattle/antt
           cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
           ## Cart rules passed
 
           | What ran | Result |
           | --- | --- |
-          | Rattle’s AnTT and its second checker | For every natural-number price, zero items cost zero and one item costs its price in the mathematical model. |
-          | Blasto | The example and generated Rust use the reviewed multiplication. All 41 cases passed on native Linux and WebAssembly (WASI). |
-          | Deliberate mistake | Replacing multiplication with addition failed the proof. |
+          | Rattle’s AnTT and its second checker | Five proofs passed. The extracted Blasto and Rust expressions agree over natural numbers. For every price within a limit, zero items cost zero and one costs its price. Both totals fit that limit. |
+          | Blasto | Native Linux and WebAssembly (WASI) each printed the expected 0 and passed 41 cases and two release checks at the overflow boundary. |
+          | Deliberate mistakes | Changing only the Rust operator to addition broke agreement. Changing both operators to addition broke both cart rules. |
 
-          This covers two rules for one helper. The compiler, the translation to machine code and other programs remain outside the proof.
+          The proofs cover the models of one helper. Extraction, overflow behavior, compiler correctness and executable behavior remain outside the proofs.
           SUMMARY
