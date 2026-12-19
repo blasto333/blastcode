@@ -44,7 +44,7 @@ rustup target add wasm32-wasip1
 python3 examples/migration/cart.py --docker-php --blasto target/release/blasto
 ```
 
-[cart.py](cart.py) checks the imported function, then compares PHP with a native program, WebAssembly (WASI) and a standalone local HTTP server. Each should report `matched PHP for 5 carts`.
+[cart.py](cart.py) checks the imported function, then compares PHP with a native program, WebAssembly (WASI), a browser build loaded in Node.js and a standalone local HTTP server. Each should report `matched PHP for 5 carts`.
 
 ### Include a local Cloudflare Worker
 
@@ -70,6 +70,8 @@ The test breaks the imported calculation in a temporary file. Three $5 items cos
 ```sh
 python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair
 ```
+
+To see the repaired calculation work in Chromium, [install Python Playwright and Chromium](../../docs/language/migration.md#check-the-repaired-cart-in-a-browser) and add `--chromium`. Look for `Chromium matched PHP for 5 carts`. Both browser checks use the [same five orders](cart-browser.mjs). They also check that the page gets only `total` and can pass a large whole number without rounding it. The browser loads the compiled calculation directly. No web server or hosting account is needed for that step.
 
 To include the Worker, add `--wrangler /path/to/wrangler` with the path to your Wrangler 4.176.0 executable. The script starts a new local Worker from the repaired file and checks that all five totals match PHP. A server you already started might be running a different build, so `--repair` rejects `--worker`.
 

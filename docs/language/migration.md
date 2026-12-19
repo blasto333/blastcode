@@ -122,7 +122,19 @@ Use the source build with Python 3.11+, Node.js 22.19+, the WASI target and Dock
 python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair
 ```
 
-Look for `matched PHP for 5 carts` for native, WASI and the local HTTP server. CI also builds and tests a local Cloudflare Worker from the repaired copy.
+Look for `matched PHP for 5 carts`. Three $5 items now cost $15. An empty cart costs $0. The check runs the repaired code on your computer, in WebAssembly with WASI, in a browser module loaded by Node.js and on a local HTTP server. GitHub Actions also tests a local Cloudflare Worker.
+
+### Check the repaired cart in a browser
+
+For a real browser run, install Python Playwright and Chromium in your development environment. Add `--chromium` to the same command.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair --chromium
+```
+
+Look for `Chromium matched PHP for 5 carts`. The page loads the repaired `total` function and calls it locally. Only the calculation goes into the browser build. The checkout route, tests and saved replies stay on your computer. This is a local test. It leaves your project files and live site alone.
 
 ## Import as JSON
 
