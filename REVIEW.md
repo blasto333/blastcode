@@ -121,15 +121,17 @@ The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#ratt
 
 The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
 
-## From a cart helper to five checked claims
+## From a cart helper to seven checked claims
 
 The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a pinned [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt) after relevant changes to protected `main` or an owner dispatch. It can read public code and has no signing, publishing or model access. The [Linux PR check](verification/rattle/check.py) runs without the proof tools.
 
-The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Five [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators and missing claims.
+The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Eight [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators, missing claims, changes around the helper, mismatched release bytes and silent overflow.
 
-Locally, AnTT and its second checker accepted five proofs with no axioms. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
+Locally, AnTT and its second checker accepted seven proofs with no axioms. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. The new model checks any price, quantity and limit. It returns the exact product when it fits and no value on overflow. A version that returned zero on overflow failed the proof. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
 
-We still trust the extraction and the mapping to whole numbers. Proving overflow behavior for all inputs and verifying the [compiler on each target](verification/rattle/COMPILER.md) remain open.
+The release demo can become a constant at compile time. A second entry point reads the price and quantity at runtime. We checked that its generated Rust changed only as expected. Both release files on each target matched direct builds of the inspected Rust with the same toolchain and flags. Each target passed seven products, five overflows and three invalid calls. Matching builds on one machine can share a toolchain bug.
+
+We still trust the extraction and the mapping to whole numbers. Proving runtime overflow behavior for all inputs and verifying the [compiler on each target](verification/rattle/COMPILER.md) remain open.
 
 ## A rule that stays in place during a repair
 

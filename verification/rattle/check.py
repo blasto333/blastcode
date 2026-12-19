@@ -1,6 +1,7 @@
 """Check one Blasto cart helper, its emitted Rust and two extracted arithmetic models."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / "examples/empty-cart.blasto"
 PRICES = [*range(17), 65_535, 2_147_483_648, 4_294_967_295]
-THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits")
+THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits",
+            "product_fits", "product_overflows")
 # Only a single expression using both u32 parameters in declaration order.
 # The two recognizers bind their own operand names. Neither accepts statements.
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -29,6 +31,29 @@ RUST = re.compile(
     r"fn blasto_check_tests\(\) \{\n"
     r"((?:    let _ = \(f_total\([0-9]+, [0-9]+\)\) == \([0-9]+\);\n)+)\}\n"
 )
+
+
+# The public example has a constant main. Check the same helper with runtime
+# inputs too, since an optimizer can evaluate 5 * 0 and remove the call entirely.
+DEMO = """fn main() {
+    print(total(5, 0))
+}
+"""
+TESTS = """test total(2, 2) == 4
+test for price in 0..16 {
+    total(price, 0) == 0
+}
+"""
+INPUTS = """fn main(price: u32, quantity: u32) {
+    print(total(price, quantity))
+}
+"""
+RUST_DEMO = '    println!("{}", f_total(5, 0));'
+RUST_INPUTS = """    let mut blasto_args = std::env::args_os().skip(1);
+    let v_price = blasto_args.next().and_then(|s| s.into_string().ok()).and_then(|s| s.parse::<u32>().ok()).unwrap_or_else(|| { eprintln!("expected argument price: u32"); std::process::exit(2) });
+    let v_quantity = blasto_args.next().and_then(|s| s.into_string().ok()).and_then(|s| s.parse::<u32>().ok()).unwrap_or_else(|| { eprintln!("expected argument quantity: u32"); std::process::exit(2) });
+    if blasto_args.next().is_some() { eprintln!("unexpected extra argument"); std::process::exit(2) }
+    println!("{}", f_total(v_price, v_quantity));"""
 
 
 def require(condition, message):
@@ -49,8 +74,13 @@ def source_operator(source, docs):
     line = helper["line"]
     require(1 <= line <= len(lines) and helper["pure"] is True and "route" not in helper,
             "Expected one pure total helper.")
-    body = BLASTO.match("\n".join(lines[line - 1:]))
+    require(all(not s.strip() or s.lstrip(" \t").startswith("//") for s in lines[:line - 1]),
+            "Unexpected text before the helper.")
+    suffix = "\n".join(lines[line - 1:])
+    body = BLASTO.match(suffix)
     require(body, "Expected a single binary operation on the two u32 arguments of total.")
+    require(suffix[body.end():].lstrip("\n") == TESTS + "\n" + DEMO,
+            "Review changes to the cart tests or entry point.")
     a, b, op = body.groups()
     require(a != b and helper["signature"] == f"fn total({a}: u32, {b}: u32) -> u32 !pure",
             "The source and type-checked signature must agree.")
@@ -73,7 +103,9 @@ def proof_module(source, rust):
     # No identifiers or other user text enter AnTT. Addition is for negative checks.
     require(source in ("*", "+") and rust in ("*", "+"), "Unsupported cart operator.")
     operators = ", ".join(f"◌{op}◌" for op in ("*", "+") if op in (source, rust))
-    return f"""from std.Nat use ℕ, zero, one, {operators}, mul-one, ◌≤◌, zero-le, le_of_eq, le_trans
+    return f"""from std.Nat use ℕ, zero, one, {operators}, mul-one, ◌≤◌, ◌<◌, zero-le, le_of_eq, le_trans, dec_le, not-le_of_lt
+from std.Logic use ite, if_pos, if_neg
+from std.Option use Option, none, some
 from std.Path use ◌≡◌, refl
 
 abbrev pub total : ℕ → ℕ → ℕ
@@ -96,6 +128,20 @@ empty_fits price limit h = le_trans (le_of_eq (empty_cart price)) zero-le
 
 pub one_fits : (price limit : ℕ) → price ≤ limit → total price one ≤ limit
 one_fits price limit h = le_trans (le_of_eq (one_item price)) h
+
+abbrev pub checked : ℕ → ℕ → ℕ → Option ℕ
+checked price quantity limit =
+    ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none
+
+pub product_fits : (price quantity limit : ℕ) → total price quantity ≤ limit →
+    checked price quantity limit ≡ some (total price quantity)
+product_fits price quantity limit h =
+    if_pos (dec_le (lowered price quantity) limit) h (some (lowered price quantity)) none
+
+pub product_overflows : (price quantity limit : ℕ) → limit < total price quantity →
+    checked price quantity limit ≡ none
+product_overflows price quantity limit h =
+    if_neg (dec_le (lowered price quantity) limit) (not-le_of_lt h) (some (lowered price quantity)) none
 """
 
 
@@ -107,12 +153,51 @@ def reviewed_model(source, rust, snapshot):
     return model
 
 
-def check_output(cli, work, program, target):
-    binary = work / ("cart.wasm" if target else "cart")
+def check_release(cli, work, program, target, emitted):
+    # Rebuild the inspected bytes with the same rustc and fixed release recipe
+    # from src/backend.rs. Only compare within one job, on one host.
+    wasm = bool(target)
+    binary = work / (program.stem + (".wasm" if wasm else ""))
     output(cli, "build", program, "--release", *target, "-o", binary)
-    run = ["node", "--no-warnings", HERE.parents[1] / "tests/wasi.mjs"] if target else []
-    require(subprocess.check_output([*run, binary], timeout=30) == b"0\n",
-            "The original empty cart must print exactly 0 and a newline.")
+    directory = work / (binary.name + "-rebuild")
+    directory.mkdir()
+    filename = "output.wasm" if wasm else "output"
+    (directory / "input.rs").write_bytes(emitted)
+    subprocess.run([
+        "rustc", "input.rs", "--crate-name", "blasto_main", "--edition=2021",
+        "--error-format=short", "--color=never", "-C", "overflow-checks=yes",
+        "--emit", "link", "-o", filename, "-O", "-C", "strip=debuginfo", *target,
+    ], cwd=directory, check=True, timeout=90)
+    artifact = binary.read_bytes()
+    require(artifact and artifact == (directory / filename).read_bytes(),
+            f"{binary.name} differs from a direct rebuild of the inspected Rust.")
+    print(f"{binary.name} matches direct rustc rebuild, SHA-256 {hashlib.sha256(artifact).hexdigest()}")
+    runner = ["node", "--no-warnings", HERE.parents[1] / "tests/wasi.mjs"] if wasm else []
+    return [*runner, binary]
+
+
+def check_products(command):
+    # Derive the split with integer division outside Blasto and Rust. Each
+    # pair straddles the largest fitting product for this quantity.
+    limit = (1 << 32) - 1
+    for q in (0, 1, 2, 3, 65_535, 65_536, limit):
+        price = limit // max(q, 1)
+        good = subprocess.run([*command, str(price), str(q)], capture_output=True, timeout=30)
+        require((good.returncode, good.stdout, good.stderr) == (0, f"{price * q}\n".encode(), b""),
+                f"Wrong product at price {price}, quantity {q}.")
+        if price < limit:
+            bad = subprocess.run([*command, str(price + 1), str(q)], capture_output=True, timeout=30)
+            require(bad.returncode > 0 and bad.stdout == b""
+                    and b"attempt to multiply with overflow" in bad.stderr,
+                    f"Expected checked overflow at price {price + 1}, quantity {q}.")
+    for args, error in [
+        (["4294967296", "0"], b"expected argument price: u32\n"),
+        (["1", "-1"], b"expected argument quantity: u32\n"),
+        (["1", "2", "3"], b"unexpected extra argument\n"),
+    ]:
+        invalid = subprocess.run([*command, *args], capture_output=True, timeout=30)
+        require((invalid.returncode, invalid.stdout, invalid.stderr) == (2, b"", error),
+                f"Expected an input error for {args}.")
 
 
 def check_boundary(cli, work, source, target):
@@ -140,12 +225,20 @@ def check_program(cli, work):
     op = source_operator(source.decode("utf-8"), docs)
     rust = work / "cart.rs"
     output(cli, "build", original, "--emit=rust", "-o", rust)
-    emitted = rust.read_text(encoding="utf-8")
+    emitted = rust.read_bytes().decode("utf-8")
     initial = [(2, 2, 4)] + [(price, 0, 0) for price in range(16)]
     lowered = rust_operator(emitted, initial)
     model = reviewed_model(op, lowered, (HERE / "Cart.antt").read_bytes())
     wrong = rust_operator(emitted.replace(" * ", " + ", 1), initial)
     require(wrong == "+", "The changed Rust operator was not extracted.")
+
+    dynamic = work / "inputs.blasto"
+    dynamic.write_bytes(source.removesuffix(DEMO.encode()) + INPUTS.encode())
+    dynamic_rust = work / "inputs.rs"
+    output(cli, "build", dynamic, "--emit=rust", "-o", dynamic_rust)
+    inspected = emitted.replace(RUST_DEMO, RUST_INPUTS).encode("utf-8")
+    require(RUST_DEMO in emitted and dynamic_rust.read_bytes() == inspected,
+            "The runtime-input variant must only change the reviewed entry point.")
 
     # Independent answers for 20 prices. Exercise the range syntax too.
     cases = [(price, q, price if q else 0) for q in (0, 1) for price in PRICES]
@@ -166,7 +259,12 @@ def check_program(cli, work):
         require(result.get("ok") is True and result["tests"] == count
                 and result["failures"] == [] and result["coverage"]["calls"] == {"total": count},
                 "Cart tests did not all run and pass.")
-        check_output(cli, work, original, target)
+        demo = check_release(cli, work, original, target, emitted.encode("utf-8"))
+        result = subprocess.run(demo, capture_output=True, timeout=30)
+        require((result.returncode, result.stdout, result.stderr) == (0, b"0\n", b""),
+                "The original empty cart must print exactly 0 and a newline.")
+        check_products(check_release(cli, work, dynamic, target, inspected))
+        print("Runtime arguments passed 7 products, 5 overflows and 3 invalid inputs.")
         check_boundary(cli, work, source, target)
         print(f"{target[-1] if target else 'native'} passed {count} calls to total "
               "with the expected demo output and both release overflow checks.")
@@ -198,9 +296,13 @@ def check_proofs(antt, work, model, wrong_lowering):
         print(f"AnTT and antt-core checked blasto.{name}.")
 
     # Each deliberate error must fail in the expected theorem with a fresh cache.
+    overflow = "ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none"
+    require(model.count(overflow) == 1, "Missing checked multiplication in the reviewed model.")
+    silent_zero = model.replace(overflow, overflow.removesuffix("none") + "(some zero)")
     for variant, broken, names in [
         ("wrong-lowering", wrong_lowering, ("same_product",)),
         ("both-add", proof_module("+", "+"), ("empty_cart", "one_item")),
+        ("silent-zero", silent_zero, ("product_overflows",)),
     ]:
         module.write_text(broken, encoding="utf-8")
         bad = subprocess.run([tools / "antt", "check", "src"], cwd=project,
