@@ -5,6 +5,7 @@ mod diff;
 mod documentation;
 mod draft;
 mod error_help;
+mod explore;
 mod fix;
 mod frontend;
 mod generation;
@@ -50,6 +51,7 @@ Usage:
   blasto doc [file] --affected name [--json]  Find callers and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate]
+  blasto explore <file> --function name [--against other.blasto] [--max N] [--json]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
@@ -68,11 +70,13 @@ Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Use --coverage to see which helpers ran and which were missed.
 Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helper.
+Explore checks a boolean rule or compares two helpers offline on native and WASI.
+It tries inputs from 0 through N (default 5, maximum 15). Run only trusted files.
 Replay runs offline and never edits your source.
 --isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
 --hidden-tests checks extra examples without sending them to the model.
 Suggest-tests shares only the signature. Decide each expected answer yourself.
-Fix, generate, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
+Fix, generate, explore, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 Use blasto connect ai with ollama (local), openai, anthropic or gemini.
 Only --configured uses the saved choice. Hosted models send code and may cost money.
 --model uses local Ollama. Use --provider openai for a local compatible server.
@@ -124,6 +128,8 @@ struct Options {
     release: bool,
     coverage: bool,
     doc_tests: bool,
+    against: Option<PathBuf>,
+    explore_max: Option<u8>,
     json: bool,
     openapi: bool,
     emit: Emit,
@@ -151,7 +157,8 @@ impl Options {
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
                 (
-                    "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests",
+                    "check" | "doc" | "test" | "explore" | "replay" | "generate" | "fix"
+                    | "suggest-tests",
                     "--json",
                 ) => opt.json = true,
                 ("doctor", "--json") if !opt.json => opt.json = true,
@@ -175,6 +182,23 @@ impl Options {
                 }
                 ("test", "--coverage") if !opt.coverage => opt.coverage = true,
                 ("test", "--doc") if !opt.doc_tests => opt.doc_tests = true,
+                ("explore", "--against") if opt.against.is_none() => {
+                    opt.against = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with('-') && is_source(Path::new(v)))
+                            .ok_or("--against needs a second .blasto file")?
+                            .into(),
+                    );
+                }
+                ("explore", "--max") if opt.explore_max.is_none() => {
+                    opt.explore_max = Some(
+                        args.next()
+                            .filter(|v| v.bytes().all(|b| b.is_ascii_digit()))
+                            .and_then(|v| v.parse::<u8>().ok())
+                            .filter(|&n| n <= 15)
+                            .ok_or("--max must be a whole number from 0 through 15")?,
+                    );
+                }
                 ("test", "--target") if opt.target.is_none() => {
                     if args.next().as_deref() != Some("wasm32-wasip1") {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
@@ -227,9 +251,10 @@ impl Options {
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
                 ("doc", "--affected")
-                | ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--function")
-                    if opt.function.is_none() =>
-                {
+                | (
+                    "replay" | "generate" | "fix" | "serve" | "suggest-tests" | "explore",
+                    "--function",
+                ) if opt.function.is_none() => {
                     opt.function = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -282,7 +307,7 @@ impl Options {
         if opt.openapi && (opt.json || opt.function.is_some()) {
             return Err("use --openapi without --json or --affected".into());
         }
-        if command == "suggest-tests" && source.is_none() {
+        if matches!(command, "suggest-tests" | "explore") && source.is_none() {
             return Err("specify a .blasto file".into());
         }
         opt.source = source
@@ -339,7 +364,7 @@ impl Options {
                     .into(),
             );
         }
-        if matches!(command, "generate" | "suggest-tests") && opt.function.is_none() {
+        if matches!(command, "generate" | "suggest-tests" | "explore") && opt.function.is_none() {
             return Err("specify --function <name>".into());
         }
         if command == "serve" {
@@ -515,7 +540,7 @@ fn cli() -> Result<ExitCode, String> {
             new_project(Path::new(&path))?;
         }
         "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
-        | "suggest-tests" | "doctor" => {
+        | "suggest-tests" | "doctor" | "explore" => {
             let args: Vec<_> = args.collect();
             let json = matches!(
                 command.as_str(),
@@ -523,6 +548,7 @@ fn cli() -> Result<ExitCode, String> {
                     | "check"
                     | "doc"
                     | "test"
+                    | "explore"
                     | "replay"
                     | "generate"
                     | "fix"
@@ -572,14 +598,19 @@ fn convert_php(file: &Path) -> Result<String, backend::Failure> {
 }
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
-    let result = match command {
-        _ if opt.isolate => isolate::execute(command, opt),
-        "doctor" => worker::doctor(opt),
-        "fix" => fix::execute(opt),
-        "generate" => generation::execute(opt),
-        "suggest-tests" => suggest::execute(opt),
-        "test" | "replay" => replay::execute(opt),
-        _ => compile_and_run(command, opt),
+    let result = if command == "explore" {
+        explore::execute(opt)
+    } else {
+        match command {
+            _ if opt.isolate => isolate::execute(command, opt),
+            "doctor" => worker::doctor(opt),
+            "fix" => fix::execute(opt),
+            "generate" => generation::execute(opt),
+            "suggest-tests" => suggest::execute(opt),
+            "test" | "replay" => replay::execute(opt),
+            _ => compile_and_run(command, opt),
+        }
+        .map_err(|error| (opt.source.as_path(), error))
     };
     match result {
         Ok(status) => {
@@ -588,11 +619,11 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             }
             Ok(status)
         }
-        Err(error) if opt.json => {
-            println!("{}", error.json(&opt.source));
+        Err((file, error)) if opt.json => {
+            println!("{}", error.json(file));
             Ok(ExitCode::FAILURE)
         }
-        Err(error) => Err(error.display(&opt.source)),
+        Err((file, error)) => Err(error.display(file)),
     }
 }
 

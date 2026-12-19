@@ -43,6 +43,8 @@ pub struct Function {
 pub struct Declaration {
     pub name: String,
     pub signature: String,
+    pub parameter_types: Vec<String>,
+    pub result_type: Option<String>,
     pub line: usize,
     /// Full source span including braces, let bindings and comments.
     pub body: std::ops::Range<usize>,
@@ -391,7 +393,7 @@ fn doc_example(text: &str, name: &str, line: usize) -> Option<(TestCase, (String
     ))
 }
 
-const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
+pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
 fn rust_type(ty: &str) -> &str {
     if ty == "str" {
@@ -780,6 +782,8 @@ impl<'a> Parser<'a> {
             output.declarations.push(Declaration {
                 name: name.to_owned(),
                 signature,
+                parameter_types: params.iter().map(|(_, ty, _)| (*ty).to_owned()).collect(),
+                result_type: result.map(str::to_owned),
                 line,
                 body: body_start..self.token_end,
                 description,
