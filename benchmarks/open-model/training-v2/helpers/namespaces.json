@@ -1,0 +1,344 @@
+[
+  {
+    "id": "helpnsclock",
+    "kind": "write",
+    "task": "Read elapsed minutes (u16). Define two !pure helpers, clock.hours for the number of whole hours and clock.minutes for the minutes left over. Call both in main and print the duration like '2h 5m' without leading zeros.",
+    "source": "fn clock.hours(total: u16) -> u16 !pure {\n    total / 60\n}\n\nfn clock.minutes(total: u16) -> u16 !pure {\n    total % 60\n}\n\nfn main(total: u16) {\n    print(clock.hours(total), \"h \", clock.minutes(total), \"m\")\n}\n",
+    "cases": [
+      [
+        [
+          "9"
+        ],
+        "0h 9m"
+      ],
+      [
+        [
+          "60"
+        ],
+        "1h 0m"
+      ],
+      [
+        [
+          "147"
+        ],
+        "2h 27m"
+      ]
+    ]
+  },
+  {
+    "id": "helpnscompass",
+    "kind": "write",
+    "task": "Take a compass heading (u16, 0 to 359 degrees). Write a !pure helper compass.opposite to turn it by 180 degrees, wrapping at 360. In main call compass.opposite and print the new heading as a number.",
+    "source": "fn compass.opposite(heading: u16) -> u16 !pure {\n    (heading + 180) % 360\n}\n\nfn main(heading: u16) {\n    print(compass.opposite(heading))\n}\n",
+    "cases": [
+      [
+        [
+          "25"
+        ],
+        "205"
+      ],
+      [
+        [
+          "180"
+        ],
+        "0"
+      ],
+      [
+        [
+          "359"
+        ],
+        "179"
+      ]
+    ]
+  },
+  {
+    "id": "helpnspaint",
+    "kind": "write",
+    "task": "Read a wall's width then height in metres (both u8). Write !pure helpers paint.area for the area in square metres and paint.cost for the price at $3 per square metre. Have paint.cost call paint.area. Use u32 for both results. Call both helpers in main and print the area then the price on separate lines, numbers only.",
+    "source": "fn paint.area(width: u8, height: u8) -> u32 !pure {\n    u32(width) * u32(height)\n}\n\nfn paint.cost(width: u8, height: u8) -> u32 !pure {\n    paint.area(width, height) * 3\n}\n\nfn main(width: u8, height: u8) {\n    print(paint.area(width, height));\n    print(paint.cost(width, height))\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "3"
+        ],
+        "15\n45"
+      ],
+      [
+        [
+          "1",
+          "8"
+        ],
+        "8\n24"
+      ],
+      [
+        [
+          "20",
+          "15"
+        ],
+        "300\n900"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsgrades",
+    "kind": "write",
+    "task": "A score of at least 60 passes the basic class. The advanced class needs at least 75. Take a score (u8) and define !pure helpers basic.passes and advanced.passes that return bool. In main call both and print the basic result followed by the advanced result with a single space between them.",
+    "source": "fn basic.passes(score: u8) -> bool !pure {\n    score >= 60\n}\n\nfn advanced.passes(score: u8) -> bool !pure {\n    score >= 75\n}\n\nfn main(score: u8) {\n    print(basic.passes(score), \" \", advanced.passes(score))\n}\n",
+    "cases": [
+      [
+        [
+          "59"
+        ],
+        "false false"
+      ],
+      [
+        [
+          "60"
+        ],
+        "true false"
+      ],
+      [
+        [
+          "75"
+        ],
+        "true true"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsvolume",
+    "kind": "write",
+    "task": "Read a volume setting (i64). Define !pure helpers sound.level to clamp the setting to 0 through 8 and screen.bars to return one vertical bar per level. In main call screen.bars on the result of calling sound.level and print the bars inside square brackets.",
+    "source": "fn sound.level(setting: i64) -> i64 !pure {\n    math.clamp(setting, 0, 8)\n}\n\nfn screen.bars(level: i64) -> str !pure {\n    text.repeat(\"|\", level)\n}\n\nfn main(setting: i64) {\n    print(\"[\", screen.bars(sound.level(setting)), \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          "-2"
+        ],
+        "[]"
+      ],
+      [
+        [
+          "3"
+        ],
+        "[|||]"
+      ],
+      [
+        [
+          "10"
+        ],
+        "[||||||||]"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsfrost",
+    "kind": "write",
+    "task": "Read two thermometer readings, Celsius then Fahrenheit (both i16). Write !pure helpers celsius.freezing and fahrenheit.freezing to check for temperatures at or below 0 and 32 respectively. Call both in main. Print agree if they give the same answer, otherwise print check.",
+    "source": "fn celsius.freezing(value: i16) -> bool !pure {\n    value <= 0\n}\n\nfn fahrenheit.freezing(value: i16) -> bool !pure {\n    value <= 32\n}\n\nfn main(c: i16, f: i16) {\n    let cold = celsius.freezing(c);\n    print(if cold == fahrenheit.freezing(f) { \"agree\" } else { \"check\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "31"
+        ],
+        "agree"
+      ],
+      [
+        [
+          "1",
+          "32"
+        ],
+        "check"
+      ],
+      [
+        [
+          "6",
+          "43"
+        ],
+        "agree"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsfiles",
+    "kind": "write",
+    "task": "Take a document name (str). Write a !pure helper draft.name that adds 'draft-' at the front and a !pure helper archive.name that adds '.zip' at the end. In main call draft.name, then call archive.name on that result. Print the draft name and archive name on separate lines in that order.",
+    "source": "fn draft.name(file: str) -> str !pure {\n    text.join([\"draft-\", file])\n}\n\nfn archive.name(file: str) -> str !pure {\n    text.join([file, \".zip\"])\n}\n\nfn main(file: str) {\n    let copy = draft.name(file);\n    print(copy);\n    print(archive.name(copy))\n}\n",
+    "cases": [
+      [
+        [
+          "song.txt"
+        ],
+        "draft-song.txt\ndraft-song.txt.zip"
+      ],
+      [
+        [
+          "Act 2"
+        ],
+        "draft-Act 2\ndraft-Act 2.zip"
+      ],
+      [
+        [
+          "été.zip"
+        ],
+        "draft-été.zip\ndraft-été.zip.zip"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsqueue",
+    "kind": "write",
+    "task": "Read two names (str, str) then a position (u32), counting from zero. In main, put the names in a list in input order. Call a !pure helper queue.at with the list and position. Print the name it returns, or the word empty if the position is missing.",
+    "source": "fn queue.at(names: [str], position: u32) -> str !pure {\n    if let name = names[position] { name } else { \"empty\" }\n}\n\nfn main(first: str, second: str, position: u32) {\n    let names = [first, second];\n    print(queue.at(names, position))\n}\n",
+    "cases": [
+      [
+        [
+          "Mei",
+          "Ken",
+          "0"
+        ],
+        "Mei"
+      ],
+      [
+        [
+          "Jo",
+          "Ana Lee",
+          "1"
+        ],
+        "Ana Lee"
+      ],
+      [
+        [
+          "Sam",
+          "Pia",
+          "2"
+        ],
+        "empty"
+      ]
+    ]
+  },
+  {
+    "id": "helpnslift",
+    "kind": "write",
+    "task": "Read the starting floor then the end floor (both i16). Define !pure helpers lift.distance for the absolute difference in floors as i64 and lift.direction for the word up, down or level. Call both in main and print the direction, a space and the distance.",
+    "source": "fn lift.distance(start: i16, end: i16) -> i64 !pure {\n    math.abs(i64(end) - i64(start))\n}\n\nfn lift.direction(start: i16, end: i16) -> str !pure {\n    if end > start { \"up\" } else { if end < start { \"down\" } else { \"level\" } }\n}\n\nfn main(start: i16, end: i16) {\n    print(lift.direction(start, end), \" \", lift.distance(start, end))\n}\n",
+    "cases": [
+      [
+        [
+          "-2",
+          "4"
+        ],
+        "up 6"
+      ],
+      [
+        [
+          "8",
+          "3"
+        ],
+        "down 5"
+      ],
+      [
+        [
+          "7",
+          "7"
+        ],
+        "level 0"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsclub",
+    "kind": "write",
+    "task": "Read visits (u8) then member (bool). Club members pay $2 per visit and everyone else pays $5 per visit. Write a !pure helper club.rate that returns the price of one visit as u16. Call it with the membership flag in main and print the total cost in dollars, number only.",
+    "source": "fn club.rate(member: bool) -> u16 !pure {\n    if member { 2 } else { 5 }\n}\n\nfn main(visits: u8, member: bool) {\n    print(u16(visits) * club.rate(member))\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "true"
+        ],
+        "6"
+      ],
+      [
+        [
+          "3",
+          "false"
+        ],
+        "15"
+      ],
+      [
+        [
+          "0",
+          "false"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsquiz",
+    "kind": "write",
+    "task": "Each correct answer earns 3 points and each wrong answer loses 1 point. Read four u8 counts in order, right and wrong for round one, then right and wrong for round two. Write a !pure helper quiz.points returning one round's score as i32. Call quiz.points twice in main and print the sum.",
+    "source": "fn quiz.points(right: u8, wrong: u8) -> i32 !pure {\n    i32(right) * 3 - i32(wrong)\n}\n\nfn main(right1: u8, wrong1: u8, right2: u8, wrong2: u8) {\n    let first = quiz.points(right1, wrong1);\n    let second = quiz.points(right2, wrong2);\n    print(first + second)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "1",
+          "2",
+          "0"
+        ],
+        "14"
+      ],
+      [
+        [
+          "0",
+          "3",
+          "1",
+          "2"
+        ],
+        "-2"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "0",
+          "2"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "helpnsweather",
+    "kind": "write",
+    "task": "Take a town (str) then raining (bool). Define a !pure helper sky.icon that returns a single umbrella character ☂ for rain or a sun ☀ for dry weather. In main call sky.icon and print its result followed by one space and the town unchanged.",
+    "source": "fn sky.icon(raining: bool) -> str !pure {\n    if raining { \"☂\" } else { \"☀\" }\n}\n\nfn main(town: str, raining: bool) {\n    print(sky.icon(raining), \" \", town)\n}\n",
+    "cases": [
+      [
+        [
+          "New Bay",
+          "true"
+        ],
+        "☂ New Bay"
+      ],
+      [
+        [
+          "New Bay",
+          "false"
+        ],
+        "☀ New Bay"
+      ],
+      [
+        [
+          "Évora",
+          "false"
+        ],
+        "☀ Évora"
+      ]
+    ]
+  }
+]

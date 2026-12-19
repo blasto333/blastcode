@@ -1,0 +1,329 @@
+[
+  {
+    "id": "helptxtinitials",
+    "kind": "write",
+    "task": "Read first (str) then last (str). Write a !pure helper initial that trims a name and returns its first character in ASCII uppercase, or an empty string if blank. In main call initial on each name and print both results together in order.",
+    "source": "fn initial(name: str) -> str !pure {\n    let letter = text.slice(text.trim(name), 0, 1);\n    text.upper(letter)\n}\n\nfn main(first: str, last: str) {\n    print(initial(first), initial(last))\n}\n",
+    "cases": [
+      [
+        [
+          "  jay",
+          "fox "
+        ],
+        "JF"
+      ],
+      [
+        [
+          "éva",
+          " Wong"
+        ],
+        "éW"
+      ],
+      [
+        [
+          "\t",
+          "martin"
+        ],
+        "M"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtkey",
+    "kind": "write",
+    "task": "Make a file key from a title (str). Write a !pure helper file_key to trim the title, lowercase ASCII letters and replace each ordinary space with an underscore. Call file_key from main and print the key.",
+    "source": "fn file_key(title: str) -> str !pure {\n    let words = text.lower(text.trim(title));\n    text.replace(words, \" \", \"_\")\n}\n\nfn main(title: str) {\n    print(file_key(title))\n}\n",
+    "cases": [
+      [
+        [
+          "  May Notes  "
+        ],
+        "may_notes"
+      ],
+      [
+        [
+          "Team  B"
+        ],
+        "team__b"
+      ],
+      [
+        [
+          "ÉTÉ-4"
+        ],
+        "ÉtÉ-4"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtcsv",
+    "kind": "write",
+    "task": "Take one field (str) from the command line. Use a !pure helper csv_field to double every double quote in the field and then wrap the result in double quotes. In main call csv_field and print its result.",
+    "source": "fn csv_field(field: str) -> str !pure {\n    let escaped = text.replace(field, \"\\\"\", \"\\\"\\\"\");\n    text.join([\"\\\"\", escaped, \"\\\"\"])\n}\n\nfn main(field: str) {\n    print(csv_field(field))\n}\n",
+    "cases": [
+      [
+        [
+          "Milk, tea"
+        ],
+        "\"Milk, tea\""
+      ],
+      [
+        [
+          "A \"small\" cup"
+        ],
+        "\"A \"\"small\"\" cup\""
+      ],
+      [
+        [
+          ""
+        ],
+        "\"\""
+      ]
+    ]
+  },
+  {
+    "id": "helptxtbytes",
+    "kind": "write",
+    "task": "Read a note (str). Define a !pure helper extra_bytes that returns the UTF-8 byte count minus the Unicode character count as an i64. Call extra_bytes from main and print the number.",
+    "source": "fn extra_bytes(note: str) -> i64 !pure {\n    text.bytes(note) - text.chars(note)\n}\n\nfn main(note: str) {\n    print(extra_bytes(note))\n}\n",
+    "cases": [
+      [
+        [
+          "Post"
+        ],
+        "0"
+      ],
+      [
+        [
+          "résumé"
+        ],
+        "2"
+      ],
+      [
+        [
+          "月🌙"
+        ],
+        "5"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtframe",
+    "kind": "write",
+    "task": "Read a sign (str) then a count (u8). Write a !pure helper frame that puts count stars (*) on each side of the sign with no extra spaces. Have main call frame and print the finished sign.",
+    "source": "fn frame(sign: str, count: u8) -> str !pure {\n    let edge = text.repeat(\"*\", i64(count));\n    text.join([edge, sign, edge])\n}\n\nfn main(sign: str, count: u8) {\n    print(frame(sign, count))\n}\n",
+    "cases": [
+      [
+        [
+          "Open",
+          "2"
+        ],
+        "**Open**"
+      ],
+      [
+        [
+          "Sale today",
+          "0"
+        ],
+        "Sale today"
+      ],
+      [
+        [
+          "",
+          "3"
+        ],
+        "******"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtrotate",
+    "kind": "write",
+    "task": "Take a nonempty word (str). Move its first character to the end in a !pure helper rotate. Call rotate from main and print the result.",
+    "source": "fn rotate(word: str) -> str !pure {\n    let first = text.slice(word, 0, 1);\n    let rest = text.slice(word, 1, text.chars(word) - 1);\n    text.join([rest, first])\n}\n\nfn main(word: str) {\n    print(rotate(word))\n}\n",
+    "cases": [
+      [
+        [
+          "stop"
+        ],
+        "tops"
+      ],
+      [
+        [
+          "🌷abc"
+        ],
+        "abc🌷"
+      ],
+      [
+        [
+          "Z"
+        ],
+        "Z"
+      ]
+    ]
+  },
+  {
+    "id": "helptxttags",
+    "kind": "write",
+    "task": "Read a short post (str) and split it on ordinary spaces. From main call a !pure helper tags on the list of strings. Print the number it returns, counting only parts that start with # and have at least one more character.",
+    "source": "fn tags(parts: [str]) -> u32 !pure {\n    let mut count = 0;\n    for part in parts {\n        if text.starts_with(part, \"#\") && text.chars(part) > 1 {\n            count = count + 1;\n        }\n    }\n    count\n}\n\nfn main(post: str) {\n    let mut words: [str] = text.split(post, \" \");\n    print(tags(words))\n}\n",
+    "cases": [
+      [
+        [
+          "Walk #east  #home"
+        ],
+        "2"
+      ],
+      [
+        [
+          "A#1 #  "
+        ],
+        "0"
+      ],
+      [
+        [
+          "#月"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtsearch",
+    "kind": "write",
+    "task": "Read title (str) then term (str). Write a !pure helper mentions to check whether the title contains the term anywhere, ignoring ASCII case in both inputs. Call mentions from main and print true or false.",
+    "source": "fn mentions(title: str, term: str) -> bool !pure {\n    text.contains(text.lower(title), text.lower(term))\n}\n\nfn main(title: str, term: str) {\n    print(mentions(title, term))\n}\n",
+    "cases": [
+      [
+        [
+          "A Long Weekend",
+          "WeEk"
+        ],
+        "true"
+      ],
+      [
+        [
+          "Moonlight",
+          "NOON"
+        ],
+        "false"
+      ],
+      [
+        [
+          "CAFÉ",
+          "café"
+        ],
+        "false"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtquestions",
+    "kind": "write",
+    "task": "Take a message (str) and a reply (str) in that order. Write a !pure helper named asks to check whether a string ends with a question mark after trimming. Call asks twice in main. Print true or false for the message, then for the reply on a new line.",
+    "source": "fn asks(line: str) -> bool !pure {\n    text.ends_with(text.trim(line), \"?\")\n}\n\nfn main(message: str, reply: str) {\n    print(asks(message));\n    print(asks(reply))\n}\n",
+    "cases": [
+      [
+        [
+          " Ready?  ",
+          "Yes!"
+        ],
+        "true\nfalse"
+      ],
+      [
+        [
+          "What? Wait.",
+          "Now?\t"
+        ],
+        "false\ntrue"
+      ],
+      [
+        [
+          " Sure ",
+          ""
+        ],
+        "false\nfalse"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtreturntrip",
+    "kind": "write",
+    "task": "Read a trip (str) made of two stops separated by exactly one slash. Write a !pure helper back that splits the trip, trims both stops and returns them in reverse order with ' to ' between them. Call back from main and print the return trip.",
+    "source": "fn back(trip: str) -> str !pure {\n    let mut stops: [str] = text.split(trip, \"/\");\n    text.join([text.trim(stops[1]), \" to \", text.trim(stops[0])])\n}\n\nfn main(trip: str) {\n    print(back(trip))\n}\n",
+    "cases": [
+      [
+        [
+          "Hill/Lake"
+        ],
+        "Lake to Hill"
+      ],
+      [
+        [
+          " Bay View / Old Port "
+        ],
+        "Old Port to Bay View"
+      ],
+      [
+        [
+          "東京/京都"
+        ],
+        "京都 to 東京"
+      ]
+    ]
+  },
+  {
+    "id": "helptxttabs",
+    "kind": "write",
+    "task": "Read a short line (str) followed by width (u8). Write a !pure helper named expand to replace each tab with exactly width spaces. Have main call expand and print the resulting line.",
+    "source": "fn expand(line: str, width: u8) -> str !pure {\n    let spaces = text.repeat(\" \", i64(width));\n    text.replace(line, \"\\t\", spaces)\n}\n\nfn main(line: str, width: u8) {\n    print(expand(line, width))\n}\n",
+    "cases": [
+      [
+        [
+          "red\tblue",
+          "3"
+        ],
+        "red   blue"
+      ],
+      [
+        [
+          "a\t\tb",
+          "2"
+        ],
+        "a    b"
+      ],
+      [
+        [
+          "one two\tthree",
+          "0"
+        ],
+        "one twothree"
+      ]
+    ]
+  },
+  {
+    "id": "helptxtriddle",
+    "kind": "write",
+    "task": "Read a word (str) with at least two characters. Write a !pure helper clue that keeps the first and last characters and replaces each character between them with a dash. In main call clue and print the result.",
+    "source": "fn clue(word: str) -> str !pure {\n    let size = text.chars(word);\n    let first = text.slice(word, 0, 1);\n    let last = text.slice(word, size - 1, 1);\n    text.join([first, text.repeat(\"-\", size - 2), last])\n}\n\nfn main(word: str) {\n    print(clue(word))\n}\n",
+    "cases": [
+      [
+        [
+          "plum"
+        ],
+        "p--m"
+      ],
+      [
+        [
+          "ox"
+        ],
+        "ox"
+      ],
+      [
+        [
+          "caféine"
+        ],
+        "c-----e"
+      ]
+    ]
+  }
+]
