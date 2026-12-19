@@ -77,6 +77,20 @@ Keep direct LLVM emission, a public package registry and additional language imp
 
 ## 1. What to prove
 
+### Keep the language small
+
+Give each common task one obvious spelling. Keep the same syntax in hand-written and AI-generated programs. Require explicit conversions between text and numbers, a real boolean for conditions and a clear boundary around changes to state. Avoid aliases, hidden variables, automatic truthiness and multiple ways to call the same function. A single file needs no namespace, trait or project setup.
+
+**Proposed order after 0.4.0.** These are design goals. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
+
+1. Count a few orders with a range loop, a running total and a small list. Check empty ranges, bounds and overflow on native and WebAssembly. Add short-circuit boolean operations with familiar precedence.
+2. Group related functions under explicit namespaces. A cart total and an invoice total can share a name. Resolve each name at compile time. Reject ambiguous imports. Start without wildcard imports.
+3. Give a product record named fields for its name and price. Require all fields at construction. Add exact decimal money only with documented currency, rounding and overflow rules.
+4. Introduce traits only when two implementations need the same behavior. A delivery service might offer one operation to quote shipping. Prefer explicit implementations and compile-time selection. Reject missing or conflicting methods. Keep inheritance and implicit conversions out of the first version.
+5. Give agents a compact map of signatures, direct callers and related tests. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
+
+Review every new feature against a small example. Keep it only if it solves a common problem without creating competing spellings or surprising behavior.
+
 ### Language influences
 
 Use Rust’s ownership rules and checked conversions, Go’s integrated build and test tools, Python’s direct expression of routine operations, TypeScript’s local type inference and Erlang’s isolation of failed tasks as starting points. Compare each design choice with the simpler alternative on representative programs. Keep types explicit at public boundaries. Make diagnostics point to the original Blasto or imported source, including across generated wrappers. Ship a debugger mapping and a profiler example for one hot function before optimizing the syntax for brevity.

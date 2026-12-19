@@ -145,6 +145,8 @@ The development machine's Docker engine cannot enforce CPU limits. The command c
 
 ## Next work in the plan
 
+- [Keep syntax small](PLAN.md#keep-the-language-small). Prioritize collections, loops and simple conditions. Namespaces and records should remove ambiguity in larger projects. Introduce traits only for a concrete need. Test any change on both targets and keep the first program short.
+
 - Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
 - Check the repaired program in a browser. Add PHP fixtures for unsupported cases and document mismatches.

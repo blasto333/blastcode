@@ -81,7 +81,9 @@ try {
   assert.deepEqual(await run(), { schema: 1, id, rev, signature })
   assert.deepEqual(await run(offline), expected)
   assert.match(await run(offline, { plain: true }), /test seats\(3, 1\) == \?/)
-  for (const raw of ['{', reply().replace('{', '{"rev":"x",'), reply([]), reply([0]), reply(['0,\n2']),
+  // Deliberately repeat the top-level revision key in an otherwise valid reply.
+  const duplicateRevision = '{"rev":"x",' + reply().slice(1)
+  for (const raw of ['{', duplicateRevision, reply([]), reply([0]), reply(['0,\n2']),
     reply([...inputs, '5, 2']), reply(['x'.repeat(16384)]), JSON.stringify({ id, rev, inputs, want: '4' }),
     JSON.stringify({ id, rev, replace: '3, 1' })]) await run(offline, { raw, error: 'reply' })
   await run(offline, { raw: reply().replace(id, 'seats.body'), error: 'scope' })

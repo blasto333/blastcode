@@ -2,6 +2,8 @@
 
 **Build with AI. Run fast.** Ask for help with a bug and [watch a fix in 24 seconds](https://blasto.dev/#film). Your app can run on its own, even offline.
 
+We want the [language to stay small](PLAN.md#keep-the-language-small). One clear way to do a job makes code easier to learn and easier for AI to check. A first program should fit in one file. Larger projects can add structure when they need it.
+
 Imagine a cashier searching for a blue mug while the store’s internet connection is down. With the catalog on the laptop, the cashier should still see the right products and prices as they type. The store search is a goal for Blasto. The compiler and smaller examples are available today.
 
 ## What you can try today

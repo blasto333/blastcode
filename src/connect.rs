@@ -50,10 +50,11 @@ fn config(create: bool) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("set {var} to your home directory"))?;
     let dir = home.join(".blasto");
     if create {
-        let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
-        builder.mode(0o700);
-        if let Err(e) = builder.create(&dir) {
+        let created = fs::DirBuilder::new().mode(0o700).create(&dir);
+        #[cfg(not(unix))]
+        let created = fs::create_dir(&dir);
+        if let Err(e) = created {
             if e.kind() != io::ErrorKind::AlreadyExists {
                 return Err(format!("cannot create ~/.blasto: {e}"));
             }
