@@ -1,0 +1,1129 @@
+{
+  "session": 10,
+  "protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "branch": "codex/syntax-10",
+  "base": "main",
+  "compiler_and_data": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "arms": {
+    "dots": "start..stop",
+    "range": "range(start, stop)"
+  },
+  "semantics": "Both visit start through stop minus one. Empty when start >= stop. No inclusive loops.",
+  "selection": "All published open-model reading and writing exercise rows with an exclusive for range in source. Exclude missing source, inclusive and other constructs. Reject training matches by trimmed source or task. Use all selected writing tasks again for repair. Public pilot, no independent holdout.",
+  "suites": {
+    "blind-reading.json": {
+      "sha256": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 31,
+        "inclusive": 0
+      }
+    },
+    "blind-writing.json": {
+      "sha256": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 28,
+        "inclusive": 0
+      }
+    },
+    "cards-reading.json": {
+      "sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 29,
+        "inclusive": 1
+      }
+    },
+    "cards-writing.json": {
+      "sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 32,
+        "inclusive": 0
+      }
+    },
+    "compose-reading.json": {
+      "sha256": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 14,
+        "inclusive": 1
+      }
+    },
+    "compose-writing.json": {
+      "sha256": "4774832f749645d55d51ffed2b7f01ff17288409889fe2a412673ad83e8dd408",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    },
+    "focus-reading.json": {
+      "sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 30,
+        "inclusive": 1
+      }
+    },
+    "focus-writing.json": {
+      "sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 32,
+        "inclusive": 0
+      }
+    },
+    "fresh-reading-v2/reading.json": {
+      "sha256": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 29,
+        "inclusive": 1
+      }
+    },
+    "fresh-reading.json": {
+      "sha256": "357d2c72eb28a4c9f612134d72e3d791716e5ef29d5d3e4868d4e306a5242610",
+      "rows": 24,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 23,
+        "inclusive": 0
+      }
+    },
+    "fresh-writing-v2/tasks.json": {
+      "sha256": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 27,
+        "inclusive": 2
+      }
+    },
+    "fresh-writing.json": {
+      "sha256": "abd05b76a9e221cdbf9cb82b07996c58265dacf5fbfe30dac9647e0bc37dde98",
+      "rows": 16,
+      "excluded": {
+        "no_source": 16,
+        "no_range": 0,
+        "inclusive": 0
+      }
+    },
+    "header-writing.json": {
+      "sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 14,
+        "inclusive": 0
+      }
+    },
+    "holdout.json": {
+      "sha256": "ab15e3d2d86c210a05d62b196b183ba476d73eb2d8db5500d884187ab9ce92a6",
+      "rows": 8,
+      "excluded": {
+        "no_source": 8,
+        "no_range": 0,
+        "inclusive": 0
+      }
+    },
+    "labels-reading.json": {
+      "sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    },
+    "labels-writing.json": {
+      "sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "rows": 24,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 24,
+        "inclusive": 0
+      }
+    },
+    "mixed-reading.json": {
+      "sha256": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 30,
+        "inclusive": 1
+      }
+    },
+    "mixed-writing.json": {
+      "sha256": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 27,
+        "inclusive": 4
+      }
+    },
+    "paired-reading.json": {
+      "sha256": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 32,
+        "inclusive": 0
+      }
+    },
+    "paired-writing.json": {
+      "sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "rows": 32,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 32,
+        "inclusive": 0
+      }
+    },
+    "print-writing.json": {
+      "sha256": "8a994ad659eca591a03832cf30e2f04838ee556f5efffe7831faba4bef86d1fe",
+      "rows": 24,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 24,
+        "inclusive": 0
+      }
+    },
+    "probes.json": {
+      "sha256": "dcdecaf176087d3db0df9c6ecba8c9b5241d4aea1bfd52184d59c06961bb264b",
+      "rows": 4,
+      "excluded": {
+        "no_source": 4,
+        "no_range": 0,
+        "inclusive": 0
+      }
+    },
+    "reading.json": {
+      "sha256": "f75e3ab99cc1899a4b4f74d3d9928879604118baf57cc1d7c382fd36b4817b91",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    },
+    "spacing-writing.json": {
+      "sha256": "168b834c48e48442a4b4533a850b5f116dc747c083b369b1fafcd79da89679a7",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    },
+    "tasks.json": {
+      "sha256": "2b90912eae18727c4e632da2cf1163ea167cc728ed1c3706154d242d2faf67b1",
+      "rows": 12,
+      "excluded": {
+        "no_source": 12,
+        "no_range": 0,
+        "inclusive": 0
+      }
+    },
+    "text-transfer.json": {
+      "sha256": "10e560e829a7bf34d960cfb908496e88e65dff5c43baeed6b395aaddd22b8313",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    },
+    "text-writing.json": {
+      "sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+      "rows": 16,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 16,
+        "inclusive": 0
+      }
+    }
+  },
+  "items": {
+    "mural": {
+      "suite": "blind-reading.json",
+      "family": "accumulation",
+      "source": "4ffb738a24fc878aa47c56a3e0cca6a868dd65541dbfebaa7a550611a2bea925",
+      "inputs_and_expected": [
+        [
+          [
+            "3"
+          ],
+          "22"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "e9e9521b60e82aba1131066f8aff87564b7048d67e872488b188e43a1636eae5",
+          "range": "67172b8a04990aaec53509225a86da391a699bd67ab3c654608ab501e930de3a"
+        }
+      }
+    },
+    "photos": {
+      "suite": "cards-reading.json",
+      "family": "numbered lines",
+      "source": "912dea17dc156f8a77f89c41b582f13e7c09460d670f4f3358bdf5c0c02f94cb",
+      "inputs_and_expected": [
+        [
+          [
+            "2",
+            "4"
+          ],
+          "Photo 2\nPhoto 3"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "b44169ba6511be4fb98971bf1e6fd2f8cbe89b490c94ee8acc9a8933239abb12",
+          "range": "45180f531b00952a73fb5fd5ddb35b4dcbf17ebf5f80791511a0be3c0087139d"
+        }
+      }
+    },
+    "mail": {
+      "suite": "cards-reading.json",
+      "family": "indexed list",
+      "source": "7aab17c94c12b5240ade6b887444e2d6b50d0d09da1a2f1408aec0cf520f9269",
+      "inputs_and_expected": [
+        [
+          [
+            "Kai"
+          ],
+          "Jo\nLuz"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "218c247515931b2955c3cf2c9761e355c2c80b331f6f8f457cc3f746160625a1",
+          "range": "e3741a79a9846059bcbe48c6843c2dea668a11db596c181c8a72a9902f8f2948"
+        }
+      }
+    },
+    "cabletags": {
+      "suite": "compose-reading.json",
+      "family": "numbered lines",
+      "source": "a1599011e2f50a41dd76505ba59ff015cceb2a69933560a9ccd20ceac3992f8f",
+      "inputs_and_expected": [
+        [
+          [
+            "USB",
+            "4"
+          ],
+          "USB-4\nUSB-5"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "033f33277974641d9e6314185f108d3e95a8f609dcd826a10055b63a1d2245a1",
+          "range": "082de75322b506d16afe053a8c6000a175c07bf29eccbe6ef40c0496d118f46b"
+        }
+      }
+    },
+    "pantry": {
+      "suite": "focus-reading.json",
+      "family": "indexed list",
+      "source": "fd0f0bc63e61eb92fbac1baafcc471131b802569d8257bab1e3021051310aeec",
+      "inputs_and_expected": [
+        [
+          [
+            "2"
+          ],
+          "rice\noats"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "e688e9fe33c3c190a4eb0b5ba8a126a430498f65c08324db1c4d77da00298da5",
+          "range": "dcf55be99d521bcd4cb9870ec9b7dd8a69ead8510e4dca68ccbdeb8f0206b07b"
+        }
+      }
+    },
+    "rainchart": {
+      "suite": "fresh-reading-v2/reading.json",
+      "family": "indexed list",
+      "source": "744c9cccda148de55085d8c7d01c6a8fc13753eeb5c17ee4bb9f20f243788dd3",
+      "inputs_and_expected": [
+        [
+          [
+            "2"
+          ],
+          "Day 1 got 2 mm\nDay 3 got 4 mm"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "14c284527e4b1a86e0e6c7e17b344afc6bec0fd496e47ee1fe24b49c3e74f420",
+          "range": "3491527e660aaa49b8158e290f2b6995609bd8fa4e62d2d4b264fc1a713aee04"
+        }
+      }
+    },
+    "proofread": {
+      "suite": "fresh-reading-v2/reading.json",
+      "family": "numbered lines",
+      "source": "287f95b3c38f6162faf850b8e2f6c58517652569ec50745c93c3b9a9dc91dfed",
+      "inputs_and_expected": [
+        [
+          [
+            "3",
+            "3"
+          ],
+          "Checking\nFinished"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "9b73b37329f680897beb401d372c111fa2f8cc5ec78632eeb3cd4816f9b1c354",
+          "range": "8f119c5af1f293a7bfce8b567cfff0af7abe5b72639de6ba65755c0e16864fd6"
+        }
+      }
+    },
+    "relay": {
+      "suite": "fresh-reading.json",
+      "family": "accumulation",
+      "source": "6234a52a4bd7ad95feed9b87388c5f9d89e0ea86b6409c912777ebe54746759f",
+      "inputs_and_expected": [
+        [
+          [
+            "3"
+          ],
+          "17"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "2b70804442b6ce56f92016c0ac241c8b370786e0f91df1b5997e48cd267003d4",
+          "range": "6e3c52c91c265a5800895cbefc1ec03d906d9976e0a4ad0b2dd704bf6baf6209"
+        }
+      }
+    },
+    "signups": {
+      "suite": "mixed-reading.json",
+      "family": "numbered lines",
+      "source": "30aeefac7a4839795a6c78488a7fa955f704453d394a9651fad33bf21ef63ce7",
+      "inputs_and_expected": [
+        [
+          [
+            "Mia",
+            "true",
+            "2"
+          ],
+          "Mia\nGuest 1\nGuest 2"
+        ]
+      ],
+      "requests": {
+        "reading": {
+          "dots": "5f04766ad10627cd60fdd324969c89e9041ef42ea656988ba0b6c6747e2d0de5",
+          "range": "410c37e7a0eed6a524fdb9512c8be71c1cfe36fc8c4ff19a8256e5a2fbbd5b5d"
+        }
+      }
+    },
+    "checkpoints": {
+      "suite": "blind-writing.json",
+      "family": "numbered lines",
+      "source": "f7fabe74c9b38da964392dc4cbb70047128b8fda8d08050f3a714def4dd0e97b",
+      "inputs_and_expected": [
+        [
+          [
+            "1",
+            "4"
+          ],
+          "1\n2\n3\n4"
+        ],
+        [
+          [
+            "7",
+            "7"
+          ],
+          "7"
+        ],
+        [
+          [
+            "9",
+            "11"
+          ],
+          "9\n10\n11"
+        ],
+        [
+          [
+            "17",
+            "20"
+          ],
+          "17\n18\n19\n20"
+        ],
+        [
+          [
+            "3",
+            "9"
+          ],
+          "3\n4\n5\n6\n7\n8\n9"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "a17a7fb117950e7b6be1a42ad5d9e77991629657e62968b6b73b9034688684c6",
+          "range": "33dd0aec571817d1f400ec6d92284cc10a1c7b73f06f2cea7cfa89b58afde317"
+        },
+        "repair": {
+          "dots": "a9ae00c8faec5e3c6e09e852cacc1c07fc9b7fb80588237948aa17ba1572da15",
+          "range": "ef6ee3c817ed17ca9107c6cd1ff51f9aae14066c64bf25b3cf240c3ce28b6781"
+        }
+      }
+    },
+    "stamps": {
+      "suite": "blind-writing.json",
+      "family": "accumulation",
+      "source": "3adfb0a2cb115f12b0b24f784e7be1d07a54dd0f4b7cd1dc4e9aec9b9c7e1b54",
+      "inputs_and_expected": [
+        [
+          [
+            "0"
+          ],
+          "0"
+        ],
+        [
+          [
+            "1"
+          ],
+          "1"
+        ],
+        [
+          [
+            "2"
+          ],
+          "3"
+        ],
+        [
+          [
+            "8"
+          ],
+          "36"
+        ],
+        [
+          [
+            "37"
+          ],
+          "703"
+        ],
+        [
+          [
+            "100"
+          ],
+          "5050"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "49d60722ac854b8cd7e80006bf303f8f67c052843cdb6e0f5177a7b47815524e",
+          "range": "97f7e19150fe7f950224696479793a695a12d61bde4a02b3e05d20d169304259"
+        },
+        "repair": {
+          "dots": "5f38040fdb961cf86561f1023e54c5de5384bb33a0aa69f82488d4bfb98fda9f",
+          "range": "3c7c8e7b317922030d4429b7c5e8485e996dac42cd6529b1942eb343fd7beab4"
+        }
+      }
+    },
+    "payments": {
+      "suite": "blind-writing.json",
+      "family": "numbered lines",
+      "source": "e6dbdd6be76acef345cfb8970b7b59dc1116a26c5fde44dacce8e0953dcc346a",
+      "inputs_and_expected": [
+        [
+          [
+            "0",
+            "4"
+          ],
+          "0\n0\n0\n0"
+        ],
+        [
+          [
+            "5",
+            "3"
+          ],
+          "5\n10\n15"
+        ],
+        [
+          [
+            "73",
+            "1"
+          ],
+          "73"
+        ],
+        [
+          [
+            "12",
+            "6"
+          ],
+          "12\n24\n36\n48\n60\n72"
+        ],
+        [
+          [
+            "1000",
+            "2"
+          ],
+          "1000\n2000"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "7ade7f591dea4bea3196391ca61887817f94eeaec7e3217c189f36fb92deaecf",
+          "range": "2b95fe3efd5ec335d4eb6a2b76bcb83390971b91cd7339a7af41c4dc1cb51b3c"
+        },
+        "repair": {
+          "dots": "3d5f567197c832b37d322887066f7a05c163a7072e9159566d12e7e0a7710018",
+          "range": "cf40035374dbe2034af9feb4232f1bedb6d8b6970a18a2a8f2c3f5f447c8d9de"
+        }
+      }
+    },
+    "squares": {
+      "suite": "blind-writing.json",
+      "family": "numbered lines",
+      "source": "80ac187107f36990d2d60bf4f6e7aa47dc83665b923abf373676af9df429b9ae",
+      "inputs_and_expected": [
+        [
+          [
+            "1"
+          ],
+          "1"
+        ],
+        [
+          [
+            "2"
+          ],
+          "1\n4"
+        ],
+        [
+          [
+            "4"
+          ],
+          "1\n4\n9\n16"
+        ],
+        [
+          [
+            "7"
+          ],
+          "1\n4\n9\n16\n25\n36\n49"
+        ],
+        [
+          [
+            "12"
+          ],
+          "1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n121\n144"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "8b033438655968976e653cfdb47516f0124efed6584aa1ff2acc6e9843534d0e",
+          "range": "7e7249802f56f2f648e86d27a0aa9e8e7451c6684e167a1b6529daf34c469ef3"
+        },
+        "repair": {
+          "dots": "31efc30cf3843b4f55611a10ce8d1a26379711ccdcf896cd88be2ecb6f97ee10",
+          "range": "44be296feafad21387d9ef6dd25862bb8ea25ff6a896b4d617c74b4f4b78c187"
+        }
+      }
+    },
+    "chant": {
+      "suite": "fresh-writing-v2/tasks.json",
+      "family": "repeated text",
+      "source": "9a1c4c23668a573916366605f5f99f48b29d591830ebe1bd80a41e1777d0fc0b",
+      "inputs_and_expected": [
+        [
+          [
+            "Hi",
+            "Hey",
+            "0"
+          ],
+          "Bravo!"
+        ],
+        [
+          [
+            "Ready?",
+            "Yes",
+            "1"
+          ],
+          "Ready?\nYes\nBravo!"
+        ],
+        [
+          [
+            "Go",
+            "Blue",
+            "2"
+          ],
+          "Go\nBlue\nGo\nBlue\nBravo!"
+        ],
+        [
+          [
+            "All in",
+            "All in",
+            "3"
+          ],
+          "All in\nAll in\nAll in\nAll in\nAll in\nAll in\nBravo!"
+        ],
+        [
+          [
+            "Olé",
+            "Ha!",
+            "5"
+          ],
+          "Olé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nBravo!"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "1d93c12b4f6b621c8ed4a423448c197b0df779ea5b079a6ed0f506dba66f4d10",
+          "range": "6a6c2628c4c654456fef5bbe3cb9a897607f3872c3c641144f1bb7856bc2fcc1"
+        },
+        "repair": {
+          "dots": "28529091221fd1169c7277ae7a7b67bb215515ae8d5605a76a0f844bdd519533",
+          "range": "ada10c56e311381a533a92af80ff8876b69c570db61fd23ccd07e3ab82e8c47c"
+        }
+      }
+    },
+    "folds": {
+      "suite": "fresh-writing-v2/tasks.json",
+      "family": "accumulation",
+      "source": "673e5f04c683bc24ec52fa2e63d936cf6972317f474cde77d23d4b5e300ba0e7",
+      "inputs_and_expected": [
+        [
+          [
+            "0"
+          ],
+          "1"
+        ],
+        [
+          [
+            "1"
+          ],
+          "2"
+        ],
+        [
+          [
+            "2"
+          ],
+          "4"
+        ],
+        [
+          [
+            "5"
+          ],
+          "32"
+        ],
+        [
+          [
+            "8"
+          ],
+          "256"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "9eba55db175af89210a82a4ad8e0060993c85e5d2307f59684a534a153e6e749",
+          "range": "7649d79e8d6acb58fb4818113993fb50f8c0b752a075ae04bc56d76cebeb7f65"
+        },
+        "repair": {
+          "dots": "16d7aa5ca0ff8078f730a8fff92786adccb585c530a34c334a1cba363498bf06",
+          "range": "957f0d6efc8959da876919eb25796d0e4a24ed58eadd31a03080a1f05bdfb0d0"
+        }
+      }
+    },
+    "hatrow": {
+      "suite": "fresh-writing-v2/tasks.json",
+      "family": "indexed list",
+      "source": "0f85a1ab0c1c878e01c69a1c565a5fb7979395aa5824b0d60498b0238dc52065",
+      "inputs_and_expected": [
+        [
+          [
+            "tan"
+          ],
+          "1"
+        ],
+        [
+          [
+            "red"
+          ],
+          "2"
+        ],
+        [
+          [
+            "blue"
+          ],
+          "4"
+        ],
+        [
+          [
+            "pink"
+          ],
+          "5"
+        ],
+        [
+          [
+            "Tan"
+          ],
+          "0"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "ca49a6ecab8c3cc96fab04c92d41fa30cd9ef76bd8db50145110d4cc81ea351f",
+          "range": "bb873b2f3722706e4a3bad8cb0c63253ff6f7075acdc21b9d85db520b863480a"
+        },
+        "repair": {
+          "dots": "f9f11ff925582bf84af9c7c6f78ddf67ca21f0e9d076f8e492574a37149e01de",
+          "range": "fdd3d7f804c86966f5cb76de52de52e8658d73f2ea8130856002d659565751a3"
+        }
+      }
+    },
+    "reading": {
+      "suite": "header-writing.json",
+      "family": "accumulation",
+      "source": "7626215a2dacf7bea6487872e157055d84069226cc359ff5a9575a0adb6313f1",
+      "inputs_and_expected": [
+        [
+          [
+            "0",
+            "9"
+          ],
+          "0"
+        ],
+        [
+          [
+            "1",
+            "7"
+          ],
+          "7"
+        ],
+        [
+          [
+            "3",
+            "5"
+          ],
+          "18"
+        ],
+        [
+          [
+            "5",
+            "0"
+          ],
+          "10"
+        ],
+        [
+          [
+            "7",
+            "10"
+          ],
+          "91"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "f10d1238789dc55c19969a1c57c035aeab8de4cabda5a13db8f700ffd2e0290b",
+          "range": "6b650b598689adbc6360323f6fad6e5e8872c8e24fa562a3ff9a36860412a215"
+        },
+        "repair": {
+          "dots": "906e7ae97f7c0eb883e1e855e8dcc274907e028f5b931ce394e5600f6a5152d6",
+          "range": "49f0ecf79ec858dc5f3900ec8c7f919ac52ad0b10c97225e7e83d566b4c13cea"
+        }
+      }
+    },
+    "ferry": {
+      "suite": "header-writing.json",
+      "family": "numbered lines",
+      "source": "c87c3f9318d54bd8e5e188661453940c2c4177af91670e3da9ec9af8bc26ce21",
+      "inputs_and_expected": [
+        [
+          [
+            "0",
+            "Quay",
+            "1"
+          ],
+          "Quay 0"
+        ],
+        [
+          [
+            "45",
+            "North Pier",
+            "3"
+          ],
+          "North Pier 45\nNorth Pier 55\nNorth Pier 65"
+        ],
+        [
+          [
+            "12",
+            "Bay",
+            "2"
+          ],
+          "Bay 12\nBay 22"
+        ],
+        [
+          [
+            "60",
+            "Inlet",
+            "1"
+          ],
+          "Inlet 60"
+        ],
+        [
+          [
+            "7",
+            "Cove",
+            "4"
+          ],
+          "Cove 7\nCove 17\nCove 27\nCove 37"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "15fa9d584fb1afec4a6294475cde736f3086a466b93e82d5a8c3447c327b1710",
+          "range": "65e14334f57142e0cf5b7b48f23321fbef6217776f0cb17c2cf7f045232feab5"
+        },
+        "repair": {
+          "dots": "42680863a2406955e4c3470cae9e747882e85bc2cc83a1b526177469b4f9ff02",
+          "range": "311e9223bd6dc5db97ddc4aa80a1690a73e52ad532d0d1d88e8cdf0ebc7ca110"
+        }
+      }
+    },
+    "stickers": {
+      "suite": "mixed-writing.json",
+      "family": "repeated text",
+      "source": "0a00247416a12412422126022e3fb0f3bcb7adf196fa8c3a9456f0f0c17fe1fe",
+      "inputs_and_expected": [
+        [
+          [
+            "Lemon",
+            "1"
+          ],
+          "Lemon"
+        ],
+        [
+          [
+            "Mint",
+            "2"
+          ],
+          "Mint\nMint"
+        ],
+        [
+          [
+            "Lemon",
+            "3"
+          ],
+          "Lemon\nLemon\nLemon"
+        ],
+        [
+          [
+            "Red berry",
+            "2"
+          ],
+          "Red berry\nRed berry"
+        ],
+        [
+          [
+            "Fig",
+            "4"
+          ],
+          "Fig\nFig\nFig\nFig"
+        ]
+      ],
+      "requests": {
+        "writing": {
+          "dots": "3091eb19c1d94ba240024c05cbbed321768bd81968bd66be6e81b555ea166e58",
+          "range": "efa91ed9c842dacd3791f73eb8bf410b8765cb807231d2d1eef7fc7cf78ad3d2"
+        },
+        "repair": {
+          "dots": "fb017e7f847c4b6f5995f6137733258345705ad703735352bc6a5e8e23030df7",
+          "range": "3b56b490cfe4f067ff64f85d012bf9e416ec2b906231e23ff142a346eedafb86"
+        }
+      }
+    }
+  },
+  "skill_id_first_arm": [
+    [
+      "reading",
+      "mural",
+      "dots"
+    ],
+    [
+      "reading",
+      "photos",
+      "range"
+    ],
+    [
+      "reading",
+      "mail",
+      "dots"
+    ],
+    [
+      "reading",
+      "cabletags",
+      "range"
+    ],
+    [
+      "reading",
+      "pantry",
+      "dots"
+    ],
+    [
+      "reading",
+      "rainchart",
+      "range"
+    ],
+    [
+      "reading",
+      "proofread",
+      "dots"
+    ],
+    [
+      "reading",
+      "relay",
+      "range"
+    ],
+    [
+      "reading",
+      "signups",
+      "dots"
+    ],
+    [
+      "writing",
+      "checkpoints",
+      "range"
+    ],
+    [
+      "writing",
+      "stamps",
+      "dots"
+    ],
+    [
+      "writing",
+      "payments",
+      "range"
+    ],
+    [
+      "writing",
+      "squares",
+      "dots"
+    ],
+    [
+      "writing",
+      "chant",
+      "range"
+    ],
+    [
+      "writing",
+      "folds",
+      "dots"
+    ],
+    [
+      "writing",
+      "hatrow",
+      "range"
+    ],
+    [
+      "writing",
+      "reading",
+      "dots"
+    ],
+    [
+      "writing",
+      "ferry",
+      "range"
+    ],
+    [
+      "writing",
+      "stickers",
+      "dots"
+    ],
+    [
+      "repair",
+      "checkpoints",
+      "range"
+    ],
+    [
+      "repair",
+      "stamps",
+      "dots"
+    ],
+    [
+      "repair",
+      "payments",
+      "range"
+    ],
+    [
+      "repair",
+      "squares",
+      "dots"
+    ],
+    [
+      "repair",
+      "chant",
+      "range"
+    ],
+    [
+      "repair",
+      "folds",
+      "dots"
+    ],
+    [
+      "repair",
+      "hatrow",
+      "range"
+    ],
+    [
+      "repair",
+      "reading",
+      "dots"
+    ],
+    [
+      "repair",
+      "ferry",
+      "range"
+    ],
+    [
+      "repair",
+      "stickers",
+      "dots"
+    ]
+  ],
+  "hashes": "SHA-256 of file bytes, UTF-8 source, or sorted compact UTF-8 JSON request including both messages.",
+  "prompts": "plan.py payload() using contexts/reading.txt or short-v3.txt without its test and inclusive sentence. Only range spelling differs. Named inputs for reading. No hidden cases, answers or histories.",
+  "model": {
+    "name": "qwen2.5-coder-1.5b-instruct",
+    "quantization": "Q4_K_M",
+    "gguf": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "adapter": null,
+    "server": "llama.cpp b8076",
+    "archive": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "context": 4096,
+    "slots": 1,
+    "cpu_threads": 4,
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 96
+    },
+    "attempts": 1
+  },
+  "scoring": {
+    "all": "No retries or compiler corrections. Unfinished, unsafe or failed attempts count as failures. Report builds, successes, paired gains/losses by ID, Wilson 95% descriptive intervals and total prompt + completion tokens divided by successes per skill and arm.",
+    "reading": "Exact expected text with zero or one final LF. No other normalization.",
+    "code": "Remove one optional outer Markdown code fence and one optional final LF. Inspect before compiling. Validate dialect, lower to dots. Check, build and run offline in disposable isolation on Linux and WASI. Require matching main parameter names, types and order, no required helpers here, real requested range doing the work (inspect), all tests and exact stdout including LF on all saved inputs.",
+    "repair": "Replace only the first stop expression with BROKEN. Supply task and corrupted header only. Accept only that header line with a valid stop expression. Protect all other bytes, including start, body, signature and external cases. Splice on a copy and score as code. Separately count byte-exact restoration.",
+    "off_by_one": "For wrong predictions and runnable wrong programs, flag outputs matching the reference with stop shifted by +1 or -1 on a distinguishing input. Skip underflow and out-of-bounds variants. Record IDs and case indices by direction. These are symptoms. Separately flag attempted inclusive spelling.",
+    "edges": "Saved proofread is empty. Photos starts at 2. Checkpoints 7 through 7 and squares 1 are singletons. Also check photos 2..3 and 4..2 as non-model equivalence probes only."
+  },
+  "decision": "Defer first on incomplete or unsafe evidence. Otherwise keep dots if range has no net gain on any skill or regresses on at least two. Advance for independent confirmation only for net gains on at least two skills with no other net loss, safety regression or increase in off-by-one tasks. Otherwise defer. No remaining disjoint families or second pinned local model for a repeat. No claim of superiority or 26/32."
+}
