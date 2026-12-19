@@ -1,0 +1,295 @@
+{
+  "repeat_due": false,
+  "primary_pairs": 21,
+  "repair": {
+    "pairs": 21,
+    "function": {
+      "prompt": 7867,
+      "completion": 718,
+      "unfinished": 0,
+      "native": 21,
+      "wasi": 21,
+      "built": 21,
+      "inputs": 99,
+      "behavior": 19,
+      "disagreement": 0,
+      "collateral": 0,
+      "exact": 13,
+      "success": 19,
+      "tokens": 8585,
+      "wilson95": [
+        0.7109,
+        0.9735
+      ],
+      "tokens_per_success": 451.84,
+      "gate": {
+        "in bounds": 21
+      }
+    },
+    "expression": {
+      "prompt": 7867,
+      "completion": 529,
+      "unfinished": 0,
+      "native": 0,
+      "wasi": 0,
+      "built": 0,
+      "inputs": 0,
+      "behavior": 0,
+      "disagreement": 0,
+      "collateral": 12,
+      "exact": 0,
+      "success": 0,
+      "tokens": 8396,
+      "wilson95": [
+        0,
+        0.1546
+      ],
+      "tokens_per_success": null,
+      "gate": {
+        "extra function": 11,
+        "invalid syntax": 9,
+        "extra statement": 1
+      }
+    },
+    "paired": {
+      "success": {
+        "both": 0,
+        "neither": 2,
+        "gains": [],
+        "losses": [
+          "repair/cards:tiles",
+          "repair/cards:rides",
+          "repair/cards:bowls",
+          "repair/cards:receipt",
+          "repair/cards:bottles",
+          "repair/cards:rain",
+          "repair/focus:fence",
+          "repair/focus:tally",
+          "repair/focus:hiking",
+          "repair/focus:sail",
+          "repair/mixed:journey",
+          "repair/mixed:pencilcase",
+          "repair/mixed:gloves",
+          "repair/mixed:fare",
+          "repair/mixed:bestlap",
+          "repair/fresh:league",
+          "repair/fresh:woodshop",
+          "repair/fresh:daychange",
+          "repair/fresh:donations"
+        ],
+        "two_sided_sign_p": 3.814697265625e-06
+      },
+      "exact": {
+        "both": 0,
+        "neither": 8,
+        "gains": [],
+        "losses": [
+          "repair/cards:tiles",
+          "repair/cards:rides",
+          "repair/cards:receipt",
+          "repair/cards:bottles",
+          "repair/focus:fence",
+          "repair/focus:tally",
+          "repair/focus:hiking",
+          "repair/mixed:journey",
+          "repair/mixed:pencilcase",
+          "repair/mixed:gloves",
+          "repair/fresh:league",
+          "repair/fresh:woodshop",
+          "repair/fresh:daychange"
+        ],
+        "two_sided_sign_p": 0.000244140625
+      },
+      "collateral": {
+        "both": 0,
+        "neither": 9,
+        "gains": [
+          "repair/cards:tiles",
+          "repair/cards:rides",
+          "repair/cards:receipt",
+          "repair/cards:bottles",
+          "repair/focus:fence",
+          "repair/focus:tally",
+          "repair/focus:elevator",
+          "repair/focus:sail",
+          "repair/mixed:pencilcase",
+          "repair/mixed:fare",
+          "repair/fresh:league",
+          "repair/fresh:donations"
+        ],
+        "losses": [],
+        "two_sided_sign_p": 0.00048828125
+      },
+      "built": {
+        "both": 0,
+        "neither": 0,
+        "gains": [],
+        "losses": [
+          "repair/cards:tiles",
+          "repair/cards:rides",
+          "repair/cards:bowls",
+          "repair/cards:receipt",
+          "repair/cards:bottles",
+          "repair/cards:rain",
+          "repair/focus:fence",
+          "repair/focus:tally",
+          "repair/focus:hiking",
+          "repair/focus:elevator",
+          "repair/focus:sail",
+          "repair/mixed:journey",
+          "repair/mixed:pencilcase",
+          "repair/mixed:gloves",
+          "repair/mixed:fare",
+          "repair/mixed:bestlap",
+          "repair/mixed:seedpackets",
+          "repair/fresh:league",
+          "repair/fresh:woodshop",
+          "repair/fresh:daychange",
+          "repair/fresh:donations"
+        ],
+        "two_sided_sign_p": 9.5367431640625e-07
+      },
+      "behavior": {
+        "both": 0,
+        "neither": 2,
+        "gains": [],
+        "losses": [
+          "repair/cards:tiles",
+          "repair/cards:rides",
+          "repair/cards:bowls",
+          "repair/cards:receipt",
+          "repair/cards:bottles",
+          "repair/cards:rain",
+          "repair/focus:fence",
+          "repair/focus:tally",
+          "repair/focus:hiking",
+          "repair/focus:sail",
+          "repair/mixed:journey",
+          "repair/mixed:pencilcase",
+          "repair/mixed:gloves",
+          "repair/mixed:fare",
+          "repair/mixed:bestlap",
+          "repair/fresh:league",
+          "repair/fresh:woodshop",
+          "repair/fresh:daychange",
+          "repair/fresh:donations"
+        ],
+        "two_sided_sign_p": 3.814697265625e-06
+      }
+    },
+    "families": {
+      "arithmetic": {
+        "pairs": 11,
+        "function": 10,
+        "expression": 0
+      },
+      "number choice": {
+        "pairs": 5,
+        "function": 4,
+        "expression": 0
+      },
+      "predicate": {
+        "pairs": 3,
+        "function": 3,
+        "expression": 0
+      },
+      "threshold label": {
+        "pairs": 2,
+        "function": 2,
+        "expression": 0
+      }
+    },
+    "compiler_only_fixes": 0,
+    "without_league": {
+      "function": 18,
+      "expression": 0
+    },
+    "by_id": {
+      "repair/cards:tiles": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/cards:rides": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/cards:bowls": {
+        "function": "behavior",
+        "expression": "invalid syntax"
+      },
+      "repair/cards:receipt": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/cards:bottles": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/cards:rain": {
+        "function": "behavior",
+        "expression": "invalid syntax"
+      },
+      "repair/focus:fence": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/focus:tally": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/focus:hiking": {
+        "function": "exact",
+        "expression": "invalid syntax"
+      },
+      "repair/focus:elevator": {
+        "function": "wrong output or failed run",
+        "expression": "extra statement"
+      },
+      "repair/focus:sail": {
+        "function": "behavior",
+        "expression": "extra function"
+      },
+      "repair/mixed:journey": {
+        "function": "exact",
+        "expression": "invalid syntax"
+      },
+      "repair/mixed:pencilcase": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/mixed:gloves": {
+        "function": "exact",
+        "expression": "invalid syntax"
+      },
+      "repair/mixed:fare": {
+        "function": "behavior",
+        "expression": "extra function"
+      },
+      "repair/mixed:bestlap": {
+        "function": "behavior",
+        "expression": "invalid syntax"
+      },
+      "repair/mixed:seedpackets": {
+        "function": "wrong output or failed run",
+        "expression": "invalid syntax"
+      },
+      "repair/fresh:league": {
+        "function": "exact",
+        "expression": "extra function"
+      },
+      "repair/fresh:woodshop": {
+        "function": "exact",
+        "expression": "invalid syntax"
+      },
+      "repair/fresh:daychange": {
+        "function": "exact",
+        "expression": "invalid syntax"
+      },
+      "repair/fresh:donations": {
+        "function": "behavior",
+        "expression": "extra function"
+      }
+    }
+  },
+  "protocol_sha256": "40cab9a5600da711696e7856ebb2e6b04c4c5a3a94b3e76639ab9907200d388f"
+}
