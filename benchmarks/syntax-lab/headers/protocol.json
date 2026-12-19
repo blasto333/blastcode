@@ -1,0 +1,165 @@
+{
+  "goal": "Can fixed function declarations from the brief help small models write working helper programs?",
+  "branch": "codex/syntax-headers",
+  "base": "dac584fbe7171dfe3404a7cc057859ced93ba327",
+  "compiler": "6f5de05a8d5d25ccc06775b45faee0e61cfea826",
+  "binary_sha256": "8caa405c5cd37a0510422679f72de558111a7f8647b3e8a29f24e7616de9fbba",
+  "controls": {
+    "commit": "272137371f8747c57302862dd5c41de11fd05b03",
+    "directory": "benchmarks/syntax-lab/return",
+    "qwen": "95259db89e6f3363c201d41914d6725b3046f5124d5505ba3c38dc9fa38e7fd2",
+    "smol": "7afbe7b518433e7b2b5d64a121a4eeae08913677364f698b1fda959c8db435c2"
+  },
+  "selection": "Reused public writing tasks from the return trial, all 16 helpers with the original spelling. The first eight are focus, the second eight fresh-v2. Count league and tally as related. No new test, training, reading or repair results.",
+  "local": {
+    "runtime": "llama.cpp b8076, one slot, 4096 context, 4 CPU threads, no adapter, Q4_K_M",
+    "server_archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "qwen": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "smol": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33"
+  },
+  "intervention": "Use the original free replies without resampling. Rebuild each original request. For each model, add only the grammar field from the first two task sentences. Require both fixed declarations in either order with balanced blocks. No fence, extra function or separate test. Body logic and calls remain free. One fresh answer, no retries. Same limits and scoring. Model and fixture order follow this manifest.",
+  "review": "Manually inspect each answer. Execute reviewed Blasto only in disposable offline isolation, bounded resources, no secrets, no repository. Use the same compiler for both arms. Never execute a reply in CI.",
+  "scoring": "Remove at most one complete outer Markdown fence per open-model/score.py. Report builds and main input types, helper declaration, all five native and WASI outcomes, and finished replies separately. Complete requires all five outcomes on both targets, correct signatures, any included tests, and actual calls using the requested inputs in order with the result printed. Count truncation and all failures. No retries or compiler suggestions. Report paired changes, token counts including failures and each model separately.",
+  "decision": "Advance for a new independent trial only if both models gain complete programs with no target disagreements. Otherwise defer. Do not change default behavior. Compare by suite and report any losses. A reused exercise cannot demonstrate generalization.",
+  "pins": {
+    "fixtures": {
+      "focus-writing.json": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+      "contexts/cards.txt": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c"
+    },
+    "requests": {
+      "qwen": {
+        "focus-writing.json-fence": {
+          "free": "c777c1abf6791606c290bb9fcf49519bebe43b905ffa223dd6f2f5c33e9170d2",
+          "headers": "5f725503715445adfedf1249fd13641c186dfc24c123e3305ad9351bf4c22fae"
+        },
+        "focus-writing.json-tally": {
+          "free": "5e375de66e26b181c2e55414cad7d1c61b255986b276860594ecf7c6d0cdfc78",
+          "headers": "344eb09d189673276c4970fe603d40d2ddfcc28c389fdd3cc2af22720ab49e92"
+        },
+        "focus-writing.json-birdcall": {
+          "free": "5c56397796060f2ca060bde0e2bca53e322360d288defce30cef4102d16d35a6",
+          "headers": "22f691d0c62d4e9e0780294bd46d118f7759bc17a11855b98035b4552d471809"
+        },
+        "focus-writing.json-attic": {
+          "free": "1baf08c803ea8322ec51732a0b8b445c959a413e75cd672c0beee36678db966c",
+          "headers": "658d8daa85446daded87ab131f135d48b318917be0d087fcde53b1a6b0fef36c"
+        },
+        "focus-writing.json-hiking": {
+          "free": "b073c2c672965132a9ab1557d2462972f47de63cf0fae0e461f40c5847e5c00f",
+          "headers": "0001ca0582a4dae71bd7d73ce13481d00882973d90e0b1c0f385b708b5352339"
+        },
+        "focus-writing.json-elevator": {
+          "free": "21d6448593b536cc23210582174befa65bbb2eb65c70bad13efac54b615d786b",
+          "headers": "8649f02e429aca416fa7db769f88a93be21ed04ae427375be17ee35fe3ab40e1"
+        },
+        "focus-writing.json-fabric": {
+          "free": "d590cf037ef3cccaf215c6be1e5b17928d4c768a0d395667ec8c2e37c2474634",
+          "headers": "e28ba6d9f5cfa9623592f2094ac232ac802d61b5dca7de77369eb396a693f790"
+        },
+        "focus-writing.json-sail": {
+          "free": "71e82e324749bead55d462956462ccc77ee03e71723c288a334b8d4d81b54bc9",
+          "headers": "fc890e67e43dfa59a732265e61869888d2b7dda68f6435ab5d3398721c3b221b"
+        },
+        "fresh-writing-v2-league": {
+          "free": "7c0567da9d68eb0e2636482328f1375e91d8f884b5f66e19390dbc053ed50351",
+          "headers": "166e5b2ce76c71aabb80dd000b2d3de8fde62853c42ca73fa3bf2b1c070e71dc"
+        },
+        "fresh-writing-v2-woodshop": {
+          "free": "f548fbb2061fc13cd5a2512732347229fc7e44ef291c3df3cf551b1951fc1729",
+          "headers": "964004db2fcded07d5966b203707273803eedf8f49e9637ac6110b5fe3b77c95"
+        },
+        "fresh-writing-v2-daychange": {
+          "free": "724181ad85c5f66e54c6ae4d799bb6f0b9a7b18046304c3a69f9aa48094492f8",
+          "headers": "69a6c80374ea4be5b202748d02cdbb82146ce12522ea31d837d6b8c3a0f94d96"
+        },
+        "fresh-writing-v2-billboard": {
+          "free": "1c67699295b382709d170c0537500dda02048a39b0d4e6aae359be9e087586f2",
+          "headers": "c10246241a556c04f36c5be1e971cea0703322296355580d47e4c6d86554e2ca"
+        },
+        "fresh-writing-v2-coinflip": {
+          "free": "a2385c15835ed58a00fd5984e8325c102667d1aa89b143b684a51fedf5941adc",
+          "headers": "eba8a14508da920796a8a3940d2f1f2a52d944ab237fe410105d2b8d68e3dedb"
+        },
+        "fresh-writing-v2-crossword": {
+          "free": "569de7031ef3ee8970d9b8b2f26edf003f38f90a5d72755389ea95c7db653e3a",
+          "headers": "66274d0ef1a6798e0533aca3232164a91370d798039597c46ae6313089244f49"
+        },
+        "fresh-writing-v2-donations": {
+          "free": "426281409e3d849c435d7cc8901382b46bb7c0df8803665947b510b6886abfb4",
+          "headers": "724f044fd72b6a05629f5f4d82196382ce1285781ed15a53b8e49927bd8b6ceb"
+        },
+        "fresh-writing-v2-birdcall": {
+          "free": "921da8f341f47609dd69f488a9e249ec3695cf7bb99b43b4d179c6320ba9363c",
+          "headers": "011c76b1627b5bfd7e08df25bd0f6e0343953c981f4387f471e8d13c53d6f3e4"
+        }
+      },
+      "smol": {
+        "focus-writing.json-fence": {
+          "free": "9ad879c74e134b7d76a89fed6a2271ec8d719a51d8f376550c6d84bc31dc3b5d",
+          "headers": "8f78eddd1ce3478eba04126b2312228dc31c5ad8c2ad079ffa79057aba21dec1"
+        },
+        "focus-writing.json-tally": {
+          "free": "efa82ea2c0757596cc6c1c7b760e6455b2e68c014c9f728372e914ffe9f6ce69",
+          "headers": "22b1dec49eb39a074e8b7edf450b4310e8aa8f4ef3e0c217b3c16482f0c4cf93"
+        },
+        "focus-writing.json-birdcall": {
+          "free": "41dcbe47944cb1c0d2e03603f42af9d63d6cf58ba2a7fb1fea5b5212fc45dd1d",
+          "headers": "358a0a33d9c48f756060870a7c1ca4a3d904fed32bc7a128bc995a502505f644"
+        },
+        "focus-writing.json-attic": {
+          "free": "f72f2e8d319fa833f818fce7880c43db2f6f80af60c56f4ecd65b40cefbb3ab0",
+          "headers": "2d52553858e8437ef23b19c66961661abde8a60040298d0b111a206b281783eb"
+        },
+        "focus-writing.json-hiking": {
+          "free": "fb40adac5a4163a079aee276c1861e032117f81d85abdaa82c425b70b91eb87b",
+          "headers": "54d77983254d675ffb9b75426b1774f3cb38def39156a68fcecad90ed7470669"
+        },
+        "focus-writing.json-elevator": {
+          "free": "628bf217854bb3d6af87b9189c468b362cb155602b4c18840922ba3c3c137624",
+          "headers": "04d0b74d2ae5860e1e44fb09d0bd4bfac563523e0db809abb75d885451da9b1a"
+        },
+        "focus-writing.json-fabric": {
+          "free": "5a21985b0a2e9eac6a184a9909624e9da0503cc5a19af51975aedd91061fb62c",
+          "headers": "652ef0c3dac79fd133b8b46dc58a18662e2641487caf08cfa043638d8c3048bf"
+        },
+        "focus-writing.json-sail": {
+          "free": "8fb27ee7255f06f9ea0b174793137ac9909d3b300b4a7a841d008f90559f09ac",
+          "headers": "febca8bec7340e49cbe6fc5599315e105e31e4793825dabeaf0c3fba45a27317"
+        },
+        "fresh-writing-v2-league": {
+          "free": "e43f9e333288e270d213d5819d38a46b9c3e39d51c3e2f5760725b9349025343",
+          "headers": "21d2d77710ec9197bad4cf5b3f6edd2ac27ce3e1dc4a50b32aa0c6784ba41f1d"
+        },
+        "fresh-writing-v2-woodshop": {
+          "free": "3bd85f8d29e92d49ecb365588c7d7d325d376aac5b3dd20c8fd6be4c09ad0a32",
+          "headers": "2c5425f515987ca4080fced802e929cee1d766d57593a7449719678d61666aa2"
+        },
+        "fresh-writing-v2-daychange": {
+          "free": "e29a7a8df7261fa4390865bba33740e14837e3989407845522cb8d0c87970126",
+          "headers": "264a929a1860a3b0dacb778c518a9f08b450c69d43859ffde6417258dc52f1bb"
+        },
+        "fresh-writing-v2-billboard": {
+          "free": "798892ce6b2264d7408d9155684ebe08c2fe1cbf149521b08f83df84680678b6",
+          "headers": "3235979593210bc2d738fc79d5899577c45edb27b702aed43a99cf2226f4e569"
+        },
+        "fresh-writing-v2-coinflip": {
+          "free": "8cd7e2d82216c06905cd979aad14ddfadd85604f675fb195a4f547cee10506f5",
+          "headers": "1f01fb37bbf3fcf434f91124342d8b6470b33261d017f33377bb199016b4b63f"
+        },
+        "fresh-writing-v2-crossword": {
+          "free": "f4012b42ec18f58b0d9969085db6289d133eb42c24abc37838d4d9d2c5c0126b",
+          "headers": "c5ba911f0649bc345c54f9e65a93c0a024ab6dd6bc9e3beaf144aeb9bb309b25"
+        },
+        "fresh-writing-v2-donations": {
+          "free": "fe7e5f9120ddb98a39fd34447dd509773e68902e2bff238b177b2d7fa603bcf7",
+          "headers": "d14f20ce03c7c5155329655e181d7e82f8fe74cac873632d2be7133f1f340606"
+        },
+        "fresh-writing-v2-birdcall": {
+          "free": "def02c7a616b60e3cb1ac059bbc912c95948c0615b303847286f07ff9e678508",
+          "headers": "2481b888df4fae0c7ebd636de37b68a15d07df16cb4831be1db98dd143437547"
+        }
+      }
+    }
+  }
+}
