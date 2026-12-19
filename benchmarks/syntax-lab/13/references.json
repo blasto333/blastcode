@@ -1,0 +1,7 @@
+{
+  "pairs": 64,
+  "inputs_per_arm_per_target": 192,
+  "cross_rejections": 128,
+  "damaged_rejections": 64,
+  "paired_runs_sha256": "9b24f8a096adaeaf17d6e67ac45402dba30d1be1a125dc6eb0b777afbe50a36c"
+}

@@ -1,15 +1,15 @@
-# Session 13 · Function result types
+# Session 13 · First paired measurements
 
-This freezes the comparison before local inference. [protocol.json](protocol.json)
-pins each pair, input file, request, expected behavior and scoring rule under
-[the shared protocol](https://github.com/blasto333/blasto/blob/56f31debff0de19be12265c1f33cfac3e9c2ea23/benchmarks/syntax-lab/README.md).
-The 32 reading programs also supply the damaged copies. The 32 writing
-requests are separate. These are public exercises in seven related families.
+Reading scored **15/32 for arrow and 14/32 for colon**. Both got 14 right
+and missed 17. The only change was cards/race. Arrow predicted `3 seconds`
+and colon dropped the unit. Neither reached 26/32. The one discordant
+pair gives a two-sided exact sign test of p = 1. Writing, repair and final
+review are still in progress.
 
-The alternative is a private compiler export. Only the function result
-separator and its display in signatures change. The stock syntax checks
-passed on Linux and WASI. The two parsers rejected opposite and mixed
-spellings and emitted identical Rust across five fixture pairs.
-
-Run `python3 -I benchmarks/syntax-lab/13/study.py` to verify the freeze offline.
-Measurements, execution checks and independent review are pending.
+[The first results](results.json) use the [frozen protocol](protocol.json)
+from [8d130fe](https://github.com/blasto333/blasto/commit/8d130fec42f3ac3a9a2981a8b375ff346f8caec3).
+Recompute them without running model code from this directory with
+`python3 -I report.py --reading-only`. All 64 pairs of original programs
+passed their saved inputs on native Linux and WASI. Both parsers
+rejected the opposite spelling and the damaged copies. The [reference
+checks](references.json) cover 768 runs.

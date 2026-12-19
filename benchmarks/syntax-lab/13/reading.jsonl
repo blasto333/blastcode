@@ -1,0 +1,64 @@
+{"arm":"arrow","completion":4,"finish":"stop","key":"reading/cards/concert","prompt":276,"request":"6bb1488c45a3e57ac2999aa1be8dfc53f6b3487e5f58487ab3a310a7bd595a41","text":"false\ntrue"}
+{"arm":"colon","completion":4,"finish":"stop","key":"reading/cards/concert","prompt":275,"request":"479cccac6f05c1cc8195693c10a4b8e8729db85ba3d5615e1d442fc42fb3d5bb","text":"false\ntrue"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/cards/garden","prompt":297,"request":"4ed311ce9e3c0a3fbc0d3e3c3189e67c15156accca07f52cd3ba3eb454288520","text":"10"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/cards/garden","prompt":296,"request":"3fe337962e084125ab44a3167a142e35ec33222d62871ae1c794ac612492e03b","text":"10"}
+{"arm":"arrow","completion":4,"finish":"stop","key":"reading/cards/nickname","prompt":267,"request":"c8d536514fc2d06bee8ef808733c8d74cf2a63707ba388babe132452820a58ef","text":"[Tom]"}
+{"arm":"colon","completion":4,"finish":"stop","key":"reading/cards/nickname","prompt":266,"request":"309fb72ce041712cbfb996ed2bff68ca758f46771fa62e682319b542db7e8f52","text":"[Tom]"}
+{"arm":"arrow","completion":6,"finish":"stop","key":"reading/cards/packing","prompt":308,"request":"dd4b4b29cc2202d3705e5d59cc1587f683dfd466f35414dd439937d3d9551eea","text":"5 boxes\n2 spare"}
+{"arm":"colon","completion":6,"finish":"stop","key":"reading/cards/packing","prompt":307,"request":"796f6e238e0e1b979f69c2cbc22fc0825606ac78fa6dee7528097f1f8902ec02","text":"5 boxes\n2 spare"}
+{"arm":"arrow","completion":7,"finish":"stop","key":"reading/cards/podium","prompt":315,"request":"2fe5bc9806cd358edb740dbf6dcd9ca78abb27ff2efcba3d45f9effd560978db","text":"Ari\n2. Ari"}
+{"arm":"colon","completion":8,"finish":"stop","key":"reading/cards/podium","prompt":314,"request":"96df055778a2856fb2ea54d2b2ff678376324d9783d1899e14f058ea0de03eed","text":"1. Ari\n2. Ari"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/cards/race","prompt":298,"request":"10eebc76e06a726e6f58fbeeb4835dd6e5133437a83ab0ff7666e4cd6207ee02","text":"3 seconds"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/cards/race","prompt":297,"request":"20b4ae9cefcabd077d03d32cb43b6da6a72b26819e2695cdf8b7c45da7566347","text":"3"}
+{"arm":"arrow","completion":10,"finish":"stop","key":"reading/cards/relay","prompt":288,"request":"4be00395cfe3b52741fa7295c46c75b844927043ea1eaf65c522cd4bdb8fffd3","text":"Omar then Bea\nBea then Omar"}
+{"arm":"colon","completion":10,"finish":"stop","key":"reading/cards/relay","prompt":287,"request":"34ffb627bc8dc0c5e8b3144d1381524d5d73a274d260aa1a2dade3709021d2ac","text":"Omar then Bea\nBea then Omar"}
+{"arm":"arrow","completion":2,"finish":"stop","key":"reading/cards/shelves","prompt":292,"request":"a96560717791a608109561a57ff11b61f78d2d86f1fa9d73cdfb050ff8377bea","text":"4"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/cards/shelves","prompt":290,"request":"78eab7783505e78b20d20d978d707c6dd4f29a7e650410f1726cd2c455f2d270","text":"4"}
+{"arm":"arrow","completion":7,"finish":"stop","key":"reading/focus/bakery","prompt":284,"request":"f8b14012dcc0602f69d6307fd14f2013ebd76b6e995da141062c1802dd19182b","text":"Muffin\n6 left"}
+{"arm":"colon","completion":7,"finish":"stop","key":"reading/focus/bakery","prompt":283,"request":"d8f4abe1af49352a84e87bff99091246034c62e9fd9e47f4c7ef8b8c17a6c055","text":"Muffin\n6 left"}
+{"arm":"arrow","completion":5,"finish":"stop","key":"reading/focus/bridge","prompt":286,"request":"bbcabafd5a11d13313d49fbd131c2ab435d2a26ae509e792e2c8f863fa2cc8b8","text":"4\n10"}
+{"arm":"colon","completion":5,"finish":"stop","key":"reading/focus/bridge","prompt":285,"request":"d8050e2277dfa9dae3ba81af37c4cb98c6668e2c974d18e2d81148a27eafeb78","text":"4\n10"}
+{"arm":"arrow","completion":6,"finish":"stop","key":"reading/focus/dimmer","prompt":279,"request":"c8919378c0e706ec67ac944b931bf634329605d93ef32bce1cd217096640b055","text":"12\n10"}
+{"arm":"colon","completion":6,"finish":"stop","key":"reading/focus/dimmer","prompt":278,"request":"ba2018ba826b8f19f3fef558a324da0047f6b9b42372d8d5876240e66e4708b5","text":"12\n10"}
+{"arm":"arrow","completion":5,"finish":"stop","key":"reading/focus/flight","prompt":286,"request":"1e493a2821f70c9e954859c372b5882af13f6749e1abdb55f33d406621031bcf","text":"SKY\n9"}
+{"arm":"colon","completion":5,"finish":"stop","key":"reading/focus/flight","prompt":285,"request":"c90042d3be46691a5e2474fc218ffa1bb201ab1c77d6d8a3b6ebc8311a03ca89","text":"SKY\n9"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/focus/medal","prompt":263,"request":"cf9d550196ce6beed881213482f8d1e3cc470c4f45d5d9098103761a5090158c","text":"Ivy"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/focus/medal","prompt":262,"request":"a23f96cc89630ac07d139696077bbe32ae0527a8979b03c76dccb496d3d1567d","text":"Ivy"}
+{"arm":"arrow","completion":4,"finish":"stop","key":"reading/focus/race","prompt":286,"request":"41ef1c1f5086f486e0d077e8438cfee4205f70fa1f5ba099698ee185d75c7b3c","text":"true\nfalse"}
+{"arm":"colon","completion":4,"finish":"stop","key":"reading/focus/race","prompt":285,"request":"db4710e048baab54c4d7c7120da0effbd4a02851e0c35cfa24cabb302f94eafa","text":"true\nfalse"}
+{"arm":"arrow","completion":2,"finish":"stop","key":"reading/focus/tide","prompt":287,"request":"14c72cd2d279b8cadbf5d6eecfcfbd250b1264a62296dfa8a4a98222812c4889","text":"4"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/focus/tide","prompt":286,"request":"189a439ff16764daba64e6358b975cf03d4afbfc2b5aca7f509b541a418e9c86","text":"4"}
+{"arm":"arrow","completion":2,"finish":"stop","key":"reading/focus/window","prompt":287,"request":"7d0b6f65eae95864b209f9409dcb395848ccc280bcb70dc0203e462f43941c03","text":"8"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/focus/window","prompt":286,"request":"5e8565233c2c709163c1c3af2a0c4e9b685d3693984af2c78b2c6d1c9d399041","text":"8"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/mixed/bikes","prompt":266,"request":"a5e5e9d7714fe25a3e6046a5890f7de48eb5a212816e250d82ff289650422602","text":"10"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/mixed/bikes","prompt":265,"request":"323a9ca6339d747116fa1f03c4798017d5279f53e32e773316899e31d25608b7","text":"10"}
+{"arm":"arrow","completion":13,"finish":"stop","key":"reading/mixed/choir","prompt":320,"request":"ce028f2aa002d719599749b0e746fe6b04a40181a554d6299db2832e24f9a460","text":"Chorus: 12\nTotal: 14"}
+{"arm":"colon","completion":13,"finish":"stop","key":"reading/mixed/choir","prompt":319,"request":"591dddf72eaf3ae47dee7fa402fb35d1d3b546d9751a2671a0cdcd565e28d5a1","text":"Chorus: 12\nTotal: 14"}
+{"arm":"arrow","completion":6,"finish":"stop","key":"reading/mixed/library","prompt":296,"request":"d77fb3059ca01c6b17229f2ff197fcae0843763a128829e929ccd692ec6c549f","text":"Nia, please renew"}
+{"arm":"colon","completion":6,"finish":"stop","key":"reading/mixed/library","prompt":295,"request":"adccee1eeba549bc06ac67e9f1e5cadc254526a2c440d5cae25269e59b10543c","text":"Nia, please renew"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/mixed/outing","prompt":308,"request":"cc3a921a9d3b56ef1cc2418db32cfbbe29b8dca3dd669b582a28155398f166e2","text":"48"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/mixed/outing","prompt":306,"request":"b5c9d09b0bfeb490bcdc4802bb3130d1730a8096a31e4a783f81d0b9eb5178f6","text":"48"}
+{"arm":"arrow","completion":2,"finish":"stop","key":"reading/mixed/palette","prompt":278,"request":"241fa74607e5484823db4d3c2bf8aef420f81a7c2600dd3634479b0e12bfb22e","text":"true"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/mixed/palette","prompt":277,"request":"91c67f2368e30465f6a9c36b90939c42353d58dd6712cd4f9e8326e30878239b","text":"true"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/mixed/picnic","prompt":325,"request":"bd8572f1b89c5d973c5856973c6280681c269f144e0bb718ed1be1b329d9a45f","text":"6 slices"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/mixed/picnic","prompt":323,"request":"3eebc06aec6a82b7f61b566cfaaf6092c7d2ebb30a46cf5adae93425d9a17a62","text":"6 slices"}
+{"arm":"arrow","completion":7,"finish":"stop","key":"reading/mixed/rental","prompt":298,"request":"8e4f4cc0c975a7a9aeebd60b2100dff3bb69231cb7b7a325004857699d12241e","text":"Boat\nReturn by sunset"}
+{"arm":"colon","completion":7,"finish":"stop","key":"reading/mixed/rental","prompt":297,"request":"2462e96a39f319a6ef1788b8dba7e18117657bfbe5da14854cc857f5a9578f2c","text":"Boat\nReturn by sunset"}
+{"arm":"arrow","completion":8,"finish":"stop","key":"reading/mixed/shelves","prompt":294,"request":"b674ba8918a2282677faa77ef33d97a19dee823f9db8fdd05c94d2529d265948","text":"Red\n6\nBlue\n7"}
+{"arm":"colon","completion":8,"finish":"stop","key":"reading/mixed/shelves","prompt":293,"request":"6507faf470cf003be186e11aa5597a503c44e3842613cf65c6d6127ecc1b1b99","text":"Red\n6\nBlue\n7"}
+{"arm":"arrow","completion":2,"finish":"stop","key":"reading/v2/daynumber","prompt":280,"request":"645d24bc9c601e5c7c39b64b0c118894df6f461f2e4c748569b638d55fd71a17","text":"7"}
+{"arm":"colon","completion":2,"finish":"stop","key":"reading/v2/daynumber","prompt":279,"request":"0f0257cd442ca3dcd51cada9738a862e0b9be46422db11dc4110c6de1f35c20a","text":"7"}
+{"arm":"arrow","completion":9,"finish":"stop","key":"reading/v2/doorbell","prompt":272,"request":"b02859fa459913a725b7995203375abf40369d37f01a3a34fbf1d19b13624a4c","text":"Ding!Ding! Knock!"}
+{"arm":"colon","completion":9,"finish":"stop","key":"reading/v2/doorbell","prompt":271,"request":"1dd9d81fa34d05ec0a6a374b390d6ddd726e19d4e0dc773a952717469a3e6bd2","text":"Ding!Ding! Knock!"}
+{"arm":"arrow","completion":6,"finish":"stop","key":"reading/v2/filecopy","prompt":274,"request":"0873c250fced0eb8df2a3ec8a33cbba156bdd31a8f4197ea4c02724c26f5b2be","text":"Map copy\nMap copy"}
+{"arm":"colon","completion":6,"finish":"stop","key":"reading/v2/filecopy","prompt":273,"request":"ae1a3949864910e4835444264f244d06f929eaa651c94f5323f996df77b180dc","text":"Map copy\nMap copy"}
+{"arm":"arrow","completion":4,"finish":"stop","key":"reading/v2/inkpens","prompt":290,"request":"319f28763160101692a1c07c8dce46e7aa6b264fa6440f28330d7f84380b8345","text":"true\ntrue"}
+{"arm":"colon","completion":4,"finish":"stop","key":"reading/v2/inkpens","prompt":289,"request":"4d16f1ddf996a239d71d5274cdffe0a82240f5bf0657feba8137128cbcd688d8","text":"true\ntrue"}
+{"arm":"arrow","completion":9,"finish":"stop","key":"reading/v2/mittens","prompt":294,"request":"b8895eafd7f910b94e7739e68b0f9b644075fccabae0eac3630c7cc5587bc7a0","text":"Matching 4\nAny color 8"}
+{"arm":"colon","completion":9,"finish":"stop","key":"reading/v2/mittens","prompt":293,"request":"76db4c08c800d9568701ab4d8f14f4387392d2a4f24fa813177c38c35f8c135d","text":"Matching 4\nAny color 8"}
+{"arm":"arrow","completion":3,"finish":"stop","key":"reading/v2/snowday","prompt":299,"request":"ab55d426f2693f5682af0ed565b799719598785a0cc26cc7c67882e5e94d1c4f","text":"boots"}
+{"arm":"colon","completion":3,"finish":"stop","key":"reading/v2/snowday","prompt":297,"request":"fca2c0cbbab2fee1b5b79d767f3eba1320c489efb52bcca915351757b0ca1b2a","text":"boots"}
+{"arm":"arrow","completion":4,"finish":"stop","key":"reading/v2/thermometer","prompt":311,"request":"bbcbc30e7a9ef9add0965a334e9462bfcec6bddb2b940bdb2e508039c96c27c7","text":"Change 3"}
+{"arm":"colon","completion":4,"finish":"stop","key":"reading/v2/thermometer","prompt":310,"request":"a15fedb494ae7251dd49fcac727e3cfae3936830b7654f25ae75d8e56bd3a17a","text":"Change 3"}
+{"arm":"arrow","completion":10,"finish":"stop","key":"reading/v2/wakealarm","prompt":293,"request":"a99367039c74aa74843648cbbf4d0e6d20a04a162906f4d3a9c488eec271a33b","text":"Sunday at 9\nMonday at 7"}
+{"arm":"colon","completion":10,"finish":"stop","key":"reading/v2/wakealarm","prompt":291,"request":"c6e3c0842e8c919aac1e803e0203804a46512f44948ac4c40360f2ba01e524dc","text":"Sunday at 9\nMonday at 7"}

@@ -1,0 +1,102 @@
+{
+  "reading": {
+    "arrow": {
+      "completion": 165,
+      "prompt": 9297,
+      "success": 15,
+      "tokens_per_success": 630.8,
+      "wilson95": [
+        0.3087,
+        0.6355
+      ]
+    },
+    "both": 14,
+    "by_family": {
+      "A": {
+        "arrow": 6,
+        "colon": 6,
+        "n": 13
+      },
+      "J": {
+        "arrow": 1,
+        "colon": 1,
+        "n": 4
+      },
+      "L": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "N": {
+        "arrow": 2,
+        "colon": 1,
+        "n": 4
+      },
+      "P": {
+        "arrow": 3,
+        "colon": 3,
+        "n": 5
+      },
+      "S": {
+        "arrow": 1,
+        "colon": 1,
+        "n": 1
+      },
+      "T": {
+        "arrow": 2,
+        "colon": 2,
+        "n": 4
+      }
+    },
+    "by_first_result": {
+      "bool": {
+        "arrow": 3,
+        "colon": 3,
+        "n": 5
+      },
+      "i32": {
+        "arrow": 0,
+        "colon": 0,
+        "n": 1
+      },
+      "i64": {
+        "arrow": 2,
+        "colon": 2,
+        "n": 2
+      },
+      "str": {
+        "arrow": 4,
+        "colon": 4,
+        "n": 10
+      },
+      "u16": {
+        "arrow": 1,
+        "colon": 1,
+        "n": 1
+      },
+      "u32": {
+        "arrow": 5,
+        "colon": 4,
+        "n": 13
+      }
+    },
+    "colon": {
+      "completion": 165,
+      "prompt": 9260,
+      "success": 14,
+      "tokens_per_success": 673.21,
+      "wilson95": [
+        0.2817,
+        0.6067
+      ]
+    },
+    "gains": [],
+    "losses": [
+      "reading/cards/race"
+    ],
+    "n": 32,
+    "neither": 17,
+    "net": -1,
+    "sign_p": 1.0
+  }
+}
