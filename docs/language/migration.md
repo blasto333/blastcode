@@ -54,6 +54,18 @@ The first command checks the expected sum. The second prints `5`.
 
 The [shopping cart](https://github.com/blasto333/blasto/tree/main/examples/migration) starts with a PHP function that multiplies a price by a quantity. A Blasto function handles the web request and calls the imported calculation. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
 
+## Check a fix after importing
+
+What happens if someone edits the new calculation and three $5 items suddenly cost $8? The [cart check](https://github.com/blasto333/blasto/tree/main/examples/migration#repair-an-imported-cart) makes that mistake in a temporary copy. It tries two saved answers without calling a model. An extra cart catches a guess that every item costs $5. Multiplication passes.
+
+Use the source build with Python 3.11+, Node.js 22.19+, the WASI target and Docker. From the project root, run the following command.
+
+```sh
+python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair
+```
+
+Look for `matched PHP for 5 carts` for native, WASI and the local HTTP server. CI also builds and tests a local Cloudflare Worker from the repaired copy.
+
 ## Import as JSON
 
 ```sh
