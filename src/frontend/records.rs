@@ -1,5 +1,5 @@
 //! Small, immutable records of scalar fields declared in this file.
-use super::{doc_directive, ident_start, rust_type, Parsed, Parser, Translation};
+use super::{doc_directive, ident_start, rust_type, Hint, Parsed, Parser, Translation};
 
 const MAX_RECORDS: usize = 32;
 const MAX_FIELDS: usize = 16;
@@ -11,7 +11,73 @@ pub struct Record {
     pub fields: Vec<(String, String)>,
 }
 
+// Field names are ASCII. Check one extra, missing, changed or swapped
+// letter without building an edit-distance table for long identifiers.
+fn close_spelling(a: &str, b: &str) -> bool {
+    if a.eq_ignore_ascii_case(b) {
+        return true;
+    }
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    let common = short
+        .bytes()
+        .zip(long.bytes())
+        .take_while(|(x, y)| x == y)
+        .count();
+    let a = &short.as_bytes()[common..];
+    let b = &long.as_bytes()[common..];
+    if a.len() != b.len() {
+        return a == &b[1..];
+    }
+    a[1..] == b[1..] || (a.len() >= 2 && a[0] == b[1] && a[1] == b[0] && a[2..] == b[2..])
+}
+
 impl Record {
+    fn unknown_field(&self, field: &str, seen: &[&str]) -> String {
+        let mut matches = self
+            .fields
+            .iter()
+            .filter(|(key, _)| !seen.contains(&key.as_str()) && close_spelling(field, key));
+        let problem = format!("unknown field `{field}` in `{}`.", self.name);
+        if let (Some((key, _)), None) = (matches.next(), matches.next()) {
+            return format!("{problem} Did you mean `{key}`?");
+        }
+        let names = self
+            .fields
+            .iter()
+            .map(|(key, _)| format!("`{key}`"))
+            .collect::<Vec<_>>();
+        format!(
+            "{problem} Choose from {}. Use each field once.",
+            names.join(", ")
+        )
+    }
+
+    fn missing_fields(&self, seen: &[&str]) -> Option<String> {
+        let missing: Vec<_> = self
+            .fields
+            .iter()
+            .filter(|(key, _)| !seen.contains(&key.as_str()))
+            .collect();
+        let problem = match missing.as_slice() {
+            [] => return None,
+            [(field, _)] => format!("missing field `{field}`"),
+            _ => "missing fields".to_owned(),
+        };
+        let mut example = String::new();
+        for (field, ty) in missing {
+            let value = match ty.as_str() {
+                "str" => "\"\"",
+                "bool" => "false",
+                _ => "0",
+            };
+            example.push_str(&format!(", {field}: {value}"));
+        }
+        Some(format!(
+            "{problem} in `{}`. For example, add `{example}` before `)`.",
+            self.name
+        ))
+    }
+
     // Each field needs one value of its declared type. Only checked field
     // names from the source program enter Rust code. JSON stays runtime data.
     pub(super) fn emit_decoder(&self, output: &mut Translation) {
@@ -196,16 +262,22 @@ impl Parser<'_> {
         }
         let mut seen = Vec::new();
         let mut values = Vec::new();
+        let mut unknown = None;
         loop {
             if seen.len() == MAX_FIELDS {
                 return self.error("a record supports at most 16 fields");
             }
+            let start = self.rest;
             let field = self.name()?;
             if seen.contains(&field) {
-                return self.error(format!("duplicate field `{field}` in `{name}`"));
+                self.rest = start;
+                return self.error(format!(
+                    "duplicate field `{field}` in `{name}`. Remove the repeated field and its value."
+                ));
             }
             if record.is_some_and(|r| !r.fields.iter().any(|(key, _)| key == field)) {
-                return self.error(format!("unknown field `{field}` in `{name}`"));
+                // A later field may already use the spelling we would suggest.
+                unknown.get_or_insert((field, start));
             }
             seen.push(field);
             self.expect(":")?;
@@ -217,10 +289,12 @@ impl Parser<'_> {
             self.expect(",")?;
         }
         if let Some(record) = record {
-            for (field, _) in &record.fields {
-                if !seen.contains(&field.as_str()) {
-                    return self.error(format!("missing field `{field}` in `{name}`"));
-                }
+            if let Some((field, start)) = unknown {
+                self.rest = start;
+                return self.error_with_hint(record.unknown_field(field, &seen), Hint::Field);
+            }
+            if let Some(message) = record.missing_fields(&seen) {
+                return self.error(message);
             }
         }
         self.expect(")")?;
