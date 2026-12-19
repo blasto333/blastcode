@@ -1,0 +1,9 @@
+fn area(rows: u32, columns: u32) -> u32 !pure {
+    rows * columns
+}
+
+test area(3, 5) == 15
+
+fn main(rows: u32, columns: u32) {
+    print(rows * columns)
+}
