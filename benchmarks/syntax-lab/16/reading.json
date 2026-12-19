@@ -1,0 +1,162 @@
+{
+  "thereandback": {
+    "python": "def main(start: str, end: str) -> None:\n    trip = \"\".join([start, \">\", end, \">\", start])\n    print(trip)\n",
+    "typescript": "function main(start: string, end: string): void {\n    const trip = [start, \">\", end, \">\", start].join(\"\");\n    console.log(trip);\n}\n",
+    "rust": "fn solve(start: &str, end: &str) {\n    let trip = [start, \">\", end, \">\", start].join(\"\");\n    println!(\"{}\", trip);\n}\n"
+  },
+  "mixcase": {
+    "python": "def main(note: str) -> None:\n    changed = note.replace(\"jam\", \"honey\")\n    print(changed.lower())\n",
+    "typescript": "function main(note: string): void {\n    const changed = note.replaceAll(\"jam\", \"honey\");\n    console.log(changed.toLowerCase());\n}\n",
+    "rust": "fn solve(note: &str) {\n    let changed = note.replace(\"jam\", \"honey\");\n    println!(\"{}\", changed.to_ascii_lowercase());\n}\n"
+  },
+  "deli": {
+    "python": "def main(order: str) -> None:\n    layers = order.split(\"/\")\n    print(f\"{layers[2]} on {layers[0]}\")\n",
+    "typescript": "function main(order: string): void {\n    const layers = order.split(\"/\");\n    console.log(`${layers[2]} on ${layers[0]}`);\n}\n",
+    "rust": "fn solve(order: &str) {\n    let layers: Vec<&str> = order.split(\"/\").collect();\n    println!(\"{} on {}\", layers[2], layers[0]);\n}\n"
+  },
+  "deskplate": {
+    "python": "def main(name: str, desk: int) -> None:\n    print(f\"[{desk}] {name.strip()}\")\n",
+    "typescript": "function main(name: string, desk: number): void {\n    console.log(`[${desk}] ${name.trim()}`);\n}\n",
+    "rust": "fn solve(name: &str, desk: u32) {\n    println!(\"[{}] {}\", desk, name.trim());\n}\n"
+  },
+  "stencil": {
+    "python": "def main(shape: str) -> None:\n    row = shape * 3\n    print(row)\n    print(row.replace(\"><\", \"|\"))\n",
+    "typescript": "function main(shape: string): void {\n    const row = shape.repeat(3);\n    console.log(row);\n    console.log(row.replaceAll(\"><\", \"|\"));\n}\n",
+    "rust": "fn solve(shape: &str) {\n    let row = shape.repeat(3);\n    println!(\"{}\", row);\n    println!(\"{}\", row.replace(\"><\", \"|\"));\n}\n"
+  },
+  "wordends": {
+    "python": "def main(word: str, sound: str) -> None:\n    print(str(word.startswith(sound)).lower())\n    print(str(word.endswith(sound)).lower())\n",
+    "typescript": "function main(word: string, sound: string): void {\n    console.log(word.startsWith(sound));\n    console.log(word.endsWith(sound));\n}\n",
+    "rust": "fn solve(word: &str, sound: &str) {\n    println!(\"{}\", word.starts_with(sound));\n    println!(\"{}\", word.ends_with(sound));\n}\n"
+  },
+  "wordpair": {
+    "python": "def main(word: str) -> None:\n    print(word[4:8])\n    print(word[0:4])\n",
+    "typescript": "function main(word: string): void {\n    console.log([...word].slice(4, 8).join(\"\"));\n    console.log([...word].slice(0, 4).join(\"\"));\n}\n",
+    "rust": "fn solve(word: &str) {\n    println!(\"{}\", word.chars().skip(4).take(4).collect::<String>());\n    println!(\"{}\", word.chars().take(4).collect::<String>());\n}\n"
+  },
+  "pinata": {
+    "python": "def main(word: str) -> None:\n    plain = word.replace(\"ñ\", \"n\")\n    print(len(word.encode(\"utf-8\")))\n    print(len(plain.encode(\"utf-8\")))\n",
+    "typescript": "function main(word: string): void {\n    const plain = word.replaceAll(\"ñ\", \"n\");\n    console.log(new TextEncoder().encode(word).length);\n    console.log(new TextEncoder().encode(plain).length);\n}\n",
+    "rust": "fn solve(word: &str) {\n    let plain = word.replace(\"ñ\", \"n\");\n    println!(\"{}\", word.len());\n    println!(\"{}\", plain.len());\n}\n"
+  },
+  "crosswalk": {
+    "python": "def main(light: str, car_turning: bool) -> None:\n    if car_turning:\n        print(\"Wait for the car\")\n    elif light == \"walk\":\n        print(\"Cross\")\n    else:\n        print(\"Wait for the light\")\n",
+    "typescript": "function main(light: string, car_turning: boolean): void {\n    if (car_turning) {\n        console.log(\"Wait for the car\");\n    } else if (light === \"walk\") {\n        console.log(\"Cross\");\n    } else {\n        console.log(\"Wait for the light\");\n    }\n}\n",
+    "rust": "fn solve(light: &str, car_turning: bool) {\n    if car_turning {\n        println!(\"Wait for the car\");\n    } else if light == \"walk\" {\n        println!(\"Cross\");\n    } else {\n        println!(\"Wait for the light\");\n    }\n}\n"
+  },
+  "pancakes": {
+    "python": "def main(pancakes: int, plates: int) -> None:\n    each = 0 if plates == 0 else pancakes // plates\n    print(f\"Per plate: {each}\")\n    print(f\"Left: {pancakes - each * plates}\")\n",
+    "typescript": "function main(pancakes: number, plates: number): void {\n    const each = plates === 0 ? 0 : Math.floor(pancakes / plates);\n    console.log(`Per plate: ${each}`);\n    console.log(`Left: ${pancakes - each * plates}`);\n}\n",
+    "rust": "fn solve(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    println!(\"Per plate: {}\", each);\n    println!(\"Left: {}\", pancakes - each * plates);\n}\n"
+  },
+  "sundae": {
+    "python": "def main(flavor: str, sauce: bool) -> None:\n    print(flavor)\n    if sauce:\n        if flavor == \"vanilla\":\n            print(\"Caramel\")\n        else:\n            print(\"Fudge\")\n",
+    "typescript": "function main(flavor: string, sauce: boolean): void {\n    console.log(flavor);\n    if (sauce) {\n        if (flavor === \"vanilla\") {\n            console.log(\"Caramel\");\n        } else {\n            console.log(\"Fudge\");\n        }\n    }\n}\n",
+    "rust": "fn solve(flavor: &str, sauce: bool) {\n    println!(\"{}\", flavor);\n    if sauce {\n        if flavor == \"vanilla\" {\n            println!(\"Caramel\");\n        } else {\n            println!(\"Fudge\");\n        }\n    }\n}\n"
+  },
+  "snooze": {
+    "python": "def main(reply: str, usual: int) -> None:\n    minutes = int(reply) if reply.isascii() and reply.isdigit() else None\n    delay = minutes if minutes is not None and minutes <= 4294967295 else usual\n    print(f\"Ring again in {delay} minutes\")\n",
+    "typescript": "function main(reply: string, usual: number): void {\n    const minutes = /^[0-9]+$/.test(reply) ? Number(reply) : NaN;\n    const delay = minutes <= 4294967295 ? minutes : usual;\n    console.log(`Ring again in ${delay} minutes`);\n}\n",
+    "rust": "fn solve(reply: &str, usual: u32) {\n    let delay = match reply.parse::<u32>() {\n        Ok(minutes) if !reply.starts_with('+') => minutes,\n        _ => usual,\n    };\n    println!(\"Ring again in {} minutes\", delay);\n}\n"
+  },
+  "archery": {
+    "python": "def main(offset: int) -> None:\n    if offset < -2:\n        print(\"Too far left\")\n    elif offset <= 2:\n        print(\"On target\")\n    else:\n        print(\"Too far right\")\n",
+    "typescript": "function main(offset: number): void {\n    if (offset < -2) {\n        console.log(\"Too far left\");\n    } else if (offset <= 2) {\n        console.log(\"On target\");\n    } else {\n        console.log(\"Too far right\");\n    }\n}\n",
+    "rust": "fn solve(offset: i32) {\n    if offset < -2 {\n        println!(\"Too far left\");\n    } else if offset <= 2 {\n        println!(\"On target\");\n    } else {\n        println!(\"Too far right\");\n    }\n}\n"
+  },
+  "earbuds": {
+    "python": "def main(volume: int, muted: bool) -> None:\n    audible = volume > 0 and not muted\n    print(f\"Volume {volume}\")\n    if audible:\n        print(\"Playing\")\n",
+    "typescript": "function main(volume: number, muted: boolean): void {\n    const audible = volume > 0 && !muted;\n    console.log(`Volume ${volume}`);\n    if (audible) {\n        console.log(\"Playing\");\n    }\n}\n",
+    "rust": "fn solve(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    println!(\"Volume {}\", volume);\n    if audible {\n        println!(\"Playing\");\n    }\n}\n"
+  },
+  "woodshop": {
+    "python": "def main(board: int, cut: int) -> None:\n    left = board\n    if left >= cut:\n        left = left - cut\n    if left < cut:\n        print(\"Too short for another cut\")\n    print(f\"{left} cm left\")\n",
+    "typescript": "function main(board: number, cut: number): void {\n    let left = board;\n    if (left >= cut) {\n        left = left - cut;\n    }\n    if (left < cut) {\n        console.log(\"Too short for another cut\");\n    }\n    console.log(`${left} cm left`);\n}\n",
+    "rust": "fn solve(board: u32, cut: u32) {\n    let mut left = board;\n    if left >= cut {\n        left = left - cut;\n    }\n    if left < cut {\n        println!(\"Too short for another cut\");\n    }\n    println!(\"{} cm left\", left);\n}\n"
+  },
+  "nursedesk": {
+    "python": "def main(hour: int, nurse: str) -> None:\n    night = hour >= 20 or hour < 6\n    desk = \"West\" if night else \"East\"\n    print(f\"{desk} desk\")\n    print(f\"Nurse {nurse}\")\n",
+    "typescript": "function main(hour: number, nurse: string): void {\n    const night = hour >= 20 || hour < 6;\n    const desk = night ? \"West\" : \"East\";\n    console.log(`${desk} desk`);\n    console.log(`Nurse ${nurse}`);\n}\n",
+    "rust": "fn solve(hour: u32, nurse: &str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    println!(\"{} desk\", desk);\n    println!(\"Nurse {}\", nurse);\n}\n"
+  },
+  "doorbell": {
+    "python": "def ring(times: int) -> str:\n    return \"Ding!\" * times\n\ndef main(presses: int) -> None:\n    print(f\"{ring(presses)} Knock!\")\n",
+    "typescript": "function ring(times: number): string {\n    return \"Ding!\".repeat(times);\n}\n\nfunction main(presses: number): void {\n    console.log(`${ring(presses)} Knock!`);\n}\n",
+    "rust": "fn ring(times: i64) -> String {\n    \"Ding!\".repeat(usize::try_from(times).unwrap())\n}\n\nfn solve(presses: i64) {\n    println!(\"{} Knock!\", ring(presses));\n}\n"
+  },
+  "daynumber": {
+    "python": "def tomorrow(day: int) -> int:\n    return 1 if day == 7 else day + 1\n\ndef main(today: int) -> None:\n    print(tomorrow(tomorrow(today)))\n",
+    "typescript": "function tomorrow(day: number): number {\n    return day === 7 ? 1 : day + 1;\n}\n\nfunction main(today: number): void {\n    console.log(tomorrow(tomorrow(today)));\n}\n",
+    "rust": "fn tomorrow(day: u32) -> u32 {\n    if day == 7 { 1 } else { day + 1 }\n}\n\nfn solve(today: u32) {\n    println!(\"{}\", tomorrow(tomorrow(today)));\n}\n"
+  },
+  "thermometer": {
+    "python": "def change(readings: list[int]) -> int:\n    return readings[len(readings) - 1] - readings[0]\n\ndef main(morning: int, evening: int) -> None:\n    temps = [morning, 22, evening]\n    print(f\"Change {change(temps)}\")\n",
+    "typescript": "function change(readings: readonly number[]): number {\n    return readings[readings.length - 1] - readings[0];\n}\n\nfunction main(morning: number, evening: number): void {\n    const temps = [morning, 22, evening];\n    console.log(`Change ${change(temps)}`);\n}\n",
+    "rust": "fn change(readings: &[i32]) -> i32 {\n    readings[readings.len() - 1] - readings[0]\n}\n\nfn solve(morning: i32, evening: i32) {\n    let temps = [morning, 22, evening];\n    println!(\"Change {}\", change(&temps));\n}\n"
+  },
+  "snowday": {
+    "python": "def deep(inches: int) -> bool:\n    return inches >= 4\n\ndef footwear(snowy: bool) -> str:\n    return \"boots\" if snowy else \"shoes\"\n\ndef main(snow: int) -> None:\n    print(f\"Wear {footwear(deep(snow))}\")\n",
+    "typescript": "function deep(inches: number): boolean {\n    return inches >= 4;\n}\n\nfunction footwear(snowy: boolean): string {\n    return snowy ? \"boots\" : \"shoes\";\n}\n\nfunction main(snow: number): void {\n    console.log(`Wear ${footwear(deep(snow))}`);\n}\n",
+    "rust": "fn deep(inches: u32) -> bool {\n    inches >= 4\n}\n\nfn footwear(snowy: bool) -> &'static str {\n    if snowy { \"boots\" } else { \"shoes\" }\n}\n\nfn solve(snow: u32) {\n    println!(\"Wear {}\", footwear(deep(snow)));\n}\n"
+  },
+  "mittens": {
+    "python": "def pairs(count: int) -> int:\n    return count // 2\n\ndef main(red: int, blue: int) -> None:\n    print(f\"Matching {pairs(red) + pairs(blue)}\")\n    print(f\"Any color {pairs(red + blue)}\")\n",
+    "typescript": "function pairs(count: number): number {\n    return Math.floor(count / 2);\n}\n\nfunction main(red: number, blue: number): void {\n    console.log(`Matching ${pairs(red) + pairs(blue)}`);\n    console.log(`Any color ${pairs(red + blue)}`);\n}\n",
+    "rust": "fn pairs(count: u32) -> u32 {\n    count / 2\n}\n\nfn solve(red: u32, blue: u32) {\n    println!(\"Matching {}\", pairs(red) + pairs(blue));\n    println!(\"Any color {}\", pairs(red + blue));\n}\n"
+  },
+  "inkpens": {
+    "python": "def same_ink(a: str, b: str) -> bool:\n    return a.lower() == b.lower()\n\ndef main(left: str, right: str) -> None:\n    print(str(left == right).lower())\n    print(str(same_ink(left, right)).lower())\n",
+    "typescript": "function same_ink(a: string, b: string): boolean {\n    return a.toLowerCase() === b.toLowerCase();\n}\n\nfunction main(left: string, right: string): void {\n    console.log(left === right);\n    console.log(same_ink(left, right));\n}\n",
+    "rust": "fn same_ink(a: &str, b: &str) -> bool {\n    a.to_ascii_lowercase() == b.to_ascii_lowercase()\n}\n\nfn solve(left: &str, right: &str) {\n    println!(\"{}\", left == right);\n    println!(\"{}\", same_ink(left, right));\n}\n"
+  },
+  "wakealarm": {
+    "python": "class school:\n    @staticmethod\n    def alarm() -> int:\n        return 7\n\nclass weekend:\n    @staticmethod\n    def alarm() -> int:\n        return school.alarm() + 2\n\ndef main(day: str) -> None:\n    print(f\"{day} at {weekend.alarm()}\")\n    print(f\"Monday at {school.alarm()}\")\n",
+    "typescript": "namespace school {\n    export function alarm(): number {\n        return 7;\n    }\n}\n\nnamespace weekend {\n    export function alarm(): number {\n        return school.alarm() + 2;\n    }\n}\n\nfunction main(day: string): void {\n    console.log(`${day} at ${weekend.alarm()}`);\n    console.log(`Monday at ${school.alarm()}`);\n}\n",
+    "rust": "mod school {\n    pub fn alarm() -> u32 {\n        7\n    }\n}\n\nmod weekend {\n    pub fn alarm() -> u32 {\n        super::school::alarm() + 2\n    }\n}\n\nfn solve(day: &str) {\n    println!(\"{} at {}\", day, weekend::alarm());\n    println!(\"Monday at {}\", school::alarm());\n}\n"
+  },
+  "filecopy": {
+    "python": "def copy(name: str) -> str:\n    return \"\".join([name, \" copy\"])\n\ndef main(title: str) -> None:\n    draft = copy(title)\n    print(copy(draft))\n    print(draft)\n",
+    "typescript": "function copy(name: string): string {\n    return [name, \" copy\"].join(\"\");\n}\n\nfunction main(title: string): void {\n    const draft = copy(title);\n    console.log(copy(draft));\n    console.log(draft);\n}\n",
+    "rust": "fn copy(name: &str) -> String {\n    [name, \" copy\"].join(\"\")\n}\n\nfn solve(title: &str) {\n    let draft = copy(title);\n    println!(\"{}\", copy(&draft));\n    println!(\"{}\", draft);\n}\n"
+  },
+  "bellnotes": {
+    "python": "def main(middle: str) -> None:\n    notes = [\"do\", middle, \"mi\"]\n    for key in [2, 0, 1, 0]:\n        print(notes[key])\n",
+    "typescript": "function main(middle: string): void {\n    const notes = [\"do\", middle, \"mi\"];\n    for (const key of [2, 0, 1, 0]) {\n        console.log(notes[key]);\n    }\n}\n",
+    "rust": "fn solve(middle: &str) {\n    let notes = [\"do\", middle, \"mi\"];\n    for key in [2, 0, 1, 0] {\n        println!(\"{}\", notes[key]);\n    }\n}\n"
+  },
+  "porchlight": {
+    "python": "def main(on: bool) -> None:\n    lit = on\n    for press in range(1, 4):\n        lit = not lit\n        print(f\"{press} {str(lit).lower()}\")\n",
+    "typescript": "function main(on: boolean): void {\n    let lit = on;\n    for (let press = 1; press <= 3; press++) {\n        lit = !lit;\n        console.log(`${press} ${lit}`);\n    }\n}\n",
+    "rust": "fn solve(on: bool) {\n    let mut lit = on;\n    for press in 1..=3 {\n        lit = !lit;\n        println!(\"{} {}\", press, lit);\n    }\n}\n"
+  },
+  "rainchart": {
+    "python": "def main(monday: int) -> None:\n    rain = [monday, 0, 4]\n    for i in range(len(rain)):\n        if rain[i] == 0:\n            continue\n        print(f\"Day {i + 1} got {rain[i]} mm\")\n",
+    "typescript": "function main(monday: number): void {\n    const rain = [monday, 0, 4];\n    for (let i = 0; i < rain.length; i++) {\n        if (rain[i] === 0) {\n            continue;\n        }\n        console.log(`Day ${i + 1} got ${rain[i]} mm`);\n    }\n}\n",
+    "rust": "fn solve(monday: u32) {\n    let rain = [monday, 0, 4];\n    for i in 0..rain.len() {\n        if rain[i] == 0 {\n            continue;\n        }\n        println!(\"Day {} got {} mm\", i + 1, rain[i]);\n    }\n}\n"
+  },
+  "bookstack": {
+    "python": "def main(top: str) -> None:\n    books = [\"Stars\", \"Trees\", top]\n    left = len(books)\n    while left > 0:\n        left = left - 1\n        print(books[left])\n",
+    "typescript": "function main(top: string): void {\n    const books = [\"Stars\", \"Trees\", top];\n    let left = books.length;\n    while (left > 0) {\n        left = left - 1;\n        console.log(books[left]);\n    }\n}\n",
+    "rust": "fn solve(top: &str) {\n    let books = [\"Stars\", \"Trees\", top];\n    let mut left = books.len();\n    while left > 0 {\n        left = left - 1;\n        println!(\"{}\", books[left]);\n    }\n}\n"
+  },
+  "daypack": {
+    "python": "def main(capacity: int) -> None:\n    space = capacity\n    for weight in [3, 2, 4, 1]:\n        if weight > space:\n            break\n        space = space - weight\n    print(f\"{space} kg left\")\n",
+    "typescript": "function main(capacity: number): void {\n    let space = capacity;\n    for (const weight of [3, 2, 4, 1]) {\n        if (weight > space) {\n            break;\n        }\n        space = space - weight;\n    }\n    console.log(`${space} kg left`);\n}\n",
+    "rust": "fn solve(capacity: u32) {\n    let mut space = capacity;\n    for weight in [3, 2, 4, 1] {\n        if weight > space {\n            break;\n        }\n        space = space - weight;\n    }\n    println!(\"{} kg left\", space);\n}\n"
+  },
+  "proofread": {
+    "python": "def main(done: int, pages: int) -> None:\n    print(\"Checking\")\n    for i in range(done, pages):\n        print(f\"Page {i + 1}\")\n    print(\"Finished\")\n",
+    "typescript": "function main(done: number, pages: number): void {\n    console.log(\"Checking\");\n    for (let i = done; i < pages; i++) {\n        console.log(`Page ${i + 1}`);\n    }\n    console.log(\"Finished\");\n}\n",
+    "rust": "fn solve(done: u32, pages: u32) {\n    println!(\"Checking\");\n    for i in done..pages {\n        println!(\"Page {}\", i + 1);\n    }\n    println!(\"Finished\");\n}\n"
+  },
+  "winstreak": {
+    "python": "def main(last_win: bool) -> None:\n    streak = 0\n    for won in [True, False, True, last_win]:\n        if won:\n            streak = streak + 1\n        else:\n            streak = 0\n    print(f\"{streak} in a row\")\n",
+    "typescript": "function main(last_win: boolean): void {\n    let streak = 0;\n    for (const won of [true, false, true, last_win]) {\n        if (won) {\n            streak = streak + 1;\n        } else {\n            streak = 0;\n        }\n    }\n    console.log(`${streak} in a row`);\n}\n",
+    "rust": "fn solve(last_win: bool) {\n    let mut streak = 0;\n    for won in [true, false, true, last_win] {\n        if won {\n            streak = streak + 1;\n        } else {\n            streak = 0;\n        }\n    }\n    println!(\"{} in a row\", streak);\n}\n"
+  },
+  "fruitcups": {
+    "python": "def main(special: str) -> None:\n    for size in [\"small\", \"large\"]:\n        for fruit in [\"pear\", special]:\n            print(f\"{size} {fruit}\")\n",
+    "typescript": "function main(special: string): void {\n    for (const size of [\"small\", \"large\"]) {\n        for (const fruit of [\"pear\", special]) {\n            console.log(`${size} ${fruit}`);\n        }\n    }\n}\n",
+    "rust": "fn solve(special: &str) {\n    for size in [\"small\", \"large\"] {\n        for fruit in [\"pear\", special] {\n            println!(\"{} {}\", size, fruit);\n        }\n    }\n}\n"
+  }
+}

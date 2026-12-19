@@ -1,0 +1,162 @@
+{
+  "download": {
+    "python": "def main(file: str, percent: int) -> None:\n    print(f\"{file} [{percent}%]\")\n",
+    "typescript": "function main(file: string, percent: number): void {\n    console.log(`${file} [${percent}%]`);\n}\n",
+    "rust": "fn solve(file: &str, percent: u32) {\n    println!(\"{file} [{percent}%]\");\n}\n"
+  },
+  "framesize": {
+    "python": "def main(width: int, height: int) -> None:\n    print(f\"{width}x{height} cm\")\n",
+    "typescript": "function main(width: number, height: number): void {\n    console.log(`${width}x${height} cm`);\n}\n",
+    "rust": "fn solve(width: u32, height: u32) {\n    println!(\"{width}x{height} cm\");\n}\n"
+  },
+  "dialogue": {
+    "python": "def main(speaker: str, words: str) -> None:\n    print(f'{speaker} says \"{words}\"')\n",
+    "typescript": "function main(speaker: string, words: string): void {\n    console.log(`${speaker} says \"${words}\"`);\n}\n",
+    "rust": "fn solve(speaker: &str, words: &str) {\n    println!(\"{speaker} says \\\"{words}\\\"\");\n}\n"
+  },
+  "paintcode": {
+    "python": "def main(code: str) -> None:\n    print(\"#\" + \"\".join(c.upper() if \"a\" <= c <= \"z\" else c for c in code))\n",
+    "typescript": "function main(code: string): void {\n    console.log(\"#\" + code.replace(/[a-z]/g, c => c.toUpperCase()));\n}\n",
+    "rust": "fn solve(code: &str) {\n    println!(\"#{}\", code.to_ascii_uppercase());\n}\n"
+  },
+  "lampswitch": {
+    "python": "def main(room: str, lit: bool) -> None:\n    print(f\"{room} light on? {str(lit).lower()}\")\n",
+    "typescript": "function main(room: string, lit: boolean): void {\n    console.log(`${room} light on? ${lit}`);\n}\n",
+    "rust": "fn solve(room: &str, lit: bool) {\n    println!(\"{room} light on? {lit}\");\n}\n"
+  },
+  "flashcard": {
+    "python": "def main(answer: str, question: str) -> None:\n    print(f\"Q. {question}\")\n    print(f\"A. {answer}\")\n",
+    "typescript": "function main(answer: string, question: string): void {\n    console.log(`Q. ${question}`);\n    console.log(`A. ${answer}`);\n}\n",
+    "rust": "fn solve(answer: &str, question: &str) {\n    println!(\"Q. {question}\");\n    println!(\"A. {answer}\");\n}\n"
+  },
+  "deskcard": {
+    "python": "def main(name: str) -> None:\n    clean = name.strip(\" \\t\")\n    print(clean)\n    print(\"---\")\n    print(clean)\n",
+    "typescript": "function main(name: string): void {\n    const clean = name.replace(/^[ \\t]+|[ \\t]+$/g, \"\");\n    console.log(clean);\n    console.log(\"---\");\n    console.log(clean);\n}\n",
+    "rust": "fn solve(name: &str) {\n    let clean = name.trim_matches([' ', '\\t']);\n    println!(\"{clean}\");\n    println!(\"---\");\n    println!(\"{clean}\");\n}\n"
+  },
+  "groceries": {
+    "python": "def main(items: str) -> None:\n    print(items.replace(\",\", \"\\n\"))\n",
+    "typescript": "function main(items: string): void {\n    console.log(items.replaceAll(\",\", \"\\n\"));\n}\n",
+    "rust": "fn solve(items: &str) {\n    println!(\"{}\", items.replace(\",\", \"\\n\"));\n}\n"
+  },
+  "doubles": {
+    "python": "def main(first: int, second: int) -> None:\n    print(\"Roll again\" if first == second else \"Pass\")\n",
+    "typescript": "function main(first: number, second: number): void {\n    console.log(first === second ? \"Roll again\" : \"Pass\");\n}\n",
+    "rust": "fn solve(first: u32, second: u32) {\n    println!(\"{}\", if first == second { \"Roll again\" } else { \"Pass\" });\n}\n"
+  },
+  "magicword": {
+    "python": "def main(word: str) -> None:\n    print(\"Open\" if word.lower() == \"please\" else \"Locked\")\n",
+    "typescript": "function main(word: string): void {\n    console.log(word.toLowerCase() === \"please\" ? \"Open\" : \"Locked\");\n}\n",
+    "rust": "fn solve(word: &str) {\n    println!(\"{}\", if word.to_ascii_lowercase() == \"please\" { \"Open\" } else { \"Locked\" });\n}\n"
+  },
+  "trios": {
+    "python": "def main(singers: int) -> None:\n    print(\"Yes\" if singers % 3 == 0 else \"No\")\n",
+    "typescript": "function main(singers: number): void {\n    console.log(singers % 3 === 0 ? \"Yes\" : \"No\");\n}\n",
+    "rust": "fn solve(singers: u32) {\n    println!(\"{}\", if singers % 3 == 0 { \"Yes\" } else { \"No\" });\n}\n"
+  },
+  "windowseat": {
+    "python": "def main(aisle: str, window: str, view: bool) -> None:\n    print(window if view and window != \"\" else aisle)\n",
+    "typescript": "function main(aisle: string, window: string, view: boolean): void {\n    console.log(view && window !== \"\" ? window : aisle);\n}\n",
+    "rust": "fn solve(aisle: &str, window: &str, view: bool) {\n    println!(\"{}\", if view && window != \"\" { window } else { aisle });\n}\n"
+  },
+  "chapter": {
+    "python": "def main(page: int, first: int, last: int) -> None:\n    print(\"In\" if page >= first and page <= last else \"Out\")\n",
+    "typescript": "function main(page: number, first: number, last: number): void {\n    console.log(page >= first && page <= last ? \"In\" : \"Out\");\n}\n",
+    "rust": "fn solve(page: u32, first: u32, last: u32) {\n    println!(\"{}\", if page >= first && page <= last { \"In\" } else { \"Out\" });\n}\n"
+  },
+  "crossing": {
+    "python": "def main(light: str, guard: bool) -> None:\n    print(\"Walk\" if light == \"green\" or guard else \"Wait\")\n",
+    "typescript": "function main(light: string, guard: boolean): void {\n    console.log(light === \"green\" || guard ? \"Walk\" : \"Wait\");\n}\n",
+    "rust": "fn solve(light: &str, guard: bool) {\n    println!(\"{}\", if light == \"green\" || guard { \"Walk\" } else { \"Wait\" });\n}\n"
+  },
+  "depth": {
+    "python": "def main(meters: int) -> None:\n    if meters < 0:\n        print(\"Below\")\n    elif meters == 0:\n        print(\"Sea level\")\n    else:\n        print(\"Above\")\n",
+    "typescript": "function main(meters: number): void {\n    if (meters < 0) {\n        console.log(\"Below\");\n    } else if (meters === 0) {\n        console.log(\"Sea level\");\n    } else {\n        console.log(\"Above\");\n    }\n}\n",
+    "rust": "fn solve(meters: i32) {\n    if meters < 0 {\n        println!(\"Below\");\n    } else if meters == 0 {\n        println!(\"Sea level\");\n    } else {\n        println!(\"Above\");\n    }\n}\n"
+  },
+  "bouquet": {
+    "python": "def main(flower: str, card: bool) -> None:\n    print(flower)\n    if card:\n        print(\"Add a card\")\n",
+    "typescript": "function main(flower: string, card: boolean): void {\n    console.log(flower);\n    if (card) {\n        console.log(\"Add a card\");\n    }\n}\n",
+    "rust": "fn solve(flower: &str, card: bool) {\n    println!(\"{flower}\");\n    if card {\n        println!(\"Add a card\");\n    }\n}\n"
+  },
+  "chant": {
+    "python": "def main(call: str, reply: str, rounds: int) -> None:\n    for turn in range(rounds):\n        print(call)\n        print(reply)\n    print(\"Bravo!\")\n",
+    "typescript": "function main(call: string, reply: string, rounds: number): void {\n    for (let turn = 0; turn < rounds; turn++) {\n        console.log(call);\n        console.log(reply);\n    }\n    console.log(\"Bravo!\");\n}\n",
+    "rust": "fn solve(call: &str, reply: &str, rounds: u32) {\n    for _turn in 0..rounds {\n        println!(\"{call}\");\n        println!(\"{reply}\");\n    }\n    println!(\"Bravo!\");\n}\n"
+  },
+  "clap": {
+    "python": "def main(beats: int) -> None:\n    for beat in range(1, beats + 1):\n        if beat % 3 == 0:\n            print(\"Clap\")\n        else:\n            print(beat)\n",
+    "typescript": "function main(beats: number): void {\n    for (let beat = 1; beat <= beats; beat++) {\n        if (beat % 3 === 0) {\n            console.log(\"Clap\");\n        } else {\n            console.log(beat);\n        }\n    }\n}\n",
+    "rust": "fn solve(beats: u32) {\n    for beat in 1..=beats {\n        if beat % 3 == 0 {\n            println!(\"Clap\");\n        } else {\n            println!(\"{beat}\");\n        }\n    }\n}\n"
+  },
+  "folds": {
+    "python": "def main(folds: int) -> None:\n    layers = 1\n    for fold in range(folds):\n        layers = layers * 2\n    print(layers)\n",
+    "typescript": "function main(folds: number): void {\n    let layers = 1;\n    for (let fold = 0; fold < folds; fold++) {\n        layers = layers * 2;\n    }\n    console.log(layers);\n}\n",
+    "rust": "fn solve(folds: u32) {\n    let mut layers = 1;\n    for _fold in 0..folds {\n        layers = layers * 2;\n    }\n    println!(\"{layers}\");\n}\n"
+  },
+  "watercan": {
+    "python": "def main(start: int, size: int) -> None:\n    liters = start\n    while liters < 10:\n        liters = liters + size\n    print(liters)\n",
+    "typescript": "function main(start: number, size: number): void {\n    let liters = start;\n    while (liters < 10) {\n        liters = liters + size;\n    }\n    console.log(liters);\n}\n",
+    "rust": "fn solve(start: u32, size: u32) {\n    let mut liters = start;\n    while liters < 10 {\n        liters = liters + size;\n    }\n    println!(\"{liters}\");\n}\n"
+  },
+  "hatrow": {
+    "python": "def main(color: str) -> None:\n    hats = [\"tan\", \"red\", \"tan\", \"blue\", \"pink\"]\n    position = 0\n    for i in range(len(hats)):\n        if hats[i] == color:\n            position = i + 1\n            break\n    print(position)\n",
+    "typescript": "function main(color: string): void {\n    const hats = [\"tan\", \"red\", \"tan\", \"blue\", \"pink\"];\n    let position = 0;\n    for (let i = 0; i < hats.length; i++) {\n        if (hats[i] === color) {\n            position = i + 1;\n            break;\n        }\n    }\n    console.log(position);\n}\n",
+    "rust": "fn solve(color: &str) {\n    let hats = [\"tan\", \"red\", \"tan\", \"blue\", \"pink\"];\n    let mut position = 0;\n    for i in 0..hats.len() {\n        if hats[i] == color {\n            position = i + 1;\n            break;\n        }\n    }\n    println!(\"{position}\");\n}\n"
+  },
+  "hillwalk": {
+    "python": "def main(first: int, second: int, third: int) -> None:\n    gain = 0\n    for change in [first, second, third]:\n        if change > 0:\n            gain = gain + change\n    print(gain)\n",
+    "typescript": "function main(first: number, second: number, third: number): void {\n    let gain = 0;\n    for (const change of [first, second, third]) {\n        if (change > 0) {\n            gain = gain + change;\n        }\n    }\n    console.log(gain);\n}\n",
+    "rust": "fn solve(first: i32, second: i32, third: i32) {\n    let mut gain = 0;\n    for change in [first, second, third] {\n        if change > 0 {\n            gain = gain + change;\n        }\n    }\n    println!(\"{gain}\");\n}\n"
+  },
+  "freethrows": {
+    "python": "def main(first: bool, second: bool, third: bool) -> None:\n    count = 0\n    for hit in [first, second, third]:\n        if not hit:\n            break\n        count = count + 1\n    print(count)\n",
+    "typescript": "function main(first: boolean, second: boolean, third: boolean): void {\n    let count = 0;\n    for (const hit of [first, second, third]) {\n        if (!hit) {\n            break;\n        }\n        count = count + 1;\n    }\n    console.log(count);\n}\n",
+    "rust": "fn solve(first: bool, second: bool, third: bool) {\n    let mut count = 0;\n    for hit in [first, second, third] {\n        if !hit {\n            break;\n        }\n        count = count + 1;\n    }\n    println!(\"{count}\");\n}\n"
+  },
+  "seedtrays": {
+    "python": "def main(rows: int, pots: int) -> None:\n    for row in range(1, rows + 1):\n        for pot in range(1, pots + 1):\n            print(f\"{row}-{pot}\")\n",
+    "typescript": "function main(rows: number, pots: number): void {\n    for (let row = 1; row <= rows; row++) {\n        for (let pot = 1; pot <= pots; pot++) {\n            console.log(`${row}-${pot}`);\n        }\n    }\n}\n",
+    "rust": "fn solve(rows: u32, pots: u32) {\n    for row in 1..=rows {\n        for pot in 1..=pots {\n            println!(\"{row}-{pot}\");\n        }\n    }\n}\n"
+  },
+  "league": {
+    "python": "def points(wins: int, draws: int) -> int:\n    return wins * 3 + draws\n\ndef main(wins: int, draws: int) -> None:\n    print(points(wins, draws))\n",
+    "typescript": "function points(wins: number, draws: number): number {\n    return wins * 3 + draws;\n}\n\nfunction main(wins: number, draws: number): void {\n    console.log(points(wins, draws));\n}\n",
+    "rust": "fn points(wins: u32, draws: u32) -> u32 {\n    wins * 3 + draws\n}\n\nfn solve(wins: u32, draws: u32) {\n    println!(\"{}\", points(wins, draws));\n}\n"
+  },
+  "woodshop": {
+    "python": "def can_split(length: int) -> bool:\n    return length % 2 == 0\n\ndef main(length: int) -> None:\n    print(str(can_split(length)).lower())\n",
+    "typescript": "function can_split(length: number): boolean {\n    return length % 2 === 0;\n}\n\nfunction main(length: number): void {\n    console.log(can_split(length));\n}\n",
+    "rust": "fn can_split(length: u32) -> bool {\n    length % 2 == 0\n}\n\nfn solve(length: u32) {\n    println!(\"{}\", can_split(length));\n}\n"
+  },
+  "daychange": {
+    "python": "def rise(dawn: int, noon: int) -> int:\n    return noon - dawn\n\ndef main(dawn: int, noon: int) -> None:\n    print(rise(dawn, noon))\n",
+    "typescript": "function rise(dawn: number, noon: number): number {\n    return noon - dawn;\n}\n\nfunction main(dawn: number, noon: number): void {\n    console.log(rise(dawn, noon));\n}\n",
+    "rust": "fn rise(dawn: i32, noon: i32) -> i32 {\n    noon - dawn\n}\n\nfn solve(dawn: i32, noon: i32) {\n    println!(\"{}\", rise(dawn, noon));\n}\n"
+  },
+  "billboard": {
+    "python": "def expand(sign: str) -> str:\n    return sign.replace(\"&\", \"and\")\n\ndef main(sign: str) -> None:\n    print(expand(sign))\n",
+    "typescript": "function expand(sign: string): string {\n    return sign.replaceAll(\"&\", \"and\");\n}\n\nfunction main(sign: string): void {\n    console.log(expand(sign));\n}\n",
+    "rust": "fn expand(sign: &str) -> String {\n    sign.replace(\"&\", \"and\")\n}\n\nfn solve(sign: &str) {\n    println!(\"{}\", expand(sign));\n}\n"
+  },
+  "coinflip": {
+    "python": "def order(first: str, second: str, heads: bool) -> str:\n    return f\"{first} then {second}\" if heads else f\"{second} then {first}\"\n\ndef main(first: str, second: str, heads: bool) -> None:\n    print(order(first, second, heads))\n",
+    "typescript": "function order(first: string, second: string, heads: boolean): string {\n    return heads ? `${first} then ${second}` : `${second} then ${first}`;\n}\n\nfunction main(first: string, second: string, heads: boolean): void {\n    console.log(order(first, second, heads));\n}\n",
+    "rust": "fn order(first: &str, second: &str, heads: bool) -> String {\n    if heads { format!(\"{first} then {second}\") } else { format!(\"{second} then {first}\") }\n}\n\nfn solve(first: &str, second: &str, heads: bool) {\n    println!(\"{}\", order(first, second, heads));\n}\n"
+  },
+  "crossword": {
+    "python": "def boxes(answer: str) -> int:\n    return len(answer.replace(\" \", \"\"))\n\ndef main(answer: str) -> None:\n    print(boxes(answer))\n",
+    "typescript": "function boxes(answer: string): number {\n    return Array.from(answer.replaceAll(\" \", \"\")).length;\n}\n\nfunction main(answer: string): void {\n    console.log(boxes(answer));\n}\n",
+    "rust": "fn boxes(answer: &str) -> i64 {\n    answer.replace(\" \", \"\").chars().count() as i64\n}\n\nfn solve(answer: &str) {\n    println!(\"{}\", boxes(answer));\n}\n"
+  },
+  "donations": {
+    "python": "def gift(amount: int, matched: bool) -> int:\n    return amount * 2 if matched else amount\n\ndef main(amount: int, matched: bool) -> None:\n    print(gift(amount, matched))\n",
+    "typescript": "function gift(amount: number, matched: boolean): number {\n    return matched ? amount * 2 : amount;\n}\n\nfunction main(amount: number, matched: boolean): void {\n    console.log(gift(amount, matched));\n}\n",
+    "rust": "fn gift(amount: u32, matched: bool) -> u32 {\n    if matched { amount * 2 } else { amount }\n}\n\nfn solve(amount: u32, matched: bool) {\n    println!(\"{}\", gift(amount, matched));\n}\n"
+  },
+  "birdcall": {
+    "python": "def chirp(sound: str) -> str:\n    return f\"{sound}-{sound}\"\n\ndef main(first: str, second: str) -> None:\n    print(chirp(first))\n    print(chirp(second))\n",
+    "typescript": "function chirp(sound: string): string {\n    return `${sound}-${sound}`;\n}\n\nfunction main(first: string, second: string): void {\n    console.log(chirp(first));\n    console.log(chirp(second));\n}\n",
+    "rust": "fn chirp(sound: &str) -> String {\n    format!(\"{sound}-{sound}\")\n}\n\nfn solve(first: &str, second: &str) {\n    println!(\"{}\", chirp(first));\n    println!(\"{}\", chirp(second));\n}\n"
+  }
+}
