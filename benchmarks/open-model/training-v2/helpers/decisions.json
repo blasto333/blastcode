@@ -1,0 +1,353 @@
+[
+  {
+    "id": "helpdecorder",
+    "kind": "write",
+    "task": "Take two lowercase English words (str, str) in order. Write a !pure helper named in_order that returns true if the first word comes before the second in dictionary order or the words are equal. Call it from main and print its boolean result.",
+    "source": "fn in_order(first: str, second: str) -> bool !pure {\n    first <= second\n}\n\nfn main(first: str, second: str) {\n    print(in_order(first, second))\n}\n",
+    "cases": [
+      [
+        [
+          "ant",
+          "anteater"
+        ],
+        "true"
+      ],
+      [
+        [
+          "plum",
+          "pear"
+        ],
+        "false"
+      ],
+      [
+        [
+          "leaf",
+          "leaf"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecchime",
+    "kind": "write",
+    "task": "A doorbell rings only when the button is pressed and the bell is not muted. Take pressed (bool) then muted (bool). In main, call the !pure helper should_ring and print ring for true or silent for false.",
+    "source": "fn should_ring(pressed: bool, muted: bool) -> bool !pure {\n    pressed && !muted\n}\n\nfn main(pressed: bool, muted: bool) {\n    if should_ring(pressed, muted) {\n        print(\"ring\")\n    } else {\n        print(\"silent\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "false"
+        ],
+        "ring"
+      ],
+      [
+        [
+          "true",
+          "true"
+        ],
+        "silent"
+      ],
+      [
+        [
+          "false",
+          "false"
+        ],
+        "silent"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecgap",
+    "kind": "write",
+    "task": "Read the home score (u16) followed by the away score (u16). Have main call a !pure helper named gap to find the larger score minus the smaller one. Print the difference, which is zero for a tie.",
+    "source": "fn gap(home: u16, away: u16) -> u16 !pure {\n    if home >= away { home - away } else { away - home }\n}\n\nfn main(home: u16, away: u16) {\n    print(gap(home, away))\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "3"
+        ],
+        "5"
+      ],
+      [
+        [
+          "2",
+          "9"
+        ],
+        "7"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "helpdeclamp",
+    "kind": "write",
+    "task": "A lamp can run on wall power or any charge left in its battery. Read plugged (bool) then charge (u8). Call the !pure helper has_power from main and print true if plugged is true or charge is above zero, otherwise false.",
+    "source": "fn has_power(plugged: bool, charge: u8) -> bool !pure {\n    plugged || charge > 0\n}\n\nfn main(plugged: bool, charge: u8) {\n    print(has_power(plugged, charge))\n}\n",
+    "cases": [
+      [
+        [
+          "false",
+          "0"
+        ],
+        "false"
+      ],
+      [
+        [
+          "true",
+          "0"
+        ],
+        "true"
+      ],
+      [
+        [
+          "false",
+          "1"
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecturn",
+    "kind": "write",
+    "task": "Take a turn number (u32, starting at 1) and two player names (str, str) in order. Define a !pure helper called player that picks the first name on odd turns and the second on even turns. In main, call player and print the chosen name.",
+    "source": "fn player(turn: u32, first: str, second: str) -> str !pure {\n    if turn % 2 == 1 { first } else { second }\n}\n\nfn main(turn: u32, first: str, second: str) {\n    let name = player(turn, first, second);\n    print(name)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "Jo",
+          "Sal"
+        ],
+        "Jo"
+      ],
+      [
+        [
+          "4",
+          "Jo",
+          "Sal"
+        ],
+        "Sal"
+      ],
+      [
+        [
+          "7",
+          "Blue Team",
+          "Red Team"
+        ],
+        "Blue Team"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecparking",
+    "kind": "write",
+    "task": "Parking costs money from hour 9 up to but excluding hour 17. Read the hour (u8, 0 through 23). In main, call a !pure helper named paid_hour and print pay during those hours or free otherwise.",
+    "source": "fn paid_hour(hour: u8) -> bool !pure {\n    hour >= 9 && hour < 17\n}\n\nfn main(hour: u8) {\n    print(if paid_hour(hour) { \"pay\" } else { \"free\" })\n}\n",
+    "cases": [
+      [
+        [
+          "8"
+        ],
+        "free"
+      ],
+      [
+        [
+          "9"
+        ],
+        "pay"
+      ],
+      [
+        [
+          "17"
+        ],
+        "free"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecpaint",
+    "kind": "write",
+    "task": "Read the current paint color (str) then the next color (str). Use a !pure helper called needs_rinse to tell if the names differ, including case and spaces. Call it from main and print true if they differ or false if they match.",
+    "source": "fn needs_rinse(current: str, next: str) -> bool !pure {\n    current != next\n}\n\nfn main(current: str, next: str) {\n    print(needs_rinse(current, next))\n}\n",
+    "cases": [
+      [
+        [
+          "sky blue",
+          "sky blue"
+        ],
+        "false"
+      ],
+      [
+        [
+          "Red",
+          "red"
+        ],
+        "true"
+      ],
+      [
+        [
+          "lime",
+          "lime "
+        ],
+        "true"
+      ]
+    ]
+  },
+  {
+    "id": "helpdectune",
+    "kind": "write",
+    "task": "Take the pitch of a string (u16) then its target pitch (u16). Write a !pure helper named tune that returns tighten if the pitch is low, loosen if high and ready if equal. Call tune in main and print its answer.",
+    "source": "fn tune(pitch: u16, target: u16) -> str !pure {\n    if pitch < target {\n        \"tighten\"\n    } else {\n        if pitch > target { \"loosen\" } else { \"ready\" }\n    }\n}\n\nfn main(pitch: u16, target: u16) {\n    print(tune(pitch, target))\n}\n",
+    "cases": [
+      [
+        [
+          "98",
+          "100"
+        ],
+        "tighten"
+      ],
+      [
+        [
+          "112",
+          "110"
+        ],
+        "loosen"
+      ],
+      [
+        [
+          "90",
+          "90"
+        ],
+        "ready"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecshare",
+    "kind": "write",
+    "task": "Read the number of stickers (u32) then the number of children (u32). Call a !pure helper named share from main. It should return zero if there are no children, otherwise the number of whole stickers each child gets in an equal split. Print that number.",
+    "source": "fn share(stickers: u32, children: u32) -> u32 !pure {\n    if children == 0 { 0 } else { stickers / children }\n}\n\nfn main(stickers: u32, children: u32) {\n    print(share(stickers, children))\n}\n",
+    "cases": [
+      [
+        [
+          "9",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "11",
+          "3"
+        ],
+        "3"
+      ],
+      [
+        [
+          "8",
+          "4"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecvolume",
+    "kind": "write",
+    "task": "Read a volume setting (str) and a saved volume (u8), in order. Make a !pure helper named volume use if let to parse the setting as a u8 without trimming. Return the saved volume if parsing fails. Call volume from main and print the resulting number.",
+    "source": "fn volume(setting: str, saved: u8) -> u8 !pure {\n    if let level = u8(setting) { level } else { saved }\n}\n\nfn main(setting: str, saved: u8) {\n    print(volume(setting, saved))\n}\n",
+    "cases": [
+      [
+        [
+          "007",
+          "4"
+        ],
+        "7"
+      ],
+      [
+        [
+          " 3",
+          "12"
+        ],
+        "12"
+      ],
+      [
+        [
+          "256",
+          "6"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecvote",
+    "kind": "write",
+    "task": "Read three votes in order (bool, bool, bool), with true meaning yes. Define a !pure helper named majority that counts yes votes and returns true for at least two, false otherwise. Call majority from main to print pass for true or fail for false.",
+    "source": "fn majority(a: bool, b: bool, c: bool) -> bool !pure {\n    let votes = u8(a) + u8(b) + u8(c);\n    votes >= 2\n}\n\nfn main(a: bool, b: bool, c: bool) {\n    let passed = majority(a, b, c);\n    print(if passed { \"pass\" } else { \"fail\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "true",
+          "false"
+        ],
+        "pass"
+      ],
+      [
+        [
+          "false",
+          "false",
+          "true"
+        ],
+        "fail"
+      ],
+      [
+        [
+          "false",
+          "true",
+          "true"
+        ],
+        "pass"
+      ]
+    ]
+  },
+  {
+    "id": "helpdecsocks",
+    "kind": "write",
+    "task": "Take two sock counts (u16, u16) for two drawers in order. Write a !pure helper called unit that returns sock for 1 and socks for any other count. In main, call unit once per drawer. Print each count, a space and its word on a separate line in input order.",
+    "source": "fn unit(count: u16) -> str !pure {\n    if count == 1 { \"sock\" } else { \"socks\" }\n}\n\nfn main(top: u16, bottom: u16) {\n    print(top, \" \", unit(top));\n    print(bottom, \" \", unit(bottom))\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2"
+        ],
+        "1 sock\n2 socks"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "0 socks\n1 sock"
+      ],
+      [
+        [
+          "6",
+          "3"
+        ],
+        "6 socks\n3 socks"
+      ]
+    ]
+  }
+]

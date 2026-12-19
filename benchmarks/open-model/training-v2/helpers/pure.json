@@ -1,0 +1,344 @@
+[
+  {
+    "id": "helppurepoints",
+    "kind": "write",
+    "task": "A team earns 3 points per win and 1 per draw. Read wins (u8) then draws (u8). In main, call a !pure helper named points and print the team's total as a u16.",
+    "source": "fn points(wins: u8, draws: u8) -> u16 !pure {\n    u16(wins) * 3 + u16(draws)\n}\n\nfn main(wins: u8, draws: u8) {\n    print(points(wins, draws))\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "2"
+        ],
+        "14"
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        "3"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": "helppurechange",
+    "kind": "write",
+    "task": "Read the morning and evening temperatures in that order, both i16. Write a !pure helper named change that subtracts the morning reading from the evening reading as i32 values. Call it from main and print the signed change.",
+    "source": "fn change(morning: i16, evening: i16) -> i32 !pure {\n    i32(evening) - i32(morning)\n}\n\nfn main(morning: i16, evening: i16) {\n    let difference = change(morning, evening);\n    print(difference)\n}\n",
+    "cases": [
+      [
+        [
+          "-3",
+          "4"
+        ],
+        "7"
+      ],
+      [
+        [
+          "8",
+          "-1"
+        ],
+        "-9"
+      ],
+      [
+        [
+          "-2",
+          "-2"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "helppureframe",
+    "kind": "write",
+    "task": "Read a rectangular photo's width (u32) then height (u32) in centimeters, each from 1 to 100. Call a !pure helper named border from main to calculate the distance around the photo. Print the number of centimeters.",
+    "source": "fn border(width: u32, height: u32) -> u32 !pure {\n    2 * (width + height)\n}\n\nfn main(width: u32, height: u32) {\n    print(border(width, height))\n}\n",
+    "cases": [
+      [
+        [
+          "10",
+          "15"
+        ],
+        "50"
+      ],
+      [
+        [
+          "6",
+          "6"
+        ],
+        "24"
+      ],
+      [
+        [
+          "12",
+          "3"
+        ],
+        "30"
+      ]
+    ]
+  },
+  {
+    "id": "helppuresteps",
+    "kind": "write",
+    "task": "A staircase has one block in its top row, two in the next and so on. Read the row count (u32, 0 to 20). From main call a !pure helper named blocks that adds the numbers from 1 through the row count in a loop. Print the total number of blocks.",
+    "source": "fn blocks(rows: u32) -> u32 !pure {\n    let mut total = 0;\n    for row in 1..=rows {\n        total = total + row;\n    }\n    total\n}\n\nfn main(rows: u32) {\n    print(blocks(rows))\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "3"
+        ],
+        "6"
+      ],
+      [
+        [
+          "7"
+        ],
+        "28"
+      ]
+    ]
+  },
+  {
+    "id": "helppurealbum",
+    "kind": "write",
+    "task": "Each album page holds up to 6 photos. Take a photo count (u16) and call a !pure helper named pages from main. Print the fewest pages needed as a u32, counting a partly filled page.",
+    "source": "fn pages(photos: u16) -> u32 !pure {\n    (u32(photos) + 5) / 6\n}\n\nfn main(photos: u16) {\n    print(pages(photos))\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "12"
+        ],
+        "2"
+      ],
+      [
+        [
+          "13"
+        ],
+        "3"
+      ]
+    ]
+  },
+  {
+    "id": "helppuregarden",
+    "kind": "write",
+    "task": "Two square garden beds have side lengths first (u8) and second (u8) in meters. Read them in that order. In main, call a !pure helper named area once for each bed. Print the sum of their areas in square meters as a u32.",
+    "source": "fn area(side: u8) -> u32 !pure {\n    let meters = u32(side);\n    meters * meters\n}\n\nfn main(first: u8, second: u8) {\n    let total = area(first) + area(second);\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "4"
+        ],
+        "25"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "50"
+      ],
+      [
+        [
+          "1",
+          "16"
+        ],
+        "257"
+      ]
+    ]
+  },
+  {
+    "id": "helppuredigits",
+    "kind": "write",
+    "task": "Read two digits (u8, u8), each from 0 to 9. Write a !pure helper named number that takes the tens digit then the ones digit and returns their value as a u8. In main call number with the digits in input order and again in reverse. Print the two numbers on separate lines without leading zeros.",
+    "source": "fn number(tens: u8, ones: u8) -> u8 !pure {\n    tens * 10 + ones\n}\n\nfn main(first: u8, second: u8) {\n    print(number(first, second));\n    print(number(second, first))\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "9"
+        ],
+        "29\n92"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "50\n5"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "44\n44"
+      ]
+    ]
+  },
+  {
+    "id": "helppureflour",
+    "kind": "write",
+    "task": "Read full and empty bag weights in grams, then the baker count, all u32. The full weight is at least the empty weight. There is at least one baker. In main, call the !pure helper net to subtract the empty weight. Pass the result to the !pure helper share and print the whole grams of flour per baker, rounded down.",
+    "source": "fn net(full: u32, empty: u32) -> u32 !pure {\n    full - empty\n}\n\nfn share(grams: u32, bakers: u32) -> u32 !pure {\n    grams / bakers\n}\n\nfn main(full: u32, empty: u32, bakers: u32) {\n    print(share(net(full, empty), bakers))\n}\n",
+    "cases": [
+      [
+        [
+          "155",
+          "5",
+          "3"
+        ],
+        "50"
+      ],
+      [
+        [
+          "40",
+          "6",
+          "4"
+        ],
+        "8"
+      ],
+      [
+        [
+          "9",
+          "9",
+          "1"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "helppuremean",
+    "kind": "write",
+    "task": "Read three quiz scores in order, each a u32 from 0 to 100. From main, call a !pure helper named mean with the scores in one list. Have it sum the scores in a loop and divide by the list length. Print the average rounded down.",
+    "source": "fn mean(scores: [u32]) -> u32 !pure {\n    let mut sum = 0;\n    for score in scores {\n        sum = sum + score;\n    }\n    sum / len(scores)\n}\n\nfn main(first: u32, second: u32, third: u32) {\n    print(mean([first, second, third]))\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "8",
+          "6"
+        ],
+        "6"
+      ],
+      [
+        [
+          "10",
+          "5",
+          "8"
+        ],
+        "7"
+      ],
+      [
+        [
+          "0",
+          "0",
+          "100"
+        ],
+        "33"
+      ]
+    ]
+  },
+  {
+    "id": "helppurepaper",
+    "kind": "write",
+    "task": "Each fold of a sheet of paper doubles the number of layers. Read a fold count (u32 from 0 to 10). Write a !pure helper named layers that starts at one layer and doubles it in a loop. Call it from main and print the final count.",
+    "source": "fn layers(folds: u32) -> u32 !pure {\n    let mut count = 1;\n    for fold in 0..folds {\n        count = count * 2;\n    }\n    count\n}\n\nfn main(folds: u32) {\n    print(layers(folds))\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "1"
+      ],
+      [
+        [
+          "1"
+        ],
+        "2"
+      ],
+      [
+        [
+          "5"
+        ],
+        "32"
+      ]
+    ]
+  },
+  {
+    "id": "helppuremirror",
+    "kind": "write",
+    "task": "Read a point's x and y coordinates, both i16, in that order. Define a !pure helper named mirror that negates an i16 as an i32. Call it from main to reflect the point across the y-axis. Print the new x and the unchanged y on separate lines.",
+    "source": "fn mirror(x: i16) -> i32 !pure {\n    -i32(x)\n}\n\nfn main(x: i16, y: i16) {\n    print(mirror(x));\n    print(y)\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "7"
+        ],
+        "-4\n7"
+      ],
+      [
+        [
+          "-3",
+          "2"
+        ],
+        "3\n2"
+      ],
+      [
+        [
+          "0",
+          "-1"
+        ],
+        "0\n-1"
+      ]
+    ]
+  },
+  {
+    "id": "helppuresale",
+    "kind": "write",
+    "task": "Read a price in cents (u32). A shop takes one quarter off, rounding the discount down to whole cents. In main, call a !pure helper named saving once. Print the discount, then the price after subtracting that same discount on the next line.",
+    "source": "fn saving(price: u32) -> u32 !pure {\n    price / 4\n}\n\nfn main(price: u32) {\n    let discount = saving(price);\n    print(discount);\n    print(price - discount)\n}\n",
+    "cases": [
+      [
+        [
+          "80"
+        ],
+        "20\n60"
+      ],
+      [
+        [
+          "99"
+        ],
+        "24\n75"
+      ],
+      [
+        [
+          "3"
+        ],
+        "0\n3"
+      ]
+    ]
+  }
+]
