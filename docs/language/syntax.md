@@ -19,7 +19,7 @@ fn main() {
 
 `fn` defines a function. The two inputs and the result after `->` are `u32`, a type for whole numbers starting at zero. `let` gives the result a name. `main` runs first.
 
-Save each example separately. The published npm package `blasto@0.2.1` runs the core examples. Sections marked preview require [0.3.0 for Windows x64 or a source build](https://blasto.dev/docs/quickstart.md).
+Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/docs/quickstart.md) for functions with typed arguments and tests. The examples here are checked against 0.4.0.
 
 ## Declarations and statements
 

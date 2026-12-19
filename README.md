@@ -29,7 +29,7 @@ A **pull request (PR)** is a proposed change on GitHub. In this example, the own
 
 - **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
 - **Build from source · 0.4.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
-- **Package managers · 0.2.1** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These packages support the first program below.
+- **Package managers** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These commands install the latest version from each source. Check `blasto --version` before trying the 0.4.0 features.
 
 ## Run a single file
 
@@ -52,7 +52,7 @@ Hello, Blasto!
 Install [Rust 1.88 or newer](https://rustup.rs/) and your [system build tools](#choose-your-development-tools). Keep them installed so Blasto can compile your programs.
 
 ```sh
-cargo install blasto@0.2.1 --locked
+cargo install blasto --locked
 blasto doctor
 ```
 
@@ -68,10 +68,10 @@ Blasto runs `src/main.blasto` and prints `Hello, Blasto!`.
 
 ## Install with npm or Homebrew
 
-**[npm](https://www.npmjs.com/package/blasto/v/0.2.1)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
+**[npm](https://www.npmjs.com/package/blasto)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
 
 ```sh
-npm install --global blasto@0.2.1
+npm install --global blasto
 blasto doctor
 ```
 
@@ -88,13 +88,13 @@ blasto doctor
 The [Docker image](https://hub.docker.com/r/blasto333/blasto) includes the compiler and build tools for Linux amd64 and arm64.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.2.1 doctor
+docker run --rm --network none blasto333/blasto:latest doctor
 ```
 
 In a Linux or macOS shell, run the [hello program](#run-a-single-file) from the folder containing `main.blasto`. Docker gives the compiler read-only access to that folder.
 
 ```sh
-docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:0.2.1 main.blasto
+docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:latest main.blasto
 ```
 
 ## Build and inspect

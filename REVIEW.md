@@ -33,6 +33,10 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
 
+## Packaging 0.4.0
+
+Check each destination independently. The Windows submission now defers a second new-package PR while Microsoft reviews the first. The [guard tests](packaging/windows/test-submit-winget.py) use simulated responses. Check the original submission before rerunning the WinGet channel. The npm package still includes a separate Windows build. Use GitHub downloads for the signed installer.
+
 ## From a crash to a draft
 
 Choose a saved provider with `--configured`. Hosted calls can send code and cost money before a GitHub confirmation appears. The [owner guide](docs/language/connect.md) shows the two modes. The local CLI asks for confirmation by default when opening a draft. Crash automation requires an explicit repository, one arithmetic crash and independent tests. Personal repositories on `main` only. The separate owner-run GitHub workflow still defaults to Auto PR when the owner requests a real repair.

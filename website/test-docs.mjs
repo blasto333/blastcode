@@ -30,6 +30,10 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
+assert.ok(asset("index.html").includes('href="/docs/#connect-ai-and-open-a-draft-pr"'));
+assert.ok(asset("docs/connect.md").includes("# Connect AI and open a draft PR\n"));
+assert.ok(asset("docs/connect.md").includes("--auto-pr OWNER/REPO"));
+assert.ok(asset("llms.txt").includes("--configured"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
 assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));
 for (const provider of ["openai", "anthropic", "gemini"]) {
