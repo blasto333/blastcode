@@ -42,6 +42,8 @@ pub struct Declaration {
     pub name: String,
     pub signature: String,
     pub line: usize,
+    /// Full source span including braces, let bindings and comments.
+    pub body: std::ops::Range<usize>,
     pub description: String,
     pub route: Option<Route>,
     pub calls: Vec<String>,
@@ -712,6 +714,7 @@ impl<'a> Parser<'a> {
             output.routes.push(route.clone());
         }
         let signature = &self.source[start..self.token_end];
+        let body_start = self.offset();
         self.expect("{")?;
         self.statements(output, main, 0)?;
         if result.is_some() {
@@ -748,6 +751,7 @@ impl<'a> Parser<'a> {
                 name: name.to_owned(),
                 signature,
                 line,
+                body: body_start..self.token_end,
                 description,
                 route,
                 calls: std::mem::take(&mut self.calls),

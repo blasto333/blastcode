@@ -1,0 +1,45 @@
+# Review a proposed change
+
+Three guests and a guide need four seats. A saved suggestion fixes the count. Did it also change the tests or open a new web address?
+
+Use `blasto diff before.blasto after.blasto` to compare two files. It reads and type-checks both files without running either program, calling a model or changing your source.
+
+## Try it on a copy
+
+**Source preview after 0.4.0.** Use Rust 1.88+ and Cargo from the [project checkout](https://github.com/blasto333/blasto). The saved fix also needs Node.js 22+ and the Rust `wasm32-wasip1` target. These commands use a temporary folder in Bash.
+
+```sh
+cargo build --release --locked
+folder=$(mktemp -d)
+before=examples/repair/seats.blasto
+after="$folder/after.blasto"
+cp "$before" "$after"
+target/release/blasto fix "$after" --reply examples/repair/seats-reply.json --apply
+target/release/blasto diff "$before" "$after" --only-body seats
+```
+
+Only `fix --apply` edits the copy. It checks the saved answer on native and WebAssembly builds. The comparison should end with these lines.
+
+```text
+Source changed. API unchanged.
+Tests unchanged (2 before, 2 after).
+Only the final expression of seats changed.
+```
+
+Try changing `"/seats"` to `"/guestlist"` in the copy. Run the last command again. It reports both the added and removed GET paths and fails the check because the web address changed.
+
+## Check an AI suggestion
+
+The ordinary comparison succeeds when both files can be checked, even if the changes are extensive. Use `--only-body seats` when an agent may change exactly one calculation. Both files must have the same `!pure` helper. The final expression must differ and the new expression must meet the [repair rules](language/fix.md). Every byte outside that expression must match, including comments, spaces, line endings, earlier `let` statements, other functions and tests. A missing helper or an unchanged file fails this check.
+
+For automation, add `--json`. Require exit status zero, `ok: true`, schema `blasto.diff.v1` and the intended `only_body` name. The report includes the following fields.
+
+- `source_changed` compares the complete files.
+- `api_changed` covers added or removed functions, parameter names and types, return types, `!pure` and GET contracts. Blasto treats every declared function, including `main`, as visible for this comparison.
+- `get_added` and `get_removed` list paths. The per-function `before` and `after` entries show changed response fields and effective query limits even when the path stays the same.
+- `tests_changed` compares the ordered test expressions and expected answers. Moving a test down by a line alone has no effect. `tests_before` and `tests_after` count cases.
+- `functions` lists changes by name. `body_changed` compares everything inside the braces, including comments and spacing. The report omits body text and test values.
+
+A scope violation returns a nonzero status with `ok: false`, `code: "scope"` and the comparison. Invalid arguments or files return diagnostics. Treat either as a failed check.
+
+A matching interface can still produce a wrong answer. Review the source and run the tests. This command checks GET declarations in one file. It cannot detect outbound network activity, changes to hosting permissions or effects in other files. Sensitive changes still require human approval.

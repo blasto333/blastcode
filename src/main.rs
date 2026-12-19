@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 mod backend;
 mod connect;
+mod diff;
 mod documentation;
 mod draft;
 mod fix;
@@ -33,6 +34,7 @@ Blasto compiler
 
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run a single file
+  blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
   blasto new <directory>                   Create a project with src/main.blasto
   blasto connect github                   Sign in with GitHub CLI in your browser
   blasto connect ai <provider> <model>    Save a model name without calling it
@@ -433,6 +435,7 @@ fn cli() -> Result<ExitCode, String> {
     match command.as_str() {
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
+        "diff" => return diff::execute(args.collect()),
         "connect" => connect::execute(&args.collect::<Vec<_>>())?,
         "alerts" => {
             if !cfg!(any(target_os = "linux", target_os = "macos")) {

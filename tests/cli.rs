@@ -362,6 +362,127 @@ fn reports_source_lines_in_json() {
 }
 
 #[test]
+fn diff_checks_the_exact_repair_scope_without_showing_private_values() {
+    let work = Work::new();
+    let before = concat!(
+        "// π\r\n",
+        "fn seats(n: u8) -> u8 !pure { let staff = 1; n }\r\n",
+        "fn main() { print(\"secret-output\") }\r\n",
+        "test seats(3) == 4\r\n"
+    );
+    let after = before.replace("; n }", "; n + staff }");
+    let args = [
+        "diff",
+        "a.blasto",
+        "b.blasto",
+        "--only-body",
+        "seats",
+        "--json",
+    ];
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), &after).unwrap();
+    let json = work.ok(&args);
+    assert!(json.contains(r#""ok":true,"schema":"blasto.diff.v1","only_body":"seats""#));
+    assert!(json.contains(r#""source_changed":true,"api_changed":false"#));
+    assert!(json.contains(r#""name":"seats","kind":"changed","signature_changed":false,"get_changed":false,"body_changed":true"#));
+    assert!(
+        !json.contains("secret-output") && !json.contains("staff") && !json.contains("seats(3)")
+    );
+    for candidate in [
+        before.to_owned(),
+        after.replace("staff = 1", "staff = 2"),
+        after.replace("== 4", "== 3"),
+        after.replace("secret-output", "other"),
+        after.replace("fn seats", "@GET \"/seats\" fn seats"),
+        after.replace("!pure", ""),
+        after.replace("π", "x"),
+        after.replace("\r\n", "\n"),
+        after.replace("n + staff", "n + staff // comment\n"),
+    ] {
+        fs::write(work.0.join("b.blasto"), &candidate).unwrap();
+        let result = work.output(&args);
+        assert!(!result.status.success() && result.stderr.is_empty());
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(json.contains(r#""code":"scope""#), "{json}");
+        assert_eq!(
+            fs::read_to_string(work.0.join("b.blasto")).unwrap(),
+            candidate
+        );
+    }
+    assert_eq!(fs::read_to_string(work.0.join("a.blasto")).unwrap(), before);
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 2);
+}
+
+#[test]
+fn diff_reports_public_routes_limits_main_helpers_and_tests() {
+    let work = Work::new();
+    let before = concat!(
+        "@GET \"/seats\" (n <= 3) -> count\n",
+        "fn seats(n: u8) -> u8 !pure { let m = n; m }\n",
+        "@GET \"/old\" fn old() -> u8 !pure { 1 }\n",
+        "fn label(x: u8) -> u8 !pure { x }\n",
+        "fn main() { print(1) }\n",
+        "test seats(2) == 2\n"
+    );
+    let after = before
+        .replace("n <= 3", "n <= 5")
+        .replace("m = n", "m = n + 1")
+        .replace("/old", "/new")
+        .replace("fn old", "fn added")
+        .replace("label(x: u8) -> u8 !pure", "label(x: u16) -> u16")
+        .replace("print(1)", "print(2)")
+        .replace("== 2", "== 3");
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), &after).unwrap();
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    let json = work.ok(&args);
+    for expected in [
+        r#""api_changed":true,"get_added":["/new"],"get_removed":["/old"]"#,
+        r#""tests_changed":true,"tests_before":1,"tests_after":1"#,
+        r#""name":"seats","kind":"changed","signature_changed":false,"get_changed":true,"body_changed":true"#,
+        r#""name":"n","max":3"#,
+        r#""name":"n","max":5"#,
+        r#""name":"main","kind":"changed","signature_changed":false,"get_changed":false,"body_changed":true"#,
+        r#""signature":"fn label(x: u8) -> u8 !pure","pure":true"#,
+        r#""signature":"fn label(x: u16) -> u16","pure":false"#,
+    ] {
+        assert!(json.contains(expected), "{json}");
+    }
+    let text = work.ok(&args[..3]);
+    assert!(text.contains("Added GET /new") && text.contains("Removed GET /old"));
+    fs::write(work.0.join("b.blasto"), format!("// notes\n{before}")).unwrap();
+    let json = work.ok(&args);
+    assert!(json.contains(r#""source_changed":true,"api_changed":false"#));
+    assert!(json.contains(r#""tests_changed":false"#) && json.contains(r#""functions":[]"#));
+}
+
+#[test]
+fn diff_rejects_bad_options_and_reports_the_invalid_file() {
+    let work = Work::new();
+    fs::write(work.0.join("ok.blasto"), "fn main() {}").unwrap();
+    fs::write(work.0.join("bad.blasto"), "fn main() { print(missing) }").unwrap();
+    for args in [
+        vec!["ok.blasto"],
+        vec!["ok.blasto", "bad.txt"],
+        vec!["ok.blasto", "ok.blasto", "--apply"],
+        vec!["ok.blasto", "ok.blasto", "--only-body"],
+        vec!["ok.blasto", "ok.blasto", "--json"],
+    ] {
+        let out = work.output(&[&["diff", "--json"][..], &args].concat());
+        assert!(
+            !out.status.success()
+                && String::from_utf8_lossy(&out.stdout).contains(r#""code":"usage""#)
+        );
+    }
+    for pair in [["ok.blasto", "bad.blasto"], ["bad.blasto", "ok.blasto"]] {
+        let out = work.output(&["diff", pair[0], pair[1], "--json"]);
+        assert!(!out.status.success() && out.stderr.is_empty());
+        assert!(String::from_utf8_lossy(&out.stdout)
+            .contains(r#""code":"compile","file":"bad.blasto","line":1"#));
+    }
+}
+
+#[test]
 fn emits_source_and_assembly_without_overwriting_input() {
     let work = Work::new();
     let program = include_str!("../examples/discount.blasto");
