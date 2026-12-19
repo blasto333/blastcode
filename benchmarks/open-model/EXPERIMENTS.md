@@ -4,6 +4,8 @@
 
 Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v3.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
+[Six local models](compact/) tried the same eight reading questions and eight writing requests. The earlier reading adapter lost one answer and gained one working program. [Run a manual comparison](compact/ACTIONS.md) with the same guides.
+
 [A larger reading experiment](FOCUS.md) trained on 576 verified examples and tested on 32 separate programs. With the same short instructions the adapter gained six answers and lost three. A fuller guide with the plain model did better. On [32 more programs](REPEAT.md) the same adapter gained four answers and lost one. This time it beat the fuller guide by two.
 
 [Four short examples](CARDS.md) checks a new writing guide on labels, line breaks, decisions and helpers. A separate reading comparison checks what changes when we name the inputs.

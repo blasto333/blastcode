@@ -1,0 +1,168 @@
+name: Benchmark Blasto models
+run-name: Blasto benchmark · ${{ inputs.model }} · ${{ inputs.suite }} · ${{ inputs.skill }}
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Local CPU model, group or hosted provider (openai = GPT, anthropic = Claude)
+        type: choice
+        required: true
+        default: qwen15
+        options: [qwen05, qwen15, smol036, smol17, llama1, llama3, local-three, local-six, gemini, openai, anthropic, frontier]
+      suite:
+        description: Program set (compact has 8 per skill, each other set has 32)
+        type: choice
+        required: true
+        options: [compact, focus, fresh-v2, cards, mixed]
+      skill:
+        description: Reading predicts output. Writing saves code to review before isolated scoring.
+        type: choice
+        required: true
+        options: [both, read, write]
+      guide:
+        description: Public llms.txt, compact guides, paired comparison or all three variants
+        type: choice
+        required: true
+        options: [public, compact, paired, all]
+      limit:
+        description: Programs per skill and guide, spread across the set
+        type: choice
+        required: true
+        default: '2'
+        options: ['1', '2', '4', '8', '16', 'all']
+      repeats:
+        description: Attempts per prompt for timing (local runs use seed 42)
+        type: choice
+        required: true
+        options: ['1', '2', '3']
+      budget:
+        description: Maximum answer tokens for reading and writing (standard 64/384, long 512/768)
+        type: choice
+        required: true
+        options: [standard, long]
+      model_id:
+        description: Optional single hosted model override. Never enter a key here.
+        type: string
+        default: ''
+      confirm_cost:
+        description: Allow paid API calls, up to 48 total including repeats and all hosted providers
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: blasto-benchmark
+  cancel-in-progress: false
+env:
+  CHOICE: ${{ inputs.model }}
+  SUITE: ${{ inputs.suite }}
+  SKILL: ${{ inputs.skill }}
+  GUIDE: ${{ inputs.guide }}
+  LIMIT: ${{ inputs.limit }}
+  REPEATS: ${{ inputs.repeats }}
+  BUDGET: ${{ inputs.budget }}
+  CONFIRM_COST: ${{ inputs.confirm_cost }}
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'blasto333/blasto' &&
+      github.repository_id == '1502668050' && github.repository_owner_id == '2765230' &&
+      github.actor == 'blasto333' && github.actor_id == '2765230' &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.plan.outputs.models }}
+      paid: ${{ steps.plan.outputs.paid }}
+    steps:
+      - &source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Audit archived evidence and exercise mock providers offline
+        run: python3 -IB -m unittest discover -s benchmarks/open-model/compact -p 'test_*.py'
+      - id: plan
+        name: Validate the selection and cap requests
+        env:
+          OVERRIDE: ${{ inputs.model_id }}
+        run: python3 -IB benchmarks/open-model/compact/bench.py plan
+
+  local:
+    name: Collect ${{ matrix.model }}
+    needs: plan
+    if: >-
+      needs.plan.outputs.paid == 'false' && github.run_attempt == 1 &&
+      github.triggering_actor == 'blasto333'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        model: ${{ fromJSON(needs.plan.outputs.models) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - *source
+      - name: Download pinned public weights and collect answers on CPU
+        env:
+          LABEL: ${{ matrix.model }}
+        run: python3 -IB benchmarks/open-model/compact/bench.py collect
+      - &archive
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: benchmark-${{ matrix.model }}
+          path: benchmark-output/
+          if-no-files-found: error
+          retention-days: 14
+
+  preflight:
+    needs: plan
+    if: >-
+      needs.plan.outputs.paid == 'true' && inputs.confirm_cost && github.run_attempt == 1 &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
+    environment: blasto-models
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - *source
+      - name: Check every selected provider before spending
+        env:
+          OVERRIDE: ${{ inputs.model_id }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          HAS_OPENAI: ${{ secrets.OPENAI_API_KEY != '' }}
+          HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: python3 -IB benchmarks/open-model/compact/bench.py preflight
+
+  hosted:
+    name: Collect ${{ matrix.model }}
+    needs: [plan, preflight]
+    if: >-
+      needs.plan.outputs.paid == 'true' && inputs.confirm_cost && github.run_attempt == 1 &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
+    environment: blasto-models
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.plan.outputs.models) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - *source
+      - name: Send only public questions and guides to one selected provider
+        env:
+          LABEL: ${{ matrix.model }}
+          MODEL_ID: >-
+            ${{ inputs.model_id || (matrix.model == 'openai' && vars.OPENAI_MODEL) ||
+            (matrix.model == 'anthropic' && vars.ANTHROPIC_MODEL) ||
+            (matrix.model == 'gemini' && vars.GEMINI_MODEL) || '' }}
+          PROVIDER_KEY: >-
+            ${{ (matrix.model == 'openai' && secrets.OPENAI_API_KEY) ||
+            (matrix.model == 'anthropic' && secrets.ANTHROPIC_API_KEY) ||
+            (matrix.model == 'gemini' && secrets.GEMINI_API_KEY) || '' }}
+        run: python3 -IB benchmarks/open-model/compact/bench.py collect
+      - *archive

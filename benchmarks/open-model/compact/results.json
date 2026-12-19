@@ -1,0 +1,1087 @@
+{
+  "qwen05": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 21966,
+        "answer": 19,
+        "first": {
+          "correct": 0,
+          "tasks": []
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 884,
+        "answer": 21,
+        "versus": "public",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 2180,
+        "answer": 17,
+        "versus": "compact",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 22016,
+        "answer": 355,
+        "first": {
+          "compiled": 4,
+          "types": 4,
+          "names": 3,
+          "passed_cases": 6,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 1,
+          "tasks": [
+            "write_trip_time"
+          ]
+        },
+        "final": {
+          "compiled": 4,
+          "types": 4,
+          "names": 3,
+          "passed_cases": 6,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 1,
+          "tasks": [
+            "write_trip_time"
+          ]
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3480,
+        "answer": 382,
+        "first": {
+          "compiled": 3,
+          "types": 3,
+          "names": 3,
+          "passed_cases": 2,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_trip_time"
+          ]
+        },
+        "final": {
+          "compiled": 3,
+          "types": 3,
+          "names": 3,
+          "passed_cases": 2,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_trip_time"
+          ]
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 3641,
+        "answer": 761,
+        "first": {
+          "compiled": 2,
+          "types": 2,
+          "names": 2,
+          "passed_cases": 2,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "final": {
+          "compiled": 2,
+          "types": 2,
+          "names": 2,
+          "passed_cases": 2,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "smol036": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 24493,
+        "answer": 87,
+        "first": {
+          "correct": 0,
+          "tasks": []
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 972,
+        "answer": 216,
+        "versus": "public",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 2444,
+        "answer": 402,
+        "versus": "compact",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 2,
+        "prompt": 24464,
+        "answer": 1160,
+        "first": {
+          "compiled": 0,
+          "types": 0,
+          "names": 0,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "final": {
+          "compiled": 0,
+          "types": 0,
+          "names": 0,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3992,
+        "answer": 411,
+        "first": {
+          "compiled": 5,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "final": {
+          "compiled": 5,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 4173,
+        "answer": 666,
+        "first": {
+          "compiled": 4,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 4,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "final": {
+          "compiled": 4,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 4,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "llama1": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 21997,
+        "answer": 79,
+        "first": {
+          "correct": 0,
+          "tasks": []
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 1051,
+        "answer": 98,
+        "versus": "public",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 2331,
+        "answer": 58,
+        "versus": "compact",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 22045,
+        "answer": 398,
+        "first": {
+          "compiled": 3,
+          "types": 2,
+          "names": 0,
+          "passed_cases": 5,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "final": {
+          "compiled": 3,
+          "types": 2,
+          "names": 0,
+          "passed_cases": 5,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 4,
+        "prompt": 3597,
+        "answer": 2092,
+        "first": {
+          "compiled": 1,
+          "types": 1,
+          "names": 1,
+          "passed_cases": 5,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 1,
+          "tasks": [
+            "write_kite_day"
+          ],
+          "gained": [
+            "write_kite_day"
+          ],
+          "lost": []
+        },
+        "final": {
+          "compiled": 1,
+          "types": 1,
+          "names": 1,
+          "passed_cases": 5,
+          "behavior": 1,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 1,
+          "tasks": [
+            "write_kite_day"
+          ],
+          "gained": [
+            "write_kite_day"
+          ],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 4,
+        "prompt": 3747,
+        "answer": 1816,
+        "first": {
+          "compiled": 0,
+          "types": 0,
+          "names": 0,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_kite_day"
+          ]
+        },
+        "final": {
+          "compiled": 0,
+          "types": 0,
+          "names": 0,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_kite_day"
+          ]
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "llama3": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 21997,
+        "answer": 34,
+        "first": {
+          "correct": 1,
+          "tasks": [
+            "read_team_banner"
+          ]
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 1051,
+        "answer": 22,
+        "versus": "public",
+        "first": {
+          "correct": 2,
+          "tasks": [
+            "read_kite",
+            "read_team_banner"
+          ],
+          "gained": [
+            "read_kite"
+          ],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 2331,
+        "answer": 34,
+        "versus": "compact",
+        "first": {
+          "correct": 1,
+          "tasks": [
+            "read_kite"
+          ],
+          "gained": [],
+          "lost": [
+            "read_team_banner"
+          ]
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 22045,
+        "answer": 372,
+        "first": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 13,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ]
+        },
+        "final": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 13,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ]
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3597,
+        "answer": 454,
+        "first": {
+          "compiled": 2,
+          "types": 2,
+          "names": 2,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ]
+        },
+        "final": {
+          "compiled": 3,
+          "types": 3,
+          "names": 3,
+          "passed_cases": 4,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ]
+        },
+        "edits": 1,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 1,
+        "prompt": 3747,
+        "answer": 818,
+        "first": {
+          "compiled": 3,
+          "types": 3,
+          "names": 3,
+          "passed_cases": 0,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "final": {
+          "compiled": 4,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 4,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        },
+        "edits": 1,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "qwen15": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 21966,
+        "answer": 44,
+        "first": {
+          "correct": 2,
+          "tasks": [
+            "read_lamp",
+            "read_team_banner"
+          ]
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 884,
+        "answer": 28,
+        "versus": "public",
+        "first": {
+          "correct": 3,
+          "tasks": [
+            "read_kite",
+            "read_lamp",
+            "read_team_banner"
+          ],
+          "gained": [
+            "read_kite"
+          ],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 2180,
+        "answer": 47,
+        "versus": "compact",
+        "first": {
+          "correct": 4,
+          "tasks": [
+            "read_coins",
+            "read_kite",
+            "read_lamp",
+            "read_team_banner"
+          ],
+          "gained": [
+            "read_coins"
+          ],
+          "lost": []
+        }
+      },
+      "adapter": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 884,
+        "answer": 38,
+        "versus": "compact",
+        "first": {
+          "correct": 2,
+          "tasks": [
+            "read_kite",
+            "read_lamp"
+          ],
+          "gained": [],
+          "lost": [
+            "read_team_banner"
+          ]
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 22016,
+        "answer": 465,
+        "first": {
+          "compiled": 4,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 18,
+          "behavior": 3,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 3,
+          "tasks": [
+            "write_lap_board",
+            "write_tree_stakes",
+            "write_trip_time"
+          ]
+        },
+        "final": {
+          "compiled": 4,
+          "types": 4,
+          "names": 4,
+          "passed_cases": 18,
+          "behavior": 3,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 3,
+          "tasks": [
+            "write_lap_board",
+            "write_tree_stakes",
+            "write_trip_time"
+          ]
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3480,
+        "answer": 364,
+        "first": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 18,
+          "behavior": 3,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 3,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ],
+          "lost": [
+            "write_tree_stakes",
+            "write_trip_time"
+          ]
+        },
+        "final": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 18,
+          "behavior": 3,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 3,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [
+            "write_coin_rounds",
+            "write_kite_day"
+          ],
+          "lost": [
+            "write_tree_stakes",
+            "write_trip_time"
+          ]
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3641,
+        "answer": 363,
+        "first": {
+          "compiled": 5,
+          "types": 5,
+          "names": 5,
+          "passed_cases": 13,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [],
+          "lost": [
+            "write_coin_rounds"
+          ]
+        },
+        "final": {
+          "compiled": 5,
+          "types": 5,
+          "names": 5,
+          "passed_cases": 13,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [],
+          "lost": [
+            "write_coin_rounds"
+          ]
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      },
+      "adapter": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3480,
+        "answer": 363,
+        "first": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 23,
+          "behavior": 4,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 4,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day",
+            "write_lap_board",
+            "write_tree_stakes"
+          ],
+          "gained": [
+            "write_tree_stakes"
+          ],
+          "lost": []
+        },
+        "final": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 23,
+          "behavior": 4,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 4,
+          "tasks": [
+            "write_coin_rounds",
+            "write_kite_day",
+            "write_lap_board",
+            "write_tree_stakes"
+          ],
+          "gained": [
+            "write_tree_stakes"
+          ],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "smol17": {
+    "read": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 24493,
+        "answer": 21,
+        "first": {
+          "correct": 0,
+          "tasks": []
+        }
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 972,
+        "answer": 30,
+        "versus": "public",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      },
+      "examples": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 2444,
+        "answer": 41,
+        "versus": "compact",
+        "first": {
+          "correct": 0,
+          "tasks": [],
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    "write": {
+      "public": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 24464,
+        "answer": 427,
+        "first": {
+          "compiled": 6,
+          "types": 5,
+          "names": 4,
+          "passed_cases": 5,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "final": {
+          "compiled": 6,
+          "types": 5,
+          "names": 4,
+          "passed_cases": 5,
+          "behavior": 0,
+          "failed_inline": 0,
+          "disagreements": 0,
+          "correct": 0,
+          "tasks": []
+        },
+        "edits": 0,
+        "fixed": []
+      },
+      "compact": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 3992,
+        "answer": 385,
+        "first": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 11,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "lost": []
+        },
+        "final": {
+          "compiled": 6,
+          "types": 6,
+          "names": 6,
+          "passed_cases": 11,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "public"
+      },
+      "header": {
+        "tasks": 8,
+        "unfinished": 0,
+        "prompt": 4173,
+        "answer": 299,
+        "first": {
+          "compiled": 7,
+          "types": 7,
+          "names": 7,
+          "passed_cases": 11,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [],
+          "lost": []
+        },
+        "final": {
+          "compiled": 7,
+          "types": 7,
+          "names": 7,
+          "passed_cases": 11,
+          "behavior": 2,
+          "failed_inline": 0,
+          "disagreements": 1,
+          "correct": 2,
+          "tasks": [
+            "write_kite_day",
+            "write_lap_board"
+          ],
+          "gained": [],
+          "lost": []
+        },
+        "edits": 0,
+        "fixed": [],
+        "versus": "compact"
+      }
+    }
+  },
+  "server_time": {
+    "qwen05": {
+      "requests": 48,
+      "median_ms": 904,
+      "p95_ms": 2011,
+      "seconds": 60.2,
+      "output_tokens_per_second": 25.84
+    },
+    "smol036": {
+      "requests": 48,
+      "median_ms": 1105,
+      "p95_ms": 10281,
+      "seconds": 102.0,
+      "output_tokens_per_second": 28.83
+    },
+    "llama1": {
+      "requests": 48,
+      "median_ms": 1808,
+      "p95_ms": 12799,
+      "seconds": 186.3,
+      "output_tokens_per_second": 24.38
+    },
+    "llama3": {
+      "requests": 48,
+      "median_ms": 3674,
+      "p95_ms": 8878,
+      "seconds": 254.0,
+      "output_tokens_per_second": 6.83
+    },
+    "qwen15": {
+      "requests": 48,
+      "median_ms": 1957,
+      "p95_ms": 5493,
+      "seconds": 120.1,
+      "output_tokens_per_second": 10.92
+    },
+    "smol17": {
+      "requests": 48,
+      "median_ms": 1948,
+      "p95_ms": 6198,
+      "seconds": 134.5,
+      "output_tokens_per_second": 8.95
+    },
+    "adapter": {
+      "requests": 16,
+      "median_ms": 1265,
+      "p95_ms": 4529,
+      "seconds": 26.7,
+      "output_tokens_per_second": 15.01
+    }
+  }
+}
