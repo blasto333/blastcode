@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" fill="none">
+ <defs>
+  <pattern id="grid" patternUnits="userSpaceOnUse" width="16" height="16"><circle fill="#78776d" r=".82" cx="1" cy="1" opacity=".46"/></pattern>
+  <pattern id="ribs" width="6" height="6" patternUnits="userSpaceOnUse"><path stroke="#201f1b" stroke-width="1.2" d="M1 0v6"/></pattern>
+  <linearGradient id="lid" x1="0" x2=".8" y2="1"><stop stop-color="#ff8351"/><stop offset=".5" stop-color="#ff5e22"/><stop offset="1" stop-color="#fa4811"/></linearGradient>
+  <linearGradient id="metal"><stop stop-color="#454641"/><stop offset=".54" stop-color="#282925"/><stop offset="1" stop-color="#171814"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#c0330a"/><stop offset=".495" stop-color="#ed4312"/><stop offset=".51" stop-color="#ad2a05"/><stop offset="1" stop-color="#e34206"/></linearGradient>
+  <filter id="shadow" x="-40%" y="-60%" width="180%" height="240%"><feGaussianBlur stdDeviation="12"/></filter>
+  <g id="cross" stroke="#7a786e" stroke-width="1.3"><path d="M-5 0H5M0-5V5"/></g>
+  <path id="face" d="M-178 -7 -13 -95Q0 -102 13 -95L178 -7Q191 0 178 7L13 95Q0 102 -13 95L-178 7Q-191 0 -178 -7Z"/>
+  <path id="side" d="M-184.5 0v22q0 4 6.5 7l165 88q13 7 26 0l165-88q6.5-3 6.5-7V0Z"/>
+  <g id="screw"><ellipse rx="6" ry="3.3" fill="#97958c" stroke="#242420"/><path d="m-2.5 1.4 5-2.8" stroke="#151612" stroke-width="1.8"/></g>
+  <g id="node"><ellipse rx="5" ry="2.9" fill="#f8f7ef" stroke-width="1.5"/></g>
+  <g id="fan" stroke-width="1.3" stroke-linecap="round">
+   <path d="M-89 -32h-68l-65 -35h-33M-109 -18h-63l-65 -35h-18M-125 -4h-64l-63 -34h-25M-112 10h-79l-51 27h-20M-99 24h-69l-69 37h-35M-101 38h-48l-90 48"/>
+   <use href="#node" x="-255" y="-67"/><use href="#node" x="-255" y="-53"/><use href="#node" x="-277" y="-38"/><use href="#node" x="-262" y="37"/><use href="#node" x="-272" y="61"/><use href="#node" x="-239" y="86"/>
+  </g>
+  <g id="traces" stroke="#7a786d" stroke-width="1.2">
+   <path d="M-148 0l28-15h75l30-16h66l22-12M-117 6l22-12h57l30-16h62l27-15M-103 12l16-9h57l30-16h59l33-18M-91 18l14-7h58l29-16h62l34-18M-80 25l12-6h57l22-12h72l35-19M-67 32l9-5h57L21 15h69l37-20M-56 39l8-4H7l22-12h72l34-18M-44 46h49l24-13h66M-31 54h51l22-12h33"/>
+   <ellipse rx="4" ry="2" cx="-117" cy="6"/><ellipse rx="4" ry="2" cx="-91" cy="18"/><ellipse rx="4" ry="2" cx="95" cy="33"/>
+  </g>
+  <path id="pins" stroke="#d6c4a5" stroke-width="6" stroke-dasharray="3 5" d="M-164 24 -17 103M17 103 164 24"/>
+ </defs>
+ <rect width="558" height="432" x="21" y="25" rx="4" fill="url(#grid)"/>
+ <g transform="translate(300,231)">
+  <use href="#cross" x="-269" y="-201"/><use href="#cross" x="269" y="-201"/>
+  <use href="#cross" x="-269" y="218"/><use href="#cross" x="269" y="218"/>
+  <g stroke="#89877d" opacity=".52" stroke-dasharray="4 5">
+   <path d="M-258-139 255 135M258-139 -255 135M0 -213V226M-184-112v258M184-112v258"/>
+  </g>
+  <g transform="translate(0,100)">
+   <use href="#face" fill="#332619" opacity=".22" y="34" filter="url(#shadow)"/>
+   <use href="#fan" stroke="#858379"/><use href="#fan" transform="scale(-1 1)" stroke="#858379"/>
+   <use href="#side" fill="#141511" stroke="#141511"/>
+   <use href="#pins"/>
+   <use href="#face" fill="url(#metal)" stroke="#10110d" stroke-width="1.5"/>
+   <use href="#face" transform="scale(.91)" stroke="#828279"/>
+   <use href="#traces" stroke="#999" opacity=".6"/>
+   <use href="#screw" x="-156"/><use href="#screw" x="156"/><use href="#screw" y="82"/>
+  </g>
+  <g stroke="#fc5820" stroke-dasharray="4 5" stroke-width="1.5">
+   <path d="M-156-94V100M156-94V100M0 -15V182M0-179V18"/>
+  </g>
+  <g transform="translate(0,-4)">
+   <use href="#face" fill="#302e23" opacity=".27" y="40" filter="url(#shadow)"/>
+   <use href="#side" fill="#b6b3a8" stroke="#393932" stroke-width="1.6"/>
+   <use href="#side" fill="url(#ribs)" opacity=".65"/>
+   <use href="#face" fill="#f7f4e9" stroke="#393932" stroke-width="1.6"/>
+   <use href="#face" transform="scale(.92)" stroke="#c3bcae"/>
+   <use href="#traces"/>
+   <use href="#screw" x="-156"/><use href="#screw" x="156"/><use href="#screw" y="82"/>
+   <g stroke="#ff5c21" stroke-width="2"><path d="m-89 32 28 15h38l19 10h18l30-16h23"/><use href="#node" x="67" y="41"/></g>
+  </g>
+  <path d="M0-10V76" stroke="#f45319" stroke-dasharray="4 5"/>
+  <g transform="translate(0,-106)">
+   <use href="#fan" x="0" y="-12" stroke="#ed581e"/>
+   <use href="#fan" x="0" y="-12" transform="scale(-1 1)" stroke="#ed581e"/>
+   <use href="#face" fill="#ba3b10" opacity=".27" y="44" filter="url(#shadow)"/>
+   <use href="#side" fill="url(#edge)" stroke="#922809" stroke-width="1.5"/>
+   <use href="#face" fill="url(#lid)" stroke="#c63606" stroke-width="1.5"/>
+   <use href="#face" stroke="#ffae7a" stroke-width="1.8" transform="scale(.975)"/>
+   <use href="#face" stroke="#ffbc91" stroke-width="1.2" opacity=".7" transform="scale(.84)"/>
+   <path d="m-163 18 34 18m-34-11 25 13" stroke="#661702" stroke-width="2.5"/>
+   <path d="m114 44 45-24" stroke="#ffb184" stroke-width="4" stroke-dasharray="3 4"/>
+   <g transform="matrix(2.65 -1.41 2.65 1.41 -122 5)" fill="#fff8ec">
+    <path d="M13 1h24c9 0 13 11 3 19 9 6 1 21-12 21H0l4-12h23c4 0 5-5 1-5H10l3-8h17c4 0 6-5 2-5H10zM3 16h7l-3 8H0z"/>
+   </g>
+  </g>
+ </g>
+</svg>

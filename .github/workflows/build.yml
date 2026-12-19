@@ -1,0 +1,161 @@
+name: Test and package Blasto
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Build and test (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-22.04, host: linux-x64, exe: blasto}
+          - {runner: macos-15, host: darwin-arm64, exe: blasto}
+          - {runner: windows-2022, host: win32-x64, exe: blasto.exe}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+      CLI: target/release/${{ matrix.exe }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Install compiler toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy --no-self-update
+      - name: Check and build
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+          cargo build --release --locked
+      - name: Verify native CLI and offline npm installation
+        run: |
+          "$CLI" run examples/hello.blast | tr -d '\r' | grep -Fx 'Hello, Blasto!'
+          node packaging/npm/smoke.mjs "$CLI"
+          python packaging/release/package.py stage "${{ matrix.host }}" "$CLI" dist
+      - name: Compile and run WASI example
+        if: runner.os == 'Linux'
+        run: |
+          rustup target add wasm32-wasip1
+          "$CLI" build examples/hello.blast --target wasm32-wasip1 --release -o target/hello.wasm
+          node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
+      - name: Build and test website demos
+        if: runner.os == 'Linux'
+        run: |
+          node website/build-demos.mjs
+          node website/test-demos.mjs
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: runner.os == 'Linux'
+        with:
+          name: blasto-dev
+          path: website/public/
+          if-no-files-found: error
+      - name: Test Homebrew source installation
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_ANALYTICS: '1'
+        run: |
+          brew tap blasto333/preview "$GITHUB_WORKSPACE"
+          brew install --build-from-source blasto333/preview/blasto
+          brew test blasto333/preview/blasto
+          brew uninstall blasto333/preview/blasto
+      - name: Build and test unsigned MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet tool install wix --version 5.0.2 --tool-path .wix
+          ./packaging/windows/build.ps1
+          ./packaging/windows/smoke.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: runner.os == 'Windows'
+        with:
+          name: unsigned-msi-test
+          path: target/windows/Blasto-*-x64.msi
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: native-${{ matrix.host }}
+          path: dist/
+          if-no-files-found: error
+
+  package:
+    runs-on: ubuntu-24.04
+    needs: native
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: dist/
+      - name: Prepare and verify native archives
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(python3 packaging/release/package.py --version)"
+          fi
+          python3 packaging/release/package.py bundle --complete dist
+          (cd dist/downloads && sha256sum -c SHA256SUMS)
+          tar -xzf dist/downloads/*-linux-x64.tar.gz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/blasto" --version
+      - name: Stage Homebrew and npm packages
+        run: |
+          mkdir -p dist/Formula
+          python3 packaging/homebrew/formula.py dist/downloads > dist/Formula/blasto.rb
+          ruby -c dist/Formula/blasto.rb
+          node packaging/npm/pack.mjs dist dist/npm
+          node packaging/npm/pack.mjs --standalone dist dist/standalone
+          node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-*.tgz
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: downloads
+          path: dist/downloads/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: package-candidates
+          path: |
+            dist/Formula/
+            dist/npm/
+            dist/standalone/
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: downloads
+          path: downloads/
+      - name: Create draft for release review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" downloads/* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --generate-notes

@@ -1,0 +1,19 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Blasto" Manufacturer="Blasto333" Version="$(var.Version)"
+           UpgradeCode="35D7D979-8185-427D-A07F-1FE1EFFC840F" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Blasto">
+        <Component Id="Compiler" Guid="1682061C-58CF-44AF-A069-6934D2788F00">
+          <File Id="Blasto" Source="$(var.Compiler)" KeyPath="yes" />
+          <Environment Id="CompilerPath" Name="PATH" Value="[INSTALLFOLDER]"
+                       Action="set" Part="last" System="yes" Permanent="no" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Complete" Title="Blasto">
+      <ComponentRef Id="Compiler" />
+    </Feature>
+  </Package>
+</Wix>

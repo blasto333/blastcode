@@ -1,22 +1,23 @@
-# Blastcode · Language and compiler plan
+# Blasto · Language and compiler plan
 
-**Proposal for [blasto333/blastcode](https://github.com/blasto333/blastcode)**  
-Starting point · [Initial README](https://github.com/blasto333/blastcode/commit/b05c75482d67452a4f60af9ea1d74dfafc328eef). All syntax, commands, and performance targets below are proposed.
+**Proposal for [blasto333/blasto](https://github.com/blasto333/blasto)**
 
-[Blast Heal and the worked repair example](#blast-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
+The [compiler preview](README.md) runs a small language subset today. The sections below describe the proposed language, tools and performance targets unless marked as available.
 
-## Recommended first release
+[Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
-**Ship one complete workflow in v0.1.** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
+## Recommended first end-to-end demonstration
+
+**Build on the preview's [pricing example](examples/discount.blast).** Import a typed PHP pricing function, compile it to native Linux x86-64 and WebAssembly, catch a rounding bug, and verify a model's repair on both targets. A developer should be able to repeat the demonstration offline using a recorded model reply. This exercises the highest-risk parts of the design before building a full web framework.
 
 ### Build in this order
 
 | Priority | Recommendation | Acceptance test |
 | --- | --- | --- |
 | 1 | Write the smallest useful language specification. Define integer widths, rounding, overflow, evaluation order, ownership and error behavior. Keep worked examples in the compiler test suite. | A valid program gives the same result in debug, release and Wasm builds. Invalid programs produce stable error codes and source locations. |
-| 2 | Implement the compiler in Rust and generate safe Rust. Keep source locations through every transformation so a model can fix the original expression. | An ownership error in converted code points to the Blastcode expression and its original PHP source line. |
-| 3 | Give models and editors one versioned interface through `blast check --json`. Include error codes, expected types, allowed operations and the source revision. | Two different provider adapters can consume the same diagnostic. An old reply fails cleanly after the source changes. |
-| 4 | Make failed repairs reproducible with `blast replay`. Save a minimized input, toolchain version, fixture references and patch. Use synthetic examples by default and exclude credentials and raw production bodies. | With networking disabled, replay reproduces the original failure, checks the repair and detects any attempt to perform a live write. |
+| 2 | Implement the compiler in Rust and generate safe Rust. Keep source locations through every transformation so a model can fix the original expression. | An ownership error in converted code points to the Blasto expression and its original PHP source line. |
+| 3 | Give models and editors one versioned interface through `blasto check --json`. Include error codes, expected types, allowed operations and the source revision. | Two different provider adapters can consume the same diagnostic. An old reply fails cleanly after the source changes. |
+| 4 | Make failed repairs reproducible with `blasto replay`. Save a minimized input, toolchain version, fixture references and patch. Use synthetic examples by default and exclude credentials and raw production bodies. | With networking disabled, replay reproduces the original failure, checks the repair and detects any attempt to perform a live write. |
 | 5 | Measure generation, compilation and execution separately. Publish raw benchmark inputs and results with each release. | A contributor can rerun the [first experiment](#first-experiment) and identify whether a slowdown came from model calls, compilation or the generated program. |
 
 ### A concrete correctness check
@@ -32,10 +33,10 @@ Here `div` means integer division. Require the PHP reference, native executable 
 
 ### After the core works
 
-- **Make deployment compatibility visible before building.** Have `blast doctor --target=cloudflare-workers` trace unsupported dependencies to the importing function. For a native libcurl dependency, suggest the portable HTTP client and explain any options Fetch cannot preserve.
+- **Make deployment compatibility visible before building.** Have `blasto doctor --target=cloudflare-workers` trace unsupported dependencies to the importing function. For a native libcurl dependency, suggest the portable HTTP client and explain any options Fetch cannot preserve.
 - **Review permission changes like API changes.** Compare the network, file, database and model access of a candidate build with the previous release, including transitive dependencies. Block automatic repair if the update expands access.
 - **Generate OpenAPI from typed routes.** Use one set of request and response types for validation, API documentation and client bindings. Run the same contract tests against Docker, Apache, Nginx and a staging Worker.
-- **Start migration with one read-only endpoint.** Compare the PHP and Blastcode responses on sanitized fixtures, then route a small share of traffic to the new service. Keep a switch back to PHP until error rates and latency meet the application's existing requirements.
+- **Start migration with one read-only endpoint.** Compare the PHP and Blasto responses on sanitized fixtures, then route a small share of traffic to the new service. Keep a switch back to PHP until error rates and latency meet the application's existing requirements.
 
 Keep direct LLVM emission, a public package registry and additional language importers on the [roadmap](#6-build-sequence-and-acceptance-criteria). Revisit them when profiling shows a compiler bottleneck, teams need to distribute packages, or the PHP conversion suite demonstrates reliable coverage, respectively.
 
@@ -80,7 +81,7 @@ For larger edits, include only the necessary type definitions, callees' signatur
 ## 3. Execution and safety
 
 ```text
-Blastcode source or structured edit
+Blasto source or structured edit
   → parse, resolve names, check types, ownership and allowed effects
   → typed intermediate representation
   → generated safe Rust with source mapping
@@ -89,7 +90,7 @@ Blastcode source or structured edit
 ```
 
 - Begin with Linux x86-64, then test ARM64 and browser WebAssembly. Use a pinned Rust toolchain. Cache compiled dependencies and use incremental checks in development. Optimize release builds separately.
-- Generate a Rust crate with unsafe code forbidden and a small reviewed support library. Map generated diagnostics back to original expressions. Restrict macros, build scripts and dependencies to approved inputs. Generated code must pass Rust checks even when the Blastcode checker misses an error.
+- Generate a Rust crate with unsafe code forbidden and a small reviewed support library. Map generated diagnostics back to original expressions. Restrict macros, build scripts and dependencies to approved inputs. Generated code must pass Rust checks even when the Blasto checker misses an error.
 - Move owned values by default. Permit scoped shared borrows or one exclusive borrow. Initially disallow references escaping their owner, raw pointers, user-defined unsafe blocks, and shared mutable global state. Use checked indexing, explicit copies, deterministic cleanup, Option and Result. Define overflow consistently across debug and release, with explicit wrapping operations.
 - Add records, tagged unions, pattern matching, modules, generics, strings, byte slices, vectors and maps. Start with synchronous functions. Later add structured tasks with cancellation, bounded queues and ownership transfer across tasks.
 - Track I/O in signatures. Pure code cannot reach networking, the clock, randomness, files or inference. Pass explicit handles for permitted operations. Enforce external restrictions with process isolation and OS permissions as well.
@@ -120,9 +121,9 @@ Provide three distinct operations. **Generate** accepts a signature, examples an
 5. In development, start a replacement process, check readiness, direct new requests to it, and drain old requests. Retain rollback and a patch history. Require explicit handling for state changes, migrations and irreversible side effects. Never replay a real payment or write to test a fix.
 6. In production, recover service through known-good rollback or isolation. Send proposed source fixes through review, staged rollout and monitoring. Passing tests cannot certify intent or detect every logic error.
 
-### Blast Heal
+### Blasto Heal
 
-**Restore service first. Repair the code separately.** A request should never wait for a repair model. The application can recover even when inference is unavailable. A separate service called Blast Heal can then investigate the failure and prepare a change for the normal build and release process.
+**Restore service first. Repair the code separately.** A request should never wait for a repair model. The application can recover even when inference is unavailable. A separate service called Blasto Heal can then investigate the failure and prepare a change for the normal build and release process.
 
 #### Worked incident — a price that is off by one cent
 
@@ -178,10 +179,10 @@ console.log(passed.join(", ")) // 214, 215, 507, 606
 Proposed commands for a local incident. The review report is illustrative.
 
 ```text
-$ blast replay price-001 --offline
+$ blasto replay price-001 --offline
 Reproduced    due(101, 50) returned 51, expected 50
 
-$ blast heal price-001 --propose --provider local
+$ blasto heal price-001 --propose --provider local
 Scope         due.body only
 Change        Widen multiplication and round the final price down
 Verification  Native 606/606, Wasm 606/606, invalid inputs rejected
@@ -218,7 +219,7 @@ Store a redacted incident report with the failed invariant, minimal fixture, pro
 
 | Level | Maximum action | Suggested use |
 | --- | --- | --- |
-| 0 · Off | No Blast Heal activity. Existing health checks and recovery continue. | Restricted deployments |
+| 0 · Off | No Blasto Heal activity. Existing health checks and recovery continue. | Restricted deployments |
 | 1 · Diagnose | Explain a failure and attach a reproducer. | Investigation |
 | 2 · Propose | Produce a tested patch and review report. | Production default when enabled |
 | 3 · Local repair | Apply a verified patch in an isolated development worktree and reload locally. Preserve uncommitted edits. | Opt-in development default |
@@ -297,7 +298,7 @@ These are targets for deciding what to keep. No benchmark results exist yet.
 
 Start with PHP business logic. Make a PHP application able to adopt one converted function at a time. Distinguish three outcomes in every migration report.
 
-- **Native conversion.** Parse the original program, resolve types and behavior, then emit editable Blastcode. The resulting module can run without its old runtime after its dependencies are also converted or replaced.
+- **Native conversion.** Parse the original program, resolve types and behavior, then emit editable Blasto. The resulting module can run without its old runtime after its dependencies are also converted or replaced.
 - **Native binding.** Call an existing compiled library through an approved adapter. This keeps the underlying implementation and its trust requirements.
 - **Runtime bridge.** Run unsupported features in the original environment behind a narrow, typed interface. Report every such dependency. Use a restricted worker process by default for legacy or untrusted code. Batch calls to avoid overhead.
 
@@ -322,10 +323,10 @@ Start with PHP business logic. Make a PHP application able to adopt one converte
 Proposed first commands
 
 ```sh
-blast import php ./app --report
-blast convert php ./app/src/Pricing.php --out ./converted
-blast compare ./app/src/Pricing.php ./converted --fixtures ./cases
-blast build ./converted --native-only
+blasto import php ./app --report
+blasto convert php ./app/src/Pricing.php --out ./converted
+blasto compare ./app/src/Pricing.php ./converted --fixtures ./cases
+blasto build ./converted --native-only
 ```
 
 The last command should fail if a legacy interpreter or managed runtime is still required. It should also list linked native libraries. For the first milestone, take 20 PHP functions, include intentionally unsupported constructs, and require either a verified conversion against the fixture suite or a precise diagnostic. Track coverage separately so rejecting everything cannot count as success. Aim to convert at least 15 of the 20 chosen functions, including the discount example. Expand coverage based on observed failures.
@@ -370,7 +371,7 @@ Generate request parsing and response serialization from the types. Define query
 | --- | --- | --- |
 | Linux server | Native executable with a built-in HTTP adapter | An ordinary process under systemd, Docker or another supervisor |
 | Docker | Multi-platform OCI image for linux/amd64 and linux/arm64 | Docker, Compose or Kubernetes selects the matching image |
-| Apache or Nginx | Native HTTP service plus an example reverse proxy configuration | The proxy handles public ports and TLS. Blastcode serves an internal endpoint. |
+| Apache or Nginx | Native HTTP service plus an example reverse proxy configuration | The proxy handles public ports and TLS. Blasto serves an internal endpoint. |
 | Cloudflare Workers | Precompiled WebAssembly, an ES module exporting fetch, and Wrangler configuration | Cloudflare dispatches requests and provides Fetch and service bindings |
 | Browser | WebAssembly and JS bindings for functions, promises and host APIs | Browser main thread or a Web Worker for CPU-heavy logic |
 | WASI | Separate command-line Wasm module for a declared WASI version | A compatible runtime such as Wasmtime |
@@ -396,16 +397,16 @@ For the web browser, use a Web Worker to keep heavy computations off the UI thre
 ### Proposed command examples
 
 ```sh
-blast run --mode=sync
-blast serve --mode=async-local --listen=127.0.0.1:3000
-blast serve --mode=async-pool --threads=4 --listen=127.0.0.1:3000
-blast package docker --platform=linux/amd64,linux/arm64
-blast build --target=cloudflare-workers
-blast build --target=browser
-blast build --target=wasm32-wasip1
-blast build --release --target=x86_64-unknown-linux-gnu --emit=asm
-blast build --release --target=aarch64-unknown-linux-gnu --emit=asm
-blast build --release --target=riscv64gc-unknown-linux-gnu --emit=asm
+blasto run --mode=sync
+blasto serve --mode=async-local --listen=127.0.0.1:3000
+blasto serve --mode=async-pool --threads=4 --listen=127.0.0.1:3000
+blasto package docker --platform=linux/amd64,linux/arm64
+blasto build --target=cloudflare-workers
+blasto build --target=browser
+blasto build --target=wasm32-wasip1
+blasto build --release --target=x86_64-unknown-linux-gnu --emit=asm
+blasto build --release --target=aarch64-unknown-linux-gnu --emit=asm
+blasto build --release --target=riscv64gc-unknown-linux-gnu --emit=asm
 ```
 
 ### Native deployment details
@@ -459,3 +460,33 @@ In phase 0 define a target capability matrix. In phase 1 emit native assembly an
 - [Cloudflare Workers WebAssembly](https://developers.cloudflare.com/workers/runtime-apis/webassembly/) and [platform limits](https://developers.cloudflare.com/workers/platform/limits/)
 - [Docker multi-platform builds](https://docs.docker.com/build/building/multi-platform/)
 - [Apache reverse proxy guide](https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html) and [Nginx proxy module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+
+## 11. Installation and package manager rollout
+
+**Available now from source.** Start in a checkout of [blasto333/blasto](https://github.com/blasto333/blasto) with Rust 1.88 or newer, Cargo and a [host linker](README.md#install-from-source). The preview uses Rust to compile `.blast` programs, even when the CLI comes prebuilt.
+
+```sh
+cargo install --locked --path .
+blasto doctor
+blasto new hello
+cd hello
+blasto check
+blasto build
+blasto run
+```
+
+The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Public registry releases are pending. Initial public searches found no exact matches for the proposed names on Homebrew, WinGet, npm or crates.io. Recheck availability and publisher access before release. Searches do not reserve names.
+
+### Distribution priorities
+
+| Priority | Channel | Next step |
+| --- | --- | --- |
+| 1 | [Homebrew](packaging/homebrew/) | Use `brew tap blasto333/tap https://github.com/blasto333/blasto.git` after the source formula is on the default branch, then `brew install blasto333/tap/blasto`. This repository hosts the formula with a pinned source archive. Build with Cargo's lockfile. Switch to checksum-verified native archives once each platform passes release tests. |
+| 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
+| 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Test the tarball offline and publish the working CLI from an authorized npm account. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
+| 2 | [Direct MSI and WinGet](packaging/windows/) | Sign the Windows executable, build and sign the x64 MSI, and publish it for direct download. Validate the manifests against that exact MSI before submitting `Blasto333.Blasto` to WinGet. |
+| 3 | Docker and additional registries | Ship a versioned compiler image with Rust and the linker for CI. Test Linux amd64 and arm64 separately. Keep [application images](#native-deployment-details) minimal. Consider crates.io and Linux distribution packages as demand grows. |
+
+### Release checks
+
+Run the hello workflow above after a clean install through each channel, replacing only the Cargo install step. Verify the CLI version, PATH, upgrade and removal on each supported host. Run `brew test`, check npm with install scripts disabled and with the platform package missing, and exercise MSI repair and uninstall on a disposable Windows runner. Confirm a missing toolchain produces actionable instructions. Advertise each install command only after it works from the public source.

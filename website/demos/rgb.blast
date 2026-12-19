@@ -1,0 +1,12 @@
+// Pack three bytes into a 24-bit color.
+fn rgb(r: u8, g: u8, b: u8) -> u32 !pure {
+    u32(r) * 65536 + u32(g) * 256 + u32(b)
+}
+
+fn main() {
+    let color = rgb(255, 96, 32);
+    print(color);
+    print(color / 65536);
+    print(color / 256 % 256);
+    print(color % 256)
+}

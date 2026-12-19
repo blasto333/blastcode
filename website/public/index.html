@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>Blasto — A small language for native code and WebAssembly</title>
+  <meta name="description" content="Try Blasto in your browser. Inspect the Rust it generates, run real WebAssembly examples and install the compiler preview.">
+  <link rel="canonical" href="https://blasto.dev/">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
+    <nav aria-label="Main">
+      <a href="#examples">Examples</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/blasto333/blasto/blob/main/PLAN.md">Roadmap</a>
+    </nav>
+    <a class="git" href="https://github.com/blasto333/blasto">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
+      GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+    </a>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <div class="eyebrow"><i></i> Compiler preview <span>/</span> v0.1.0</div>
+        <h1 id="title">Small syntax.<br><em>Native code.</em></h1>
+        <p>Blasto is a typed programming language that compiles to native executables and WebAssembly through safe Rust.</p>
+        <div class="actions">
+          <a class="button primary" href="#install">Install Blasto <span aria-hidden="true">↓</span></a>
+          <a class="button outline" href="#examples"><svg viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg> Try in browser</a>
+        </div>
+      </div>
+      <img class="stack" src="/stack.svg" alt="An exploded view of three layers of a processor with the Blasto emblem." width="600" height="480">
+    </section>
+    <section class="wrap block" id="examples" aria-labelledby="ex-title">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><b>01</b> / Examples</div>
+          <h2 id="ex-title">Run Blasto in your browser.</h2>
+        </div>
+        <p>Choose a program, inspect its Rust source, then run the compiled WebAssembly locally.</p>
+      </div>
+      <div class="console">
+        <div class="files" role="group" aria-label="Select a program">
+          <button data-file="hello" aria-pressed="true">hello.blast</button>
+          <button data-file="discount" aria-pressed="false">discount.blast</button>
+          <button data-file="rgb" aria-pressed="false">rgb.blast</button>
+          <button id="run" disabled><svg viewBox="0 0 16 16" width="13" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg>Run</button>
+        </div>
+        <div class="panes">
+          <div class="source">
+            <div class="pane-head">
+              <div role="group" aria-label="View source">
+                <button data-view="source" aria-pressed="true">Blasto</button>
+                <button data-view="rust" aria-pressed="false">Generated Rust</button>
+              </div>
+              <button data-copy="code" aria-label="Copy displayed code" title="Copy code">Copy</button>
+            </div>
+            <pre tabindex="0" id="code">fn main() {
+    print("Hello, Blasto!")
+}</pre>
+          </div>
+          <div class="output">
+            <div class="pane-head"><span>Output</span><small id="status">WASM</small></div>
+            <pre aria-live="polite" id="result">Press Run to start.</pre>
+          </div>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
+    </section>
+    <section class="wrap block install" id="install" aria-labelledby="install-title">
+      <div>
+        <div class="eyebrow"><b>02</b> / Get started</div>
+        <h2 id="install-title">Install Blasto.</h2>
+        <p>Build the preview from a pinned source revision. You’ll need <a href="https://rustup.rs/">Rust 1.88 or later</a>, Cargo and a native linker.</p>
+        <a class="textlink" href="https://github.com/blasto333/blasto#install-from-source">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </div>
+      <div class="commands">
+        <div class="pane-head"><span>Terminal</span><button data-copy="setup">Copy commands</button></div>
+        <pre id="setup" tabindex="0">cargo install --locked --git https://github.com/blasto333/blasto.git --rev a417bee54e01da8d8991452b42178a8566e3ca93
+blasto doctor
+blasto new hello
+cd hello
+blasto run</pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
+    <a href="https://github.com/blasto333/blasto/issues">Report an issue <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    <a href="#title">Back to top ↑</a>
+  </footer>
+</body>
+</html>

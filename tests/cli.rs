@@ -1,0 +1,158 @@
+//! Black-box tests against the installed interface. No network or registry required.
+use std::fs;
+use std::path::PathBuf;
+use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+struct Work(PathBuf);
+
+impl Work {
+    fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "blasto tests {} {}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&dir).unwrap();
+        Work(dir)
+    }
+
+    fn output(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&self.0)
+            .args(args)
+            .output()
+            .unwrap()
+    }
+
+    fn ok(&self, args: &[&str]) -> String {
+        let result = self.output(args);
+        assert!(result.status.success(), "{args:?}: {result:?}");
+        String::from_utf8(result.stdout)
+            .unwrap()
+            .replace("\r\n", "\n")
+    }
+}
+impl Drop for Work {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn fresh_project_build_run_and_rebuild() {
+    let mut work = Work::new();
+    work.ok(&["new", "project"]);
+    assert!(!work.output(&["new", "project"]).status.success());
+    work.0.push("project");
+    assert_eq!(work.ok(&["check", "--json"]).trim(), r#"{"ok":true}"#);
+    assert_eq!(work.ok(&["run"]), "Hello, Blasto!\n");
+    work.ok(&["build", "--release"]);
+    let exe = work.0.join(format!(
+        "target/blasto/release/main{}",
+        std::env::consts::EXE_SUFFIX
+    ));
+    let good = fs::read(&exe).unwrap();
+    fs::write(work.0.join("src/main.blast"), "fn main(){print(unknown)}").unwrap();
+    assert!(!work.output(&["build", "--release"]).status.success());
+    assert_eq!(fs::read(&exe).unwrap(), good);
+    assert_eq!(
+        String::from_utf8(Command::new(&exe).output().unwrap().stdout)
+            .unwrap()
+            .trim(),
+        "Hello, Blasto!"
+    );
+    work.0.pop();
+}
+
+#[test]
+fn reports_source_lines_in_json() {
+    let work = Work::new();
+    for (snippet, code) in [
+        ("print(?body)", "parse"),
+        ("print(unknown)", "compile"),
+        ("print(1+\"a\")", "compile"),
+    ] {
+        fs::write(
+            work.0.join("bad.blast"),
+            format!("fn main(){{\n  {snippet}\n}}"),
+        )
+        .unwrap();
+        let output = work.output(&["check", "--json", "bad.blast"]);
+        let json = String::from_utf8(output.stdout).unwrap();
+        assert!(!output.status.success() && output.stderr.is_empty());
+        assert!(json.contains(&format!(r#""code":"{code}""#)), "{json}");
+        assert!(json.contains(r#""line":2"#), "{json}");
+    }
+}
+
+#[test]
+fn emits_source_and_assembly_without_overwriting_input() {
+    let work = Work::new();
+    let program = include_str!("../examples/discount.blast");
+    fs::write(work.0.join("price.blast"), program).unwrap();
+    assert_eq!(
+        work.ok(&["run", "price.blast", "--release"]),
+        "50\n3000000000\n"
+    );
+    for (kind, name) in [("--emit=asm", "price.s"), ("--emit=rust", "price.rs")] {
+        work.ok(&["build", "price.blast", kind, "-o", name]);
+        assert!(fs::metadata(work.0.join(name)).unwrap().len() > 50);
+    }
+    assert!(!work
+        .output(&["build", "price.blast", "-o", "price.blast"])
+        .status
+        .success());
+    assert_eq!(
+        fs::read_to_string(work.0.join("price.blast")).unwrap(),
+        program
+    );
+}
+
+#[test]
+fn overflow_and_narrowing_fail_even_in_release() {
+    let work = Work::new();
+    for program in [
+        "fn next(n:u8)->u8 {n+1} fn main(){ print(next(255)) }",
+        "fn main(){print(checked_u8(256))}",
+    ] {
+        fs::write(work.0.join("fail.blast"), program).unwrap();
+        work.ok(&["check", "fail.blast"]);
+        let output = work.output(&["run", "--release", "fail.blast"]);
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+    }
+}
+
+#[test]
+fn discount_agrees_with_independent_integer_reference() {
+    let work = Work::new();
+    let source = include_str!("../examples/discount.blast");
+    let (header, _) = source.split_once("fn main()").unwrap();
+    let mut program = format!("{header}fn main() {{\n");
+    let mut expected = String::new();
+    for cents in [0u64, 1, 99, 100, 101, u32::MAX as u64] {
+        for pct in 0..=100 {
+            program.push_str(&format!("print(due({cents},{pct}));\n"));
+            let value = cents - (cents * pct).div_ceil(100);
+            expected.push_str(&format!("{value}\n"));
+        }
+    }
+    program.push('}');
+    fs::write(work.0.join("discount.blast"), program).unwrap();
+    assert_eq!(work.ok(&["run", "discount.blast"]), expected);
+}
+
+#[test]
+fn doctor_reports_a_missing_rust_compiler() {
+    let work = Work::new();
+    let result = Command::new(env!("CARGO_BIN_EXE_blasto"))
+        .current_dir(&work.0)
+        .env("PATH", &work.0)
+        .arg("doctor")
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("rustc"));
+}
