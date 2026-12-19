@@ -185,6 +185,8 @@ For a tool, `start` is the first byte to replace and `end` is the first byte to 
 
 Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()`, `name.lower()`, `name.upper()` and `items.len()`. The suggested `text.lower(name)` and `text.upper(name)` calls change ASCII letters only. It can also suggest `text.join(["Gate ", code])` for `"Gate " + code` or `text.contains(note, "rain")` for `note.contains("rain")`. Joining requires a quoted string and simple parts on one line. Arithmetic keeps its meaning. For `contains`, `starts_with`, `ends_with` and `replace` the receiver must be a name and the arguments must be names or quoted strings. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
 
+If a model writes `word.chars().count()`, Blasto can suggest `text.chars(word)`. For `word.bytes().count()` it suggests `text.bytes(word)`. Try [counting the letters and bytes in Café](https://blasto.dev/docs/#text-functions). A model might also write `word.repeat(3)`. The preview suggests `text.repeat(word, 3)` for a plain count written in digits. With `"Hi"` this gives `"HiHiHi"`. The [result limit](https://blasto.dev/docs/#other-small-functions) is 1 MiB per call.
+
 For example, a model may write `name.replace('_', ' ')`. Blasto uses double quotes for text. The compiler can suggest `text.replace(name, "_", " ")` for two simple single-quoted characters. Run the corrected copy with `Blue_Sky` and check for `Blue Sky`. This suggestion covers printable ASCII characters without backslashes or quotes.
 
 ## Look up library functions

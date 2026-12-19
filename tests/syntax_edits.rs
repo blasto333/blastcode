@@ -127,6 +127,57 @@ fn menu.lower() -> str { "Tea" }"#;
 }
 
 #[test]
+fn count_text_only_for_exact_iterator_calls() {
+    let source = r#"fn main(note: str) {
+    print("café note.chars().count()", note.chars().count()); // note.bytes().count()
+    print(note.bytes().count())
+}"#;
+    let expected = source
+        .replace(", note.chars().count()", ", text.chars(note)")
+        .replace("print(note.bytes().count())", "print(text.bytes(note))");
+    assert_rewrite(source, &expected, 2);
+    for program in [
+        "fn main(s: str) { print(s.chars()) }",
+        "fn main(s: str) { print(s.bytes()) }",
+        "fn main(s: str) { print(s.chars().count(1)) }",
+        "fn main(s: str) { print(s.chars(1).count()) }",
+        "fn main(s: str) { print(s.chars() // keep\n.count()) }",
+        "fn main(s: str) { print(s.bytes().count(// keep\n)) }",
+        "fn main(s: u32) { print(s.chars().count()) }",
+        "fn main(s: str) { print(s.chars().count()); print(missing) }",
+        "test s.bytes().count() == 1 fn main(s: str) {}",
+        "fn main(s: str) { print(s.chars().count()) } fn s.chars() -> i64 { 1 }",
+    ] {
+        assert!(suggestions(program).is_empty(), "{program}");
+    }
+}
+
+#[test]
+fn repeat_only_text_with_a_literal_count() {
+    let source = r#"fn main(stripe: str) {
+    print(stripe.repeat(0), stripe.repeat(12)); // stripe.repeat(3)
+    print("stripe.repeat(1)")
+}"#;
+    let expected = source
+        .replace("stripe.repeat(0)", "text.repeat(stripe, 0)")
+        .replace("stripe.repeat(12)", "text.repeat(stripe, 12)");
+    assert_rewrite(source, &expected, 2);
+    for program in [
+        "fn main(s: str) { print(s.repeat()) }",
+        "fn main(s: str) { print(s.repeat(-1)) }",
+        "fn main(s: str) { print(s.repeat(1 + 2)) }",
+        "fn main(s: str) { print(s.repeat(// keep\n3)) }",
+        "fn main(s: str, n: i64) { print(s.repeat(n)) }",
+        "fn main(s: u32) { print(s.repeat(3)) }",
+        "fn main(s: str) { print(s.repeat(3)); print(bad) }",
+        "test s.repeat(3) == 3 fn main(s: str) {}",
+        "fn main(s: str) { print(s.repeat(3)) } fn s.repeat() -> i64 { 1 }",
+    ] {
+        assert!(suggestions(program).is_empty(), "{program}");
+    }
+}
+
+#[test]
 fn skip_invalid_or_ambiguous_case_calls() {
     for source in [
         "fn main(n: u32) { print(n.lower()) }",

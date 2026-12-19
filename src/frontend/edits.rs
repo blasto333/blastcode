@@ -126,6 +126,17 @@ impl Parser<'_> {
         };
         let replace = match method {
             "len" if arg.is_empty() => format!("len({receiver})"),
+            // Rust-style iterators only have a scalar equivalent when counted.
+            // Don't consume a gap that could hide a comment between calls.
+            "chars" | "bytes" if arg.is_empty() => {
+                if self.token_end != self.offset() || !self.take(".count()") {
+                    return;
+                }
+                format!("text.{method}({receiver})")
+            }
+            "repeat" if !arg.is_empty() && arg.bytes().all(|b| b.is_ascii_digit()) => {
+                format!("text.repeat({receiver}, {arg})")
+            }
             "trim" | "lower" | "upper" if arg.is_empty() => {
                 format!("text.{method}({receiver})")
             }
