@@ -1,0 +1,506 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-baseline": {
+      "suite_sha256": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "context_sha256": "2ecb62b0e73e4ad2ca7faf6c4ff3055a883e42e25f7b46f499f5363aabe5a891",
+      "total": 32,
+      "correct_by_group": {
+        "basics": 1,
+        "branches": 2,
+        "helpers": 0,
+        "lists": 1
+      },
+      "success": 4,
+      "prompt_tokens": 79203,
+      "completion_tokens": 195,
+      "correct_ids": [
+        "stamps",
+        "cupcakes",
+        "elevator",
+        "switches"
+      ]
+    },
+    "read-guide": {
+      "suite_sha256": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "basics": 3,
+        "branches": 3,
+        "helpers": 0,
+        "lists": 1
+      },
+      "success": 7,
+      "prompt_tokens": 9603,
+      "completion_tokens": 125,
+      "correct_ids": [
+        "postcard",
+        "airport",
+        "stamps",
+        "bookshelf",
+        "cupcakes",
+        "elevator",
+        "switches"
+      ]
+    },
+    "read-named": {
+      "suite_sha256": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "basics": 4,
+        "branches": 4,
+        "helpers": 4,
+        "lists": 3
+      },
+      "success": 15,
+      "prompt_tokens": 8802,
+      "completion_tokens": 123,
+      "correct_ids": [
+        "postcard",
+        "seedlings",
+        "airport",
+        "stamps",
+        "bookshelf",
+        "ferry",
+        "cupcakes",
+        "elevator",
+        "kayaks",
+        "roster",
+        "switches",
+        "mosaic",
+        "duet",
+        "laundry",
+        "sailing"
+      ]
+    },
+    "write-baseline": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "2ecb62b0e73e4ad2ca7faf6c4ff3055a883e42e25f7b46f499f5363aabe5a891",
+      "total": 32,
+      "compiled": 11,
+      "cases": 160,
+      "passed": 10,
+      "success": 2,
+      "signature_pass": 2,
+      "checked_pass": 2,
+      "prompt_tokens": 78700,
+      "completion_tokens": 1482,
+      "correct_ids": [
+        "bus",
+        "invitation"
+      ],
+      "compiled_ids": [
+        "duet",
+        "potluck",
+        "shuttle",
+        "tub",
+        "huddle",
+        "divider",
+        "bookmark",
+        "repair",
+        "bus",
+        "invitation",
+        "caption"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-baseline-before": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "2ecb62b0e73e4ad2ca7faf6c4ff3055a883e42e25f7b46f499f5363aabe5a891",
+      "total": 32,
+      "compiled": 12,
+      "cases": 160,
+      "passed": 10,
+      "success": 2,
+      "signature_pass": 2,
+      "checked_pass": 2,
+      "prompt_tokens": 78700,
+      "completion_tokens": 1482,
+      "correct_ids": [
+        "bus",
+        "invitation"
+      ],
+      "compiled_ids": [
+        "duet",
+        "potluck",
+        "shuttle",
+        "tub",
+        "huddle",
+        "divider",
+        "bookmark",
+        "repair",
+        "bus",
+        "invitation",
+        "receipt",
+        "caption"
+      ],
+      "edited_ids": [
+        "receipt"
+      ],
+      "target_disagreements": []
+    },
+    "write-baseline-after": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "2ecb62b0e73e4ad2ca7faf6c4ff3055a883e42e25f7b46f499f5363aabe5a891",
+      "total": 32,
+      "compiled": 17,
+      "cases": 160,
+      "passed": 33,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 6,
+      "prompt_tokens": 78700,
+      "completion_tokens": 1482,
+      "correct_ids": [
+        "forecast",
+        "bus",
+        "invitation",
+        "errand",
+        "shelf",
+        "postcard"
+      ],
+      "compiled_ids": [
+        "duet",
+        "potluck",
+        "shuttle",
+        "tub",
+        "huddle",
+        "divider",
+        "bookmark",
+        "repair",
+        "forecast",
+        "locker",
+        "bus",
+        "invitation",
+        "errand",
+        "shelf",
+        "receipt",
+        "postcard",
+        "caption"
+      ],
+      "edited_ids": [
+        "forecast",
+        "locker",
+        "errand",
+        "shelf",
+        "receipt",
+        "postcard"
+      ],
+      "target_disagreements": []
+    },
+    "write-guide": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "total": 32,
+      "compiled": 9,
+      "cases": 160,
+      "passed": 39,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 6,
+      "prompt_tokens": 15308,
+      "completion_tokens": 1525,
+      "correct_ids": [
+        "duet",
+        "bus",
+        "invitation",
+        "shelf",
+        "receipt",
+        "pantry"
+      ],
+      "compiled_ids": [
+        "duet",
+        "huddle",
+        "forecast",
+        "locker",
+        "bus",
+        "invitation",
+        "shelf",
+        "receipt",
+        "pantry"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-guide-before": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "total": 32,
+      "compiled": 9,
+      "cases": 160,
+      "passed": 39,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 6,
+      "prompt_tokens": 15308,
+      "completion_tokens": 1525,
+      "correct_ids": [
+        "duet",
+        "bus",
+        "invitation",
+        "shelf",
+        "receipt",
+        "pantry"
+      ],
+      "compiled_ids": [
+        "duet",
+        "huddle",
+        "forecast",
+        "locker",
+        "bus",
+        "invitation",
+        "shelf",
+        "receipt",
+        "pantry"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-guide-after": {
+      "suite_sha256": "2b1b49bd68300e75ebeb60c573a725cadef7a15a5edd6035dfedb685ed27c7ee",
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "total": 32,
+      "compiled": 14,
+      "cases": 160,
+      "passed": 58,
+      "success": 9,
+      "signature_pass": 9,
+      "checked_pass": 9,
+      "prompt_tokens": 15308,
+      "completion_tokens": 1525,
+      "correct_ids": [
+        "duet",
+        "bus",
+        "invitation",
+        "errand",
+        "shelf",
+        "receipt",
+        "pantry",
+        "contact",
+        "postcard"
+      ],
+      "compiled_ids": [
+        "duet",
+        "huddle",
+        "forecast",
+        "locker",
+        "bus",
+        "invitation",
+        "errand",
+        "shelf",
+        "receipt",
+        "pantry",
+        "contact",
+        "postcard",
+        "handle",
+        "badge"
+      ],
+      "edited_ids": [
+        "errand",
+        "contact",
+        "postcard",
+        "handle",
+        "badge"
+      ],
+      "target_disagreements": []
+    }
+  },
+  "changes": {
+    "read-baseline to read-guide": {
+      "gained": [
+        "airport",
+        "bookshelf",
+        "postcard"
+      ],
+      "lost": []
+    },
+    "read-guide to read-named": {
+      "gained": [
+        "duet",
+        "ferry",
+        "kayaks",
+        "laundry",
+        "mosaic",
+        "roster",
+        "sailing",
+        "seedlings"
+      ],
+      "lost": []
+    },
+    "read-baseline to read-named": {
+      "gained": [
+        "airport",
+        "bookshelf",
+        "duet",
+        "ferry",
+        "kayaks",
+        "laundry",
+        "mosaic",
+        "postcard",
+        "roster",
+        "sailing",
+        "seedlings"
+      ],
+      "lost": []
+    },
+    "write-baseline to write-baseline-before": {
+      "gained": [],
+      "lost": [],
+      "newly_compiled": [
+        "receipt"
+      ],
+      "stopped_compiling": []
+    },
+    "write-baseline to write-baseline-after": {
+      "gained": [
+        "errand",
+        "forecast",
+        "postcard",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "errand",
+        "forecast",
+        "locker",
+        "postcard",
+        "receipt",
+        "shelf"
+      ],
+      "stopped_compiling": []
+    },
+    "write-baseline-before to write-baseline-after": {
+      "gained": [
+        "errand",
+        "forecast",
+        "postcard",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "errand",
+        "forecast",
+        "locker",
+        "postcard",
+        "shelf"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide to write-guide-before": {
+      "gained": [],
+      "lost": [],
+      "newly_compiled": [],
+      "stopped_compiling": []
+    },
+    "write-guide to write-guide-after": {
+      "gained": [
+        "contact",
+        "errand",
+        "postcard"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "badge",
+        "contact",
+        "errand",
+        "handle",
+        "postcard"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide-before to write-guide-after": {
+      "gained": [
+        "contact",
+        "errand",
+        "postcard"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "badge",
+        "contact",
+        "errand",
+        "handle",
+        "postcard"
+      ],
+      "stopped_compiling": []
+    },
+    "write-baseline to write-guide": {
+      "gained": [
+        "duet",
+        "pantry",
+        "receipt",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "forecast",
+        "locker",
+        "pantry",
+        "receipt",
+        "shelf"
+      ],
+      "stopped_compiling": [
+        "bookmark",
+        "caption",
+        "divider",
+        "potluck",
+        "repair",
+        "shuttle",
+        "tub"
+      ]
+    },
+    "write-baseline-before to write-guide-before": {
+      "gained": [
+        "duet",
+        "pantry",
+        "receipt",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "forecast",
+        "locker",
+        "pantry",
+        "shelf"
+      ],
+      "stopped_compiling": [
+        "bookmark",
+        "caption",
+        "divider",
+        "potluck",
+        "repair",
+        "shuttle",
+        "tub"
+      ]
+    },
+    "write-baseline-after to write-guide-after": {
+      "gained": [
+        "contact",
+        "duet",
+        "pantry",
+        "receipt"
+      ],
+      "lost": [
+        "forecast"
+      ],
+      "newly_compiled": [
+        "badge",
+        "contact",
+        "handle",
+        "pantry"
+      ],
+      "stopped_compiling": [
+        "bookmark",
+        "caption",
+        "divider",
+        "potluck",
+        "repair",
+        "shuttle",
+        "tub"
+      ]
+    }
+  }
+}

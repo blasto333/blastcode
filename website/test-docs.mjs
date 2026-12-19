@@ -37,7 +37,16 @@ assert.ok(asset("llms.txt").includes("suggest-tests"));
 assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v2.txt"));
 assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
   { cwd: root, encoding: "utf8" })).guide);
-for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
+const reading = JSON.parse(execFileSync(compiler,
+  ["doc", "--read-prompt", "examples/gate.blasto", "--json", "--", "Jo", "3", "4"],
+  { cwd: root, encoding: "utf8" }));
+assert.equal(reading.schema, "blasto.read-prompt.v1");
+assert.equal(reading.messages[0].content, asset("llms-read.txt"));
+assert.equal(reading.messages[1].content.replaceAll("\r\n", "\n"),
+  read("examples/gate.blasto").trimEnd() + '\nname = "Jo"\nseats = 3\ngroup = 4\nOutput:');
+assert.equal(execFileSync(compiler, ["run", "examples/gate.blasto", "--", "Jo", "3", "4"],
+  { cwd: root, encoding: "utf8" }).trim(), "Waitlist");
+for (const flag of ["--read-prompt", "--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser", "--emit=cgi"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
 }

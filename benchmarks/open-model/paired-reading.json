@@ -1,0 +1,305 @@
+[
+  {
+    "id": "postcard",
+    "group": "basics",
+    "source": "fn main(city: str, sender: str) {\n    let message = text.join([\"Greetings from \", city, \"!\"]);\n    print(message);\n    print(sender)\n}",
+    "args": [
+      "Lima",
+      "Adela"
+    ],
+    "expected": "Greetings from Lima!\nAdela"
+  },
+  {
+    "id": "seedlings",
+    "group": "basics",
+    "source": "fn main(trays: u32, loose: u32) {\n    let planted = trays * 6;\n    print(planted + loose)\n}",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "27"
+  },
+  {
+    "id": "thaw",
+    "group": "basics",
+    "source": "fn main(dawn: i32) {\n    let mut degrees = dawn;\n    degrees = degrees + 5;\n    print(degrees)\n}",
+    "args": [
+      "-2"
+    ],
+    "expected": "3"
+  },
+  {
+    "id": "radio",
+    "group": "basics",
+    "source": "fn main(muted: bool) {\n    let audible = !muted;\n    print(audible)\n}",
+    "args": [
+      "true"
+    ],
+    "expected": "false"
+  },
+  {
+    "id": "airport",
+    "group": "basics",
+    "source": "fn main(place: str) {\n    let start = text.slice(place, 0, 3);\n    print(text.upper(start))\n}",
+    "args": [
+      "Boston"
+    ],
+    "expected": "BOS"
+  },
+  {
+    "id": "stamps",
+    "group": "basics",
+    "source": "fn main(album: u8, gift: u8) {\n    let mut saved = album;\n    print(saved);\n    saved = saved + gift;\n    print(saved)\n}",
+    "args": [
+      "16",
+      "7"
+    ],
+    "expected": "16\n23"
+  },
+  {
+    "id": "garland",
+    "group": "basics",
+    "source": "fn main(pattern: str) {\n    let row = text.repeat(pattern, 3);\n    print(row);\n    print(text.chars(row))\n}",
+    "args": [
+      "xo"
+    ],
+    "expected": "xoxoxo\n6"
+  },
+  {
+    "id": "street",
+    "group": "basics",
+    "source": "fn main(address: str) {\n    let expanded = text.replace(address, \"Rd\", \"Road\");\n    print(expanded)\n}",
+    "args": [
+      "12 Oak Rd"
+    ],
+    "expected": "12 Oak Road"
+  },
+  {
+    "id": "picnic",
+    "group": "branches",
+    "source": "fn main(windy: bool, sunny: bool) {\n    let outside = sunny && !windy;\n    print(if outside { \"Garden\" } else { \"Porch\" })\n}",
+    "args": [
+      "true",
+      "true"
+    ],
+    "expected": "Porch"
+  },
+  {
+    "id": "bookshelf",
+    "group": "branches",
+    "source": "fn main(books: u32, space: u32) {\n    if books <= space {\n        print(\"Fits\")\n    } else {\n        print(\"Find another shelf\")\n    }\n}",
+    "args": [
+      "9",
+      "9"
+    ],
+    "expected": "Fits"
+  },
+  {
+    "id": "ferry",
+    "group": "branches",
+    "source": "fn main(rider: str, pass: bool) {\n    let fare = if pass { 2 } else { 5 };\n    print(rider);\n    print(fare)\n}",
+    "args": [
+      "Pia",
+      "false"
+    ],
+    "expected": "Pia\n5"
+  },
+  {
+    "id": "scoreboard",
+    "group": "branches",
+    "source": "fn main(east: u8, west: u8) {\n    let winner = if east > west { \"East\" } else { \"West\" };\n    print(if east == west { \"Tie\" } else { winner })\n}",
+    "args": [
+      "4",
+      "6"
+    ],
+    "expected": "West"
+  },
+  {
+    "id": "rehearsal",
+    "group": "branches",
+    "source": "fn main(day: str) {\n    let evening = day == \"Mon\" || day == \"Thu\";\n    if evening {\n        print(\"Meet at six\")\n    } else {\n        print(\"Meet at noon\")\n    }\n}",
+    "args": [
+      "Thu"
+    ],
+    "expected": "Meet at six"
+  },
+  {
+    "id": "cupcakes",
+    "group": "branches",
+    "source": "fn main(count: u32, birthday: bool) {\n    let mut candles = count;\n    if birthday {\n        candles = candles + 1;\n    }\n    print(candles)\n}",
+    "args": [
+      "11",
+      "true"
+    ],
+    "expected": "12"
+  },
+  {
+    "id": "elevator",
+    "group": "branches",
+    "source": "fn main(floor: i32) {\n    let mut sign = \"Lobby\";\n    if floor < 0 {\n        sign = \"Garage\";\n    } else if floor > 0 {\n        sign = \"Offices\";\n    }\n    print(sign)\n}",
+    "args": [
+      "-1"
+    ],
+    "expected": "Garage"
+  },
+  {
+    "id": "herbs",
+    "group": "branches",
+    "source": "fn main(dish: str) {\n    let has_mint = text.contains(text.lower(dish), \"mint\");\n    print(has_mint);\n    print(if has_mint { \"Skip garnish\" } else { \"Add mint\" })\n}",
+    "args": [
+      "Peach salad"
+    ],
+    "expected": "false\nAdd mint"
+  },
+  {
+    "id": "kayaks",
+    "group": "lists",
+    "source": "fn main(slot: u32) {\n    let colors = [\"red\", \"lime\", \"gold\", \"blue\"];\n    print(colors[slot])\n}",
+    "args": [
+      "2"
+    ],
+    "expected": "gold"
+  },
+  {
+    "id": "roster",
+    "group": "lists",
+    "source": "fn main(captain: str, coach: str) {\n    let staff = [coach, \"Hugo\", captain];\n    print(staff[2]);\n    print(staff[0])\n}",
+    "args": [
+      "Rosa",
+      "Ben"
+    ],
+    "expected": "Rosa\nBen"
+  },
+  {
+    "id": "parcel",
+    "group": "lists",
+    "source": "fn main(zone: u32, base: i32) {\n    let fees = [2, 5, 9];\n    let extra = fees[zone];\n    print(base + extra)\n}",
+    "args": [
+      "1",
+      "10"
+    ],
+    "expected": "15"
+  },
+  {
+    "id": "platforms",
+    "group": "lists",
+    "source": "fn main(route: str) {\n    let mut stops: [str] = text.split(route, \"/\");\n    print(stops[1]);\n    print(len(stops))\n}",
+    "args": [
+      "Hill/Lake/Mall/Pier"
+    ],
+    "expected": "Lake\n4"
+  },
+  {
+    "id": "locker",
+    "group": "lists",
+    "source": "fn main(number: u32) {\n    let owners = [\"Jen\", \"Cal\", \"Uma\"];\n    let name = if let person = owners[number] { person } else { \"Unclaimed\" };\n    print(name)\n}",
+    "args": [
+      "3"
+    ],
+    "expected": "Unclaimed"
+  },
+  {
+    "id": "bunting",
+    "group": "lists",
+    "source": "fn main(center: str) {\n    let flags = [\"R\", center, \"B\"];\n    print(text.join(flags));\n    print(flags[1])\n}",
+    "args": [
+      "Y"
+    ],
+    "expected": "RYB\nY"
+  },
+  {
+    "id": "errands",
+    "group": "lists",
+    "source": "fn main(task: str) {\n    let mut jobs: [str] = [];\n    jobs.push(\"Laundry\");\n    jobs.push(task);\n    jobs.push(\"Dishes\");\n    jobs.remove(0);\n    print(jobs[0]);\n    print(len(jobs))\n}",
+    "args": [
+      "Groceries"
+    ],
+    "expected": "Groceries\n2"
+  },
+  {
+    "id": "switches",
+    "group": "lists",
+    "source": "fn main(lamp: bool, position: u32) {\n    let lights = [true, lamp, false];\n    let on = lights[position];\n    print(if on { \"Lit\" } else { \"Dark\" })\n}",
+    "args": [
+      "false",
+      "1"
+    ],
+    "expected": "Dark"
+  },
+  {
+    "id": "mosaic",
+    "group": "helpers",
+    "source": "fn tiles(across: u32, down: u32) -> u32 {\n    across * down\n}\n\nfn main(columns: u32, rows: u32) {\n    let needed = tiles(columns, rows);\n    print(needed);\n    print(needed + 2)\n}",
+    "args": [
+      "7",
+      "5"
+    ],
+    "expected": "35\n37"
+  },
+  {
+    "id": "duet",
+    "group": "helpers",
+    "source": "fn credit(first: str, second: str) -> str {\n    text.join([first, \" with \", second])\n}\n\nfn main(piano: str, voice: str) {\n    print(credit(voice, piano))\n}",
+    "args": [
+      "Otis",
+      "Fern"
+    ],
+    "expected": "Fern with Otis"
+  },
+  {
+    "id": "laundry",
+    "group": "helpers",
+    "source": "fn dry(minutes: u8) -> bool {\n    minutes >= 30\n}\n\nfn main(elapsed: u8) {\n    print(dry(elapsed));\n    print(dry(elapsed + 5))\n}",
+    "args": [
+      "26"
+    ],
+    "expected": "false\ntrue"
+  },
+  {
+    "id": "sailing",
+    "group": "helpers",
+    "source": "fn heading(port: str) -> str {\n    let short = text.slice(port, 0, 4);\n    text.upper(short)\n}\n\nfn main(harbor: str) {\n    print(heading(harbor))\n}",
+    "args": [
+      "Dover"
+    ],
+    "expected": "DOVE"
+  },
+  {
+    "id": "museum",
+    "group": "helpers",
+    "source": "fn ticket(child: bool) -> u32 {\n    if child { 4 } else { 9 }\n}\n\nfn main(kids: u32) {\n    let adult = ticket(false);\n    let group = kids * ticket(true);\n    print(adult + group)\n}",
+    "args": [
+      "3"
+    ],
+    "expected": "21"
+  },
+  {
+    "id": "thermostat",
+    "group": "helpers",
+    "source": "fn adjust(setting: i32, change: i32) -> i32 {\n    setting + change\n}\n\nfn main(target: i32, shift: i32) {\n    let updated = adjust(target, shift);\n    print(updated);\n    print(updated < target)\n}",
+    "args": [
+      "20",
+      "-3"
+    ],
+    "expected": "17\ntrue"
+  },
+  {
+    "id": "plaque",
+    "group": "helpers",
+    "source": "fn frame(word: str) -> str {\n    text.join([\"[\", word, \"]\"])\n}\n\nfn plaque(title: str) -> str {\n    frame(text.lower(title))\n}\n\nfn main(room: str) {\n    print(plaque(room))\n}",
+    "args": [
+      "STUDIO"
+    ],
+    "expected": "[studio]"
+  },
+  {
+    "id": "trail",
+    "group": "helpers",
+    "source": "fn destination(name: str, closed: bool) -> str {\n    if closed { \"Detour\" } else { name }\n}\n\nfn main(peak: str, snow: bool) {\n    print(destination(peak, snow));\n    print(destination(\"Valley\", false))\n}",
+    "args": [
+      "Summit",
+      "true"
+    ],
+    "expected": "Detour\nValley"
+  }
+]

@@ -34,9 +34,12 @@ if __name__ == "__main__":
     parser.add_argument("replies", type=Path)
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--fresh", action="store_true")
+    suites.add_argument("--paired", action="store_true", help="Use the paired reading study")
     suites.add_argument("--blind", action="store_true")
     parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
     name = "blind-reading.json" if args.blind else "fresh-reading.json" if args.fresh else "reading.json"
+    if args.paired:
+        name = "paired-reading.json"
     rows = score(Path(__file__).with_name(name), args.replies, args.trace)
     print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))

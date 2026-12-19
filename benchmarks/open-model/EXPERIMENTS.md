@@ -4,6 +4,8 @@
 
 Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v2.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
+[A follow-up with 64 new tasks](PAIRED.md) compares the published `llms.txt` with shorter guides, the named-input format and one compiler correction. It includes the command for preparing reading questions locally.
+
 ## Writing
 
 We asked the same Qwen2.5-Coder-1.5B-Instruct model for one complete program per task. These [16 new tasks](fresh-writing.json) have 73 input cases. We froze the two writing guides before measuring this set.

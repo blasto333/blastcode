@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Label inputs and check suggested text operations
+
+The [paired study](benchmarks/open-model/PAIRED.md) compares 32 new reading programs and 32 new writing requests. With the same untuned model, correct predictions went from 4 to 7 with a shorter guide and to 15 with a new question format. The local command `doc --read-prompt` reproduced all 32 pairs of messages. It requires an explicit file and JSON output, checks the arguments and rejects standard input. Its output includes the entire source, so review it before sharing.
+
+On the writing requests, 2 complete solutions became 6 with the text guide. One pass of compiler suggestions took that to 9. The compiler now offers checked calls for text searches, replacements and joins on a copy. An incorrect test for a prefix still compiled. Keep behavioral tests and human review. All 160 inputs for the writing references and 32 reading outputs matched on Linux and WASI.
+
 ## Keep text training optional
 
 On [16 new requests](benchmarks/open-model/EXPERIMENTS.md#text-adapter) the text LoRA raised complete answers from 3 to 6. On the earlier 16, the count rose from 5 to 7, with one regression. Two answers repeated code until they ran out of space. Reading fell from 8 to 4 exact answers on the same 32 programs. Use the plain model and reading guide to predict output.

@@ -65,6 +65,8 @@ Usage:
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
   blasto doc --agent=text [--json]         Show examples for working with text
   blasto doc --agent=read [--json]         Show how to predict printed lines from named inputs
+  blasto doc --read-prompt <file.blasto> --json [-- args...]
+    Print the reading guide, full source and named inputs locally. No model call.
   blasto doc --builtins [--json]           List library functions and examples offline
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
@@ -164,6 +166,7 @@ struct Options {
     json: bool,
     openapi: bool,
     agent: Option<&'static str>,
+    read_prompt: bool,
     suggest: bool,
     builtins: bool,
     emit: Emit,
@@ -214,6 +217,11 @@ impl Options {
                     opt.emit = Emit::Worker;
                 }
                 ("check", "--suggest") if !opt.suggest => opt.suggest = true,
+                ("doc", "--read-prompt") if !opt.read_prompt => opt.read_prompt = true,
+                ("doc", "--") if opt.read_prompt => {
+                    opt.program_args.extend(args);
+                    break;
+                }
                 ("doc", "--agent") if opt.agent.is_none() => opt.agent = Some(AGENT_GUIDE),
                 ("doc", "--agent=text") if opt.agent.is_none() => opt.agent = Some(TEXT_GUIDE),
                 ("doc", "--agent=read") if opt.agent.is_none() => opt.agent = Some(READING_GUIDE),
@@ -406,6 +414,16 @@ impl Options {
         }
         if opt.suggest && !opt.json {
             return Err("use check --suggest with --json".into());
+        }
+        if opt.read_prompt
+            && (!opt.json
+                || source.is_none()
+                || opt.agent.is_some()
+                || opt.builtins
+                || opt.openapi
+                || opt.function.is_some())
+        {
+            return Err("use doc --read-prompt <file.blasto> --json [-- args...] by itself".into());
         }
         if opt.agent.is_some()
             && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
@@ -666,7 +684,10 @@ fn cli() -> Result<ExitCode, String> {
                     | "fix"
                     | "suggest-tests"
                     | "propose"
-            ) && args.iter().any(|arg| arg == "--json");
+            ) && args
+                .iter()
+                .take_while(|arg| command != "doc" || *arg != "--")
+                .any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
                 Err(message) => {
@@ -848,6 +869,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         compile(&scratch, &code, opt, command == "doc")?
     };
     match command {
+        "doc" if opt.read_prompt => documentation::read_prompt(&code, &source, &opt.program_args)?,
         "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
         "doc" => match opt.function.as_deref() {
             Some(name) => documentation::affected(&code, name, opt.json)?,

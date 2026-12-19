@@ -92,6 +92,7 @@ pub struct Translation {
     pub has_mutation: bool,
     pub has_list_params: bool,
     pub reads_stdin: bool,
+    pub main_inputs: Vec<(String, String)>,
     pub handles_failure: bool,
     pub(crate) owned_text: bool,
     edits: Vec<Edit>,
@@ -1146,6 +1147,12 @@ impl<'a> Parser<'a> {
         output.emit(self.line(), "}");
         self.expect("}")?;
         if let Some((description, doc_examples)) = documentation {
+            if main {
+                output.main_inputs = params
+                    .iter()
+                    .map(|p| (p.name.to_owned(), p.label()))
+                    .collect();
+            }
             let doc_args = params
                 .iter()
                 .map(|p| {
@@ -1417,14 +1424,31 @@ impl<'a> Parser<'a> {
 
     // Rust gives these arithmetic operators the same precedence rules as Blasto.
     fn arithmetic(&mut self, depth: usize) -> Parsed<String> {
+        let start = self.offset();
         let mut result = self.atom(depth)?;
+        let mut parts = Vec::new();
+        let mut join = self.collect_edits && self.rest.starts_with('+');
+        if join {
+            parts.push(start..self.token_end);
+        }
         while let Some(op @ ('+' | '-' | '*' | '/' | '%')) = self.rest.chars().next() {
+            let previous = self.token_end;
             self.rest = &self.rest[1..];
             self.skip();
             result.push(' ');
             result.push(op);
             result.push(' ');
+            let next = self.offset();
             result.push_str(&self.atom(depth)?);
+            if join {
+                // Keep precise token spans. A comment between operands must
+                // never disappear into a proposed rewrite.
+                join = op == '+' && parts.len() < 64 && self.source[previous..next].trim() == "+";
+                parts.push(next..self.token_end);
+            }
+        }
+        if join {
+            self.suggest_join(&parts);
         }
         Ok(result)
     }

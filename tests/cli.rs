@@ -3153,3 +3153,126 @@ echo private-status-output
         "auth status --hostname github.com\n".repeat(2)
     );
 }
+
+#[test]
+fn reading_prompt_uses_parsed_names_and_quotes_inputs_without_running_code() {
+    let work = Work::new();
+    let source = concat!(
+        "// fn main(wrong: str) {}\n",
+        "fn main(\n  name: str, // customer\n  extra: i8, paid: bool, code: u64) {\n",
+        "    print(name);\n    fail(\"never run\");\n}\n"
+    );
+    fs::write(work.0.join("demo.blasto"), source).unwrap();
+    let data = work.ok(&[
+        "doc",
+        "--read-prompt",
+        "demo.blasto",
+        "--json",
+        "--",
+        "Lee\n\"茶\"",
+        "-03",
+        "true",
+        "+18446744073709551615",
+    ]);
+    let answer: serde_json::Value = serde_json::from_str(&data).unwrap();
+    let question = format!("{source}name = \"Lee\\n\\\"茶\\\"\"\nextra = -3\npaid = true\ncode = 18446744073709551615\nOutput:");
+    assert_eq!(
+        answer,
+        serde_json::json!({
+            "schema":"blasto.read-prompt.v1", "ok":true, "messages":[
+                {"role":"system", "content":include_str!("../benchmarks/open-model/contexts/reading.txt")},
+                {"role":"user", "content":question}
+            ]
+        })
+    );
+    fs::write(
+        work.0.join("demo.blasto"),
+        "fn main(value: str) { print(value) }",
+    )
+    .unwrap();
+    let prompt = work.ok(&[
+        "doc",
+        "--json",
+        "demo.blasto",
+        "--read-prompt",
+        "--",
+        "--json",
+    ]);
+    let answer: serde_json::Value = serde_json::from_str(&prompt).unwrap();
+    assert!(answer["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("value = \"--json\""));
+    fs::write(work.0.join("demo.blasto"), "fn main() {}").unwrap();
+    let prompt = work.ok(&["doc", "--json", "demo.blasto", "--read-prompt"]);
+    let answer: serde_json::Value = serde_json::from_str(&prompt).unwrap();
+    assert_eq!(answer["messages"][1]["content"], "fn main() {}\nOutput:");
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 1);
+}
+
+#[test]
+fn reading_prompt_rejects_bad_inputs_and_incompatible_modes() {
+    let work = Work::new();
+    for (source, inputs, error) in [
+        ("fn main(n: u8) {}", &["256"][..], "inputs"),
+        ("fn main(n: u8) {}", &["-1"], "inputs"),
+        ("fn main(n: i8) {}", &["-129"], "inputs"),
+        ("fn main(ok: bool) {}", &["yes"], "inputs"),
+        ("fn main(a: str) {}", &[], "inputs"),
+        ("fn main() {}", &["extra"], "inputs"),
+        ("fn main(@stdin data: str) {}", &[], "inputs"),
+        ("fn main() { print(missing) }", &[], "compile"),
+    ] {
+        fs::write(work.0.join("demo.blasto"), source).unwrap();
+        let out = work.output(
+            &[
+                &["doc", "--read-prompt", "--json", "demo.blasto", "--"][..],
+                inputs,
+            ]
+            .concat(),
+        );
+        assert!(!out.status.success(), "{source}");
+        let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(data["code"], error, "{source}");
+        assert!(data.get("messages").is_none());
+    }
+    for args in [
+        &["doc", "--read-prompt", "--json"][..],
+        &["doc", "--read-prompt", "demo.blasto"],
+        &["doc", "--read-prompt", "demo.blasto", "--", "--json"],
+        &[
+            "doc",
+            "--read-prompt",
+            "demo.blasto",
+            "--json",
+            "--agent=read",
+        ],
+        &[
+            "doc",
+            "--read-prompt",
+            "demo.blasto",
+            "--json",
+            "--builtins",
+        ],
+        &["doc", "--read-prompt", "demo.blasto", "--json", "--openapi"],
+        &[
+            "doc",
+            "--read-prompt",
+            "demo.blasto",
+            "--json",
+            "--affected",
+            "f",
+        ],
+        &[
+            "doc",
+            "--read-prompt",
+            "demo.blasto",
+            "--json",
+            "--read-prompt",
+        ],
+    ] {
+        let out = work.output(args);
+        assert!(!out.status.success(), "{args:?}");
+        assert!(String::from_utf8_lossy(&out.stdout).contains("usage") || !out.stderr.is_empty());
+    }
+}
