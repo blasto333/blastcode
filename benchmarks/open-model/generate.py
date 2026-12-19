@@ -31,6 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust", action="store_true", help="Run the same tasks in Rust 2021 with no Blasto context")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--print", dest="printing", action="store_true", help="Use 24 output formatting tasks")
     group.add_argument("--transfer", action="store_true", help="Use the independent text transfer set")
     group.add_argument("--text", action="store_true", help="Use 16 text writing tasks")
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
@@ -50,6 +51,10 @@ def main():
         parser.error("choose --rust or --context")
     context = b"" if args.rust else args.context.read_bytes()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.printing:
+        if args.rust or args.blind or args.fresh or args.paired:
+            parser.error("--print uses its own Blasto tasks")
+        tasks = HERE / "print-writing.json"
     if args.text or args.transfer:
         if args.rust or args.blind or args.fresh:
             parser.error("--text and --transfer each use their own Blasto tasks")

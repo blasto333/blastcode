@@ -333,6 +333,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 **Working with a small model?** Try the [short writing guide](https://blasto.dev/llms-short.txt). In the development checkout after 0.4.0, `target/release/blasto doc --agent` prints the same guide offline. For a program that cleans up text or a question about what code prints, [choose a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). For common syntax mistakes, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) without another AI request. [Prepare a reading question offline](https://blasto.dev/docs/#ask-what-a-program-prints) or [see which changes helped](benchmarks/open-model/PAIRED.md).
 
+In the latest source build, `print("Stop ", 7)` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number).
+
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
 
 Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples/roblox/). Catch a runaway beetle, fix the roller coaster and ride it with friends. The [seat puzzle](examples/roblox/seats.blasto) runs in Blasto. The game uses Roblox’s Luau.

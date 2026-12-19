@@ -46,6 +46,20 @@ try {
   assert.equal(wasm.status, 0, wasm.stderr)
   assert.equal(wasm.stdout, output)
 
+  // An overflow in a later argument must not leave half a line in the output.
+  source('line.blasto', 'fn main(n: u32) { print("Gate ", n, " open=", n > 0, " {}") }')
+  assert.equal(run(['run', 'line.blasto', '--', '7']), 'Gate 7 open=true {}\n')
+  run(['build', 'line.blasto', '--target', 'wasm32-wasip1', '-o', 'line.wasm'])
+  const line = spawnSync(process.execPath, ['--no-warnings', wasi, 'line.wasm', '7'], { cwd, encoding: 'utf8', timeout: 10000 })
+  assert.equal(line.status, 0, line.stderr)
+  assert.equal(line.stdout, 'Gate 7 open=true {}\n')
+  source('line.blasto', 'fn main(n: u32) { print("Next ", n + 1) }')
+  const failed = spawnSync(cli, ['run', 'line.blasto', '--release', '--', '4294967295'], { cwd, encoding: 'utf8', timeout: 60000 })
+  assert.ifError(failed.error)
+  assert.ok(failed.status > 0)
+  assert.match(failed.stderr, /overflow/)
+  assert.equal(failed.stdout, '')
+
   const sample = 'helpers.blasto'
   source(sample, `record Product { name: str, price: u32 }
 fn show(input: str, separator: str) -> str !pure {

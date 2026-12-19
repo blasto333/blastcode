@@ -129,6 +129,8 @@ target/release/blasto doc --agent=text
 target/release/blasto doc --agent=read
 ```
 
+The current text guide uses [several pieces in one print](https://blasto.dev/docs/#print-a-label-and-a-number). Earlier compilers accept only one. Use the guide that comes with your compiler.
+
 Use the second command for the [reading guide](https://blasto.dev/llms-read.txt). Paste the guide, then your program. After the code, write each input on its own line, such as `name = "Jo"` and `count = 2`. End with `Output:`. The model predicts what will print. Check its answer by running trusted code.
 
 Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.

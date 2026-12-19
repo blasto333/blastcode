@@ -29,6 +29,25 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
 - A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The `!pure` marker goes after the result type. It is required for web handlers, helpers that take a list and helpers that take or return a whole record. Arithmetic can still fail in a marked helper.
 
+## Print a label and a number
+
+**Source preview after 0.4.0.** Print a bus stop sign. The number can stay a number.
+
+```blasto
+fn main() {
+    let stop = 7;
+    print("Stop ", stop, " is open")
+}
+```
+
+```output
+Stop 7 is open
+```
+
+Separate the pieces with commas. Blasto prints them from left to right and adds one newline at the end. It adds no spaces. Keep spaces in the quoted text.
+
+Use 1 to 64 pieces of text, whole numbers or booleans. Leave off the final comma. Braces like `{}` print as written. To save a combined string for later, use `text.join` with a list of strings.
+
 ## Add up a list of prices
 
 **Source experiment after 0.4.0.** Three items cost $4, $5 and $6. Add each price to a running total. The result is $15.
@@ -961,7 +980,7 @@ binding = "let" [ "mut" ] name "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
 list_start = "[" "]" | list_read
 list_read = "json.decode" "(" expr ")" | "text.split" "(" expr "," expr ")"
-print   = "print" "(" expr ")"
+print   = "print" "(" expr { "," expr } ")"
 test    = "test" side "==" side [ ";" ] | range_test
 range_test = "test" "for" name "in" decimal range_op decimal "{"
              helper_name "(" value { "," value } ")" "==" value [ ";" ] "}" [ ";" ]

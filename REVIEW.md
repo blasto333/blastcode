@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Put text and numbers on one line
+
+Source preview after 0.4.0. The compiler accepts `print("Stop ", 7)` and emits a single Rust print with one fixed placeholder per value. User text cannot control the format. Pieces are evaluated before output. The CLI tests cover 1 to 64 pieces, a missing argument, a bad type, repeated text, braces and overflow. Core syntax v1 stays unchanged.
+
+On [24 new tasks](benchmarks/open-model/PRINT.md), the original text guide yielded 1 complete program with the prior compiler and 4 with the new one. Teaching the new form brought that to 12. The latest `doc --agent=text` includes the example. Use the matching local guide for earlier compilers. On the 32 earlier tasks, the new guide gained complete programs but regressed on `parcel`, `pantry` and `receipt`. After suggestions it passed 76 individual inputs instead of 78. Keep testing exact spacing, punctuation and the requested words.
+
 ## Label inputs and check suggested text operations
 
 The [paired study](benchmarks/open-model/PAIRED.md) compares 32 new reading programs and 32 new writing requests. With the same untuned model, correct predictions went from 4 to 7 with a shorter guide and to 15 with a new question format. The local command `doc --read-prompt` reproduced all 32 pairs of messages. It requires an explicit file and JSON output, checks the arguments and rejects standard input. Its output includes the entire source, so review it before sharing.
