@@ -2,6 +2,7 @@
 !Cargo.toml
 !Cargo.lock
 !src/*.rs
+!src/fix/*.rs
 !src/*.cjs
 !src/isolate-image.txt
 !src/*.template
