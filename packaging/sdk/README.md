@@ -58,7 +58,7 @@ In the latest development kit after 0.4.0, try removing a second item when you o
 printf '%s\n' '["Milk"]' | ./pantry Bread
 ```
 
-The pantry prints `["Milk","Bread"]`. Both examples work offline.
+The pantry prints `["Milk","Bread"]`. Both examples work offline. Try [a number instead of a name](../../docs/language/cli.md#find-the-bad-item) to see where the list needs a correction.
 
 ## Check a saved fix without sharing a project folder
 

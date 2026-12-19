@@ -60,7 +60,9 @@ try {
     const saved = add('[]', ['Milk'])
     assert.equal(saved.toString(), '["Milk"]\n')
     assert.equal(add(saved, ['Milk']).toString(), '["Milk","Milk"]\n')
-    add('["private-cart",', ['Milk'], /invalid JSON list/)
+    add('["private-cart",', ['Milk'], /invalid JSON list at item 2: expected a string/)
+    add('["Milk",7]', ['Bread'], /invalid JSON list at item 2: expected a string/)
+    add('["private-cart","bad\\q"]', ['Bread'], /invalid JSON list at item 2: invalid string/)
   }
   console.log('Native and WASI programs preserve text, enforce input limits and reopen the saved list.')
 } finally {

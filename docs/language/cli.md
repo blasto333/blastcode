@@ -62,6 +62,16 @@ printf '%s\n' '["Milk"]' | ./pantry Bread
 
 The pipe `|` sends the list to `@stdin saved: str`. The program adds the item you typed and prints the new list. To read a real file, use `./pantry Bread < yesterday.json`.
 
+### Find the bad item
+
+The pantry expects a name for each item. What if the second item is a number?
+
+```sh
+printf '%s\n' '["Milk",7]' | ./pantry Bread
+```
+
+The program stops. Look for `invalid JSON list at item 2: expected a string` in the error. Item 2 means the second entry in the file. Change `7` to `"Tea"` and try again. You should see `["Milk","Tea","Bread"]`.
+
 ### Save a new copy
 
 Use `--save-as` with `blasto run` to keep the result. Start with milk, save a copy with bread, then read it back and add apples.

@@ -96,6 +96,15 @@ try {
   assert.equal(next, '["Milk","Bread","Apples"]\n');
   assert.ok(asset("docs/cli.md").includes(today) && asset("docs/cli.md").includes(next));
   assert.ok(asset("docs/cli.md").includes("--save-as today.json -- Bread"));
+  const damaged = spawnSync(pantryExe, ["Bread"], { ...options, input: '["Milk",7]\n' });
+  assert.ok(damaged.status > 0 && damaged.stdout === "");
+  const diagnostic = "invalid JSON list at item 2: expected a string";
+  assert.ok(damaged.stderr.includes(diagnostic) && !damaged.stderr.includes("Milk"));
+  assert.ok(asset("docs/cli.md").includes(diagnostic));
+  assert.ok(asset("llms.txt").includes("JSON list errors count items from 1"));
+  const corrected = add("Bread", '["Milk","Tea"]\n');
+  assert.equal(corrected, '["Milk","Tea","Bread"]\n');
+  assert.ok(asset("docs/cli.md").includes(corrected.trim()));
   const home = join(root, "website/home.blasto");
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);

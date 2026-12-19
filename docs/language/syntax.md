@@ -311,6 +311,14 @@ Use `json.decode` only to start a typed, growable list. For a list of records, e
 
 The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let mut` declaration stops the call on invalid data. Use `if let` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
+### Find a mistake in a saved list
+
+In a native or WASI command, a plain `json.decode` stops at the first problem. For example, [try a number instead of a name](https://blasto.dev/docs/#find-the-bad-item). The message counts items from 1. List access in your code still starts at 0.
+
+For records, Blasto can name a missing or repeated field and say which field needs a different value. It uses names from your program. It leaves out values and unknown names from the file. A problem with the whole list, such as a missing opening bracket, has no item number.
+
+Use `if let` for your own response. The failure branch runs quietly and receives no error details. A browser call without that check can throw a generic error.
+
 ## Handle a damaged list
 
 **Source preview after 0.4.0.** An empty list is fine. A file with a missing closing bracket needs attention. Try the [first item example](https://github.com/blasto333/blasto/blob/main/examples/first-item.blasto) to see the difference.

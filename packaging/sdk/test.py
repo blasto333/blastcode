@@ -24,6 +24,10 @@ def verify_examples(examples, work, run, options):
     saved = subprocess.check_output([work / "pantry", "Bread"], input='["Milk"]\n',
                                     timeout=10, **options)
     assert saved.strip() == '["Milk","Bread"]'
+    bad = subprocess.run([work / "pantry", "Bread"], input='["Milk",7]\n',
+                         capture_output=True, timeout=10, **options)
+    assert bad.returncode != 0 and not bad.stdout and "Milk" not in bad.stderr
+    assert "invalid JSON list at item 2: expected a string" in bad.stderr
 
     # Check the translated helper, without invoking PHP or modifying the fixture.
     for name, case in (("add", "add(2, 3) == 5"), ("typed", "due(101, 50) == 50")):

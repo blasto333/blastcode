@@ -67,7 +67,10 @@ try {
       // This command uses main, which the browser bundle never calls.
       if (!invalid) json = JSON.stringify(expected)
     } else if (invalid) {
-      assert.throws(() => cart.reload(saved, mode))
+      assert.throws(() => cart.reload(saved, mode), error => {
+        assert.doesNotMatch(String(error), /private-cart/)
+        return true
+      })
     } else {
       json = cart.reload(saved, mode)
       assert.deepEqual(JSON.parse(json), expected)
@@ -82,26 +85,40 @@ try {
         assert.equal(result.stdout, '')
       } else {
         assert.equal(result.status, 0, result.stderr)
+        assert.equal(result.stderr, '')
         assert.equal(result.stdout, json + '\n')
       }
     }
   }
 
+  // Identify the bad item without printing a value or an unknown field name.
+  check('{}', /invalid JSON list: expected '\['/)
+  check('[] private-cart', /invalid JSON list: unexpected text after '\]'/)
+  check('[{"name":"private-cart"}]', /invalid JSON list at item 1: missing field 'bought'/)
+  check('[{"name":"Tea","bought":false,"private-cart":1}]', /invalid JSON list at item 1: unknown field/)
+  check('[{"name":"private-cart","\\u006eame":"Tea","bought":true}]', /invalid JSON list at item 1: duplicate field 'name'/)
+  check('[{"name":"Tea","bought":"private-cart"}]', /invalid JSON list at item 1: field 'bought' expected true or false/)
+  check('[{"name":"Tea","bought":false},{"name":"private-cart"}]', /invalid JSON list at item 2: missing field 'bought'/)
+  check('[1,"private-cart"]', /invalid JSON list at item 2: expected a whole number/, 'numbers')
+  check('[256]', /invalid JSON list at item 1: number outside u8 range/, 'numbers')
+  for (const saved of ['[1 2]', '[1']) {
+    check(saved, /invalid JSON list at item 1: expected ',' or '\]'/, 'numbers')
+  }
+
   const invalid = /invalid JSON list/
   for (const saved of [
-    '{}', '[] null', '[null]', '[{}]', '[{"name":"private-cart"}]',
-    '[{"name":"private-cart","bought":false,"extra":1}]',
-    '[{"name":"private-cart","\\u006eame":"Tea","bought":true}]',
-    '[{"name":"private-cart","bought":1}]', '[{"name":1,"bought":true}]',
+    '[null]', '[{}]', '[{"name":"private-cart","bought":1}]', '[{"name":1,"bought":true}]',
     '[{"name":"private-cart","bought":true,}]', '[{"name":"Tea","bought":false},]',
     ...['\\ud800', '\\udc00', '\\ud800\\u0041', '\\q', '\n'].map(s => '[{"name":"' + s + '","bought":true}]'),
   ]) check(saved, invalid)
-  for (const saved of ['[-1]', '[256]', '[01]', '[1.0]', '[1e0]', '["1"]']) check(saved, invalid, 'numbers')
+  for (const saved of ['[-1]', '[01]', '[1.0]', '[1e0]', '["1"]']) check(saved, invalid, 'numbers')
   const tooMany = JSON.stringify(Array(1025).fill(1))
-  check(tooMany, /list limit exceeded|invalid JSON list/, 'numbers')
+  check(tooMany, /invalid JSON list at item 1025: list limit exceeded/, 'numbers')
+  check('[{"name":"private-cart","bought":false "x":1}]', /invalid JSON list at item 1: expected ',' or '}'/)
+  check('[{"name" "private-cart"}]', /invalid JSON list at item 1: expected ':' after the field name/)
 
   // A guarded read distinguishes a damaged list from a valid empty one.
-  for (const saved of ['[1,2,', '[1,"2"]', tooMany]) check(saved, null, 'guard')
+  for (const saved of ['[1,2,', '[1,"private-cart"]', '[256]', '[1 2]', tooMany]) check(saved, null, 'guard')
   check('[]', [], 'guard')
   check('[2,5]', [2, 5], 'guard')
   check('[{"name":"private-cart"}]', /^Check the list\.\r?\n$/, 'append')
