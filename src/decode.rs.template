@@ -4,6 +4,8 @@ trait BlastoDecode: Sized {
     fn decode(r: &mut BlastoReader<'_>) -> Option<Self>;
 }
 
+const BLASTO_INVALID_LIST: &str = "invalid JSON list for the declared type";
+
 struct BlastoReader<'a> {
     rest: &'a str,
 }
@@ -23,32 +25,37 @@ impl<'a> BlastoReader<'a> {
         }
     }
 
+    fn expect(&mut self, token: u8) -> Result<(), &'static str> {
+        self.take(token).then_some(()).ok_or(BLASTO_INVALID_LIST)
+    }
+
     fn sequence(
         &mut self,
         start: u8,
         end: u8,
-        mut item: impl FnMut(&mut Self) -> Option<()>,
-    ) -> Option<()> {
-        self.take(start).then_some(())?;
+        mut item: impl FnMut(&mut Self) -> Result<(), &'static str>,
+    ) -> Result<(), &'static str> {
+        self.expect(start)?;
         if !self.take(end) {
             loop {
                 item(self)?;
                 if self.take(end) {
                     break;
                 }
-                self.take(b',').then_some(())?;
+                self.expect(b',')?;
             }
         }
-        Some(())
+        Ok(())
     }
 
     // The generated record reader checks for unknown, repeated or missing keys.
     fn object(&mut self, mut field: impl FnMut(&str, &mut Self) -> Option<()>) -> Option<()> {
         self.sequence(b'{', b'}', |r| {
-            let key = r.string()?;
-            r.take(b':').then_some(())?;
-            field(&key, r)
+            let key = r.string().ok_or(BLASTO_INVALID_LIST)?;
+            r.expect(b':')?;
+            field(&key, r).ok_or(BLASTO_INVALID_LIST)
         })
+        .ok()
     }
 
     fn integer(&mut self) -> Option<&'a str> {
@@ -112,14 +119,19 @@ impl<'a> BlastoReader<'a> {
         }
     }
 
-    fn list<T: BlastoItem + BlastoDecode>(&mut self) -> Option<BlastoList<T>> {
+    fn list<T: BlastoItem + BlastoDecode>(&mut self) -> Result<BlastoList<T>, &'static str> {
+        if self.rest.len() > BLASTO_LIST_TEXT_LIMIT {
+            return Err("JSON input exceeds 1 MiB");
+        }
         let mut result = BlastoList::new();
         self.sequence(b'[', b']', |r| {
-            result.blasto_push(T::decode(r)?);
-            Some(())
+            result.try_push(T::decode(r).ok_or(BLASTO_INVALID_LIST)?)
         })?;
         self.space();
-        self.rest.is_empty().then_some(result)
+        self.rest
+            .is_empty()
+            .then_some(result)
+            .ok_or(BLASTO_INVALID_LIST)
     }
 }
 
@@ -155,8 +167,9 @@ impl BlastoDecode for bool {
 
 #[track_caller]
 fn blasto_json_decode<T: BlastoItem + BlastoDecode>(input: String) -> BlastoList<T> {
-    assert!(input.len() <= 1024 * 1024, "JSON input exceeds 1 MiB");
-    BlastoReader { rest: &input }
-        .list()
-        .expect("invalid JSON list for the declared type")
+    blasto_require(BlastoReader { rest: &input }.list())
+}
+
+fn blasto_try_decode<T: BlastoItem + BlastoDecode>(input: String) -> Option<BlastoList<T>> {
+    BlastoReader { rest: &input }.list().ok()
 }

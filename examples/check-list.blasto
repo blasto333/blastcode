@@ -1,0 +1,8 @@
+/// Only print a list we can read completely.
+fn main(@stdin saved: str) {
+    if let items: [str] = json.decode(saved) {
+        print(json.encode(items))
+    } else {
+        fail("Check your list.");
+    }
+}

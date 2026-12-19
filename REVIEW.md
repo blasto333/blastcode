@@ -82,6 +82,15 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
 
+## Tell an empty list from a damaged one
+
+Run `target/release/blasto examples/first-item.blasto` in the source preview after 0.4.0. A full list gives `Milk`. An empty one gives `Your list is empty.` A missing bracket gives `Check your list.`
+
+- `if let` reads the complete list once. Use its name only on success. A required `else` handles damaged input, a type mismatch or a list over the decoder limits. The ordinary `let mut` form keeps its strict behavior. Both forms share the same reader.
+- [Stop a bad save](examples/check-list.blasto) with `fail` in `main`. A fixed message avoids echoing the input. `--save-as` keeps the output private until the process succeeds. These new forms stay outside automatic expression repair.
+- [Native, WASI and browser checks](tests/decode.mjs) distinguish a valid empty list from malformed data, reject a 1,025th item and read good data on the next call. [CLI tests](tests/cli.rs) check scope, type errors and a failed save after partial output.
+- The fallback covers decoding only. It cannot recover from a bad index, a failed expression that prepared the text or an input rejected before `main` runs. Next, distinguish reasons for a failed read without exposing the original input.
+
 ## Use a real file with the pantry program
 
 Build the [pantry example](docs/language/cli.md#read-a-grocery-list-from-a-file) from the latest source after 0.4.0. Run `./pantry Bread < yesterday.json` with `["Milk"]` in the file. The result is `["Milk","Bread"]`.
@@ -97,7 +106,7 @@ Run `target/release/blasto examples/reload.blasto` from the source preview after
 - Keep the item type in the declaration. `json.decode` reads one list directly and checks every value against that type. It accepts flat records in any field order. It rejects missing, repeated and extra fields. This keeps an app from silently dropping information when it saves a list again.
 - Programs that only encode JSON leave out the reader. The decoder uses safe Rust and needs no extra library. It limits the input to 1 MiB and the result to 1,024 items. The browser bridge still limits string inputs to 4,096 bytes.
 - [Compare reloads](tests/decode.mjs) on native, WASI and browser builds. Check duplicate names, non-English text, damaged input, wrong types and a fresh call after failure. CLI tests also check the largest integer values.
-- The program takes text from its caller. A failed read ends that call. Next, add a way to report a recoverable error and test saving one explicitly chosen file without losing the last good copy.
+- The program takes text from its caller. A strict read ends the call on bad data. Use `if let` when the caller can handle an error.
 
 ## Two cartons of milk
 
@@ -106,7 +115,7 @@ Run `target/release/blasto examples/groceries.blasto` in the source checkout aft
 - Start empty with `let mut cart: [Item] = [];`. The brackets say which kind of item the list accepts. Only the original list can use `push`, `set` and `remove`. A second name borrows a read-only view until its last use. Reading an item by position gives you a value you can keep.
 - Each list allows 1,024 items and 1 MiB of UTF-8 text across all fields. Replacing or removing an item releases its share. These limits count contents, excluding spare storage and allocation overhead. They do not cap the whole program.
 - [Cross-platform checks](tests/growable.mjs) cover identical names, escaping, invalid positions, both limits and recovery on the next browser call. Local changes stay outside automatic expression repair. The [browser app](examples/shopping/) still uses JavaScript for its live list and storage.
-- Next, separate reading a saved list from changing it. Test an interrupted save, invalid input and a failed write before relying on files.
+- The [pantry command](examples/pantry.blasto) now separates reading a saved list from updating it. Use `--save-as` for a separate copy.
 
 ## A name and a price in one record
 

@@ -1,0 +1,18 @@
+/// Show the first item, or explain why there is none.
+fn first_item(saved: str) -> str !pure {
+    if let items: [str] = json.decode(saved) {
+        if len(items) == 0 { "Your list is empty." } else { items[0] }
+    } else {
+        "Check your list."
+    }
+}
+
+test first_item("""["Milk","Bread"]""") == "Milk"
+test first_item("[]") == "Your list is empty."
+test first_item("[") == "Check your list."
+
+fn main() {
+    print(first_item("""["Milk","Bread"]"""));
+    print(first_item("[]"));
+    print(first_item("["))
+}

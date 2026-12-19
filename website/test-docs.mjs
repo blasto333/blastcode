@@ -140,6 +140,15 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/tea.blasto")), "Keep the record helper example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/groceries.blasto")), "Keep the growable list example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/reload.blasto")), "Keep the JSON reader example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/first-item.blasto")), "Keep the damaged list example in sync");
+  const checkList = ["run", join(root, "examples/check-list.blasto"), "--save-as", "checked.json"];
+  const broken = spawnSync(compiler, checkList, { ...options, input: "[" });
+  assert.equal(broken.status, 1);
+  assert.equal(broken.stderr.trim(), "Check your list.");
+  assert.equal(broken.stdout, "");
+  assert.ok(asset("docs/cli.md").includes(broken.stderr.trim()));
+  execFileSync(compiler, checkList, { ...options, input: "[]" });
+  assert.equal(readFileSync(join(cwd, "checked.json"), "utf8"), "[]\n");
   const shopping = join(root, "examples/shopping/list.blasto");
   blasto("test", shopping);
   blasto("test", shopping, "--target", "wasm32-wasip1");
