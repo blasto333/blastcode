@@ -251,6 +251,7 @@ fn main() {
 ```
 
 - `Product` describes the two fields. Give each field a value exactly once, in either order. Read `tea.name` to get `"Tea"` or `tea.price` to get `4`.
+- If you write `prcie`, `check` can suggest `price` when it is the only close match you have yet to use. For a repeated field, remove the extra name and value. For missing fields, replace the example values in the message with your own.
 - You can loop over a fixed or growable list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `let first = menu[0];` and then use `first.price`.
 - For HTML, give the field a local name first. Write `let label = tea.name;` and use `html.template("<p>{{ label }}</p>")`.
 
