@@ -120,6 +120,7 @@ fn main() {
 ```
 
 - `for price in prices` gives you each price in order. You can also write `for price in [4, 5, 6]`. Use a [range](https://github.com/blasto333/blasto/blob/main/examples/order.blasto) when you need the positions.
+- If you leave out `in` or the opening `{`, `check` shows a working loop. Look just before the position it reports. In `main`, `for seat in 1..4 { print(seat) }` prints 1, 2 and 3 on separate lines.
 - The `if` block adds one to the count only when the price is within your limit. A block can contain several statements. Use `else if` to try another condition and `else` for everything left over. Both are optional here.
 - Use these blocks in `main`, helpers and loops. Leave off the semicolon after a block. The helper ends with `count` as its result.
 
