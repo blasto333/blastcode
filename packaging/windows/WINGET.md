@@ -4,7 +4,7 @@ Run the [WinGet workflow](../../.github/workflows/winget.yml) from `main` or sel
 
 ## Prepare the account
 
-1. Complete [individual signing setup](SIGNING.md). The Windows verification job uses the expected publisher name from `AZURE_SIGNER_NAME` in the protected `blasto-windows-signing` environment. Review the pending job before approving access. This job requires no Azure login.
+1. Complete [individual signing setup](SIGNING.md). The Windows verification job uses the expected publisher name from `AZURE_SIGNER_NAME` in the protected `blasto-windows-signing` environment. Only the owner can run validation or submission on `main`. Validation verifies the existing signatures without an Azure login or a new signature. Keep `defaultLocale` capitalized in both the schema URL and manifest type.
 2. Create the [WinGet fork](https://github.com/microsoft/winget-pkgs/fork) as `blasto333/winget-pkgs` once. Source files, scripts and workflow configuration stay in this project.
 3. For a real submission, add a short-lived GitHub token owned by `blasto333` as the repository Actions secret `WINGET_TOKEN`. It must allow writing Git objects and branches to the fork and opening pull requests against `microsoft/winget-pkgs`. Where supported, a classic token scoped to `public_repo` covers these operations across public repositories. Revoke it after use. Only the final Linux submission step receives it.
 

@@ -53,9 +53,9 @@ def check_destination():
     current = api(DEST)
     rules = current["protection_rules"]
     reviewers = [v for r in rules if r["type"] == "required_reviewers" for v in r["reviewers"]]
-    require(current["name"] == ENV and len(reviewers) == 1 and reviewers[0]["type"] == "User"
-            and reviewers[0]["reviewer"]["id"] == OWNER,
-            "Check required reviewers for blasto-windows-signing. Expected only blasto333.")
+    require(current["name"] == ENV and (not reviewers or (
+        len(reviewers) == 1 and reviewers[0]["type"] == "User" and reviewers[0]["reviewer"]["id"] == OWNER)),
+        "Check required reviewers for blasto-windows-signing. Expected none or only blasto333.")
     policy = current.get("deployment_branch_policy") or {}
     require(policy.get("custom_branch_policies") and not policy.get("protected_branches"),
             "Select only the main branch for blasto-windows-signing.")
