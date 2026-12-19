@@ -1,5 +1,5 @@
-//! Extra test cases live outside the program and the model request.
-//! Never forward diagnostics, inputs or results from the extra cases.
+//! Separate test files. Only the local test command can show extra results.
+//! Never forward hidden suite data or diagnostics during repair or generation.
 use crate::backend::{compile, Failure, Scratch};
 use crate::frontend::{self, Translation};
 use crate::generation::{after_literal, direct_call};
@@ -29,6 +29,10 @@ fn read(path: &Path) -> Result<String, Failure> {
 }
 
 fn validate(text: &str, name: &str) -> Result<usize, Failure> {
+    validate_calls(text, |expr| direct_call(expr, name))
+}
+
+fn validate_calls(text: &str, allowed: impl Fn(&str) -> bool) -> Result<usize, Failure> {
     let parsed =
         frontend::translate_tests(&format!("fn main() {{}}\n{text}")).map_err(|_| invalid())?;
     if !parsed.functions.is_empty()
@@ -37,11 +41,30 @@ fn validate(text: &str, name: &str) -> Result<usize, Failure> {
         || parsed
             .tests
             .iter()
-            .any(|case| !direct_call(&case.expr, name) || after_literal(&case.want) != Some(""))
+            .any(|case| !allowed(&case.expr) || after_literal(&case.want) != Some(""))
     {
         return Err(invalid());
     }
     Ok(parsed.tests.len())
+}
+
+// The local test command can check several pure helpers. Repair still
+// requires a single selected helper and never uses this reporting path.
+pub(crate) fn visible(path: &Path, program: &Translation) -> Result<String, Failure> {
+    let invalid =
+        |_| {
+            Failure::new("extra_tests",
+        "provide up to 16 KiB of direct tests of !pure helpers with literal inputs and answers")
+        };
+    let text = read(path).map_err(invalid)?;
+    validate_calls(&text, |expr| {
+        program
+            .functions
+            .iter()
+            .any(|helper| helper.pure && direct_call(expr, &helper.name))
+    })
+    .map_err(invalid)?;
+    Ok(text)
 }
 
 #[derive(Default)]

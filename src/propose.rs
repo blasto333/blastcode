@@ -1,6 +1,7 @@
 //! One local suggestion from an explicitly selected replay report.
 //! Parse the source to check scope. Never compile or run the program here.
 use crate::backend::{quoted, Failure};
+use crate::frontend::integer_fits as fits;
 use crate::{fix, frontend, replay, Options};
 use serde::Deserialize;
 use std::fs;
@@ -44,23 +45,6 @@ fn read(path: &Path, limit: u64) -> Result<String, Failure> {
         ));
     }
     Ok(text)
-}
-
-fn fits(value: &str, ty: &str) -> bool {
-    if value.starts_with('+') {
-        return false;
-    }
-    match ty {
-        "u8" => value.parse::<u8>().is_ok(),
-        "u16" => value.parse::<u16>().is_ok(),
-        "u32" => value.parse::<u32>().is_ok(),
-        "u64" => value.parse::<u64>().is_ok(),
-        "i8" => value.parse::<i8>().is_ok(),
-        "i16" => value.parse::<i16>().is_ok(),
-        "i32" => value.parse::<i32>().is_ok(),
-        "i64" => value.parse::<i64>().is_ok(),
-        _ => false,
-    }
 }
 
 fn numeric_call(case: &Example, helper: &frontend::Declaration) -> bool {

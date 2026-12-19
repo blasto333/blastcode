@@ -9,9 +9,15 @@ use std::path::Path;
 use std::process::{ExitCode, Stdio};
 
 pub(crate) fn failure_json(case: &TestCase, result: &TestResult) -> String {
+    failure_at(case, result, case.line, None)
+}
+
+fn failure_at(case: &TestCase, result: &TestResult, line: usize, file: Option<&Path>) -> String {
+    let file = file
+        .map(|path| format!(r#""file":{},"#, quoted(&path.to_string_lossy())))
+        .unwrap_or_default();
     format!(
-        r#"{{"line":{},"expr":{},"got":{},"want":{}}}"#,
-        case.line,
+        r#"{{{file}"line":{line},"expr":{},"got":{},"want":{}}}"#,
         quoted(&case.expr),
         quoted(&result.got),
         quoted(&result.want)
@@ -45,7 +51,15 @@ fn coverage_summary(functions: &[Function], calls: &[u64], json: bool) -> String
     }
 }
 
-fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
+fn run_tests(
+    opt: &Options,
+    code: &Translation,
+    extra: Option<(&Path, usize)>,
+) -> Result<ExitCode, Failure> {
+    let location = |line| match extra {
+        Some((file, offset)) if line > offset => (Some(file), line - offset),
+        _ => (None, line),
+    };
     let testing::TestReport { results, calls } = testing::run(code, opt)?;
     let coverage = calls
         .map(|counts| coverage_summary(&code.functions, &counts, opt.json))
@@ -60,7 +74,10 @@ fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
     if opt.json {
         let details = failures
             .iter()
-            .map(|(c, r)| failure_json(c, r))
+            .map(|(c, r)| {
+                let (file, line) = location(c.line);
+                failure_at(c, r, line, file)
+            })
             .collect::<Vec<_>>()
             .join(",");
         println!(
@@ -69,10 +86,11 @@ fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
         );
     } else {
         for (case, result) in &failures {
+            let (file, line) = location(case.line);
             println!(
                 "{}:{}: {} returned {}, expected {}",
-                opt.source.display(),
-                case.line,
+                file.unwrap_or(&opt.source).display(),
+                line,
                 case.expr,
                 result.got,
                 result.want
@@ -247,6 +265,32 @@ pub(crate) fn verify_results(
     Ok(())
 }
 
+pub fn extra_tests<'a>(opt: &'a Options, path: &'a Path) -> Result<ExitCode, (&'a Path, Failure)> {
+    let file = opt.source.as_path();
+    let mut source = fs::read_to_string(file).map_err(|e| (file, e.into()))?;
+    let program = frontend::translate_tests(&source).map_err(|e| (file, e.into()))?;
+    let tests = crate::hidden::visible(path, &program).map_err(|e| (path, e))?;
+    let offset = source.matches('\n').count() + 1;
+    source.push('\n');
+    source.push_str(&tests);
+    let translated = if opt.coverage {
+        frontend::translate_coverage(&source)
+    } else {
+        frontend::translate_tests(&source)
+    };
+    translated
+        .map_err(Failure::from)
+        .and_then(|code| run_tests(opt, &code, Some((path, offset))))
+        .map_err(|mut e| {
+            let origin = if e.in_appended_file(offset) {
+                path
+            } else {
+                file
+            };
+            (origin, e)
+        })
+}
+
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
     let code = if opt.doc_tests {
@@ -257,7 +301,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         frontend::translate_tests(&source)?
     };
     let Some(name) = opt.function.as_deref() else {
-        return run_tests(opt, &code);
+        return run_tests(opt, &code, None);
     };
     require_expression_scope(&code)?;
     let function = code

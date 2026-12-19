@@ -67,6 +67,8 @@ Look for `"tests":3` and `"hidden_tests":1`. You can add the same `--hidden-test
 
 Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each input and expected answer must be a literal. A malformed file returns `hidden_tests`. A failed extra check returns `hidden_regression` without revealing its values. If only the extra tests fail, Blasto leaves the program unchanged and makes no model call.
 
+**Source preview after 0.4.0.** You can [save a test from two programs that disagree](https://blasto.dev/docs/#keep-the-example-as-a-test). Use `test --extra-tests` to see a failure with the file, line and answers. Keep that output private if needed. Reuse the same file with `fix --hidden-tests` to check a proposed change without showing the extra example to the model.
+
 ## Keep a rule during a fix
 
 **Source preview after 0.4.0.** An empty cart should always cost $0. Add `test for price in 0..16 { total(price, 0) == 0 }` to a program with a `total` helper. See the [complete example](https://blasto.dev/docs/#test-a-rule-across-several-prices). The range checks prices from $0 through $15.

@@ -158,7 +158,8 @@ The source preview after 0.4.0 expands [one empty-cart rule](examples/empty-cart
 - Require one direct call with an independent expected answer. Reject empty ranges, more than 256 generated cases across the program and any hidden tests, and values outside the declared input type.
 - [Compare native and WASI](tests/repair.mjs) on the first and last prices, including a shortcut that fails only on the last one. Attribute each failure to the original line. Keep private cases out of model requests.
 - [Rehearse a draft](tests/draft.py) with a saved suggestion that passes ordinary examples but breaks the rule. Stop before asking for submission. Confirm the corrected draft keeps every check intact.
-- Next, make it easy to save a reviewed case from `explore` as a rule. Keep the expected answer under human control. Measure the cost of wider ranges before increasing the limit.
+- [Keep one reviewed example](docs/EXPLORE.md#keep-the-example-as-a-test) in the source preview. Check the first finding again on both targets. Require an explicit answer with `explore --expect` before writing a new `.tests` file. [Reject](tests/explore.mjs) a different call, bad answer, stale file or existing destination. Run the case with `test --extra-tests` or keep it private during repair with `fix --hidden-tests`.
+- A single example only covers one input. [Try a broader rule](docs/EXPLORE.md#try-a-few-more-guests) in a separate file before adopting it. Check that both files share the 256-case limit. Measure the cost of wider ranges before increasing the limit.
 
 For larger edits, include only the necessary type definitions, callees' signatures, and minimized examples. Support structured responses when available and a plain-text adapter with strict parsing otherwise. Use stable declaration IDs plus a full source hash to reject stale edits. A model only gets permission to edit the selected subtree.
 

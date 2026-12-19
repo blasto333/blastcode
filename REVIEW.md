@@ -49,7 +49,15 @@ In the source preview after 0.4.0, run `target/release/blasto test examples/empt
 - [The compiler](src/frontend/test_ranges.rs) turns each value into a concrete test before building the program. This keeps the same test and repair paths. It adds no loop to the app. Each failure shows its inputs and the line where the rule starts. The expected value can use the range number, never a calculation being repaired.
 - [Native and WASI](tests/repair.mjs) agreed on the 17 calls and all 15 failures in a broken copy. A shortcut failed only at $15. A correct saved answer passed all 17 checks. [The draft test](tests/draft.py) also rejected a suggestion that passed three ordinary tests and two extra tests. The correct simulated draft preserved the rule. No model or real GitHub draft was needed for this test.
 - Reject empty ranges, out-of-range argument types and more than 256 generated cases in the combined source. [Private rules](tests/hidden.mjs) use the same limit and stay out of model requests. Do not put secrets in inline tests.
-- [Rattle](https://github.com/anthropics/rattle#overview) inspired the comparison with formal contracts. Blasto supplies evidence for the selected inputs. It makes no proof or speed comparison. Next, help the developer turn a small failing example into a reusable rule.
+- [Rattle](https://github.com/anthropics/rattle#overview) inspired the comparison with formal contracts. Blasto supplies evidence for the selected inputs. It makes no proof or speed comparison. [Save the example](docs/EXPLORE.md#keep-the-example-as-a-test) after choosing the right answer.
+
+## Keep a bug from coming back
+
+In the [seating example](docs/EXPLORE.md#compare-two-answers), both versions count children correctly. One forgets an adult who comes alone. The developer decides that one adult needs one seat. The source preview can [save exactly that test](tests/explore.mjs) without editing either program.
+
+- `explore --expect` repeats the search and checks the call, the first finding and the answer’s type. The answer may differ from both programs. `--save-as` creates a new file only after the existing checks pass. The finding still exits with status 1. Agents can look for `example.saved`.
+- `test --extra-tests` shows the filename, line and answer on failure. Both targets caught the missing seat, including in a file with no existing tests. The extra file also worked with coverage. `fix --hidden-tests` keeps the test out of AI requests. Neither command treats a private case as permission to start a repair.
+- Keep this as one example. A rule about every possible number of guests needs a separate decision. [Try a rule](docs/EXPLORE.md#try-a-few-more-guests) in a separate file for zero through three adults. It shares the same limit of 256 generated cases. Measure larger samples before raising it.
 
 ## One template syntax for Blasto pages
 

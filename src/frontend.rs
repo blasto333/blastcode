@@ -502,6 +502,23 @@ fn doc_example(
     ))
 }
 
+pub(crate) fn integer_fits(value: &str, ty: &str) -> bool {
+    if value.starts_with('+') {
+        return false;
+    }
+    match ty {
+        "u8" => value.parse::<u8>().is_ok(),
+        "u16" => value.parse::<u16>().is_ok(),
+        "u32" => value.parse::<u32>().is_ok(),
+        "u64" => value.parse::<u64>().is_ok(),
+        "i8" => value.parse::<i8>().is_ok(),
+        "i16" => value.parse::<i16>().is_ok(),
+        "i32" => value.parse::<i32>().is_ok(),
+        "i64" => value.parse::<i64>().is_ok(),
+        _ => false,
+    }
+}
+
 pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
 fn scalar_type(ty: &str) -> bool {

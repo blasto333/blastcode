@@ -1,6 +1,6 @@
 //! Bounded offline search. Only the normal test harness executes code.
 use crate::backend::{quoted, Failure};
-use crate::{frontend, replay, Options};
+use crate::{frontend, replay, save, Options};
 use std::fmt::Write;
 use std::fs;
 use std::path::Path;
@@ -87,6 +87,38 @@ fn cases(arity: usize, max: u8) -> Vec<String> {
     pairs
 }
 
+// Accept just the reviewed call and a typed answer. Only the generated
+// call from the bounded search ever reaches the test file.
+fn expectation<'a>(
+    text: &'a str,
+    name: &str,
+    ty: &str,
+    calls: &[String],
+) -> Result<(usize, &'a str), Failure> {
+    let invalid = || {
+        Failure::new("expectation",
+        "give the reported call and a literal answer of its result type, like 'seats(0, 1) == 1'")
+    };
+    if text.len() as u64 > crate::hidden::LIMIT || text.chars().any(char::is_control) {
+        return Err(invalid());
+    }
+    let (call, value) = text.split_once("==").ok_or_else(invalid)?;
+    let call = frontend::literal_call(call.trim(), name, true).ok_or_else(invalid)?;
+    let index = calls.iter().position(|c| *c == call).ok_or_else(invalid)?;
+    let value = value.trim();
+    let valid = match ty {
+        "bool" => matches!(value, "true" | "false"),
+        _ => {
+            frontend::integer_fits(value, ty)
+                && value.parse::<i128>().is_ok_and(|n| n.to_string() == value)
+        }
+    };
+    if !valid || (format!("test {call} == {value}\n").len() as u64) > crate::hidden::LIMIT {
+        return Err(invalid());
+    }
+    Ok((index, value))
+}
+
 pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
     let file = opt.source.as_path();
     let name = opt.function.as_deref().expect("checked by the CLI");
@@ -132,6 +164,15 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
         .iter()
         .map(|args| format!("{name}({args})"))
         .collect();
+    let reviewed = opt
+        .expectation
+        .as_deref()
+        .map(|text| expectation(text, name, &left.result, &calls))
+        .transpose()
+        .map_err(|e| (file, e))?;
+    if let Some(path) = opt.save_as.as_deref() {
+        save::available(path).map_err(|e| (path, e))?;
+    }
     let first = left.run(&calls).map_err(|e| (file, e))?;
     let other = right
         .as_ref()
@@ -158,7 +199,21 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
         (false, false) => "no_counterexample",
         (true, false) => "no_difference",
     };
-    let expected = if other.is_some() { "?" } else { "true" };
+    let expected = if let Some((index, value)) = reviewed {
+        if found != Some(index) {
+            return Err((file, Failure::new("expectation",
+                "the first finding does not match the reviewed call. Run explore again without --expect.")));
+        }
+        if let Some(path) = opt.save_as.as_deref() {
+            let test = format!("test {} == {value}\n", calls[index]);
+            save::publish(path, test.as_bytes()).map_err(|e| (path, e))?;
+        }
+        value
+    } else if other.is_some() {
+        "?"
+    } else {
+        "true"
+    };
     let count = calls.len();
     let tests = left.tests;
     if opt.json {
@@ -166,9 +221,10 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
             .as_ref()
             .map_or("null".into(), |(_, c)| c.tests.to_string());
         let example = found.map_or("null".into(), |i| {
+            let saved = if opt.save_as.is_some() { r#","saved":true"# } else { "" };
             let second = other.as_ref().map_or("null".into(), |v| quoted(&v[i]));
             format!(
-                r#"{{"inputs":[{}],"call":{},"result":{},"against_result":{second},"test":{}}}"#,
+                r#"{{"inputs":[{}],"call":{},"result":{},"against_result":{second},"test":{}{saved}}}"#,
                 inputs[i],
                 quoted(&calls[i]),
                 quoted(&first[i]),
@@ -196,14 +252,25 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
         }
         if let Some(i) = found {
             if let Some(second) = &other {
+                let question = if reviewed.is_none() {
+                    " Which answer is right?"
+                } else {
+                    ""
+                };
                 println!(
-                    "{} returned {} in the first file and {} in the second. Which answer is right?",
+                    "{} returned {} in the first file and {} in the second.{question}",
                     calls[i], first[i], second[i]
                 );
             } else {
                 println!("{} returned false. Review this counterexample.", calls[i]);
             }
             println!("test {} == {expected}", calls[i]);
+            if let Some(path) = &opt.save_as {
+                println!(
+                    "Saved {}. The original files are unchanged.",
+                    path.display()
+                );
+            }
         } else {
             println!(
                 "No {} in this sample. This does not prove correctness.",
@@ -225,6 +292,33 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reviewed_answers_are_checked_before_becoming_source() {
+        let calls = ["room.seats(0, 1)".to_string()];
+        let review = |text: &str, ty: &str| {
+            expectation(text, "room.seats", ty, &calls).map(|(i, v)| (i, v.to_owned()))
+        };
+        assert_eq!(
+            review("room.seats(0,1) == -128", "i8").unwrap(),
+            (0, "-128".to_owned())
+        );
+        assert!(review("room.seats(0,1)==18446744073709551615", "u64").is_ok());
+        for bad in [
+            "-129",
+            "128",
+            "+1",
+            "01",
+            "-0",
+            "true",
+            "1 // comment",
+            "1\n",
+        ] {
+            assert!(review(&format!("room.seats(0, 1) == {bad}"), "i8").is_err());
+        }
+        assert!(review("room.seats(0,1) == false", "bool").is_ok());
+        assert!(review("room.seats(0,1) == 0", "bool").is_err());
+    }
 
     #[test]
     fn cases_include_both_bounds_in_sum_then_lexicographic_order() {

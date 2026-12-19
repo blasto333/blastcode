@@ -14,7 +14,7 @@ fn occupied() -> Failure {
     )
 }
 
-pub fn run(program: &mut Command, dest: &Path) -> Result<ExitStatus, Failure> {
+pub(crate) fn available(dest: &Path) -> Result<(), Failure> {
     // Reject even a dangling symlink before consuming a stream. The atomic
     // operation below is still required if the name is taken while we run.
     if dest.file_name().is_none() {
@@ -26,6 +26,11 @@ pub fn run(program: &mut Command, dest: &Path) -> Result<ExitStatus, Failure> {
         Err(err) => return Err(err.into()),
     }
 
+    Ok(())
+}
+
+pub fn run(program: &mut Command, dest: &Path) -> Result<ExitStatus, Failure> {
+    available(dest)?;
     let mut child = program.stdout(Stdio::piped()).spawn()?;
     let mut bytes = Vec::new();
     let read = child
@@ -50,7 +55,7 @@ pub fn run(program: &mut Command, dest: &Path) -> Result<ExitStatus, Failure> {
     Ok(status)
 }
 
-fn publish(dest: &Path, bytes: &[u8]) -> Result<(), Failure> {
+pub(crate) fn publish(dest: &Path, bytes: &[u8]) -> Result<(), Failure> {
     let folder = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
