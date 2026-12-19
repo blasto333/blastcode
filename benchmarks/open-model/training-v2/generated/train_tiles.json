@@ -1,0 +1,66 @@
+[
+  {
+    "id": "train_tiles",
+    "kind": "write",
+    "task": "Read width, height in order as u32. Write and call train_tiles from main. Each square tile on the outside edge of a rectangular floor gets a border. Return how many tiles get a border. Count each tile once, including corners. Each dimension is between 0 and 30. Print only the result.",
+    "source": "fn train_tiles(width: u32, height: u32) -> u32 !pure {\n    let mut border = 0;\n    if width > 0 {\n        if height > 0 {\n            if width == 1 {\n                border = height;\n            } else {\n                if height == 1 {\n                    border = width;\n                } else {\n                    border = 2 * width + 2 * height - 4;\n                }\n            }\n        }\n    }\n    border\n}\n\nfn main(width: u32, height: u32) {\n    print(train_tiles(width, height))\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "9"
+        ],
+        "0"
+      ],
+      [
+        [
+          "9",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "8",
+          "1"
+        ],
+        "8"
+      ],
+      [
+        [
+          "1",
+          "4"
+        ],
+        "4"
+      ],
+      [
+        [
+          "3",
+          "4"
+        ],
+        "10"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "16"
+      ],
+      [
+        [
+          "3",
+          "2"
+        ],
+        "6"
+      ]
+    ]
+  }
+]

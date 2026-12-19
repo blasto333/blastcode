@@ -1,0 +1,52 @@
+[
+  {
+    "id": "train_books",
+    "kind": "write",
+    "task": "Read weekday, days in order as u32. Write and call train_books from main. A library opens Monday through Friday. Starting at weekday 0 (Monday) to 6 (Sunday), count how many open days occur over a period of 0 to 60 days including today. Print only the result.",
+    "source": "fn train_books(weekday: u32, days: u32) -> u32 !pure {\n    let mut open = 0;\n    for i in 0..days {\n        if (weekday + i) % 7 < 5 {\n            open = open + 1;\n        }\n    }\n    open\n}\n\nfn main(weekday: u32, days: u32) {\n    print(train_books(weekday, days))\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "0",
+          "5"
+        ],
+        "5"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6",
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "4",
+          "4"
+        ],
+        "2"
+      ],
+      [
+        [
+          "1",
+          "15"
+        ],
+        "11"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "train_shelf",
+    "kind": "write",
+    "task": "Read books, donated in order as u32. Write and call train_shelf from main. A shelf fits 20 books. Return how many new books we can add from a donation given the number already on the shelf. If it is already full, return zero. Inputs are 0 to 100. Print only the result.",
+    "source": "fn train_shelf(books: u32, donated: u32) -> u32 !pure {\n    let mut space = 0;\n    if books < 20 {\n        space = 20 - books;\n    }\n    let mut added = donated;\n    if donated > space {\n        added = space;\n    }\n    added\n}\n\nfn main(books: u32, donated: u32) {\n    print(train_shelf(books, donated))\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "10"
+        ],
+        "10"
+      ],
+      [
+        [
+          "20",
+          "1"
+        ],
+        "0"
+      ],
+      [
+        [
+          "22",
+          "15"
+        ],
+        "0"
+      ],
+      [
+        [
+          "18",
+          "9"
+        ],
+        "2"
+      ],
+      [
+        [
+          "19",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "0",
+          "21"
+        ],
+        "20"
+      ]
+    ]
+  }
+]
