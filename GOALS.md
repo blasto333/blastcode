@@ -54,6 +54,10 @@ Every pull request runs five Blasto examples on native code and WebAssembly. If 
 
 What if a test in Chrome finds the mistake first? In the latest development checkout you can [turn a wrong seat count into a test](examples/browser-repair/) and check a fix on a copy. You can also [collect a server alert](examples/alerts/) without saving anyone’s request. [Connect a model and GitHub](docs/language/connect.md) to turn a crash you can repeat into a draft change. You choose the repository, tests and budget. You review the result before it ships. An alert tells you where to look. A test tells Blasto what the right answer should be.
 
+## Give AI just the code it needs
+
+If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) in the development checkout after 0.4.0 can find a function or record across files. Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
+
 ## How a fix can help the next developer
 
 Before you change the cart total, [find out what uses it](docs/language/documentation.md). The latest source shows which functions, web addresses and tests might be affected. This check works offline.

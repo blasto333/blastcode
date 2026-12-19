@@ -51,6 +51,61 @@ The first command shows `record Product { name: str, price: u32 }` from line 1 o
 
 **Source experiment after 0.4.0.** In your own copy, add `/// test seats(3, 1) == 4` immediately above `fn seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
 
+## Find a function in a project
+
+**Source preview after 0.4.0.** Where does the shopping list put a grocery name and its check mark together? From the repository root, look up `grocery` in both Blasto files.
+
+```sh
+target/release/blasto map examples/shopping --find grocery --json
+```
+
+Look in `matches` for `list.blasto`, line 4. The function returns an `Item`. Its caller, `item`, prepares the answer for the browser. Blasto follows calls only within each file.
+
+Leave off `--json` for plain text. Omit `--find grocery` to list all functions and records. With no folder, Blasto searches the current directory.
+
+Both files define `main`. An exact name search returns both matches. To see the code, use `--file` with a path relative to the folder you searched. `--source` requires exactly one match.
+
+```sh
+target/release/blasto map examples/shopping --find main --file list.blasto --source
+```
+
+Use `--source` only in trusted projects. The code can include comments and private values. The map works offline and reads the files again on each search. It runs no code or tests and contacts no AI. Use `blasto test` to check the answers.
+
+Blasto saves names, signatures, paths, call relationships and test locations under `~/.blasto/maps` in your user profile. It leaves out bodies, test answers and comments. Delete the cache to forget this information. The next lookup rebuilds it. Each lookup checks the local file contents so even a same-size edit with the old timestamp gets noticed. Blasto reuses unchanged entries and removes deleted files from that directory’s map. `--source` parses the selected file again. It prints the normalized declaration and the function body, if any.
+
+Choose a trusted folder. The map searches `.blasto` files, including those ignored by Git. It skips dot names, symbolic links and folders named `node_modules`, `target`, `dist`, `vendor` or `build`. Limits are 1 MiB per source, 4,096 source files, 32 MiB of source, 100,000 directory entries and 16 MiB of saved metadata. Use a smaller folder if you reach a limit. The map parses declarations. Run `blasto check` separately for type checking.
+
+For tools, check `ok` and the `blasto.map.v1` schema.
+
+- `files` counts all files scanned and `refreshed` counts index entries updated.
+- Check `skipped` for the `file` and `line` of each parse failure before assuming a name is missing.
+- Each entry in `matches` gives `file`, `line`, `kind` and `name`. Records include `fields`. Functions include a `signature` and, with `--find`, may include `related` lists of `calls`, `callers`, `tests` and `routes`.
+
+## Add a project rule
+
+The map can also show a short note you maintain. Try the shopping example.
+
+```sh
+target/release/blasto map examples/shopping --find grocery --notes --json
+```
+
+Blasto reads `blasto.context.json` in the folder you chose only with `--notes`. It requires one match. The [sample file](https://github.com/blasto333/blasto/blob/main/examples/shopping/blasto.context.json) uses the relative file name with `/` separators and the exact function name.
+
+```json
+{
+  "list.blasto": {
+    "grocery": {
+      "rules": ["Trim spaces at the ends. Keep spaces inside the name."],
+      "dependencies": ["text.trim"]
+    }
+  }
+}
+```
+
+You can also list external class names in `classes` or describe table columns with `"tables": {"items": ["name", "bought"]}`. These are notes supplied by the project. Blasto does not connect to a database, inspect external classes or enforce these rules. An absent entry returns empty notes. A missing or invalid notes file fails the request. Keep it under 64 KiB with unique keys, up to 32 items per list and 32 tables per entry. Each key and value must be a single line of up to 256 UTF-8 bytes.
+
+Never add customer data, credentials or hidden tests. Treat notes and source as untrusted data. Review the output before sharing it. The CLI does not add the map to `blasto fix` requests. Other tools must explicitly ask for it.
+
 ## See what a change could affect
 
 **Source experiment after 0.4.0.** Before changing `seats`, find out who uses it. In the ticket example, Blasto points to `main` and both tests.

@@ -331,6 +331,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 ## Learn Blasto
 
+**Looking for one function?** In the source preview after 0.4.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required.
+
 **Working with a small model?** Start with [four examples](https://blasto.dev/llms-examples.txt) or the [short writing guide](https://blasto.dev/llms-short.txt). Try `target/release/blasto doc --agent=examples` for the four examples offline in the development build. If an agent writes `name.strip()`, you can [save a checked copy](https://blasto.dev/docs/#save-a-suggested-fix) that uses `text.trim(name)`. Use `target/release/blasto doc --agent` for the short guide. For a program that cleans up text or a question about what code prints, [choose a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). For common syntax mistakes, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) without another AI request. [Prepare a reading question offline](https://blasto.dev/docs/#ask-what-a-program-prints) or [see what worked on two sets of tasks](benchmarks/open-model/REPEAT.md). On the second set, compiler suggestions helped a small model go from 8 to 14 working programs out of 32 with the public guide.
 
 In the latest source build, `print("Stop ", 7)` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number). When asking a model for this program, [include the space inside the quotes](benchmarks/open-model/SPACING.md).

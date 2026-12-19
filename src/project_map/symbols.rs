@@ -1,0 +1,208 @@
+//! Project metadata comes only from the parser. Read the source again for snippets.
+use crate::frontend;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Symbols {
+    pub(super) functions: Vec<Function>,
+    pub(super) records: Vec<Record>,
+    pub(super) tests: Vec<Test>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Function {
+    pub(super) name: String,
+    pub(super) line: usize,
+    pub(super) signature: String,
+    pub(super) calls: Vec<String>,
+    pub(super) route: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Record {
+    pub(super) name: String,
+    pub(super) line: usize,
+    pub(super) fields: Vec<(String, String)>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Test {
+    pub(super) line: usize,
+    pub(super) calls: Vec<String>,
+}
+
+fn declarations(source: &str) -> Result<(frontend::Translation, HashSet<String>), usize> {
+    let docs = frontend::translate_docs(source).map_err(|e| e.line)?;
+    // A parse-only pass can accept duplicate helpers. Never guess which one to show.
+    let mut names = HashSet::new();
+    for f in &docs.declarations {
+        if !names.insert(f.name.clone()) {
+            return Err(f.line);
+        }
+    }
+    Ok((docs, names))
+}
+
+pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
+    let (docs, names) = declarations(source)?;
+    // Retain only same-file declarations, in order of first call.
+    let local = |mut calls: Vec<String>| {
+        let mut seen = HashSet::new();
+        calls.retain(|call| names.get(call).is_some_and(|name| seen.insert(name)));
+        calls
+    };
+    Ok(Symbols {
+        functions: docs
+            .declarations
+            .into_iter()
+            .map(|f| Function {
+                name: f.name,
+                line: f.line,
+                signature: f.signature,
+                calls: local(f.calls),
+                route: f.route.map(|r| r.path),
+            })
+            .collect(),
+        records: docs
+            .records
+            .into_iter()
+            .map(|r| Record {
+                name: r.name,
+                line: r.line,
+                fields: r.fields,
+            })
+            .collect(),
+        tests: docs
+            .tests
+            .into_iter()
+            .map(|t| Test {
+                line: t.line,
+                calls: local(t.calls),
+            })
+            .collect(),
+    })
+}
+
+pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
+    let (docs, _) = declarations(source).ok()?;
+    if let Some(f) = docs.declarations.into_iter().find(|f| f.name == name) {
+        return Some(format!("{} {}", f.signature, source.get(f.body)?));
+    }
+    let record = docs.records.into_iter().find(|r| r.name == name)?;
+    let fields = record
+        .fields
+        .iter()
+        .map(|(key, ty)| format!("{key}: {ty}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Some(format!("record {name} {{ {fields} }}"))
+}
+
+impl Symbols {
+    pub(super) fn related(&self, name: &str) -> Value {
+        let mut parents: HashMap<&str, Vec<&str>> = HashMap::new();
+        let mut calls: &[String] = &[];
+        for f in &self.functions {
+            if f.name == name {
+                calls = &f.calls;
+            }
+            for call in &f.calls {
+                parents.entry(call).or_default().push(&f.name);
+            }
+        }
+
+        // Walk reverse edges once, then report the matches in source order.
+        let mut reached = HashSet::from([name]);
+        let mut pending = vec![name];
+        while let Some(callee) = pending.pop() {
+            if let Some(direct) = parents.get(callee) {
+                for &caller in direct {
+                    if reached.insert(caller) {
+                        pending.push(caller);
+                    }
+                }
+            }
+        }
+        let affected = self
+            .functions
+            .iter()
+            .filter(|f| reached.contains(f.name.as_str()));
+        let callers: Vec<_> = affected
+            .clone()
+            .filter(|f| f.name != name)
+            .map(|f| &f.name)
+            .collect();
+        let routes: Vec<_> = affected.filter_map(|f| f.route.as_deref()).collect();
+        let mut tests: Vec<_> = self
+            .tests
+            .iter()
+            .filter(|t| t.calls.iter().any(|call| reached.contains(call.as_str())))
+            .map(|t| t.line)
+            .collect();
+        // A test range expands to several cases on a single source line.
+        tests.dedup();
+        json!({"calls": calls, "callers": callers, "tests": tests, "routes": routes})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn follows_local_calls_through_cycles_and_test_ranges() {
+        let symbols = parse(concat!(
+            "fn cart.total(n:u32)->u32 !pure { next(n) + next(n) }\n",
+            "fn next(n:u32)->u32 !pure { cart.total(n) }\n",
+            "@GET \"/price\" fn price(n:u32)->u32 !pure { next(n) }\n",
+            "test for n in 1..3 { price(n) == n }\n",
+            "test 1 == cart.total(2)\n",
+            "fn main() { print(price(5)); print(len([1])) }",
+        ))
+        .unwrap();
+        assert_eq!(
+            symbols.related("cart.total"),
+            json!({
+                "calls": ["next"], "callers": ["next", "price", "main"],
+                "tests": [4, 5], "routes": ["/price"]
+            })
+        );
+        assert_eq!(symbols.related("price")["routes"], json!(["/price"]));
+        assert_eq!(symbols.related("main")["calls"], json!(["price"]));
+    }
+
+    #[test]
+    fn index_excludes_private_text_and_snippets_stop_at_the_closing_brace() {
+        let source = concat!(
+            "record Item { count:u32, label:str }\n",
+            "/// outside\nfn echo(// outside\ns:str)->str !pure ",
+            "{ // inside }\r\n let label = s; label } test echo(\"input\") == \"want\"\n",
+            "fn main(){ print(\"private\") }",
+        );
+        let data = serde_json::to_string(&parse(source).unwrap()).unwrap();
+        for text in ["outside", "inside", "input", "want", "private"] {
+            assert!(!data.contains(text));
+        }
+        let restored: Symbols = serde_json::from_str(&data).unwrap();
+        assert_eq!(restored.related("echo")["tests"], json!([5]));
+        assert_eq!(
+            snippet(source, "echo").unwrap(),
+            "fn echo(s: str) -> str !pure { // inside }\r\n let label = s; label }"
+        );
+        assert_eq!(
+            snippet(source, "Item").unwrap(),
+            "record Item { count: u32, label: str }"
+        );
+        assert_eq!(snippet(source, "missing"), None);
+    }
+
+    #[test]
+    fn reports_only_the_line_for_invalid_or_ambiguous_source() {
+        let duplicate = "fn x()->u8 { 1 }\nfn x()->u8 { 2 }\nfn main(){}";
+        assert_eq!(parse(duplicate).unwrap_err(), 2);
+        assert_eq!(snippet(duplicate, "x"), None);
+        assert_eq!(parse("fn main(){}\n?").unwrap_err(), 2);
+    }
+}

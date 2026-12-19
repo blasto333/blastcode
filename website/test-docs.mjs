@@ -34,6 +34,9 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
+assert.ok(asset("llms.txt").includes("blasto map --find NAME --json"));
+assert.ok(full.includes("## Find a function in a project"));
+assert.ok(full.includes("blasto map examples/shopping --find grocery --json"));
 assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v3.txt"));
 assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
   { cwd: root, encoding: "utf8" })).guide);
