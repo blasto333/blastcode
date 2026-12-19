@@ -1,0 +1,1665 @@
+{
+  "recommendation": "keep",
+  "exclusions": [],
+  "exercises": 64,
+  "overall": {
+    "reading": {
+      "counts": {
+        "blasto": {
+          "n": 32,
+          "prompt": 5007,
+          "completion": 248,
+          "unfinished": 1,
+          "passed": 8,
+          "wilson95": [
+            0.1325,
+            0.4211
+          ],
+          "tokens_per_success": 656.88
+        },
+        "python": {
+          "n": 32,
+          "prompt": 4808,
+          "completion": 234,
+          "unfinished": 1,
+          "passed": 4,
+          "wilson95": [
+            0.0497,
+            0.2807
+          ],
+          "tokens_per_success": 1260.5
+        },
+        "typescript": {
+          "n": 32,
+          "prompt": 5033,
+          "completion": 232,
+          "unfinished": 1,
+          "passed": 5,
+          "wilson95": [
+            0.0686,
+            0.3175
+          ],
+          "tokens_per_success": 1053.0
+        },
+        "rust": {
+          "n": 32,
+          "prompt": 5069,
+          "completion": 287,
+          "unfinished": 2,
+          "passed": 2,
+          "wilson95": [
+            0.0173,
+            0.2015
+          ],
+          "tokens_per_success": 2678.0
+        }
+      },
+      "pairs": {
+        "python": {
+          "both": 3,
+          "neither": 23,
+          "blasto_only": [
+            "deskplate",
+            "snooze",
+            "earbuds",
+            "doorbell",
+            "snowday"
+          ],
+          "peer_only": [
+            "thereandback"
+          ],
+          "two_sided_sign_p": 0.21875
+        },
+        "typescript": {
+          "both": 3,
+          "neither": 22,
+          "blasto_only": [
+            "deskplate",
+            "snooze",
+            "earbuds",
+            "doorbell",
+            "snowday"
+          ],
+          "peer_only": [
+            "wordends",
+            "bookstack"
+          ],
+          "two_sided_sign_p": 0.453125
+        },
+        "rust": {
+          "both": 2,
+          "neither": 24,
+          "blasto_only": [
+            "deli",
+            "deskplate",
+            "snooze",
+            "earbuds",
+            "doorbell",
+            "snowday"
+          ],
+          "peer_only": [],
+          "two_sided_sign_p": 0.03125
+        }
+      }
+    },
+    "writing": {
+      "counts": {
+        "blasto": {
+          "n": 32,
+          "prompt": 5992,
+          "completion": 1610,
+          "unfinished": 0,
+          "built": 5,
+          "behavior": 5,
+          "correct_inputs": 25,
+          "skipped": 1,
+          "disagree": 0,
+          "passed": 5,
+          "wilson95": [
+            0.0686,
+            0.3175
+          ],
+          "tokens_per_success": 1520.4
+        },
+        "python": {
+          "n": 32,
+          "prompt": 5664,
+          "completion": 1333,
+          "unfinished": 0,
+          "built": 31,
+          "behavior": 22,
+          "correct_inputs": 119,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 22,
+          "wilson95": [
+            0.5143,
+            0.8205
+          ],
+          "tokens_per_success": 318.05
+        },
+        "typescript": {
+          "n": 32,
+          "prompt": 5664,
+          "completion": 1554,
+          "unfinished": 0,
+          "built": 30,
+          "behavior": 24,
+          "correct_inputs": 127,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 24,
+          "wilson95": [
+            0.5789,
+            0.8675
+          ],
+          "tokens_per_success": 300.75
+        },
+        "rust": {
+          "n": 32,
+          "prompt": 5983,
+          "completion": 1675,
+          "unfinished": 0,
+          "built": 27,
+          "behavior": 23,
+          "correct_inputs": 119,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 22,
+          "wilson95": [
+            0.5143,
+            0.8205
+          ],
+          "tokens_per_success": 348.09
+        }
+      },
+      "pairs": {
+        "python": {
+          "both": 2,
+          "neither": 7,
+          "blasto_only": [
+            "download",
+            "windowseat",
+            "woodshop"
+          ],
+          "peer_only": [
+            "deskcard",
+            "groceries",
+            "doubles",
+            "magicword",
+            "trios",
+            "chapter",
+            "crossing",
+            "depth",
+            "bouquet",
+            "chant",
+            "clap",
+            "folds",
+            "watercan",
+            "hatrow",
+            "hillwalk",
+            "freethrows",
+            "daychange",
+            "billboard",
+            "coinflip",
+            "birdcall"
+          ],
+          "two_sided_sign_p": 0.00048828
+        },
+        "typescript": {
+          "both": 3,
+          "neither": 6,
+          "blasto_only": [
+            "download",
+            "windowseat"
+          ],
+          "peer_only": [
+            "dialogue",
+            "flashcard",
+            "groceries",
+            "doubles",
+            "magicword",
+            "trios",
+            "chapter",
+            "crossing",
+            "depth",
+            "bouquet",
+            "chant",
+            "clap",
+            "folds",
+            "watercan",
+            "hatrow",
+            "hillwalk",
+            "seedtrays",
+            "daychange",
+            "billboard",
+            "coinflip",
+            "birdcall"
+          ],
+          "two_sided_sign_p": 6.604e-05
+        },
+        "rust": {
+          "both": 4,
+          "neither": 9,
+          "blasto_only": [
+            "windowseat"
+          ],
+          "peer_only": [
+            "dialogue",
+            "paintcode",
+            "flashcard",
+            "deskcard",
+            "groceries",
+            "doubles",
+            "magicword",
+            "trios",
+            "chapter",
+            "crossing",
+            "depth",
+            "bouquet",
+            "chant",
+            "clap",
+            "folds",
+            "watercan",
+            "daychange",
+            "coinflip"
+          ],
+          "two_sided_sign_p": 7.629e-05
+        }
+      },
+      "blasto_one_compiler_pass": {
+        "edited": [],
+        "built": 5,
+        "passed": 5,
+        "gained": [],
+        "lost": []
+      }
+    },
+    "repair": {
+      "counts": {
+        "blasto": {
+          "n": 32,
+          "prompt": 3519,
+          "completion": 1447,
+          "unfinished": 0,
+          "built": 27,
+          "behavior": 27,
+          "correct_inputs": 135,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 22,
+          "exact": 9,
+          "collateral": 6,
+          "raw_exact": 0,
+          "wilson95": [
+            0.5143,
+            0.8205
+          ],
+          "tokens_per_success": 225.73
+        },
+        "python": {
+          "n": 32,
+          "prompt": 3366,
+          "completion": 1350,
+          "unfinished": 0,
+          "built": 32,
+          "behavior": 32,
+          "correct_inputs": 160,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 32,
+          "exact": 32,
+          "collateral": 0,
+          "raw_exact": 0,
+          "wilson95": [
+            0.8928,
+            1
+          ],
+          "tokens_per_success": 147.38
+        },
+        "typescript": {
+          "n": 32,
+          "prompt": 3496,
+          "completion": 1480,
+          "unfinished": 0,
+          "built": 32,
+          "behavior": 32,
+          "correct_inputs": 160,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 32,
+          "exact": 32,
+          "collateral": 0,
+          "raw_exact": 0,
+          "wilson95": [
+            0.8928,
+            1
+          ],
+          "tokens_per_success": 155.5
+        },
+        "rust": {
+          "n": 32,
+          "prompt": 3513,
+          "completion": 1479,
+          "unfinished": 0,
+          "built": 32,
+          "behavior": 32,
+          "correct_inputs": 160,
+          "skipped": 0,
+          "disagree": 0,
+          "passed": 32,
+          "exact": 32,
+          "collateral": 0,
+          "raw_exact": 0,
+          "wilson95": [
+            0.8928,
+            1
+          ],
+          "tokens_per_success": 156.0
+        }
+      },
+      "pairs": {
+        "python": {
+          "both": 22,
+          "neither": 0,
+          "blasto_only": [],
+          "peer_only": [
+            "framesize",
+            "flashcard",
+            "deskcard",
+            "bouquet",
+            "chant",
+            "clap",
+            "watercan",
+            "hatrow",
+            "freethrows",
+            "birdcall"
+          ],
+          "two_sided_sign_p": 0.00195312
+        },
+        "typescript": {
+          "both": 22,
+          "neither": 0,
+          "blasto_only": [],
+          "peer_only": [
+            "framesize",
+            "flashcard",
+            "deskcard",
+            "bouquet",
+            "chant",
+            "clap",
+            "watercan",
+            "hatrow",
+            "freethrows",
+            "birdcall"
+          ],
+          "two_sided_sign_p": 0.00195312
+        },
+        "rust": {
+          "both": 22,
+          "neither": 0,
+          "blasto_only": [],
+          "peer_only": [
+            "framesize",
+            "flashcard",
+            "deskcard",
+            "bouquet",
+            "chant",
+            "clap",
+            "watercan",
+            "hatrow",
+            "freethrows",
+            "birdcall"
+          ],
+          "two_sided_sign_p": 0.00195312
+        }
+      },
+      "blasto_one_compiler_pass": {
+        "edited": [],
+        "built": 0,
+        "passed": 0,
+        "gained": [],
+        "lost": []
+      }
+    }
+  },
+  "by_block": [
+    {
+      "reading": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 2424,
+            "completion": 142,
+            "unfinished": 1,
+            "passed": 6,
+            "wilson95": [
+              0.1848,
+              0.6136
+            ],
+            "tokens_per_success": 427.67
+          },
+          "python": {
+            "n": 16,
+            "prompt": 2332,
+            "completion": 75,
+            "unfinished": 0,
+            "passed": 4,
+            "wilson95": [
+              0.1018,
+              0.495
+            ],
+            "tokens_per_success": 601.75
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 2449,
+            "completion": 80,
+            "unfinished": 0,
+            "passed": 4,
+            "wilson95": [
+              0.1018,
+              0.495
+            ],
+            "tokens_per_success": 632.25
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 2455,
+            "completion": 136,
+            "unfinished": 1,
+            "passed": 2,
+            "wilson95": [
+              0.035,
+              0.3602
+            ],
+            "tokens_per_success": 1295.5
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 3,
+            "neither": 9,
+            "blasto_only": [
+              "deskplate",
+              "snooze",
+              "earbuds"
+            ],
+            "peer_only": [
+              "thereandback"
+            ],
+            "two_sided_sign_p": 0.625
+          },
+          "typescript": {
+            "both": 3,
+            "neither": 9,
+            "blasto_only": [
+              "deskplate",
+              "snooze",
+              "earbuds"
+            ],
+            "peer_only": [
+              "wordends"
+            ],
+            "two_sided_sign_p": 0.625
+          },
+          "rust": {
+            "both": 2,
+            "neither": 10,
+            "blasto_only": [
+              "deli",
+              "deskplate",
+              "snooze",
+              "earbuds"
+            ],
+            "peer_only": [],
+            "two_sided_sign_p": 0.125
+          }
+        }
+      },
+      "writing": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 2788,
+            "completion": 615,
+            "unfinished": 0,
+            "built": 2,
+            "behavior": 2,
+            "correct_inputs": 10,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 2,
+            "wilson95": [
+              0.035,
+              0.3602
+            ],
+            "tokens_per_success": 1701.5
+          },
+          "python": {
+            "n": 16,
+            "prompt": 2640,
+            "completion": 537,
+            "unfinished": 0,
+            "built": 15,
+            "behavior": 9,
+            "correct_inputs": 49,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 9,
+            "wilson95": [
+              0.3318,
+              0.769
+            ],
+            "tokens_per_success": 353.0
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 2640,
+            "completion": 639,
+            "unfinished": 0,
+            "built": 15,
+            "behavior": 10,
+            "correct_inputs": 57,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 10,
+            "wilson95": [
+              0.3864,
+              0.8152
+            ],
+            "tokens_per_success": 327.9
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 2786,
+            "completion": 697,
+            "unfinished": 0,
+            "built": 15,
+            "behavior": 13,
+            "correct_inputs": 69,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 13,
+            "wilson95": [
+              0.5699,
+              0.9341
+            ],
+            "tokens_per_success": 267.92
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 0,
+            "neither": 5,
+            "blasto_only": [
+              "download",
+              "windowseat"
+            ],
+            "peer_only": [
+              "deskcard",
+              "groceries",
+              "doubles",
+              "magicword",
+              "trios",
+              "chapter",
+              "crossing",
+              "depth",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.06542969
+          },
+          "typescript": {
+            "both": 0,
+            "neither": 4,
+            "blasto_only": [
+              "download",
+              "windowseat"
+            ],
+            "peer_only": [
+              "dialogue",
+              "flashcard",
+              "groceries",
+              "doubles",
+              "magicword",
+              "trios",
+              "chapter",
+              "crossing",
+              "depth",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.03857422
+          },
+          "rust": {
+            "both": 1,
+            "neither": 2,
+            "blasto_only": [
+              "windowseat"
+            ],
+            "peer_only": [
+              "dialogue",
+              "paintcode",
+              "flashcard",
+              "deskcard",
+              "groceries",
+              "doubles",
+              "magicword",
+              "trios",
+              "chapter",
+              "crossing",
+              "depth",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.00341797
+          }
+        },
+        "blasto_one_compiler_pass": {
+          "edited": [],
+          "built": 2,
+          "passed": 2,
+          "gained": [],
+          "lost": []
+        }
+      },
+      "repair": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 1581,
+            "completion": 545,
+            "unfinished": 0,
+            "built": 15,
+            "behavior": 15,
+            "correct_inputs": 75,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 12,
+            "exact": 1,
+            "collateral": 3,
+            "raw_exact": 0,
+            "wilson95": [
+              0.505,
+              0.8982
+            ],
+            "tokens_per_success": 177.17
+          },
+          "python": {
+            "n": 16,
+            "prompt": 1552,
+            "completion": 544,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 131.0
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 1583,
+            "completion": 575,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 134.88
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 1589,
+            "completion": 570,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 134.94
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 12,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "framesize",
+              "flashcard",
+              "deskcard",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.125
+          },
+          "typescript": {
+            "both": 12,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "framesize",
+              "flashcard",
+              "deskcard",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.125
+          },
+          "rust": {
+            "both": 12,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "framesize",
+              "flashcard",
+              "deskcard",
+              "bouquet"
+            ],
+            "two_sided_sign_p": 0.125
+          }
+        },
+        "blasto_one_compiler_pass": {
+          "edited": [],
+          "built": 0,
+          "passed": 0,
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    {
+      "reading": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 2583,
+            "completion": 106,
+            "unfinished": 0,
+            "passed": 2,
+            "wilson95": [
+              0.035,
+              0.3602
+            ],
+            "tokens_per_success": 1344.5
+          },
+          "python": {
+            "n": 16,
+            "prompt": 2476,
+            "completion": 159,
+            "unfinished": 1,
+            "passed": 0,
+            "wilson95": [
+              0,
+              0.1936
+            ],
+            "tokens_per_success": null
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 2584,
+            "completion": 152,
+            "unfinished": 1,
+            "passed": 1,
+            "wilson95": [
+              0.0111,
+              0.2833
+            ],
+            "tokens_per_success": 2736.0
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 2614,
+            "completion": 151,
+            "unfinished": 1,
+            "passed": 0,
+            "wilson95": [
+              0,
+              0.1936
+            ],
+            "tokens_per_success": null
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 0,
+            "neither": 14,
+            "blasto_only": [
+              "doorbell",
+              "snowday"
+            ],
+            "peer_only": [],
+            "two_sided_sign_p": 0.5
+          },
+          "typescript": {
+            "both": 0,
+            "neither": 13,
+            "blasto_only": [
+              "doorbell",
+              "snowday"
+            ],
+            "peer_only": [
+              "bookstack"
+            ],
+            "two_sided_sign_p": 1.0
+          },
+          "rust": {
+            "both": 0,
+            "neither": 14,
+            "blasto_only": [
+              "doorbell",
+              "snowday"
+            ],
+            "peer_only": [],
+            "two_sided_sign_p": 0.5
+          }
+        }
+      },
+      "writing": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 3204,
+            "completion": 995,
+            "unfinished": 0,
+            "built": 3,
+            "behavior": 3,
+            "correct_inputs": 15,
+            "skipped": 1,
+            "disagree": 0,
+            "passed": 3,
+            "wilson95": [
+              0.0659,
+              0.4301
+            ],
+            "tokens_per_success": 1399.67
+          },
+          "python": {
+            "n": 16,
+            "prompt": 3024,
+            "completion": 796,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 13,
+            "correct_inputs": 70,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 13,
+            "wilson95": [
+              0.5699,
+              0.9341
+            ],
+            "tokens_per_success": 293.85
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 3024,
+            "completion": 915,
+            "unfinished": 0,
+            "built": 15,
+            "behavior": 14,
+            "correct_inputs": 70,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 14,
+            "wilson95": [
+              0.6398,
+              0.965
+            ],
+            "tokens_per_success": 281.36
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 3197,
+            "completion": 978,
+            "unfinished": 0,
+            "built": 12,
+            "behavior": 10,
+            "correct_inputs": 50,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 9,
+            "wilson95": [
+              0.3318,
+              0.769
+            ],
+            "tokens_per_success": 463.89
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 2,
+            "neither": 2,
+            "blasto_only": [
+              "woodshop"
+            ],
+            "peer_only": [
+              "chant",
+              "clap",
+              "folds",
+              "watercan",
+              "hatrow",
+              "hillwalk",
+              "freethrows",
+              "daychange",
+              "billboard",
+              "coinflip",
+              "birdcall"
+            ],
+            "two_sided_sign_p": 0.00634766
+          },
+          "typescript": {
+            "both": 3,
+            "neither": 2,
+            "blasto_only": [],
+            "peer_only": [
+              "chant",
+              "clap",
+              "folds",
+              "watercan",
+              "hatrow",
+              "hillwalk",
+              "seedtrays",
+              "daychange",
+              "billboard",
+              "coinflip",
+              "birdcall"
+            ],
+            "two_sided_sign_p": 0.00097656
+          },
+          "rust": {
+            "both": 3,
+            "neither": 7,
+            "blasto_only": [],
+            "peer_only": [
+              "chant",
+              "clap",
+              "folds",
+              "watercan",
+              "daychange",
+              "coinflip"
+            ],
+            "two_sided_sign_p": 0.03125
+          }
+        },
+        "blasto_one_compiler_pass": {
+          "edited": [],
+          "built": 3,
+          "passed": 3,
+          "gained": [],
+          "lost": []
+        }
+      },
+      "repair": {
+        "counts": {
+          "blasto": {
+            "n": 16,
+            "prompt": 1938,
+            "completion": 902,
+            "unfinished": 0,
+            "built": 12,
+            "behavior": 12,
+            "correct_inputs": 60,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 10,
+            "exact": 8,
+            "collateral": 3,
+            "raw_exact": 0,
+            "wilson95": [
+              0.3864,
+              0.8152
+            ],
+            "tokens_per_success": 284.0
+          },
+          "python": {
+            "n": 16,
+            "prompt": 1814,
+            "completion": 806,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 163.75
+          },
+          "typescript": {
+            "n": 16,
+            "prompt": 1913,
+            "completion": 905,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 176.12
+          },
+          "rust": {
+            "n": 16,
+            "prompt": 1924,
+            "completion": 909,
+            "unfinished": 0,
+            "built": 16,
+            "behavior": 16,
+            "correct_inputs": 80,
+            "skipped": 0,
+            "disagree": 0,
+            "passed": 16,
+            "exact": 16,
+            "collateral": 0,
+            "raw_exact": 0,
+            "wilson95": [
+              0.8064,
+              1
+            ],
+            "tokens_per_success": 177.06
+          }
+        },
+        "pairs": {
+          "python": {
+            "both": 10,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "chant",
+              "clap",
+              "watercan",
+              "hatrow",
+              "freethrows",
+              "birdcall"
+            ],
+            "two_sided_sign_p": 0.03125
+          },
+          "typescript": {
+            "both": 10,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "chant",
+              "clap",
+              "watercan",
+              "hatrow",
+              "freethrows",
+              "birdcall"
+            ],
+            "two_sided_sign_p": 0.03125
+          },
+          "rust": {
+            "both": 10,
+            "neither": 0,
+            "blasto_only": [],
+            "peer_only": [
+              "chant",
+              "clap",
+              "watercan",
+              "hatrow",
+              "freethrows",
+              "birdcall"
+            ],
+            "two_sided_sign_p": 0.03125
+          }
+        },
+        "blasto_one_compiler_pass": {
+          "edited": [],
+          "built": 0,
+          "passed": 0,
+          "gained": [],
+          "lost": []
+        }
+      }
+    }
+  ],
+  "family_passes": {
+    "reading": {
+      "choices": {
+        "blasto": 4,
+        "python": 2,
+        "typescript": 2,
+        "rust": 2
+      },
+      "helpers": {
+        "blasto": 2,
+        "python": 0,
+        "typescript": 0,
+        "rust": 0
+      },
+      "loops": {
+        "blasto": 0,
+        "python": 0,
+        "typescript": 1,
+        "rust": 0
+      },
+      "words": {
+        "blasto": 2,
+        "python": 2,
+        "typescript": 2,
+        "rust": 0
+      }
+    },
+    "writing": {
+      "conditions": {
+        "blasto": 1,
+        "python": 7,
+        "typescript": 7,
+        "rust": 7
+      },
+      "formatting": {
+        "blasto": 1,
+        "python": 2,
+        "typescript": 3,
+        "rust": 6
+      },
+      "helpers": {
+        "blasto": 3,
+        "python": 6,
+        "typescript": 7,
+        "rust": 5
+      },
+      "loops": {
+        "blasto": 0,
+        "python": 7,
+        "typescript": 7,
+        "rust": 4
+      }
+    },
+    "repair": {
+      "conditions": {
+        "blasto": 7,
+        "python": 8,
+        "typescript": 8,
+        "rust": 8
+      },
+      "formatting": {
+        "blasto": 5,
+        "python": 8,
+        "typescript": 8,
+        "rust": 8
+      },
+      "helpers": {
+        "blasto": 7,
+        "python": 8,
+        "typescript": 8,
+        "rust": 8
+      },
+      "loops": {
+        "blasto": 3,
+        "python": 8,
+        "typescript": 8,
+        "rust": 8
+      }
+    }
+  },
+  "reference_tokens": {
+    "reading": {
+      "blasto": {
+        "functions": 1580,
+        "program": 1580,
+        "adapter": 0
+      },
+      "python": {
+        "functions": 1509,
+        "program": 1908,
+        "adapter": 399
+      },
+      "typescript": {
+        "functions": 1670,
+        "program": 2356,
+        "adapter": 686
+      },
+      "rust": {
+        "functions": 1642,
+        "program": 2773,
+        "adapter": 1131
+      }
+    },
+    "writing": {
+      "blasto": {
+        "functions": 1311,
+        "program": 1311,
+        "adapter": 0
+      },
+      "python": {
+        "functions": 1190,
+        "program": 1671,
+        "adapter": 481
+      },
+      "typescript": {
+        "functions": 1320,
+        "program": 2088,
+        "adapter": 768
+      },
+      "rust": {
+        "functions": 1337,
+        "program": 2590,
+        "adapter": 1253
+      }
+    }
+  },
+  "cells": [
+    {"block":1,"completion":9,"family":"words","key":"reading/thereandback/blasto","passed":false,"prompt":145,"unfinished":false},
+    {"block":1,"completion":7,"family":"words","key":"reading/thereandback/python","passed":true,"prompt":141,"unfinished":false},
+    {"block":1,"completion":9,"family":"words","key":"reading/thereandback/typescript","passed":false,"prompt":145,"unfinished":false},
+    {"block":1,"completion":9,"family":"words","key":"reading/thereandback/rust","passed":false,"prompt":147,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/mixcase/python","passed":false,"prompt":129,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/mixcase/typescript","passed":false,"prompt":133,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/mixcase/rust","passed":false,"prompt":136,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/mixcase/blasto","passed":false,"prompt":136,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/deli/typescript","passed":true,"prompt":139,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/deli/rust","passed":false,"prompt":148,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/deli/blasto","passed":true,"prompt":145,"unfinished":false},
+    {"block":1,"completion":5,"family":"words","key":"reading/deli/python","passed":true,"prompt":136,"unfinished":false},
+    {"block":1,"completion":2,"family":"words","key":"reading/deskplate/rust","passed":false,"prompt":138,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/deskplate/blasto","passed":true,"prompt":138,"unfinished":false},
+    {"block":1,"completion":2,"family":"words","key":"reading/deskplate/python","passed":false,"prompt":133,"unfinished":false},
+    {"block":1,"completion":2,"family":"words","key":"reading/deskplate/typescript","passed":false,"prompt":135,"unfinished":false},
+    {"block":1,"completion":64,"family":"words","key":"reading/stencil/blasto","passed":false,"prompt":136,"unfinished":true},
+    {"block":1,"completion":8,"family":"words","key":"reading/stencil/python","passed":false,"prompt":129,"unfinished":false},
+    {"block":1,"completion":12,"family":"words","key":"reading/stencil/typescript","passed":false,"prompt":134,"unfinished":false},
+    {"block":1,"completion":64,"family":"words","key":"reading/stencil/rust","passed":false,"prompt":136,"unfinished":true},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordends/python","passed":false,"prompt":136,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordends/typescript","passed":true,"prompt":134,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordends/rust","passed":false,"prompt":140,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordends/blasto","passed":false,"prompt":140,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordpair/typescript","passed":false,"prompt":142,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/wordpair/rust","passed":false,"prompt":146,"unfinished":false},
+    {"block":1,"completion":4,"family":"words","key":"reading/wordpair/blasto","passed":false,"prompt":137,"unfinished":false},
+    {"block":1,"completion":2,"family":"words","key":"reading/wordpair/python","passed":false,"prompt":126,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/pinata/rust","passed":false,"prompt":139,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/pinata/blasto","passed":false,"prompt":141,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/pinata/python","passed":false,"prompt":143,"unfinished":false},
+    {"block":1,"completion":6,"family":"words","key":"reading/pinata/typescript","passed":false,"prompt":150,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/crosswalk/blasto","passed":true,"prompt":167,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/crosswalk/python","passed":true,"prompt":158,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/crosswalk/typescript","passed":true,"prompt":172,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/crosswalk/rust","passed":true,"prompt":168,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/pancakes/python","passed":false,"prompt":160,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/pancakes/typescript","passed":false,"prompt":167,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/pancakes/rust","passed":false,"prompt":168,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/pancakes/blasto","passed":false,"prompt":168,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/sundae/typescript","passed":false,"prompt":168,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/sundae/rust","passed":false,"prompt":162,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/sundae/blasto","passed":false,"prompt":161,"unfinished":false},
+    {"block":1,"completion":5,"family":"choices","key":"reading/sundae/python","passed":false,"prompt":152,"unfinished":false},
+    {"block":1,"completion":2,"family":"choices","key":"reading/snooze/rust","passed":false,"prompt":170,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/snooze/blasto","passed":true,"prompt":155,"unfinished":false},
+    {"block":1,"completion":2,"family":"choices","key":"reading/snooze/python","passed":false,"prompt":174,"unfinished":false},
+    {"block":1,"completion":2,"family":"choices","key":"reading/snooze/typescript","passed":false,"prompt":174,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/archery/blasto","passed":false,"prompt":156,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/archery/python","passed":false,"prompt":146,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/archery/typescript","passed":false,"prompt":160,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/archery/rust","passed":false,"prompt":156,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/earbuds/python","passed":false,"prompt":146,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/earbuds/typescript","passed":false,"prompt":156,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/earbuds/rust","passed":false,"prompt":154,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/earbuds/blasto","passed":true,"prompt":154,"unfinished":false},
+    {"block":1,"completion":2,"family":"choices","key":"reading/woodshop/typescript","passed":false,"prompt":172,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/woodshop/rust","passed":false,"prompt":173,"unfinished":false},
+    {"block":1,"completion":4,"family":"choices","key":"reading/woodshop/blasto","passed":false,"prompt":172,"unfinished":false},
+    {"block":1,"completion":2,"family":"choices","key":"reading/woodshop/python","passed":false,"prompt":160,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/nursedesk/rust","passed":true,"prompt":174,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/nursedesk/blasto","passed":true,"prompt":173,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/nursedesk/python","passed":true,"prompt":163,"unfinished":false},
+    {"block":1,"completion":7,"family":"choices","key":"reading/nursedesk/typescript","passed":true,"prompt":168,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":30,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/download/blasto","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":24,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/download/python","passed":false,"prompt":162,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":25,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/download/typescript","passed":false,"prompt":162,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":32,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/download/rust","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":30,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/framesize/python","passed":false,"prompt":165,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":30,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/framesize/typescript","passed":false,"prompt":165,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":33,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/framesize/rust","passed":false,"prompt":176,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":33,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/framesize/blasto","passed":false,"prompt":177,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":30,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/dialogue/typescript","passed":true,"prompt":164,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":32,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/dialogue/rust","passed":true,"prompt":173,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":30,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/dialogue/blasto","passed":false,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":30,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/dialogue/python","passed":false,"prompt":164,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":68,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/paintcode/rust","passed":true,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":39,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/paintcode/blasto","passed":false,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":13,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/paintcode/python","passed":false,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":19,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/paintcode/typescript","passed":false,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":27,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/lampswitch/blasto","passed":false,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":29,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/lampswitch/python","passed":false,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":34,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/lampswitch/typescript","passed":false,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":32,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/lampswitch/rust","passed":false,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":26,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/flashcard/python","passed":false,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":34,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/flashcard/typescript","passed":true,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":35,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/flashcard/rust","passed":true,"prompt":177,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":33,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/flashcard/blasto","passed":false,"prompt":176,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":47,"correct_inputs":4,"disagree":false,"family":"formatting","key":"writing/deskcard/typescript","passed":false,"prompt":171,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":39,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/deskcard/rust","passed":true,"prompt":179,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":38,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/deskcard/blasto","passed":false,"prompt":179,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":38,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/deskcard/python","passed":true,"prompt":171,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/groceries/rust","passed":true,"prompt":163,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":31,"correct_inputs":0,"disagree":false,"family":"formatting","key":"writing/groceries/blasto","passed":false,"prompt":163,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":22,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/groceries/python","passed":true,"prompt":155,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":35,"correct_inputs":5,"disagree":false,"family":"formatting","key":"writing/groceries/typescript","passed":true,"prompt":155,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":44,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/doubles/blasto","passed":false,"prompt":167,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":38,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/doubles/python","passed":true,"prompt":155,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":45,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/doubles/typescript","passed":true,"prompt":155,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":44,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/doubles/rust","passed":true,"prompt":166,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":36,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/magicword/python","passed":true,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":52,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/magicword/typescript","passed":true,"prompt":160,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":50,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/magicword/rust","passed":true,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":45,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/magicword/blasto","passed":false,"prompt":168,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":34,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/trios/typescript","passed":true,"prompt":163,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":42,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/trios/rust","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":29,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/trios/blasto","passed":false,"prompt":173,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":38,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/trios/python","passed":true,"prompt":163,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":51,"correct_inputs":4,"disagree":false,"family":"conditions","key":"writing/windowseat/rust","passed":false,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":47,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/windowseat/blasto","passed":true,"prompt":188,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":46,"correct_inputs":4,"disagree":false,"family":"conditions","key":"writing/windowseat/python","passed":false,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":true,"completion":51,"correct_inputs":3,"disagree":false,"family":"conditions","key":"writing/windowseat/typescript","passed":false,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":53,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/chapter/blasto","passed":false,"prompt":186,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":43,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/chapter/python","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":52,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/chapter/typescript","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":53,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/chapter/rust","passed":true,"prompt":185,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":41,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/crossing/python","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":48,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/crossing/typescript","passed":true,"prompt":172,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":44,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/crossing/rust","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":43,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/crossing/blasto","passed":false,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":62,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/depth/typescript","passed":true,"prompt":166,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":54,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/depth/rust","passed":true,"prompt":175,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":57,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/depth/blasto","passed":false,"prompt":176,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":48,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/depth/python","passed":true,"prompt":166,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":37,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/bouquet/rust","passed":true,"prompt":175,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"completion":36,"correct_inputs":0,"disagree":false,"family":"conditions","key":"writing/bouquet/blasto","passed":false,"prompt":175,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":35,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/bouquet/python","passed":true,"prompt":167,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"completion":41,"correct_inputs":5,"disagree":false,"family":"conditions","key":"writing/bouquet/typescript","passed":true,"prompt":167,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":29,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/download/blasto","passed":true,"prompt":94,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":28,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/download/python","passed":true,"prompt":91,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/download/typescript","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":28,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/download/rust","passed":true,"prompt":92,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/framesize/python","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/framesize/typescript","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":32,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/framesize/rust","passed":true,"prompt":95,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":1,"built":false,"collateral":false,"completion":34,"correct_inputs":0,"disagree":false,"exact":false,"family":"formatting","key":"repair/framesize/blasto","passed":false,"prompt":97,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/dialogue/typescript","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":29,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/dialogue/rust","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/dialogue/blasto","passed":true,"prompt":95,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/dialogue/python","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":24,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/paintcode/rust","passed":true,"prompt":88,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":20,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/paintcode/blasto","passed":true,"prompt":85,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":41,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/paintcode/python","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":33,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/paintcode/typescript","passed":true,"prompt":96,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":27,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/lampswitch/blasto","passed":true,"prompt":92,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/lampswitch/python","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":30,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/lampswitch/typescript","passed":true,"prompt":93,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":28,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/lampswitch/rust","passed":true,"prompt":92,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/flashcard/python","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":36,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/flashcard/typescript","passed":true,"prompt":99,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":34,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/flashcard/rust","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":true,"completion":32,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/flashcard/blasto","passed":false,"prompt":97,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":48,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/deskcard/typescript","passed":true,"prompt":111,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":40,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/deskcard/rust","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":true,"completion":32,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/deskcard/blasto","passed":false,"prompt":97,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/deskcard/python","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":22,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/groceries/rust","passed":true,"prompt":86,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":22,"correct_inputs":5,"disagree":false,"exact":false,"family":"formatting","key":"repair/groceries/blasto","passed":true,"prompt":87,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":22,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/groceries/python","passed":true,"prompt":85,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":23,"correct_inputs":5,"disagree":false,"exact":true,"family":"formatting","key":"repair/groceries/typescript","passed":true,"prompt":86,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":38,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/doubles/blasto","passed":true,"prompt":103,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":32,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/doubles/python","passed":true,"prompt":95,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":33,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/doubles/typescript","passed":true,"prompt":96,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":39,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/doubles/rust","passed":true,"prompt":103,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":31,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/magicword/python","passed":true,"prompt":94,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":32,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/magicword/typescript","passed":true,"prompt":95,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":37,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/magicword/rust","passed":true,"prompt":101,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/magicword/blasto","passed":true,"prompt":99,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":34,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/trios/typescript","passed":true,"prompt":97,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":38,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/trios/rust","passed":true,"prompt":101,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":36,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/trios/blasto","passed":true,"prompt":101,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":32,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/trios/python","passed":true,"prompt":95,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":40,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/windowseat/rust","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":37,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/windowseat/blasto","passed":true,"prompt":102,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":36,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/windowseat/python","passed":true,"prompt":99,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":37,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/windowseat/typescript","passed":true,"prompt":100,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":47,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/chapter/blasto","passed":true,"prompt":112,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":39,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/chapter/python","passed":true,"prompt":102,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":40,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/chapter/typescript","passed":true,"prompt":103,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":49,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/chapter/rust","passed":true,"prompt":112,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/crossing/python","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":36,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/crossing/typescript","passed":true,"prompt":99,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":39,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/crossing/rust","passed":true,"prompt":103,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":37,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/crossing/blasto","passed":true,"prompt":102,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":62,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/depth/typescript","passed":true,"prompt":125,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":54,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/depth/rust","passed":true,"prompt":117,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":53,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/depth/blasto","passed":true,"prompt":118,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":48,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/depth/python","passed":true,"prompt":111,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":37,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/bouquet/rust","passed":true,"prompt":100,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":true,"completion":36,"correct_inputs":5,"disagree":false,"exact":false,"family":"conditions","key":"repair/bouquet/blasto","passed":false,"prompt":100,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":35,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/bouquet/python","passed":true,"prompt":98,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":1,"built":true,"collateral":false,"completion":41,"correct_inputs":5,"disagree":false,"exact":true,"family":"conditions","key":"repair/bouquet/typescript","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"block":2,"completion":9,"family":"helpers","key":"reading/doorbell/blasto","passed":true,"prompt":147,"unfinished":false},
+    {"block":2,"completion":11,"family":"helpers","key":"reading/doorbell/python","passed":false,"prompt":139,"unfinished":false},
+    {"block":2,"completion":8,"family":"helpers","key":"reading/doorbell/typescript","passed":false,"prompt":142,"unfinished":false},
+    {"block":2,"completion":7,"family":"helpers","key":"reading/doorbell/rust","passed":false,"prompt":153,"unfinished":false},
+    {"block":2,"completion":2,"family":"helpers","key":"reading/daynumber/python","passed":false,"prompt":143,"unfinished":false},
+    {"block":2,"completion":2,"family":"helpers","key":"reading/daynumber/typescript","passed":false,"prompt":146,"unfinished":false},
+    {"block":2,"completion":2,"family":"helpers","key":"reading/daynumber/rust","passed":false,"prompt":154,"unfinished":false},
+    {"block":2,"completion":2,"family":"helpers","key":"reading/daynumber/blasto","passed":false,"prompt":155,"unfinished":false},
+    {"block":2,"completion":2,"family":"helpers","key":"reading/thermometer/typescript","passed":false,"prompt":177,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/thermometer/rust","passed":false,"prompt":185,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/thermometer/blasto","passed":false,"prompt":186,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/thermometer/python","passed":false,"prompt":174,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/snowday/rust","passed":false,"prompt":176,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/snowday/blasto","passed":true,"prompt":174,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/snowday/python","passed":false,"prompt":165,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/snowday/typescript","passed":false,"prompt":168,"unfinished":false},
+    {"block":2,"completion":8,"family":"helpers","key":"reading/mittens/blasto","passed":false,"prompt":169,"unfinished":false},
+    {"block":2,"completion":7,"family":"helpers","key":"reading/mittens/python","passed":false,"prompt":162,"unfinished":false},
+    {"block":2,"completion":7,"family":"helpers","key":"reading/mittens/typescript","passed":false,"prompt":166,"unfinished":false},
+    {"block":2,"completion":7,"family":"helpers","key":"reading/mittens/rust","passed":false,"prompt":169,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/inkpens/python","passed":false,"prompt":166,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/inkpens/typescript","passed":false,"prompt":164,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/inkpens/rust","passed":false,"prompt":172,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/inkpens/blasto","passed":false,"prompt":165,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/wakealarm/typescript","passed":false,"prompt":178,"unfinished":false},
+    {"block":2,"completion":10,"family":"helpers","key":"reading/wakealarm/rust","passed":false,"prompt":182,"unfinished":false},
+    {"block":2,"completion":9,"family":"helpers","key":"reading/wakealarm/blasto","passed":false,"prompt":168,"unfinished":false},
+    {"block":2,"completion":4,"family":"helpers","key":"reading/wakealarm/python","passed":false,"prompt":178,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/filecopy/rust","passed":false,"prompt":152,"unfinished":false},
+    {"block":2,"completion":6,"family":"helpers","key":"reading/filecopy/blasto","passed":false,"prompt":149,"unfinished":false},
+    {"block":2,"completion":8,"family":"helpers","key":"reading/filecopy/python","passed":false,"prompt":145,"unfinished":false},
+    {"block":2,"completion":3,"family":"helpers","key":"reading/filecopy/typescript","passed":false,"prompt":150,"unfinished":false},
+    {"block":2,"completion":2,"family":"loops","key":"reading/bellnotes/blasto","passed":false,"prompt":150,"unfinished":false},
+    {"block":2,"completion":6,"family":"loops","key":"reading/bellnotes/python","passed":false,"prompt":143,"unfinished":false},
+    {"block":2,"completion":6,"family":"loops","key":"reading/bellnotes/typescript","passed":false,"prompt":152,"unfinished":false},
+    {"block":2,"completion":6,"family":"loops","key":"reading/bellnotes/rust","passed":false,"prompt":151,"unfinished":false},
+    {"block":2,"completion":8,"family":"loops","key":"reading/porchlight/python","passed":false,"prompt":144,"unfinished":false},
+    {"block":2,"completion":8,"family":"loops","key":"reading/porchlight/typescript","passed":false,"prompt":150,"unfinished":false},
+    {"block":2,"completion":8,"family":"loops","key":"reading/porchlight/rust","passed":false,"prompt":145,"unfinished":false},
+    {"block":2,"completion":14,"family":"loops","key":"reading/porchlight/blasto","passed":false,"prompt":145,"unfinished":false},
+    {"block":2,"completion":2,"family":"loops","key":"reading/rainchart/typescript","passed":false,"prompt":180,"unfinished":false},
+    {"block":2,"completion":4,"family":"loops","key":"reading/rainchart/rust","passed":false,"prompt":174,"unfinished":false},
+    {"block":2,"completion":8,"family":"loops","key":"reading/rainchart/blasto","passed":false,"prompt":177,"unfinished":false},
+    {"block":2,"completion":2,"family":"loops","key":"reading/rainchart/python","passed":false,"prompt":163,"unfinished":false},
+    {"block":2,"completion":3,"family":"loops","key":"reading/bookstack/rust","passed":false,"prompt":157,"unfinished":false},
+    {"block":2,"completion":3,"family":"loops","key":"reading/bookstack/blasto","passed":false,"prompt":157,"unfinished":false},
+    {"block":2,"completion":5,"family":"loops","key":"reading/bookstack/python","passed":false,"prompt":149,"unfinished":false},
+    {"block":2,"completion":7,"family":"loops","key":"reading/bookstack/typescript","passed":true,"prompt":157,"unfinished":false},
+    {"block":2,"completion":4,"family":"loops","key":"reading/daypack/blasto","passed":false,"prompt":167,"unfinished":false},
+    {"block":2,"completion":4,"family":"loops","key":"reading/daypack/python","passed":false,"prompt":156,"unfinished":false},
+    {"block":2,"completion":4,"family":"loops","key":"reading/daypack/typescript","passed":false,"prompt":168,"unfinished":false},
+    {"block":2,"completion":4,"family":"loops","key":"reading/daypack/rust","passed":false,"prompt":168,"unfinished":false},
+    {"block":2,"completion":16,"family":"loops","key":"reading/proofread/python","passed":false,"prompt":148,"unfinished":false},
+    {"block":2,"completion":16,"family":"loops","key":"reading/proofread/typescript","passed":false,"prompt":160,"unfinished":false},
+    {"block":2,"completion":16,"family":"loops","key":"reading/proofread/rust","passed":false,"prompt":155,"unfinished":false},
+    {"block":2,"completion":16,"family":"loops","key":"reading/proofread/blasto","passed":false,"prompt":155,"unfinished":false},
+    {"block":2,"completion":64,"family":"loops","key":"reading/winstreak/typescript","passed":false,"prompt":175,"unfinished":true},
+    {"block":2,"completion":64,"family":"loops","key":"reading/winstreak/rust","passed":false,"prompt":172,"unfinished":true},
+    {"block":2,"completion":7,"family":"loops","key":"reading/winstreak/blasto","passed":false,"prompt":172,"unfinished":false},
+    {"block":2,"completion":64,"family":"loops","key":"reading/winstreak/python","passed":false,"prompt":162,"unfinished":true},
+    {"block":2,"completion":6,"family":"loops","key":"reading/fruitcups/rust","passed":false,"prompt":149,"unfinished":false},
+    {"block":2,"completion":6,"family":"loops","key":"reading/fruitcups/blasto","passed":false,"prompt":147,"unfinished":false},
+    {"block":2,"completion":12,"family":"loops","key":"reading/fruitcups/python","passed":false,"prompt":139,"unfinished":false},
+    {"block":2,"completion":12,"family":"loops","key":"reading/fruitcups/typescript","passed":false,"prompt":151,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":51,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/chant/blasto","passed":false,"prompt":190,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":44,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/chant/python","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":57,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/chant/typescript","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":53,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/chant/rust","passed":true,"prompt":191,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/clap/python","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":63,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/clap/typescript","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":56,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/clap/rust","passed":true,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":56,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/clap/blasto","passed":false,"prompt":190,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/folds/typescript","passed":true,"prompt":171,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":46,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/folds/rust","passed":true,"prompt":180,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":46,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/folds/blasto","passed":false,"prompt":181,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":39,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/folds/python","passed":true,"prompt":171,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":48,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/watercan/rust","passed":true,"prompt":199,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":48,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/watercan/blasto","passed":false,"prompt":200,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":35,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/watercan/python","passed":true,"prompt":188,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":49,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/watercan/typescript","passed":true,"prompt":188,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":81,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/hatrow/blasto","passed":false,"prompt":194,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":64,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/hatrow/python","passed":true,"prompt":186,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":82,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/hatrow/typescript","passed":true,"prompt":186,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":73,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/hatrow/rust","passed":false,"prompt":194,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":55,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/hillwalk/python","passed":true,"prompt":184,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":66,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/hillwalk/typescript","passed":true,"prompt":184,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":71,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/hillwalk/rust","passed":false,"prompt":197,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":68,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/hillwalk/blasto","passed":false,"prompt":198,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":86,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/freethrows/typescript","passed":false,"prompt":177,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":94,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/freethrows/rust","passed":false,"prompt":184,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":102,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/freethrows/blasto","passed":false,"prompt":185,"skipped":true,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":59,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/freethrows/python","passed":true,"prompt":177,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":55,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/seedtrays/rust","passed":false,"prompt":215,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":57,"correct_inputs":0,"disagree":false,"family":"loops","key":"writing/seedtrays/blasto","passed":false,"prompt":216,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":57,"correct_inputs":2,"disagree":false,"family":"loops","key":"writing/seedtrays/python","passed":false,"prompt":204,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":62,"correct_inputs":5,"disagree":false,"family":"loops","key":"writing/seedtrays/typescript","passed":true,"prompt":204,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":61,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/league/blasto","passed":true,"prompt":216,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":50,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/league/python","passed":true,"prompt":198,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/league/typescript","passed":true,"prompt":198,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":60,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/league/rust","passed":true,"prompt":215,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":40,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/woodshop/python","passed":false,"prompt":199,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":41,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/woodshop/typescript","passed":true,"prompt":199,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":44,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/woodshop/rust","passed":true,"prompt":210,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":45,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/woodshop/blasto","passed":true,"prompt":211,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":49,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/daychange/typescript","passed":true,"prompt":195,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":57,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/daychange/rust","passed":true,"prompt":212,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":59,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/daychange/blasto","passed":false,"prompt":213,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":48,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/daychange/python","passed":true,"prompt":195,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":49,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/billboard/rust","passed":false,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":58,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/billboard/blasto","passed":false,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":38,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/billboard/python","passed":true,"prompt":181,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":42,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/billboard/typescript","passed":true,"prompt":181,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":79,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/coinflip/blasto","passed":false,"prompt":205,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":75,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/coinflip/python","passed":true,"prompt":197,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":68,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/coinflip/typescript","passed":true,"prompt":197,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":89,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/coinflip/rust","passed":true,"prompt":206,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":34,"correct_inputs":3,"disagree":false,"family":"helpers","key":"writing/crossword/python","passed":false,"prompt":200,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":46,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/crossword/typescript","passed":false,"prompt":200,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":65,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/crossword/rust","passed":false,"prompt":210,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":64,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/crossword/blasto","passed":false,"prompt":210,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/donations/typescript","passed":true,"prompt":195,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":64,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/donations/rust","passed":true,"prompt":208,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":66,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/donations/blasto","passed":true,"prompt":209,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":57,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/donations/python","passed":true,"prompt":195,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":true,"completion":54,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/birdcall/rust","passed":false,"prompt":198,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"completion":54,"correct_inputs":0,"disagree":false,"family":"helpers","key":"writing/birdcall/blasto","passed":false,"prompt":197,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":50,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/birdcall/python","passed":true,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"completion":51,"correct_inputs":5,"disagree":false,"family":"helpers","key":"writing/birdcall/typescript","passed":true,"prompt":189,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":true,"completion":48,"correct_inputs":5,"disagree":false,"exact":false,"family":"loops","key":"repair/chant/blasto","passed":false,"prompt":113,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":44,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/chant/python","passed":true,"prompt":107,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":57,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/chant/typescript","passed":true,"prompt":120,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":53,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/chant/rust","passed":true,"prompt":117,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":52,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/clap/python","passed":true,"prompt":115,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":64,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/clap/typescript","passed":true,"prompt":127,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":56,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/clap/rust","passed":true,"prompt":119,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"collateral":true,"completion":55,"correct_inputs":0,"disagree":false,"exact":false,"family":"loops","key":"repair/clap/blasto","passed":false,"prompt":120,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":53,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/folds/typescript","passed":true,"prompt":116,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":50,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/folds/rust","passed":true,"prompt":113,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":47,"correct_inputs":5,"disagree":false,"exact":false,"family":"loops","key":"repair/folds/blasto","passed":true,"prompt":112,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":41,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/folds/python","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/watercan/rust","passed":true,"prompt":114,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"collateral":false,"completion":50,"correct_inputs":0,"disagree":false,"exact":false,"family":"loops","key":"repair/watercan/blasto","passed":false,"prompt":115,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":44,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/watercan/python","passed":true,"prompt":107,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/watercan/typescript","passed":true,"prompt":114,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"collateral":false,"completion":83,"correct_inputs":0,"disagree":false,"exact":false,"family":"loops","key":"repair/hatrow/blasto","passed":false,"prompt":146,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":70,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hatrow/python","passed":true,"prompt":133,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":88,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hatrow/typescript","passed":true,"prompt":151,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":81,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hatrow/rust","passed":true,"prompt":144,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":58,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hillwalk/python","passed":true,"prompt":121,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":69,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hillwalk/typescript","passed":true,"prompt":132,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":69,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/hillwalk/rust","passed":true,"prompt":133,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":69,"correct_inputs":5,"disagree":false,"exact":false,"family":"loops","key":"repair/hillwalk/blasto","passed":true,"prompt":134,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":69,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/freethrows/typescript","passed":true,"prompt":132,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":66,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/freethrows/rust","passed":true,"prompt":129,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":false,"block":2,"built":false,"collateral":false,"completion":66,"correct_inputs":0,"disagree":false,"exact":false,"family":"loops","key":"repair/freethrows/blasto","passed":false,"prompt":129,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":59,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/freethrows/python","passed":true,"prompt":122,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":53,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/seedtrays/rust","passed":true,"prompt":116,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":52,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/seedtrays/blasto","passed":true,"prompt":117,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":52,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/seedtrays/python","passed":true,"prompt":115,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":62,"correct_inputs":5,"disagree":false,"exact":true,"family":"loops","key":"repair/seedtrays/typescript","passed":true,"prompt":125,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":60,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/league/blasto","passed":true,"prompt":125,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":50,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/league/python","passed":true,"prompt":113,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/league/typescript","passed":true,"prompt":114,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":60,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/league/rust","passed":true,"prompt":123,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":43,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/woodshop/python","passed":true,"prompt":106,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":41,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/woodshop/typescript","passed":true,"prompt":104,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":44,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/woodshop/rust","passed":true,"prompt":107,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":44,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/woodshop/blasto","passed":true,"prompt":109,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":49,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/daychange/typescript","passed":true,"prompt":112,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":56,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/daychange/rust","passed":true,"prompt":120,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":58,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/daychange/blasto","passed":true,"prompt":123,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":48,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/daychange/python","passed":true,"prompt":111,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":38,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/billboard/rust","passed":true,"prompt":102,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":40,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/billboard/blasto","passed":true,"prompt":105,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":38,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/billboard/python","passed":true,"prompt":101,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":39,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/billboard/typescript","passed":true,"prompt":102,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":77,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/coinflip/blasto","passed":true,"prompt":142,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":69,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/coinflip/python","passed":true,"prompt":132,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":68,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/coinflip/typescript","passed":true,"prompt":131,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":76,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/coinflip/rust","passed":true,"prompt":140,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":38,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/crossword/python","passed":true,"prompt":101,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":42,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/crossword/typescript","passed":true,"prompt":105,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":48,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/crossword/rust","passed":true,"prompt":111,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":42,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/crossword/blasto","passed":true,"prompt":107,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/donations/typescript","passed":true,"prompt":114,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":57,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/donations/rust","passed":true,"prompt":121,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":59,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/donations/blasto","passed":true,"prompt":124,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":50,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/donations/python","passed":true,"prompt":113,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/birdcall/rust","passed":true,"prompt":115,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":true,"completion":52,"correct_inputs":5,"disagree":false,"exact":false,"family":"helpers","key":"repair/birdcall/blasto","passed":false,"prompt":117,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":50,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/birdcall/python","passed":true,"prompt":113,"raw_exact":false,"skipped":false,"unfinished":false},
+    {"behavior":true,"block":2,"built":true,"collateral":false,"completion":51,"correct_inputs":5,"disagree":false,"exact":true,"family":"helpers","key":"repair/birdcall/typescript","passed":true,"prompt":114,"raw_exact":false,"skipped":false,"unfinished":false}
+  ]
+}
