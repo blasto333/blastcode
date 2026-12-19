@@ -3,6 +3,7 @@
 //! Helper functions cannot call main or print. Rust checks names and types.
 
 mod growable;
+mod guards;
 mod loops;
 mod records;
 
@@ -1204,7 +1205,8 @@ impl<'a> Parser<'a> {
             self.expect("}")?;
             if !conditional || !self.take("else") {
                 if conditional && needs_else {
-                    return self.error("add a final `else` block for an unreadable list");
+                    return self
+                        .error("add a final `else` block to handle an unsuccessful `if let`");
                 }
                 return Ok(true);
             }
@@ -1312,6 +1314,30 @@ impl<'a> Parser<'a> {
         Ok(value)
     }
 
+    // Determine the value type before a list reader coerces a fixed-size
+    // array reference to a slice. Both strict and guarded reads use this path.
+    fn variable(&self, name: &str) -> String {
+        if self.owned {
+            format!("v_{name}.blasto_read()")
+        } else {
+            format!("v_{name}")
+        }
+    }
+
+    fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
+        self.expect("(")?;
+        let mut value = self.expression(argument_depth)?;
+        self.expect(")")?;
+        // A lone decimal literal would otherwise default to i32, even inside
+        // parentheses or a negation. Leave arithmetic and typed inputs alone.
+        let prefix = value.trim_end_matches(')');
+        let digits = prefix.trim_start_matches(['(', '-', ' ']);
+        if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
+            value.insert_str(prefix.len(), "i128");
+        }
+        Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"))
+    }
+
     fn primary(&mut self, depth: usize) -> Parsed<String> {
         if self.mode != Mode::Replacement && self.take("[") {
             return self.list(depth);
@@ -1373,19 +1399,9 @@ impl<'a> Parser<'a> {
         let start = self.rest;
         let name = self.ident()?;
         if let Some(ty) = conversion(name) {
-            self.expect("(")?;
-            let mut value = self.expression(depth + 1)?;
-            self.expect(")")?;
-            // Avoid rustc defaulting a large literal in a generic conversion to i32.
-            if value
-                .trim_start_matches("- ")
-                .bytes()
-                .all(|b| b.is_ascii_digit())
-            {
-                value.push_str("i128");
-            }
+            let converted = self.integer_conversion(ty, depth + 1)?;
             return Ok(format!(
-                "std::convert::TryInto::<{ty}>::try_into({value}).expect(\"integer out of range for {ty}\")"
+                "{converted}.expect(\"integer out of range for {ty}\")"
             ));
         }
         if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
@@ -1432,13 +1448,7 @@ impl<'a> Parser<'a> {
         } else if self.take("(") {
             (name, None)
         } else {
-            // Determine the value type at the variable, before a list reader
-            // coerces a fixed-size array reference to a slice.
-            return Ok(if self.owned {
-                format!("v_{name}.blasto_read()")
-            } else {
-                format!("v_{name}")
-            });
+            return Ok(self.variable(name));
         };
         if self.mode == Mode::Replacement {
             self.rest = start;

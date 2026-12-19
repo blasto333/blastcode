@@ -10,26 +10,7 @@ impl Parser<'_> {
         Ok(list)
     }
 
-    // Both expression and statement conditions bind the decoded list only
-    // inside the success arm. Keep nested inputs on the same expression budget.
-    pub(super) fn condition(&mut self, depth: usize) -> Parsed<String> {
-        if !self.take("let") {
-            return self.expression(depth);
-        }
-        let mut name = self.name()?;
-        let modifier = if name == "mut" && self.rest.starts_with(super::ident_start) {
-            name = self.name()?;
-            "mut "
-        } else {
-            ""
-        };
-        self.expect(":")?;
-        let list = self.list_start(depth, true)?;
-        self.handles_failure = true;
-        Ok(format!("let Some({modifier}v_{name}) = {list}"))
-    }
-
-    fn list_start(&mut self, depth: usize, guarded: bool) -> Parsed<String> {
+    pub(super) fn list_start(&mut self, depth: usize, guarded: bool) -> Parsed<String> {
         self.expect("[")?;
         let item = self.ty(true)?;
         self.expect("]")?;

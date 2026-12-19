@@ -1,7 +1,7 @@
 /// Look up a menu item by its position, starting at zero.
 fn item(position: u32) -> str !pure {
     let menu = ["Soup", "Bread", "Tea"];
-    if position < len(menu) { menu[position] } else { "Unavailable" }
+    if let name = menu[position] { name } else { "Unavailable" }
 }
 
 test item(0) == "Soup"

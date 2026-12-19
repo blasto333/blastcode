@@ -1,0 +1,15 @@
+/// Look up a menu item by position, starting at zero.
+@GET "/menu" -> item
+fn menu(position: u32) -> str !pure {
+    let names = ["Tea", "Soup"];
+    if let name = names[position] { name } else { "No item here." }
+}
+
+test menu(0) == "Tea"
+test menu(1) == "Soup"
+test menu(2) == "No item here."
+
+fn main() {
+    print(menu(1));
+    print(menu(2))
+}

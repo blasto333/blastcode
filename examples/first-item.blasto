@@ -1,7 +1,7 @@
 /// Show the first item, or explain why there is none.
 fn first_item(saved: str) -> str !pure {
     if let items: [str] = json.decode(saved) {
-        if len(items) == 0 { "Your list is empty." } else { items[0] }
+        if let first = items[0] { first } else { "Your list is empty." }
     } else {
         "Check your list."
     }

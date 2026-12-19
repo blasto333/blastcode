@@ -83,7 +83,7 @@ fn main() {
 ```
 
 - `for price in prices` gives you each price in order. You can also write `for price in [4, 5, 6]`. Use a [range](https://github.com/blasto333/blasto/blob/main/examples/order.blasto) when you need the positions.
-- The `if` block adds one to the count only when the price is within your limit. A block can contain several statements. Use `else if` to try another condition and `else` for everything left over. Both are optional.
+- The `if` block adds one to the count only when the price is within your limit. A block can contain several statements. Use `else if` to try another condition and `else` for everything left over. Both are optional here.
 - Use these blocks in `main`, helpers and loops. Leave off the semicolon after a block. The helper ends with `count` as its result.
 
 ### Repeat while a condition is true
@@ -108,7 +108,7 @@ fn main() {
 Go!
 ```
 
-A `while` loop checks its condition before each turn. Start at zero and you see only `Go!`. Both `if` and `while` require a boolean.
+A `while` loop checks its condition before each turn. Start at zero and you see only `Go!`. Both plain `if` and `while` require a boolean.
 
 Inside a `for` or `while` loop, `continue;` skips to the next turn and `break;` ends the nearest loop. For example, `if price > limit { continue; }` skips a price you cannot afford.
 
@@ -118,7 +118,7 @@ A fixed list such as `let prices = [4, 5, 6];` holds 1 to 64 values of the same 
 
 If an `if` expression chooses between two list literals, give the result a name with `let` before using `len` or reading a position.
 
-Positions and lengths use `u32`. Check `i < len(prices)` before using a position from outside the program. An invalid position stops the calculation even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
+Positions and lengths use `u32`. When a position might be missing, write `if let price = prices[i] { price } else { 0 }` to choose a fallback. A plain `prices[i]` stops the calculation if the position is missing, even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
 
 ### Ranges and assignments
 
@@ -246,7 +246,7 @@ true
 
 - Use one item type per list. Choose an integer type, `str`, `bool` or a record. Both fixed and growable lists stay inside a function. You cannot nest lists or use a list as a function input or result.
 - Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. Exceeding a limit stops the calculation.
-- Read `len(cart)` for the current count. Reading, replacing or removing an item requires an existing position of type `u32`. An invalid position stops the calculation.
+- Read `len(cart)` for the current count. Use `if let item = cart[i]` when an item might be missing. It also works on a read-only view. A plain `cart[i]`, `set` or `remove` stops the calculation if the position is missing.
 - Use `for` or `json.encode` with either kind of list. A list of strings also works with `text.join` and template loops.
 - `let view = cart;` gives you a read-only view. Finish using it before changing `cart`. Finish a loop over the list before changing its contents.
 
@@ -290,7 +290,7 @@ The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [li
 /// Show the first item, or explain why there is none.
 fn first_item(saved: str) -> str !pure {
     if let items: [str] = json.decode(saved) {
-        if len(items) == 0 { "Your list is empty." } else { items[0] }
+        if let first = items[0] { first } else { "Your list is empty." }
     } else {
         "Check your list."
     }
@@ -313,9 +313,10 @@ Your list is empty.
 Check your list.
 ```
 
-- `if let` makes `items` available in the first block only when Blasto can read the whole list. Use `if let mut items` to change the list there.
-- End the chain with an `else` block. It handles invalid JSON, wrong types and lists that exceed the decoder’s limits. No partial list reaches either block. You can use this form in a helper, including as its result.
-- This handles the read itself. A failure while preparing the text, an invalid index after reading, or an input rejected by the browser or `@stdin` happens outside that check.
+- The outer `if let` reads the whole list. Invalid JSON, wrong types or too many items take the outer `else` and print `Check your list.` No partial list reaches either block.
+- The inner `if let` looks for the first item. It returns `Milk` when the list starts with milk. An empty list takes the inner `else`.
+- Each name exists only in its success block. End every `if let` chain with `else`. You can use it as a helper’s result or to choose which statements to run. Only a decoded list can use `if let mut`.
+- Each `if let` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
 - In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let` or `fail` stay outside automatic expression repair.
 
 ## Names and strings
@@ -406,6 +407,32 @@ fn main() {
 ```
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
+
+### Ignore a negative delivery
+
+**Source preview after 0.4.0.** The store starts with eight books. Three more bring the total to eleven. If someone enters a negative delivery, keep the original count.
+
+```blasto
+/// Add a delivery only when the count is nonnegative.
+fn restock(stock: u32, delivery: i32) -> u32 !pure {
+    if let count = u32(delivery) { stock + count } else { stock }
+}
+
+test restock(8, 3) == 11
+test restock(8, -1) == 8
+
+fn main() {
+    print(restock(8, 3));
+    print(restock(8, -1))
+}
+```
+
+```output
+11
+8
+```
+
+When the number fits in `u32`, the first block gets a read-only value called `count`. Otherwise the `else` block runs. This works with every integer type and its `checked_` spelling. The check covers only the conversion. The addition can still overflow.
 
 ## Booleans and conditions in 0.4.0
 
@@ -701,6 +728,9 @@ list_change = name "." ("push" | "remove") "(" expr ")" ";"
 branch  = "if" expr block [ "else" (branch | block) ]
         | "if" guarded_read block { "else" "if" (expr | guarded_read) block } "else" block
 guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" "json.decode" "(" expr ")"
+             | "let" name "=" (name "[" expr "]" | conversion "(" expr ")")
+integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
+conversion = integer_type or the same name prefixed with checked_
 loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"

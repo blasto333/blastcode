@@ -82,6 +82,15 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
 
+## Give a useful reply when an item is missing
+
+Run `target/release/blasto examples/menu.blasto` from the source preview after 0.4.0. There are two items. Asking for the second prints `Soup`. Asking for the third prints `No item here.`
+
+- Use `if let item = items[position]` for one lookup or `if let count = u8(value)` for one conversion. Each evaluates its input once. The result exists only on success. Keep a final `else` for the other case. Ordinary indexing and conversions still stop on failure.
+- The compiler uses the same checked operations for both forms. A missing item cannot silently become the first item. An oversized number cannot wrap to a smaller one. Grouping a large decimal literal in parentheses now preserves its range.
+- [Six requests](tests/menu-cases.mjs) check the standalone server, CGI and the prebuilt Worker module locally. A missing item gets the app's reply. A negative or oversized position gets HTTP 400 before the app runs. The next valid request works. [List tests](tests/growable.mjs) compare native, WASI and browser behavior. [CLI tests](tests/cli.rs) cover scope, types and release builds.
+- Each check covers one operation. A failing argument still stops before that check. List edits remain strict. Next, let programs handle an edit that cannot be applied without changing the list.
+
 ## Tell an empty list from a damaged one
 
 Run `target/release/blasto examples/first-item.blasto` in the source preview after 0.4.0. A full list gives `Milk`. An empty one gives `Your list is empty.` A missing bracket gives `Check your list.`
@@ -89,7 +98,7 @@ Run `target/release/blasto examples/first-item.blasto` in the source preview aft
 - `if let` reads the complete list once. Use its name only on success. A required `else` handles damaged input, a type mismatch or a list over the decoder limits. The ordinary `let mut` form keeps its strict behavior. Both forms share the same reader.
 - [Stop a bad save](examples/check-list.blasto) with `fail` in `main`. A fixed message avoids echoing the input. `--save-as` keeps the output private until the process succeeds. These new forms stay outside automatic expression repair.
 - [Native, WASI and browser checks](tests/decode.mjs) distinguish a valid empty list from malformed data, reject a 1,025th item and read good data on the next call. [CLI tests](tests/cli.rs) check scope, type errors and a failed save after partial output.
-- The fallback covers decoding only. It cannot recover from a bad index, a failed expression that prepared the text or an input rejected before `main` runs. Next, distinguish reasons for a failed read without exposing the original input.
+- A check on the decoder covers decoding only. The example uses a second check for the first item. The program cannot recover from a failed expression that prepared the text or an input rejected before `main` runs. Next, distinguish reasons for a failed read without exposing the original input.
 
 ## Use a real file with the pantry program
 

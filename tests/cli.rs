@@ -1140,6 +1140,87 @@ fn main(saved: str) {
 }
 
 #[test]
+fn if_let_looks_up_fixed_items_and_keeps_a_record_after_removal() {
+    let work = Work::new();
+    let source = r#"record Item { name: str }
+fn pick(index: u32) -> str !pure {
+    let names = ["Tea", "Milk"];
+    let view = names;
+    if let name = view[index] { name } else { "Missing" }
+}
+test pick(0) == "Tea"
+test pick(2) == "Missing"
+fn main() {
+    let mut cart: [Item] = [];
+    cart.push(Item(name: pick(1)));
+    let view = cart;
+    let item = "Empty";
+    if let item = view[0] {
+        cart.remove(0);
+        print(item.name)
+    } else {
+        fail("Expected milk.");
+    }
+    if let item = cart[0] { print(item.name) } else { print(item) }
+    print(item)
+}"#;
+    fs::write(work.0.join("pick.blasto"), source).unwrap();
+    work.ok(&["test", "pick.blasto"]);
+    assert_eq!(work.ok(&["pick.blasto"]), "Milk\nEmpty\nEmpty\n");
+}
+
+#[test]
+fn if_let_conversions_do_not_truncate_numbers_in_release() {
+    let work = Work::new();
+    let source = r#"fn seats(n: i64) -> u8 !pure {
+    if let count = u8(n) { count } else { 0 }
+}
+fn main() {
+    print(seats(-1));
+    print(seats(255));
+    print(seats(257));
+    if let count = checked_u32(4294967295) {
+        print(count)
+    } else {
+        fail("Expected the largest u32.");
+    }
+    if let count = u32((4294967296)) { print(count) } else { print("Too many") }
+    print(u32((4294967295)));
+    if let n = i64((-(9223372036854775808))) { print(n) } else { fail("Expected the smallest i64."); }
+}"#;
+    fs::write(work.0.join("seats.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["run", "seats.blasto", "--release"]),
+        "0\n255\n0\n4294967295\nToo many\n4294967295\n-9223372036854775808\n"
+    );
+}
+
+#[test]
+fn if_let_inferred_values_are_immutable_and_local_to_success() {
+    let work = Work::new();
+    for statement in [
+        "if let mut x = names[0] {} else {}",
+        "if let mut x = u8(n) {} else {}",
+        "if let x = names[0] {}",
+        "if let x = u8(n) {} else if false {}",
+        "if let x = names[0] { x = 3; } else {}",
+        "if let x = u8(n) { x = 3; } else {}",
+        "if let x = names[0] {} else { print(x) }",
+        "if let x = u8(n) {} else {} print(x)",
+        "if let x = names[u8(0)] {} else {}",
+        "if let x = n[0] {} else {}",
+        "if let x = u8(names) {} else {}",
+        "if let x = n {} else {}",
+        "if let x = lookup() {} else {}",
+    ] {
+        let source = format!("fn main(n: u32) {{ let names = [1, 2]; {statement} }}");
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        assert!(!result.status.success(), "{statement}");
+    }
+}
+
+#[test]
 fn if_let_checks_both_branches_and_restricts_fail_to_main() {
     let work = Work::new();
     let file = "bad.blasto";

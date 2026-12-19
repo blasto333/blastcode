@@ -3,13 +3,14 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { registerHooks } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { menuCases } from '../../tests/menu-cases.mjs'
 import { spawnSync } from 'node:child_process'
 
 // Node normally tries to link the WASI imports itself. Model Wrangler's static
 // .wasm import just for this file, then run the compiler-generated Worker as-is.
-async function loadWorker() {
-  const wasm = new URL('./build/program.wasm', import.meta.url).href
+async function loadWorker(entry = new URL('./build/worker.mjs', import.meta.url)) {
+  const wasm = new URL('program.wasm', entry).href
   const hooks = registerHooks({
     load(url, context, next) {
       if (url !== wasm) return next(url, context)
@@ -21,7 +22,7 @@ async function loadWorker() {
     },
   })
   try {
-    const worker = await import('./build/worker.mjs')
+    const worker = await import(entry.href)
     assert.equal(worker.default.fetch, worker.handle)
     return worker.default
   } finally {
@@ -55,6 +56,31 @@ if (!local) {
     assert.equal(diagnostic.code, 'compile')
     assert.equal(diagnostic.line, 2)
     assert.deepEqual(readdirSync(cwd), ['bad.blasto'])
+
+    // Use the same requests as the standalone server, including a successful
+    // lookup after rejected input. No deployed Worker or web server is needed.
+    const menuFile = fileURLToPath(new URL('../menu.blasto', import.meta.url))
+    const cgi = process.platform === 'win32' ? 'menu.exe' : 'menu.cgi'
+    for (const [target, out] of [['worker', 'menu-worker'], ['cgi', cgi]]) {
+      const built = spawnSync(cli, ['build', menuFile, '--emit=' + target, '--release', '-o', out],
+        { cwd, encoding: 'utf8', timeout: 60000 })
+      assert.equal(built.status, 0, built.stderr)
+    }
+    const menuWorker = await loadWorker(pathToFileURL(join(cwd, 'menu-worker', 'worker.mjs')))
+    for (const [position, status, body] of menuCases) {
+      const query = 'position=' + position
+      const response = await menuWorker.fetch(new Request('https://example.test/menu?' + query))
+      assert.equal(response.status, status)
+      assert.deepEqual(await response.json(), body)
+      const result = spawnSync(join(cwd, cgi), [], {
+        cwd, encoding: 'utf8', timeout: 5000,
+        env: { REQUEST_METHOD: 'GET', PATH_INFO: '/menu', QUERY_STRING: query },
+      })
+      assert.equal(result.status, 0, result.stderr)
+      const [headers, json] = result.stdout.split('\r\n\r\n')
+      assert.ok(headers.startsWith('Status: ' + status + ' '), headers)
+      assert.deepEqual(JSON.parse(json), body)
+    }
   } finally {
     rmSync(cwd, { recursive: true, force: true })
   }
