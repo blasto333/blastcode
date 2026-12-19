@@ -492,6 +492,11 @@ fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
     let file = "none.blasto";
     fs::write(work.0.join(file), "fn main(){}").unwrap();
     for args in [
+        vec!["serve", file, "--watch-ms"],
+        vec!["serve", file, "--watch-ms", "+1"],
+        vec!["serve", file, "--watch-ms", "0"],
+        vec!["serve", file, "--watch-ms", "3", "--watch-ms", "4"],
+        vec!["build", file, "--watch-ms", "3"],
         vec!["serve", file, "--port", "65536"],
         vec!["serve", file, "--port", "0", "--port", "1"],
         vec!["build", file, "--emit=server", "--target", "wasm32-wasip1"],
@@ -715,7 +720,7 @@ echo "$*" >> calls
 echo private-status-output >&2
 echo private-status-output
 [ "$*" = "auth status --hostname github.com" ] || exit 11
-[ -z "$GH_TOKEN$GITHUB_TOKEN$OPENAI_API_KEY$BLASTO_REMOTE_KEY$GH_DEBUG" ] || exit 12
+[ -z "$GH_TOKEN$GITHUB_TOKEN$OPENAI_API_KEY$BLASTO_REMOTE_KEY$BLASTO_ALERT_TOKEN$GH_DEBUG" ] || exit 12
 [ -f logged-in ]
 "#,
     )
@@ -729,6 +734,7 @@ echo private-status-output
             .env("GITHUB_TOKEN", "fixture")
             .env("OPENAI_API_KEY", "fixture")
             .env("BLASTO_REMOTE_KEY", "fixture")
+            .env("BLASTO_ALERT_TOKEN", "fixture")
             .env("GH_DEBUG", "api")
             .args(["connect", "github"])
             .output()

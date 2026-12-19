@@ -20,11 +20,18 @@ async function serve(file, standalone, check) {
     execFileSync(cli, ['build', file, '--emit=server', '--release', '-o', binary],
       { cwd, stdio: 'inherit', timeout: 150000 })
   }
-  const args = standalone ? ['--port', '0'] : ['serve', file, '--port', '0']
+  if (standalone) {
+    for (const flags of [['--watch-ms', '+1'], ['--watch-ms', '0'], ['--watch-ms', '5', '--watch-ms', '6']]) {
+      assert.throws(() => execFileSync(binary, flags, { cwd, timeout: 2500, stdio: 'pipe' }), { status: 1 })
+    }
+  }
+  const args = standalone ? ['--watch-ms', '500', '--port', '0'] : ['serve', file, '--port', '0']
   const child = spawn(standalone ? binary : cli, args, {
-    cwd, detached: grouped, stdio: ['ignore', 'pipe', 'inherit'],
+    cwd, detached: grouped, stdio: ['ignore', 'pipe', standalone ? 'pipe' : 'inherit'],
     env: standalone ? { PATH: '', SystemRoot: process.env.SystemRoot } : { ...process.env, TMPDIR: cwd, TEMP: cwd, TMP: cwd },
   })
+  let log = ''
+  child.stderr?.setEncoding('utf8').on('data', chunk => { log += chunk })
   const closed = once(child, 'close')
   const output = createInterface({ input: child.stdout })
   try {
@@ -61,6 +68,7 @@ async function serve(file, standalone, check) {
     }
     await closed
   }
+  return log
 }
 
 try {
@@ -90,13 +98,31 @@ try {
 
   writeFileSync(join(cwd, 'custom.blasto'), `@GET "/double"
 fn twice(n: u8) -> u8 !pure { n * 2 }
+@GET "/triple"
+fn triple(n: u8) -> u8 !pure { n * 3 }
 fn main() {}
 `)
-  await serve('custom.blasto', true, async request => {
+  const log = await serve('custom.blasto', true, async request => {
     await request('/double?n=7', 200, { result: 14 })
+    await request('/private-name?secret=value', 404)
+    await request('/double?n=128', 500)
     await request('/double?n=128', 500)
     await request('/double?n=127', 200, { result: 254 })
+    await request('/double?n=128', 500)
+    await request('/triple?n=255', 500)
+    for (let i = 0; i < 3; i++) await request('/double?n=128', 500)
+    await request('/double?n=secret', 400)
+    for (let i = 0; i < 3; i++) await request('/double?n=128', 500)
+    for (let i = 0; i < 5; i++) await request('/double?n=128', 500)
+    await request('/double?n=3', 200, { result: 6 })
   })
+  const panic = { schema: 'blasto.watch.v1', event: 'panic', handler: 'twice' }
+  const repeated = { ...panic, event: 'repeated_500', count: 3 }
+  // No query values, request paths or Rust panic details may reach stderr.
+  assert.deepEqual(log.trim().split(/\r?\n/).map(line => JSON.parse(line)), [
+    panic, panic, panic, { ...panic, handler: 'triple' }, panic, panic, repeated, panic,
+    panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
+  ])
   console.log('HTTP checks passed, including 606 prices, query validation and overflow recovery.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })

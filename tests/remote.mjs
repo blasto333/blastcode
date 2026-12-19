@@ -83,7 +83,7 @@ const remote = provider => ['--remote', provider, '--model', 'demo']
 
 function run(args, { failure, call, missing } = {}) {
   const env = { PATH: cwd + ':' + process.env.PATH, HOME: process.env.HOME, ...keys,
-    BLASTO_REMOTE_KEY: 'fixture-key-ambient', PRIVATE: 'PRIVATE' }
+    BLASTO_REMOTE_KEY: 'fixture-key-ambient', BLASTO_ALERT_TOKEN: 'fixture-key-alert', PRIVATE: 'PRIVATE' }
   for (const name of ['RUSTUP_HOME', 'CARGO_HOME', 'RUSTUP_TOOLCHAIN']) {
     if (process.env[name]) env[name] = process.env[name]
   }

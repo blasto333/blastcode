@@ -23,6 +23,8 @@ Imagine your ticket app saves three seats for three guests. It forgot the guide.
 
 A **pull request (PR)** is a proposed change on GitHub. In this example, the owner asks for help and Blasto opens a draft after the tests pass. You can read the change, ask for edits or close it. Merging puts the fix into the project. You choose when to release it.
 
+**Latest development checkout only.** [Reproduce the missing seat from a browser test](examples/browser-repair/) or [save a server alert for review](examples/alerts/). Both examples work offline. Neither can deploy a change.
+
 ## Get Blasto
 
 - **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.

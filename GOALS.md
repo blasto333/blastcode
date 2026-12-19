@@ -22,6 +22,8 @@ Tests can miss mistakes. A model might return `15` for every cart. A test for an
 
 Every pull request runs five Blasto examples on native code and WebAssembly. If a calculation Blasto can repair fails on `main`, the report links to the [owner’s repair action](docs/GITHUB_ACTIONS.md#from-ci-to-a-reviewed-fix). When the owner requests a fix, the model can propose a calculation. The original tests stay in place. When the owner chooses **Try a fix**, a verified correction to a real failure goes to a draft pull request by default. Blasto double-checks the fix without calling the model again. The original failure stays visible. [Try a saved fix on a local server](docs/language/web.md#try-a-fix-on-your-computer) with a separate opt-in. You choose when to test it with a few requests, use it for every request to that route or switch back. The experiment is limited to your computer. Changes to payments, login and permissions need human approval.
 
+What if a test in Chrome finds the mistake first? In the latest development checkout you can [turn a wrong seat count into a test](examples/browser-repair/) and check a fix on a copy. You can also [collect a server alert](examples/alerts/) without saving anyone’s request. An alert tells you where to look. A test tells Blasto what the right answer should be.
+
 ## How Blasto helps AI write faster code
 
 Suppose the cashier sees ten results, but the app sorts every matching product first. Could it keep only the ten best matches while it searches?

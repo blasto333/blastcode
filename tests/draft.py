@@ -19,7 +19,7 @@ BRANCH = "refs/heads/blasto-repair/"
 def fake_api():
     # No real token, HTTP client or network service is involved.
     assert sys.argv[1:4] == ["api", "--hostname", "github.com"]
-    assert not any(k in os.environ for k in ("GH_TOKEN", "GITHUB_TOKEN", "OPENAI_API_KEY"))
+    assert not any(k in os.environ for k in ("GH_TOKEN", "GITHUB_TOKEN", "OPENAI_API_KEY", "BLASTO_ALERT_TOKEN"))
     state = json.loads(Path("mock.json").read_text())
     endpoint = sys.argv[4].removeprefix("repos/" + REPO + "/")
     payload = json.load(sys.stdin) if len(sys.argv) > 5 else None
@@ -162,7 +162,7 @@ def run(cli, folder):
            if key in os.environ}
     env.setdefault("RUSTUP_HOME", str(Path.home() / ".rustup"))
     env.update(HOME=str(folder), PATH=f"{folder}:{os.environ['PATH']}", GIT_CONFIG_NOSYSTEM="1",
-               GIT_ALLOW_PROTOCOL="", OPENAI_API_KEY="fixture", GH_TOKEN="fixture")
+               GIT_ALLOW_PROTOCOL="", OPENAI_API_KEY="fixture", GH_TOKEN="fixture", BLASTO_ALERT_TOKEN="fixture")
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=folder, env=env, text=True).strip()

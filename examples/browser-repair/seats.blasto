@@ -1,0 +1,7 @@
+@GET "/seats"
+fn seats(guests: u32, staff: u32) -> u32 !pure {
+    guests
+}
+
+test seats(2, 0) == 2
+fn main() { print(seats(3, 1)) }

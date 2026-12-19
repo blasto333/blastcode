@@ -125,6 +125,12 @@ The same local and hosted provider options as `fix` are available. Only the func
 - With a reply or model, `--json` returns `ok`, `schema`, `id`, `rev`, `suggestions`, `model_called` and `applied` set to false. Each suggestion is an unfinished test. Choose the expected answer from the requirements. Never use the program’s current output as the answer.
 - Check `scope` for a wrong helper, `stale` for changed source, `reply` for malformed saved data, `inputs` for invalid arguments and `no_new_inputs` for repeats.
 
+## Check a browser failure
+
+**Latest development checkout only.** Three guests and a guide need four seats. A browser test sees three. The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and tries them on a copy of the program. Keep page contents, addresses and logs out of the report.
+
+Both native and WebAssembly builds must give the same wrong answer. The example checks a saved reply offline and writes a separate candidate. Only choosing `--model` requests a new suggestion. Review the change and run the original browser test against the candidate. Your source and tests stay in place.
+
 ## For agents
 
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.

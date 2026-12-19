@@ -99,6 +99,14 @@ The [terminal trial](docs/language/web.md#try-a-fix-on-your-computer) is a post-
 
 The [Linux terminal tests](tests/hotfix.py) use a real pseudo-terminal, local HTTP requests and saved replies. They cover an extra test catching a shortcut, invalid requests, unrelated routes, the twentieth request, early promotion, manual rollback and an overflow after promotion. The original can still be wrong, and a successful response can be wrong too. Keep this out of production. This trial neither deploys a patch nor makes a model request.
 
+## From a failure to a test
+
+**Latest development checkout only.** Native servers can report a panic, three consecutive HTTP 500 replies or a slow calculation on stderr with `--watch-ms`. This is opt-in. The server needs no model, Node.js or network exporter. Dispatch timing excludes network time. Each handler emits at most ten reports of each kind per one-minute window. [Alert intake](examples/alerts/) runs separately on Linux or macOS with Node.js 22+. It accepts one operator-selected service, handler and exact revision. It stores up to three incident files per mapping. Production webhooks need an external HTTPS proxy and a private bearer token.
+
+The [browser example](examples/browser-repair/) works on a disposable copy. It needs the same numeric error on both targets. A separate candidate must pass the original browser check before anyone accepts it. The default checks use a saved reply. The optional local model receives only a repair request. Neither example changes the deployed application.
+
+Verified with synthetic local OTLP, New Relic and Datadog requests, replay and rejection checks, a watched standalone server and a local hotfix trial. In headless Chromium the original button returned three seats and the candidate returned four. CI runs the offline bridge checks without a browser. Real vendor accounts and a production proxy remain untested.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.

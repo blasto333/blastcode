@@ -1,0 +1,3 @@
+{"schema":"blasto.watch.v1","event":"panic","handler":"seats"}
+{"schema":"blasto.watch.v1","event":"repeated_500","handler":"seats","count":3}
+{"schema":"blasto.watch.v1","event":"slow","handler":"seats","elapsed_us":500001,"budget_ms":500}

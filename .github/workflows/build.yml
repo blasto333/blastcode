@@ -104,6 +104,11 @@ jobs:
           node tests/serve.mjs "$CLI"
           rustfmt --edition 2021 --check src/hotfix.rs.template
           python3 tests/hotfix.py "$CLI"
+      - name: Check local alerts and saved browser repairs
+        if: runner.os == 'Linux'
+        run: |
+          python3 examples/alerts/test-intake.py "$CLI"
+          python3 examples/browser-repair/test-browser-repair.py "$CLI"
       - name: Build and test website demos and language documentation
         if: runner.os == 'Linux'
         run: |

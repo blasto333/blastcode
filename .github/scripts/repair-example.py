@@ -34,6 +34,8 @@ def require(ok, message):
 
 def run(*args):
     env = os.environ.copy()
+    for key in ("BLASTO_ALERT_TOKEN", "BLASTO_REMOTE_KEY", "GH_TOKEN", "GITHUB_TOKEN"):
+        env.pop(key, None)
     selected = args[args.index("--remote") + 1] if "--remote" in args else None
     for name in HOSTED:
         if name != selected:

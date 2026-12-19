@@ -75,6 +75,8 @@ def server(cli, replacement=None):
         reply.write_bytes(proposal)
         cmd = [cli, "serve", source, "--live-hotfix", "--function", "seats",
                "--reply", reply, "--hidden-tests", extra, "--port", "0"]
+        if replacement:
+            cmd.extend(["--watch-ms", "500"])
         master, slave = pty.openpty()
         try:
             with subprocess.Popen(cmd, cwd=root, stdin=slave, stderr=slave,
@@ -145,7 +147,10 @@ def exercise(cli, overflow):
         if overflow:
             check(REPORT, 3)
             check("/seats?guests=255&staff=1", 255)
-            read_until(terminal, b"Automatic rollback.")
+            log = read_until(terminal, b"Automatic rollback.")
+            events = [json.loads(line) for line in log.splitlines() if line.startswith(b"{")]
+            assert events == [{"schema": "blasto.watch.v1", "event": "panic", "handler": "seats"}]
+            assert b"panicked at" not in log and b"guests=" not in log
         else:
             command("rollback", b"Rolled back.")
         for _ in range(20):
