@@ -44,6 +44,7 @@ jobs:
       - name: Check and build
         run: |
           cargo fmt --all -- --check
+          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
           cargo package --locked --offline
@@ -65,9 +66,11 @@ jobs:
       - name: Compare PHP, native Blasto and WebAssembly pricing results
         if: runner.os == 'Linux'
         run: python3 examples/migration/compare.py --docker-php --blasto "$CLI"
-      - name: Check helper coverage and replay a saved repair on native and WASI builds
+      - name: Check coverage, small inputs and a saved repair on native and WASI builds
         if: runner.os == 'Linux'
-        run: node tests/repair.mjs "$CLI"
+        run: |
+          node tests/repair.mjs "$CLI"
+          node tests/explore.mjs "$CLI"
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |
