@@ -1,0 +1,13 @@
+/// Add one item to the groceries from standard input.
+fn add(saved: str, item: str) -> str !pure {
+    let mut cart: [str] = json.decode(saved);
+    cart.push(item);
+    json.encode(cart)
+}
+
+test add("[]", "Milk") == """["Milk"]"""
+test add("""["Milk"]""", "Bread") == """["Milk","Bread"]"""
+
+fn main(@stdin saved: str, item: str) {
+    print(add(saved, item))
+}

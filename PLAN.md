@@ -109,7 +109,8 @@ In the [browser example](examples/shopping/), add milk and bread, mark the milk 
 1. The current checkout can [walk through a fixed list](examples/affordable.blasto) and make decisions for each item. Test the same rules on native and WebAssembly.
 2. [Check off the second carton of milk](examples/groceries.blasto). A list of records can start empty. The [same operations](tests/growable.mjs) run as native code, a WASI program and a browser function. Test repeated names, item positions, size limits and a clean call after a failure.
 3. [Read yesterday’s list](examples/reload.blasto) with `json.decode` and add bread. Compare the [same saved text](tests/decode.mjs) on native, WASI and browser builds. Reject damaged data before returning a list.
-4. Separate the list rules from storage. Start with one explicitly chosen local file. Report missing access and invalid data clearly. Check that an interrupted save leaves the prior list readable. Browser and server storage need their own adapters and permission checks.
+4. [Read a real file](examples/pantry.blasto) through `@stdin` on `main`. The shell chooses the input and a separate output file. [Match native and WASI](tests/streams.mjs) on repeated items, malformed input, UTF-8, line endings and byte limits.
+5. Save a separate copy with `blasto run --save-as`. Reject existing names and incomplete or oversized output. Test that an interrupted save leaves the prior list readable. Next, handle recovery inside the program before considering replacement of an existing file. Browser and server storage need their own adapters and permission checks.
 
 ### Language influences
 

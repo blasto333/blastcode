@@ -319,6 +319,15 @@ The declaration is `fn main(name: str, seats: u16, group: u16)`. The `--` separa
 
 Use UTF-8 text for `str`, lowercase `true` or `false` for `bool` and decimal digits for integers. Missing, extra or invalid arguments to a parameterized `main` cause exit status 2. A `str` helper can return a string literal or text from an input. The development checkout can also build new strings.
 
+### Read text from a pipe or file
+
+**Source preview after 0.4.0.** A command can pass text to your program through standard input. In `fn main(@stdin saved: str, item: str)`, the first parameter gets the incoming text. The second gets the item you type after the program name. See [add bread to a saved list](https://blasto.dev/docs/cli.md).
+
+- Mark a single `str` parameter of `main` with `@stdin`. Place it anywhere in the argument list. Helpers, tests and web handlers cannot read standard input.
+- Blasto checks the other arguments first. It reads until the sender closes the stream and keeps spaces and line breaks. Empty input gives an empty string.
+- Redirect a file or pipe text in. A terminal, invalid UTF-8, read error or more than 1 MiB of input stops the command before the body runs. No file path goes to Blasto through `@stdin`.
+- Keep files that read standard input out of automatic expression repair.
+
 ## Integers and evaluation
 
 Pack seven apples into bags of three. Division gives the number of full bags. The remainder gives the apples left over.
@@ -634,7 +643,8 @@ record  = "record" record_name "{" param { "," param } "}"
 record_name = name starting with an uppercase ASCII letter
 create  = record_name "(" field { "," field } ")"
 field   = name ":" expr
-main    = "fn" "main" "(" [ param { "," param } ] ")" block
+main    = "fn" "main" "(" [ input { "," input } ] ")" block
+input   = param | "@stdin" name ":" "str"
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
 helper  = signature "{" { statement } expr "}"
 signature = "fn" helper_name "(" [ param { "," param } ] ")" "->" type

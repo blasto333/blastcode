@@ -196,6 +196,12 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
             "expression edits do not support files with records",
         ));
     }
+    if code.reads_stdin {
+        return Err(Failure::new(
+            "scope",
+            "expression edits do not support files that read standard input",
+        ));
+    }
     if code.has_loops || code.has_mutation {
         return Err(Failure::new(
             "scope",

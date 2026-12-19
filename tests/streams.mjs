@@ -1,0 +1,68 @@
+// Each launch reads a new stream, including any newline from the last run.
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const cli = resolve(process.argv[2])
+const cwd = mkdtempSync(join(tmpdir(), 'blasto streams-'))
+const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
+const pantry = fileURLToPath(new URL('../examples/pantry.blasto', import.meta.url))
+const input = join(cwd, 'in')
+const output = join(cwd, 'out')
+
+function build(source, name, wasm) {
+  const program = join(cwd, name + (wasm ? '.wasm' : process.platform === 'win32' ? '.exe' : ''))
+  const target = wasm ? ['--target', 'wasm32-wasip1'] : []
+  execFileSync(cli, ['build', source, '--release', ...target, '-o', program], { cwd, timeout: 60000 })
+  const [cmd, ...prefix] = wasm ? [process.execPath, '--no-warnings', wasi, program] : [program]
+  return (data, args = [], failure) => {
+    // Use real files so WASI cannot stall on a pipe during the 1 MiB check.
+    writeFileSync(input, data)
+    const stdin = openSync(input, 'r')
+    const stdout = openSync(output, 'w')
+    try {
+      const result = spawnSync(cmd, [...prefix, ...args], {
+        cwd, timeout: 10000, stdio: [stdin, stdout, 'pipe'], encoding: 'utf8',
+      })
+      if (result.error) throw result.error
+      if (failure) {
+        assert.ok(result.status > 0, result.stderr)
+        assert.match(result.stderr, failure)
+        assert.doesNotMatch(result.stderr, /private-cart/)
+      } else {
+        assert.equal(result.status, 0, result.stderr)
+      }
+    } finally {
+      closeSync(stdin)
+      closeSync(stdout)
+    }
+    const bytes = readFileSync(output)
+    if (failure) assert.equal(bytes.length, 0)
+    return bytes
+  }
+}
+
+try {
+  writeFileSync(join(cwd, 'echo.blasto'), 'fn main(@stdin text: str) { print(text) }')
+  const exact = 'é'.repeat(512 * 1024)
+  for (const wasm of [false, true]) {
+    const echo = build('echo.blasto', 'echo', wasm)
+    for (const text of ['', '  Café\r\n🍵\0  \n', exact]) {
+      assert.ok(echo(text).equals(Buffer.from(text + '\n')), 'preserve every input byte before the print newline')
+    }
+    echo(exact + 'x', [], /standard input/)
+    echo(Buffer.concat([Buffer.from('private-cart'), Buffer.of(0xff)]), [], /standard input/)
+
+    const add = build(pantry, 'pantry', wasm)
+    const saved = add('[]', ['Milk'])
+    assert.equal(saved.toString(), '["Milk"]\n')
+    assert.equal(add(saved, ['Milk']).toString(), '["Milk","Milk"]\n')
+    add('["private-cart",', ['Milk'], /invalid JSON list/)
+  }
+  console.log('Native and WASI programs preserve text, enforce input limits and reopen the saved list.')
+} finally {
+  rmSync(cwd, { recursive: true, force: true })
+}
