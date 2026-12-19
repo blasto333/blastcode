@@ -12,6 +12,7 @@ The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. T
 
 - [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
 - [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a chosen local or hosted model, or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
+- [Test the project examples on GitHub](docs/GITHUB_ACTIONS.md) through an owner-only manual workflow. A separate choice enables one repair attempt after a failed test. The default is a runner-local Qwen model, with optional Anthropic, OpenAI or Gemini access through the `blasto-models` environment. Verify the temporary copy and offer a patch for review. Keep real regressions red.
 - [Fill a missing calculation](docs/language/generation.md) with `blasto generate`. Mark one expression `?body`, supply expected answers and verify the result before inserting it.
 - [Import one typed PHP function](docs/language/migration.md). The compiler reads a small subset of PHP as text. Unsupported code produces an error.
 - [Build a Cloudflare Worker](docs/language/worker.md) with `--emit=worker`. Use one file for a native server, WebAssembly command and local Worker. The [cart example](examples/migration/) reuses an imported PHP calculation.
@@ -151,7 +152,7 @@ A wrapper can enforce correct use of a C API. It cannot guarantee the library's 
 
 ## 5. Generation and automatic repair
 
-The preview supports one requested generation or repair at a time. `blasto fix` makes at most one model request, with a 60-second timeout and a 64 KiB request and response limit. Tests use saved answers, simulated local servers and mocked hosted responses. Extra tests are validated before any request and checked on both targets before a repair can be applied. A working protocol does not establish model accuracy. The steps below describe a future service.
+The preview supports one requested generation or repair at a time. `blasto fix` makes at most one model request, with a 60-second timeout and a 64 KiB request and response limit. Tests use saved answers, simulated local servers and mocked hosted responses. Extra tests are validated before any request and checked on both targets before a repair can be applied. A working protocol does not establish model accuracy. The manual [example workflow](.github/workflows/repair.yml) uses this interface on public test cases. The steps below describe a future service.
 
 Add **Watch** to run checks on changes and repair reproducible failures. Keep **Infer** separate as an optional runtime call with an explicit permission, typed output validation, timeout, budget and error path. Ordinary binaries work without model access.
 

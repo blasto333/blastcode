@@ -19,6 +19,8 @@ You can also [check a saved suggestion inside Docker](docs/language/sdk.md#check
 
 Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. We want the same care for larger changes, with a way to restore the last working version if a problem appears.
 
+We also use Blasto to check its own examples. The [manual GitHub action](docs/GITHUB_ACTIONS.md) tests the code first. When the owner requests a fix, the model can propose a calculation. The original tests stay in place. A patch goes to review, and a real failure remains visible until someone fixes it.
+
 ## How Blasto helps AI write faster code
 
 Suppose the cashier sees ten results, but the app sorts every matching product first. Could it keep only the ten best matches while it searches?

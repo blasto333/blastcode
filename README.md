@@ -122,6 +122,8 @@ The command prints editable Blasto code. The [comparison](examples/migration/) c
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) adds `5 + 3` and returns $8. A test catches the mistake.
 
+To run the examples on GitHub, follow the [Actions setup guide](docs/GITHUB_ACTIONS.md). The repository owner can ask for one verified patch. Tests alone need no model or API key.
+
 To try a correction **offline**, install Node.js 22 or newer and add Rust’s WebAssembly target once. Then use the saved reply. No model is needed.
 
 ```sh

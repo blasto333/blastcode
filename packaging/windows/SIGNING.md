@@ -4,6 +4,33 @@ The manual [Windows signing workflow](../../.github/workflows/windows-sign.yml) 
 
 **Signed files expose the publisher's certificate details**, including the individual's name and location. Uploading a workflow artifact to this public repository can make that information public before a release. Review the certificate subject and accept that disclosure before approving signing. Keep identity records out of GitHub.
 
+## Connect an existing Public Trust profile
+
+**Already verified? Start here.** In [Azure](https://portal.azure.com/), open **Artifact Signing Accounts → your account → Certificate profiles**. Look for an **Active** profile of type **Public Trust**. If only the identity is complete, create a Public Trust certificate profile from that identity. Keep using the individual Blasto identity. Skip the initial verification steps below.
+
+1. Protect the [GitHub signing environment](https://github.com/blasto333/blasto/settings/environments) using [the settings below](#protect-github-access) before granting Azure access.
+2. Open **Microsoft Entra ID → App registrations**. Select your dedicated Blasto app. If needed, select **New registration**, enter `Blasto Windows signing`, choose **Single tenant**, leave the redirect URI empty and select **Register**. Keep the app separate from other products.
+3. In that app, open **Certificates & secrets → Federated credentials → Add credential → Other issuer**. Copy the issuer, subject and audience from [Protect GitHub access](#protect-github-access). Name the credential `blasto-main-signing`. OIDC lets GitHub request short-lived access during an approved job.
+4. In the Azure signing account, select the **certificate profile**. In **Access control (IAM) → Add role assignment**, select **Artifact Signing Certificate Profile Signer**. Choose **User, group, or service principal** and select the Blasto app. Review the [profile scope](https://learn.microsoft.com/azure/artifact-signing/tutorial-assign-roles) before assigning. Grant signing access only to the selected profile.
+5. Fill in the six variables and one secret under **GitHub → Settings → Environments → blasto-windows-signing**. Never share a private key, PFX or identity document. Keep [the example test action](../../docs/GITHUB_ACTIONS.md) separate from signing.
+
+### Find the account and endpoint
+
+On the signing account’s **Overview** page, copy the account name from the page title, the **Subscription ID** and the **Account URI**. The endpoint depends on the signing account’s [Azure region](https://learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations). For example, East US uses `https://eus.codesigning.azure.net`.
+
+If the portal hides a field, open **Azure Cloud Shell → Bash** in the correct subscription. These two lookups only read account information. Azure CLI may offer to install the [Artifact Signing extension](https://learn.microsoft.com/cli/azure/artifact-signing).
+
+```sh
+az account show --query '{name:name,subscription:id,tenant:tenantId}' -o table
+az artifact-signing list --query '[].{account:name,group:resourceGroup,region:location,endpoint:accountUri}' -o table
+```
+
+Pick the row for your project. To list active profiles, replace the two placeholders with the group and account from that row.
+
+```sh
+az artifact-signing certificate-profile list -g YOUR_GROUP --account-name YOUR_ACCOUNT --query "[?profileType=='PublicTrust' && status=='Active'].{profile:name,status:status}" -o table
+```
+
 ## Set up Azure Artifact Signing
 
 An independent maintainer can sign under their own verified name. If the portal asks for formation documents, check which identity you selected. The organization and individual requests are separate. Check for an existing individual request before starting another. Keep identity documents private. A project contact page cannot replace the legal records Microsoft requests for an organization.
@@ -16,7 +43,7 @@ An independent maintainer can sign under their own verified name. If the portal 
 
 ## Protect GitHub access
 
-A repository administrator must configure **Settings → Environments → New environment** manually before enabling signing. Create `blasto-windows-signing`, enable **Required reviewers** with `blasto333`, and restrict deployment to the selected **branch** `main` only. Exclude tags and disable administrator bypass. If the sole reviewer initiates the run, leave **Prevent self-review** unchecked.
+Open **Settings → Environments** and choose `blasto-windows-signing`. Create it only if missing. Enable **Required reviewers** with `blasto333`, and restrict deployment to the selected **branch** `main` only. Exclude tags and disable administrator bypass. If the sole reviewer initiates the run, leave **Prevent self-review** unchecked.
 
 In the Entra app, add a federated credential using **Other issuer** with the exact values below. The [immutable subject](https://docs.github.com/actions/reference/security/oidc#immutable-subject-claims) includes both numeric IDs. The environment supplies the subject suffix, so GitHub enforces the branch restriction.
 
@@ -30,12 +57,12 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Variable | `AZURE_CLIENT_ID` | App registration's application ID |
-| Variable | `AZURE_TENANT_ID` | Entra directory ID |
-| Variable | `AZURE_SUBSCRIPTION_ID` | Subscription hosting the signing account |
-| Variable | `AZURE_SIGNING_ENDPOINT` | Regional HTTPS endpoint from the Artifact Signing account |
-| Variable | `AZURE_SIGNING_ACCOUNT` | Artifact Signing account name |
-| Variable | `AZURE_CERTIFICATE_PROFILE` | Release certificate profile name |
+| Variable | `AZURE_CLIENT_ID` | Entra app Overview → Application (client) ID |
+| Variable | `AZURE_TENANT_ID` | Entra app Overview → Directory (tenant) ID |
+| Variable | `AZURE_SUBSCRIPTION_ID` | Signing account Overview → Subscription ID |
+| Variable | `AZURE_SIGNING_ENDPOINT` | Signing account Overview → Account URI, HTTPS base address only |
+| Variable | `AZURE_SIGNING_ACCOUNT` | Signing account Overview → account name at the top |
+| Variable | `AZURE_CERTIFICATE_PROFILE` | Certificate profiles → active Public Trust profile → Name |
 | Secret | `AZURE_SIGNER_NAME` | Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
 
 ## Coordinated release

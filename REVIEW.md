@@ -53,6 +53,12 @@ The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.m
 
 [Extra tests](tests/hidden.mjs) stay outside the model request. A proposed calculation passed the three public shopping cart examples but failed for a cart with four items. Blasto refused to save it. Tests also cover a changed test file, invalid examples, and preservation of the original and its backup. The sample tests in GitHub are public. Real evaluation cases should be stored separately.
 
+## Owner-only example checks
+
+[GitHub Actions setup](docs/GITHUB_ACTIONS.md) describes the manual `Test Blasto examples` workflow. Only the repository owner can run the jobs on `main`. The workflow checks the original and rerun actors. Tests alone never request a key or model. A separate choice allows one proposal after a failure. Hosted credentials belong in `blasto-models`. The [Windows signing environment](packaging/windows/SIGNING.md#connect-an-existing-public-trust-profile) is separate.
+
+The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions in five examples on native and WASI. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The manual workflow, runner-local Qwen download and live provider calls still need an owner-run trial. Pull requests run fixture tests only. No automatic publication or merge is part of this workflow.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.

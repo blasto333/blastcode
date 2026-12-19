@@ -1,0 +1,119 @@
+name: Test Blasto examples
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Choose working examples or the deliberately broken cart
+        type: choice
+        options: [examples, cart-demo]
+        default: examples
+      fix:
+        description: Try a fix
+        type: boolean
+        default: false
+      provider:
+        description: Model for a failed test (runner uses Qwen, hosted APIs may charge)
+        type: choice
+        options: [runner, anthropic, openai, gemini]
+        default: runner
+      model_id:
+        description: Model ID (optional hosted override, never enter an API key)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+env:
+  RUSTUP_TOOLCHAIN: 1.88.0
+
+jobs:
+  owner:
+    # Both identities matter when someone re-runs another user's workflow.
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      candidate: ${{ steps.tests.outputs.candidate }}
+    steps:
+      - &source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - &build
+        name: Build the compiler with native and WASI support
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo build --release --locked --offline
+      - id: tests
+        name: Run both targets without a model
+        env:
+          SUITE: ${{ inputs.suite }}
+          TRY_FIX: ${{ inputs.fix }}
+        run: python3 .github/scripts/repair-example.py check "$SUITE"
+
+  runner:
+    needs: owner
+    if: >-
+      github.triggering_actor == 'blasto333' && inputs.fix && inputs.provider == 'runner' &&
+      needs.owner.outputs.candidate != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *source
+      - *node
+      - *build
+      - name: Ask Qwen on this runner
+        env:
+          EXAMPLE: ${{ needs.owner.outputs.candidate }}
+        run: bash .github/scripts/start-repair-model.sh python3 .github/scripts/repair-example.py runner "$EXAMPLE"
+      - &unchanged
+        name: Confirm the checkout stayed unchanged
+        if: always()
+        run: git diff --exit-code HEAD -- examples src tests
+      - &save
+        name: Save a verified patch for review
+        if: ${{ !cancelled() && hashFiles('target/repair-review/suggestion.patch') != '' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-repair
+          path: target/repair-review/
+          retention-days: 7
+          if-no-files-found: error
+
+  hosted:
+    needs: owner
+    if: >-
+      github.triggering_actor == 'blasto333' && inputs.fix &&
+      contains(fromJSON('["anthropic","openai","gemini"]'), inputs.provider) &&
+      needs.owner.outputs.candidate != ''
+    environment: blasto-models
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - *source
+      - *node
+      - *build
+      - name: Request one hosted suggestion and verify it locally
+        env:
+          EXAMPLE: ${{ needs.owner.outputs.candidate }}
+          PROVIDER: ${{ inputs.provider }}
+          MODEL_ID: ${{ inputs.model_id }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ inputs.provider == 'openai' && secrets.OPENAI_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ inputs.provider == 'anthropic' && secrets.ANTHROPIC_API_KEY || '' }}
+          GEMINI_API_KEY: ${{ inputs.provider == 'gemini' && secrets.GEMINI_API_KEY || '' }}
+        run: python3 .github/scripts/repair-example.py "$PROVIDER" "$EXAMPLE"
+      - *unchanged
+      - *save

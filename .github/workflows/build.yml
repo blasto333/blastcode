@@ -74,6 +74,7 @@ jobs:
           node tests/generate.mjs "$CLI"
           node tests/hidden.mjs "$CLI"
           node tests/remote.mjs "$CLI"
+          python3 .github/scripts/test-repair.py
       - name: Test the local Worker and benchmark harness
         if: runner.os == 'Linux'
         run: |

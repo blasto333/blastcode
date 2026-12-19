@@ -93,3 +93,28 @@ The program now prints `15`. Blasto saves an independent copy of the original in
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.
 
 The default server is Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server use `--provider openai` with `--model`. Its default port is `1234`. Use `--port` to change either port. Both local options connect to loopback. Use `--remote` separately for hosted access. Check whether your server forwards prompts before using private code. By default tests run compiled code on your computer. Use trusted programs and tools. The [Linux x64 SDK](https://blasto.dev/docs/sdk.md) adds `--isolate` for saved replies. This checks the proposal in Docker without contacting a model or saving any changes.
+
+## Run example tests on GitHub
+
+Only `blasto333` can start this workflow. It runs only on `main`.
+
+- Open [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml) and select **Run workflow**.
+- For tests only, choose `examples` and leave **Try a fix** unchecked, the default.
+- To try a repair, choose `cart-demo` and check **Try a fix**. Keep `runner` and leave **Model ID** blank to use Qwen on GitHub’s standard Linux runner.
+- Select **Run workflow** and open the results. For a verified fix, download **verified-repair** under **Artifacts**. The patch and report are public for seven days. Keep private data out of the examples.
+
+Blasto skips the model on test-only runs and when all tests pass. Otherwise it asks for at most one suggestion for the first eligible failure. Extra tests stay out of the prompt. Blasto tests a copy on the runner as native code and WebAssembly (WASI). It never edits the checkout, merges changes or publishes a release.
+
+Failures in `examples` still fail the run, even if a suggested patch passes. Only `cart-demo` can turn its intentional failure into a passing run with a verified fix.
+
+## Optional hosted models on GitHub
+
+Follow the [GitHub Actions setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) to restrict the [blasto-models environment](https://github.com/blasto333/blasto/settings/environments) to `main`. Save your provider’s API key as a secret. Never paste it into the workflow form.
+
+- `anthropic` (Claude) uses secret `ANTHROPIC_API_KEY` and variable `ANTHROPIC_MODEL`.
+- `openai` uses secret `OPENAI_API_KEY` and variable `OPENAI_MODEL`.
+- `gemini` uses secret `GEMINI_API_KEY` and variable `GEMINI_MODEL`.
+
+Leave **Model ID** blank to use the provider’s model variable. Enter an ID to override it for one run or if the variable is unset.
+
+Check **Try a fix** only with explicit permission to send the relevant code and failing test to that provider and incur possible charges. The runner option uses the standard Linux runner for this public repository.

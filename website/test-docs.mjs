@@ -14,6 +14,8 @@ const full = asset("llms-full.txt");
 assert.equal(asset("docs/language.md"), full);
 assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
 assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
+assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
+assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));
 for (const provider of ["openai", "anthropic", "gemini"]) {
   for (const page of ["index.html", "docs/fix.md"]) {
     assert.ok(asset(page).includes("--remote " + provider + " --model MODEL_ID"));
