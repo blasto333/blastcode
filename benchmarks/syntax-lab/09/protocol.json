@@ -1,0 +1,2567 @@
+{
+  "session": "09",
+  "shared": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "compiler_and_data": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-09",
+  "base": "main",
+  "scope": "Choice expressions only. Ordinary statements, checked bindings, tests, diagnostics for holes and runtime unchanged.",
+  "variants": {
+    "if": "stock compiler, existing if atom",
+    "ternary": "choice.patch in disposable export, below ||, right associative, same lazy Rust if lowering and result type"
+  },
+  "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M untuned, local",
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "runtime": "llama.cpp b8076, CPU 4 threads, 4096 context, one slot, no prompt cache",
+  "archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+  "seed": 42,
+  "temperature": 0,
+  "attempts": 1,
+  "max_tokens": {
+    "read": 64,
+    "write": 384,
+    "repair": 384
+  },
+  "order": "Read, write, repair. Contiguous pairs, if first for even zero-based index, ternary first otherwise. Fresh messages every time.",
+  "prompts": "plan.py plus existing named inputs and reading.txt for read. short-v3.txt minus test line for write and repair, changing only the choice example. No saved tests, outputs or intact solutions in requests. Canonical compact sorted UTF-8 JSON hashes.",
+  "spelling": {
+    "if": "if ok { \"On\" } else { \"Off\" }",
+    "ternary": "ok ? \"On\" : \"Off\""
+  },
+  "require": "Choose the result with a value expression like SPELLING. Only the selected branch runs. Use parentheses where needed. Do not include tests.",
+  "nested": " Nest one choice inside another in a single expression.",
+  "repair": "Repair the copy below. The compiler reports an unresolved expression hole at ?body. Return only the missing expression, without Markdown, explanation or any other edits.",
+  "selection": "Review existing open-model evaluation rows with ordinary value choices in assignment, print or helper result before scoring. Path-qualified IDs. 264 reading and 360 writing rows, 40 writing without source. Of 35 and 76 eligible, select 32 each for variety of conditions, value types, contexts and helpers. Repair reuses writing rows with all saved inputs. Exclude training files and exact source/task overlaps. Related public rows are exploratory, grouped by primary task family.",
+  "inlining": "No literal nested choices. Inline the total locals listed below equally in both variants. Score each exercise once. Nest scoreboard in the false arm and postage in both arms. Only the alternative needs extra grouping under arithmetic in carwash, bridge, matinee and postage.",
+  "inline": {
+    "blind-reading.json:carwash": [
+      "extra",
+      "price + extra"
+    ],
+    "fresh-reading.json:bridge": [
+      "toll",
+      "toll + 3"
+    ],
+    "mixed-reading.json:matinee": [
+      "price",
+      "tickets * price"
+    ],
+    "paired-reading.json:scoreboard": [
+      "winner",
+      "winner"
+    ],
+    "blind-writing.json:postage": [
+      "base",
+      "base + 3"
+    ]
+  },
+  "scoring": {
+    "all": "One independent attempt per cell. Missing, unsafe, truncated, incomplete and failed attempts stay failures. No compiler corrections or retries. Inspect each code reply before offline isolated checks. No removal of fences or prose. Strip surrounding whitespace on code only. Count lexical parenthesis pairs outside strings/comments in reading source and code replies including calls, and separately on joint successes.",
+    "read": "Raw text exactly equals expected, optionally followed by a single LF. Check printed output of both sources on both targets.",
+    "build": "Check succeeds and native Linux and WASI both build, independent of correctness. Report writing builds separately.",
+    "write": "Require complete program, requested value-expression spelling in result path (nested for postage), exact main names/types/order, required helper name/types/order/result, purity where required and actual called use as specified. No requested loops in selection. Require all saved argv on both targets with exit 0 and exact stdout including final LF. Check any inline tests on both targets and enforce no added tests.",
+    "repair": "Replace the same entire choice in both copies with ?body. Supply same task and diagnostic. Accept a single expression only, no comments, statements, declarations, extra arguments or edits outside the hole. Match protected prefix, suffix and unchanged tests. Apply write behavior and structure rules. Record byte-exact restoration after outer whitespace trim separately. Reject ambiguous or unsafe edits, invented defaults and removal of safeguards.",
+    "statistics": "Paired gains/losses and IDs, Wilson 95% intervals, two-sided exact sign test on discordant pairs, descriptive given family correlation. Divide total prompt and generated tokens including failures by successes."
+  },
+  "decision": "Block or defer on invalid comparison, inadequate data or safety problems. Keep if ternary loses net on any primary skill or misses 26/32 reading or writing. Otherwise require at least +3 net on one skill and no net losses, with gains across at least two families to repeat. Defer weaker mixed or flat results. Repeat qualifying result once using local untuned SmolLM2-1.7B-Instruct Q4_K_M (open-model/SMOL.md, decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33), same cases/settings, separate scores. Advance for independent confirmation only if direction replicates with no losses in skill totals, otherwise defer. No adoption or unseen-data claim.",
+  "files": {
+    "choice.patch": "004494ef24c1d5bd4db61b67d37a4242d282ed5da99ac8b5fdd298c149caefa3",
+    "plan.py": "a0fd95942cf4a4f7b10e669df3919d160e5a27c4c7ecdf2031b0a1e64878bc99",
+    "infer.py": "7b44245c6c3da5acedc251589ead7b9d900d3bdc0fb5cd6749ac8763629b5e5c",
+    "../../open-model/generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+    "../../open-model/contexts/short-v3.txt": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+    "../../open-model/contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d"
+  },
+  "exclusions": {
+    "cards-reading.json:scorecard": "inside checked binding",
+    "focus-reading.json:locker": "inside checked binding",
+    "mixed-reading.json:laundry": "same direct boolean to label shape as focus picnic",
+    "additional_writing_at_32_cap": [
+      "cards-writing.json:cinema",
+      "focus-writing.json:crane",
+      "focus-writing.json:sail",
+      "fresh-writing-v2/tasks.json:trios",
+      "header-writing.json:bikehire",
+      "labels-writing.json:oven",
+      "labels-writing.json:crate",
+      "labels-writing.json:garage",
+      "labels-writing.json:parcel",
+      "labels-writing.json:jacket",
+      "labels-writing.json:picnic",
+      "labels-writing.json:train",
+      "labels-writing.json:sale",
+      "labels-writing.json:shelf",
+      "labels-writing.json:photo",
+      "labels-writing.json:coupon",
+      "labels-writing.json:note",
+      "mixed-writing.json:paintmatch",
+      "mixed-writing.json:delivery",
+      "mixed-writing.json:streetside",
+      "mixed-writing.json:nickname",
+      "mixed-writing.json:fare",
+      "mixed-writing.json:bestlap",
+      "paired-writing.json:forecast",
+      "paired-writing.json:locker",
+      "paired-writing.json:response",
+      "paired-writing.json:bus",
+      "paired-writing.json:invitation",
+      "paired-writing.json:errand",
+      "paired-writing.json:shelf",
+      "paired-writing.json:receipt",
+      "paired-writing.json:substitute",
+      "paired-writing.json:stadium",
+      "paired-writing.json:handle",
+      "paired-writing.json:parcel",
+      "paired-writing.json:chores",
+      "paired-writing.json:caption",
+      "paired-writing.json:signoff",
+      "paired-writing.json:menu",
+      "paired-writing.json:cafe",
+      "text-transfer.json:parcel",
+      "text-transfer.json:route",
+      "text-transfer.json:audit",
+      "text-transfer.json:proof"
+    ]
+  },
+  "cases": [
+    {
+      "id": "blind-reading.json:carwash",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "e351f54c9e939c202c749a860a718f90b5112c15915e8c90da3fc2aeb66f8d0c",
+      "row_sha256": "8c5c9ec52a9d1da53b6e45eaeeb383e58d4077a41b7751a60e2fcbbc54e3ce0c",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "9",
+            "true"
+          ],
+          "14"
+        ]
+      ],
+      "render_sha256": {
+        "if": "82ba75b01be7302473a63271f28e3306b62f56d6d584ec741032b5cf28842c5e",
+        "ternary": "0552548364a5f566da304a1b081f11597a45715614d8e8d29610b6d5610dda0b"
+      }
+    },
+    {
+      "id": "blind-reading.json:screen",
+      "family": "arithmetic",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "eece7e9e3aa1f3ad8a85be3287deab704601affdbd69d5acc8c7b8892ac63ffc",
+      "row_sha256": "6407fdfb934eb86faea38809567c1b3669261a00f369ba4fbd8696fe0e110ee8",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "60"
+          ],
+          "50"
+        ]
+      ],
+      "render_sha256": {
+        "if": "eece7e9e3aa1f3ad8a85be3287deab704601affdbd69d5acc8c7b8892ac63ffc",
+        "ternary": "cf16cb8a4a5ddc2b1b958dfaa2cf92e23f760c17b1a0a2177b69705a7aaf7f34"
+      }
+    },
+    {
+      "id": "blind-reading.json:ticketdesk",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "0463fdd46f1100ebb9c84b774b909e7d62d4fcb27a627a34922b42cf76c5f82d",
+      "row_sha256": "2075f96725b2ef222624deeaadaa31729494e5d370c27db5bc031fee3c9e6ffe",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "10",
+            "12"
+          ],
+          "13"
+        ]
+      ],
+      "render_sha256": {
+        "if": "0463fdd46f1100ebb9c84b774b909e7d62d4fcb27a627a34922b42cf76c5f82d",
+        "ternary": "fe02525666ea1706111114c6c2dde465b82045d4a1cf7d3e327846b16915faf6"
+      }
+    },
+    {
+      "id": "blind-writing.json:stock",
+      "family": "arithmetic",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "29989310493a9dd6fad944a137babd88200207b2332318dfae1eb118447f209b",
+      "row_sha256": "114245c44c63b93fc1af0740ca5e8ced40bb1d4fff4b8f7a8d2296b0eb6f06eb",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "8",
+            "7"
+          ],
+          "1"
+        ],
+        [
+          [
+            "7",
+            "8"
+          ],
+          "0"
+        ],
+        [
+          [
+            "8",
+            "8"
+          ],
+          "0"
+        ],
+        [
+          [
+            "0",
+            "0"
+          ],
+          "0"
+        ],
+        [
+          [
+            "300",
+            "17"
+          ],
+          "283"
+        ]
+      ],
+      "render_sha256": {
+        "if": "29989310493a9dd6fad944a137babd88200207b2332318dfae1eb118447f209b",
+        "ternary": "c6ea0c6773347a066826f9cccc156b51b225633fe0d8e47b47a6f83ea0bdd454"
+      },
+      "broken_sha256": "5248a72ebc2aa2f219b1548c1dd59a8e5103440ebafcd0fe0826d3c1dcd07550"
+    },
+    {
+      "id": "blind-writing.json:postage",
+      "family": "price",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "9e50004108f5a56cf5b38129a08db0c6cc57a1e03b437fbc83ac4b59171b625c",
+      "row_sha256": "e2523d609b0788f060013d9bb834b9c4ba04b5890d2d2e8e02ed8ca44d6fcfe6",
+      "choices": 2,
+      "expected": [
+        [
+          [
+            "127",
+            "false"
+          ],
+          "4"
+        ],
+        [
+          [
+            "500",
+            "false"
+          ],
+          "4"
+        ],
+        [
+          [
+            "500",
+            "true"
+          ],
+          "7"
+        ],
+        [
+          [
+            "501",
+            "false"
+          ],
+          "7"
+        ],
+        [
+          [
+            "501",
+            "true"
+          ],
+          "10"
+        ],
+        [
+          [
+            "2040",
+            "true"
+          ],
+          "10"
+        ]
+      ],
+      "render_sha256": {
+        "if": "8106b155fb1104fa97c376a9d82458ab8e87a873972e3cd54fd91d4f51150e9d",
+        "ternary": "9690c8be703503d716a9e46a140d06b90e1bc268785a021dd67f87e4b7235dad"
+      },
+      "broken_sha256": "1494ceadb73e27354fbb843d6d14e8d0187a0eb883caee5be6bb36507db6491d"
+    },
+    {
+      "id": "blind-writing.json:admission",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "3c497cd007dc9c066269cd1dc5462dd658f750164c50e89b29b573cc7d3d06d0",
+      "row_sha256": "1bf55b0b70c0a124d79e0b0a2225fa0a7f8682e80589b70721be9e4f5d6b3180",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "15",
+            "false",
+            "true"
+          ],
+          "Decline"
+        ],
+        [
+          [
+            "16",
+            "false",
+            "true"
+          ],
+          "Admit"
+        ],
+        [
+          [
+            "45",
+            "false",
+            "false"
+          ],
+          "Decline"
+        ],
+        [
+          [
+            "12",
+            "true",
+            "true"
+          ],
+          "Admit"
+        ],
+        [
+          [
+            "12",
+            "true",
+            "false"
+          ],
+          "Decline"
+        ],
+        [
+          [
+            "19",
+            "true",
+            "true"
+          ],
+          "Admit"
+        ],
+        [
+          [
+            "17",
+            "true",
+            "false"
+          ],
+          "Decline"
+        ]
+      ],
+      "render_sha256": {
+        "if": "3c497cd007dc9c066269cd1dc5462dd658f750164c50e89b29b573cc7d3d06d0",
+        "ternary": "ed197600469d014c5e29d199fa75357a4624a7c06450accfa4c6fed9379b9cf6"
+      },
+      "broken_sha256": "fc9850aa0f4a4371f87b0a3d132ad7d5b7d8b3d65be8f9459225b4e8beaf6f34"
+    },
+    {
+      "id": "blind-writing.json:photo",
+      "family": "text",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "4bc026ed2b0856055440884a6ff8c46cdc348ab9ffb1717d1525a5fdede341b5",
+      "row_sha256": "a0663914420995278e8b128c401ae984b5cc551ffa61237e38cca325348557d1",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "map.png"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "PORTRAIT.JpG"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "logo.PNG"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "1.jpg.bak"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "xjpeg"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "plainjpg"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "a.jpeg"
+          ],
+          "Other"
+        ]
+      ],
+      "render_sha256": {
+        "if": "4bc026ed2b0856055440884a6ff8c46cdc348ab9ffb1717d1525a5fdede341b5",
+        "ternary": "618c4eb6f894558307b0aff7c91f49740f3de918ff44708ccd55be1ab416c1e1"
+      },
+      "broken_sha256": "00bbd11d80c856a0e79eac1960fd6051dc6bf3a596a116af1078442ea51c6d48"
+    },
+    {
+      "id": "cards-reading.json:laundry",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "ad4e6881b17f0cae8140ca0442afc835bdddd3c2b4550c778ac999aa0574c272",
+      "row_sha256": "965b5083e779dae42b1dbeef3731736d960370b96a797b4465b8e8c7092d917f",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "13"
+          ],
+          "One sock left"
+        ]
+      ],
+      "render_sha256": {
+        "if": "ad4e6881b17f0cae8140ca0442afc835bdddd3c2b4550c778ac999aa0574c272",
+        "ternary": "24423e88907fdf8373071048f66dbc452e5e98838acd9ab323de32e929d2f091"
+      }
+    },
+    {
+      "id": "cards-reading.json:cinema",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "15465c49d08068cec89042460830f5891228e0eef561a294c7d028a13263f52e",
+      "row_sha256": "2e873526be01f07a523a6557ae3b9dedf22f94c3ce110ea6df1ae4e30fc3486b",
+      "choices": 2,
+      "expected": [
+        [
+          [
+            "11",
+            "2"
+          ],
+          "Child\n8"
+        ]
+      ],
+      "render_sha256": {
+        "if": "15465c49d08068cec89042460830f5891228e0eef561a294c7d028a13263f52e",
+        "ternary": "00b549a7163c5a5b3e0cf9be5032797f37b4b9b98332750bf4fab7048738eb6e"
+      }
+    },
+    {
+      "id": "cards-reading.json:race",
+      "family": "arithmetic",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "229ee57680a16caaf32cb8b93069e4e085ba8823f50d1eea0c2522fff7c099ba",
+      "row_sha256": "c3012278fc1940987ec0d46555d0fe2451921c68dd9c1c7e6dee55203941a5b1",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "9",
+            "12"
+          ],
+          "3 seconds"
+        ]
+      ],
+      "render_sha256": {
+        "if": "229ee57680a16caaf32cb8b93069e4e085ba8823f50d1eea0c2522fff7c099ba",
+        "ternary": "20d74c5db217a53a0d29034bd3a5b96592a6c03a8c6db84270ae0dd680bf123a"
+      }
+    },
+    {
+      "id": "cards-writing.json:library",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "0609b22cbde9de9465019dd68f674ce980489f7197e403fd14f32e0a6cd3811b",
+      "row_sha256": "def1931b3ff1c7d866e6acffc96ce1f1d5d7c49d5d9308553237ea446d6b2f8c",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "14"
+          ],
+          "On time"
+        ],
+        [
+          [
+            "15"
+          ],
+          "Overdue"
+        ],
+        [
+          [
+            "13"
+          ],
+          "On time"
+        ],
+        [
+          [
+            "1"
+          ],
+          "On time"
+        ],
+        [
+          [
+            "31"
+          ],
+          "Overdue"
+        ]
+      ],
+      "render_sha256": {
+        "if": "0609b22cbde9de9465019dd68f674ce980489f7197e403fd14f32e0a6cd3811b",
+        "ternary": "05908fa5661521d67578f5a93937c7b7fa7063720b000bcdd653e6b6f8478ed1"
+      },
+      "broken_sha256": "9328e52a2c495dd9ae6b2e2ef1ee44dfded6640015add4eb40511919e7423085"
+    },
+    {
+      "id": "cards-writing.json:trail",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "1e3304d0ccd976aed97814cf8b840e01e725aa4de64dca5e67a897bd0c116a0d",
+      "row_sha256": "6a1e6a831e55fb5d43b4ce05b4488b9811af1492efa8b5817b5d71bd7b15d72a",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "6",
+            "6"
+          ],
+          "Go"
+        ],
+        [
+          [
+            "2",
+            "1"
+          ],
+          "Refill"
+        ],
+        [
+          [
+            "1",
+            "2"
+          ],
+          "Go"
+        ],
+        [
+          [
+            "30",
+            "9"
+          ],
+          "Refill"
+        ],
+        [
+          [
+            "19",
+            "33"
+          ],
+          "Go"
+        ]
+      ],
+      "render_sha256": {
+        "if": "1e3304d0ccd976aed97814cf8b840e01e725aa4de64dca5e67a897bd0c116a0d",
+        "ternary": "5613ddbcd1bcd071f192e16959bbee6a5360c59c6724a7df03f143ceab26e633"
+      },
+      "broken_sha256": "e4dbcf5d09dc1072be3bd7cad8ed477bca84ba293d2f0bffd115dd95f4fdb4a6"
+    },
+    {
+      "id": "cards-writing.json:laundry",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "614a95111d0f3fed5ac341a952cc6d181ae1454b6a7f0e8b82fe564410566192",
+      "row_sha256": "8947a08ed971b26e11d0abecb39267ea73beb87a7626b176ee24cd5bb5917cf6",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "white"
+          ],
+          "Whites"
+        ],
+        [
+          [
+            "White"
+          ],
+          "Colors"
+        ],
+        [
+          [
+            "white "
+          ],
+          "Colors"
+        ],
+        [
+          [
+            "blå"
+          ],
+          "Colors"
+        ],
+        [
+          [
+            "offwhite"
+          ],
+          "Colors"
+        ]
+      ],
+      "render_sha256": {
+        "if": "614a95111d0f3fed5ac341a952cc6d181ae1454b6a7f0e8b82fe564410566192",
+        "ternary": "f1c2caa25f73920fa06970b9c203687b27fa3c1edfc0d4c7d31db6a3700a8b1f"
+      },
+      "broken_sha256": "36e13490de9a1261d2e397641e597ee0d6400697ccddd9a006c63c4e6fdc018b"
+    },
+    {
+      "id": "cards-writing.json:pictures",
+      "family": "text",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "082e307c000f512886009edd0da8c8b02eee6941b645ecba56c2034854534504",
+      "row_sha256": "a23723870b28072023de27faad5c897f698399bfc4a3605fa78213698d018e65",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "lake.jpg"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "A.JPG"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "cat.jpg.txt"
+          ],
+          "Other"
+        ],
+        [
+          [
+            "é.jpg"
+          ],
+          "Photo"
+        ],
+        [
+          [
+            "jpg"
+          ],
+          "Other"
+        ]
+      ],
+      "render_sha256": {
+        "if": "082e307c000f512886009edd0da8c8b02eee6941b645ecba56c2034854534504",
+        "ternary": "a3c59b2e7f37f996da1a3b46e70bedb01b412d59606eef3b148186ac2c1b6260"
+      },
+      "broken_sha256": "76435e3dc5fd324b1bc9a02d2db1bc3acb2302ed5510006554dfbaf4de3ac927"
+    },
+    {
+      "id": "cards-writing.json:coupons",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "c52b25b5e8605c568de22ac2ddf996aaeedca61a40b9668b6655e1fabd42cbde",
+      "row_sha256": "66f9b7be742c7b996e96528a8ec7a7d436f02af087d4014dd014d5af0bdd1707",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "ABC",
+            "ABC"
+          ],
+          "Duplicate"
+        ],
+        [
+          [
+            "x",
+            "X"
+          ],
+          "Different"
+        ],
+        [
+          [
+            "p",
+            "p "
+          ],
+          "Different"
+        ],
+        [
+          [
+            "té",
+            "té"
+          ],
+          "Duplicate"
+        ],
+        [
+          [
+            "Blue",
+            "Blue2"
+          ],
+          "Different"
+        ]
+      ],
+      "render_sha256": {
+        "if": "c52b25b5e8605c568de22ac2ddf996aaeedca61a40b9668b6655e1fabd42cbde",
+        "ternary": "082f3d85cf9ec9e04695855a8a2fde7063e8a0477bee5adbc4083d53a5267901"
+      },
+      "broken_sha256": "77562c900a3503e38c1e193f6aff99643cc244ef956e9815d8032d4e34a81be0"
+    },
+    {
+      "id": "cards-writing.json:bowling",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "97103309b89a70e66207bcfb273b63fbc57161c2e0bf45fb8379885e55d78242",
+      "row_sha256": "7f154115ee88d245a8bc1ce9f18500cfee56d5d744dea9083be7f894e4765831",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "10"
+          ],
+          "Strike!"
+        ],
+        [
+          [
+            "9"
+          ],
+          "Try again"
+        ],
+        [
+          [
+            "1"
+          ],
+          "Try again"
+        ],
+        [
+          [
+            "4"
+          ],
+          "Try again"
+        ],
+        [
+          [
+            "7"
+          ],
+          "Try again"
+        ]
+      ],
+      "render_sha256": {
+        "if": "97103309b89a70e66207bcfb273b63fbc57161c2e0bf45fb8379885e55d78242",
+        "ternary": "2b1005160e87b37ec90b7a7ebb5d7ecb81d499ad42ea58f787c543dc2f095941"
+      },
+      "broken_sha256": "ff4ef321532eab54608c3452f25ccc2dd75a5191ac1cc129068d025214027215"
+    },
+    {
+      "id": "cards-writing.json:diet",
+      "family": "text",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "218272f8a01a663796dbc3af9d016379993416eead7a861e059226c5a8c039ce",
+      "row_sha256": "39f5662656a29690f9dc7dfa19536583f55b817d0b80da3ca7f489a8fe967f01",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "nut bar"
+          ],
+          "Check"
+        ],
+        [
+          [
+            "peanut"
+          ],
+          "Check"
+        ],
+        [
+          [
+            "NUT"
+          ],
+          "Clear"
+        ],
+        [
+          [
+            "café"
+          ],
+          "Clear"
+        ],
+        [
+          [
+            "donuts"
+          ],
+          "Check"
+        ]
+      ],
+      "render_sha256": {
+        "if": "218272f8a01a663796dbc3af9d016379993416eead7a861e059226c5a8c039ce",
+        "ternary": "55065535666b70f9f2c88e80c408edd17468a4ff94bbf04431c9d5bf2444658e"
+      },
+      "broken_sha256": "30a469c0411073a85e588ee2e9243df565dd4b2bd51e2f192a4daf00a8c04f70"
+    },
+    {
+      "id": "cards-writing.json:bowls",
+      "family": "selection",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "f4d3c21bf6ece5fcc31d78c4fc0a20efbfc651d91be3f768055af1622f31ea52",
+      "row_sha256": "8a17a3115c57ef6f0d9cbb988bd16d68d5ddb01d2a4fc308b863421ce5635a13",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "1",
+            "3"
+          ],
+          "3"
+        ],
+        [
+          [
+            "4",
+            "2"
+          ],
+          "4"
+        ],
+        [
+          [
+            "6",
+            "6"
+          ],
+          "6"
+        ],
+        [
+          [
+            "22",
+            "11"
+          ],
+          "22"
+        ],
+        [
+          [
+            "9",
+            "10"
+          ],
+          "10"
+        ]
+      ],
+      "render_sha256": {
+        "if": "f4d3c21bf6ece5fcc31d78c4fc0a20efbfc651d91be3f768055af1622f31ea52",
+        "ternary": "49a5c3cbf9d6393db354b0dade743bf27613f704661e771e47125156a2e8a17c"
+      },
+      "broken_sha256": "b3b0bc4e60c8fe7030328d26573d48938e064f8b4dcc8f8806e59724e0da283b"
+    },
+    {
+      "id": "cards-writing.json:rain",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "1c0930c14986a38f534909714e1fc775f28775403598cc6050a44f0a2a074612",
+      "row_sha256": "f8a47a3a8d77a987df8e0d4cfa88e9c9f9211e0b21e91d5886cae495150b7bc5",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "4"
+          ],
+          "Dry"
+        ],
+        [
+          [
+            "5"
+          ],
+          "Wet"
+        ],
+        [
+          [
+            "6"
+          ],
+          "Wet"
+        ],
+        [
+          [
+            "1"
+          ],
+          "Dry"
+        ],
+        [
+          [
+            "100"
+          ],
+          "Wet"
+        ]
+      ],
+      "render_sha256": {
+        "if": "1c0930c14986a38f534909714e1fc775f28775403598cc6050a44f0a2a074612",
+        "ternary": "cb0dceb66df339eacf1530eb1fb63a0685566afadbd4a573d9dccd6efcddd915"
+      },
+      "broken_sha256": "14daa6f447bca54841cf6027f4c077fcbb5952639935f695e50d12edd14c23a1"
+    },
+    {
+      "id": "compose-reading.json:meter",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "ea1e31eeeade2bd74844c8e302a155bc736aaed3f6719ea047ebf35d40d64654",
+      "row_sha256": "78910cb353258b7c8d961005ab83e4f0b8fbec03b7db0b603d139585f9845529",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "30",
+            "30"
+          ],
+          "Move car"
+        ]
+      ],
+      "render_sha256": {
+        "if": "ea1e31eeeade2bd74844c8e302a155bc736aaed3f6719ea047ebf35d40d64654",
+        "ternary": "ea0cca25ccaac9189bb7f687505a64e3158841d8be999c343028ef5750f32c67"
+      }
+    },
+    {
+      "id": "compose-reading.json:picnic",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "3b5acae05c45e6637fbd84bce615b7d6b714d09791340f6d77fba87ee688e469",
+      "row_sha256": "c7918793d9c1e9373ce5e8dbacf74c0c31a6fb25d2afc63ecb2f8c689d9a1d74",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "7",
+            "4"
+          ],
+          "Two tables"
+        ]
+      ],
+      "render_sha256": {
+        "if": "3b5acae05c45e6637fbd84bce615b7d6b714d09791340f6d77fba87ee688e469",
+        "ternary": "3cf3814c4a32870fa084db7594d8e5aaea39011f096f1b3c8743dcbdf3556e6e"
+      }
+    },
+    {
+      "id": "compose-reading.json:refill",
+      "family": "selection",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "536d70dfeaa10d3376af87dd6a5e75e1cf230469b9d9b6bba326556233947db0",
+      "row_sha256": "60c769d74947cff3a8de3d7a2e0f63de1d881693b7652d15d8022b8e6593963e",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "false",
+            "orange"
+          ],
+          "orange"
+        ]
+      ],
+      "render_sha256": {
+        "if": "536d70dfeaa10d3376af87dd6a5e75e1cf230469b9d9b6bba326556233947db0",
+        "ternary": "ecd4c7f529088d14df155f2ac28054c29e6b2052060b6762833e55ec500609cb"
+      }
+    },
+    {
+      "id": "focus-reading.json:picnic",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "4e18cbc2bca7ad211b82af6ef20b47127e6494f549c7b323beba015b2d4aeae6",
+      "row_sha256": "32a52350642c18479fca9ba81f53bf28719ead7fcabf34bcadb4167410417ef1",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "true"
+          ],
+          "Porch"
+        ]
+      ],
+      "render_sha256": {
+        "if": "4e18cbc2bca7ad211b82af6ef20b47127e6494f549c7b323beba015b2d4aeae6",
+        "ternary": "c1b79d934ae1cd1294aa199c4d3f75db058e60ace1c04bf1042ec669083dd032"
+      }
+    },
+    {
+      "id": "focus-reading.json:seed",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "0aed280be62703310b82931ed142c6e66ac3e246e601c79dc3a8f5e24e532bbf",
+      "row_sha256": "1b95fcaf59e9d2bd80aafad3817c954a73a11e9b5cff5f9d037d9e2c7e1a1e49",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "4",
+            "4"
+          ],
+          "4 sprouts\nAll grew"
+        ]
+      ],
+      "render_sha256": {
+        "if": "0aed280be62703310b82931ed142c6e66ac3e246e601c79dc3a8f5e24e532bbf",
+        "ternary": "8472dcb8354e82339e22ca34796daf358bb36ddbd7762c4ca33c5b678f0e809d"
+      }
+    },
+    {
+      "id": "focus-reading.json:rental",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "428a9ab3f3fb5ed12dc0a04d6a86338e2ece85159a121abee1383152c508277a",
+      "row_sha256": "4e83339930b3de9e60088d1075ffc99a94043ed803c9763b638ef6fd67287ea2",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "3",
+            "false"
+          ],
+          "5\n15"
+        ]
+      ],
+      "render_sha256": {
+        "if": "428a9ab3f3fb5ed12dc0a04d6a86338e2ece85159a121abee1383152c508277a",
+        "ternary": "5877753eb6c16ced2018fcbe690214adb0e461ddc2cb74007f43c2f9a623b190"
+      }
+    },
+    {
+      "id": "focus-writing.json:laundry",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "8fdda07c298fce339e888a9f15dfb7047cce3fda8f1ca372c7b2bbcfbade4755",
+      "row_sha256": "96a0c3917823b6f373890d5ff7894b171291cc1b6de491004a9c7a097774c02b",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "0"
+          ],
+          "Paired"
+        ],
+        [
+          [
+            "1"
+          ],
+          "Spare"
+        ],
+        [
+          [
+            "2"
+          ],
+          "Paired"
+        ],
+        [
+          [
+            "17"
+          ],
+          "Spare"
+        ],
+        [
+          [
+            "32"
+          ],
+          "Paired"
+        ]
+      ],
+      "render_sha256": {
+        "if": "8fdda07c298fce339e888a9f15dfb7047cce3fda8f1ca372c7b2bbcfbade4755",
+        "ternary": "b518dd8cc0b72c85b2312ebcd64133dcd2c628f826061c9799a01ca1146110e6"
+      },
+      "broken_sha256": "7d746ed8aef35406806f6324e3d9664b911b2da9e57ccd5d0acc29302e799767"
+    },
+    {
+      "id": "focus-writing.json:lighthouse",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "74d4e22b1fd6613fc36008f200b75c8e506d127692d5812ffe6655fe9bd84c0a",
+      "row_sha256": "702e107afafdba12cc7b8458087f61ab24d776ce117ca40dcab2b5fd968a85a4",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "true",
+            "21"
+          ],
+          "Light on"
+        ],
+        [
+          [
+            "false",
+            "0"
+          ],
+          "Light off"
+        ],
+        [
+          [
+            "true",
+            "14"
+          ],
+          "Light on"
+        ],
+        [
+          [
+            "false",
+            "18"
+          ],
+          "Light on"
+        ],
+        [
+          [
+            "false",
+            "17"
+          ],
+          "Light off"
+        ]
+      ],
+      "render_sha256": {
+        "if": "74d4e22b1fd6613fc36008f200b75c8e506d127692d5812ffe6655fe9bd84c0a",
+        "ternary": "31909d3afb39045933c4699bad15c0937d2c11c3726f88a781d4d86618b534df"
+      },
+      "broken_sha256": "99dffd7266ff007e78cdd97854edd9728d9866f54697b2a7e2a45efb13330293"
+    },
+    {
+      "id": "focus-writing.json:archive",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "3b87acd4b19a43a464db38ff6e3c0c1fc1ef115e3521ae947fcde05dfa5b371b",
+      "row_sha256": "29381cd7b74debe7ad78f1eaedfc7d65d6cfe249230421f6ce1f4ddc765f0814",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "0",
+            "1"
+          ],
+          "More film"
+        ],
+        [
+          [
+            "1",
+            "23"
+          ],
+          "Fits"
+        ],
+        [
+          [
+            "2",
+            "48"
+          ],
+          "Fits"
+        ],
+        [
+          [
+            "2",
+            "49"
+          ],
+          "More film"
+        ],
+        [
+          [
+            "4",
+            "72"
+          ],
+          "Fits"
+        ]
+      ],
+      "render_sha256": {
+        "if": "3b87acd4b19a43a464db38ff6e3c0c1fc1ef115e3521ae947fcde05dfa5b371b",
+        "ternary": "cd5d9c171604598d46eb7c43d8ca7fb9df6cd2ce13dc45cf3ee3ab5033557224"
+      },
+      "broken_sha256": "87d474446b4c24622ec53cedaf174865cb5c4ae56783eaeca8b908b9c36328a8"
+    },
+    {
+      "id": "focus-writing.json:studio",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "a114ae9ef0c10d2af35230278bfc631e4dae3710043cf3aa2d4620e1b2135654",
+      "row_sha256": "eb482e90f4057826ed88caa9f7e8943a02403e08c646fb224099077d590fa4ff",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "true",
+            "0"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "false",
+            "0"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "true",
+            "1"
+          ],
+          "Admit"
+        ],
+        [
+          [
+            "false",
+            "45"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "true",
+            "12"
+          ],
+          "Admit"
+        ]
+      ],
+      "render_sha256": {
+        "if": "a114ae9ef0c10d2af35230278bfc631e4dae3710043cf3aa2d4620e1b2135654",
+        "ternary": "46373868af66e9011ce758d57332f63a9975cc84ce92fa3d3399be19f1dd67ba"
+      },
+      "broken_sha256": "9dfc94b0021ffb47e067c0756ee04efbd6c8609e0cfe24577363036189357b37"
+    },
+    {
+      "id": "focus-writing.json:greenhouse",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "cb072eae1571649f154eddcab310718b548c028eb0c518cc5ab2cf4053c59140",
+      "row_sha256": "549e684ff9a758af4afa7d65f2fc6d22b096d0ef2ccc4bd9efea887e92b4000b",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "39"
+          ],
+          "Adjust"
+        ],
+        [
+          [
+            "40"
+          ],
+          "Ideal"
+        ],
+        [
+          [
+            "58"
+          ],
+          "Ideal"
+        ],
+        [
+          [
+            "65"
+          ],
+          "Ideal"
+        ],
+        [
+          [
+            "66"
+          ],
+          "Adjust"
+        ]
+      ],
+      "render_sha256": {
+        "if": "cb072eae1571649f154eddcab310718b548c028eb0c518cc5ab2cf4053c59140",
+        "ternary": "b9dacea8740db088e14e055d2291d931329928cc1b22a52ce9b6abb6a7f6ba6e"
+      },
+      "broken_sha256": "71fe7b4f59dd59f746bd3dda54b8fa6c850dd4ef7df2e2e98e75d8b6298d0e1a"
+    },
+    {
+      "id": "focus-writing.json:elevator",
+      "family": "arithmetic",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "1904b5e0fc71f8b78c26f230415a392654db3fe01d93877c7ce60faea1be4071",
+      "row_sha256": "519a9dd3c9fc70d5cb9af779c80e6419f01857d94025e07d362ab62e828b3744",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "2",
+            "11"
+          ],
+          "9"
+        ],
+        [
+          [
+            "4",
+            "4"
+          ],
+          "0"
+        ],
+        [
+          [
+            "8",
+            "3"
+          ],
+          "5"
+        ],
+        [
+          [
+            "0",
+            "15"
+          ],
+          "15"
+        ],
+        [
+          [
+            "16",
+            "0"
+          ],
+          "16"
+        ]
+      ],
+      "render_sha256": {
+        "if": "1904b5e0fc71f8b78c26f230415a392654db3fe01d93877c7ce60faea1be4071",
+        "ternary": "6c8c948ce1056be0332f0c7a9dba8d84a250e52322263ae55c7b92c2506d01c4"
+      },
+      "broken_sha256": "e33aa5d8bacb24a9963a7a93b99347f8ffdf7b442ac24e6d1d90526594e772e1"
+    },
+    {
+      "id": "fresh-reading-v2/reading.json:pancakes",
+      "family": "arithmetic",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+      "row_sha256": "c4766a6e0372f9ae72f2cce7fd96fe8d5cf210ed308e71fd5bd8720f7b9076b0",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "7",
+            "0"
+          ],
+          "Per plate: 0\nLeft: 7"
+        ]
+      ],
+      "render_sha256": {
+        "if": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+        "ternary": "b4918635d30731bd407bec13c2248c46ff0d3588fc36a220c2ab9acfb0877f89"
+      }
+    },
+    {
+      "id": "fresh-reading-v2/reading.json:nursedesk",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+      "row_sha256": "44e426079012f9ece78c30802900b385cd0fad8b84d98be5c4723ee8077a06c0",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "3",
+            "Mia"
+          ],
+          "West desk\nNurse Mia"
+        ]
+      ],
+      "render_sha256": {
+        "if": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+        "ternary": "250c1c2e403c46211a3de1c3c4ff8fa977be32530ad342f86a78be1800db77d8"
+      }
+    },
+    {
+      "id": "fresh-reading-v2/reading.json:daynumber",
+      "family": "arithmetic",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+      "row_sha256": "86c30fe0face1d2c551c5f40ad9c27eb26879385b61dec171c5bc509d4a8a55e",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "6"
+          ],
+          "1"
+        ]
+      ],
+      "render_sha256": {
+        "if": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+        "ternary": "f7f6800d4f3f74371565e8b1e010c2fdb5de40b60bc468d75cd8596be18945c0"
+      }
+    },
+    {
+      "id": "fresh-reading-v2/reading.json:snowday",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+      "row_sha256": "de5358ea74d212f07f5139fb4b2d8d7fcf86862dbd89ef307f9c27864b4182e4",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "4"
+          ],
+          "Wear boots"
+        ]
+      ],
+      "render_sha256": {
+        "if": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+        "ternary": "6f2dd58f7c608946b2aa7cba44f33a7a6c43ce5eb6cd85d41722a84807d6473b"
+      }
+    },
+    {
+      "id": "fresh-reading.json:bridge",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "f1becc9a77b18b3626aa7bb52649151b8cf8b214abbb30c79a22f1ec3c539a82",
+      "row_sha256": "29b8ab2e540884d1023385dce169ce1b75e11aeeb3389b5f2df77ebd0e456bf3",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "6",
+            "6"
+          ],
+          "7"
+        ]
+      ],
+      "render_sha256": {
+        "if": "3c0aa8a6030e351f598448859642dcc42a8311691f7de968c638e386b73efcf9",
+        "ternary": "ad179ddb8a610afe479c839317eecbe5a72e673bbe0ab861fd9fb3a451fcbdf5"
+      }
+    },
+    {
+      "id": "fresh-reading.json:stage",
+      "family": "text",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "f444da10c1cd09a36c6851752593cd66cd99a4f185fab602f83feb9a66ac26be",
+      "row_sha256": "821ed302518e80243edab5df09ff9e3cb61a45778abf88267c871f0975d68cd7",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Elise"
+          ],
+          "elise\nELISE"
+        ]
+      ],
+      "render_sha256": {
+        "if": "f444da10c1cd09a36c6851752593cd66cd99a4f185fab602f83feb9a66ac26be",
+        "ternary": "78dc499284af441bdb7dd4ac226e9f9b544e20a201e0437b8903f59fdae4767f"
+      }
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:doubles",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "0ea2f9c9460d01187b14ddc32543aa8533415adbf155770bc7f0eafffa1db9d3",
+      "row_sha256": "6964ca4a4be8ec855f8e7b5fd47a1fc00d27c6615e9b91d83a4ce3bb9fff747b",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "1",
+            "1"
+          ],
+          "Roll again"
+        ],
+        [
+          [
+            "2",
+            "5"
+          ],
+          "Pass"
+        ],
+        [
+          [
+            "5",
+            "2"
+          ],
+          "Pass"
+        ],
+        [
+          [
+            "6",
+            "6"
+          ],
+          "Roll again"
+        ],
+        [
+          [
+            "4",
+            "3"
+          ],
+          "Pass"
+        ]
+      ],
+      "render_sha256": {
+        "if": "0ea2f9c9460d01187b14ddc32543aa8533415adbf155770bc7f0eafffa1db9d3",
+        "ternary": "150c663899e4152bdd6bf83e28ac1888bbea6f0707f4ff7c8ed68bd9af21f39a"
+      },
+      "broken_sha256": "175d4a704c5d1390ca6bbe06e6bc9f6fef8388a0a86b6db659384260cfcad832"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:magicword",
+      "family": "text",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "93d1df346e5fb9c4d94f7779bf7d2d4810a4d3f545478eea419740ab1eded032",
+      "row_sha256": "e10e50182312cda8eb78b04a02f4d696cca9cd5a4cdda900a6f8603879796e25",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "please"
+          ],
+          "Open"
+        ],
+        [
+          [
+            "PLEASE"
+          ],
+          "Open"
+        ],
+        [
+          [
+            "PleaSe"
+          ],
+          "Open"
+        ],
+        [
+          [
+            " please"
+          ],
+          "Locked"
+        ],
+        [
+          [
+            "pleased"
+          ],
+          "Locked"
+        ]
+      ],
+      "render_sha256": {
+        "if": "93d1df346e5fb9c4d94f7779bf7d2d4810a4d3f545478eea419740ab1eded032",
+        "ternary": "216973bdde235a6a2abf1be108910fd5dbb2d91fae05db5bcc0ffbc27d3a9639"
+      },
+      "broken_sha256": "7a828751e327449b952f828795a644f74aa36f7865f78540c4fd9978cb87ef6d"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:windowseat",
+      "family": "selection",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+      "row_sha256": "3f3da692fa157a35374b4e963049b179ecb67d0dde7ceafa2ac4678237167035",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "8B",
+            "8A",
+            "true"
+          ],
+          "8A"
+        ],
+        [
+          [
+            "8B",
+            "8A",
+            "false"
+          ],
+          "8B"
+        ],
+        [
+          [
+            "12C",
+            "",
+            "true"
+          ],
+          "12C"
+        ],
+        [
+          [
+            "Seat 7",
+            "Seat 8",
+            "true"
+          ],
+          "Seat 8"
+        ],
+        [
+          [
+            "F",
+            "",
+            "false"
+          ],
+          "F"
+        ]
+      ],
+      "render_sha256": {
+        "if": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+        "ternary": "45f53c1c6a3e0c2bc8d17663ec85dc66fa7dbf40b0aa3b2da0a62f8d616f04a7"
+      },
+      "broken_sha256": "9880ef78f8fd81690632439cd5503f7dc4e9e53ac7af43982f776183f3032e22"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:chapter",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "370501c6fe8d9aacbdc640a258ba8bce4cffb7bcda1b98a3492b6f3f0154d0d9",
+      "row_sha256": "f810ba9412cb8c763a9cdb8e860a3f211f628aa3e6301f9072032e99635d0288",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "7",
+            "8",
+            "12"
+          ],
+          "Out"
+        ],
+        [
+          [
+            "8",
+            "8",
+            "12"
+          ],
+          "In"
+        ],
+        [
+          [
+            "9",
+            "8",
+            "12"
+          ],
+          "In"
+        ],
+        [
+          [
+            "7",
+            "2",
+            "7"
+          ],
+          "In"
+        ],
+        [
+          [
+            "8",
+            "2",
+            "7"
+          ],
+          "Out"
+        ]
+      ],
+      "render_sha256": {
+        "if": "370501c6fe8d9aacbdc640a258ba8bce4cffb7bcda1b98a3492b6f3f0154d0d9",
+        "ternary": "e538141e48e2726358cc0519d82b4f3323a94424b9c5cbb3b2c9e8b8640deec8"
+      },
+      "broken_sha256": "85626e0fd855ec5b9c834b6ad979882cc2f8d3fd175e675f96f1b049e180c595"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:crossing",
+      "family": "compound",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+      "row_sha256": "f4856bda7e453483120180a08ff1546852a17e429acbcaf5a50ba2f4bcafac41",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "red",
+            "false"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "green",
+            "false"
+          ],
+          "Walk"
+        ],
+        [
+          [
+            "red",
+            "true"
+          ],
+          "Walk"
+        ],
+        [
+          [
+            "green",
+            "true"
+          ],
+          "Walk"
+        ],
+        [
+          [
+            "Green",
+            "false"
+          ],
+          "Wait"
+        ]
+      ],
+      "render_sha256": {
+        "if": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+        "ternary": "9a9fea80efc6052a8965c801833cd2fe5302b01be9a308af6a1546bb9771756e"
+      },
+      "broken_sha256": "f7c4a4c8516d312b6b5315569154bd8820c0e334a753d77ce126c031f0bc3394"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:coinflip",
+      "family": "format",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+      "row_sha256": "4add9cd2f863ee6bad6ba248119e287b03691a8a29d08dfd1823dd462513ee14",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Sam",
+            "Lee",
+            "true"
+          ],
+          "Sam then Lee"
+        ],
+        [
+          [
+            "Sam",
+            "Lee",
+            "false"
+          ],
+          "Lee then Sam"
+        ],
+        [
+          [
+            "Bo Li",
+            "Jo",
+            "true"
+          ],
+          "Bo Li then Jo"
+        ],
+        [
+          [
+            "Jo",
+            "Zoë",
+            "false"
+          ],
+          "Zoë then Jo"
+        ],
+        [
+          [
+            "Sky",
+            "Sky",
+            "false"
+          ],
+          "Sky then Sky"
+        ]
+      ],
+      "render_sha256": {
+        "if": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+        "ternary": "37d28863198915aa2f07701cef5427f6b1d1f2256bf1a1e7508c9e16667dfc75"
+      },
+      "broken_sha256": "2bb9f069db65da71bf09a58dd245e438033e73222d4b84891918de88cbeeeeda"
+    },
+    {
+      "id": "fresh-writing-v2/tasks.json:donations",
+      "family": "price",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+      "row_sha256": "75978e5fea8f16e23ad62bab59c2f828d1b8c9f7c15276b3ae2d9f860882f0af",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "0",
+            "true"
+          ],
+          "0"
+        ],
+        [
+          [
+            "1",
+            "false"
+          ],
+          "1"
+        ],
+        [
+          [
+            "7",
+            "true"
+          ],
+          "14"
+        ],
+        [
+          [
+            "7",
+            "false"
+          ],
+          "7"
+        ],
+        [
+          [
+            "100",
+            "true"
+          ],
+          "200"
+        ]
+      ],
+      "render_sha256": {
+        "if": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+        "ternary": "c6964a99f0b376143e22b47c5252994dd7f08198bbfd4d5b86dc83ec52c98001"
+      },
+      "broken_sha256": "6c518ea1080b570c72de7473e729ffb4d57b856d6933f42481bb7aa6677ac3c2"
+    },
+    {
+      "id": "header-writing.json:lostscarf",
+      "family": "selection",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "a50bf7ac7f9e5836174344b133f2fd8d8778ca5db90f9a5297ab4e515cbb8e3a",
+      "row_sha256": "142dc68e909001c48dd5e0d2614efe282ac934ee554438faaa8fa45e21afa6f9",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Wren",
+            "Wren"
+          ],
+          "Wren"
+        ],
+        [
+          [
+            "Felix",
+            "felix"
+          ],
+          "check"
+        ],
+        [
+          [
+            "Mei Wu",
+            "Mei Wu"
+          ],
+          "Mei Wu"
+        ],
+        [
+          [
+            "Iris ",
+            "Iris"
+          ],
+          "check"
+        ],
+        [
+          [
+            "Gus",
+            "Pat"
+          ],
+          "check"
+        ]
+      ],
+      "render_sha256": {
+        "if": "a50bf7ac7f9e5836174344b133f2fd8d8778ca5db90f9a5297ab4e515cbb8e3a",
+        "ternary": "1ec6fe1829cc31a9e6cf235ea35d7c4453be6e3de3c002e32d435064203954af"
+      },
+      "broken_sha256": "67d2aaf7e9f315467ab212fbe0b2343899cec6b6248766a8dc793feaea60bc5f"
+    },
+    {
+      "id": "header-writing.json:laundry",
+      "family": "label",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "f163c603bdd4031f2460f8a788537ea7018980fd5a7b47a99e113b98043cb62c",
+      "row_sha256": "dea6ac74a7ce116e2fd9f099217c3c11ee341779803eedf735b3a3bf5b7afd4d",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "0",
+            "Towels",
+            "false"
+          ],
+          "Towels"
+        ],
+        [
+          [
+            "15",
+            "Darks",
+            "false"
+          ],
+          "washing"
+        ],
+        [
+          [
+            "0",
+            "Socks",
+            "true"
+          ],
+          "paused"
+        ],
+        [
+          [
+            "6",
+            "Whites",
+            "true"
+          ],
+          "paused"
+        ],
+        [
+          [
+            "0",
+            "Bed sheets",
+            "false"
+          ],
+          "Bed sheets"
+        ]
+      ],
+      "render_sha256": {
+        "if": "f163c603bdd4031f2460f8a788537ea7018980fd5a7b47a99e113b98043cb62c",
+        "ternary": "44fc6bca19ee1d1742c32e926fdd62eb34881b394bba82ec2e79e99808421137"
+      },
+      "broken_sha256": "83eae61d701bf9830e242ad9fba92e7dc5df6dfbf3fe31a165d4b2ae2a800b32"
+    },
+    {
+      "id": "header-writing.json:dogwalk",
+      "family": "selection",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "53b72ff63fc902f122a1e979cca1ee9394a302e58f81bc75f09bc2e0fa4b9a3f",
+      "row_sha256": "178b05df49e1815560dd32f05f4faedbb8cc8ac6d9fb5aa18d883879c855b5f6",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Dot",
+            "false",
+            "lake"
+          ],
+          "Dot lake"
+        ],
+        [
+          [
+            "Bear",
+            "true",
+            "field"
+          ],
+          "Bear porch"
+        ],
+        [
+          [
+            "Sir Rex",
+            "false",
+            "East Park"
+          ],
+          "Sir Rex East Park"
+        ],
+        [
+          [
+            "Juno",
+            "true",
+            "pier"
+          ],
+          "Juno porch"
+        ],
+        [
+          [
+            "Bax",
+            "false",
+            "woods"
+          ],
+          "Bax woods"
+        ]
+      ],
+      "render_sha256": {
+        "if": "53b72ff63fc902f122a1e979cca1ee9394a302e58f81bc75f09bc2e0fa4b9a3f",
+        "ternary": "812a6a06e0062e71c7df543d3ca4fec6e98cbae644b8465eddc6ded6f865908b"
+      },
+      "broken_sha256": "2b115fc049854e93be1908130b473899dc9f62946615ac4fa6c75426729c98c0"
+    },
+    {
+      "id": "labels-reading.json:swim",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "6dacf1fe90e874f8a765d7aae9df91c764c96be789beef4e16bb0e9586bd6529",
+      "row_sha256": "6d7d5395e931ff0f2a88c32efbf0d63f9a0af3944874ecc2b0e246190594ea32",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "8"
+          ],
+          "Goal met"
+        ]
+      ],
+      "render_sha256": {
+        "if": "6dacf1fe90e874f8a765d7aae9df91c764c96be789beef4e16bb0e9586bd6529",
+        "ternary": "54c5ca906d716c645298593d0cf6405663353b4c2cbee89cc5617cdbddd22821"
+      }
+    },
+    {
+      "id": "mixed-reading.json:matinee",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "995ec8b95c45d11e99dbc2516e512885789f7d052d52550f04bcac344dce904b",
+      "row_sha256": "a615eced129e6d467085371307c36baf8fec3719f464293e7be27ffbdfe834d2",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "11",
+            "3"
+          ],
+          "Tickets: $12"
+        ]
+      ],
+      "render_sha256": {
+        "if": "73068ca21af9776ebc93de806ab3ab1aa4e13fa63667832d4b287b5fb192ddf0",
+        "ternary": "7636a020bf153c74c4319ed1c7cbdc1c9bb86e76793c8b64f041b1df4a5de6b9"
+      }
+    },
+    {
+      "id": "mixed-reading.json:pastries",
+      "family": "format",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "57839fe9dfd17faebc1d2f8376829d1e61ef6e33ff60ec86152595a844ad5836",
+      "row_sha256": "93ff3cf4b4db909fb049c4300eb810974b7e5ac12de1a5a75c626fd2acd23b9c",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "bun",
+            "1"
+          ],
+          "1 bun"
+        ]
+      ],
+      "render_sha256": {
+        "if": "57839fe9dfd17faebc1d2f8376829d1e61ef6e33ff60ec86152595a844ad5836",
+        "ternary": "953d2ee53f591334bab0cc1d69d6f6450b35f9d5c4b973cd4002b2410772fdfa"
+      }
+    },
+    {
+      "id": "mixed-reading.json:picnic",
+      "family": "arithmetic",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+      "row_sha256": "18e7a6680d6b581f184ee4654147bb713d9163e95f1ffad7ffd67120de7173cb",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "3",
+            "true"
+          ],
+          "8 slices"
+        ]
+      ],
+      "render_sha256": {
+        "if": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+        "ternary": "140d6139f38df68772bd8f83a22cad86e65868ed50cce9501c71224f1566016f"
+      }
+    },
+    {
+      "id": "mixed-reading.json:rental",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+      "row_sha256": "e09efcc0fc112607105ba6e70431c3b8c49534f98f27ecb39bf4587b0078de76",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Boat",
+            "false"
+          ],
+          "Boat\nReturn by sunset"
+        ]
+      ],
+      "render_sha256": {
+        "if": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+        "ternary": "d826307d3ebbe120e4170ea8ba117f8586bdc9bf6680dc770f302bb791e1933d"
+      }
+    },
+    {
+      "id": "mixed-writing.json:laundry",
+      "family": "format",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "dccac7d4cc806252884da740a969d4ae03531cf01559f5ccf4e33c5fc93c20af",
+      "row_sha256": "91b3b4f705c50c5ac772a37e7aceffad89486f2ab363a9b1e0f7b02981c9cca9",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "socks",
+            "true"
+          ],
+          "Wear socks"
+        ],
+        [
+          [
+            "socks",
+            "false"
+          ],
+          "Wash socks"
+        ],
+        [
+          [
+            "red shirt",
+            "false"
+          ],
+          "Wash red shirt"
+        ],
+        [
+          [
+            "blue jeans",
+            "true"
+          ],
+          "Wear blue jeans"
+        ],
+        [
+          [
+            "hat",
+            "true"
+          ],
+          "Wear hat"
+        ]
+      ],
+      "render_sha256": {
+        "if": "dccac7d4cc806252884da740a969d4ae03531cf01559f5ccf4e33c5fc93c20af",
+        "ternary": "432792f0fe27ac71ef89d825f582c53cb0b6eaa5ca52e0f9099023306ea62e7a"
+      },
+      "broken_sha256": "3edc51d02861eb609302c178078501607e1d075d679e4330bd5f53d420fa5a2f"
+    },
+    {
+      "id": "mixed-writing.json:inbox",
+      "family": "format",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "d629452b16e62d63fa91df4398ddad188394b60736f5484e279b9aac1c448d43",
+      "row_sha256": "7bf6445aa77741c9bf84037c7100e4d3364d40d4f05b55cc643dba3e72e636a4",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "0"
+          ],
+          "0 messages"
+        ],
+        [
+          [
+            "1"
+          ],
+          "1 message"
+        ],
+        [
+          [
+            "2"
+          ],
+          "2 messages"
+        ],
+        [
+          [
+            "11"
+          ],
+          "11 messages"
+        ],
+        [
+          [
+            "21"
+          ],
+          "21 messages"
+        ]
+      ],
+      "render_sha256": {
+        "if": "d629452b16e62d63fa91df4398ddad188394b60736f5484e279b9aac1c448d43",
+        "ternary": "72d8bea0353a9fe283c9b190bf4190897ac8f6ae6cec8288a51e6c9790bfed0d"
+      },
+      "broken_sha256": "25001fa7b9c5d78c87b62855f9c2efb5f30c9dcf19acd20d6852954cb189931e"
+    },
+    {
+      "id": "mixed-writing.json:watering",
+      "family": "selection",
+      "skills": [
+        "write",
+        "repair"
+      ],
+      "source_sha256": "101c30753390ca96631c7719c1d3e6757c35afc8543ba4b29f4085f9c61782e3",
+      "row_sha256": "4564a443f3f0cbbdb04fea6fa0ebda952c5bb7a52b1e4aacdd730a87ba5aecb8",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Basil",
+            "true",
+            "false"
+          ],
+          "Basil"
+        ],
+        [
+          [
+            "Basil",
+            "true",
+            "true"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "Mint",
+            "false",
+            "false"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "Rose",
+            "false",
+            "true"
+          ],
+          "Wait"
+        ],
+        [
+          [
+            "Sweet pea",
+            "true",
+            "false"
+          ],
+          "Sweet pea"
+        ]
+      ],
+      "render_sha256": {
+        "if": "101c30753390ca96631c7719c1d3e6757c35afc8543ba4b29f4085f9c61782e3",
+        "ternary": "2ee3c1c938598cbe7bd1c206fa42afc48f3b444bf52d2fe827c8f3fbc9b7e114"
+      },
+      "broken_sha256": "4be57ca408203af4176a27697dcef57b43bb76c4e89ee001fbffd085398c7de1"
+    },
+    {
+      "id": "paired-reading.json:picnic",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "06428b152d41e6f26e288cddd1df030fe4aab2e760c7955edc94a63bb9a63ac1",
+      "row_sha256": "d984a2fc98d0412dd18ed267a90445a72a5b202de73507484339f1a7eed7cd79",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "true",
+            "true"
+          ],
+          "Porch"
+        ]
+      ],
+      "render_sha256": {
+        "if": "06428b152d41e6f26e288cddd1df030fe4aab2e760c7955edc94a63bb9a63ac1",
+        "ternary": "d99801cb296b3c161207f213b308f5393bb2fbedc559367968dd9c519f7a57d9"
+      }
+    },
+    {
+      "id": "paired-reading.json:ferry",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "e89eabde0d5f91df7534e6526b3609db0a898b27db0a5f8d41f2e906df44ea02",
+      "row_sha256": "26b48abb6b79461b2920f828b41b1a133901df7b73f6bc75ae3a7e36af1b9340",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Pia",
+            "false"
+          ],
+          "Pia\n5"
+        ]
+      ],
+      "render_sha256": {
+        "if": "e89eabde0d5f91df7534e6526b3609db0a898b27db0a5f8d41f2e906df44ea02",
+        "ternary": "e66f1b8afc1c90f3d9201c4929162325460be6769ca78df7e8e98545f3d4d499"
+      }
+    },
+    {
+      "id": "paired-reading.json:scoreboard",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "829be725d9ffeb54e1dfa35de83ca59e739b78956273a9acfce25e7fef2680d5",
+      "row_sha256": "3ed1fe9e40978d83f3766729d68b7eb1318fda70c192ef89491be71ed81e02e7",
+      "choices": 2,
+      "expected": [
+        [
+          [
+            "4",
+            "6"
+          ],
+          "West"
+        ]
+      ],
+      "render_sha256": {
+        "if": "1a38f061ff5de4b62a2f9eec2b09c4e2ee942d6f9442dd9e495bd54910a41b75",
+        "ternary": "58cbf99b2eaf30dbd78ac8bad4b96f0227b22934089ecd0d2cacb9bbc66fe5fc"
+      }
+    },
+    {
+      "id": "paired-reading.json:herbs",
+      "family": "text",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "56a3378658eb3f49f5cca73e31d3ff25add79a939186713509e12cdf2fba4470",
+      "row_sha256": "7c0734f2226171fef49bb61b016c55d6e9596ca275f3935684c1d6ac45ab43e0",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Peach salad"
+          ],
+          "false\nAdd mint"
+        ]
+      ],
+      "render_sha256": {
+        "if": "56a3378658eb3f49f5cca73e31d3ff25add79a939186713509e12cdf2fba4470",
+        "ternary": "747539ec76b1b21e3968bf59e432b4b4f41cb16296b39f71fbf1aecfeb080f30"
+      }
+    },
+    {
+      "id": "paired-reading.json:switches",
+      "family": "label",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "caf36d80278cb5710d80a7e77bd97f78a066477261f8a61d1315166c92f22056",
+      "row_sha256": "1e98164000d54ff9c6b329a019065a340ad02ad11322616d02a3474fa0f85dd2",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "false",
+            "1"
+          ],
+          "Dark"
+        ]
+      ],
+      "render_sha256": {
+        "if": "caf36d80278cb5710d80a7e77bd97f78a066477261f8a61d1315166c92f22056",
+        "ternary": "d89d6aa1d3cee1582a9e5a085a40110a95f650a36fbf7d1c67b88749f155405c"
+      }
+    },
+    {
+      "id": "paired-reading.json:museum",
+      "family": "price",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "d7a32d2ee4ced95015f5a96198618241abed075826f8b10a78f742ca84ffc8a1",
+      "row_sha256": "88ed00ca54c48164020598e5209f2dfca4c7176cf1036ecaaf6c4d93cee4ee27",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "3"
+          ],
+          "21"
+        ]
+      ],
+      "render_sha256": {
+        "if": "d7a32d2ee4ced95015f5a96198618241abed075826f8b10a78f742ca84ffc8a1",
+        "ternary": "be19b7b50fbd1b218f25e7ac0491f68ea58f87bda1a7dcf3661bab6c7a5fc083"
+      }
+    },
+    {
+      "id": "paired-reading.json:trail",
+      "family": "selection",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "778553d14491eed5142eaa57eb4af4e1e813c517c48999f45522da59725f8001",
+      "row_sha256": "06b0173a8edbce9d652465d46062afea3e79f506db87cf295a893b262b1d2f5d",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Summit",
+            "true"
+          ],
+          "Detour\nValley"
+        ]
+      ],
+      "render_sha256": {
+        "if": "778553d14491eed5142eaa57eb4af4e1e813c517c48999f45522da59725f8001",
+        "ternary": "e7c505e1ff6528f14ca3c494f84f2ff835ca5a6eb648ea9cd4ac85d2e443a430"
+      }
+    },
+    {
+      "id": "reading.json:shuttle",
+      "family": "selection",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "c69d8b51499d7b3b43e6c0ae4e0017e47836336b919e34d29722fd9295201ec0",
+      "row_sha256": "ab98c571c92c46ff29031891956d9c6ba0254686c2522a7749ce0ca9d6e9f642",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "19",
+            "Pia",
+            "Drew"
+          ],
+          "Drew"
+        ]
+      ],
+      "render_sha256": {
+        "if": "c69d8b51499d7b3b43e6c0ae4e0017e47836336b919e34d29722fd9295201ec0",
+        "ternary": "8ee264e6a21aba380236c83514c60976a6f6d76f36469757ed5fa944d3bbae1a"
+      }
+    },
+    {
+      "id": "reading.json:club",
+      "family": "selection",
+      "skills": [
+        "read"
+      ],
+      "source_sha256": "f429c73aa3cd12772850351c0bf73102149a4bdc65f5c1f1959634bec5f5efcd",
+      "row_sha256": "9fc6ea819e2c3ec570e941b8451661652b599a48f319076acb74c17743522449",
+      "choices": 1,
+      "expected": [
+        [
+          [
+            "Ivy",
+            "Omar"
+          ],
+          "Ivy\nIvy"
+        ]
+      ],
+      "render_sha256": {
+        "if": "f429c73aa3cd12772850351c0bf73102149a4bdc65f5c1f1959634bec5f5efcd",
+        "ternary": "23823e2d43c24ee3d73c90d0132e7a3dd7d8c20fc69f993bf0c968e48d3655d9"
+      }
+    }
+  ],
+  "requests_sha256": "89e51bb94d327138de2d4b6f3760d51ae34d7dd6c84d9742f7c609dc9b14cd48"
+}

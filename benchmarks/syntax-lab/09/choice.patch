@@ -1,0 +1,33 @@
+--- a/src/frontend.rs
++++ b/src/frontend.rs
+@@ -1443,8 +1443,18 @@ fn logical
+                 return self.error("use `&&` for boolean AND or `||` for boolean OR");
+             } else {
+-                return Ok(result);
++                break;
+             };
+             result.push_str(op);
+             result.push_str(&self.comparison(depth, allow_equality)?);
+         }
++        // The condition includes the full logical expression. Recurse on
++        // both arms, leaving any outer test separator after the last arm.
++        if self.take("?") {
++            self.terms += 1; // Charge one choice, as for the original if atom.
++            let yes = self.expression(depth + 1)?;
++            self.expect(":")?;
++            let no = self.logical(depth + 1, allow_equality)?;
++            return Ok(format!("(if {result} {{ {yes} }} else {{ {no} }})"));
++        }
++        Ok(result)
+     }
+@@ -1586,6 +1596,10 @@ fn primary
+         if self.mode != Mode::Replacement && self.take("if") {
+             if self.starts_guarded_update() {
+                 return self.error("write `if try` as a separate statement before using the list");
+             }
++            // Guarded bindings still introduce a name scoped to their success arm.
++            if !self.at_word("let") {
++                return self.error("use `condition ? value : other` to choose a value");
++            }
+             let condition = self.condition(depth + 1)?;
+             self.expect("{")?;
