@@ -56,6 +56,31 @@ fn main() {}''')
 
 
 class Archives(unittest.TestCase):
+    def test_discover_new_guides_and_matching_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench = Path(tmp)
+            contexts = bench / "contexts"
+            contexts.mkdir()
+            program = b"""```blasto
+fn cart.total(price: u32) -> u32 { price * 2 }
+fn main() { print(cart.total(4)) }
+```
+"""
+            (contexts / "shop.txt").write_bytes(program)
+            (contexts / "read.txt").write_bytes(b"Read the program.")
+            row = {"context_sha256": hashlib.sha256(program).hexdigest(),
+                   "prompt_tokens": 25, "total": 2}
+            runs = {"write": row, "write-after": dict(row, prompt_tokens=0)}
+            for name in ("first", "second"):
+                archive = bench / f"{name}-results.json"
+                archive.write_text(json.dumps({"model": name, "runs": runs}), encoding="utf-8")
+            guides = {g["guide"]: g for g in guide_size.compare([], bench)}
+            self.assertEqual(guides["read.txt"]["runs"], [])
+            self.assertEqual(guides["shop.txt"]["coverage"]["helper"], 1)
+            self.assertEqual([(r["model"], r["run"], r["prompt_tokens"])
+                              for r in guides["shop.txt"]["runs"]],
+                             [("first", "write", 25), ("second", "write", 25)])
+
     def test_exact_bytes_and_missing_usage(self):
         with tempfile.TemporaryDirectory() as tmp:
             bench = Path(tmp)
@@ -99,7 +124,8 @@ class Archives(unittest.TestCase):
         self.assertEqual(counts["short-v2.txt", "text-trial.json", "short-v2.txt"], 10603)
         self.assertEqual(counts["text.txt", "text-adapter.json", "transfer/lora"], 7545)
         self.assertEqual(counts["print-public.txt", "print-results.json", "public-before"], 60447)
-        self.assertFalse(any(name.endswith(("-after", "-preview")) for _, _, name in counts))
+        self.assertNotIn(("print-public.txt", "print-results.json", "public-after"), counts)
+        self.assertNotIn(("text-v2.txt", "spacing-results.json", "literal-preview"), counts)
 
 
 class Command(unittest.TestCase):

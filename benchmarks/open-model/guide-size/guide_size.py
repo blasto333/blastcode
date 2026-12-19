@@ -13,7 +13,7 @@ FEATURES = {
     "multiple_prints": r"\bprint\s*\([\s\S]*\bprint\s*\(",
     "if": r"\bif\b",
     "loop": r"\b(?:for|while)\b",
-    "helper": r"^\s*fn\s+(?!main\b)\w+\s*\(",
+    "helper": r"^\s*fn\s+(?!main\b)\w+(?:\.\w+)?\s*\(",
     "test": r"^\s*test\s+",
 }
 

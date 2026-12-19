@@ -50,7 +50,8 @@ python3 -I benchmarks/open-model/guide-size/guide_size.py --json
   bullets under “Library examples” in [short-builtins.txt](../contexts/short-builtins.txt).
 - The last columns count examples showing a `text.*` call, at least two
   `print` calls, `if`, a `for` or `while` loop, a helper declaration or a
-  `test` line. Each example counts once per column. The scan skips prose,
+  `test` line. A helper may have a name like `total` or `cart.total`.
+  Each example counts once per column. The scan skips prose,
   inline hints, line comments and quoted strings. It checks patterns in the
   guide formats above and does not check syntax or behavior.
 - **Prompt tokens** come directly from nonnegative integer `prompt_tokens`
