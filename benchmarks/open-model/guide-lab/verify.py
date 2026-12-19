@@ -10,6 +10,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 WASI_RUNNER = (HERE / "../../../tests/wasi.mjs").resolve()
+LOAN_TEST = "test days(2) == 14"
 
 
 def examples(guide):
@@ -38,6 +39,7 @@ def examples(guide):
 
 def verify(cli, heading, inputs, code, output):
     name = heading.splitlines()[0]
+    loan = LOAN_TEST in code.splitlines()
     arguments = [str(value) for value in json.loads(inputs)]
     expected = output.encode("utf-8")
     with tempfile.TemporaryDirectory() as folder:
@@ -58,7 +60,12 @@ def verify(cli, heading, inputs, code, output):
         run(cli, "check", source)
         for target in ([], ["--target", "wasm32-wasip1"]):
             label = "WASI" if target else "native"
-            run(cli, "test", source, *target, "--json", allow_no_tests=True)
+            report = run(cli, "test", source, *target, "--json", allow_no_tests=not loan)
+            if loan:
+                result = json.loads(report)
+                if (result.get("ok") is not True or result.get("tests") != 1
+                        or result.get("failures") != []):
+                    raise SystemExit(f"{name} ({label}): expected one passing loan test")
             artifact = Path(folder) / ("main.wasm" if target else "main")
             run(cli, "build", source, *target, "-o", artifact)
             runner = ["node", "--no-warnings", WASI_RUNNER] if target else []
@@ -75,6 +82,9 @@ def main():
     intro, programs = examples("direct")
     if (intro, programs) != examples("typescript"):
         raise SystemExit("The guides must match in instructions, goals, arguments, Blasto and output")
+    _, _, loan_code, _ = programs[2]
+    if LOAN_TEST not in loan_code.splitlines():
+        raise SystemExit(f"The loan example must include `{LOAN_TEST}`")
     for example in programs:
         verify(cli, *example)
 

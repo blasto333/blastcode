@@ -39,6 +39,6 @@ target/release/blasto --version
 python3 -I "$lab/verify.py" --blasto target/release/blasto
 ```
 
-Review both Markdown files before running the verifier. It checks that the instructions, goals, arguments, Blasto programs and output blocks match. It checks each distinct program once, runs its inline tests where present and builds it for native and WASI. Each run must exit successfully and print exactly the bytes shown, including the final newline. The verifier uses [Node's WASI runner](../../../tests/wasi.mjs) and temporary build directories. It never runs a prompt or a model reply.
+Review both Markdown files before running the verifier. It checks that the instructions, goals, arguments, Blasto programs and output blocks match. It checks each distinct program once, runs its inline tests where present and builds it for native and WASI. The loan example must keep `test days(2) == 14` and pass exactly one test on each target. Each run must exit successfully and print exactly the bytes shown, including the final newline. The verifier uses [Node's WASI runner](../../../tests/wasi.mjs) and temporary build directories. It never runs a prompt or a model reply.
 
 [Verification notes](REVIEW.md) describe what these checks establish. No model has been compared here.

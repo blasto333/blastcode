@@ -3,11 +3,13 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +48,39 @@ class PromptTests(unittest.TestCase):
             result = generate(stdin=value)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, b"")
+
+    def test_lost_loan_test_stops_even_when_guides_match(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "verify.py", folder)
+            for file in ("direct.md", "typescript.md"):
+                text = (HERE / file).read_text(encoding="utf-8")
+                changed = text.replace("test days(2) == 14\n", "")
+                self.assertNotEqual(changed, text)
+                (Path(folder) / file).write_text(changed, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-I", "verify.py", "--blasto", "missing"],
+                cwd=folder, capture_output=True, timeout=10,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"test days(2) == 14", result.stderr)
+
+    def test_loan_example_requires_one_passing_test(self):
+        verifier = runpy.run_path(str(HERE / "verify.py"))
+        _, programs = verifier["examples"]("direct")
+        loan = programs[2]
+        for status, report in [
+            (1, {"code": "no_tests"}),
+            (0, {"ok": True, "tests": 0, "failures": []}),
+            (0, {"ok": True, "tests": 2, "failures": []}),
+            (0, {"ok": False, "tests": 1, "failures": [{}]}),
+        ]:
+            with self.subTest(report=report), patch.object(subprocess, "run") as run:
+                run.side_effect = [
+                    subprocess.CompletedProcess([], 0, b""),
+                    subprocess.CompletedProcess([], status, json.dumps(report).encode(), b""),
+                ]
+                with self.assertRaises(SystemExit):
+                    verifier["verify"]("blasto", *loan)
 
     def test_drift_stops_before_compiling(self):
         text = (HERE / "typescript.md").read_text(encoding="utf-8")

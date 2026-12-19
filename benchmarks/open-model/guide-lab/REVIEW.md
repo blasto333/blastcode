@@ -15,7 +15,7 @@ With the development compiler built from `fb1ef98` on Linux x64, all four exampl
 
 We also called each TypeScript `main` with the listed arguments using Node.js 24.22.3 with type stripping. All four printed the same bytes. This separate smoke check covers the examples shown. It does not type-check TypeScript or establish equivalence on all inputs.
 
-The [offline tests](test_guides.py) check that the generator preserves a multiline request, gives the same JSON on both input paths, reports the guide sizes and hashes, and rejects blank requests. They also change one guide at a time in temporary copies to check that mismatches stop verification before compilation.
+The [offline tests](test_guides.py) check that the generator preserves a multiline request, gives the same JSON on both input paths, reports the guide sizes and hashes, and rejects blank requests. They also change one guide at a time in temporary copies to check that mismatches stop verification before compilation. Removing the loan test from both guides must also stop the check. Simulated compiler reports check that the verifier requires one passing loan test.
 
 ## What remains open
 
