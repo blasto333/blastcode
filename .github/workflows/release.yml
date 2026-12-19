@@ -137,6 +137,8 @@ jobs:
       version: ${{ inputs.version }}
       sign: ${{ inputs.publish }}
       use_release_commit: true
+    secrets:
+      REPOSITORY_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME }}
 
   github:
     needs: [plan, build, windows]
@@ -211,6 +213,7 @@ jobs:
       publish: ${{ inputs.publish }}
     secrets:
       WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      REPOSITORY_SIGNER_NAME: ${{ secrets.AZURE_SIGNER_NAME }}
 
   report:
     if: always()
