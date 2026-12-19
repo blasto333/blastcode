@@ -10,6 +10,8 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 Give a coding agent one million product records and a fixed workload of search queries. Ask it to optimize the search function for offline use on a named laptop. Check the top ten results against a reference implementation, including ties, missing products and Unicode text. Keep the test corpus and benchmarks outside the model’s edit permissions.
 
+For the [ranking experiment](GOALS.md#how-blasto-helps-ai-write-faster-code), profile a baseline that sorts all matches. Give the model the ranking function, types, tie-breaking rule and profile. Allow edits only to that function. Compare a candidate that keeps the best ten matches during the scan against the baseline. Require identical ordered results, including ties across tenth and eleventh place. Measure both the ranking step and the full query so a local speedup can be distinguished from a faster search.
+
 Start with an illustrative budget of 50 ms at the 95th percentile. Publish hardware details, dataset size, index build time, cold and warm latency, memory use, model costs and the fastest correct baseline. Compare the native and browser builds separately. This experiment requires collections, string operations, profiling and a model interface. It is a target for the general-purpose phase.
 
 ## First end-to-end milestone

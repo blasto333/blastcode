@@ -10,11 +10,13 @@ Then disconnect the model. The next million searches run as native code on your 
 
 That’s the ambition behind Blasto. The 50 ms budget is an example of a requirement a developer could set. We haven’t measured that workload yet.
 
-## Why build a language for AI?
+## How Blasto helps AI write faster code
 
-A model working on a large application spends tokens rediscovering rules scattered across source files, tests and documentation. If it changes a function that takes a few microseconds and runs millions of times, one extra allocation can matter more than the size of the patch.
+Suppose a profiler shows that our search engine spends most of its time sorting every match. We only display ten. What if we kept the best ten as we scanned the catalog?
 
-We want the compiler to give any model a focused task. Here’s the function, the types it accepts, the memory it can use, the operations it may perform and the test it just failed. The model can propose a smaller edit. The compiler can reject an invalid one immediately. The developer can inspect the source, compare benchmarks and decide what ships.
+Blasto would give the agent the ranking function, its input and output types, the rule for breaking ties and the time spent sorting. The agent could try that idea by changing one function. The compiler would reject invalid edits. Tests would check that the same ten products appear in the same order. A benchmark would tell us whether the whole search got faster.
+
+That’s why we want to build AI support into the language. The compiler already knows which types and operations are legal at each line. Sharing that information with a model could save tokens on every attempt. The developer gets a focused change to review and a measurement they can reproduce.
 
 We would borrow Rust’s ownership checks, Go’s integrated tools, Python’s direct syntax, TypeScript’s local type inference and Erlang’s approach to isolating failures. We want a compact language that costs less to generate and a debugger that makes every change understandable to a person.
 
