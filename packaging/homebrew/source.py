@@ -43,7 +43,7 @@ def candidate(version, commit):
     if version == previous:
         # A docs-only change or the formula commit itself must not republish a version.
         if git("diff", "--name-only", pinned, commit, "--", "Cargo.toml", "Cargo.lock",
-               "src", "examples", "build.rs", ".cargo", "LICENSE"):
+               "src", ":(glob)examples/*.blasto", "build.rs", ".cargo", "LICENSE"):
             raise SystemExit("The pinned compiler differs. Bump the release version first.")
         commit = pinned
 

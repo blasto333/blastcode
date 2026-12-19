@@ -1,6 +1,6 @@
 # Blasto · Language and compiler plan
 
-**Proposal for [blasto333/blasto](https://github.com/blasto333/blasto)**
+Read [Why Blasto?](GOALS.md) for a short introduction to the language goals and design choices.
 
 The [compiler preview](README.md) runs a small language subset today. The sections below describe the proposed language, tools and performance targets unless marked as available.
 
@@ -41,6 +41,10 @@ Here `div` means integer division. Require the PHP reference, native executable 
 Keep direct LLVM emission, a public package registry and additional language importers on the [roadmap](#6-build-sequence-and-acceptance-criteria). Revisit them when profiling shows a compiler bottleneck, teams need to distribute packages, or the PHP conversion suite demonstrates reliable coverage, respectively.
 
 ## 1. What to prove
+
+### Language influences
+
+Use Rust’s ownership rules and checked conversions, Go’s integrated build and test tools, Python’s direct expression of routine operations, TypeScript’s local type inference and Erlang’s isolation of failed tasks as starting points. Compare each design choice with the simpler alternative on representative programs. Keep types explicit at public boundaries. Make diagnostics point to the original Blasto or imported source, including across generated wrappers. Ship a debugger mapping and a profiler example for one hot function before optimizing the syntax for brevity.
 
 A model should be able to generate, check, and repair one unit of a program with very little context. A compiled program should run at close to the speed of equivalent hand-written Rust with the model disconnected. Measure both claims independently.
 
@@ -102,9 +106,30 @@ Blasto source or structured edit
 | --- | --- |
 | Server | Native executable with routing, typed JSON validation, request limits, deadlines and structured errors using an existing Rust HTTP stack |
 | Browser | Compile shared logic to WebAssembly. Use generated JavaScript bindings for the DOM, Fetch and promises. Keep large data transfers across that boundary infrequent. |
-| Outbound HTTP | A common portable client interface backed by libcurl on native and Fetch in browsers. Expose native-only options separately. Browser origin and header restrictions still apply. |
+| Outbound HTTP | Use [one portable HTTP client](#one-httpget-across-targets). Select the platform adapter at build time and expose platform-specific features separately. |
 | Package management | Start with local modules and a curated adapter catalog. Lock versions, source hashes, target support, native dependencies, licenses and required capabilities. Provide a frozen offline build from cached sources. |
 | Native C library | Wrap a narrow API in a reviewed adapter that owns handles, validates lengths and manages callbacks and cleanup. Prefer a fixed-signature shim for variadic libcurl calls. |
+
+### One http.get across targets
+
+Proposed async usage with a client supplied by the caller and restricted to approved origins.
+
+```text
+let response = await http.get(url)
+```
+
+Choose the adapter for the deployment target even when the compiler runs on another OS. Include the selected adapter and its native dependencies in the build report. A synchronous call can block a synchronous native thread. On an event loop, require nonblocking I/O and propagate cancellation to the host.
+
+| Target | Default adapter | Async implementation |
+| --- | --- | --- |
+| Linux and Linux containers | libcurl | Multi interface integrated with the event loop |
+| Windows | WinHTTP | Asynchronous request callbacks |
+| macOS and iOS | URLSession | Data tasks with cancellation |
+| Android | A platform HTTP client through a Kotlin or Java binding | Cancellable requests dispatched off the UI thread |
+| Browsers and Cloudflare Workers | Fetch | Host promises and AbortController |
+| WASI without a network binding | None | Reject the call at build time and name the missing capability |
+
+Give each adapter a shared suite for transport failures, HTTP status codes, body limits, timeouts, cancellation and redirect policy. Verify TLS by default and recheck allowed destinations on every redirect. Reject unsupported options explicitly. Browser origin restrictions and restricted headers still apply. When a host cannot enforce a requested security policy, fail closed. Add a fixture adapter for reproducible offline tests. See [the concurrency modes](#concurrency-is-a-separate-choice).
 
 The curl command is an application. Import libcurl for HTTP. Link its existing machine code or compile pinned source and its required dependencies for the target. A static build can bundle compatible libraries subject to platform, TLS and license constraints. An assembly listing for the application does not automatically include linked dependencies. Compile dependency sources separately for their listings or disassemble the final linked binary to inspect bundled code.
 
@@ -271,7 +296,7 @@ Report time to restore service separately from time to a verified patch. Track h
 | 1 · Native core | Implement parser, types, ownership subset, arithmetic, functions, tests, diagnostics, Rust emission and build commands. | Compile the discount CLI and inspect assembly. Reject use-after-move, aliasing, missing error handling and unresolved holes. Test arithmetic boundaries. |
 | 2 · Model interface | Add holes, scoped patching, two provider adapters and isolated test runs. | Repair the rounding bug while rejecting a stale patch, an edit to tests, and an unauthorized effect. Run the experiment below. |
 | 3 · Web | Add records, JSON, native routing, single-threaded async, WebAssembly bindings, Docker, proxy templates, a Workers adapter and a development supervisor. | Match shared fixtures across native, browser, Docker, reverse proxies and Workers. Bad builds leave the previous server running. |
-| 4 · Packages | Add locked imports and a libcurl adapter. | Rebuild from a populated offline cache. Test timeouts, cancellation, certificate errors, response limits and unsupported browser features. |
+| 4 · Packages | Add locked imports and native HTTP adapters for Linux, Windows and Apple platforms. | Rebuild from a populated offline cache. Test timeouts, cancellation, certificate errors, response limits and unsupported browser features. |
 | 5 · General use | Extend collections, generics, multithreaded async, CPU parallelism and tooling. Profile and optimize measured bottlenecks. | Ship a file-processing CLI and a concurrent API client alongside the web demo. Run the suite on a second architecture. |
 
 ### First experiment
@@ -311,6 +336,15 @@ Start with PHP business logic. Make a PHP application able to adopt one converte
 | C# / .NET / NuGet | Typed methods, value types, records and simple generics | Reflection, dynamic dispatch requiring the CLR, framework services and native interop |
 | Rust / Cargo | Start with reviewed safe crate adapters. Translate a small source subset only when useful. | Procedural macros, unsafe internals and unsupported ownership patterns |
 
+### Mix languages at module boundaries
+
+Use a typed binding before attempting to translate a working dependency. The [browser runner](website/public/runner.js) already lets JavaScript instantiate the three approved WebAssembly examples. It provides a narrow WASI output interface. General function exports and native bindings are future work.
+
+1. Export the pricing function from a native library using a versioned C ABI. Start with fixed-width numbers, an explicit status code and an output parameter. Generate a matching C header and a test caller. Keep pointer handling in reviewed adapters. Validate the percentage before invoking the pure function.
+2. Call that API from a PHP extension or approved FFI host. Keep request handling and database writes in PHP. Reuse the contract for Python, Node, Java and .NET bindings. Test unsupported ABI versions, out-of-range inputs, timeouts, cleanup, cancellation and error propagation. Prevent exceptions and unwinding across the boundary.
+3. For strings and arrays, specify encoding, length, ownership, maximum size and the allocator responsible for cleanup. For async calls, define completion, thread affinity and cancellation. Benchmark single calls against batches. Prefer messages to an isolated process for plugins that depend on another runtime or require stronger isolation.
+4. Export the same operation to WebAssembly with typed JavaScript bindings. Compare validated requests and errors across PHP, native Blasto and the browser. Keep arbitrary inline foreign code outside the portable language until it has explicit safety, debugging and distribution rules.
+
 ### Conversion pipeline
 
 1. Pin the original language version, dependencies, platform and configuration. For PHP include strict typing, integer width and error settings. Inspect source before executing any project code.
@@ -319,6 +353,19 @@ Start with PHP business logic. Make a PHP application able to adopt one converte
 4. Run original and converted functions on the same inputs inside separate isolated environments. Compare output values and types, exceptions, warnings and observable effects against fixtures. Freeze time and randomness. Keep independent requirements tests because the old implementation can contain bugs.
 5. Produce a per-function report with test evidence, remaining runtime dependencies, performance, and unresolved security findings. Separate intentional bug fixes from compatibility changes. Keep the original available for rollback.
 6. Switch one route at a time. Compare read-only results in parallel before serving traffic. Use fixtures for writes. Remove the old runtime only when the dependency report is clear.
+
+### Evidence and importer milestones
+
+The [migration check](examples/migration/) compares a hand-translated pricing function with a PHP reference and an independent rounding formula. Each of PHP, native Blasto and WebAssembly passed 606 inputs. Use this as a regression suite. The current compiler has no source importer.
+
+| Milestone | Deliverable | Acceptance check |
+| --- | --- | --- |
+| Classify | A PHP parser reports supported typed, side-effect-free integer functions with file and line information. | Reject dynamic calls, unsupported coercions, overflow uncertainty and missing input bounds. Leave original files untouched. |
+| Translate | Generate an editable `.blasto` module from the PHP syntax tree. Record PHP version, strict typing, platform, preconditions and every runtime dependency. | Generate the pricing function without a hand-written replacement. Run the 606 cases, additional unseen generated cases and invalid inputs. Preserve each specified result or error. |
+| Integrate | Compare one read-only PHP route against a typed Blasto binding on sanitized fixtures. | Report differences in values, types, warnings and observable side effects. Exercise rollback without duplicating writes. |
+| Expand | Add a typed TypeScript subset, then evaluate annotated Python, Java and C# frontends independently. Prefer existing Rust libraries through bindings. | Report per-language coverage by function, encountered blockers and how much code still requires the original runtime. Never infer full application compatibility from one fixture suite. |
+
+A model may propose missing annotations and compatibility helpers for human review. Keep mechanically translated code, model suggestions and intentional behavior changes distinguishable in the report.
 
 Proposed first commands
 
@@ -369,6 +416,9 @@ Generate request parsing and response serialization from the types. Define query
 
 | Deployment | Proposed output | Who runs it |
 | --- | --- | --- |
+| Desktop | Native executable or library for Windows, macOS and Linux with a stable C interface | A CLI, a native UI toolkit or an existing desktop application |
+| iOS | Ahead-of-time compiled library in an XCFramework for devices and simulators | An app built in Xcode with a Swift or Objective-C interface |
+| Android | Native library per supported Android ABI, packaged with JNI bindings | A Kotlin or Java app built with the Android SDK and NDK |
 | Linux server | Native executable with a built-in HTTP adapter | An ordinary process under systemd, Docker or another supervisor |
 | Docker | Multi-platform OCI image for linux/amd64 and linux/arm64 | Docker, Compose or Kubernetes selects the matching image |
 | Apache or Nginx | Native HTTP service plus an example reverse proxy configuration | The proxy handles public ports and TLS. Blasto serves an internal endpoint. |
@@ -378,6 +428,12 @@ Generate request parsing and response serialization from the types. Define query
 | Assembly | Target-specific assembly listing for the generated module | A developer inspects it or uses the target assembler and linker |
 
 A Docker image is a packaging choice. The Workers profile is an event-driven WebAssembly build with its own host imports. It does not load the Docker image. A browser module, a WASI executable and a Worker can share core logic, but their host interfaces differ.
+
+### Shared application logic on desktop, mobile and the web
+
+Use the same pricing module and test fixtures on every host. Keep UI rendering, lifecycle events, storage, network reachability and credentials in host adapters. Support offline computation from versioned local data. Revalidate stale quotes on the server before charging a customer. Batch calls across language boundaries. Define ownership, error reporting, cancellation and buffer lifetimes in every binding. Compile mobile code ahead of time and ship updates through the platform’s signing and distribution process.
+
+Test the same workload on physical phones and desktop hardware, in a browser and on a deployed Worker. Include startup time, memory and time spent crossing the host boundary. Record battery use and UI responsiveness on mobile. Report native, WebAssembly and end-to-end measurements separately. Claim target support only after a packaged application passes the fixtures on that host.
 
 ### Concurrency is a separate choice
 
@@ -408,6 +464,12 @@ blasto build --release --target=x86_64-unknown-linux-gnu --emit=asm
 blasto build --release --target=aarch64-unknown-linux-gnu --emit=asm
 blasto build --release --target=riscv64gc-unknown-linux-gnu --emit=asm
 ```
+
+### Docker multi-architecture builds
+
+The public `blasto333/blasto:0.2.0` tag points to separate Linux amd64 and arm64 compiler images. Docker selects one by OS and architecture. Each contains its own Rust toolchain and linker. A Linux image on a Mac still builds a Linux executable.
+
+The [multi-stage example](examples/docker/) uses the target's compiler image as the build stage and copies the program into a non-root Debian runtime. Build and execute both variants on matching native CI hosts with a read-only filesystem and networking disabled. Verify each architecture before publishing a compiler release. For a user application, use Buildx with both platforms, then inspect the shared image index and run the same fixtures on each host. Track startup, memory and image size separately from compiler throughput. Add a new platform only when the toolchain, native dependencies and runtime all pass.
 
 ### Native deployment details
 
@@ -488,6 +550,10 @@ The last command prints `Hello, Blasto!`. Version 0.2.0 accepts only `.blasto` f
 | 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. Publish the tested MSI, validate the manifests against those bytes and submit `Blasto333.Blasto` to WinGet. |
 | 2 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | The public [compiler image](README.md#run-with-docker) includes Rust and the linker on Linux amd64 and arm64. Test both architectures and anonymous pulls on each release. Keep future [application images](#native-deployment-details) minimal. |
 | 3 | Additional registries | Consider Scoop for Windows and Linux distribution packages as demand grows. |
+
+### Coordinated releases
+
+The [Release Blasto workflow](.github/workflows/release.yml) accepts the version from Cargo and a single destination or all destinations. The default is a rehearsal. The [release guide](packaging/release/README.md) covers authentication, signed Windows downloads, independent registry checks, the project Homebrew tap, WinGet review and deployment of blasto.dev. Keep Homebrew Core submission separate until the project qualifies.
 
 ### Release checks
 

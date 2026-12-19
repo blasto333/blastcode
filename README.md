@@ -1,5 +1,7 @@
 # Blasto
 
+[Why Blasto?](GOALS.md) · [Try it in your browser](https://blasto.dev/#examples) · [Engineering plan](PLAN.md)
+
 **Compiler preview · 0.2.0** — Compile a small, typed language into a native executable, inspect its assembly or build a WebAssembly command. The `blasto` CLI parses Blasto and emits safe Rust. It runs the local Rust compiler without a network service, model or package downloads.
 
 ```text
@@ -62,7 +64,7 @@ docker run --rm --network none \
   -v "$PWD:/work:ro" blasto333/blasto:0.2.0 run examples/hello.blasto
 ```
 
-Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
+See the [multi-architecture example](examples/docker/) to package a compiled application for both Linux architectures. Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
 
 ## Install from source
 
@@ -139,7 +141,7 @@ cargo build --release --locked
 node packaging/npm/smoke.mjs target/release/blasto
 ```
 
-Tests include 606 discount calculations checked against an independent integer formula. The [build workflow](.github/workflows/build.yml) prepares artifacts for review. Only a matching version tag can trigger a draft release.
+Tests include 606 discount calculations checked against an independent integer formula. The [migration example](examples/migration/) compares the same rule in PHP, native Blasto and WebAssembly. The [build workflow](.github/workflows/build.yml) prepares artifacts for review. Maintainers can [rehearse or publish a release](packaging/release/README.md) from GitHub Actions.
 
 ## License
 

@@ -1,0 +1,58 @@
+"""Check a hand-translated pricing rule against PHP and an independent rounding formula."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+PHP_IMAGE = "php:8.4-cli-alpine@sha256:956b490b27ee583db3b5dc85b23dcec5103e03a87bdc32504350490349489f02"
+
+
+def compare(label, output, cases):
+    lines = output.splitlines()
+    if len(lines) != len(cases):
+        raise SystemExit(f"{label} returned {len(lines)} results for {len(cases)} inputs")
+    for (cents, pct), value in zip(cases, lines):
+        # Round the discount up, which rounds the remaining amount down.
+        expected = cents - (cents * pct + 99) // 100
+        if value != str(expected):
+            raise SystemExit(f"{label} returned {value} for {cents}, {pct} (expected {expected})")
+    print(f"{label} passed {len(cases)} cases")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--docker-php", action="store_true", help="use the pinned PHP image")
+    parser.add_argument("--blasto", default="blasto", help="path to the Blasto compiler")
+    args = parser.parse_args()
+    cases = [(amount, pct) for amount in (0, 1, 99, 100, 101, 2**32 - 1) for pct in range(101)]
+    php = ROOT / "examples/migration/discount.php"
+    cmd = ["php", str(php)]
+    if args.docker_php:
+        cmd = ["docker", "run", "--rm", "-i", "--network", "none", "--read-only",
+               "--cap-drop", "ALL", "--user", "65532:65532", "-v", f"{php}:/reference.php:ro",
+               PHP_IMAGE, "php", "/reference.php"]
+    compare("PHP", subprocess.check_output(cmd, input=json.dumps(cases), text=True), cases)
+
+    # The preview has no input API. Compile a fixture program using only the integers above.
+    sample = (ROOT / "examples/discount.blasto").read_text()
+    functions, entry, _ = sample.partition("fn main()")
+    if not entry:
+        raise SystemExit("Expected the discount sample to contain a main function")
+    calls = "".join(f"    print(due({amount},{pct}));\n" for amount, pct in cases)
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "prices.blasto"
+        path.write_text(functions + "fn main() {\n" + calls + "}\n")
+        compare("Native Blasto", subprocess.check_output(
+            [args.blasto, "run", str(path), "--release"], text=True), cases)
+        wasm = path.with_suffix(".wasm")
+        subprocess.run([args.blasto, "build", str(path), "--release", "--target",
+                        "wasm32-wasip1", "-o", str(wasm)], check=True)
+        compare("WebAssembly", subprocess.check_output(
+            ["node", str(ROOT / "tests/wasi.mjs"), str(wasm)], text=True), cases)
+
+
+if __name__ == "__main__":
+    main()
