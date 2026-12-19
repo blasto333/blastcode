@@ -92,7 +92,7 @@ pub(crate) fn compile(source: &str) -> Result<Template, &'static str> {
                     ["for", item, "in", list] => {
                         let item = name(item)?;
                         let list = name(list)?;
-                        write!(rust, "for v_{item} in blasto_items(v_{list}) {{").unwrap();
+                        write!(rust, "for v_{item} in blasto_items(&v_{list}[..]) {{").unwrap();
                         loops = true;
                         blocks.push(Block::For(item));
                     }

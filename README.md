@@ -117,6 +117,8 @@ The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list
 
 Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for price in prices` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
 
+In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`.
+
 [Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
 
 The [lunch menu](examples/products.blasto) keeps each item’s name and price together in a record. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.

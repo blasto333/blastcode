@@ -82,13 +82,22 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
 
+## Two cartons of milk
+
+Run `target/release/blasto examples/groceries.blasto` in the source checkout after 0.4.0. Checking off the second carton and removing the first leaves a checked carton. The program prints `true`.
+
+- Start empty with `let mut cart: [Item] = [];`. The brackets say which kind of item the list accepts. Only the original list can use `push`, `set` and `remove`. A second name borrows a read-only view until its last use. Reading an item by position gives you a value you can keep.
+- Each list allows 1,024 items and 1 MiB of UTF-8 text across all fields. Replacing or removing an item releases its share. These limits count contents, excluding spare storage and allocation overhead. They do not cap the whole program.
+- [Cross-platform checks](tests/growable.mjs) cover identical names, escaping, invalid positions, both limits and recovery on the next browser call. Local changes stay outside automatic expression repair. The [browser app](examples/shopping/) still uses JavaScript for its live list and storage.
+- Next, separate reading a saved list from changing it. Test an interrupted save, invalid input and a failed write before relying on files.
+
 ## A name and a price in one record
 
 Run `target/release/blasto examples/products.blasto` from the latest checkout after 0.4.0. Tea and soup cost $9. Use `doc examples/products.blasto --json` to read the field names and types without seeing the values inside the function.
 
-- A record has 1 to 16 scalar fields. A file can declare 32 types. The compiler checks all fields, including when the type appears below the code that uses it. Reading a field leaves the record available for another use. A record can live in a fixed list.
+- A record has 1 to 16 scalar fields. A file can declare 32 types. The compiler checks all fields, including when the type appears below the code that uses it. Reading a field leaves the record available for another use. A record can live in a fixed or growable list.
 - `json.encode` writes fields in declaration order. Tests cover strings, booleans, numbers, escaping and the shared 1 MiB output cap. The compiler uses owned text in files with records. Passing a named record to a helper borrows it for that call. Reading a text field, returning a record and copying items out of a list may still copy data.
-- Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes growing a list, parsing external data and saving changes.
+- Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes parsing external data and saving changes.
 
 In the [tea example](examples/tea.blasto), `tea()` gives the entire product to `price`. Both helpers are marked `!pure`. Passing a record leaves the caller’s copy intact. Tests check that two different record types cannot be swapped even if all fields match. The compiler keeps the existing inputs and results for `main`, web routes and JavaScript. Test suggestions still need individual values.
 

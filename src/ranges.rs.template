@@ -25,7 +25,7 @@ fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
 
 // A template borrows each item. A regular loop takes its own copy.
 #[track_caller]
-fn blasto_items<T, const N: usize>(items: &[T; N]) -> std::slice::Iter<'_, T> {
-    blasto_charge(N as i128);
+fn blasto_items<T>(items: &[T]) -> std::slice::Iter<'_, T> {
+    blasto_charge(items.len() as i128);
     items.iter()
 }

@@ -1,0 +1,19 @@
+record Item { name: str, bought: bool }
+
+/// Check off the second carton and remove the first.
+fn milk_bought() -> bool !pure {
+    let mut cart: [Item] = [];
+    let milk = Item(name: "Milk", bought: false);
+    cart.push(milk);
+    cart.push(milk);
+    cart.set(1, Item(name: "Milk", bought: true));
+    cart.remove(0);
+    let remaining = cart[0];
+    remaining.bought
+}
+
+test milk_bought() == true
+
+fn main() {
+    print(milk_bought())
+}

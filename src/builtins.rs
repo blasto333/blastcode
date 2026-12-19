@@ -18,7 +18,7 @@ impl std::fmt::Display for Ty {
 
 pub(crate) struct Builtin {
     pub name: &'static str,
-    // Generic arguments (fixed lists or JSON values) are checked by the emitted Rust.
+    // Generic arguments (lists or JSON values) are checked by the emitted Rust.
     pub inputs: &'static [Option<Ty>],
     pub result: Ty,
 }

@@ -2,6 +2,7 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+mod growable;
 mod loops;
 mod records;
 
@@ -352,17 +353,13 @@ fn generate_with_text(
         }
     }
     output.has_loops |= parser.template_loops;
-    if parser.list_items > 0 || parser.list_ops || output.has_mutation || !output.records.is_empty()
-    {
+    if owned || parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
         }
         // Keep a user-defined len (including forward calls) working as before.
         if !output.functions.iter().any(|f| f.name == "len") {
-            output.emit(
-                1,
-                "fn f_len<T, const N: usize>(_: &[T; N]) -> u32 { N as u32 }",
-            );
+            output.emit(1, "fn f_len<T>(items: &[T]) -> u32 { items.len() as u32 }");
         }
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
@@ -541,7 +538,6 @@ struct Parser<'a> {
     record_types: &'a [Record],
     discovered_inputs: RecordInputs,
     record_inputs: Option<&'a RecordInputs>,
-    reading_borrowed: bool,
     owned: bool,
     needs_text: bool,
     saw_main: bool,
@@ -578,7 +574,6 @@ impl<'a> Parser<'a> {
             record_types: &[],
             discovered_inputs: HashMap::new(),
             record_inputs: None,
-            reading_borrowed: false,
             owned: false,
             needs_text: false,
             saw_main: false,
@@ -901,8 +896,7 @@ impl<'a> Parser<'a> {
             } else if !scalar_type(ty) || params.iter().any(|p| !scalar_type(p.1)) {
                 return self.error("mark a helper that takes or returns a record with `!pure`");
             }
-            self.reading_borrowed = params.iter().any(|p| !scalar_type(p.1));
-            if self.reading_borrowed && !self.owned {
+            if !self.owned && params.iter().any(|p| !scalar_type(p.1)) {
                 self.discovered_inputs.insert(
                     name.to_owned(),
                     params.iter().map(|p| !scalar_type(p.1)).collect(),
@@ -964,7 +958,6 @@ impl<'a> Parser<'a> {
             });
             output.emit(line, &format!("    {value}"));
         }
-        self.reading_borrowed = false;
         output.emit(self.line(), "}");
         self.expect("}")?;
         if let Some((description, doc_examples)) = documentation {
@@ -1015,6 +1008,11 @@ impl<'a> Parser<'a> {
                 if mutable {
                     var = self.name()?;
                     output.has_mutation = true;
+                    if self.take(":") {
+                        let list = self.growable_list()?;
+                        output.emit(line, &format!("{indent}let mut v_{var} = {list};"));
+                        continue;
+                    }
                 }
                 self.expect("=")?;
                 let value = self.expression(0)?;
@@ -1041,7 +1039,9 @@ impl<'a> Parser<'a> {
                     break;
                 }
             } else if self.rest.starts_with(ident_start) {
-                if self.loop_statement(output, main, depth, loop_depth)? {
+                if self.list_update(output, &indent, !main && depth == 0)?
+                    || self.loop_statement(output, main, depth, loop_depth)?
+                {
                     continue;
                 }
                 // A helper's result can begin with a name too. Consume only
@@ -1337,10 +1337,10 @@ impl<'a> Parser<'a> {
         } else if self.take("(") {
             (name, None)
         } else {
-            return Ok(if self.reading_borrowed {
+            // Determine the value type at the variable, before a list reader
+            // coerces a fixed-size array reference to a slice.
+            return Ok(if self.owned {
                 format!("v_{name}.blasto_read()")
-            } else if self.owned {
-                format!("Clone::clone(&v_{name})")
             } else {
                 format!("v_{name}")
             });

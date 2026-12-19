@@ -1,6 +1,10 @@
 // Check inferred types so aliases obey the same restrictions as literals.
 #[diagnostic::on_unimplemented(message = "list items must be integers, bool, str or records")]
-trait BlastoItem: Clone {}
+trait BlastoItem: Clone {
+    fn blasto_bytes(&self) -> usize {
+        0
+    }
+}
 
 // Reading a record parameter as a value must return an owned record. Rust
 // resolves this method on the record even for a shared reference to it.
@@ -12,10 +16,19 @@ trait BlastoRead: Clone {
 }
 impl<T: BlastoItem> BlastoRead for T {}
 impl<T: BlastoItem, const N: usize> BlastoRead for &[T; N] {}
+impl<T: BlastoItem> BlastoRead for &[T] {}
 
 #[diagnostic::on_unimplemented(message = "mutable values must be integers, bool or str")]
-trait BlastoScalar: Clone {}
-impl<T: BlastoScalar> BlastoItem for T {}
+trait BlastoScalar: Clone {
+    fn text_bytes(&self) -> usize {
+        0
+    }
+}
+impl<T: BlastoScalar> BlastoItem for T {
+    fn blasto_bytes(&self) -> usize {
+        self.text_bytes()
+    }
+}
 impl BlastoScalar for u8 {}
 impl BlastoScalar for u16 {}
 impl BlastoScalar for u32 {}
@@ -25,8 +38,16 @@ impl BlastoScalar for i16 {}
 impl BlastoScalar for i32 {}
 impl BlastoScalar for i64 {}
 impl BlastoScalar for bool {}
-impl BlastoScalar for &str {}
-impl BlastoScalar for String {}
+impl BlastoScalar for &str {
+    fn text_bytes(&self) -> usize {
+        self.len()
+    }
+}
+impl BlastoScalar for String {
+    fn text_bytes(&self) -> usize {
+        self.len()
+    }
+}
 
 fn blasto_mutable<T: BlastoScalar>(value: T) -> T {
     value
@@ -36,7 +57,71 @@ fn blasto_list<T: BlastoItem, const N: usize>(items: [T; N]) -> [T; N] {
     items
 }
 
-fn blasto_at<T: BlastoItem, const N: usize>(items: &[T; N], index: u32) -> T {
+#[track_caller]
+fn blasto_index(len: usize, index: u32) -> usize {
     let index = usize::try_from(index).expect("list index out of bounds");
-    items.get(index).expect("list index out of bounds").clone()
+    assert!(index < len, "list index out of bounds");
+    index
+}
+
+#[track_caller]
+fn blasto_at<T: BlastoItem>(items: &[T], index: u32) -> T {
+    items[blasto_index(items.len(), index)].clone()
+}
+
+// Only the original binding can update the list. A read borrows the current
+// items, so Rust prevents a write while another use still needs that view.
+struct BlastoList<T: BlastoItem> {
+    items: Vec<T>,
+    text_bytes: usize,
+}
+
+impl<T: BlastoItem> std::ops::Deref for BlastoList<T> {
+    type Target = [T];
+
+    fn deref(&self) -> &Self::Target {
+        &self.items
+    }
+}
+
+impl<T: BlastoItem> BlastoList<T> {
+    fn new() -> Self {
+        Self {
+            items: Vec::new(),
+            text_bytes: 0,
+        }
+    }
+
+    fn blasto_read(&self) -> &[T] {
+        &self.items
+    }
+
+    // Count the UTF-8 contents of strings, including fields of each record.
+    // Validate the proposed total before replacing or appending an item.
+    #[track_caller]
+    fn updated_bytes(&self, removed: usize, value: &T) -> usize {
+        let total = (self.text_bytes - removed).saturating_add(value.blasto_bytes());
+        assert!(total <= 1024 * 1024, "list text limit exceeded (1 MiB)");
+        total
+    }
+
+    #[track_caller]
+    fn blasto_push(&mut self, value: T) {
+        assert!(self.items.len() < 1024, "list limit exceeded (1024 items)");
+        self.text_bytes = self.updated_bytes(0, &value);
+        self.items.push(value);
+    }
+
+    #[track_caller]
+    fn blasto_set(&mut self, index: u32, value: T) {
+        let i = blasto_index(self.items.len(), index);
+        self.text_bytes = self.updated_bytes(self.items[i].blasto_bytes(), &value);
+        self.items[i] = value;
+    }
+
+    #[track_caller]
+    fn blasto_remove(&mut self, index: u32) {
+        let i = blasto_index(self.items.len(), index);
+        self.text_bytes -= self.items.remove(i).blasto_bytes();
+    }
 }

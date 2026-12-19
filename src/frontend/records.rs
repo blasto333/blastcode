@@ -88,7 +88,18 @@ impl Parser<'_> {
             self.expect(",")?;
         }
         output.emit(line, "}");
-        output.emit(line, &format!("impl BlastoItem for Record_{name} {{}}"));
+        output.emit(line, &format!("impl BlastoItem for Record_{name} {{"));
+        let mut size = "0usize".to_string();
+        for (field, ty) in &fields {
+            if ty == "str" {
+                size.push_str(&format!(".saturating_add(self.field_{field}.len())"));
+            }
+        }
+        output.emit(
+            line,
+            &format!("    fn blasto_bytes(&self) -> usize {{ {size} }}"),
+        );
+        output.emit(line, "}");
         output.records.push(Record {
             name: name.to_owned(),
             line,

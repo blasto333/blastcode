@@ -587,6 +587,7 @@ fn diff_only_body_respects_the_file_limits_used_for_repairs() {
     let work = Work::new();
     for (prefix, statements) in [
         ("", "let mut total = 0;"),
+        ("", "let mut cart: [u8] = []; let total = len(cart);"),
         ("", "let total = 0; for i in 0..2 {}"),
         ("record Product { price: u32 }\n", "let total = 0;"),
     ] {
@@ -1048,6 +1049,156 @@ fn fixed_lists_require_scalar_elements_and_u32_indices() {
             "{statement}: {json}"
         );
         assert!(json.contains(r#""line":2"#), "{json}");
+    }
+}
+
+#[test]
+fn growable_lists_edit_one_duplicate_and_keep_readers_working() {
+    let work = Work::new();
+    let source = r#"record Item { name: str, bought: bool }
+fn cart.push(n: u32) -> u32 { n + 1 }
+fn next(n: u32) -> u32 { cart.push(n) }
+fn main() {
+    let mut cart: [Item] = [];
+    print(json.encode(cart));
+    cart.push(Item(name: "Milk", bought: false));
+    cart.push(cart[0]);
+    cart.set(next(0), Item(name: "Milk", bought: true));
+    let view = cart;
+    for item in view { print(item.bought) }
+    cart.remove(0);
+    print(json.encode(cart));
+    let mut names: [str] = [];
+    for item in cart { names.push(item.name); }
+    names.push("A&B");
+    print(text.join(names));
+    print(html.template("{% for name in names %}<p>{{ name }}</p>{% endfor %}"))
+}"#;
+    fs::write(work.0.join("cart.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["cart.blasto"]),
+        "[]\nfalse\ntrue\n[{\"name\":\"Milk\",\"bought\":true}]\nMilkA&B\n<p>Milk</p><p>A&amp;B</p>\n"
+    );
+}
+
+#[test]
+fn list_names_can_match_loop_words() {
+    let work = Work::new();
+    let source = r#"fn main() {
+    let mut while: [u32] = [];
+    let mut break: [u32] = [];
+    let mut continue: [u32] = [];
+    for i in 0..2 {
+        while.push(i);
+        break.push(while[i]);
+        continue.push(break[i]);
+    }
+    print(continue[1])
+}"#;
+    fs::write(work.0.join("names.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["names.blasto"]), "1\n");
+}
+
+#[test]
+fn growable_lists_reject_invalid_writes_and_live_aliases() {
+    let work = Work::new();
+    let file = "bad.blasto";
+    for statement in [
+        "cart.push(false);",
+        "cart.set(0, u32(2));",
+        "cart.remove(u8(0));",
+        "cart.set(0);",
+        "cart.remove(0, 1);",
+        "cart[0] = 2;",
+        "let fixed = [1]; fixed.push(2);",
+        "let view = cart; view.remove(0);",
+        "let view = cart; cart.set(0, 2); print(view[0])",
+        "for item in cart { cart.push(item); }",
+        "let mut nested: [[u8]] = [];",
+        "let mut unknown: [Missing] = [];",
+    ] {
+        let source = format!("fn main() {{ let mut cart: [u8] = []; cart.push(1); {statement} }}");
+        fs::write(work.0.join(file), source).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(
+            !result.status.success()
+                && String::from_utf8_lossy(&result.stdout).contains(r#""ok":false"#),
+            "{statement}: {result:?}"
+        );
+    }
+}
+
+#[test]
+fn growable_lists_check_positions_count_and_utf8_bytes_in_release() {
+    let work = Work::new();
+    // Each half has 2^19 bytes. Two fit exactly. Replacing one with a
+    // smaller item and removing that item must restore its entire allowance.
+    let source = r#"record Item { name: str, note: str }
+fn main(action: str) {
+    let mut counts: [u32] = [];
+    if action == "read" { print(counts[0]) }
+    if action == "set" { counts.set(0, 1); }
+    if action == "remove" { counts.remove(0); }
+    for i in 0..1024 { counts.push(i); }
+    counts.remove(0);
+    counts.push(1024);
+    if action == "extra" { counts.push(1025); }
+
+    let mut block = "é";
+    for i in 0..18 { block = text.join([block, block]); }
+    let mut labels: [str] = [];
+    labels.push(block);
+    labels.push(block);
+    if action == "label" { labels.push("x"); }
+    let half = Item(name: block, note: "");
+    let small = Item(name: "", note: "x");
+    let mut cart: [Item] = [];
+    cart.push(half);
+    cart.push(half);
+    cart.set(0, half);
+    if action == "add" { cart.push(small); }
+    if action == "replace" { cart.set(1, Item(name: block, note: "x")); }
+    cart.set(1, small);
+    cart.remove(1);
+    cart.push(half);
+    print(len(counts));
+    print(len(cart))
+}"#;
+    let exe = format!("limits{}", std::env::consts::EXE_SUFFIX);
+    fs::write(work.0.join("limits.blasto"), source).unwrap();
+    work.ok(&["build", "limits.blasto", "--release", "-o", &exe]);
+    let run = |action: &str| {
+        Command::new(work.0.join(&exe))
+            .arg(action)
+            .output()
+            .unwrap()
+    };
+    let result = run("ok");
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(
+        String::from_utf8(result.stdout)
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "1024\n2\n"
+    );
+    for (action, error) in [
+        ("read", "list index out of bounds"),
+        ("set", "list index out of bounds"),
+        ("remove", "list index out of bounds"),
+        ("extra", "list limit exceeded"),
+        ("label", "list text limit exceeded"),
+        ("add", "list text limit exceeded"),
+        ("replace", "list text limit exceeded"),
+    ] {
+        let failure = run(action);
+        assert!(
+            !failure.status.success() && failure.stdout.is_empty(),
+            "{action}: {failure:?}"
+        );
+        assert!(
+            String::from_utf8_lossy(&failure.stderr).contains(error),
+            "{action}: {failure:?}"
+        );
     }
 }
 
