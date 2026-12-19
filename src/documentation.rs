@@ -4,11 +4,11 @@ use crate::frontend::{Declaration, Translation};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
-pub fn print(functions: &[Declaration], json: bool) {
+pub fn print(code: &Translation, json: bool) {
     if json {
-        println!("{}", as_json(functions));
+        println!("{}", as_json(code));
     } else {
-        print!("{}", markdown(functions));
+        print!("{}", markdown(code));
     }
 }
 
@@ -114,9 +114,9 @@ pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failur
     Ok(())
 }
 
-fn as_json(functions: &[Declaration]) -> String {
+fn as_json(code: &Translation) -> String {
     let mut out = String::from(r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#);
-    for (i, f) in functions.iter().enumerate() {
+    for (i, f) in code.declarations.iter().enumerate() {
         if i != 0 {
             out.push(',');
         }
@@ -136,7 +136,31 @@ fn as_json(functions: &[Declaration]) -> String {
         }
         out.push('}');
     }
-    out.push_str("]}");
+    out.push(']');
+    // Keep existing reports byte-for-byte identical for files without records.
+    if !code.records.is_empty() {
+        out.push_str(r#","records":["#);
+        for (i, record) in code.records.iter().enumerate() {
+            if i != 0 {
+                out.push(',');
+            }
+            let fields = record
+                .fields
+                .iter()
+                .map(|(name, ty)| format!(r#"{{"name":{},"type":{}}}"#, quoted(name), quoted(ty)))
+                .collect::<Vec<_>>()
+                .join(",");
+            write!(
+                out,
+                r#"{{"name":{},"line":{},"fields":[{fields}]}}"#,
+                quoted(&record.name),
+                record.line
+            )
+            .unwrap();
+        }
+        out.push(']');
+    }
+    out.push('}');
     out
 }
 
@@ -241,9 +265,23 @@ fn literal(description: &str) -> String {
     out
 }
 
-fn markdown(functions: &[Declaration]) -> String {
+fn markdown(code: &Translation) -> String {
     let mut out = String::from("# Blasto API\n");
-    for f in functions {
+    for record in &code.records {
+        let fields = record
+            .fields
+            .iter()
+            .map(|(name, ty)| format!("{name}: {ty}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(
+            out,
+            "\n## Record `{0}`\n\n`record {0} {{ {fields} }}`\n\nLine {1}",
+            record.name, record.line
+        )
+        .unwrap();
+    }
+    for f in &code.declarations {
         writeln!(
             out,
             "\n## `{}`\n\n`{}`\n\nLine {}",
@@ -286,12 +324,39 @@ mod tests {
         );
         let docs = translate_docs(source).unwrap();
         assert_eq!(
-            as_json(&docs.declarations),
+            as_json(&docs),
             concat!(
                 r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
                 r#"{"name":"echo","signature":"fn echo(text: str, n: u8) -> str !pure","line":3,"description":"Echo \"π\".\nSecond line.","pure":true},"#,
                 r#"{"name":"main","signature":"fn main()","line":5,"description":"","pure":false},"#,
                 r#"{"name":"count","signature":"fn count() -> u8","line":6,"description":"","pure":false}]}"#,
+            )
+        );
+    }
+
+    #[test]
+    fn records_show_fields_in_order_without_constructor_values() {
+        let docs = translate_docs(concat!(
+            "record Product { name: str, price: u32 }\n",
+            "record Gate { open: bool }\n",
+            "fn main() { let tea = Product(name: \"private\", price: 4); print(tea.price) }\n",
+        ))
+        .unwrap();
+        assert_eq!(
+            as_json(&docs),
+            concat!(
+                r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
+                r#"{"name":"main","signature":"fn main()","line":3,"description":"","pure":false}],"records":["#,
+                r#"{"name":"Product","line":1,"fields":[{"name":"name","type":"str"},{"name":"price","type":"u32"}]},"#,
+                r#"{"name":"Gate","line":2,"fields":[{"name":"open","type":"bool"}]}]}"#,
+            )
+        );
+        assert_eq!(
+            markdown(&docs),
+            concat!(
+                "# Blasto API\n\n## Record `Product`\n\n`record Product { name: str, price: u32 }`\n\nLine 1\n",
+                "\n## Record `Gate`\n\n`record Gate { open: bool }`\n\nLine 2\n",
+                "\n## `main`\n\n`fn main()`\n\nLine 3\n",
             )
         );
     }
@@ -325,6 +390,6 @@ mod tests {
             "# Blasto API\n\n## `main`\n\n`fn main()`\n\nLine 6\n\n",
             "    ```\n    # example\n    <b>text</b>\n    [link](path)\n    control\\r# heading\n",
         );
-        assert_eq!(markdown(&docs.declarations), expected);
+        assert_eq!(markdown(&docs), expected);
     }
 }

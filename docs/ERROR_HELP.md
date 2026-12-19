@@ -57,6 +57,10 @@ Use one equals sign in `let seats = 4;` and two in `test 3 + 1 == 4`. Write test
 
 `?body` marks unfinished code. Replace it with a value or calculation. For example, if a function needs to count every guest and guide, use `guests + guides` when both parameters have the same integer type.
 
+## Unknown field
+
+In the latest source after 0.4.0, a record can keep a product’s name and price together. If `tea.cost` fails, find `record Product` in the file and check its field names. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
+
 ## Unknown name
 
 Check spelling and capitalization. The compiler can show `v_seats` for the value `seats` and `f_total` for the function `total`. Use the original names in your program. Declare a local value before using it. A helper function can appear anywhere in the file.

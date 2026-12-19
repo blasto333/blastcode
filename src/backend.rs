@@ -151,7 +151,7 @@ impl Failure {
     }
 }
 
-// Restore qualified names in rustc's quoted identifiers, including typos
+// Restore source names in rustc's quoted identifiers, including typos
 // that never had a matching declaration. Leave unrelated diagnostics intact.
 fn source_names(message: &str) -> String {
     let mut result = String::with_capacity(message.len());
@@ -159,13 +159,22 @@ fn source_names(message: &str) -> String {
         if i != 0 {
             result.push('`');
         }
+        if i % 2 == 0 {
+            result.push_str(part);
+            continue;
+        }
         let qualified = || {
             let (len, name) = part.strip_prefix("ns_")?.split_once('_')?;
             let (prefix, rest) = name.split_at_checked(len.parse().ok()?)?;
             let helper = rest.strip_prefix('_')?;
             Some((prefix, helper))
         };
-        if let Some((prefix, helper)) = (i % 2 == 1).then(qualified).flatten() {
+        if let Some(name) = part
+            .strip_prefix("Record_")
+            .or_else(|| part.strip_prefix("field_"))
+        {
+            result.push_str(name);
+        } else if let Some((prefix, helper)) = qualified() {
             result.push_str(prefix);
             result.push('.');
             result.push_str(helper);

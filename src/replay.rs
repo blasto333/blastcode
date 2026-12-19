@@ -190,6 +190,12 @@ pub(crate) fn proposal(
 // The model contract describes a final expression only. A loop or mutable
 // local may affect that expression through another function in the file.
 pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure> {
+    if !code.records.is_empty() {
+        return Err(Failure::new(
+            "scope",
+            "expression edits do not support files with records",
+        ));
+    }
     if code.has_loops || code.has_mutation {
         return Err(Failure::new(
             "scope",

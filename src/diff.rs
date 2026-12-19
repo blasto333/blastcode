@@ -1,6 +1,6 @@
 //! Compare two checked snapshots. Never run either program or print its body.
 use crate::backend::{self, quoted, Failure, Scratch};
-use crate::frontend::{self, Declaration, Translation};
+use crate::frontend::{self, Declaration, Record, Translation};
 use crate::Options;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -94,6 +94,29 @@ fn describe(f: &Declaration, json: bool) -> String {
     text
 }
 
+// Compare ordered field declarations, ignoring record locations and formatting.
+fn record_changes<'a>(before: &'a [Record], after: &'a [Record]) -> Vec<(&'a str, &'static str)> {
+    let mut pairs = BTreeMap::new();
+    for r in before {
+        pairs.insert(r.name.as_str(), (Some(&r.fields), None));
+    }
+    for r in after {
+        pairs.entry(r.name.as_str()).or_default().1 = Some(&r.fields);
+    }
+    pairs
+        .into_iter()
+        .filter_map(|(name, (old, new))| {
+            let kind = match (old, new) {
+                (None, _) => "added",
+                (_, None) => "removed",
+                _ if old == new => return None,
+                _ => "changed",
+            };
+            Some((name, kind))
+        })
+        .collect()
+}
+
 fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let ok = only.is_none_or(|name| a.permits(b, name));
     let mut pairs = BTreeMap::new();
@@ -105,7 +128,9 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     }
 
     let mut functions = Vec::new();
-    let mut api_changed = false;
+    let has_records = !a.code.records.is_empty() || !b.code.records.is_empty();
+    let records = record_changes(&a.code.records, &b.code.records);
+    let mut api_changed = !records.is_empty();
     for (name, (before, after)) in pairs {
         let signature = before.map(|f| &f.signature) != after.map(|f| &f.signature);
         // Compare effective HTTP contracts. A line number shift is not a route change.
@@ -153,7 +178,14 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let (old_docs, new_docs) = (a.doc_tests(), b.doc_tests());
     let doc_tests_changed = old_docs != new_docs;
     let (doc_tests_before, doc_tests_after) = (old_docs.len(), new_docs.len());
-    const SCOPE: &str = "Change only the final expression of the selected !pure helper using a valid repair expression. Files with loops or mutable locals are out of scope.";
+    let scope = || {
+        let limits = if has_records {
+            "loops, mutable locals or records"
+        } else {
+            "loops or mutable locals"
+        };
+        format!("Change only the final expression of the selected !pure helper using a valid repair expression. Files with {limits} are out of scope.")
+    };
     if json {
         let paths = |x: &BTreeSet<&str>, y: &BTreeSet<&str>| {
             x.difference(y)
@@ -164,10 +196,20 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
         let error = if ok {
             String::new()
         } else {
-            format!(r#","code":"scope","message":{}"#, quoted(SCOPE))
+            format!(r#","code":"scope","message":{}"#, quoted(&scope()))
+        };
+        let records = if has_records {
+            let changes = records
+                .iter()
+                .map(|(name, kind)| format!(r#"{{"name":{},"kind":"{kind}"}}"#, quoted(name)))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!(r#","records":[{changes}]"#)
+        } else {
+            String::new()
         };
         println!(
-            r#"{{"ok":{ok},"schema":"blasto.diff.v1"{error},"only_body":{},"source_changed":{source_changed},"api_changed":{api_changed},"get_added":[{}],"get_removed":[{}],"tests_changed":{tests_changed},"tests_before":{tests_before},"tests_after":{tests_after},"doc_tests_changed":{doc_tests_changed},"doc_tests_before":{doc_tests_before},"doc_tests_after":{doc_tests_after},"functions":[{}]}}"#,
+            r#"{{"ok":{ok},"schema":"blasto.diff.v1"{error},"only_body":{},"source_changed":{source_changed},"api_changed":{api_changed},"get_added":[{}],"get_removed":[{}],"tests_changed":{tests_changed},"tests_before":{tests_before},"tests_after":{tests_after},"doc_tests_changed":{doc_tests_changed},"doc_tests_before":{doc_tests_before},"doc_tests_after":{doc_tests_after},"functions":[{}]{records}}}"#,
             only.map_or_else(|| "null".into(), quoted),
             paths(&new, &old),
             paths(&old, &new),
@@ -175,6 +217,9 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
         );
     } else {
         let status = |changed| if changed { "changed" } else { "unchanged" };
+        for (name, kind) in records {
+            println!("Record {name} {kind}");
+        }
         println!(
             "Source {}. API {}.",
             status(source_changed),
@@ -197,7 +242,7 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
             );
         }
         if !ok {
-            eprintln!("blasto: scope: {SCOPE}");
+            eprintln!("blasto: scope: {}", scope());
         } else if let Some(name) = only {
             println!("Only the final expression of {name} changed.");
         }
@@ -254,4 +299,41 @@ pub fn execute(mut args: Vec<String>) -> Result<ExitCode, String> {
     } else {
         ExitCode::FAILURE
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn records_compare_field_names_types_and_order_but_ignore_line_numbers() {
+        let before = frontend::translate_docs(
+            "record Product { name: str, price: u32 }
+             record Stock { count: u8 }
+             record Guest { first: str }
+             record Ticket { seat: u8 }
+             record Old { id: u8 }
+             fn main() {}",
+        )
+        .unwrap();
+        let after = frontend::translate_docs(
+            "record Ticket {seat:u8}
+             record Guest { last: str }
+             record Product { price: u32, name: str }
+             record Stock { count: u16 }
+             record New { id: u8 }
+             fn main() {}",
+        )
+        .unwrap();
+        assert_eq!(
+            record_changes(&before.records, &after.records),
+            [
+                ("Guest", "changed"),
+                ("New", "added"),
+                ("Old", "removed"),
+                ("Product", "changed"),
+                ("Stock", "changed"),
+            ]
+        );
+    }
 }

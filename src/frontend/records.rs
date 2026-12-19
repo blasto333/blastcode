@@ -1,0 +1,255 @@
+//! Small, immutable records of scalar fields declared in this file.
+use super::{doc_directive, ident_start, rust_type, Parsed, Parser, Translation};
+
+const MAX_RECORDS: usize = 32;
+const MAX_FIELDS: usize = 16;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Record {
+    pub name: String,
+    pub line: usize,
+    pub fields: Vec<(String, String)>,
+}
+
+impl Record {
+    // Field names are checked ASCII identifiers, so object keys can be
+    // prepared at compile time. Values use the same encoder as scalar calls.
+    pub(super) fn emit_json(&self, output: &mut Translation) {
+        let line = self.line;
+        output.emit(
+            line,
+            &format!("impl BlastoJson for Record_{} {{", self.name),
+        );
+        output.emit(line, "    fn append_json(&self, out: &mut String) {");
+        for (index, (field, _)) in self.fields.iter().enumerate() {
+            let separator = if index == 0 { "{" } else { "," };
+            let key = format!("{separator}\"{field}\":");
+            output.emit(line, &format!("        blasto_template_add(out, {key:?});"));
+            output.emit(
+                line,
+                &format!("        self.field_{field}.append_json(out);"),
+            );
+        }
+        output.emit(line, r#"        blasto_template_add(out, "}");"#);
+        output.emit(line, "    }");
+        output.emit(line, "}");
+    }
+}
+
+impl Parser<'_> {
+    pub(super) fn record(&mut self, output: &mut Translation, doc_tests: bool) -> Parsed<()> {
+        if output.records.len() >= MAX_RECORDS {
+            return self.error("a file supports at most 32 records");
+        }
+        let line = self.line();
+        if doc_tests
+            && self
+                .doc_lines(self.offset(), line)
+                .into_iter()
+                .any(|comment| doc_directive(comment).is_some())
+        {
+            return self.error("put `/// test` directly above a helper function");
+        }
+        self.expect("record")?;
+        let name = self.name()?;
+        if !name.as_bytes()[0].is_ascii_uppercase() {
+            return self.error("start the record name with an uppercase letter, as in `Product`");
+        }
+        if output.records.iter().any(|record| record.name == name) {
+            return self.error(format!("duplicate record `{name}`"));
+        }
+        self.expect("{")?;
+        if self.rest.starts_with('}') {
+            return self.error("a record needs at least one field");
+        }
+        output.emit(line, "#[allow(non_camel_case_types)]");
+        output.emit(line, "#[derive(Clone, Debug, PartialEq, Eq)]");
+        output.emit(line, &format!("struct Record_{name} {{"));
+        let mut fields: Vec<(String, String)> = Vec::new();
+        loop {
+            if fields.len() == MAX_FIELDS {
+                return self.error("a record supports at most 16 fields");
+            }
+            let field_line = self.line();
+            let field = self.name()?;
+            if fields.iter().any(|(key, _)| key == field) {
+                return self.error(format!("duplicate field `{field}` in `{name}`"));
+            }
+            self.expect(":")?;
+            let ty = self.ty()?;
+            output.emit(
+                field_line,
+                &format!("    field_{field}: {},", rust_type(ty, true)),
+            );
+            fields.push((field.to_owned(), ty.to_owned()));
+            if self.take("}") {
+                break;
+            }
+            self.expect(",")?;
+        }
+        output.emit(line, "}");
+        output.emit(line, &format!("impl BlastoItem for Record_{name} {{}}"));
+        output.records.push(Record {
+            name: name.to_owned(),
+            line,
+            fields,
+        });
+        Ok(())
+    }
+
+    // These probes each consume at most punctuation and one identifier.
+    // Parentheses distinguish local fields like text.name from text.trim(...).
+    pub(super) fn is_dotted_call(&self) -> bool {
+        let mut next = self.look_ahead();
+        next.take(".") && next.ident().is_ok() && next.rest.starts_with('(')
+    }
+
+    pub(super) fn is_field_assignment(&self) -> bool {
+        if !self.rest.starts_with('.') {
+            return false;
+        }
+        let mut next = self.look_ahead();
+        next.take(".")
+            && next.ident().is_ok()
+            && next.rest.starts_with('=')
+            && !next.rest.starts_with("==")
+    }
+
+    pub(super) fn has_named_fields(&self) -> bool {
+        if !self.rest.starts_with(ident_start) {
+            return false;
+        }
+        let mut next = self.look_ahead();
+        next.ident().is_ok() && next.rest.starts_with(':')
+    }
+
+    // Called after the opening parenthesis. Preserve the order of written
+    // expressions, even when the declaration lists the fields differently.
+    pub(super) fn record_value(&mut self, name: &str, depth: usize) -> Parsed<String> {
+        self.needs_text = true;
+        let records = self.record_types;
+        let record = records.iter().find(|r| r.name == name);
+        if self.owned && record.is_none() {
+            return self.error(format!("unknown record `{name}`"));
+        }
+        let mut seen = Vec::new();
+        let mut values = Vec::new();
+        loop {
+            if seen.len() == MAX_FIELDS {
+                return self.error("a record supports at most 16 fields");
+            }
+            let field = self.name()?;
+            if seen.contains(&field) {
+                return self.error(format!("duplicate field `{field}` in `{name}`"));
+            }
+            if record.is_some_and(|r| !r.fields.iter().any(|(key, _)| key == field)) {
+                return self.error(format!("unknown field `{field}` in `{name}`"));
+            }
+            seen.push(field);
+            self.expect(":")?;
+            let value = self.expression(depth + 1)?;
+            values.push(format!("field_{field}: {value}"));
+            if self.rest.starts_with(')') {
+                break;
+            }
+            self.expect(",")?;
+        }
+        if let Some(record) = record {
+            for (field, _) in &record.fields {
+                if !seen.contains(&field.as_str()) {
+                    return self.error(format!("missing field `{field}` in `{name}`"));
+                }
+            }
+        }
+        self.expect(")")?;
+        Ok(format!("(Record_{name} {{ {} }})", values.join(", ")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{translate, translate_doc_tests, translate_docs, validate_replacement};
+
+    #[test]
+    fn record_json_uses_declaration_order_and_shared_scalar_encoders() {
+        let code = translate(
+            r#"fn main(){ let tea = Item(price: 4, Label: "Tea"); print(json.encode([tea])) }
+record Item { Label: str, price: u32 }"#,
+        )
+        .unwrap();
+        let start = code.rust.find("impl BlastoJson for Record_Item").unwrap();
+        let line = code.rust[..start].lines().count();
+        assert_eq!(code.lines[line], 2);
+        let implementation = &code.rust[start..];
+        let label = implementation
+            .find("self.field_Label.append_json(out)")
+            .unwrap();
+        let price = implementation
+            .find("self.field_price.append_json(out)")
+            .unwrap();
+        assert!(label < price);
+        assert!(implementation.contains(r#"{\"Label\":"#));
+        assert!(implementation.contains(r#",\"price\":"#));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        for body in ["", "print(math.abs(1))"] {
+            let plain =
+                translate(&format!("record Item {{ price: u32 }} fn main(){{{body}}}")).unwrap();
+            assert!(!plain.rust.contains("impl BlastoJson for Record_Item"));
+        }
+    }
+
+    #[test]
+    fn record_values_keep_field_order_and_actual_calls() {
+        let source = r#"fn label() -> str {
+    let text = Item(end: Units(3), name: "Tea", start: 1);
+    for i in text.start..text.end {}
+    text.trim(text.name)
+}
+fn Units(record: u32) -> u32 { record }
+record Item { name: str, start: u32, end: u32 }
+fn main() { print(label()) }"#;
+        let code = translate_docs(source).unwrap();
+        assert!(code.owned_text && code.has_loops);
+        assert_eq!(code.declarations[0].calls, ["Units"]);
+        assert_eq!(code.records[0].name, "Item");
+        assert_eq!(code.records[0].line, 7);
+        assert_eq!(
+            code.records[0].fields[0],
+            ("name".to_owned(), "str".to_owned())
+        );
+        assert!(code.rust.contains("field_end: f_Units(3), field_name:"));
+        assert!(code.rust.contains("field_name: String,"));
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+    }
+
+    #[test]
+    fn named_fields_are_checked_even_before_a_declaration() {
+        for (value, message) in [
+            ("Item(price: 1)", "missing field `name`"),
+            ("Item(cents: 1)", "unknown field `cents`"),
+            ("Item(price: 1, price: 2)", "duplicate field `price`"),
+            ("Other(price: 1)", "unknown record `Other`"),
+            ("Item()", "give each field"),
+            ("Item(1)", "give each field"),
+        ] {
+            let source = format!(
+                "fn main() {{ let item = {value}; }}\nrecord Item {{ price: u8, name: str }}"
+            );
+            let error = translate(&source).unwrap_err();
+            assert_eq!(error.line, 1);
+            assert!(error.message.contains(message), "{error:?}");
+        }
+        let duplicate = "fn Item()->u8 { 1 } record Item { price: u8 } fn main(){}";
+        assert!(translate(duplicate).is_err());
+    }
+
+    #[test]
+    fn declarations_are_separate_from_test_directives_and_replacements() {
+        let source = "/// test price() == 1\nrecord Item { price: u8 } fn main(){}";
+        assert!(translate(source).unwrap().owned_text);
+        assert!(translate_doc_tests(source, false).is_err());
+        for edit in ["item.price", "Item(price: 1)", "u32(item.price)"] {
+            assert!(validate_replacement(edit).is_err());
+        }
+    }
+}

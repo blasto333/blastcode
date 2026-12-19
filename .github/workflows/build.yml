@@ -76,11 +76,15 @@ jobs:
         run: |
           node tests/repair.mjs "$CLI"
           node tests/explore.mjs "$CLI"
-      - name: Test JavaScript calls and the CGI ticket desk package
+      - name: Test JavaScript calls, the CGI ticket desk and the offline shopping list
         if: runner.os == 'Linux'
         run: |
           node tests/browser.mjs "$CLI"
           python3 examples/browser/test-hosting.py --blasto "$CLI"
+          export PATH="$PWD/target/release:$PATH"
+          cd examples/shopping
+          python3 build.py --output ../../target/shopping
+          cmp ../../target/shopping/{index.html,Blasto-Shopping-List.html}
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |

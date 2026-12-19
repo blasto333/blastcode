@@ -92,11 +92,11 @@ Keep direct LLVM emission, a public package registry and additional language imp
 
 Give each common task one obvious spelling. Keep the same syntax in hand-written and AI-generated programs. Require explicit conversions between text and numbers, a real boolean for conditions and a clear boundary around changes to state. Avoid aliases, hidden variables, automatic truthiness and multiple ways to call the same function. A single file needs no namespace, trait or project setup.
 
-**Working order after 0.4.0.** The first two steps and parts of the agent interface are in development. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
+**Working order after 0.4.0.** The first three steps and parts of the agent interface are in development. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
 
 1. Count a few orders with a range loop, a running total and a small list. Check empty ranges, bounds and overflow on native and WebAssembly. Add short-circuit boolean operations with familiar precedence.
 2. [Group functions in one file](examples/totals.blasto) with one prefix. `cart.total` and `invoice.total` are distinct at compile time, including in tests, docs and coverage. The built-in namespaces stay reserved. Keep web entry points and repair targets unqualified. Later, specify which names a file can export and reject ambiguous imports. Start without wildcard imports.
-3. Give a product record named fields for its name and price. Require all fields at construction. Add exact decimal money only with documented currency, rounding and overflow rules.
+3. The latest checkout [keeps a name and price in one record](examples/products.blasto), checks each required field and encodes a list of products as JSON. Keep records flat and local for now. Next, define how they pass between functions and how to report missing input data. Add exact decimal money only with documented currency, rounding and overflow rules.
 4. Introduce traits only when two implementations need the same behavior. A delivery service might offer one operation to quote shipping. Prefer explicit implementations and compile-time selection. Reject missing or conflicting methods. Keep inheritance and implicit conversions out of the first version.
 5. The development CLI shows signatures and can trace direct and indirect callers, routes and related tests in one file. Extend this map across modules when imports arrive. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
 
@@ -104,10 +104,10 @@ Review every new feature against a small example. Keep it only if it solves a co
 
 ### A shopping list that remembers your changes
 
-A useful next test for everyday programs is to add milk and bread, mark the milk as bought, close the app and reopen it. The list should still show bread as the one thing left to buy.
+In the [browser example](examples/shopping/), add milk and bread, mark the milk as bought, close the app and reopen it. The check mark should still be there. Blasto handles each record. JavaScript manages the growing list and saves it in the browser. The next test is to do the same work in a standalone Blasto program.
 
 1. The current checkout can [walk through a fixed list](examples/affordable.blasto) and make decisions for each item. Test the same rules on native and WebAssembly.
-2. Add a record for one item and a list that can start empty and grow. Test adding, checking off and removing an item, including two items with the same name.
+2. One item can now be a record. Add a list that can start empty and grow. Test adding, checking off and removing an item, including two items with the same name.
 3. Separate the list rules from storage. Start with one explicitly chosen local file. Report missing access and invalid data clearly. Check that an interrupted save leaves the prior list readable. Browser and server storage need their own adapters and permission checks.
 
 ### Language influences
@@ -151,7 +151,7 @@ Blasto source or structured edit
 - Begin with Linux x86-64, then test ARM64 and browser WebAssembly. Use a pinned Rust toolchain. Cache compiled dependencies and use incremental checks in development. Optimize release builds separately.
 - Generate a Rust crate with unsafe code forbidden and a small reviewed support library. Map generated diagnostics back to original expressions. Restrict macros, build scripts and dependencies to approved inputs. Generated code must pass Rust checks even when the Blasto checker misses an error.
 - Move owned values by default. Permit scoped shared borrows or one exclusive borrow. Initially disallow references escaping their owner, raw pointers, user-defined unsafe blocks, and shared mutable global state. Use checked indexing, explicit copies, deterministic cleanup, Option and Result. Define overflow consistently across debug and release, with explicit wrapping operations.
-- Add records, tagged unions, pattern matching, modules, generics, strings, byte slices, vectors and maps. Start with synchronous functions. Later add structured tasks with cancellation, bounded queues and ownership transfer across tasks.
+- Extend records beyond local values. Add tagged unions, pattern matching, modules, generics, strings, byte slices, vectors and maps. Start with synchronous functions. Later add structured tasks with cancellation, bounded queues and ownership transfer across tasks.
 - Track I/O in signatures. Pure code cannot reach networking, the clock, randomness, files or inference. Pass explicit handles for permitted operations. Enforce external restrictions with process isolation and OS permissions as well.
 - Inspect release assembly and allocation counts on hot paths. Prefer contiguous data, preallocated buffers, and borrowing over copying. Measure link-time optimization and profile-guided optimization on real workloads. Only add a direct backend if profiling identifies a specific limitation and independent safety checks are ready.
 

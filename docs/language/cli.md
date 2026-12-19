@@ -158,6 +158,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open `http://127.0.0.1:8000/` to see **Two rows**. Change `5` to `4` in the page and reload to see **One row**. Press Ctrl+C to stop the server.
 
+Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the latest source. A Blasto template builds the page. The browser calls `shop.item(name, bought)` to make a record, and JavaScript saves it locally.
+
 ### Choose a browser function
 
 - Put browser code in its own `.blasto` file. Keep `main` for command-line use or leave it empty. The compiler checks it and the browser skips it. Choose one helper marked `!pure` with `--function`. The name `then` is reserved for JavaScript promises.

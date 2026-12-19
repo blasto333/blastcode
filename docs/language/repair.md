@@ -28,7 +28,7 @@ Replay needs Node.js 22+ and the Rust target installed by `rustup target add was
 
 ## Exchange a fix with an agent
 
-Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` yet. Confirm the helper contributes to the bug.
+Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.
 
 ```sh
 target/release/blasto replay examples/cart.blasto --function total --json

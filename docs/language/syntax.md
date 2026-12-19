@@ -114,7 +114,7 @@ Inside a `for` or `while` loop, `continue;` skips to the next turn and `break;` 
 
 ### Fixed lists
 
-Each list holds 1 to 64 values of the same type. Use integers of the same type, strings or booleans. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
+Each list holds 1 to 64 values of the same type. Use integers of the same type, strings, booleans or records of one type. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
 
 If an `if` expression chooses between two list literals, give the result a name with `let` before using `len` or reading a position.
 
@@ -130,6 +130,43 @@ Positions and lengths use `u32`. Check `i < len(prices)` before using a position
 - Each run, test or web request gets 1,000,000 iterations across all loops and helper calls. A `for` loop counts the entire range or list before it starts, even if you use `break;`. A `while` loop counts one iteration each time it enters the body. Exceeding the limit stops the calculation. A web handler returns HTTP 500.
 - You can nest statement blocks 32 levels deep, including up to 16 loops. Each `else if` counts as another level.
 - Files with loops or mutable locals support tests and coverage. The current `fix`, `replay`, `generate` and live hotfix commands reject them.
+
+## Keep a name and price together with records
+
+**Latest source after 0.4.0 only.** Tea costs $4 and soup costs $5. [This lunch order](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) prints `9`. A **record** keeps each item’s name and price together.
+
+```blasto
+record Product { name: str, price: u32 }
+
+/// Add the prices of tea and soup.
+/// test lunch(5) == 9
+fn lunch(soup_price: u32) -> u32 !pure {
+    let tea = Product(name: "Tea", price: 4);
+    let soup = Product(name: "Soup", price: soup_price);
+    let mut total = 0;
+    for item in [tea, soup] {
+        total = total + item.price;
+    }
+    total
+}
+
+test lunch(3) == 7
+test lunch(5) == 9
+
+fn main() {
+    print(lunch(5))
+}
+```
+
+```output
+9
+```
+
+- `Product` describes the two fields. Give each field a value exactly once, in either order. Read `tea.name` to get `"Tea"` or `tea.price` to get `4`.
+- You can loop over a fixed list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `let first = menu[0];` and then use `first.price`.
+- For HTML, give the field a local name first. Write `let label = tea.name;` and use `html.template("<p>{{ label }}</p>")`.
+
+Start each record type name with `A` through `Z`. Give it a different name from any helper. A file can declare up to 32 record types, each with 1 to 16 fields. Each field holds an integer, a string or a boolean. Records stay local and read-only. Functions can take or return individual fields. Whole records cannot be inputs or results. Automatic repair is unavailable in files that declare records.
 
 ## Names and strings
 
@@ -340,7 +377,22 @@ fn main() {
 [4,3,2]
 ```
 
-`json.encode` accepts a string, integer, boolean or fixed list of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Objects, floating point numbers and custom encoding options need more language support.
+`json.encode` accepts a string, integer, boolean or fixed list of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Floating point numbers and custom encoding options are unavailable.
+
+**Latest source after 0.4.0 only.** You can also send a record or a list of records. The fields appear in the order you declared them. Here, `name` still comes first in the JSON even though we filled in the price first.
+
+```blasto
+record Product { name: str, price: u32 }
+
+fn main() {
+    let tea = Product(price: 4, name: "Tea");
+    print(json.encode(tea))
+}
+```
+
+```output
+{"name":"Tea","price":4}
+```
 
 ### Build a web page
 
@@ -456,14 +508,18 @@ fn main() {
 
 The result of `json.encode`, `text.join`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
-A dotted name selects a built-in function or a helper in the same file. It does not load arbitrary Rust packages, fetch software or grant file or network access.
+A dotted call like `cart.total(2)` selects a built-in function or a helper in the same file. A field like `tea.price` reads a value without calling a function. Neither form loads arbitrary Rust packages, fetches software or grants file or network access.
 
 ## Compact grammar
 
 This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print`, including in its nested blocks. Use `break` and `continue` only inside a loop.
 
 ```text
-file    = { main | helper | test }
+file    = { record | main | helper | test }
+record  = "record" record_name "{" param { "," param } "}"
+record_name = name starting with an uppercase ASCII letter
+create  = record_name "(" field { "," field } ")"
+field   = name ":" expr
 main    = "fn" "main" "(" [ param { "," param } ] ")" block
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
 helper  = (route "fn" name | "fn" helper_name) "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
@@ -491,6 +547,7 @@ product = atom { ("*" | "/" | "%") atom }
 atom    = ("-" | "!") atom | primary [ "[" expr "]" ]
 list    = "[" expr { "," expr } "]"
 primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
+        | create | name "." name
         | "if" expr "{" expr "}" "else" "{" expr "}"
         | helper_name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```

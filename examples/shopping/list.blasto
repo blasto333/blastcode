@@ -1,0 +1,14 @@
+record Item { name: str, bought: bool }
+
+/// Keep the name and the check mark together.
+fn item(name: str, bought: bool) -> str !pure {
+    let entry = Item(name: text.trim(name), bought: bought);
+    json.encode(entry)
+}
+
+test item("  Bread  ", false) == """{"name":"Bread","bought":false}"""
+test item("Milk", true) == """{"name":"Milk","bought":true}"""
+
+fn main() {
+    print(item("Milk", true))
+}

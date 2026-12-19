@@ -3,9 +3,11 @@
 //! Helper functions cannot call main or print. Rust checks names and types.
 
 mod loops;
+mod records;
 
 use crate::error_help::Hint;
 use crate::web::Route;
+pub use records::Record;
 
 #[derive(Debug)]
 pub struct Diagnostic {
@@ -68,6 +70,7 @@ pub struct Translation {
     pub functions: Vec<Function>,
     /// All functions, including main, for documentation and browser bindings.
     pub declarations: Vec<Declaration>,
+    pub records: Vec<Record>,
     pub routes: Vec<Route>,
     pub has_loops: bool,
     pub has_mutation: bool,
@@ -229,7 +232,7 @@ fn generate(
     probe: Option<FixProbe>,
     doc_tests: bool,
 ) -> Parsed<Translation> {
-    generate_with_text(source, mode, probe, doc_tests, false)
+    generate_with_text(source, mode, probe, doc_tests, None)
 }
 
 fn generate_with_text(
@@ -237,10 +240,12 @@ fn generate_with_text(
     mode: Mode,
     probe: Option<FixProbe>,
     doc_tests: bool,
-    owned: bool,
+    known_records: Option<&[Record]>,
 ) -> Parsed<Translation> {
+    let owned = known_records.is_some();
     let mut parser = Parser::new(source, mode);
     parser.owned = owned;
+    parser.record_types = known_records.unwrap_or_default();
     let mut output = Translation {
         owned_text: owned,
         ..Translation::default()
@@ -253,7 +258,9 @@ fn generate_with_text(
     let mut comparisons = Vec::new();
     while !parser.rest.is_empty() {
         let line = parser.line();
-        if parser.take("test") {
+        if parser.at_word("record") {
+            parser.record(&mut output, doc_tests)?;
+        } else if parser.take("test") {
             let start = parser.offset();
             // At test scope the only bare == separates the actual and expected
             // expressions. Inside parentheses, calls and branches it compares.
@@ -305,19 +312,24 @@ fn generate_with_text(
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
     }
-    // Ordinary programs keep borrowing their strings. Once a library call
-    // can make new text, emit owned values throughout the file, including
-    // callers that came before the first use. Comments never trigger this.
+    // Records and library calls that build text need owned strings throughout
+    // the file. Reuse that second pass to check forward record references.
+    if !owned && (parser.needs_text || !output.records.is_empty()) {
+        return generate_with_text(source, mode, probe, doc_tests, Some(&output.records));
+    }
     if parser.builtins {
-        if parser.needs_text && !owned {
-            return generate_with_text(source, mode, probe, doc_tests, true);
-        }
         for line in include_str!("builtins.rs.template").lines() {
             output.emit(1, line);
         }
+        if parser.encodes_json {
+            for record in parser.record_types {
+                record.emit_json(&mut output);
+            }
+        }
     }
     output.has_loops |= parser.template_loops;
-    if parser.list_items > 0 || parser.list_ops || output.has_mutation {
+    if parser.list_items > 0 || parser.list_ops || output.has_mutation || !output.records.is_empty()
+    {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
         }
@@ -497,7 +509,9 @@ struct Parser<'a> {
     list_items: usize,
     list_ops: bool,
     builtins: bool,
+    encodes_json: bool,
     template_loops: bool,
+    record_types: &'a [Record],
     owned: bool,
     needs_text: bool,
     saw_main: bool,
@@ -529,7 +543,9 @@ impl<'a> Parser<'a> {
             list_items: 0,
             list_ops: false,
             builtins: false,
+            encodes_json: false,
             template_loops: false,
+            record_types: &[],
             owned: false,
             needs_text: false,
             saw_main: false,
@@ -657,7 +673,7 @@ impl<'a> Parser<'a> {
             return self.error("write the full name without spaces, as in `cart.total`");
         }
         self.name()?;
-        if self.rest.starts_with('.') {
+        if self.rest.starts_with('.') && !self.rest.starts_with("..") {
             return self.error("use just one namespace, as in `cart.total`");
         }
         Ok(&self.source[start..self.token_end])
@@ -780,6 +796,9 @@ impl<'a> Parser<'a> {
                 first
             }
         };
+        if self.record_types.iter().any(|record| record.name == name) {
+            return self.error(format!("`{name}` already names a record"));
+        }
         self.expect("(")?;
         let mut params = Vec::new();
         let mut names = std::collections::HashSet::new();
@@ -974,6 +993,9 @@ impl<'a> Parser<'a> {
                 // assignment heads. In particular, preserve ==.
                 let saved = (self.rest, self.token_end);
                 let head = self.ident()?;
+                if self.is_field_assignment() {
+                    return self.error("record fields are read-only");
+                }
                 if !keyword(head)
                     && conversion(head).is_none()
                     && !self.rest.starts_with("==")
@@ -1229,10 +1251,10 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error(format!("`{name}` cannot be used in an expression"));
         }
-        // A single dot selects a library function or a helper in this file.
+        // A single dot selects a field or, with parentheses, a function.
         // The double dot still belongs to a range such as a..b.
         let (name, builtin) = if self.rest.starts_with('.') && !self.rest.starts_with("..") {
-            let (full, entry) = if crate::builtins::is_namespace(name) {
+            let (full, entry) = if crate::builtins::is_namespace(name) && self.is_dotted_call() {
                 self.expect(".")?;
                 let method = self.ident()?;
                 let qualified = format!("{name}.{method}");
@@ -1241,10 +1263,19 @@ impl<'a> Parser<'a> {
                     return self.error(format!("unknown library function `{qualified}`"));
                 };
                 self.builtins = true;
+                self.encodes_json |= entry.name == "json.encode";
                 self.needs_text |= name != "math";
                 (entry.name, Some(entry))
             } else {
-                (self.qualified_helper(name)?, None)
+                let full = self.qualified_helper(name)?;
+                if !self.rest.starts_with('(') {
+                    if self.mode == Mode::Replacement {
+                        return self.error("record fields are not allowed in a replacement");
+                    }
+                    let field = &full[name.len() + 1..];
+                    return Ok(format!("Clone::clone(&v_{name}.field_{field})"));
+                }
+                (full, None)
             };
             self.expect("(")?;
             (full, entry)
@@ -1260,6 +1291,14 @@ impl<'a> Parser<'a> {
         if self.mode == Mode::Replacement {
             self.rest = start;
             return self.error("only integer conversions can be called in a replacement");
+        }
+        if builtin.is_none() && !name.contains('.') && name.as_bytes()[0].is_ascii_uppercase() {
+            if self.has_named_fields() {
+                return self.record_value(name, depth);
+            }
+            if self.record_types.iter().any(|record| record.name == name) {
+                return self.error(format!("give each field of `{name}` a name and a value"));
+            }
         }
         if builtin.is_some_and(|entry| entry.name == "html.template") {
             let literal = self.rest;

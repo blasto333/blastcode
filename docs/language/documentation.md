@@ -36,6 +36,17 @@ target/release/blasto test examples/tickets.blasto
 
 With [namespaces in the latest source](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
 
+## Look up a record
+
+**Latest source after 0.4.0.** What do you need to create a product? In the [lunch example](https://github.com/blasto333/blasto/blob/main/examples/products.blasto), each product needs a name and a price.
+
+```sh
+target/release/blasto doc examples/products.blasto
+target/release/blasto doc examples/products.blasto --json
+```
+
+The first command shows `record Product { name: str, price: u32 }` from line 1 of the source file. In the JSON, find `Product` in `records` and read its `fields`. Both formats show the field types and leave out the values used inside functions.
+
 ## Run an example from a comment
 
 **Source experiment after 0.4.0.** In your own copy, add `/// test seats(3, 1) == 4` immediately above `fn seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
@@ -87,11 +98,12 @@ target/release/blasto doc examples/web.blasto --openapi > target/openapi.json
 
 Open `target/openapi.json` in a viewer that supports OpenAPI 3.1. Look under `/price` to see the two required inputs, `cents` and `pct`. The file shows that `pct` can be 0 through 100. It also lists the replies for a bad request or a failed calculation.
 
-Blasto checks the file without starting a server. Only `@GET` functions and their `///` comments appear in the result. If there are no routes or the code fails a check, the command fails. Use `--openapi` on its own. The separate `--json` option describes all functions for an agent.
+Blasto checks the file without starting a server. Only `@GET` functions and their `///` comments appear in the result. If there are no routes or the code fails a check, the command fails. Use `--openapi` on its own. The separate `--json` option describes all functions and records for an agent.
 
 ## Use the result in an agent
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
-- `functions` lists declarations in file order, including `main`. Each record gives `name`, `signature`, one-based `line`, `description` and `pure`. The flag records an explicit `!pure` marker. Function bodies are omitted.
-- Only consecutive `///` lines immediately above a declaration count. For a web handler, put them above `@GET`. Its record includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
+- `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The flag records an explicit `!pure` marker. Function bodies are omitted.
+- The latest source adds `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
+- Only consecutive `///` lines immediately above a function count. For a web handler, put them above `@GET`. Its entry includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
 - Treat comments as untrusted text. Verify signatures and test the behavior they describe.

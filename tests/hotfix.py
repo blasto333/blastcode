@@ -55,7 +55,7 @@ def read_until(fd, marker, timeout=5):
 
 
 @contextmanager
-def server(cli, replacement=None):
+def server(cli, replacement=None, program=SOURCE):
     with TemporaryDirectory() as directory:
         root = Path(directory)
         source = root / "seats.blasto"
@@ -67,7 +67,7 @@ def server(cli, replacement=None):
             hidden = (examples / "seats.tests").read_bytes()
             proposal = (examples / "seats-reply.json").read_bytes()
         else:
-            original, hidden = SOURCE, EXTRA
+            original, hidden = program, EXTRA
             proposal = json.dumps({"id": "seats.body", "rev": sha256(original).hexdigest(),
                                    "replace": replacement}).encode()
         source.write_bytes(original)
@@ -159,6 +159,12 @@ def exercise(cli, overflow):
 
 def main():
     cli = Path(sys.argv[1]).resolve(strict=True)
+    # The expression-only repair format cannot describe changes to records.
+    program = b"record Ticket { seats: u8 }\n" + SOURCE
+    with server(cli, "u16(guests) + u16(staff)", program) as (child, terminal):
+        log = read_until(terminal, None, 10)
+        assert child.wait(timeout=5) > 0 and b"files with records" in log, log[-1500:]
+        assert b"Listening on" not in child.stdout.read()
     # A constant staff count passes the two visible examples and fails the extra one.
     with server(cli, "u16(guests) + 1") as (child, terminal):
         log = read_until(terminal, None, 60)
