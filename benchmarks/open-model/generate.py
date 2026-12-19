@@ -57,8 +57,10 @@ def main():
     group.add_argument("--read", action="store_true", help="Predict the output of the reading tasks")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
-    parser.add_argument("--cards", action="store_true", help="Use the short examples study")
-    parser.add_argument("--compose", action="store_true", help="Use the recent two-input text and reading study")
+    study = parser.add_mutually_exclusive_group()
+    study.add_argument("--focus", dest="study", action="store_const", const="focus", help="Use the focused guides study")
+    study.add_argument("--cards", dest="study", action="store_const", const="cards", help="Use the short examples study")
+    study.add_argument("--compose", dest="study", action="store_const", const="compose", help="Use the recent two-input text and reading study")
     parser.add_argument("--mixed", action="store_true", help="Use the mixed reading or writing tasks")
     parser.add_argument("--labels", action="store_true", help="Use the label and decision tasks")
     parser.add_argument("--quote", action="store_true", help="Quote literal output words in --labels writing tasks")
@@ -122,13 +124,12 @@ def main():
                 or args.paired or args.text or args.transfer or args.printing or args.spacing or args.labels):
             parser.error("--mixed uses its own Blasto tasks and direct prompts")
         tasks = HERE / ("mixed-reading.json" if args.read else "mixed-writing.json")
-    if args.compose or args.cards:
-        study = "cards" if args.cards else "compose"
+    if args.study:
         if (args.rust or args.probes or args.holdout or args.blind or args.fresh or args.trace
                 or args.paired or args.text or args.transfer or args.printing or args.spacing
-                or args.labels or args.mixed or args.inputs or (args.cards and args.compose)):
-            parser.error(f"--{study} uses its own Blasto tasks and direct prompts")
-        tasks = HERE / (study + ("-reading.json" if args.read else "-writing.json"))
+                or args.labels or args.mixed or args.inputs):
+            parser.error(f"--{args.study} uses its own Blasto tasks and direct prompts")
+        tasks = HERE / (args.study + ("-reading.json" if args.read else "-writing.json"))
     if args.quote and (not args.labels or args.read):
         parser.error("--quote requires --labels writing tasks")
     if args.bind and (not args.read or args.trace):

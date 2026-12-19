@@ -1,0 +1,967 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-public": {
+      "suite_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 1,
+        "helpers": 4,
+        "loops": 2,
+        "words": 0
+      },
+      "success": 7,
+      "prompt_tokens": 84033,
+      "completion_tokens": 214,
+      "correct_ids": [
+        "picnic",
+        "window",
+        "tide",
+        "bridge",
+        "dimmer",
+        "flowers",
+        "tower"
+      ],
+      "unfinished_ids": [
+        "stamp"
+      ]
+    },
+    "read-named": {
+      "suite_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 7,
+        "helpers": 5,
+        "loops": 4,
+        "words": 3
+      },
+      "success": 19,
+      "prompt_tokens": 8733,
+      "completion_tokens": 154,
+      "correct_ids": [
+        "aisle",
+        "station",
+        "stamp",
+        "picnic",
+        "basket",
+        "crossing",
+        "lease",
+        "ferry",
+        "seed",
+        "locker",
+        "tide",
+        "bridge",
+        "dimmer",
+        "bakery",
+        "race",
+        "tower",
+        "route",
+        "pantry",
+        "candles"
+      ],
+      "unfinished_ids": []
+    },
+    "read-focus": {
+      "suite_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "context_sha256": "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 4,
+        "loops": 2,
+        "words": 2
+      },
+      "success": 12,
+      "prompt_tokens": 3549,
+      "completion_tokens": 184,
+      "correct_ids": [
+        "tunnel",
+        "aisle",
+        "picnic",
+        "basket",
+        "crossing",
+        "lease",
+        "window",
+        "medal",
+        "tide",
+        "dimmer",
+        "flowers",
+        "tower"
+      ],
+      "unfinished_ids": [
+        "stamp"
+      ]
+    },
+    "read-adapter": {
+      "suite_sha256": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+      "context_sha256": "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 5,
+        "helpers": 4,
+        "loops": 3,
+        "words": 3
+      },
+      "success": 15,
+      "prompt_tokens": 3549,
+      "completion_tokens": 196,
+      "correct_ids": [
+        "poster",
+        "aisle",
+        "station",
+        "picnic",
+        "basket",
+        "lease",
+        "ferry",
+        "seed",
+        "window",
+        "tide",
+        "dimmer",
+        "bakery",
+        "flowers",
+        "tower",
+        "frost"
+      ],
+      "unfinished_ids": [
+        "stamp"
+      ]
+    },
+    "write-public": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 20,
+      "cases": 160,
+      "passed": 85,
+      "success": 17,
+      "signature_pass": 17,
+      "checked_pass": 16,
+      "prompt_tokens": 83936,
+      "completion_tokens": 1871,
+      "correct_ids": [
+        "recording",
+        "loom",
+        "backlog",
+        "wardrobe",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "fence",
+        "hiking",
+        "sail"
+      ],
+      "compiled_ids": [
+        "recording",
+        "loom",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "fence",
+        "tally",
+        "hiking",
+        "sail"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "fabric"
+      ],
+      "params_match": 20,
+      "inline_tests_present": 4,
+      "inline_tests_passed": 3,
+      "correct_by_group": {
+        "decisions": 8,
+        "helpers": 3,
+        "labels": 1,
+        "lines": 4
+      },
+      "review_failures": {},
+      "complete": 16
+    },
+    "write-cards": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 25,
+      "cases": 160,
+      "passed": 110,
+      "success": 22,
+      "signature_pass": 22,
+      "checked_pass": 22,
+      "prompt_tokens": 13632,
+      "completion_tokens": 1370,
+      "correct_ids": [
+        "ribbon",
+        "airway",
+        "catalog",
+        "spine",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "tally",
+        "sail"
+      ],
+      "compiled_ids": [
+        "ribbon",
+        "fieldguide",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "tally",
+        "sail"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 25,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 8,
+        "helpers": 2,
+        "labels": 5,
+        "lines": 7
+      },
+      "review_failures": {},
+      "complete": 22
+    },
+    "write-focus": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "31a926a6b122a0e8d63ca66e41a6d48d7a5c8b1b83153008a7c66d626c7950ac",
+      "total": 32,
+      "compiled": 24,
+      "cases": 160,
+      "passed": 110,
+      "success": 22,
+      "signature_pass": 21,
+      "checked_pass": 21,
+      "prompt_tokens": 13152,
+      "completion_tokens": 1317,
+      "correct_ids": [
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "studio",
+        "greenhouse",
+        "fence",
+        "hiking"
+      ],
+      "compiled_ids": [
+        "fieldguide",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "studio",
+        "greenhouse",
+        "fence",
+        "birdcall",
+        "hiking"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 24,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 2,
+        "labels": 6,
+        "lines": 7
+      },
+      "review_failures": {},
+      "complete": 21
+    },
+    "write-public-after": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 25,
+      "cases": 160,
+      "passed": 100,
+      "success": 20,
+      "signature_pass": 20,
+      "checked_pass": 19,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "ribbon",
+        "catalog",
+        "recording",
+        "exhibit",
+        "loom",
+        "backlog",
+        "wardrobe",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "fence",
+        "hiking",
+        "sail"
+      ],
+      "compiled_ids": [
+        "ribbon",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "loom",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "fence",
+        "tally",
+        "hiking",
+        "sail"
+      ],
+      "edited_ids": [
+        "ribbon",
+        "airway",
+        "catalog",
+        "spine",
+        "exhibit"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "fabric"
+      ],
+      "params_match": 25,
+      "inline_tests_present": 4,
+      "inline_tests_passed": 3,
+      "correct_by_group": {
+        "decisions": 8,
+        "helpers": 3,
+        "labels": 4,
+        "lines": 4
+      },
+      "review_failures": {},
+      "complete": 19
+    },
+    "write-cards-after": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 27,
+      "cases": 160,
+      "passed": 120,
+      "success": 24,
+      "signature_pass": 24,
+      "checked_pass": 24,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "ribbon",
+        "airway",
+        "catalog",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "tally",
+        "sail"
+      ],
+      "compiled_ids": [
+        "ribbon",
+        "fieldguide",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "paintbox",
+        "relay",
+        "studio",
+        "greenhouse",
+        "tally",
+        "attic",
+        "sail"
+      ],
+      "edited_ids": [
+        "exhibit",
+        "attic"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 27,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 8,
+        "helpers": 2,
+        "labels": 6,
+        "lines": 7
+      },
+      "review_failures": {
+        "attic": "main prints shelf, the slash and box directly without calling locator(box, shelf)."
+      },
+      "complete": 23
+    },
+    "write-focus-after": {
+      "suite_sha256": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+      "context_sha256": "31a926a6b122a0e8d63ca66e41a6d48d7a5c8b1b83153008a7c66d626c7950ac",
+      "total": 32,
+      "compiled": 26,
+      "cases": 160,
+      "passed": 120,
+      "success": 24,
+      "signature_pass": 23,
+      "checked_pass": 23,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "ribbon",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "studio",
+        "greenhouse",
+        "fence",
+        "hiking"
+      ],
+      "compiled_ids": [
+        "ribbon",
+        "fieldguide",
+        "airway",
+        "catalog",
+        "recording",
+        "spine",
+        "exhibit",
+        "mailbox",
+        "loom",
+        "playbill",
+        "backlog",
+        "byline",
+        "hourglass",
+        "wardrobe",
+        "echoes",
+        "orchard",
+        "laundry",
+        "lighthouse",
+        "crane",
+        "archive",
+        "studio",
+        "greenhouse",
+        "fence",
+        "birdcall",
+        "attic",
+        "hiking"
+      ],
+      "edited_ids": [
+        "ribbon",
+        "attic"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 26,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 2,
+        "labels": 7,
+        "lines": 7
+      },
+      "review_failures": {
+        "attic": "main prints shelf, the slash and box directly without calling locator(box, shelf)."
+      },
+      "complete": 22
+    }
+  },
+  "changes": {
+    "read-public to read-named": {
+      "gained": [
+        "aisle",
+        "bakery",
+        "basket",
+        "candles",
+        "crossing",
+        "ferry",
+        "lease",
+        "locker",
+        "pantry",
+        "race",
+        "route",
+        "seed",
+        "stamp",
+        "station"
+      ],
+      "lost": [
+        "flowers",
+        "window"
+      ]
+    },
+    "read-public to read-focus": {
+      "gained": [
+        "aisle",
+        "basket",
+        "crossing",
+        "lease",
+        "medal",
+        "tunnel"
+      ],
+      "lost": [
+        "bridge"
+      ]
+    },
+    "read-public to read-adapter": {
+      "gained": [
+        "aisle",
+        "bakery",
+        "basket",
+        "ferry",
+        "frost",
+        "lease",
+        "poster",
+        "seed",
+        "station"
+      ],
+      "lost": [
+        "bridge"
+      ]
+    },
+    "read-named to read-focus": {
+      "gained": [
+        "flowers",
+        "medal",
+        "tunnel",
+        "window"
+      ],
+      "lost": [
+        "bakery",
+        "bridge",
+        "candles",
+        "ferry",
+        "locker",
+        "pantry",
+        "race",
+        "route",
+        "seed",
+        "stamp",
+        "station"
+      ]
+    },
+    "read-named to read-adapter": {
+      "gained": [
+        "flowers",
+        "frost",
+        "poster",
+        "window"
+      ],
+      "lost": [
+        "bridge",
+        "candles",
+        "crossing",
+        "locker",
+        "pantry",
+        "race",
+        "route",
+        "stamp"
+      ]
+    },
+    "read-focus to read-adapter": {
+      "gained": [
+        "bakery",
+        "ferry",
+        "frost",
+        "poster",
+        "seed",
+        "station"
+      ],
+      "lost": [
+        "crossing",
+        "medal",
+        "tunnel"
+      ]
+    },
+    "write-public to write-cards": {
+      "gained": [
+        "airway",
+        "byline",
+        "catalog",
+        "echoes",
+        "hourglass",
+        "mailbox",
+        "playbill",
+        "ribbon",
+        "spine",
+        "tally"
+      ],
+      "lost": [
+        "fence",
+        "hiking",
+        "orchard",
+        "recording"
+      ],
+      "newly_compiled": [
+        "airway",
+        "catalog",
+        "fieldguide",
+        "mailbox",
+        "playbill",
+        "ribbon",
+        "spine"
+      ],
+      "stopped_compiling": [
+        "fence",
+        "hiking"
+      ]
+    },
+    "write-public to write-focus": {
+      "gained": [
+        "airway",
+        "byline",
+        "catalog",
+        "echoes",
+        "exhibit",
+        "mailbox",
+        "playbill",
+        "spine"
+      ],
+      "lost": [
+        "paintbox",
+        "relay",
+        "sail"
+      ],
+      "newly_compiled": [
+        "airway",
+        "birdcall",
+        "catalog",
+        "exhibit",
+        "fieldguide",
+        "mailbox",
+        "playbill",
+        "spine"
+      ],
+      "stopped_compiling": [
+        "paintbox",
+        "relay",
+        "sail",
+        "tally"
+      ]
+    },
+    "write-cards to write-focus": {
+      "gained": [
+        "exhibit",
+        "fence",
+        "hiking",
+        "orchard",
+        "recording"
+      ],
+      "lost": [
+        "hourglass",
+        "paintbox",
+        "relay",
+        "ribbon",
+        "sail",
+        "tally"
+      ],
+      "newly_compiled": [
+        "birdcall",
+        "exhibit",
+        "fence",
+        "hiking"
+      ],
+      "stopped_compiling": [
+        "paintbox",
+        "relay",
+        "ribbon",
+        "sail",
+        "tally"
+      ]
+    },
+    "write-public-after to write-cards-after": {
+      "gained": [
+        "airway",
+        "byline",
+        "echoes",
+        "hourglass",
+        "mailbox",
+        "playbill",
+        "spine",
+        "tally"
+      ],
+      "lost": [
+        "fence",
+        "hiking",
+        "orchard",
+        "recording"
+      ],
+      "newly_compiled": [
+        "attic",
+        "fieldguide",
+        "mailbox",
+        "playbill"
+      ],
+      "stopped_compiling": [
+        "fence",
+        "hiking"
+      ]
+    },
+    "write-public-after to write-focus-after": {
+      "gained": [
+        "airway",
+        "byline",
+        "echoes",
+        "mailbox",
+        "playbill",
+        "spine"
+      ],
+      "lost": [
+        "paintbox",
+        "relay",
+        "sail"
+      ],
+      "newly_compiled": [
+        "attic",
+        "birdcall",
+        "fieldguide",
+        "mailbox",
+        "playbill"
+      ],
+      "stopped_compiling": [
+        "paintbox",
+        "relay",
+        "sail",
+        "tally"
+      ]
+    },
+    "write-cards-after to write-focus-after": {
+      "gained": [
+        "fence",
+        "hiking",
+        "orchard",
+        "recording"
+      ],
+      "lost": [
+        "hourglass",
+        "paintbox",
+        "relay",
+        "sail",
+        "tally"
+      ],
+      "newly_compiled": [
+        "birdcall",
+        "fence",
+        "hiking"
+      ],
+      "stopped_compiling": [
+        "paintbox",
+        "relay",
+        "sail",
+        "tally"
+      ]
+    },
+    "write-public to write-public-after": {
+      "gained": [
+        "catalog",
+        "exhibit",
+        "ribbon"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "airway",
+        "catalog",
+        "exhibit",
+        "ribbon",
+        "spine"
+      ],
+      "stopped_compiling": []
+    },
+    "write-cards to write-cards-after": {
+      "gained": [
+        "exhibit"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "attic",
+        "exhibit"
+      ],
+      "stopped_compiling": []
+    },
+    "write-focus to write-focus-after": {
+      "gained": [
+        "ribbon"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "attic",
+        "ribbon"
+      ],
+      "stopped_compiling": []
+    },
+    "write-public to write-focus-after": {
+      "gained": [
+        "airway",
+        "byline",
+        "catalog",
+        "echoes",
+        "exhibit",
+        "mailbox",
+        "playbill",
+        "ribbon",
+        "spine"
+      ],
+      "lost": [
+        "paintbox",
+        "relay",
+        "sail"
+      ],
+      "newly_compiled": [
+        "airway",
+        "attic",
+        "birdcall",
+        "catalog",
+        "exhibit",
+        "fieldguide",
+        "mailbox",
+        "playbill",
+        "ribbon",
+        "spine"
+      ],
+      "stopped_compiling": [
+        "paintbox",
+        "relay",
+        "sail",
+        "tally"
+      ]
+    }
+  }
+}

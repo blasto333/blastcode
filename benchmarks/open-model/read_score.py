@@ -16,7 +16,9 @@ def score(tasks, replies, trace=False):
         if (task["id"] != reply["id"] or reply["context_sha256"] != context
                 or reply.get("suite_sha256", digest) != digest):
             raise ValueError(f"Wrong task or context for {path}")
-        answer = reply["text"]
+        answer = reply.get("text")
+        if not isinstance(answer, str):
+            raise ValueError(f"Expected a text reply for {path}")
         if trace:
             before, marker, answer = answer.rpartition("OUTPUT\n")
             if not marker or (before and not before.endswith("\n")):
@@ -34,9 +36,10 @@ if __name__ == "__main__":
     parser.add_argument("replies", type=Path)
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--fresh", action="store_true")
-    suites.add_argument("--cards", action="store_true", help="Use the short examples reading programs")
-    suites.add_argument("--compose", action="store_true", help="Use the text adapter reading check")
-    suites.add_argument("--mixed", action="store_true", help="Use the mixed reading programs")
+    suites.add_argument("--focus", dest="study", action="store_const", const="focus", help="Use the focused guides reading programs")
+    suites.add_argument("--cards", dest="study", action="store_const", const="cards", help="Use the short examples reading programs")
+    suites.add_argument("--compose", dest="study", action="store_const", const="compose", help="Use the text adapter reading check")
+    suites.add_argument("--mixed", dest="study", action="store_const", const="mixed", help="Use the mixed reading programs")
     suites.add_argument("--labels", action="store_true", help="Use the label and decision programs")
     suites.add_argument("--paired", action="store_true", help="Use the paired reading study")
     suites.add_argument("--blind", action="store_true")
@@ -47,10 +50,9 @@ if __name__ == "__main__":
         name = "paired-reading.json"
     if args.labels:
         name = "labels-reading.json"
-    if args.mixed or args.compose or args.cards:
+    if args.study:
         if args.trace:
             parser.error("Use direct reading prompts for this study")
-        study = "cards" if args.cards else "mixed" if args.mixed else "compose"
-        name = study + "-reading.json"
+        name = args.study + "-reading.json"
     rows = score(Path(__file__).with_name(name), args.replies, args.trace)
     print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))

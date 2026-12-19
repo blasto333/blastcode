@@ -39,7 +39,9 @@ def verify(cli, task, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, required=True)
-    parser.add_argument("--cards", action="store_true", help="Run only the short examples and check all sets for overlap")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--focus", action="store_true", help="Check new training and evaluation data on both targets")
+    suite.add_argument("--cards", action="store_true", help="Run only the short examples and check all sets for overlap")
     args = parser.parse_args()
     seen = set()
     for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
@@ -48,9 +50,10 @@ if __name__ == "__main__":
                  "labels-reading.json", "labels-writing.json", "spacing-writing.json",
                  "mixed-reading.json", "mixed-writing.json", "header-writing.json",
                  "compose-reading.json", "compose-writing.json", "cards-reading.json", "cards-writing.json",
+                 "focus-train.json", "focus-reading.json", "focus-writing.json",
                  "train.json", "read-train.json", "text-train.json"):
         tasks = rows(file)
-        selected = not args.cards or file.startswith("cards-")
+        selected = (file.startswith("focus-") if args.focus else not args.cards or file.startswith("cards-"))
         count = 0
         for task in tasks:
             key = task["source"].strip()

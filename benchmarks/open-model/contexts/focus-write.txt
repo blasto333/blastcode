@@ -1,0 +1,40 @@
+Write one complete Blasto program. Use the exact input names, types and order. Return code only. Skip tests and explanations. Follow the closest example.
+
+Keep spaces and punctuation inside the quotes. One print per line. Separate the pieces with commas.
+
+```blasto
+fn main(place: str, row: u32) {
+    let clean = text.trim(place);
+    print(text.upper(clean), " / Row ", row);
+}
+```
+
+```blasto
+fn main(first: str, last: str) {
+    print("Guest: ", first, " ", last);
+    print(text.lower(last), ".txt");
+}
+```
+
+Use if and else to choose a value. Put a semicolon after each let and print.
+
+```blasto
+fn main(points: u32) {
+    let ready: bool = points >= 10;
+    print(if ready { "Free" } else { "Pay" });
+}
+```
+
+Call each requested helper from main. Mark it !pure. End the helper with its answer without a semicolon.
+
+```blasto
+fn hours(days: u32) -> u32 !pure {
+    days * 24
+}
+
+fn main(days: u32) {
+    print(hours(days));
+}
+```
+
+Text functions start with text. Use text.trim(s), text.upper(s), text.lower(s), text.replace(s, "a", "b"), text.contains(s, "A"), text.starts_with(s, "A"), text.ends_with(s, "A"). Nest calls like text.lower(text.trim(s)). Use == to compare.
