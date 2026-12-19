@@ -123,6 +123,20 @@ try {
   const programs = [...full.matchAll(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/gm)];
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
+  assert.ok(programs.some(([, code]) => code === read("examples/products.blasto")), "Keep the record example in sync");
+  const shopping = join(root, "examples/shopping/list.blasto");
+  blasto("test", shopping);
+  blasto("test", shopping, "--target", "wasm32-wasip1");
+  assert.ok(blasto("run", join(root, "examples/shopping/page.blasto")).includes("<h1>Shopping list</h1>"));
+  blasto("build", shopping, "--emit=browser", "--function", "item", "--release", "-o", "groceries");
+  const groceries = await import(pathToFileURL(join(cwd, "groceries/blasto.mjs")).href);
+  const groceryModule = new WebAssembly.Module(readFileSync(join(cwd, "groceries/program.wasm")));
+  const list = await groceries.Blasto.load(groceryModule);
+  assert.deepEqual(JSON.parse(list.item(" Milk ", true)), { name: "Milk", bought: true });
+  const products = join(root, "examples/products.blasto");
+  assert.deepEqual(JSON.parse(blasto("doc", products, "--json")).records, [
+    { name: "Product", line: 1, fields: [{ name: "name", type: "str" }, { name: "price", type: "u32" }] }
+  ]);
   assert.ok(programs.some(([, code]) => code === read("examples/totals.blasto")), "Keep the namespace example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/shops.blasto")), "Keep the HTML template example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/affordable.blasto")), "Keep the menu loop example in sync");

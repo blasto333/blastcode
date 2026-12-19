@@ -15,7 +15,7 @@ const cwd = mkdtempSync(join(tmpdir(), 'blasto repair-'))
 
 function run(command, text, { reply, target, fails = false, coverage = false, doc = false } = {}) {
   const args = [command, 'price.blasto', '--json']
-  if (command === 'replay') args.push('--function', 'due')
+  if (command === 'replay' || command === 'generate') args.push('--function', 'due')
   if (target) args.push('--target', target)
   if (coverage) args.push('--coverage', '--release')
   if (doc) args.push('--doc')
@@ -71,6 +71,9 @@ try {
     const withLoop = source + '\nfn other(n:u32)->u32 { ' + loop + ' n }\n'
     assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
   }
+  const withRecord = 'record Product { price: u32 }\n' + source
+  assert.equal(run('replay', withRecord, { fails: true }).code, 'scope')
+  assert.equal(run('generate', withRecord.replace(request.expression, '?body'), { fails: true }).code, 'scope')
   assert.equal(run('replay', source, { reply: '{', fails: true }).code, 'reply')
   const duplicate = recorded.replace('{', '{"id":"other.body",')
   assert.equal(run('replay', source, { reply: duplicate, fails: true }).code, 'reply')
@@ -151,7 +154,48 @@ try {
   const impact = affected('cart.total')
   assert.deepEqual(impact.callers, [{ name: 'invoice.total', line: 2 }, { name: 'main', line: 5 }])
   assert.deepEqual(impact.tests, [{ number: 1, line: 6 }, { number: 2, line: 7 }])
+  // Compare the complete compact JSON, including escaped text and field order.
+  const tea = { name: '"Tea"/☕\n', price: 4, sale: true }
+  const pie = { name: 'Pie', price: 5, sale: false }
+  const expected = value => JSON.stringify(value).replaceAll('/', '\\/').replaceAll('☕', '\\u2615')
+  const products = [
+    'record Product { name: str, price: u32, sale: bool }',
+    'fn shop.total(label: str) -> u32 !pure {',
+    '    let tea = Product(name: text.upper(label), price: 4, sale: true);',
+    '    let pie = Product(sale: false, price: 5, name: "Pie");',
+    '    let mut total = 0;',
+    '    for item in [tea, pie] {',
+    '        if item.sale && item.name == "TEA" { total = total + item.price; }',
+    '    }',
+    '    if tea.name == "TEA" { total } else { pie.price }',
+    '}',
+    'test shop.total("tea") == 4',
+    'test shop.total("coffee") == 5',
+    'fn menu(one: bool) -> str {',
+    '    let tea = Product(sale: true, price: 4, name: ' + JSON.stringify(tea.name) + ');',
+    '    let pie = Product(price: 5, name: "Pie", sale: false);',
+    '    if one { json.encode(tea) } else { json.encode([tea, pie]) }',
+    '}',
+    'test menu(true) == ' + JSON.stringify(expected(tea)),
+    'test menu(false) == ' + JSON.stringify(expected([tea, pie])),
+    'fn main() {}'
+  ].join('\n')
+  // Each name fits in 512 KiB. The array exceeds 1 MiB once JSON syntax is included.
+  const oversized = products + '\n' + [
+    'fn bytes() -> i64 {',
+    '    let mut name = "x";',
+    '    for i in 0..19 { name = text.join([name, name]); }',
+    '    let item = Product(name: name, price: 1, sale: false);',
+    '    text.bytes(json.encode([item, item]))',
+    '}',
+    'test bytes() == 0'
+  ].join('\n')
   for (const target of [undefined, 'wasm32-wasip1']) {
+    const menu = run('test', products, { target, coverage: true })
+    assert.deepEqual(menu.coverage.calls, { 'shop.total': 2, menu: 2 })
+    const large = run('test', oversized, { target, coverage: true, fails: true })
+    assert.equal(large.code, 'runtime')
+    assert.match(large.message, /text result exceeds 1 MiB/)
     const calls = run('test', totals, { target, coverage: true }).coverage.calls
     assert.deepEqual(calls, { 'invoice.total': 1, 'cart.total': 2, total: 1 })
     const example = run('test', totals, { target, coverage: true, doc: true })

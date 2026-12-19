@@ -31,6 +31,6 @@ With Node.js 22+ and Rust's `wasm32-wasip1` target installed, add `--target wasm
 
 ## Limits
 
-- Give each list 1 to 64 items of the same type. Use integers of one width and sign, booleans or strings. You can use expressions such as `[price, price + 1]`.
-- Lists stay local. Bind a list with `let`. Mutable bindings are for single values. Read one item at a time. The compiler rejects nested lists, item assignments and list parameters or return types. A helper named `len` takes precedence over the built-in function.
+- Give each list 1 to 64 items of the same type. Use integers of one width and sign, booleans, strings or [records of one type](products.blasto) in the latest source. You can use expressions such as `[price, price + 1]`.
+- Lists stay local. Bind a list with `let`. Mutable bindings are for individual numbers, strings and booleans. Read one item at a time. The compiler rejects nested lists, item assignments and list parameters or return types. A helper named `len` takes precedence over the built-in function.
 - A program can contain up to 1,024 items across its list literals. Giving an existing list another name shares the same fixed array.

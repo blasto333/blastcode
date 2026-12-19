@@ -100,6 +100,7 @@ async function exercise(command, name, file, replyFile) {
     `test ${call(4)} == ${price} * 4\n`,
     `test other(${price}) == ${price}\n`,
     suite + 'fn extra() -> u32 { 7 }\n',
+    suite + 'record Note { body: str }\n',
   ]) {
     await run({ cases, apply, model: true, calls: 0, failure: 'hidden_tests' })
   }

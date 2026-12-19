@@ -55,7 +55,7 @@ Usage:
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
-  blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
+  blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate]
@@ -706,7 +706,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
         "doc" => match opt.function.as_deref() {
             Some(name) => documentation::affected(&code, name, opt.json)?,
-            None => documentation::print(&code.declarations, opt.json),
+            None => documentation::print(&code, opt.json),
         },
         "check" => {
             if !opt.json {

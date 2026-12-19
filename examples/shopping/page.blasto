@@ -1,0 +1,86 @@
+// Blasto makes the page. The browser updates the list as you shop.
+fn main() {
+    print("""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e6ecde">
+  <title>Shopping list · Market day</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>""");
+    print(heading("Shopping list"));
+    print(market_bag());
+    print("""    </header>
+    <form id="add">
+      <label for="item">Add an item</label>
+      <input id="item" type="text" maxlength="80" autocomplete="off" placeholder="What do you need?" disabled>
+      <button type="submit" disabled><span aria-hidden="true">+</span> Add</button>
+    </form>
+    <ul id="items" aria-label="Groceries"></ul>
+    <p id="empty" hidden>Your list is empty. Add an item to get started.</p>
+    <div class="feedback">
+      <p id="status" role="status" aria-live="polite"></p>
+      <button id="undo" type="button" hidden>Undo</button>
+    </div>
+    <footer>
+      <p id="storage">Opening your list…</p>
+      <a href="https://blasto.dev/">Made with Blasto</a>
+    </footer>
+    <noscript>Turn on JavaScript to use your shopping list.</noscript>
+  </main>
+</body>
+</html>""")
+}
+
+fn heading(title: str) -> str {
+    html.template("""      <div>
+        <p class="market">Market day</p>
+        <h1>{{ title }}</h1>
+        <p id="remaining"></p>
+      </div>""")
+}
+
+// A bag of groceries drawn with fixed shapes. No images to download.
+fn market_bag() -> str {
+    """      <svg class="bag" viewBox="0 0 224 202" aria-hidden="true" fill="none" stroke="#393e29" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="112" cy="179" rx="88" ry="8" fill="#e9ddbe" stroke="none"/>
+        <path d="M16 99l12 3m-4-20 10 8m-6 24 6-2m147-93-2 9m15 8 9-5" stroke="#dd8039" stroke-width="3.5"/>
+        <!-- Baguette -->
+        <path d="M69 124C55 103 31 55 35 33c3-13 15-12 23-2 15 18 28 47 35 73Z" fill="#efa948"/>
+        <path d="M39 44q8-9 17-7m-12 24q6-10 18-10M50 77q7-9 20-10M57 91q7-8 19-9" stroke="#fff0bb" stroke-width="5"/>
+        <path d="M40 48q6-8 14-8m-9 24q6-9 17-10M52 80q8-8 17-9M59 95q8-9 17-9" stroke-width="1.6"/>
+        <!-- The leafy greens -->
+        <path fill="#89b763" d="M100 101Q85 69 71 57c-12-9-4-22 4-18-2-14 16-19 22-4 10-5 19 8 12 18 12 5 1 24 6 44Z"/>
+        <path d="M84 42q16 26 22 60M81 59l14 7 5-18M92 77l9 5" stroke-width="2"/>
+        <path fill="#479162" d="M109 99c-4-12 0-25-5-34-9-16-7-27 4-28-4-22 9-21 15-17 8-15 26-7 22 7 13 1 11 19-2 24 5 13-13 17-21 46Z"/>
+        <path d="M133 28q-16 28-19 68m-3-53 9 15 15-8m-22-18 10 12 14-5" stroke="#243f32" stroke-width="2"/>
+        <!-- Carrot -->
+        <path fill="#6ba14b" d="M159 66c-2-22-1-42 6-42 7-1 3 15 3 20 7-12 16-14 17-9 1 5-11 14-13 17 15-8 23 1 13 6-8 4-15 4-19 12Z"/>
+        <path d="M119 116q7-32 28-55c9-10 32 2 25 14-5 10-25 33-36 43Z" fill="#fc8c38"/>
+        <path d="M144 66l9 6m-18 9 7 4m14-2 7 4m-21 7 7 6" stroke-width="1.8"/>
+        <!-- Tomato -->
+        <path d="M75 111C50 88 77 67 92 74c20-11 39 11 30 30l-11 11Z" fill="#ee5643"/>
+        <path d="m93 76-6-12 10 8 10-4-4 8 9 6-14-2-9 7 2-9-10-2Z" fill="#477947" stroke-width="1.7"/>
+        <path d="M74 92q1-6 6-8" stroke="#ffc08b" stroke-width="4"/>
+        <!-- Kraft paper bag -->
+        <path d="M48 92l15 5 9-4 16 5 13-3 15 5 21-2 8 4 14-6 14 1-8 74-26 12-78-8Z" fill="#f6c67c"/>
+        <path d="m145 102 14-6 14 1-8 74-26 12Z" fill="#cc884a"/>
+        <path d="M159 104l-5 55 11 12m-11-12-15 24M56 106l81 8m-72 54 12 2m51-1 5-5" stroke="#ab6937" stroke-width="1.8"/>
+        <path d="M73 107c-6-41 55-41 52 4" stroke="#544528" stroke-width="6"/>
+        <path d="M73 107c-6-41 55-41 52 4" stroke="#ffe3ad" stroke-width="2.6"/>
+        <g transform="rotate(6 98 142)" stroke="#24573d">
+          <path d="M101 157c-4-14 10-21 12-24m-13 17q-2-8-11-13" stroke-width="3"/>
+          <path d="M101 145q-1-18 20-19-2 21-20 19M98 145q-16 2-19-15 18-1 19 15" fill="#336a44"/>
+        </g>
+        <!-- A radish beside the bag -->
+        <path d="M181 157q-16-24-3-27 7 1 7 14 7-19 17-11 2 6-10 14 14-5 13 3-1 7-23 10Z" fill="#85b858"/>
+        <path d="M183 154c20 1 18 24 3 26q-7 1-12 5l1-6c-14-10-6-25 8-25Z" fill="#df4b45"/>
+        <path d="M175 166q1-5 6-6" stroke="#ffc398" stroke-width="3"/>
+        <path d="M55 166q-15 4-24-12 19-1 24 12Zm0 0q-5-19-19-26-3 15 19 26Z" fill="#87aa50"/>
+      </svg>"""
+}

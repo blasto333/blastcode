@@ -1,21 +1,23 @@
 // Check inferred types so aliases obey the same restrictions as literals.
-#[diagnostic::on_unimplemented(
-    message = "list items and mutable values must be integers, bool or str"
-)]
+#[diagnostic::on_unimplemented(message = "list items must be integers, bool, str or records")]
 trait BlastoItem: Clone {}
-impl BlastoItem for u8 {}
-impl BlastoItem for u16 {}
-impl BlastoItem for u32 {}
-impl BlastoItem for u64 {}
-impl BlastoItem for i8 {}
-impl BlastoItem for i16 {}
-impl BlastoItem for i32 {}
-impl BlastoItem for i64 {}
-impl BlastoItem for bool {}
-impl BlastoItem for &str {}
-impl BlastoItem for String {}
 
-fn blasto_mutable<T: BlastoItem>(value: T) -> T {
+#[diagnostic::on_unimplemented(message = "mutable values must be integers, bool or str")]
+trait BlastoScalar: Clone {}
+impl<T: BlastoScalar> BlastoItem for T {}
+impl BlastoScalar for u8 {}
+impl BlastoScalar for u16 {}
+impl BlastoScalar for u32 {}
+impl BlastoScalar for u64 {}
+impl BlastoScalar for i8 {}
+impl BlastoScalar for i16 {}
+impl BlastoScalar for i32 {}
+impl BlastoScalar for i64 {}
+impl BlastoScalar for bool {}
+impl BlastoScalar for &str {}
+impl BlastoScalar for String {}
+
+fn blasto_mutable<T: BlastoScalar>(value: T) -> T {
     value
 }
 

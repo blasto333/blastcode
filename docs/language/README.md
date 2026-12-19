@@ -80,6 +80,10 @@ Use `html.template` for text in HTML in any `.blasto` file. The development comp
 
 **Latest source after 0.4.0 only.** Run `target/release/blasto examples/totals.blasto`. It shows the price before and after delivery. [Namespaces](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces) let both functions use the name `total` in a single file.
 
+## Give an item a name and price
+
+With the latest source after 0.4.0, [two menu items](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) form a list of records. Run `target/release/blasto examples/products.blasto` for the total or `target/release/blasto doc examples/products.blasto` to see the fields.
+
 ## Before generating code
 
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.

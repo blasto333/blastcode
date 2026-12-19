@@ -32,6 +32,7 @@ fn validate(text: &str, name: &str) -> Result<usize, Failure> {
     let parsed =
         frontend::translate_tests(&format!("fn main() {{}}\n{text}")).map_err(|_| invalid())?;
     if !parsed.functions.is_empty()
+        || !parsed.records.is_empty()
         || parsed.tests.is_empty()
         || parsed
             .tests

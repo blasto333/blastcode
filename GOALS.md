@@ -14,6 +14,10 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 **After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. Or [count the items you can afford](examples/affordable.blasto) with `for price in prices` and a simple `if`. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You get a small example you can use to choose the right answer.
 
+The development checkout also lets you [keep an item’s name and price together](examples/products.blasto) in a record. You can add up a list of items or turn them into JSON for another app.
+
+Try the [shopping list](examples/shopping/). Blasto runs in the browser and makes each item. JavaScript saves the list so you can close the page and pick up where you left off. A Blasto program that manages its own storage is still a goal.
+
 As a program grows, give related functions a shared name. In the latest checkout, [`cart.total` and `invoice.total`](examples/totals.blasto) keep the price of the books separate from the price with delivery. A small program can still use a plain `total`.
 
 ## What happens when AI gets it wrong?

@@ -537,6 +537,24 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
 }
 
 #[test]
+fn diff_reports_changed_record_names_without_disclosing_fields() {
+    let work = Work::new();
+    let before = "record Product { private_cost: u16 }\nrecord Shop { city: str }\nfn main() {}";
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), before.replace("u16", "u32")).unwrap();
+    let report = work.ok(&["diff", "a.blasto", "b.blasto", "--json"]);
+    assert!(report.contains(r#""api_changed":true"#), "{report}");
+    assert!(
+        report.contains(r#""records":[{"name":"Product","kind":"changed"}]"#),
+        "{report}"
+    );
+    assert!(
+        !report.contains("private_cost") && !report.contains("city"),
+        "{report}"
+    );
+}
+
+#[test]
 fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
     let work = Work::new();
     let before = "/// test seats(3) == 4\nfn seats(n: u8) -> u8 { n + 1 }\nfn main() {}";
@@ -567,8 +585,13 @@ fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
 #[test]
 fn diff_only_body_respects_the_file_limits_used_for_repairs() {
     let work = Work::new();
-    for statements in ["let mut total = 0;", "let total = 0; for i in 0..2 {}"] {
-        let source = format!("fn lunch() -> u32 !pure {{ {statements} total }}\nfn main() {{}}");
+    for (prefix, statements) in [
+        ("", "let mut total = 0;"),
+        ("", "let total = 0; for i in 0..2 {}"),
+        ("record Product { price: u32 }\n", "let total = 0;"),
+    ] {
+        let source =
+            format!("{prefix}fn lunch() -> u32 !pure {{ {statements} total }}\nfn main() {{}}");
         fs::write(work.0.join("a.blasto"), &source).unwrap();
         fs::write(
             work.0.join("b.blasto"),
@@ -635,6 +658,7 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         ),
         ("a.blasto", "test 1 = 1 fn main(){}", "test-equality"),
         ("a.blasto", "fn main(){break;}", "loop-control"),
+        ("a.blasto", "record Product { price: u8 } fn main(){ let tea = Product(price: 4); print(tea.cost) }", "unknown-field"),
         ("a.blasto", "fn main(){for secret 0..3{}}", "missing-in"),
         (
             "a.blasto",
@@ -738,6 +762,92 @@ fn overflow_and_narrowing_fail_even_in_release() {
         let output = work.output(&["run", "--release", "fail.blasto"]);
         assert!(!output.status.success());
         assert!(output.stdout.is_empty());
+    }
+}
+
+#[test]
+fn records_keep_fields_distinct_from_namespace_calls_and_loop_names() {
+    let work = Work::new();
+    let source = r#"fn main() {
+    let tea = Product(price: 4, name: "Tea");
+    let pie = Product(name: "Pie", price: 5);
+    let menu = [tea, pie];
+    for tea in menu {
+        print(tea.name);
+        print(tea.price(tea.price))
+    }
+    let second = menu[1];
+    print(second.name);
+    print(tea.name)
+}
+fn tea.price(n: u32) -> u32 { n + 1 }
+record Product { name: str, price: u32 }"#;
+    fs::write(work.0.join("menu.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["menu.blasto"]), "Tea\n5\nPie\n6\nPie\nTea\n");
+}
+
+#[test]
+fn records_require_complete_typed_fields_and_stay_local_and_immutable() {
+    let work = Work::new();
+    let file = "bad.blasto";
+    let reject = |source: &str| {
+        fs::write(work.0.join(file), source).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(
+            !result.status.success()
+                && String::from_utf8_lossy(&result.stdout).contains(r#""ok":false"#),
+            "{source}: {result:?}"
+        );
+    };
+    let declaration = "record Product { price: u32, sale: bool }";
+    for extra in [
+        "record item { price: u32 }",
+        "record Empty {}",
+        "record Item { price: u32, price: u32 }",
+        "record Product { price: u32 }",
+        "record Cart { item: Product }",
+        "fn price(item: Product) -> u32 { item.price }",
+        "fn tea() -> Product { Product(price: 4, sale: true) }",
+    ] {
+        reject(&format!("{declaration}\n{extra}\nfn main() {{}}"));
+    }
+    for statement in [
+        "let x = Product(4, true);",
+        "let x = Product(price: 4);",
+        "let x = Product(price: 4, sale: true, price: 3);",
+        "let x = Product(price: 4, sale: true, other: 3);",
+        "let x = Product(price: 4, sale: 1);",
+        "print(tea.cost)",
+        "tea.price = 7;",
+        "let mut alias = tea;",
+        "let mixed = [tea, 4];",
+        "for item in [tea] {} print(item.price)",
+    ] {
+        reject(&format!(
+            "{declaration}\nfn main() {{ let tea = Product(price: 4, sale: true); {statement} }}"
+        ));
+    }
+}
+
+#[test]
+fn record_declarations_and_fields_have_inclusive_limits() {
+    let work = Work::new();
+    let file = "limits.blasto";
+    for (count, fields, valid) in [(32, 16, true), (33, 1, false), (1, 17, false)] {
+        let members = (0..fields)
+            .map(|i| format!("f{i}: u8"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let records = (0..count)
+            .map(|i| format!("record Item{i} {{ {members} }}\n"))
+            .collect::<String>();
+        fs::write(work.0.join(file), format!("{records}fn main() {{}}")).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert_eq!(
+            result.status.success(),
+            valid,
+            "{count} x {fields}: {result:?}"
+        );
     }
 }
 

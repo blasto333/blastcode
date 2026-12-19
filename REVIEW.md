@@ -77,10 +77,20 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 
 - The [menu example](examples/affordable.blasto) counts two prices of $5 or less. The development compiler accepts `for price in prices`, `if` statement blocks, `else if`, optional `else`, `while`, `break;` and `continue;`. When `if` produces a value, it still needs a value on both sides. The [syntax guide](docs/language/syntax.md#check-each-price) shows both forms.
 - The CLI and WebAssembly tests check scoped names, skipped items, nested loops, coverage and the exact limit. A `while` loop spends one iteration each time the body runs. Lists and ranges reserve their full length, even when you exit early. Keep that rule predictable for existing programs.
-- Lists have fixed lengths and scalar items. All loops share a per-execution budget of a million iterations. This limits loop work, without limiting every kind of computation. Repair, generation and `diff --only-body` decline programs with loops or mutable bindings.
+- Lists have fixed lengths and can hold scalar values or flat records. All loops share a per-execution budget of a million iterations. This limits loop work, without limiting every kind of computation. Repair, generation and `diff --only-body` decline programs with loops or mutable bindings.
 - The [comparison](docs/CHANGE_REVIEW.md) covers one file. It reports edits to ordinary tests and attached examples separately, without running them. Check permissions outside the file separately. [Exploration](docs/EXPLORE.md) tries up to 256 pairs and compares native and WASI answers. It gives evidence within the search range. Only use trusted programs.
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
+
+## A name and a price in one record
+
+Run `target/release/blasto examples/products.blasto` from the latest checkout after 0.4.0. Tea and soup cost $9. Use `doc examples/products.blasto --json` to read the field names and types without seeing the values inside the function.
+
+- A record has 1 to 16 scalar fields. A file can declare 32 types. The compiler checks all fields, including when the type appears below the code that uses it. Reading a field leaves the record available for another use. A record can live in a fixed list.
+- `json.encode` writes fields in declaration order. Tests cover strings, booleans, numbers, escaping and the shared 1 MiB output cap. The compiler uses owned text in files with records. Copying large records may cost time and memory.
+- Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes record parameters, results, parsing external data and storage.
+
+The [shopping list](examples/shopping/) uses a Blasto template at build time, then creates each item as a Blasto record in WebAssembly. JavaScript updates the page and stores the list locally. In Chromium, adding, checking, removing and undoing worked offline. Reopening the page in the same browser profile kept the changes. A separate check covered unavailable storage and a damaged saved list. Browser storage can be cleared. No server receives the list.
 
 ## Namespaces in one file
 
