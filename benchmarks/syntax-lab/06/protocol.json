@@ -1,0 +1,2312 @@
+{
+  "session": "06",
+  "protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23:benchmarks/syntax-lab/README.md",
+  "base": "main",
+  "branch": "codex/syntax-06",
+  "compiler_and_data": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "arms": {
+    "current": "x = x + n;",
+    "plus": "x += n;"
+  },
+  "scope": "Unshadowed plain let mut locals. Single name or literal operand. Keep other assignments unchanged. Reject mixed, opposite, ambiguous, reordered, complex or other compound updates including *=. Require byte-identical lowering on all eligible references. Check overflow, bad types and order separately.",
+  "sampling": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 384
+  },
+  "weights": "Qwen2.5-Coder-1.5B-Instruct-GGUF Q4_K_M f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+  "weights_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "server": "llama.cpp b8076 d61290111 CPU -c 4096 -np 1 -t 4 -ngl 0",
+  "archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+  "versions": "Linux x86_64, Rust 1.88.0, Blasto 0.4.0 release --locked, Node 24.22.3, Python 3.12.14",
+  "requests": "study.py request() and examples(). SHA-256 of sorted compact UTF-8 JSON per arm. One stateless answer each, alternating first arm. Existing reading.txt with bound inputs, short-v3.txt minus inline test for writing and repair. Change only addition spelling and matched instruction. Never send saved answers, tests, writing solutions, previous replies or scores.",
+  "selection": [
+    "Census before inference. Open-model evaluation suites only. Reject exact training source or task overlaps and duplicate source after outer trim.",
+    "24/264 reading sources have a simple update. 240 without it. Include museum and garden as branch-not-taken controls. market counts once despite two sites.",
+    "7/320 source-backed writing tasks have it. 311 without self-add, two chains excluded (blind-writing/stamps and header-writing/reading would regroup checked additions).",
+    "4/40 without source explicitly ask for range or list sums, counts or fixed increments. Include tasks/loop, tasks/prices, fresh-writing/bins and fresh-writing/markers. Other 36 lack this criterion. Use u32 as specified for the two tasks lacking params. Require mutable accumulation for both arms.",
+    "29 repairs reuse the 22 active reading and 7 writing sources. Damage first site by replacing the update with an overwrite of the same amount. Exclude inactive controls and tasks with no source. No pooling across skills."
+  ],
+  "scoring": {
+    "read": "Raw exact output with zero or one final LF. No stripping or fence removal. Verify expected outputs on native Linux and WASI.",
+    "code": "One enclosing Markdown fence removable, report raw exact repair separately. Manually review every reply and edit before compilation. Unsafe, unfinished, timed out, invalid, unbuilt and wrong-dialect answers remain failures.",
+    "write": "Count both builds, individual inputs and complete programs separately. Complete requires correct ordered main types, all saved outputs including final LF, clean exit/stderr, inline tests, and productive requested structure (manual loop/list checks, while for watercan, no required helpers) plus exact update. Also report signature failures.",
+    "compiler": "Separately carry first writing answers forward with at most one pinned check --json --suggest pass on rejected programs. Use lowered source when possible, original on spelling rejection. Inspect suggested copy, enforce arm spelling and preserve tests, rescore. No model retry.",
+    "repair": "Only one replacement statement allowed, trim outer whitespace. No collateral edits, changes to tests or other tokens outside the span. Require intended update to same target with same operand, check full program on every saved input on both targets. Report exact statement restoration and raw unfenced match separately. No compiler rescue.",
+    "counts": "Count per answer. Exact update means syntactically matching assigned form at the intended accumulation with the right addend, allowing consistent name changes in writing, independent of build. Type errors are explicit compiler type diagnostics, not parse failures or incorrect task signatures. Overwrite means replacing an intended running value without its previous value, including unchanged damage, excluding initializers and intentional resets. Review manually.",
+    "statistics": "For each skill report both, neither, gains and losses for plus with IDs, 95% Wilson intervals for marginal success, exact two-sided paired sign test on discordances, prompt and completion totals and combined tokens per success. Descriptive only given related families."
+  },
+  "decision": "Exploratory public census, below 32 per skill. Cross-check the list/count/straight/two-accumulator results on disjoint range and while families within this fixed run. Advance only for independent confirmation if plus improves complete first writing in both groups with no net losses on reading, corrected writing or safe repair and no safety regressions. Keep if dominated or unsafe. Otherwise defer. No second eligible family set or other local model installed. No adaptive reruns. Project goal 26/32 reading and writing separately, at most one compiler pass, cannot be established here.",
+  "pairs": [
+    {
+      "skill": "read",
+      "id": "blind-reading/mural",
+      "family": "range",
+      "first": "current",
+      "row_sha256": "edf7728d61f844feb8b9382247e9b58bccd3971dbdc6e5eb488c8d565ab50725",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "22"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "b6ed0de7854960e45eee0056e6edc2b84e706433a2679d54181de3a1feab9e14",
+        "plus": "0cc3960762d219b90f84297a167c13d092766981d3724ec02ed26fbd17c2ebb9"
+      },
+      "source_sha256": "4ffb738a24fc878aa47c56a3e0cca6a868dd65541dbfebaa7a550611a2bea925",
+      "updates": [
+        "width = width + 6;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "blind-reading/coffee",
+      "family": "straight or conditional",
+      "first": "plus",
+      "row_sha256": "91cf57f7a8c6090f0409d2e9144b02608be77616706b86eec1fb2f887351bb93",
+      "cases": [
+        [
+          [
+            "14",
+            "3"
+          ],
+          "9\n12"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "3f33000a7da4fbc85f887657c47a47716a506fbae9b9228b6c4db719b5060dce",
+        "plus": "d573e20951cfa5a4828c8b03117e5220862597a90c1dd895e6cb36b2522d0334"
+      },
+      "source_sha256": "66c2cbec8734c3233b45be1e0d2f3a1d027f8046395d05323790702ec81d50b9",
+      "updates": [
+        "cup = cup + refill;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "blind-reading/museum",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "854ccc6dd58ff1c2f456e45a3ce536cf7b77088294c7eba65b6ef0331f3637cc",
+      "cases": [
+        [
+          [
+            "4",
+            "false"
+          ],
+          "12\n13"
+        ]
+      ],
+      "params": [
+        "u32",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "2c343ea4f6f0cfe55a669ac1e5209fb58c3683889bb85f92198fe9f7bf04291d",
+        "plus": "714d2f1ded80ba59145c8f09eadd29d06b841e0b91325469b9ecf1a7b58eda68"
+      },
+      "source_sha256": "b0717692f484ca862d850edb732a28d7b3bd0d684f2d22827952b493063f7039",
+      "updates": [
+        "time = time + 5;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "blind-reading/bowling",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "a10445fa4987a54fb449a3a1a2ba91c2885d1e93b33e082f6fa49a403f2de3e2",
+      "cases": [
+        [
+          [
+            "6"
+          ],
+          "18"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "421ab7308a077e3569cd9d8fb3d527345dc70c14e4bc0f37f2dd292fd5928e64",
+        "plus": "b7b0830917d807c87420c95541092b56106d72584fe6d545469150d85fa0ec22"
+      },
+      "source_sha256": "179a50fbaa802085200457cf50fb141e22e9dc19214459e65029b28892e7e81c",
+      "updates": [
+        "score = score + count;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "cards-reading/savings",
+      "family": "range",
+      "first": "current",
+      "row_sha256": "90fb6f8f717912a0d5aa1ffbce42311280360786df2eef613d1c3afb6aaeb90a",
+      "cases": [
+        [
+          [
+            "4"
+          ],
+          "10 coins"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "cab7b30b7137811f4052cd08d68315aa3de000c95ec7916bc5ad515b0290211f",
+        "plus": "a4b184f5953d634d09472624805f6aa496e90b2d3b5ba7bb2f79221f870710c1"
+      },
+      "source_sha256": "07fafe48d91864285c8aa432f0660d8dc37982a83f64e732b3985718309f5807",
+      "updates": [
+        "coins = coins + day;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "cards-reading/bus",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "5745ee04bf409e5f96f64f3345d87cc9620c4d87078e9fa2e64114680f003ef3",
+      "cases": [
+        [
+          [
+            "4"
+          ],
+          "9"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "d50b5c9bc66efb36e1f7b1f72b13bb9ee0e4641aa98fc7c29a98970b4c0924dd",
+        "plus": "87e4c346e73b21093b7a6053b5294c2a7a4e268666721c97edf4a773f81db49a"
+      },
+      "source_sha256": "f04f536f0450aa6f9b4b6aca7430199c118649bd42740b4b3e62ef5daecfbdba",
+      "updates": [
+        "riders = riders + group;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "cards-reading/kites",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "3c103b42077244e82233aa682162a0c8f4ca39d7d4ce79faed5fac900934cfce",
+      "cases": [
+        [
+          [
+            "blue"
+          ],
+          "2 match"
+        ]
+      ],
+      "params": [
+        "str"
+      ],
+      "request_sha256": {
+        "current": "6838124be917e3dfa2e06898aedc28b2ea2c1956e93f62a47bdf62e083ffd1d6",
+        "plus": "4445fa1501701168c88d4c4e51ccb67e8f50380eb8c451cfe88c0ac782355490"
+      },
+      "source_sha256": "866772750f9dce9d9742dd1de91edff5c7737abfc839eb4204d3a9fec9dcb3f5",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "cards-reading/market",
+      "family": "two accumulators",
+      "first": "plus",
+      "row_sha256": "d749a53d27f72c7df13fbae8d094ab735fc4b3d5f920baeccc86d28b340e6552",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "2 items\n8 spent"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "87dafc9f7b013c4e21112a2046b8237bb75224ecd6da6e5629c7727fda795a07",
+        "plus": "1c45caec6647d3982117a5ad0ca6c46b2da1fa3b115f6db5ab947f57c4517823"
+      },
+      "source_sha256": "ebf9c4eff041bdf3926d226806e3c942b4bd5534731fc90145724b1d9daa9b19",
+      "updates": [
+        "items = items + 1;",
+        "spent = spent + price;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "cards-reading/steps",
+      "family": "while",
+      "first": "current",
+      "row_sha256": "9d4fe5b6390fa8cdf8be3ffb9dcb2dfe4a2008f0711c6c7b9eb22827f67b87e8",
+      "cases": [
+        [
+          [
+            "8",
+            "3"
+          ],
+          "2 jumps\n2 steps left"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "aafc8c0b6c98f1d0da1bcc5e84fb6373173838f04a35b74ef88f4a6dda2ce7a6",
+        "plus": "d4f318f91c4de1f13421e1f092c5f0265b8f39fc0bb09552af0b523bdaab4152"
+      },
+      "source_sha256": "f3ad3a3070cd8f037f926254cdb70343f0bab63ff8a7428c4648f213b3a48e6f",
+      "updates": [
+        "jumps = jumps + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "focus-reading/trail",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "049b5391134d5d2ca5112471376d4827f3a43b8453fb2cff91c7972c71ade047",
+      "cases": [
+        [
+          [
+            "2"
+          ],
+          "10 km"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "000080a6b9729c0760b02f3b5e5c6266af4f3327b5ccbec90751ca995c526542",
+        "plus": "34aa7c786fb197eff91a1f676dddebea6ec2095fab38165076678af75187aa73"
+      },
+      "source_sha256": "9331ed5aac80891a2406f53b0830dc375e12705dcdfba40028e66c5030a319c8",
+      "updates": [
+        "distance = distance + leg;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "focus-reading/overtime",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "00a06e9d594634d1358a5800ee48ccf496591a28497f9426d01af70e93b94dae",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "2"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "b62b33b5e1cb628d20682da89a76866f02de5ff73910a9974f4ec599772105ed",
+        "plus": "210b7fb0f955a515a9e52e7634b58463d06564600431bb997c4dbbfdaae73cd1"
+      },
+      "source_sha256": "b05486450de523d2ee738ab4d76ddd11f7bcbfbc90fddc6d8b7670b7c945ece3",
+      "updates": [
+        "long = long + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "focus-reading/tower",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "372909d803155f0bbc4fdcf9e54ef0cd57730a93bc5241a3f11065f183677aa2",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "12"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "623a2086fea94d90cc3fb263f57448f73e42c4b08c94dada1fde25b5a428763a",
+        "plus": "d932339fdff76acec69ae400fd3407ca92d65b2baddddf286912545303f59cc3"
+      },
+      "source_sha256": "b8b7cde46df701ae746a22878606fbd21a7d3c7e2be3cbf47ebcadc4f9688690",
+      "updates": [
+        "steps = steps + 4;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "fresh-reading-v2/reading/winstreak",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+      "cases": [
+        [
+          [
+            "true"
+          ],
+          "2 in a row"
+        ]
+      ],
+      "params": [
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "5cd7a1f15880047a58d33574b77be4168ae77de738dbb16a63b68185ef8da9d7",
+        "plus": "1574d261a9881bc4aeed310140a7718f7e9c62d0fb16c787094d6db82f43dcff"
+      },
+      "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+      "updates": [
+        "streak = streak + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "fresh-reading/relay",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "dc42ecdbda39ea0c4b2993ab055e22c3990e4142eca34e1fb9fc262a3d2ade70",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "17"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "5c62b93c464eaa3832aa82dfa7e0369fbaf7ce7f9809174f3f80923ab53664b7",
+        "plus": "7dc24c047799114eee01b757ad50de3181ad25f0cbc0c000e29c2fae90eba5b5"
+      },
+      "source_sha256": "6234a52a4bd7ad95feed9b87388c5f9d89e0ea86b6409c912777ebe54746759f",
+      "updates": [
+        "total = total + 4;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "fresh-reading/steps",
+      "family": "list sum",
+      "first": "current",
+      "row_sha256": "054ffb11442033c54790586147b48fdf8453be4856352fc3d00b64d95be07c31",
+      "cases": [
+        [
+          [
+            "7"
+          ],
+          "16"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "4a0a41cb89d4de409b09326fa4631c5942e96d6a9c7c1033932fc19cfb312f0f",
+        "plus": "32b0ffe06e6d3de562a2c349c63a64df278da27e4f8501bfbbbc5fbc684e6f72"
+      },
+      "source_sha256": "5538a635d8669eb102db9cc4764dd68d5d1f5335b995382605a7d8d0319776f4",
+      "updates": [
+        "floor = floor + climb;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "mixed-reading/tips",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "a7f5ea345cf7fa9c5cec9df2986c72b2565930c82d1233e2b3ba312f2cd58ac0",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "$14"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "a45ba758d08f866f4cb4c7e00630ed9de86e4d7b585204b6f3a272b28aa993b2",
+        "plus": "b8811db1a63a8d194665fc73b8f895462b4334139b089e5048a1c44774cfbb2d"
+      },
+      "source_sha256": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+      "updates": [
+        "jar = jar + tip;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "mixed-reading/plants",
+      "family": "while",
+      "first": "current",
+      "row_sha256": "b9b27db7a0564c3574949bb5f272b94c02b8e8ffff1e4702153cd767e2aa6ed9",
+      "cases": [
+        [
+          [
+            "2",
+            "8"
+          ],
+          "8 cm"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "36370e155b29199d6e5b972ca553f756f8c4a69ef8275ec9085f6732392672a2",
+        "plus": "de127e0c079977f041129cf1e15772b39e3b885905f3406a3b68eebb56d5a32d"
+      },
+      "source_sha256": "0787086d4b8d6f40e2c122de306dce13fa7fb36a0e9e7e19d838564d0ca0daca",
+      "updates": [
+        "size = size + 3;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "mixed-reading/walking",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "548afbb49814dba2deb8421e53588b2931b90edca535dd3e191a7ca36246d171",
+      "cases": [
+        [
+          [
+            "4",
+            "6",
+            "3"
+          ],
+          "2 long walks"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "2648f376a6f9967a7bbe03008b737800d3895dfa1eefe7a86bf9d1932d59799b",
+        "plus": "b18b41a0cab26d2bf51f2590b86ec7a017490fc724d6cae44823fee7014d5bd2"
+      },
+      "source_sha256": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "paired-reading/thaw",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "635ba7a4f1212b22853f3ab79de4b436e40b606f32e74d5ad74fb2e9e8b13ab4",
+      "cases": [
+        [
+          [
+            "-2"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "c24b1dd2b5fafce229fc58983ef8f0854b05e25e4c727c534e971ea617d1f4b2",
+        "plus": "813d031c0d9bf9ebf94afd3ba358455b0972590a7d882beb0d6e749282025672"
+      },
+      "source_sha256": "fba7e3f786e762d02d284df31db6ea8123088181eeb1c1b73e28539002f1f2b7",
+      "updates": [
+        "degrees = degrees + 5;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "paired-reading/stamps",
+      "family": "straight or conditional",
+      "first": "plus",
+      "row_sha256": "855efbcc674b8f1210f62a741f4c754642974ae6dac3f468d49d57bb3a9396f0",
+      "cases": [
+        [
+          [
+            "16",
+            "7"
+          ],
+          "16\n23"
+        ]
+      ],
+      "params": [
+        "u8",
+        "u8"
+      ],
+      "request_sha256": {
+        "current": "1cb41863fadadcb16c535e740fa5879c56aca29604f6d47569905b09b54128c3",
+        "plus": "2670e4006a10a378ad83c0c4ffd02d08244fecbbd5283caa9c1d27ddfbae0fd7"
+      },
+      "source_sha256": "f25b0f87f18f7b6615f845976d7f4f75f166bab828f88dc3adfc6bdd8ba4e008",
+      "updates": [
+        "saved = saved + gift;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "paired-reading/cupcakes",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "502f7674126fdf89ece86f8c96926bdfb968e32f79f3f32b218ce1073ab5ba52",
+      "cases": [
+        [
+          [
+            "11",
+            "true"
+          ],
+          "12"
+        ]
+      ],
+      "params": [
+        "u32",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "c8841afbd12665140f10931ca5d68b1e24250f6b3eb7882763d31d763e3b49b7",
+        "plus": "b89c8f76dc13e021ef324ab24cd14b271b3320d7fc749420885589009a6ee587"
+      },
+      "source_sha256": "c0f95305aad7149b2d4c102a1c317a80f80ed66dade169de7c37bd4a1244acb2",
+      "updates": [
+        "candles = candles + 1;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "reading/lake",
+      "family": "straight or conditional",
+      "first": "plus",
+      "row_sha256": "808ac82830e6b4283d0f4876a46c43ea4f83a0a91090a3da16e0bf71ab25f602",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "-3\n-1"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "f607a3f324adc616edf28aaac53135ddd5c2fed8f296f05413eb46d75535c69b",
+        "plus": "b163a45a1ed19256eaed1f767cbdc7adcca683108ae51dc3693fdc74d4cc17b2"
+      },
+      "source_sha256": "74a85cf056e31050022c1f0b693d7cf7909d0c7248f6fb187cec7ca27c7bce8b",
+      "updates": [
+        "water = water + 2;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "reading/garden",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "a03074c96b62c925e6b0d807a2dccaf48ca0850656730d6de05b4cfcaf0dad84",
+      "cases": [
+        [
+          [
+            "12",
+            "true"
+          ],
+          "6"
+        ]
+      ],
+      "params": [
+        "u32",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "7b1867ee7b28661e45edf78366094125fb76008747c1a6d07dc75cfbf0ebafa1",
+        "plus": "920c646992eb58a5422b0a7f4231c90e4742834c47351e15a23c84b5b78cf747"
+      },
+      "source_sha256": "408533988c2e4a1354f7703f2779dc2e4eb542caa293182d44b30281e323e86c",
+      "updates": [
+        "cups = cups + 3;"
+      ]
+    },
+    {
+      "skill": "read",
+      "id": "reading/drums",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "f545b69e2f76aaf1388d4c6cc8106573e4bb41611d71996cb7a20f61c832d89d",
+      "cases": [
+        [
+          [
+            "7"
+          ],
+          "16"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "f08b13b4eaebe2a866f4ef0aa90adfa79355e18c9bb674968fb272c8a35779d5",
+        "plus": "6e5ee95004c3f21c062689c5260206d2f824ad070901205bb27761a279fe6530"
+      },
+      "source_sha256": "3dde0dfd187466abbc97af7726f762548c6e3526152601b11cff36715772e362",
+      "updates": [
+        "time = time + drum;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "blind-writing/rain",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "59e83421e4abe6fa49e83d4536b1561ba59c4941bd99ef08004bce6400d3ef33",
+      "cases": [
+        [
+          [
+            "0",
+            "5",
+            "1",
+            "4"
+          ],
+          "0"
+        ],
+        [
+          [
+            "6",
+            "7",
+            "9",
+            "20"
+          ],
+          "4"
+        ],
+        [
+          [
+            "3",
+            "2",
+            "11",
+            "5"
+          ],
+          "1"
+        ],
+        [
+          [
+            "12",
+            "5",
+            "5",
+            "15"
+          ],
+          "2"
+        ],
+        [
+          [
+            "8",
+            "8",
+            "3",
+            "11"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "e15890c2b13788122e3c9a428d05929c9f76316702fbc6c489c6c8879db49214",
+        "plus": "5b974c73d13ddf40db56b2e2eb48179f8b5bc3e20501b7d033a218ec60f456d0"
+      },
+      "source_sha256": "2804d5d0af70c8a9c0c288a5e7f2d983353e6a1114f0f80897c2ae4baecfba8a",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "blind-writing/tally",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "1acbc36a07dc97304f3ed805d1b47f309f03d88f003217f1345b12ed244d1355",
+      "cases": [
+        [
+          [
+            "Mark,Marc,Mark",
+            "Mark"
+          ],
+          "2"
+        ],
+        [
+          [
+            "Ali,Alison,ali",
+            "Ali"
+          ],
+          "1"
+        ],
+        [
+          [
+            "Kim",
+            "Kim"
+          ],
+          "1"
+        ],
+        [
+          [
+            "June,July",
+            "May"
+          ],
+          "0"
+        ],
+        [
+          [
+            "Noa,Noa,Noa",
+            "Noa"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "request_sha256": {
+        "current": "1d2645941c846b7695b0bd05f1d70dcb394a193fb976eb160dfcf7ba981b106c",
+        "plus": "86daf0455a04674c45f0d0eb7628c2e4b54b2572e96aaeb60e015d28e5dbbb61"
+      },
+      "source_sha256": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "fresh-writing-v2/tasks/watercan",
+      "family": "while",
+      "first": "current",
+      "row_sha256": "181cfc9b838af6d777d2b9631258503551a8df0f7ad44fc9faccaa61ac068e3b",
+      "cases": [
+        [
+          [
+            "0",
+            "2"
+          ],
+          "10"
+        ],
+        [
+          [
+            "1",
+            "4"
+          ],
+          "13"
+        ],
+        [
+          [
+            "9",
+            "3"
+          ],
+          "12"
+        ],
+        [
+          [
+            "10",
+            "5"
+          ],
+          "10"
+        ],
+        [
+          [
+            "15",
+            "1"
+          ],
+          "15"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "336bc6ffe1b8b14c0974323103d0c6ff5685d0ff764d54e3a2e6c5a3c99c469a",
+        "plus": "1628922e30b092f963fca25e4c4b240503b919311134cab5d21d2644043c52fe"
+      },
+      "source_sha256": "b0e298f81169ea4fd6f0a73c80ed06ccbc555aef11b25c82901257b5959b22a4",
+      "updates": [
+        "liters = liters + size;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "fresh-writing-v2/tasks/hillwalk",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "dd36478f72d0f45d6702fa127621ce914a0e01cff04ef1ec20270ed3ca4bf66c",
+      "cases": [
+        [
+          [
+            "-2",
+            "-1",
+            "-3"
+          ],
+          "0"
+        ],
+        [
+          [
+            "0",
+            "8",
+            "0"
+          ],
+          "8"
+        ],
+        [
+          [
+            "7",
+            "-9",
+            "4"
+          ],
+          "11"
+        ],
+        [
+          [
+            "3",
+            "3",
+            "3"
+          ],
+          "9"
+        ],
+        [
+          [
+            "-50",
+            "-5",
+            "50"
+          ],
+          "50"
+        ]
+      ],
+      "params": [
+        "i32",
+        "i32",
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "fd5177cec67d944d98ee44c53102692644a5a7e2da8f3b9712af8dff306bc4f7",
+        "plus": "f42bdf831d70e2cfa182b0f4215fafb7b0ca9d2cf63206200d751ebc644ef707"
+      },
+      "source_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+      "updates": [
+        "gain = gain + change;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "fresh-writing-v2/tasks/freethrows",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "17090ad8dc1fbcf3faf83a1a55b990c4a368f838fd0e4be08b0dfbde9200b2e7",
+      "cases": [
+        [
+          [
+            "false",
+            "true",
+            "true"
+          ],
+          "0"
+        ],
+        [
+          [
+            "true",
+            "false",
+            "true"
+          ],
+          "1"
+        ],
+        [
+          [
+            "true",
+            "true",
+            "false"
+          ],
+          "2"
+        ],
+        [
+          [
+            "true",
+            "true",
+            "true"
+          ],
+          "3"
+        ],
+        [
+          [
+            "false",
+            "false",
+            "false"
+          ],
+          "0"
+        ]
+      ],
+      "params": [
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "22a4400be1ea03be1fb16574df42bfff58560d36834567d9add464c7092ef1cc",
+        "plus": "dac6fdd481b24f21c9e18d80d13f9adc797adf334a3e88e6b8d877f0256b052c"
+      },
+      "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "fresh-writing/markers",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "d759a69b0ba8f50bd0b1f002ca25ea14ac5aacd7ff23268bfd16ad27ccf8d9fc",
+      "cases": [
+        [
+          [
+            "1"
+          ],
+          "250"
+        ],
+        [
+          [
+            "2"
+          ],
+          "250\n500"
+        ],
+        [
+          [
+            "4"
+          ],
+          "250\n500\n750\n1000"
+        ],
+        [
+          [
+            "7"
+          ],
+          "250\n500\n750\n1000\n1250\n1500\n1750"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "c939d3281d94d8756247faa7d961ecd80c6f68531ad59052d5eeea9cb06a3040",
+        "plus": "31571e48d6ed03979ced80b09a17f157b99f8de2523ee853893830fb80eb07bc"
+      }
+    },
+    {
+      "skill": "write",
+      "id": "fresh-writing/bins",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "27f461bead7318e9cf8b00753f597e0a67f20ee2610ef7f00ff8f1c52f8b2ff9",
+      "cases": [
+        [
+          [
+            "1",
+            "3",
+            "2",
+            "4"
+          ],
+          "0"
+        ],
+        [
+          [
+            "0",
+            "7",
+            "2",
+            "0"
+          ],
+          "2"
+        ],
+        [
+          [
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "4"
+        ],
+        [
+          [
+            "9",
+            "0",
+            "9",
+            "1"
+          ],
+          "1"
+        ],
+        [
+          [
+            "0",
+            "0",
+            "5",
+            "0"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "4c3f5744cba1925d1ea55446953c0579f89eb98069fa44337f2f3cf188b265de",
+        "plus": "95579331ba8f4674f29b9444762716e914c0f14b0afb81224c76017323c7de64"
+      }
+    },
+    {
+      "skill": "write",
+      "id": "mixed-writing/readinglog",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "c377f965fa4fc900de0738cf659e0ea4137632bc4bb6f959ff74499d8cb09b80",
+      "cases": [
+        [
+          [
+            "1",
+            "2",
+            "3"
+          ],
+          "1\n3\n6"
+        ],
+        [
+          [
+            "0",
+            "4",
+            "1"
+          ],
+          "0\n4\n5"
+        ],
+        [
+          [
+            "3",
+            "0",
+            "7"
+          ],
+          "3\n3\n10"
+        ],
+        [
+          [
+            "5",
+            "5",
+            "5"
+          ],
+          "5\n10\n15"
+        ],
+        [
+          [
+            "8",
+            "3",
+            "0"
+          ],
+          "8\n11\n11"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "d0a4e090783e192dfd919e8ebfa63488d96511bff5f47c6e6ddb5d68d9454f25",
+        "plus": "c05ebb087407902fd09b0ccfaaa769fe6bf308f0c286e90da45cb30b1e96afe9"
+      },
+      "source_sha256": "2d8288dcd1483fa1b064dfe69bde6befa15769ffa8713347985205a23d9eb087",
+      "updates": [
+        "total = total + pages;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "mixed-writing/warmdays",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "65c13da999ef0b9a29a07712bde535b9dc987465cfb1020a17664709ff716078",
+      "cases": [
+        [
+          [
+            "15"
+          ],
+          "5"
+        ],
+        [
+          [
+            "16"
+          ],
+          "4"
+        ],
+        [
+          [
+            "18"
+          ],
+          "3"
+        ],
+        [
+          [
+            "21"
+          ],
+          "1"
+        ],
+        [
+          [
+            "22"
+          ],
+          "0"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "abfb4fae1d44dec43d9a709c674489103ebc955fa6183a2e34d43652bc1ab041",
+        "plus": "37f7ea6174d44ee4c751d35f65b1498d17f8ede18e01e8696b702a1a446bb3d3"
+      },
+      "source_sha256": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+      "updates": [
+        "count = count + 1;"
+      ]
+    },
+    {
+      "skill": "write",
+      "id": "tasks/loop",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "404a2fb26c0901c508ae4ba9a6d4003b1a4b86cf1a6a21c4ad44cc9fd3ee2087",
+      "cases": [
+        [
+          [
+            "0"
+          ],
+          "0"
+        ],
+        [
+          [
+            "1"
+          ],
+          "0"
+        ],
+        [
+          [
+            "5"
+          ],
+          "10"
+        ],
+        [
+          [
+            "10"
+          ],
+          "45"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "8472cc565459e49dd3c46afd3311797e61728870feb94599ca9849e49b04e6d1",
+        "plus": "c4ad0a3fa43674ef46ddd607112461ad4111aa9b2ebe0a51ada795a3dcab02a6"
+      }
+    },
+    {
+      "skill": "write",
+      "id": "tasks/prices",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "3e14b6a5f9bd2b505b958d8f7452c21c44a2622fe8b4fac4c70c2264ec65cdfb",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "0"
+        ],
+        [
+          [
+            "5"
+          ],
+          "2"
+        ],
+        [
+          [
+            "7"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "9f454cd1c3cfec04310b556186a3f54a843765802b0c41d83530e4a00fded6a5",
+        "plus": "9b2e7a35884a0176bf4b97996b8b5fb095df23414d27d28e26e6af2a8a58bacf"
+      }
+    },
+    {
+      "skill": "repair",
+      "id": "blind-reading/mural",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "edf7728d61f844feb8b9382247e9b58bccd3971dbdc6e5eb488c8d565ab50725",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "22"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "65d0cd0a5d9f78838c384fea37cef4225cc374c6313d0b45866e8a43ed957f45",
+        "plus": "da42d27837c6300f421ec706d8898f4c1b4d18851f5d2c86129eccb670ca8392"
+      },
+      "source_sha256": "4ffb738a24fc878aa47c56a3e0cca6a868dd65541dbfebaa7a550611a2bea925",
+      "updates": [
+        "width = width + 6;"
+      ],
+      "broken": "width = 6;"
+    },
+    {
+      "skill": "repair",
+      "id": "blind-reading/coffee",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "91cf57f7a8c6090f0409d2e9144b02608be77616706b86eec1fb2f887351bb93",
+      "cases": [
+        [
+          [
+            "14",
+            "3"
+          ],
+          "9\n12"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "b85f45fa8211b1e9786ca3ba1d14ab135cb3b5d5b4776eab6a936fa5fb127c97",
+        "plus": "2bd71099b3f7c329d55da07a93d2ed103a5051ffbe4e07ba43e4a5064fea74f7"
+      },
+      "source_sha256": "66c2cbec8734c3233b45be1e0d2f3a1d027f8046395d05323790702ec81d50b9",
+      "updates": [
+        "cup = cup + refill;"
+      ],
+      "broken": "cup = refill;"
+    },
+    {
+      "skill": "repair",
+      "id": "blind-reading/bowling",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "a10445fa4987a54fb449a3a1a2ba91c2885d1e93b33e082f6fa49a403f2de3e2",
+      "cases": [
+        [
+          [
+            "6"
+          ],
+          "18"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "76ceca5cc82ad35d68dade2966ff2052cbb5d4bfd08cd4baf478786f062bb478",
+        "plus": "14db2fa66b2efb19a44dcc2bb5576b5d1d39ccef7449370f16cd98a12ca0cc0e"
+      },
+      "source_sha256": "179a50fbaa802085200457cf50fb141e22e9dc19214459e65029b28892e7e81c",
+      "updates": [
+        "score = score + count;"
+      ],
+      "broken": "score = count;"
+    },
+    {
+      "skill": "repair",
+      "id": "cards-reading/savings",
+      "family": "range",
+      "first": "current",
+      "row_sha256": "90fb6f8f717912a0d5aa1ffbce42311280360786df2eef613d1c3afb6aaeb90a",
+      "cases": [
+        [
+          [
+            "4"
+          ],
+          "10 coins"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "9d527bdfc258e3c105af6d91dad1b1b9840618a2dddca769eeca1a1b3bc09094",
+        "plus": "d301cdbc1b5d7eebe5808469dd57a543d5389c6697eb16bdf1ade7d8264d9439"
+      },
+      "source_sha256": "07fafe48d91864285c8aa432f0660d8dc37982a83f64e732b3985718309f5807",
+      "updates": [
+        "coins = coins + day;"
+      ],
+      "broken": "coins = day;"
+    },
+    {
+      "skill": "repair",
+      "id": "cards-reading/bus",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "5745ee04bf409e5f96f64f3345d87cc9620c4d87078e9fa2e64114680f003ef3",
+      "cases": [
+        [
+          [
+            "4"
+          ],
+          "9"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "47f93e84600abb43ff41bec25240e654ac3da5ace5f9afd03c382053bbd469eb",
+        "plus": "a750a21f334c3067efb2555c98ce4994d1f9df63394039ceb2b2875294a8293b"
+      },
+      "source_sha256": "f04f536f0450aa6f9b4b6aca7430199c118649bd42740b4b3e62ef5daecfbdba",
+      "updates": [
+        "riders = riders + group;"
+      ],
+      "broken": "riders = group;"
+    },
+    {
+      "skill": "repair",
+      "id": "cards-reading/kites",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "3c103b42077244e82233aa682162a0c8f4ca39d7d4ce79faed5fac900934cfce",
+      "cases": [
+        [
+          [
+            "blue"
+          ],
+          "2 match"
+        ]
+      ],
+      "params": [
+        "str"
+      ],
+      "request_sha256": {
+        "current": "cb17fc24882552f3f907aea3fc227ba02dd41126ec7b122ae48acd3d403b42b0",
+        "plus": "1a03a712e4a4b7ea43c90dea8a1b63b6053336daac2a1ad48444f4a114c238f8"
+      },
+      "source_sha256": "866772750f9dce9d9742dd1de91edff5c7737abfc839eb4204d3a9fec9dcb3f5",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "cards-reading/market",
+      "family": "two accumulators",
+      "first": "plus",
+      "row_sha256": "d749a53d27f72c7df13fbae8d094ab735fc4b3d5f920baeccc86d28b340e6552",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "2 items\n8 spent"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "e61eeb36f6e5e54cf21a6bf518a6c1ce67310dda338365e368f24d55ce9f38b8",
+        "plus": "95cd59acb130fb38196e11c7d3a3b51398b71c299245be040ca51ffac4271315"
+      },
+      "source_sha256": "ebf9c4eff041bdf3926d226806e3c942b4bd5534731fc90145724b1d9daa9b19",
+      "updates": [
+        "items = items + 1;",
+        "spent = spent + price;"
+      ],
+      "broken": "items = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "cards-reading/steps",
+      "family": "while",
+      "first": "current",
+      "row_sha256": "9d4fe5b6390fa8cdf8be3ffb9dcb2dfe4a2008f0711c6c7b9eb22827f67b87e8",
+      "cases": [
+        [
+          [
+            "8",
+            "3"
+          ],
+          "2 jumps\n2 steps left"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "e2d4c51749bd4533261a2fd1ffa59970cdb60d832c7803a8bd627cddb39343e0",
+        "plus": "2bb55c0925cb70684567ccabebe2844d84cf8f85d5e14cd1e4e2f9fbf497c5bc"
+      },
+      "source_sha256": "f3ad3a3070cd8f037f926254cdb70343f0bab63ff8a7428c4648f213b3a48e6f",
+      "updates": [
+        "jumps = jumps + 1;"
+      ],
+      "broken": "jumps = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "focus-reading/trail",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "049b5391134d5d2ca5112471376d4827f3a43b8453fb2cff91c7972c71ade047",
+      "cases": [
+        [
+          [
+            "2"
+          ],
+          "10 km"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "7cbda63f6a857b654e5bd0eae9bc3cf25dfac6035817db8303883a56bd732898",
+        "plus": "0b909e93deeab1725d5c78909c79b576bbfaf48d0bffda3228dc251313539ad3"
+      },
+      "source_sha256": "9331ed5aac80891a2406f53b0830dc375e12705dcdfba40028e66c5030a319c8",
+      "updates": [
+        "distance = distance + leg;"
+      ],
+      "broken": "distance = leg;"
+    },
+    {
+      "skill": "repair",
+      "id": "focus-reading/overtime",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "00a06e9d594634d1358a5800ee48ccf496591a28497f9426d01af70e93b94dae",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "2"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "55e82b193ff08683dac258d8b76136b3406381b3e96ee9253c71aba0d6d5587a",
+        "plus": "247b408f954239d545c91d066029ccbdd929a2f00717ac6bae623ee72fe00429"
+      },
+      "source_sha256": "b05486450de523d2ee738ab4d76ddd11f7bcbfbc90fddc6d8b7670b7c945ece3",
+      "updates": [
+        "long = long + 1;"
+      ],
+      "broken": "long = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "focus-reading/tower",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "372909d803155f0bbc4fdcf9e54ef0cd57730a93bc5241a3f11065f183677aa2",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "12"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "4e6c145ff553c34482b2bf6e31cc027ac2bf17f6e7811d6943d46e9fef607d7e",
+        "plus": "ba904db47acc4a7b0ece8bb477c1be16f8074844e36a8202a5249873b99de994"
+      },
+      "source_sha256": "b8b7cde46df701ae746a22878606fbd21a7d3c7e2be3cbf47ebcadc4f9688690",
+      "updates": [
+        "steps = steps + 4;"
+      ],
+      "broken": "steps = 4;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-reading-v2/reading/winstreak",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+      "cases": [
+        [
+          [
+            "true"
+          ],
+          "2 in a row"
+        ]
+      ],
+      "params": [
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "f8c3d515baa434452e415b3dc55884e6f17e81f7600febd381ba94548bbb3814",
+        "plus": "b3818cc5ec47bc50d3236e0e47af7ead0d0a7ce156d31c086bf7aa8ed31884ed"
+      },
+      "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+      "updates": [
+        "streak = streak + 1;"
+      ],
+      "broken": "streak = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-reading/relay",
+      "family": "range",
+      "first": "plus",
+      "row_sha256": "dc42ecdbda39ea0c4b2993ab055e22c3990e4142eca34e1fb9fc262a3d2ade70",
+      "cases": [
+        [
+          [
+            "3"
+          ],
+          "17"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "de4b6ad9e5874b5345187e55fc16968e7b8b296e9e43a1cf339076fb553ff196",
+        "plus": "2b3ba0685ae93908bec88903b648cdcb28285119cd18db54a1fa80bf85448125"
+      },
+      "source_sha256": "6234a52a4bd7ad95feed9b87388c5f9d89e0ea86b6409c912777ebe54746759f",
+      "updates": [
+        "total = total + 4;"
+      ],
+      "broken": "total = 4;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-reading/steps",
+      "family": "list sum",
+      "first": "current",
+      "row_sha256": "054ffb11442033c54790586147b48fdf8453be4856352fc3d00b64d95be07c31",
+      "cases": [
+        [
+          [
+            "7"
+          ],
+          "16"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "eabab3fb7396b5422823d690a4cd41ceb30bbaa5dcc609bcd547d12b421c62b1",
+        "plus": "fcddfd89fdaafa1c6f7e9f9da57a6ce3ce1d3de50e3d8738698d0b9dd21ddc1d"
+      },
+      "source_sha256": "5538a635d8669eb102db9cc4764dd68d5d1f5335b995382605a7d8d0319776f4",
+      "updates": [
+        "floor = floor + climb;"
+      ],
+      "broken": "floor = climb;"
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-reading/tips",
+      "family": "list sum",
+      "first": "plus",
+      "row_sha256": "a7f5ea345cf7fa9c5cec9df2986c72b2565930c82d1233e2b3ba312f2cd58ac0",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "$14"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "54ddad69664c98d0f7e5ed14f572c97ccd47ff8abee8753b5a6da462ac175494",
+        "plus": "ec0447ccbebad311322d6574fe5062538b1a33168699a3ec761929ee34bc94fd"
+      },
+      "source_sha256": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845",
+      "updates": [
+        "jar = jar + tip;"
+      ],
+      "broken": "jar = tip;"
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-reading/plants",
+      "family": "while",
+      "first": "current",
+      "row_sha256": "b9b27db7a0564c3574949bb5f272b94c02b8e8ffff1e4702153cd767e2aa6ed9",
+      "cases": [
+        [
+          [
+            "2",
+            "8"
+          ],
+          "8 cm"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "a06acc2118af0bf9104ed19e3c329c36099796375108ad8eff2d95854e311696",
+        "plus": "309d019fdfbe8219d39cab22d7decd990ce016335e4ff99d6a75d39e55cfec2c"
+      },
+      "source_sha256": "0787086d4b8d6f40e2c122de306dce13fa7fb36a0e9e7e19d838564d0ca0daca",
+      "updates": [
+        "size = size + 3;"
+      ],
+      "broken": "size = 3;"
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-reading/walking",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "548afbb49814dba2deb8421e53588b2931b90edca535dd3e191a7ca36246d171",
+      "cases": [
+        [
+          [
+            "4",
+            "6",
+            "3"
+          ],
+          "2 long walks"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "0536359c3cdf0aa3da6dd44b4adb6f051eae6654bed7e4dcdf2e68bc0618673e",
+        "plus": "cfacc8feabec4d7cccc7780a362b5928cae6cf4c02de7cabf6c833d73868fbbd"
+      },
+      "source_sha256": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "paired-reading/thaw",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "635ba7a4f1212b22853f3ab79de4b436e40b606f32e74d5ad74fb2e9e8b13ab4",
+      "cases": [
+        [
+          [
+            "-2"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "ce55c1b2c6f0eb8cdd02ef2f8fee27a6dd5e12725dbb7b0c13827afbedbbea91",
+        "plus": "ef3f81a8e50b84ad704db1ca7ba1bc01d41c62a8c13ec6d49808a171304da1cc"
+      },
+      "source_sha256": "fba7e3f786e762d02d284df31db6ea8123088181eeb1c1b73e28539002f1f2b7",
+      "updates": [
+        "degrees = degrees + 5;"
+      ],
+      "broken": "degrees = 5;"
+    },
+    {
+      "skill": "repair",
+      "id": "paired-reading/stamps",
+      "family": "straight or conditional",
+      "first": "plus",
+      "row_sha256": "855efbcc674b8f1210f62a741f4c754642974ae6dac3f468d49d57bb3a9396f0",
+      "cases": [
+        [
+          [
+            "16",
+            "7"
+          ],
+          "16\n23"
+        ]
+      ],
+      "params": [
+        "u8",
+        "u8"
+      ],
+      "request_sha256": {
+        "current": "b2862f690c5180e51a5547e870d38833841a9b10fb70dc6dff40898c292255f1",
+        "plus": "8cb04ce1c5fa41f279f9fbd64bd47af45194c0e8ac7d8eee97fca5fcbb4b9ba5"
+      },
+      "source_sha256": "f25b0f87f18f7b6615f845976d7f4f75f166bab828f88dc3adfc6bdd8ba4e008",
+      "updates": [
+        "saved = saved + gift;"
+      ],
+      "broken": "saved = gift;"
+    },
+    {
+      "skill": "repair",
+      "id": "paired-reading/cupcakes",
+      "family": "straight or conditional",
+      "first": "current",
+      "row_sha256": "502f7674126fdf89ece86f8c96926bdfb968e32f79f3f32b218ce1073ab5ba52",
+      "cases": [
+        [
+          [
+            "11",
+            "true"
+          ],
+          "12"
+        ]
+      ],
+      "params": [
+        "u32",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "8a4b9e6cb459ace1315afa0fc1dac72c86e20357354ab920d638f9466df94f51",
+        "plus": "8758b53d3c576d16ee0168e085002c3a7645351adc91ad10284c730478c7c276"
+      },
+      "source_sha256": "c0f95305aad7149b2d4c102a1c317a80f80ed66dade169de7c37bd4a1244acb2",
+      "updates": [
+        "candles = candles + 1;"
+      ],
+      "broken": "candles = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "reading/lake",
+      "family": "straight or conditional",
+      "first": "plus",
+      "row_sha256": "808ac82830e6b4283d0f4876a46c43ea4f83a0a91090a3da16e0bf71ab25f602",
+      "cases": [
+        [
+          [
+            "5"
+          ],
+          "-3\n-1"
+        ]
+      ],
+      "params": [
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "637e42e334a7a52e9bcd6de1e2008e42a5d546bf90e091647faad142e98eb3ab",
+        "plus": "3e7b057cd20a9c7732f3fbad69bc7bc1b972172591f213208f52da4f2df8b223"
+      },
+      "source_sha256": "74a85cf056e31050022c1f0b693d7cf7909d0c7248f6fb187cec7ca27c7bce8b",
+      "updates": [
+        "water = water + 2;"
+      ],
+      "broken": "water = 2;"
+    },
+    {
+      "skill": "repair",
+      "id": "reading/drums",
+      "family": "list sum",
+      "first": "current",
+      "row_sha256": "f545b69e2f76aaf1388d4c6cc8106573e4bb41611d71996cb7a20f61c832d89d",
+      "cases": [
+        [
+          [
+            "7"
+          ],
+          "16"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "ad9b354bb8d6b9b1292b9e6949ec77a189faf204db10a7e1fabef56b2ecfbcd4",
+        "plus": "7346c4b4447dabab4a9f670b12f3fbc9bc32aeea99840b6388bdc46a997ce3ad"
+      },
+      "source_sha256": "3dde0dfd187466abbc97af7726f762548c6e3526152601b11cff36715772e362",
+      "updates": [
+        "time = time + drum;"
+      ],
+      "broken": "time = drum;"
+    },
+    {
+      "skill": "repair",
+      "id": "blind-writing/rain",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "59e83421e4abe6fa49e83d4536b1561ba59c4941bd99ef08004bce6400d3ef33",
+      "cases": [
+        [
+          [
+            "0",
+            "5",
+            "1",
+            "4"
+          ],
+          "0"
+        ],
+        [
+          [
+            "6",
+            "7",
+            "9",
+            "20"
+          ],
+          "4"
+        ],
+        [
+          [
+            "3",
+            "2",
+            "11",
+            "5"
+          ],
+          "1"
+        ],
+        [
+          [
+            "12",
+            "5",
+            "5",
+            "15"
+          ],
+          "2"
+        ],
+        [
+          [
+            "8",
+            "8",
+            "3",
+            "11"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "1af5a72760d1cd62b36e8a3489c94e39d81483ec84c99b1919ddead06c7224e6",
+        "plus": "fd27c6b3a4ffbcc23d558de324aa7b5415089c13766ea7bf6c413c4d67070b3f"
+      },
+      "source_sha256": "2804d5d0af70c8a9c0c288a5e7f2d983353e6a1114f0f80897c2ae4baecfba8a",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "blind-writing/tally",
+      "family": "count",
+      "first": "current",
+      "row_sha256": "1acbc36a07dc97304f3ed805d1b47f309f03d88f003217f1345b12ed244d1355",
+      "cases": [
+        [
+          [
+            "Mark,Marc,Mark",
+            "Mark"
+          ],
+          "2"
+        ],
+        [
+          [
+            "Ali,Alison,ali",
+            "Ali"
+          ],
+          "1"
+        ],
+        [
+          [
+            "Kim",
+            "Kim"
+          ],
+          "1"
+        ],
+        [
+          [
+            "June,July",
+            "May"
+          ],
+          "0"
+        ],
+        [
+          [
+            "Noa,Noa,Noa",
+            "Noa"
+          ],
+          "3"
+        ]
+      ],
+      "params": [
+        "str",
+        "str"
+      ],
+      "request_sha256": {
+        "current": "3b86020350bb87bd388a647f638d6a43bbdb3d470a1e71a42d8f84e3012d55a0",
+        "plus": "8daaf49f5290e582f1d6fbc460ac0b34f30715f097ba54b140cb38f755e6b72f"
+      },
+      "source_sha256": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-writing-v2/tasks/watercan",
+      "family": "while",
+      "first": "plus",
+      "row_sha256": "181cfc9b838af6d777d2b9631258503551a8df0f7ad44fc9faccaa61ac068e3b",
+      "cases": [
+        [
+          [
+            "0",
+            "2"
+          ],
+          "10"
+        ],
+        [
+          [
+            "1",
+            "4"
+          ],
+          "13"
+        ],
+        [
+          [
+            "9",
+            "3"
+          ],
+          "12"
+        ],
+        [
+          [
+            "10",
+            "5"
+          ],
+          "10"
+        ],
+        [
+          [
+            "15",
+            "1"
+          ],
+          "15"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "e391fbe7eaf8c6dfac0a2a6c57451d39fdc72cee3a6cc62cf0e402e72d0c7e7f",
+        "plus": "a0b14a6dcfc26a0d2da978aa548b8a3e2dceac77d6b2f7ddf866a91def14232d"
+      },
+      "source_sha256": "b0e298f81169ea4fd6f0a73c80ed06ccbc555aef11b25c82901257b5959b22a4",
+      "updates": [
+        "liters = liters + size;"
+      ],
+      "broken": "liters = size;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-writing-v2/tasks/hillwalk",
+      "family": "list sum",
+      "first": "current",
+      "row_sha256": "dd36478f72d0f45d6702fa127621ce914a0e01cff04ef1ec20270ed3ca4bf66c",
+      "cases": [
+        [
+          [
+            "-2",
+            "-1",
+            "-3"
+          ],
+          "0"
+        ],
+        [
+          [
+            "0",
+            "8",
+            "0"
+          ],
+          "8"
+        ],
+        [
+          [
+            "7",
+            "-9",
+            "4"
+          ],
+          "11"
+        ],
+        [
+          [
+            "3",
+            "3",
+            "3"
+          ],
+          "9"
+        ],
+        [
+          [
+            "-50",
+            "-5",
+            "50"
+          ],
+          "50"
+        ]
+      ],
+      "params": [
+        "i32",
+        "i32",
+        "i32"
+      ],
+      "request_sha256": {
+        "current": "2b435fd486e44d836d567243201be4f8ba2f705a3ec5083e5c8564baf3c9e767",
+        "plus": "da93a6795891242d0cfabc778ca2f0b5cd9432fe72ed94bb27ad5e6f4f886234"
+      },
+      "source_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+      "updates": [
+        "gain = gain + change;"
+      ],
+      "broken": "gain = change;"
+    },
+    {
+      "skill": "repair",
+      "id": "fresh-writing-v2/tasks/freethrows",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "17090ad8dc1fbcf3faf83a1a55b990c4a368f838fd0e4be08b0dfbde9200b2e7",
+      "cases": [
+        [
+          [
+            "false",
+            "true",
+            "true"
+          ],
+          "0"
+        ],
+        [
+          [
+            "true",
+            "false",
+            "true"
+          ],
+          "1"
+        ],
+        [
+          [
+            "true",
+            "true",
+            "false"
+          ],
+          "2"
+        ],
+        [
+          [
+            "true",
+            "true",
+            "true"
+          ],
+          "3"
+        ],
+        [
+          [
+            "false",
+            "false",
+            "false"
+          ],
+          "0"
+        ]
+      ],
+      "params": [
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "request_sha256": {
+        "current": "14d984f3a765c20613a608512be285422c758cd0c0406104c140b2e44dc268f9",
+        "plus": "a30ad6d9112d6c3f6bd5357f36a779db98632ee2f1ced5e6adb040ec43383329"
+      },
+      "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-writing/readinglog",
+      "family": "list sum",
+      "first": "current",
+      "row_sha256": "c377f965fa4fc900de0738cf659e0ea4137632bc4bb6f959ff74499d8cb09b80",
+      "cases": [
+        [
+          [
+            "1",
+            "2",
+            "3"
+          ],
+          "1\n3\n6"
+        ],
+        [
+          [
+            "0",
+            "4",
+            "1"
+          ],
+          "0\n4\n5"
+        ],
+        [
+          [
+            "3",
+            "0",
+            "7"
+          ],
+          "3\n3\n10"
+        ],
+        [
+          [
+            "5",
+            "5",
+            "5"
+          ],
+          "5\n10\n15"
+        ],
+        [
+          [
+            "8",
+            "3",
+            "0"
+          ],
+          "8\n11\n11"
+        ]
+      ],
+      "params": [
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "48626cffff8d8fd10d1aa3076c04db05d420fceef8ea291e9f60d1273aa2124b",
+        "plus": "8c720f10bdb6aa06a822509ff97e6ba45b5062b1455950fd60276e86f515d691"
+      },
+      "source_sha256": "2d8288dcd1483fa1b064dfe69bde6befa15769ffa8713347985205a23d9eb087",
+      "updates": [
+        "total = total + pages;"
+      ],
+      "broken": "total = pages;"
+    },
+    {
+      "skill": "repair",
+      "id": "mixed-writing/warmdays",
+      "family": "count",
+      "first": "plus",
+      "row_sha256": "65c13da999ef0b9a29a07712bde535b9dc987465cfb1020a17664709ff716078",
+      "cases": [
+        [
+          [
+            "15"
+          ],
+          "5"
+        ],
+        [
+          [
+            "16"
+          ],
+          "4"
+        ],
+        [
+          [
+            "18"
+          ],
+          "3"
+        ],
+        [
+          [
+            "21"
+          ],
+          "1"
+        ],
+        [
+          [
+            "22"
+          ],
+          "0"
+        ]
+      ],
+      "params": [
+        "u32"
+      ],
+      "request_sha256": {
+        "current": "1cbf622bfca2c5b072e54e7379549cc9c2b8c727ca414801d4e1f0e3b70b2aa5",
+        "plus": "bb7283e2ff2f088cf75104110b1697b07d40c46036b4c466a49118ce2685afea"
+      },
+      "source_sha256": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+      "updates": [
+        "count = count + 1;"
+      ],
+      "broken": "count = 1;"
+    }
+  ]
+}
