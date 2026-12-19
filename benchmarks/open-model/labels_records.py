@@ -1,0 +1,118 @@
+"""Pack labels trial evidence or restore it to a new directory. Never execute replies."""
+import argparse
+import json
+from pathlib import Path
+import re
+
+from correct import apply_edits
+from score import source
+
+HERE = Path(__file__).resolve().parent
+GUIDES = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
+          "write-baseline": "labels-public", "write-guide": "text-v2",
+          "write-quoted": "text-v2", "write-adapter": "text-v2"}
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def runs():
+    for run, context in GUIDES.items():
+        suite = HERE / ("labels-reading.json" if run.startswith("read-") else "labels-writing.json")
+        ids = [task["id"] for task in json.loads(suite.read_bytes())]
+        if not all(re.fullmatch("[a-z0-9_-]+", key) for key in ids):
+            raise ValueError("Invalid fixture ID")
+        guide = (HERE / "contexts" / (context + ".txt")).read_bytes()
+        versions = ["before", "after"] if run in ("write-baseline", "write-guide", "write-quoted") else []
+        yield run, ids, guide, versions
+
+
+def read(path):
+    if path.is_symlink() or path.parent.is_symlink():
+        raise ValueError(f"Unexpected link {path}")
+    data = json.loads(path.read_bytes())
+    if isinstance(data, dict):
+        data.pop("seconds", None)
+    return data
+
+
+def corrected(first, edits):
+    if edits:
+        return dict(first, text=apply_edits(source(first["text"]), edits), compiler_edits=edits)
+    return first
+
+
+def reading(rows):
+    return {"rows": rows, "correct": sum(r["success"] for r in rows), "total": len(rows)}
+
+
+def pack(root):
+    for run, ids, guide, versions in runs():
+        reports = {}
+        for name in [run] + [run + "-" + v for v in versions]:
+            path = root / name / "llms.txt"
+            if path.parent.is_symlink() or path.is_symlink() or path.read_bytes() != guide:
+                raise ValueError(f"Guide mismatch in {name}")
+            data = read(root / (name + ".json"))
+            rows = data["rows"] if name.startswith("read-") else data
+            if [row["id"] for row in rows] != ids or (name.startswith("read-") and data != reading(rows)):
+                raise ValueError(f"Unexpected score IDs in {name}")
+            reports[name] = rows
+        for i, key in enumerate(ids):
+            first = read(root / run / (key + ".json"))
+            score = reports[run][i]
+            if first["id"] != key:
+                raise ValueError(f"Wrong reply for {run}/{key}")
+            record = {"run": run, "reply": first, "score": score}
+            for v in versions:
+                name = run + "-" + v
+                copy, row = read(root / name / (key + ".json")), reports[name][i]
+                edits = copy.get("compiler_edits", [])
+                if corrected(first, edits) != copy:
+                    raise ValueError(f"Unexplained change in {name}/{key}")
+                if not edits and row != score:
+                    raise ValueError(f"Scores changed without an edit in {name}/{key}")
+                if edits:
+                    delta = {k: val for k, val in row.items() if k not in score or score[k] != val}
+                    record[v] = {"edits": edits, "set": delta, "drop": sorted(score.keys() - row.keys())}
+            yield encode(record)
+
+
+def unpack(stream, root):
+    root.mkdir()
+    for run, ids, guide, versions in runs():
+        records = [json.loads(stream.readline()) for _ in ids]
+        for v in [""] + versions:
+            folder = root / (run + "-" + v if v else run)
+            folder.mkdir()
+            (folder / "llms.txt").write_bytes(guide)
+            rows = []
+            for key, record in zip(ids, records, strict=True):
+                first, score = record["reply"], record["score"]
+                if record["run"] != run or first["id"] != key or score["id"] != key:
+                    raise ValueError(f"Wrong record for {run}/{key}")
+                diff = record.get(v, {}) if v else {}
+                (folder / (key + ".json")).write_bytes(encode(corrected(first, diff.get("edits", []))))
+                row = {k: val for k, val in score.items() if k not in diff.get("drop", [])}
+                row.update(diff.get("set", {}))
+                rows.append(row)
+            data = reading(rows) if run.startswith("read-") else rows
+            folder.with_suffix(".json").write_bytes(encode(data))
+    if stream.readline():
+        raise ValueError("Extra evidence records")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["pack", "unpack"])
+    parser.add_argument("src", type=Path)
+    parser.add_argument("dest", type=Path)
+    args = parser.parse_args()
+    if args.action == "pack":
+        data = b"".join(pack(args.src))
+        with args.dest.open("xb") as stream:
+            stream.write(data)
+    else:
+        with args.src.open("rb") as stream:
+            unpack(stream, args.dest)

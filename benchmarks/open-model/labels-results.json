@@ -1,0 +1,905 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-baseline": {
+      "suite_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 16,
+      "correct_by_group": {
+        "case": 1,
+        "clean": 2,
+        "match": 2,
+        "number": 2
+      },
+      "success": 7,
+      "prompt_tokens": 41026,
+      "completion_tokens": 86,
+      "correct_ids": [
+        "handle",
+        "parcel",
+        "paint",
+        "battery",
+        "swim",
+        "train",
+        "rhyme"
+      ]
+    },
+    "read-named": {
+      "suite_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 16,
+      "correct_by_group": {
+        "case": 4,
+        "clean": 3,
+        "match": 3,
+        "number": 3
+      },
+      "success": 13,
+      "prompt_tokens": 4225,
+      "completion_tokens": 92,
+      "correct_ids": [
+        "locker",
+        "handle",
+        "postcard",
+        "whisper",
+        "parcel",
+        "trail",
+        "room",
+        "battery",
+        "basket",
+        "swim",
+        "train",
+        "audio",
+        "rhyme"
+      ]
+    },
+    "read-adapter": {
+      "suite_sha256": "849145d73637cdb70841699fa6f4e743ee8988ee6da16addd98823540d63795c",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 16,
+      "correct_by_group": {
+        "case": 3,
+        "clean": 3,
+        "match": 3,
+        "number": 3
+      },
+      "success": 12,
+      "prompt_tokens": 4225,
+      "completion_tokens": 89,
+      "correct_ids": [
+        "locker",
+        "handle",
+        "whisper",
+        "parcel",
+        "trail",
+        "room",
+        "battery",
+        "basket",
+        "swim",
+        "train",
+        "audio",
+        "rhyme"
+      ]
+    },
+    "write-baseline": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 24,
+      "compiled": 6,
+      "cases": 120,
+      "passed": 30,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 5,
+      "prompt_tokens": 61116,
+      "completion_tokens": 1374,
+      "correct_ids": [
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "picnic"
+      ],
+      "compiled_ids": [
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-baseline-before": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 24,
+      "compiled": 15,
+      "cases": 120,
+      "passed": 35,
+      "success": 7,
+      "signature_pass": 7,
+      "checked_pass": 6,
+      "prompt_tokens": 61116,
+      "completion_tokens": 1374,
+      "correct_ids": [
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "picnic"
+      ],
+      "compiled_ids": [
+        "dish",
+        "chore",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "dish",
+        "chore",
+        "date",
+        "basket",
+        "train",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "target_disagreements": []
+    },
+    "write-baseline-after": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "e4bf1aebd80cbd72b966384f964465d2c858d5dfaf58e5648371f9c119f22950",
+      "total": 24,
+      "compiled": 16,
+      "cases": 120,
+      "passed": 35,
+      "success": 7,
+      "signature_pass": 7,
+      "checked_pass": 6,
+      "prompt_tokens": 61116,
+      "completion_tokens": 1374,
+      "correct_ids": [
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "picnic"
+      ],
+      "compiled_ids": [
+        "jersey",
+        "dish",
+        "chore",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "jersey",
+        "dish",
+        "chore",
+        "date",
+        "basket",
+        "train",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "target_disagreements": []
+    },
+    "write-guide": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 14,
+      "cases": 120,
+      "passed": 38,
+      "success": 7,
+      "signature_pass": 7,
+      "checked_pass": 7,
+      "prompt_tokens": 11892,
+      "completion_tokens": 793,
+      "correct_ids": [
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "shelf"
+      ],
+      "compiled_ids": [
+        "color",
+        "tune",
+        "ferry",
+        "jersey",
+        "trip",
+        "chore",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "shelf"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-guide-before": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 22,
+      "cases": 120,
+      "passed": 63,
+      "success": 12,
+      "signature_pass": 12,
+      "checked_pass": 12,
+      "prompt_tokens": 11892,
+      "completion_tokens": 793,
+      "correct_ids": [
+        "dish",
+        "folder",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "sale",
+        "shelf",
+        "photo"
+      ],
+      "compiled_ids": [
+        "color",
+        "tune",
+        "ferry",
+        "jersey",
+        "dish",
+        "trip",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "dish",
+        "folder",
+        "date",
+        "basket",
+        "sale",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "target_disagreements": []
+    },
+    "write-guide-after": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 23,
+      "cases": 120,
+      "passed": 68,
+      "success": 13,
+      "signature_pass": 13,
+      "checked_pass": 13,
+      "prompt_tokens": 11892,
+      "completion_tokens": 793,
+      "correct_ids": [
+        "herb",
+        "dish",
+        "folder",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "sale",
+        "shelf",
+        "photo"
+      ],
+      "compiled_ids": [
+        "herb",
+        "color",
+        "tune",
+        "ferry",
+        "jersey",
+        "dish",
+        "trip",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "herb",
+        "dish",
+        "folder",
+        "date",
+        "basket",
+        "sale",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "target_disagreements": []
+    },
+    "write-quoted": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 14,
+      "cases": 120,
+      "passed": 55,
+      "success": 11,
+      "signature_pass": 11,
+      "checked_pass": 11,
+      "prompt_tokens": 11954,
+      "completion_tokens": 760,
+      "correct_ids": [
+        "jersey",
+        "aisle",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "shelf",
+        "note"
+      ],
+      "compiled_ids": [
+        "tune",
+        "ferry",
+        "jersey",
+        "aisle",
+        "trip",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "shelf",
+        "note"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    },
+    "write-quoted-before": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 22,
+      "cases": 120,
+      "passed": 75,
+      "success": 15,
+      "signature_pass": 15,
+      "checked_pass": 15,
+      "prompt_tokens": 11954,
+      "completion_tokens": 760,
+      "correct_ids": [
+        "jersey",
+        "aisle",
+        "folder",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "compiled_ids": [
+        "tune",
+        "ferry",
+        "jersey",
+        "aisle",
+        "dish",
+        "trip",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "dish",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "sale",
+        "photo",
+        "coupon"
+      ],
+      "target_disagreements": []
+    },
+    "write-quoted-after": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 23,
+      "cases": 120,
+      "passed": 80,
+      "success": 16,
+      "signature_pass": 16,
+      "checked_pass": 16,
+      "prompt_tokens": 11954,
+      "completion_tokens": 760,
+      "correct_ids": [
+        "herb",
+        "jersey",
+        "aisle",
+        "folder",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "compiled_ids": [
+        "herb",
+        "tune",
+        "ferry",
+        "jersey",
+        "aisle",
+        "dish",
+        "trip",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "oven",
+        "crate",
+        "garage",
+        "parcel",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "shelf",
+        "photo",
+        "coupon",
+        "note"
+      ],
+      "edited_ids": [
+        "herb",
+        "dish",
+        "chore",
+        "folder",
+        "date",
+        "basket",
+        "sale",
+        "photo",
+        "coupon"
+      ],
+      "target_disagreements": []
+    },
+    "write-adapter": {
+      "suite_sha256": "29835b4a4b0750ce5f62bf18e53741e20c70e488baf9ed949897ffef95e57325",
+      "context_sha256": "d07170cd21eed163058ad1a8f92b9d5309769cd59f392226592cd8086fa1cd63",
+      "total": 24,
+      "compiled": 14,
+      "cases": 120,
+      "passed": 28,
+      "success": 5,
+      "signature_pass": 5,
+      "checked_pass": 5,
+      "prompt_tokens": 11892,
+      "completion_tokens": 615,
+      "correct_ids": [
+        "oven",
+        "crate",
+        "garage",
+        "jacket",
+        "picnic"
+      ],
+      "compiled_ids": [
+        "herb",
+        "color",
+        "tune",
+        "ferry",
+        "jersey",
+        "chore",
+        "oven",
+        "crate",
+        "garage",
+        "jacket",
+        "picnic",
+        "train",
+        "sale",
+        "note"
+      ],
+      "edited_ids": [],
+      "target_disagreements": []
+    }
+  },
+  "changes": {
+    "read-baseline to read-named": {
+      "gained": [
+        "audio",
+        "basket",
+        "locker",
+        "postcard",
+        "room",
+        "trail",
+        "whisper"
+      ],
+      "lost": [
+        "paint"
+      ]
+    },
+    "read-named to read-adapter": {
+      "gained": [],
+      "lost": [
+        "postcard"
+      ]
+    },
+    "write-baseline to write-baseline-before": {
+      "gained": [
+        "basket"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "chore",
+        "coupon",
+        "date",
+        "dish",
+        "note",
+        "photo",
+        "shelf",
+        "train"
+      ],
+      "stopped_compiling": []
+    },
+    "write-baseline to write-baseline-after": {
+      "gained": [
+        "basket"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "chore",
+        "coupon",
+        "date",
+        "dish",
+        "jersey",
+        "note",
+        "photo",
+        "shelf",
+        "train"
+      ],
+      "stopped_compiling": []
+    },
+    "write-baseline-before to write-baseline-after": {
+      "gained": [],
+      "lost": [],
+      "newly_compiled": [
+        "jersey"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide to write-guide-before": {
+      "gained": [
+        "basket",
+        "dish",
+        "folder",
+        "photo",
+        "sale"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "coupon",
+        "date",
+        "dish",
+        "folder",
+        "note",
+        "photo",
+        "sale"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide to write-guide-after": {
+      "gained": [
+        "basket",
+        "dish",
+        "folder",
+        "herb",
+        "photo",
+        "sale"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "coupon",
+        "date",
+        "dish",
+        "folder",
+        "herb",
+        "note",
+        "photo",
+        "sale"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide-before to write-guide-after": {
+      "gained": [
+        "herb"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "herb"
+      ],
+      "stopped_compiling": []
+    },
+    "write-quoted to write-quoted-before": {
+      "gained": [
+        "coupon",
+        "folder",
+        "photo",
+        "sale"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "chore",
+        "coupon",
+        "date",
+        "dish",
+        "folder",
+        "photo",
+        "sale"
+      ],
+      "stopped_compiling": []
+    },
+    "write-quoted to write-quoted-after": {
+      "gained": [
+        "coupon",
+        "folder",
+        "herb",
+        "photo",
+        "sale"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "basket",
+        "chore",
+        "coupon",
+        "date",
+        "dish",
+        "folder",
+        "herb",
+        "photo",
+        "sale"
+      ],
+      "stopped_compiling": []
+    },
+    "write-quoted-before to write-quoted-after": {
+      "gained": [
+        "herb"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "herb"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide to write-adapter": {
+      "gained": [],
+      "lost": [
+        "parcel",
+        "shelf"
+      ],
+      "newly_compiled": [
+        "herb",
+        "note",
+        "sale"
+      ],
+      "stopped_compiling": [
+        "parcel",
+        "shelf",
+        "trip"
+      ]
+    },
+    "write-baseline to write-guide": {
+      "gained": [
+        "jacket",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "chore",
+        "color",
+        "ferry",
+        "jersey",
+        "shelf",
+        "train",
+        "trip",
+        "tune"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide to write-quoted": {
+      "gained": [
+        "aisle",
+        "jersey",
+        "note",
+        "train"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "aisle",
+        "note"
+      ],
+      "stopped_compiling": [
+        "chore",
+        "color"
+      ]
+    },
+    "write-baseline-before to write-guide-before": {
+      "gained": [
+        "dish",
+        "folder",
+        "jacket",
+        "photo",
+        "sale",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "color",
+        "ferry",
+        "folder",
+        "jersey",
+        "sale",
+        "trip",
+        "tune"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide-before to write-quoted-before": {
+      "gained": [
+        "aisle",
+        "coupon",
+        "jersey",
+        "note",
+        "train"
+      ],
+      "lost": [
+        "basket",
+        "dish"
+      ],
+      "newly_compiled": [
+        "aisle"
+      ],
+      "stopped_compiling": [
+        "color"
+      ]
+    },
+    "write-baseline-after to write-guide-after": {
+      "gained": [
+        "dish",
+        "folder",
+        "herb",
+        "jacket",
+        "photo",
+        "sale",
+        "shelf"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "color",
+        "ferry",
+        "folder",
+        "herb",
+        "sale",
+        "trip",
+        "tune"
+      ],
+      "stopped_compiling": []
+    },
+    "write-guide-after to write-quoted-after": {
+      "gained": [
+        "aisle",
+        "coupon",
+        "jersey",
+        "note",
+        "train"
+      ],
+      "lost": [
+        "basket",
+        "dish"
+      ],
+      "newly_compiled": [
+        "aisle"
+      ],
+      "stopped_compiling": [
+        "color"
+      ]
+    }
+  }
+}

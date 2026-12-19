@@ -43,7 +43,9 @@ fn main() {
 
 ## Text functions
 
-Use `text.trim(name)` to remove spaces at either end of a name. A call such as `name.trim()` looks for a separate function inside a namespace. For more examples, run `blasto doc --builtins` from the development build.
+To turn `"Jo"` into `"JO"`, use `text.upper(name)`. For `"jo"`, use `text.lower(name)`. These functions change the letters A through Z and leave accented letters alone. Use `text.trim(name)` to remove spaces at either end.
+
+A call such as `name.upper()` looks for a separate function in a namespace. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.
 
 ## Missing `in`
 

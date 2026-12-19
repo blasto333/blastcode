@@ -8,3 +8,4 @@ examples/alerts/empty-cart.blasto text eol=lf
 # Preserve the exact prompts and test sets used in the open-model experiment.
 benchmarks/open-model/contexts/*.txt text eol=lf
 benchmarks/open-model/*.json text eol=lf
+benchmarks/open-model/*.jsonl text eol=lf

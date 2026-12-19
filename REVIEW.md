@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Help a model follow exact instructions
+
+Source preview after 0.4.0. An unknown `name.lower()` or `name.upper()` can now suggest a call to `text.lower(name)` or `text.upper(name)`. These change ASCII letters. They preserve the existing library, namespace and control flow rules. The compiler checks the entire proposed copy. Tests cover declared helpers, comments, extra arguments, wrong types, UTF-8 and unrelated errors.
+
+On [40 new programs](benchmarks/open-model/LABELS.md), the plain model predicted 7 of 16 outputs with the public guide and 13 with the reading guide and named inputs. Writing went from 5 of 24 with the public guide to 7 with the text guide and 11 when quoting the output words. One compiler pass on those quoted answers reached 16. Only one extra completion came from the two new suggestion rules. After corrections, quoting lost `basket` and `dish` to missing spaces. The text LoRA lost one reading task and two writing tasks against the same focused prompts. Keep it off by default. The 80% target on at least 30 new tasks per skill remains open.
+
+Checked the 16 reading programs and 120 writing inputs on native Linux and WASI, reviewed the generated programs, and checked the 16 named prompts against the CLI. The new offline CI check reconstructs the saved answers and compiler edits as data. It checks the scores and training separation without executing the model's code or calling a model. All 209 Rust tests, core syntax checks, 47 documented programs and the website demos passed locally.
+
 ## Put text and numbers on one line
 
 Source preview after 0.4.0. The compiler accepts `print("Stop ", 7)` and emits a single Rust print with one fixed placeholder per value. User text cannot control the format. Pieces are evaluated before output. The CLI tests cover 1 to 64 pieces, a missing argument, a bad type, repeated text, braces and overflow. Core syntax v1 stays unchanged.

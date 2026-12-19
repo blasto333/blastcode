@@ -44,6 +44,7 @@ if __name__ == "__main__":
     for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
                  "blind-writing.json", "text-writing.json", "text-transfer.json",
                  "paired-reading.json", "paired-writing.json", "print-writing.json",
+                 "labels-reading.json", "labels-writing.json",
                  "train.json", "read-train.json", "text-train.json"):
         tasks = rows(file)
         count = 0

@@ -94,7 +94,9 @@ impl Parser<'_> {
         };
         let replace = match method {
             "len" if arg.is_empty() => format!("len({receiver})"),
-            "trim" if arg.is_empty() => format!("text.trim({receiver})"),
+            "trim" | "lower" | "upper" if arg.is_empty() => {
+                format!("text.{method}({receiver})")
+            }
             "ends_with" | "starts_with" | "contains" | "replace" => {
                 if !safe_line(arg) || !simple_args(arg, if method == "replace" { 2 } else { 1 }) {
                     return;

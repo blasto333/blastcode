@@ -1,0 +1,146 @@
+[
+  {
+    "id": "locker",
+    "group": "case",
+    "source": "fn main(wing: str) {\n    let letter = text.upper(wing);\n    print(\"Locker \", letter, \"-15\");\n    print(\"Take the key\")\n}\n",
+    "args": [
+      "b"
+    ],
+    "expected": "Locker B-15\nTake the key"
+  },
+  {
+    "id": "handle",
+    "group": "case",
+    "source": "fn main(name: str) {\n    let handle = text.lower(name);\n    print(\"@\", handle)\n}\n",
+    "args": [
+      "SkyFox7"
+    ],
+    "expected": "@skyfox7"
+  },
+  {
+    "id": "postcard",
+    "group": "case",
+    "source": "fn main(town: str) {\n    let heading = text.upper(town);\n    print(\"Greetings from\");\n    print(heading)\n}\n",
+    "args": [
+      "Pine Bay"
+    ],
+    "expected": "Greetings from\nPINE BAY"
+  },
+  {
+    "id": "whisper",
+    "group": "case",
+    "source": "fn main(word: str) {\n    print(word);\n    print(text.lower(word))\n}\n",
+    "args": [
+      "HELLO"
+    ],
+    "expected": "HELLO\nhello"
+  },
+  {
+    "id": "parcel",
+    "group": "clean",
+    "source": "fn main(name: str) {\n    let recipient = text.trim(name);\n    print(\"For \", recipient)\n}\n",
+    "args": [
+      "  Kai Lee  "
+    ],
+    "expected": "For Kai Lee"
+  },
+  {
+    "id": "trail",
+    "group": "clean",
+    "source": "fn main(route: str) {\n    print(text.replace(route, \"/\", \" to \"))\n}\n",
+    "args": [
+      "Mill/Pond/Hill"
+    ],
+    "expected": "Mill to Pond to Hill"
+  },
+  {
+    "id": "room",
+    "group": "clean",
+    "source": "fn main(code: str) {\n    print(\"Your room\");\n    print(\"[\", text.trim(code), \"]\")\n}\n",
+    "args": [
+      "  17B "
+    ],
+    "expected": "Your room\n[17B]"
+  },
+  {
+    "id": "paint",
+    "group": "clean",
+    "source": "fn main(toy: str) {\n    let painted = text.replace(toy, \"red\", \"blue\");\n    print(toy);\n    print(painted)\n}\n",
+    "args": [
+      "red kite"
+    ],
+    "expected": "red kite\nblue kite"
+  },
+  {
+    "id": "battery",
+    "group": "number",
+    "source": "fn main(charge: u32) {\n    if charge < 20 {\n        print(\"Plug in\")\n    } else {\n        print(\"Ready\")\n    }\n}\n",
+    "args": [
+      "12"
+    ],
+    "expected": "Plug in"
+  },
+  {
+    "id": "basket",
+    "group": "number",
+    "source": "fn main(eggs: u32) {\n    print(eggs, \" eggs\");\n    if eggs == 12 {\n        print(\"One dozen\")\n    } else {\n        print(\"Count again\")\n    }\n}\n",
+    "args": [
+      "10"
+    ],
+    "expected": "10 eggs\nCount again"
+  },
+  {
+    "id": "swim",
+    "group": "number",
+    "source": "fn main(laps: u32) {\n    let goal = if laps >= 8 { \"Goal met\" } else { \"Keep going\" };\n    print(goal)\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "Goal met"
+  },
+  {
+    "id": "jacket",
+    "group": "number",
+    "source": "fn main(degrees: i32) {\n    print(degrees, \" C\");\n    if degrees > 18 {\n        print(\"Wear a shirt\")\n    } else {\n        print(\"Bring a jacket\")\n    }\n}\n",
+    "args": [
+      "9"
+    ],
+    "expected": "9 C\nBring a jacket"
+  },
+  {
+    "id": "train",
+    "group": "match",
+    "source": "fn main(ticket: str) {\n    if text.starts_with(ticket, \"EX\") {\n        print(\"Express train\")\n    } else {\n        print(\"Local train\")\n    }\n}\n",
+    "args": [
+      "EX42"
+    ],
+    "expected": "Express train"
+  },
+  {
+    "id": "audio",
+    "group": "match",
+    "source": "fn main(file: str) {\n    print(file);\n    if text.ends_with(file, \".wav\") {\n        print(\"Play sound\")\n    } else {\n        print(\"Skip file\")\n    }\n}\n",
+    "args": [
+      "cover.png"
+    ],
+    "expected": "cover.png\nSkip file"
+  },
+  {
+    "id": "ribbon",
+    "group": "match",
+    "source": "fn main(label: str) {\n    let gift = text.starts_with(label, \"Gift\");\n    if gift {\n        print(\"Add a bow\")\n    } else {\n        print(\"Use plain paper\")\n    }\n}\n",
+    "args": [
+      "Book order"
+    ],
+    "expected": "Use plain paper"
+  },
+  {
+    "id": "rhyme",
+    "group": "match",
+    "source": "fn main(word: str) {\n    if text.ends_with(word, \"ake\") {\n        print(word, \" ends like cake\")\n    } else {\n        print(\"Try another word\")\n    }\n}\n",
+    "args": [
+      "lake"
+    ],
+    "expected": "lake ends like cake"
+  }
+]

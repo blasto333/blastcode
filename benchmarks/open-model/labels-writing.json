@@ -1,0 +1,1070 @@
+[
+  {
+    "id": "herb",
+    "group": "case",
+    "task": "Have main take the name of an herb (str). Print plant followed by a space and the name in lowercase.",
+    "words": [
+      "plant"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(herb: str) {\n    print(\"plant \", text.lower(herb))\n}\n",
+    "cases": [
+      [
+        [
+          "BASIL"
+        ],
+        "plant basil"
+      ],
+      [
+        [
+          "LeMon Thyme"
+        ],
+        "plant lemon thyme"
+      ],
+      [
+        [
+          "mint"
+        ],
+        "plant mint"
+      ],
+      [
+        [
+          "A-2"
+        ],
+        "plant a-2"
+      ],
+      [
+        [
+          ""
+        ],
+        "plant "
+      ]
+    ]
+  },
+  {
+    "id": "color",
+    "group": "case",
+    "task": "Give main a paint color (str). Print shade, a single space and the color with all letters changed to lowercase.",
+    "words": [
+      "shade"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(color: str) {\n    print(\"shade \", text.lower(color))\n}\n",
+    "cases": [
+      [
+        [
+          "Sky Blue"
+        ],
+        "shade sky blue"
+      ],
+      [
+        [
+          "RED"
+        ],
+        "shade red"
+      ],
+      [
+        [
+          "gray"
+        ],
+        "shade gray"
+      ],
+      [
+        [
+          " B7 "
+        ],
+        "shade  b7 "
+      ],
+      [
+        [
+          ""
+        ],
+        "shade "
+      ]
+    ]
+  },
+  {
+    "id": "tune",
+    "group": "case",
+    "task": "In main, take a song title (str) and turn it into lowercase. Print track and then the title on one line with a space between them.",
+    "words": [
+      "track"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(title: str) {\n    print(\"track \", text.lower(title))\n}\n",
+    "cases": [
+      [
+        [
+          "SUNRISE"
+        ],
+        "track sunrise"
+      ],
+      [
+        [
+          "Take 2!"
+        ],
+        "track take 2!"
+      ],
+      [
+        [
+          "echo"
+        ],
+        "track echo"
+      ],
+      [
+        [
+          "X"
+        ],
+        "track x"
+      ],
+      [
+        [
+          ""
+        ],
+        "track "
+      ]
+    ]
+  },
+  {
+    "id": "ferry",
+    "group": "case",
+    "task": "Have main accept a ferry destination (str). Print next, one space and the destination in capital letters.",
+    "words": [
+      "next"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(destination: str) {\n    print(\"next \", text.upper(destination))\n}\n",
+    "cases": [
+      [
+        [
+          "rock bay"
+        ],
+        "next ROCK BAY"
+      ],
+      [
+        [
+          "Oak Pier"
+        ],
+        "next OAK PIER"
+      ],
+      [
+        [
+          "PORT"
+        ],
+        "next PORT"
+      ],
+      [
+        [
+          "dock-3"
+        ],
+        "next DOCK-3"
+      ],
+      [
+        [
+          ""
+        ],
+        "next "
+      ]
+    ]
+  },
+  {
+    "id": "jersey",
+    "group": "case",
+    "task": "A sports jersey needs a team name. Give main the name (str) and print club followed by a space and the name in uppercase.",
+    "words": [
+      "club"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(team: str) {\n    print(\"club \", text.upper(team))\n}\n",
+    "cases": [
+      [
+        [
+          "foxes"
+        ],
+        "club FOXES"
+      ],
+      [
+        [
+          "Blue Jays"
+        ],
+        "club BLUE JAYS"
+      ],
+      [
+        [
+          "CATS"
+        ],
+        "club CATS"
+      ],
+      [
+        [
+          "u12"
+        ],
+        "club U12"
+      ],
+      [
+        [
+          ""
+        ],
+        "club "
+      ]
+    ]
+  },
+  {
+    "id": "aisle",
+    "group": "case",
+    "task": "Let main take a grocery section (str). Print find and a space, then the section in all caps on the same line.",
+    "words": [
+      "find"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(section: str) {\n    print(\"find \", text.upper(section))\n}\n",
+    "cases": [
+      [
+        [
+          "bread"
+        ],
+        "find BREAD"
+      ],
+      [
+        [
+          "Fresh Fruit"
+        ],
+        "find FRESH FRUIT"
+      ],
+      [
+        [
+          "TEA"
+        ],
+        "find TEA"
+      ],
+      [
+        [
+          "soup & rice"
+        ],
+        "find SOUP & RICE"
+      ],
+      [
+        [
+          ""
+        ],
+        "find "
+      ]
+    ]
+  },
+  {
+    "id": "dish",
+    "group": "clean",
+    "task": "Have main take a dish name (str) and trim whitespace from both ends. Print special followed by one space and the trimmed name.",
+    "words": [
+      "special"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(dish: str) {\n    print(\"special \", text.trim(dish))\n}\n",
+    "cases": [
+      [
+        [
+          "  Bean  Soup  "
+        ],
+        "special Bean  Soup"
+      ],
+      [
+        [
+          "\tPie"
+        ],
+        "special Pie"
+      ],
+      [
+        [
+          "Rice   "
+        ],
+        "special Rice"
+      ],
+      [
+        [
+          "Salad"
+        ],
+        "special Salad"
+      ],
+      [
+        [
+          "   "
+        ],
+        "special "
+      ]
+    ]
+  },
+  {
+    "id": "trip",
+    "group": "clean",
+    "task": "Give main a town name (str). Remove any spaces or tabs at the start and end. Print visit, a space and the cleaned name.",
+    "words": [
+      "visit"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(town: str) {\n    print(\"visit \", text.trim(town))\n}\n",
+    "cases": [
+      [
+        [
+          "  Pine Hill\t"
+        ],
+        "visit Pine Hill"
+      ],
+      [
+        [
+          "  Vale"
+        ],
+        "visit Vale"
+      ],
+      [
+        [
+          "Lake  View  "
+        ],
+        "visit Lake  View"
+      ],
+      [
+        [
+          "Bay"
+        ],
+        "visit Bay"
+      ],
+      [
+        [
+          ""
+        ],
+        "visit "
+      ]
+    ]
+  },
+  {
+    "id": "chore",
+    "group": "clean",
+    "task": "In main, trim the whitespace around a household chore (str). Print reminder and the trimmed chore with a single space between them.",
+    "words": [
+      "reminder"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(chore: str) {\n    print(\"reminder \", text.trim(chore))\n}\n",
+    "cases": [
+      [
+        [
+          " wash  cups  "
+        ],
+        "reminder wash  cups"
+      ],
+      [
+        [
+          "\tDust"
+        ],
+        "reminder Dust"
+      ],
+      [
+        [
+          "fold towels\t"
+        ],
+        "reminder fold towels"
+      ],
+      [
+        [
+          "Sweep"
+        ],
+        "reminder Sweep"
+      ],
+      [
+        [
+          " \t "
+        ],
+        "reminder "
+      ]
+    ]
+  },
+  {
+    "id": "folder",
+    "group": "clean",
+    "task": "Have main accept a folder name (str). Replace every underscore with a space. Print album followed by a space and the updated name.",
+    "words": [
+      "album"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(folder: str) {\n    print(\"album \", text.replace(folder, \"_\", \" \"))\n}\n",
+    "cases": [
+      [
+        [
+          "Field_Trip"
+        ],
+        "album Field Trip"
+      ],
+      [
+        [
+          "A_B_C"
+        ],
+        "album A B C"
+      ],
+      [
+        [
+          "_Sky__"
+        ],
+        "album  Sky  "
+      ],
+      [
+        [
+          "Pets"
+        ],
+        "album Pets"
+      ],
+      [
+        [
+          ""
+        ],
+        "album "
+      ]
+    ]
+  },
+  {
+    "id": "date",
+    "group": "clean",
+    "task": "Give main a date (str) and change every forward slash to a hyphen. Print due, one space and the revised date.",
+    "words": [
+      "due"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(date: str) {\n    print(\"due \", text.replace(date, \"/\", \"-\"))\n}\n",
+    "cases": [
+      [
+        [
+          "04/15"
+        ],
+        "due 04-15"
+      ],
+      [
+        [
+          "2027/10/31"
+        ],
+        "due 2027-10-31"
+      ],
+      [
+        [
+          "//"
+        ],
+        "due --"
+      ],
+      [
+        [
+          "May 8"
+        ],
+        "due May 8"
+      ],
+      [
+        [
+          ""
+        ],
+        "due "
+      ]
+    ]
+  },
+  {
+    "id": "basket",
+    "group": "clean",
+    "task": "In main, take a shopping list (str) and replace each comma with a plus sign. Print buy and a space followed by the result.",
+    "words": [
+      "buy"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(items: str) {\n    print(\"buy \", text.replace(items, \",\", \"+\"))\n}\n",
+    "cases": [
+      [
+        [
+          "jam,bread"
+        ],
+        "buy jam+bread"
+      ],
+      [
+        [
+          "tea,milk,oats"
+        ],
+        "buy tea+milk+oats"
+      ],
+      [
+        [
+          ",,"
+        ],
+        "buy ++"
+      ],
+      [
+        [
+          "Rice"
+        ],
+        "buy Rice"
+      ],
+      [
+        [
+          ""
+        ],
+        "buy "
+      ]
+    ]
+  },
+  {
+    "id": "oven",
+    "group": "number",
+    "task": "Have main take an oven temperature in degrees Celsius (i32). If it is at least 180, print ready. Otherwise print wait.",
+    "words": [
+      "ready",
+      "wait"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "fn main(degrees: i32) {\n    print(if degrees >= 180 { \"ready\" } else { \"wait\" })\n}\n",
+    "cases": [
+      [
+        [
+          "-1"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "0"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "179"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "180"
+        ],
+        "ready"
+      ],
+      [
+        [
+          "181"
+        ],
+        "ready"
+      ]
+    ]
+  },
+  {
+    "id": "crate",
+    "group": "number",
+    "task": "Give main the number of bottles in a crate (u32). Print spare if there are fewer than 12 bottles and full otherwise.",
+    "words": [
+      "spare",
+      "full"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(bottles: u32) {\n    print(if bottles < 12 { \"spare\" } else { \"full\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "7"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "11"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "12"
+        ],
+        "full"
+      ],
+      [
+        [
+          "13"
+        ],
+        "full"
+      ]
+    ]
+  },
+  {
+    "id": "garage",
+    "group": "number",
+    "task": "Have main take a parking garage level (i32). If the level is less than 0, print basement. Otherwise print upstairs.",
+    "words": [
+      "basement",
+      "upstairs"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "fn main(level: i32) {\n    print(if level < 0 { \"basement\" } else { \"upstairs\" })\n}\n",
+    "cases": [
+      [
+        [
+          "-4"
+        ],
+        "basement"
+      ],
+      [
+        [
+          "-1"
+        ],
+        "basement"
+      ],
+      [
+        [
+          "0"
+        ],
+        "upstairs"
+      ],
+      [
+        [
+          "1"
+        ],
+        "upstairs"
+      ],
+      [
+        [
+          "6"
+        ],
+        "upstairs"
+      ]
+    ]
+  },
+  {
+    "id": "parcel",
+    "group": "number",
+    "task": "In main, take a parcel weight in grams (u32). Print heavy for anything over 500 grams. Otherwise print light.",
+    "words": [
+      "heavy",
+      "light"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(grams: u32) {\n    print(if grams > 500 { \"heavy\" } else { \"light\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "light"
+      ],
+      [
+        [
+          "499"
+        ],
+        "light"
+      ],
+      [
+        [
+          "500"
+        ],
+        "light"
+      ],
+      [
+        [
+          "501"
+        ],
+        "heavy"
+      ],
+      [
+        [
+          "1200"
+        ],
+        "heavy"
+      ]
+    ]
+  },
+  {
+    "id": "jacket",
+    "group": "number",
+    "task": "Let main take the outdoor temperature in degrees Celsius (i32). Print coat if it is 8 degrees or colder and sweater otherwise.",
+    "words": [
+      "coat",
+      "sweater"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "fn main(degrees: i32) {\n    print(if degrees <= 8 { \"coat\" } else { \"sweater\" })\n}\n",
+    "cases": [
+      [
+        [
+          "-12"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "7"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "8"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "9"
+        ],
+        "sweater"
+      ],
+      [
+        [
+          "18"
+        ],
+        "sweater"
+      ]
+    ]
+  },
+  {
+    "id": "picnic",
+    "group": "number",
+    "task": "Give main a guest count (u32). If at most 6 people are coming, print table. Otherwise print lawn.",
+    "words": [
+      "table",
+      "lawn"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(guests: u32) {\n    print(if guests <= 6 { \"table\" } else { \"lawn\" })\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "table"
+      ],
+      [
+        [
+          "3"
+        ],
+        "table"
+      ],
+      [
+        [
+          "5"
+        ],
+        "table"
+      ],
+      [
+        [
+          "6"
+        ],
+        "table"
+      ],
+      [
+        [
+          "7"
+        ],
+        "lawn"
+      ]
+    ]
+  },
+  {
+    "id": "train",
+    "group": "match",
+    "task": "Have main take a train code (str). Print express if it starts with the capital letters EX. Otherwise print local.",
+    "words": [
+      "express",
+      "local"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(code: str) {\n    print(if text.starts_with(code, \"EX\") { \"express\" } else { \"local\" })\n}\n",
+    "cases": [
+      [
+        [
+          "EX12"
+        ],
+        "express"
+      ],
+      [
+        [
+          "EX"
+        ],
+        "express"
+      ],
+      [
+        [
+          "ex12"
+        ],
+        "local"
+      ],
+      [
+        [
+          "3EX"
+        ],
+        "local"
+      ],
+      [
+        [
+          ""
+        ],
+        "local"
+      ]
+    ]
+  },
+  {
+    "id": "sale",
+    "group": "match",
+    "task": "Give main a price tag (str). If it begins with a dollar sign $, print cash. Otherwise print points.",
+    "words": [
+      "cash",
+      "points"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(tag: str) {\n    print(if text.starts_with(tag, \"$\") { \"cash\" } else { \"points\" })\n}\n",
+    "cases": [
+      [
+        [
+          "$15"
+        ],
+        "cash"
+      ],
+      [
+        [
+          "$"
+        ],
+        "cash"
+      ],
+      [
+        [
+          "15$"
+        ],
+        "points"
+      ],
+      [
+        [
+          " $15"
+        ],
+        "points"
+      ],
+      [
+        [
+          ""
+        ],
+        "points"
+      ]
+    ]
+  },
+  {
+    "id": "shelf",
+    "group": "match",
+    "task": "In main, take a library label (str). Print youth when the label starts with Kids using that exact capitalization. Otherwise print general.",
+    "words": [
+      "youth",
+      "general"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(label: str) {\n    print(if text.starts_with(label, \"Kids\") { \"youth\" } else { \"general\" })\n}\n",
+    "cases": [
+      [
+        [
+          "Kids Fiction"
+        ],
+        "youth"
+      ],
+      [
+        [
+          "Kids"
+        ],
+        "youth"
+      ],
+      [
+        [
+          "kids Fiction"
+        ],
+        "general"
+      ],
+      [
+        [
+          "For Kids"
+        ],
+        "general"
+      ],
+      [
+        [
+          ""
+        ],
+        "general"
+      ]
+    ]
+  },
+  {
+    "id": "photo",
+    "group": "match",
+    "task": "Have main accept a file name (str). If the name ends in lowercase .jpg, print picture. Otherwise print other.",
+    "words": [
+      "picture",
+      "other"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(name: str) {\n    print(if text.ends_with(name, \".jpg\") { \"picture\" } else { \"other\" })\n}\n",
+    "cases": [
+      [
+        [
+          "hill.jpg"
+        ],
+        "picture"
+      ],
+      [
+        [
+          ".jpg"
+        ],
+        "picture"
+      ],
+      [
+        [
+          "hill.JPG"
+        ],
+        "other"
+      ],
+      [
+        [
+          "hill.jpg.bak"
+        ],
+        "other"
+      ],
+      [
+        [
+          ""
+        ],
+        "other"
+      ]
+    ]
+  },
+  {
+    "id": "coupon",
+    "group": "match",
+    "task": "Give main a store coupon code (str). Print discount if the last two characters are 25 and regular otherwise.",
+    "words": [
+      "discount",
+      "regular"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(code: str) {\n    print(if text.ends_with(code, \"25\") { \"discount\" } else { \"regular\" })\n}\n",
+    "cases": [
+      [
+        [
+          "SHOP25"
+        ],
+        "discount"
+      ],
+      [
+        [
+          "25"
+        ],
+        "discount"
+      ],
+      [
+        [
+          "25SHOP"
+        ],
+        "regular"
+      ],
+      [
+        [
+          "5"
+        ],
+        "regular"
+      ],
+      [
+        [
+          ""
+        ],
+        "regular"
+      ]
+    ]
+  },
+  {
+    "id": "note",
+    "group": "match",
+    "task": "Let main take a message (str). Print ask if the message ends with a question mark and tell otherwise.",
+    "words": [
+      "ask",
+      "tell"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(message: str) {\n    print(if text.ends_with(message, \"?\") { \"ask\" } else { \"tell\" })\n}\n",
+    "cases": [
+      [
+        [
+          "Ready?"
+        ],
+        "ask"
+      ],
+      [
+        [
+          "?"
+        ],
+        "ask"
+      ],
+      [
+        [
+          "?Wait"
+        ],
+        "tell"
+      ],
+      [
+        [
+          "Sure? "
+        ],
+        "tell"
+      ],
+      [
+        [
+          ""
+        ],
+        "tell"
+      ]
+    ]
+  }
+]

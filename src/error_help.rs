@@ -9,6 +9,7 @@ pub enum Hint {
     Assignment,
     Immutable,
     Trim,
+    TextCase,
     LoopIn,
     LoopControl,
     Field,
@@ -20,18 +21,20 @@ pub enum Hint {
 
 impl Hint {
     pub fn compiler(message: &str, restored: &str) -> Self {
-        // Only suggest text.trim for an unknown qualified call. Programs can
-        // still define their own menu.trim() helper, even after the call.
-        if message.starts_with("error[E0425]: cannot find function `ns_")
-            && restored
+        // Only offer library help for unknown qualified calls. A program
+        // can define its own menu.lower() helper after the call.
+        if message.starts_with("error[E0425]: cannot find function `ns_") {
+            match restored
                 .split('`')
                 .nth(1)
-                .is_some_and(|name| name.ends_with(".trim"))
-        {
-            Self::Trim
+                .and_then(|name| name.split_once('.'))
+            {
+                Some((_, "trim")) => Self::Trim,
+                Some((_, "lower" | "upper")) => Self::TextCase,
+                _ => Self::Name,
+            }
         } else if message.starts_with("error[E0425]: cannot find value `v_")
             || message.starts_with("error[E0425]: cannot find function `f_")
-            || message.starts_with("error[E0425]: cannot find function `ns_")
         {
             Self::Name
         } else if message.starts_with("error[E0384]: cannot assign twice to immutable variable `v_")
@@ -55,6 +58,7 @@ impl Hint {
             Self::Assignment => ("changing-a-value", "Declare a counter with `let mut n = 0;`. Write `n = n + 1;` or `n = n - 1;` to change it."),
             Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),
             Self::Trim => ("text-functions", "To remove spaces from both ends, pass the text to `text.trim(name)`."),
+            Self::TextCase => ("text-functions", "Use `text.lower(name)` or `text.upper(name)` to change ASCII letters."),
             Self::LoopIn => ("missing-in", "Put `in` between the item name and the list or range, as in `for price in prices`."),
             Self::LoopControl => ("loop-control", "Use `break;` or `continue;` inside a `for` or `while` loop. Check where the loop closes."),
             Self::Field => ("unknown-field", "Check the spelling against the field names in the record declaration in this file."),
