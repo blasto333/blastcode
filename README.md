@@ -140,6 +140,19 @@ target/release/blasto import php examples/migration/add.php
 
 The command prints editable Blasto code. The [comparison](examples/migration/) checks that PHP, native Blasto and WebAssembly agree on 606 prices. Importing a whole PHP application is outside this preview.
 
+## Find a missing test
+
+The [ticket example](examples/tickets.blasto) checks two groups. Both include staff. What happens when two guests arrive without any staff?
+
+**Build the latest checkout for these commands.** They were added after 0.3.0. Check that `target/release/blasto --help` lists `suggest-tests`. The second command needs Node.js 22+.
+
+```sh
+target/release/blasto test examples/tickets.blasto --coverage
+target/release/blasto suggest-tests examples/tickets.blasto --function seats --json
+```
+
+The first command shows that the tests called `seats`. They still missed the group without staff. The second prints a request you can use to [try new inputs](docs/language/fix.md#find-a-missing-test). Both commands work offline. Add `--model` with a model name to ask AI for ideas. You choose the expected answer and add the test yourself.
+
 ## Test and replay a saved repair
 
 **New in the source checkout after 0.3.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.

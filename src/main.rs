@@ -12,6 +12,7 @@ mod import_php;
 mod isolate;
 mod json;
 mod replay;
+mod suggest;
 mod testing;
 mod web;
 mod worker;
@@ -36,7 +37,8 @@ Usage:
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
-  blasto test [file] [--json] [--release] [--target wasm32-wasip1] [--isolate]
+  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--isolate]
+  blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
   blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
@@ -50,10 +52,12 @@ Usage:
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
-Tests skip main. Replay runs offline and never edits your source.
+Tests skip main. Use --coverage to see which helpers ran and which were missed.
+Replay runs offline and never edits your source.
 --isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
 --hidden-tests checks extra examples without sending them to the model.
-Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
+Suggest-tests shares only the signature. Decide each expected answer yourself.
+Fix, generate, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 Use blasto connect ai with ollama (local), openai, anthropic or gemini.
 Only --configured uses the saved choice. Hosted models send code and may cost money.
 --model uses local Ollama. Use --provider openai for a local compatible server.
@@ -103,6 +107,7 @@ struct Options {
     output: Option<PathBuf>,
     target: Option<String>,
     release: bool,
+    coverage: bool,
     json: bool,
     emit: Emit,
     function: Option<String>,
@@ -127,21 +132,25 @@ impl Options {
         let mut configured = false;
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
-                ("check" | "doc" | "test" | "replay" | "generate" | "fix", "--json") => {
-                    opt.json = true
-                }
+                (
+                    "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests",
+                    "--json",
+                ) => opt.json = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("run", "--") => {
                     opt.program_args.extend(args);
                     break;
                 }
-                ("serve" | "fix" | "generate", "--port") if opt.port.is_none() => {
+                ("serve" | "fix" | "generate" | "suggest-tests", "--port")
+                    if opt.port.is_none() =>
+                {
                     let port = args.next().ok_or("missing port")?;
                     opt.port = Some(
                         port.parse()
                             .map_err(|_| "expected a port from 0 to 65535")?,
                     );
                 }
+                ("test", "--coverage") if !opt.coverage => opt.coverage = true,
                 ("test", "--target") if opt.target.is_none() => {
                     if args.next().as_deref() != Some("wasm32-wasip1") {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
@@ -170,17 +179,17 @@ impl Options {
                 ("fix" | "generate" | "suggest-tests", "--configured") if !configured => {
                     configured = true
                 }
-                ("fix" | "generate", "--model") if opt.model.is_none() => {
+                ("fix" | "generate" | "suggest-tests", "--model") if opt.model.is_none() => {
                     opt.model = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
                             .ok_or("missing model name")?,
                     );
                 }
-                ("fix" | "generate", "--remote") if opt.remote.is_none() => {
+                ("fix" | "generate" | "suggest-tests", "--remote") if opt.remote.is_none() => {
                     opt.remote = Some(Hosted::parse(&args.next().ok_or("missing provider")?)?);
                 }
-                ("fix" | "generate", "--provider") if opt.provider.is_none() => {
+                ("fix" | "generate" | "suggest-tests", "--provider") if opt.provider.is_none() => {
                     let provider = args.next().ok_or("missing provider")?;
                     if !matches!(provider.as_str(), "ollama" | "openai") {
                         return Err("choose --provider ollama or --provider openai".into());
@@ -188,7 +197,7 @@ impl Options {
                     opt.provider = Some(provider);
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
-                ("replay" | "generate" | "fix" | "serve", "--function")
+                ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--function")
                     if opt.function.is_none() =>
                 {
                     opt.function = Some(
@@ -197,7 +206,9 @@ impl Options {
                             .ok_or("missing function name")?,
                     );
                 }
-                ("replay" | "generate" | "fix" | "serve", "--reply") if opt.reply.is_none() => {
+                ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--reply")
+                    if opt.reply.is_none() =>
+                {
                     opt.reply = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -233,6 +244,9 @@ impl Options {
                 }
             }
         }
+        if command == "suggest-tests" && source.is_none() {
+            return Err("specify a .blasto file".into());
+        }
         opt.source = source
             .unwrap_or_else(|| "src/main.blasto".to_owned())
             .into();
@@ -253,7 +267,7 @@ impl Options {
         if configured {
             connect::load(&mut opt)?;
         }
-        if matches!(command, "fix" | "generate") {
+        if matches!(command, "fix" | "generate" | "suggest-tests") {
             if opt.remote.is_some()
                 && (opt.model.is_none()
                     || opt.provider.is_some()
@@ -284,7 +298,7 @@ impl Options {
                     .into(),
             );
         }
-        if command == "generate" && opt.function.is_none() {
+        if matches!(command, "generate" | "suggest-tests") && opt.function.is_none() {
             return Err("specify --function <name>".into());
         }
         if command == "serve" {
@@ -421,11 +435,12 @@ fn cli() -> Result<ExitCode, String> {
             }
             new_project(Path::new(&path))?;
         }
-        "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve" => {
+        "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
+        | "suggest-tests" => {
             let args: Vec<_> = args.collect();
             let json = matches!(
                 command.as_str(),
-                "check" | "doc" | "test" | "replay" | "generate" | "fix"
+                "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests"
             ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
@@ -461,6 +476,7 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
         _ if opt.isolate => isolate::execute(command, opt),
         "fix" => fix::execute(opt),
         "generate" => generation::execute(opt),
+        "suggest-tests" => suggest::execute(opt),
         "test" | "replay" => replay::execute(opt),
         _ => compile_and_run(command, opt),
     };

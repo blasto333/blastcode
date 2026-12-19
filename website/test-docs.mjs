@@ -27,6 +27,9 @@ for (const id of ["seat-count", "seat-request", "seat-check", "seat-pr", "seat-r
 }
 assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
 assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
+assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
+assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
+assert.ok(asset("llms.txt").includes("suggest-tests"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
 assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));
 for (const provider of ["openai", "anthropic", "gemini"]) {
@@ -79,6 +82,15 @@ try {
     assert.ok(fn.description && asset("docs/tickets.md").includes(fn.signature));
   }
   const snippets = [...full.matchAll(/^```json\n([\s\S]*?\n)```$/gm)].map(([, text]) => JSON.parse(text));
+  writeFileSync(join(cwd, "tickets.blasto"), read("examples/tickets.blasto"));
+  assert.deepEqual(snippets.find(obj => obj.coverage),
+    JSON.parse(blasto("test", "tickets.blasto", "--coverage", "--json")));
+  const reply = snippets.find(obj => obj.id === "seats.inputs");
+  const suggest = ["suggest-tests", "tickets.blasto", "--function", "seats"];
+  assert.equal(reply.rev, JSON.parse(blasto(...suggest, "--json")).rev);
+  writeFileSync(join(cwd, "inputs.json"), JSON.stringify(reply));
+  assert.deepEqual(JSON.parse(blasto(...suggest, "--reply", "inputs.json", "--json")).suggestions,
+    ["test seats(2, 0) == ?"]);
   assert.deepEqual(snippets.find(obj => obj.path === "/"), greeting);
   const messages = snippets.filter(obj => obj.message && !obj.code);
   assert.equal(messages.length, 2);

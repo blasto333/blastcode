@@ -65,18 +65,22 @@ jobs:
       - name: Compare PHP, native Blasto and WebAssembly pricing results
         if: runner.os == 'Linux'
         run: python3 examples/migration/compare.py --docker-php --blasto "$CLI"
-      - name: Replay a saved repair on native and WASI builds
+      - name: Check helper coverage and replay a saved repair on native and WASI builds
         if: runner.os == 'Linux'
         run: node tests/repair.mjs "$CLI"
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |
           node tests/model.mjs
+          node tests/suggest.mjs "$CLI"
           node tests/isolated.mjs
           node tests/fix.mjs "$CLI"
           node tests/generate.mjs "$CLI"
           node tests/hidden.mjs "$CLI"
           node tests/remote.mjs "$CLI"
+          python3 tests/draft.py "$CLI"
+          python3 -I examples/alerts/test-queue.py
+          python3 -B examples/alerts/test-cloud-input.py
           python3 .github/scripts/test-repair.py
           python3 .github/scripts/test-repair-pr.py
           python3 .github/test-blasto-setup.py

@@ -49,8 +49,8 @@ pub(super) fn baseline(
         if !native.stderr.is_empty() || !wasm.stderr.is_empty() {
             return Err(runtime());
         }
-        let results = testing::records(&native.stdout, program.tests.len())?;
-        if testing::records(&wasm.stdout, program.tests.len())? != results {
+        let results = testing::records(&native.stdout, program.tests.len(), None)?.results;
+        if testing::records(&wasm.stdout, program.tests.len(), None)?.results != results {
             return Err(Failure::new(
                 "target_mismatch",
                 "native and WASI test results differ",
@@ -84,7 +84,7 @@ pub(super) fn baseline(
     let prefix = if index == 0 && native.stdout.is_empty() {
         Vec::new()
     } else {
-        testing::records(&native.stdout, index)?
+        testing::records(&native.stdout, index, None)?.results
     };
     // Run every other test before asking a model. A second crash stops here.
     // Both copies evaluate the exact literal with its original type. Candidate
