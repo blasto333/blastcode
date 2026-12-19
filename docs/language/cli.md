@@ -199,6 +199,8 @@ Blasto can suggest up to eight changes in function bodies. It recognizes simple 
 
 The compiler can suggest a missing semicolon between two `print` calls on separate lines in one block. It can also finish an ordinary `let` when the next line starts with another `let` or, in `main`, a `print`. It keeps comments and indentation.
 
+When you [choose one of three values](https://blasto.dev/docs/#choose-one-of-three-values), `--suggest` can wrap the second `if` and its final `else` in braces. It leaves `else if` statements unchanged. The whole value must fit on one line and stand alone, as in a `let`, a `print` argument or a helper's final result. Blasto skips longer chains, missing branches, comments inside the value and values that need another edit. It also skips a choice used as part of a calculation or followed by an index.
+
 If your coding assistant uses a method from another language, Blasto can suggest a library call.
 
 - For `name.strip()`, use `text.trim(name)`.

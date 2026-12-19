@@ -16,7 +16,7 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 **After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. Or [count the items you can afford](examples/affordable.blasto) with `for price in prices` and a simple `if`. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You choose the right answer and [keep that example as a test](docs/EXPLORE.md#keep-the-example-as-a-test).
 
-Our top priority is helping small, open models **read and write Blasto**. Can a model tell you what a program prints? Can it write a program that works on the first try? We [check both skills on new programs](benchmarks/open-model/REPEAT.md) and count how often a [compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) helps.
+Our top priority is helping small, open models **read and write Blasto**. Can a model tell you what a program prints? Can it write a program that works on the first try? We [check both skills on new programs](benchmarks/open-model/REPEAT.md) and count how often a [compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) helps. For example, Blasto can [suggest missing braces](docs/ERROR_HELP.md#choose-one-of-three-values) when a model chooses between three answers.
 
 A larger model can help [write practice programs](benchmarks/open-model/training-v2/). Blasto tests them on two builds and saves the ones that pass for review. The small model gets its own exam with new problems.
 

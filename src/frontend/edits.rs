@@ -1,6 +1,6 @@
 //! Collect possible edits from actual parser tokens in function bodies only.
 //! Never compile this recovery pass. Reparse its proposed text as a normal program.
-use super::{ident_char, ident_start, program, reserved, safe_line, Mode, Parser};
+use super::{ident_char, ident_start, program, reserved, safe_line, Mode, Parsed, Parser};
 use serde::Serialize;
 use std::collections::HashSet;
 
@@ -46,6 +46,32 @@ pub(crate) fn suggest_edits(source: &str, check: impl FnOnce(&str) -> bool) -> O
 }
 
 impl Parser<'_> {
+    // The outer expression already consumed `else`. Read one nested if at
+    // depth one with the usual expression limits and a required final else.
+    pub(super) fn suggest_else_if(&mut self, outer: usize) -> Parsed<String> {
+        let start = self.offset();
+        let value = self.atom(1)?;
+        let end = self.token_end;
+        let branch = &self.source[start..end];
+        // Require a complete value with no index, trailing operator, inner
+        // edits or intervening comments. Only add braces around the second if.
+        if !branch.ends_with('}')
+            || !self.rest.starts_with([')', ',', ';', '}'])
+            || !safe_line(&self.source[outer..end])
+            || self.edits.len() >= LIMIT
+            || self.edits.last().is_some_and(|edit| edit.end > outer)
+        {
+            return self.error("expected `{` after `else`");
+        }
+        self.edits.push(Edit {
+            start,
+            end,
+            replace: format!("{{ {branch} }}"),
+            call: None,
+        });
+        Ok(value)
+    }
+
     // Called immediately after parsing a complete print. Keep comments and
     // indentation intact by replacing only its outer closing parenthesis.
     pub(super) fn suggest_print_separator(&mut self) -> bool {

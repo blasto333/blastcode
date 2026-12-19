@@ -409,6 +409,62 @@ fn withhold_print_separators_for_other_statements_or_broken_copies() {
 }
 
 #[test]
+fn wrap_one_else_if_in_a_complete_value() {
+    let source = r#"fn label(n: i32) -> str {
+    if n < 0 { "froid" } else if n == 0 { "gelé" } else { "chaud" }
+}
+fn main(n: i32) {
+    if n > 0 { print("else if") } else if n < 0 { print(label(n)) }
+    let fee = if n < 3 { 0 } else if n < 8 { n + 1 } else { n * 2 };
+    print(fee, if n > 5 { "A" } else if n > 2 && n < 4 { "B" } else { "C" }) // café
+}"#;
+    let mut expected = source.to_owned();
+    for branch in [
+        r#"if n == 0 { "gelé" } else { "chaud" }"#,
+        "if n < 8 { n + 1 } else { n * 2 }",
+        r#"if n > 2 && n < 4 { "B" } else { "C" }"#,
+    ] {
+        expected = expected.replace(branch, &format!("{{ {branch} }}"));
+    }
+    assert_rewrite(source, &expected, 3);
+    assert_eq!(check(&expected, true, 0), json!({"ok": true}));
+}
+
+#[test]
+fn withhold_else_if_for_ambiguous_or_broken_values() {
+    for value in [
+        "if true { 1 } else if false { 2 }",
+        "if true { 1 } else if false { 2 } else if true { 3 } else { 4 }",
+        "if true { 1 } else if false { print(2) } else { 3 }",
+        "if true { 1 } else if false { 2 } else { false }",
+        "if true { 1 } else if 2 { 2 } else { 3 }",
+        "if true { 1 } else // keep\nif false { 2 } else { 3 }",
+        "if true { 1 } else if false { 2 } else { // keep\n3 }",
+        "4 + if true { 1 } else if false { 2 } else { 3 }",
+        "if true { 1 } else if false { 2 } else { 3 } * 4",
+        "if true { [1] } else if false { [2] } else { [3] }[0]",
+        "if true { 1 } else if false { 2 } else { missing }",
+        r#"if true { s.trim() } else if false { s } else { s }"#,
+    ] {
+        let source = format!("fn main(s: str) {{ print({value}) }}");
+        assert!(suggestions(&source).is_empty(), "{value}");
+    }
+    let value = "if true { 1 } else if false { 2 } else { 3 }";
+    let test = format!("test {value} == 1 fn main() {{}}");
+    assert!(suggestions(&test).is_empty());
+    let broken = format!("fn main() {{ print({value}); print(missing) }}");
+    assert!(suggestions(&broken).is_empty());
+    let program = |n| format!("fn main() {{ {} }}", format!("print({value});").repeat(n));
+    let eight = program(8);
+    let fixed = eight.replace(
+        "else if false { 2 } else { 3 }",
+        "else { if false { 2 } else { 3 } }",
+    );
+    assert_rewrite(&eight, &fixed, 8);
+    assert!(suggestions(&program(9)).is_empty());
+}
+
+#[test]
 fn suggest_only_a_helpers_final_named_result() {
     let source = r#"// café
 fn example(a: u32) -> u32 { let total = a + 2; return total; }

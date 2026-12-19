@@ -16,6 +16,12 @@ For a file-only agent, `map --save` creates a portable [shopping example](exampl
 
 The eight lookup tests cover equal-size edits with preserved timestamps, deleted files, broken caches, duplicate names, isolation between files, symlinks, terminal escapes and notes. On Linux the [lookup benchmark](benchmarks/project-map.py) took median times of 6.09 ms with an empty map, 3.45 ms unchanged and 4.81 ms after a sibling edit. That run used 100 tiny files and nine samples per condition while another job was active. It includes command startup with warm OS caches. Repeat on larger applications before estimating savings. The site guide and offline agent index describe the same preview. Packages and the live site are unchanged.
 
+## Help with a three-way choice
+
+In the source preview, a coding assistant may write `else if` to choose a value. Blasto can [suggest the missing braces](docs/ERROR_HELP.md#choose-one-of-three-values) without calling another model. This only works for a complete, single-line choice with a final `else`. The compiler still requires braces for a value. It leaves statements, comments, tests, longer chains and ambiguous expressions alone. It checks the whole proposed file.
+
+We replayed 166 previously rejected, finished Blasto answers from the [first three models and one adapter in the spelling study](https://github.com/blasto333/blasto/pull/118). All 17 earlier suggestions stayed identical. The new rule helped five Qwen 1.5B answers to **two distinct tasks**, choosing an elevator direction and reporting a class vote. All five copies passed their five inputs on native Linux and WASI with the requested parameter names and types. With the revised examples, the untuned model improved from 15 to 17 of 32 complete programs after one compiler pass. These cases motivated the rule. Measure it again on fresh tasks before estimating a general gain. First-answer scores and the study’s pinned compiler stay unchanged.
+
 ## Remove one prefix or suffix
 
 In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` use Rust’s matching string methods. They remove one exact match at the requested end. An empty search or a missing match leaves the text unchanged.

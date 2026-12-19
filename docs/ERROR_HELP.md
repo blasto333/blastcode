@@ -82,6 +82,24 @@ fn main() {
 4
 ```
 
+## Choose one of three values
+
+With one seat left, the sign reads `Last seat`. When an `if` gives `sign` a value, put the second `if` inside the braces of the first `else`.
+
+```blasto
+fn main() {
+    let seats = 1;
+    let sign = if seats == 0 { "Full" } else { if seats == 1 { "Last seat" } else { "Open" } };
+    print(sign)
+}
+```
+
+```output
+Last seat
+```
+
+In the source preview after 0.4.0, [`check --json --suggest`](https://blasto.dev/docs/#preview-a-compiler-suggestion) can suggest those braces if you wrote `else if` on one line with a final `else`. You can still use `else if` directly when each branch runs statements such as `print`.
+
 ## Changing a value
 
 If a number can change, declare it with `let mut`. Add one with `count = count + 1;`. For a parameter or loop item, change a local copy instead. Here three people arrive and one more joins them.

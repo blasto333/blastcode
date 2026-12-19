@@ -1360,6 +1360,9 @@ impl<'a> Parser<'a> {
     ) -> Parsed<bool> {
         let mut value_error = if !main && depth == 0 {
             let mut value = self.look_ahead();
+            // A recoverable final value must reach the real expression parser.
+            // The probe has its own edit list, discarded with the probe.
+            value.collect_edits = self.collect_edits;
             let Err(error) = value.primary(0) else {
                 return Ok(false);
             };
@@ -1584,6 +1587,10 @@ impl<'a> Parser<'a> {
             ));
         }
         if self.mode != Mode::Replacement && self.take("if") {
+            // Only wrap a whole value, never the right operand of an operator.
+            // A helper's result probe calls primary directly, before counting an atom.
+            let standalone = self.collect_edits && depth == 0 && self.terms <= 1;
+            let start = self.token_end - "if".len();
             if self.starts_guarded_update() {
                 return self.error("write `if try` as a separate statement before using the list");
             }
@@ -1592,6 +1599,9 @@ impl<'a> Parser<'a> {
             let yes = self.expression(depth + 1)?;
             self.expect("}")?;
             self.expect("else")?;
+            if standalone && self.at_word("if") {
+                return self.suggest_else_if(start);
+            }
             self.expect("{")?;
             let no = self.expression(depth + 1)?;
             self.expect("}")?;
