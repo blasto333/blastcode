@@ -45,6 +45,23 @@ brew install blasto333/tap/blasto
 blasto doctor
 ```
 
+## Run with Docker
+
+The [Docker Hub image](https://hub.docker.com/r/blasto333/blasto) includes the CLI, Rust and a native linker for Linux amd64 and arm64. It runs as a non-root user. No Docker Hub login is required.
+
+```sh
+docker run --rm --network none blasto333/blasto:0.1.0 doctor
+```
+
+To run the sample from this checkout in a Linux or macOS shell, mount the project at `/work`. Blasto writes build outputs into the mounted directory. Only mount trusted projects.
+
+```sh
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD:/work" blasto333/blasto:0.1.0 run examples/hello.blast
+```
+
+Use the version tag for repeatable builds. The [manual publishing workflow](.github/workflows/docker.yml) also updates `latest`.
+
 ## Install from source
 
 Install [Rust](https://rustup.rs/) 1.88 or newer with Cargo and a host linker. On Linux use the distribution's C build tools, on macOS use Xcode Command Line Tools, and on Windows use the MSVC C++ build tools and Windows SDK. Run these commands in a checkout of this repository.
@@ -107,7 +124,8 @@ Release tools and current installation options are listed below.
 | [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --locked` |
 | [npm](packaging/npm/) | Install the public standalone package with `npm install -g blasto` |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
-| [MSI and WinGet](packaging/windows/) | WiX installer and smoke test, plus a manifest generator for signed release files |
+| [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
+| [MSI and WinGet](packaging/windows/) | WiX installer and manifest generator. [Windows signing](packaging/windows/SIGNING.md) requires a verified individual profile before public release. |
 
 To develop locally, run the following from the checkout. The compiler has no third-party Rust dependencies. The npm test uses Node.js 22+ and npm with a fresh offline cache. On Windows use `target/release/blasto.exe`.
 

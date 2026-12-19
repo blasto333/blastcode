@@ -485,8 +485,9 @@ The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prep
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
 | 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Install the published CLI with `npm install --global blasto`. Verify the tarball offline before each release. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
 | 2 | [crates.io](https://crates.io/crates/blasto) | Install the released compiler with `cargo install blasto --locked`. Use the [manual workflow](.github/workflows/crates.yml) for future approved releases. |
-| 2 | [Direct MSI and WinGet](packaging/windows/) | Sign the Windows executable, build and sign the x64 MSI, and publish it for direct download. Validate the manifests against that exact MSI before submitting `Blasto333.Blasto` to WinGet. |
-| 3 | Docker and additional registries | Ship a versioned compiler image with Rust and the linker for CI. Test Linux amd64 and arm64 separately. Keep [application images](#native-deployment-details) minimal. Consider Linux distribution packages as demand grows. |
+| 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. Publish the tested MSI, validate the manifests against those bytes and submit `Blasto333.Blasto` to WinGet. |
+| 2 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | The public [compiler image](README.md#run-with-docker) includes Rust and the linker on Linux amd64 and arm64. Test both architectures and anonymous pulls on each release. Keep future [application images](#native-deployment-details) minimal. |
+| 3 | Additional registries | Consider Scoop for Windows and Linux distribution packages as demand grows. |
 
 ### Release checks
 

@@ -98,3 +98,17 @@ jobs:
             "$(cat amd64.digest)" "$(cat arm64.digest)"
           docker buildx imagetools inspect "$IMAGE:$version" --raw | \
             jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | sort == ["amd64", "arm64"]'
+      - name: Verify both tags without Docker credentials
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          version=$(python3 packaging/release/package.py --version)
+          docker buildx imagetools inspect "$IMAGE:$version" --raw > version.json
+          docker buildx imagetools inspect "$IMAGE:latest" --raw > latest.json
+          cmp version.json latest.json
+          for arch in amd64 arm64; do
+            expected=$(cut -d@ -f2 "$arch.digest")
+            jq -e --arg arch "$arch" --arg digest "$expected" \
+              'any(.manifests[]; .platform.architecture == $arch and .digest == $digest)' version.json
+          done
+          docker pull "$IMAGE:$version"
+          test "$(docker run --rm --network none "$IMAGE:$version" --version)" = "blasto $version"

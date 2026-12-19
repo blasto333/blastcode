@@ -16,7 +16,7 @@ The version comes from Cargo. Version 0.1.0 produces `target/windows/Blasto-0.1.
 
 ## Release and WinGet
 
-The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft does not list a blanket Authenticode requirement for MSI submissions. It checks installer integrity, URL reputation, security scans and installation behavior. **Blasto requires signing by default** and allows an explicit exception for the unsigned 0.1.0 preview. No script here signs artifacts or submits packages.
+The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft checks installer integrity, URL reputation, security scans and installation behavior. Use [individual Azure signing](SIGNING.md) for the public Windows release. The unsigned 0.1.0 path below is for rehearsals. Publication and submission are separate manual steps.
 
 Use an isolated Windows x64 machine with elevation, PowerShell 7, Cargo, and a WinGet client supporting schema 1.28.0. Use the exact MSI approved for the GitHub release. Rebuilding changes its hash and product code. Obtain the expected SHA-256 independently from the approved release record. Computing the expected hash from the candidate file itself provides no integrity check.
 
