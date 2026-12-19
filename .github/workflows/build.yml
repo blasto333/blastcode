@@ -108,6 +108,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python3 examples/alerts/test-intake.py "$CLI"
+          # Isolated rehearsal with fake GitHub, loopback replies and cached HTTP crates.
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" \
+            RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
+            python3 -I examples/alerts/test-pipeline.py "$CLI"
           python3 examples/browser-repair/test-browser-repair.py "$CLI"
       - name: Build and test website demos and language documentation
         if: runner.os == 'Linux'

@@ -10,6 +10,35 @@ This preview needs the **latest development checkout**, Linux or macOS and Node.
 2. The receiver saves a short incident. Repeated alerts for the same problem share one file. Keep model keys and GitHub login off this machine.
 3. On your trusted repair machine, [connect AI and GitHub](../../docs/language/connect.md). Give the job access to the same private queue. [Preview one crash](QUEUE.md) first. Only an approved job with a test that repeats the math error can request a draft. You decide what ships.
 
+## Replay a crash offline
+
+An empty cart should cost $0. Our [sample cart](empty-cart.blasto) divides the price by the number of items. With zero items it crashes. You can repeat the bug with a made-up $5 item. No customer order is needed.
+
+Start at the repository root with the **latest checkout after 0.4.0**, Rust 1.88+, a linker and Node.js 22+. The first two commands set up the tools. The last runs offline.
+
+```sh
+cargo build --release --locked
+rustup target add wasm32-wasip1
+target/release/blasto fix examples/alerts/empty-cart.blasto --reply examples/alerts/empty-cart-reply.json
+```
+
+Look for `division by zero`, then `All 2 tests passed on native and WebAssembly.` Blasto tries the [saved suggestion](empty-cart-reply.json) to multiply instead. It checks an empty cart and three $5 items. It makes no AI call and leaves the file unchanged. Add `--json` for an agent to read the failure, proposed change and results.
+
+For your own math bug, write a small test with invented values and the answer you expect. The alert identifies the function that failed. It cannot reconstruct the customer's request. Check that your test repeats the same problem before asking AI for a fix. Keep real orders, customer details and logs out of the example.
+
+## Follow a crash to a draft
+
+This [practice run](test-pipeline.py) starts a real local server and sends it an invented order. Blasto saves an alert and checks the same offline example. A local program supplies the AI reply. A stand-in for GitHub records the draft.
+
+After the setup above, use Linux, Git and Python 3.11+. The first command may download server libraries. The second works offline.
+
+```sh
+target/release/blasto build examples/alerts/empty-cart.blasto --emit=server -o target/example-cart
+python3 -I examples/alerts/test-pipeline.py target/release/blasto
+```
+
+Expect one simulated draft even when the alert arrives twice. A separate preview returns $0 for an empty cart and $15 for three $5 items. The original server still has the bug. Nothing is deployed. The exercise uses a temporary project with no login or model key.
+
 ## Try the local example
 
 Build Blasto with `cargo build --release --locked` at the repository root. Run these commands from the folder containing the sample files. The revision below is synthetic.
