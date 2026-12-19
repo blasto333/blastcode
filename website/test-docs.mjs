@@ -21,12 +21,23 @@ for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-
   assert.equal(png.readUInt32BE(20), height);
 }
 assert.equal(asset("docs/language.md"), full);
+assert.equal(asset("index.html").match(/<video\b/g)?.length, 1);
+assert.ok(asset("index.html").includes('preload="none" controls playsinline'));
+assert.ok(asset("index.html").includes('data-copy="winget"'));
+assert.ok(asset("index.html").includes('winget install --id Blasto333.Blasto --exact --source winget'));
 for (const id of ["seat-count", "seat-request", "seat-check", "seat-pr", "seat-review"]) {
   assert.ok(asset("index.html").includes('aria-controls="' + id + '"'));
   assert.ok(asset("index.html").includes('<article id="' + id + '"'));
 }
 assert.ok(asset("index.html").includes('href="/docs/#use-a-hosted-model"'));
 assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
+assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
+assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
+assert.ok(asset("llms.txt").includes("suggest-tests"));
+assert.ok(asset("index.html").includes('href="/docs/#connect-ai-and-open-a-draft-pr"'));
+assert.ok(asset("docs/connect.md").includes("# Connect AI and open a draft PR\n"));
+assert.ok(asset("docs/connect.md").includes("--auto-pr OWNER/REPO"));
+assert.ok(asset("llms.txt").includes("--configured"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
 assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));
 for (const provider of ["openai", "anthropic", "gemini"]) {
@@ -79,6 +90,15 @@ try {
     assert.ok(fn.description && asset("docs/tickets.md").includes(fn.signature));
   }
   const snippets = [...full.matchAll(/^```json\n([\s\S]*?\n)```$/gm)].map(([, text]) => JSON.parse(text));
+  writeFileSync(join(cwd, "tickets.blasto"), read("examples/tickets.blasto"));
+  assert.deepEqual(snippets.find(obj => obj.coverage),
+    JSON.parse(blasto("test", "tickets.blasto", "--coverage", "--json")));
+  const reply = snippets.find(obj => obj.id === "seats.inputs");
+  const suggest = ["suggest-tests", "tickets.blasto", "--function", "seats"];
+  assert.equal(reply.rev, JSON.parse(blasto(...suggest, "--json")).rev);
+  writeFileSync(join(cwd, "inputs.json"), JSON.stringify(reply));
+  assert.deepEqual(JSON.parse(blasto(...suggest, "--reply", "inputs.json", "--json")).suggestions,
+    ["test seats(2, 0) == ?"]);
   assert.deepEqual(snippets.find(obj => obj.path === "/"), greeting);
   const messages = snippets.filter(obj => obj.message && !obj.code);
   assert.equal(messages.length, 2);

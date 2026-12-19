@@ -13,10 +13,11 @@ const patch = JSON.parse(recorded)
 const revision = text => createHash('sha256').update(text).digest('hex')
 const cwd = mkdtempSync(join(tmpdir(), 'blasto repair-'))
 
-function run(command, text, { reply, target, fails = false } = {}) {
+function run(command, text, { reply, target, fails = false, coverage = false } = {}) {
   const args = [command, 'price.blasto', '--json']
   if (command === 'replay') args.push('--function', 'due')
   if (target) args.push('--target', target)
+  if (coverage) args.push('--coverage', '--release')
   const inputs = { 'price.blasto': text }
   if (reply !== undefined) {
     args.push('--reply', 'reply.json')
@@ -99,6 +100,25 @@ try {
     const result = run('test', fixed, { target })
     assert.equal(result.tests, baseline.tests)
     assert.deepEqual(result.failures, [])
+    assert.equal(result.coverage, undefined)
+
+    // Count a helper reached indirectly and on the right of a failing
+    // assertion. Neither the untaken branch nor main should count.
+    const program = [
+      'fn message(ok: bool) -> str { if ok { yes() } else { no() } }',
+      'fn yes() -> str { "OK" }',
+      'fn no() -> str { "Sorry" }',
+      'fn main() { print(no()) }',
+      'test message(true) == "OK"',
+      'test "Wrong" == yes()'
+    ].join('\n')
+    const failed = run('test', program, { target, coverage: true, fails: true })
+    assert.equal(failed.failures.length, 1)
+    assert.deepEqual(failed.coverage, {
+      covered: 2, total: 3, calls: { message: 1, yes: 2, no: 0 }, uncovered: ['no']
+    })
+    const passed = run('test', program.replace('"Wrong"', '"OK"'), { target, coverage: true })
+    assert.deepEqual(passed.coverage, failed.coverage)
   }
   // Replay always verifies both targets.
   assert.equal(run('replay', extended, { reply }).tests, 606)

@@ -13,15 +13,20 @@ if (mode === 'verify') {
   } catch {
     process.exit(2)
   }
-  if (!reply || typeof reply !== 'object' ||
-      Object.keys(reply).sort().join(',') !== 'id,replace,rev' ||
-      !['id', 'replace', 'rev'].every(k => typeof reply[k] === 'string' && reply[k].isWellFormed())) process.exit(2)
-  // JSON.parse keeps only the last repeated key. This flat format must have
-  // exactly three key strings and three value strings in the original JSON.
-  if (raw.match(/"(?:[^"\\]|\\.)*"/g).length !== 6) process.exit(2)
+  const suggest = id.endsWith('.inputs')
+  const string = s => typeof s === 'string' && s.isWellFormed()
+  if (!reply || typeof reply !== 'object' || Object.keys(reply).length !== 3 ||
+      !string(reply.id) || !string(reply.rev)) process.exit(2)
+  if (suggest) {
+    if (!Array.isArray(reply.inputs) || reply.inputs.length < 1 || reply.inputs.length > 4 ||
+        !reply.inputs.every(s => string(s) && s.trim() && !/[\r\n]/.test(s))) process.exit(2)
+  } else if (!string(reply.replace)) process.exit(2)
+  // Both reply formats have exactly three keys. Ignore separators inside
+  // strings and reject duplicate keys that JSON.parse would silently merge.
+  if (raw.replace(/"(?:[^"\\]|\\.)*"/g, '').split(':').length !== 4) process.exit(2)
   if (reply.id !== id) process.exit(3)
   if (reply.rev !== revision) process.exit(4)
-  process.stdout.write(revision + '\n' + reply.replace)
+  process.stdout.write(revision + '\n' + (suggest ? reply.inputs.join('\n') : reply.replace))
 } else {
   process.stdout.write(revision + '\n')
 }

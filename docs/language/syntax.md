@@ -19,7 +19,7 @@ fn main() {
 
 `fn` defines a function. The two inputs and the result after `->` are `u32`, a type for whole numbers starting at zero. `let` gives the result a name. `main` runs first.
 
-Save each example separately. The published npm package `blasto@0.2.1` runs the core examples. Sections marked preview require [0.3.0 for Windows x64 or a source build](https://blasto.dev/docs/quickstart.md).
+Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/docs/quickstart.md) for functions with typed arguments and tests. The examples here are checked against 0.4.0.
 
 ## Declarations and statements
 
@@ -50,7 +50,7 @@ Names are case-sensitive. Start with an ASCII letter or underscore, then use let
 
 Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
-## Typed arguments in the 0.3.0 source preview
+## Typed arguments in the 0.4.0 source preview
 
 A group of three arrives when four seats are available. The [gate example](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto) takes a name, the available seats and the group size, in that order.
 
@@ -109,7 +109,7 @@ fn main() {
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
 
-## Booleans and conditions in the 0.3.0 source preview
+## Booleans and conditions in the 0.4.0 source preview
 
 Use `if` and `else` to choose a message when a room fills up.
 
@@ -136,7 +136,7 @@ Use `==`, `!=`, `<`, `<=`, `>` or `>=` to compare values of the same type. Arith
 
 Use `if n != 0` to test a number. Boolean arithmetic, `!`, `&&` and `||` are unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
 
-## Tests in the 0.3.0 source preview
+## Tests in the 0.4.0 source preview
 
 Each bicycle needs two wheels. Test an empty bike rack and a rack with three bikes.
 

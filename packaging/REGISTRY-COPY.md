@@ -62,9 +62,19 @@ brew install blasto333/tap/blasto
 blasto doctor
 ```
 
+### Windows x64 and WinGet
+
+[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust 1.88 or newer, the MSVC C++ build tools and the Windows SDK.
+
+**After Blasto appears in the WinGet catalog**, you can install it from PowerShell.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
 ### First program
 
-After installing with npm, Cargo or Homebrew, run these commands in a directory without an existing `hello` folder.
+After installing Blasto, open a new terminal and run these commands in a directory without an existing `hello` folder.
 
 ```sh
 blasto new hello
@@ -104,11 +114,9 @@ repository = "https://github.com/blasto333/blasto"
 desc "Blasto compiler for native code and WebAssembly"
 ```
 
-### WinGet
+### WinGet metadata
 
-[Microsoft is reviewing the first submission](https://github.com/microsoft/winget-pkgs/pull/511276). Use the signed MSI for now.
-
-The [signed 0.3.0 installer](https://github.com/blasto333/blasto/releases/tag/v0.3.0) is available directly. Check Microsoft’s catalog for `Blasto333.Blasto` before advertising WinGet availability. Use the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for the release checks. Add an installation command only after acceptance.
+Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget` before announcing availability. Follow the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for release checks.
 
 ```yaml
 PackageName: Blasto

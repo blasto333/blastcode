@@ -12,7 +12,7 @@ function add(int $a, int $b): int
 
 ## Import from a checkout
 
-The **0.3.0 source preview** reads the PHP file as text and checks the generated Blasto without running either program. You don't need PHP or a model to import a function.
+The **0.4.0 source preview** reads the PHP file as text and checks the generated Blasto without running either program. You don't need PHP or a model to import a function.
 
 From the repository root with Rust 1.88+, Cargo and a native linker installed, run these commands.
 

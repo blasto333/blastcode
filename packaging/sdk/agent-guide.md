@@ -31,6 +31,8 @@ With local Docker and the pinned image already available, run `./bin/blasto fix 
 
 Normal builds, native tests, PHP imports and the local HTTP server work without Node.js. You can also build WebAssembly offline. Install Node.js 22+ separately for `test --target wasm32-wasip1`, `fix`, `generate` and `replay`.
 
+Check `./bin/blasto --help` before using features added after 0.3.0. Only builds from the latest checkout support `test --coverage` for helper calls and `suggest-tests` for new inputs. Suggestions require Node.js 22+. Use `--reply` offline and supply your own expected answers. See `docs/language/fix.md`.
+
 The cart has a deliberate bug. It adds the price and quantity. Check the saved suggestion to multiply them instead.
 
 ```sh

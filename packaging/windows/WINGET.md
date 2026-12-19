@@ -1,6 +1,14 @@
 # Submit a Blasto release to WinGet
 
-The [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The contributor agreement passed. Wait for Microsoft's checks and review before treating the package as available. After the merge, verify with `winget show --id Blasto333.Blasto --exact --source winget`.
+The [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The contributor agreement passed. For Windows x64, [download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) now.
+
+After Microsoft merges the submission, check `winget show --id Blasto333.Blasto --exact --source winget`. **Use this installation command only after the package appears in the catalog.**
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+## Submit a release
 
 Run the [WinGet workflow](../../.github/workflows/winget.yml) from `main` or select WinGet in the [release workflow](../../.github/workflows/release.yml). Enter the version from `Cargo.toml` without a leading `v`. A public GitHub release must already contain the signed `Blasto-<version>-x64.msi` and its entry in `SHA256SUMS`.
 
@@ -14,7 +22,9 @@ Run the [WinGet workflow](../../.github/workflows/winget.yml) from `main` or sel
 
 With **Publish** unchecked, a missing release is reported as pending. When public assets exist, a disposable Windows Server 2025 runner checks the MSI digest, trusted publisher, timestamp and embedded compiler signature, generates three manifests, runs `winget validate`, and installs via `winget install --manifest`. It checks the installed executable and removes the installation. The runner must have a WinGet client supporting the manifest schema. If an agreement or interactive prompt blocks unattended testing, review it personally.
 
-With **Publish** checked, a missing signed release or missing submission credentials fails the workflow. If the version is already in WinGet or an open pull request, the workflow skips submission. An existing fork branch named `blasto-<version>` without a detected pull request requires manual review. The workflow never overwrites that branch.
+The workflow checks for duplicates before Windows validation and again before writing to the fork. If the version is already in WinGet or an open pull request, it skips submission. While the first Blasto PR is open and there is no accepted version, it also defers other versions. The warning and job summary link to that PR. After Microsoft resolves it, review the outcome and rerun only the `winget` channel for the deferred version.
+
+With **Publish** checked, a missing signed release or missing submission credentials fails the workflow. An existing fork branch named `blasto-<version>` without a detected pull request requires manual review. The workflow never overwrites that branch.
 
 A successful submission opens a pull request containing only the three manifests under `manifests/b/Blasto333/Blasto/<version>/`. Follow the link in the run summary to review Microsoft's checks. Complete any requested [contributor agreement](https://cla.opensource.microsoft.com/) personally. Registry availability depends on Microsoft's review and merge.
 

@@ -128,6 +128,17 @@ pub fn compile(
     opt: &crate::Options,
     trial: Option<crate::hotfix::Trial>,
 ) -> Result<PathBuf, Failure> {
+    // Resolve only known routes to static handler names for local monitoring.
+    program.emit(
+        1,
+        "fn watch_handler(path: &str) -> Option<&'static str> { match path {",
+    );
+    for route in &program.routes {
+        program
+            .rust
+            .push_str(&format!("{:?} => Some({:?}),", route.path, route.helper));
+    }
+    program.emit(1, "_ => None, } }");
     if let Some(mut trial) = trial {
         dispatch(&mut program, "fn original");
         dispatch(&mut trial.candidate, "pub(super) fn dispatch");
@@ -141,6 +152,9 @@ pub fn compile(
         program.emit(1, "fn start_hotfix() {}");
     }
     program.rust.push_str(include_str!("json.rs"));
+    program.rust.push_str("mod watch {\n");
+    program.rust.push_str(include_str!("watch.rs"));
+    program.rust.push_str("}\n");
     program.rust.push_str(include_str!("http.rs.template"));
     if cfg!(feature = "bundled-sdk") {
         return crate::backend::compile(scratch, &program, opt, false);
@@ -153,7 +167,7 @@ pub fn compile(
 
     // A private target directory prevents concurrent builds from sharing a binary.
     let mut cargo = Command::new("cargo");
-    crate::backend::remove_model_keys(&mut cargo);
+    crate::backend::remove_credentials(&mut cargo);
     cargo
         .current_dir(dir)
         .args(["build", "--locked", "--target-dir", "target"]);

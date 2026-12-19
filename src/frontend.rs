@@ -28,6 +28,8 @@ pub struct Function {
     pub signature: String,
     /// Byte range of the final expression, excluding let bindings and surrounding comments.
     pub body: std::ops::Range<usize>,
+    /// One-based generated Rust line for the final expression only.
+    pub rust_line: usize,
     pub line: usize,
     pub pure: bool,
 }
@@ -70,7 +72,22 @@ pub fn translate(source: &str) -> Result<Translation, Diagnostic> {
 }
 
 pub fn translate_tests(source: &str) -> Result<Translation, Diagnostic> {
-    program(source, Mode::Tests)
+    program(source, Mode::Tests { coverage: false })
+}
+
+pub fn translate_coverage(source: &str) -> Result<Translation, Diagnostic> {
+    program(source, Mode::Tests { coverage: true })
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum FixProbe {
+    Detect,
+    Skip(usize),
+}
+
+/// Only fix may probe a checked panic or skip one confirmed crashing call.
+pub fn translate_fix(source: &str, probe: FixProbe) -> Result<Translation, Diagnostic> {
+    generate(source, Mode::Tests { coverage: false }, Some(probe))
 }
 
 pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
@@ -81,14 +98,18 @@ pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Server)
 }
 
-pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
-    let mut parser = Parser::new(expr, Mode::Replacement);
-    // Proposals appear in terminal diffs and may be written to source. Keep
-    // the displayed expression on one line, with no hidden direction changes.
-    if expr.chars().any(|c| {
+// Proposals appear in the terminal. Keep them on one line with no hidden
+// direction changes.
+fn safe_line(expr: &str) -> bool {
+    !expr.chars().any(|c| {
         c.is_control()
             || matches!(c, '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
-    }) {
+    })
+}
+
+pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
+    let mut parser = Parser::new(expr, Mode::Replacement);
+    if !safe_line(expr) {
         return parser.error("replacement must be one line without control characters");
     }
     parser.expression(0)?;
@@ -98,16 +119,84 @@ pub fn validate_replacement(expr: &str) -> Result<(), Diagnostic> {
     Ok(())
 }
 
+// Compare direct calls by their literal values. Existing tests can contain
+// comments and whitespace. Suggestions must be plain, single-line data.
+pub(crate) fn literal_call(call: &str, name: &str, proposed: bool) -> Option<String> {
+    if proposed && !safe_line(call) {
+        return None;
+    }
+    let mut parser = Parser::new(
+        call,
+        if proposed {
+            Mode::Replacement
+        } else {
+            Mode::Program
+        },
+    );
+    parser.expect(name).ok()?;
+    parser.expect("(").ok()?;
+    let mut args = Vec::new();
+    loop {
+        let literal = if parser.rest.starts_with('"') {
+            parser.string().ok()?
+        } else if parser.take("true") {
+            "true".to_owned()
+        } else if parser.take("false") {
+            "false".to_owned()
+        } else {
+            let negative = parser.take("-");
+            let value = parser
+                .consume_while(|c| c.is_ascii_digit())
+                .parse::<u64>()
+                .ok()?;
+            if negative && value != 0 {
+                format!("-{value}")
+            } else {
+                value.to_string()
+            }
+        };
+        args.push(literal);
+        if parser.take(")") {
+            break;
+        }
+        parser.expect(",").ok()?;
+    }
+    parser
+        .rest
+        .is_empty()
+        .then(|| format!("{name}({})", args.join(", ")))
+}
+
+// Pass calls through the normal emitter and rustc's type checker, without
+// inventing an expected answer or running a test.
+pub(crate) fn check_calls(code: &mut Translation, calls: &[String]) -> Parsed<()> {
+    code.emit(1, "fn blasto_check_inputs() {");
+    for call in calls {
+        let mut parser = Parser::new(call, Mode::Program);
+        let value = parser.expression(0)?;
+        if !parser.rest.is_empty() {
+            return parser.error("expected one call");
+        }
+        code.emit(1, &format!("    let _ = {value};"));
+    }
+    code.emit(1, "}");
+    Ok(())
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Program,
-    Tests,
+    Tests { coverage: bool },
     Documentation,
     Server,
     Replacement,
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
+    generate(source, mode, None)
+}
+
+fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Translation> {
     let mut parser = Parser::new(source, mode);
     let mut output = Translation::default();
     output.emit(1, "#![forbid(unsafe_code)]");
@@ -144,8 +233,17 @@ fn program(source: &str, mode: Mode) -> Parsed<Translation> {
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
-    if mode == Mode::Tests || !comparisons.is_empty() {
-        if mode == Mode::Tests {
+    let run_tests = matches!(mode, Mode::Tests { .. });
+    let coverage = matches!(mode, Mode::Tests { coverage: true });
+    if coverage {
+        let n = output.functions.len();
+        output.emit(
+            1,
+            &format!("static BLASTO_CALLS: [std::sync::atomic::AtomicU64; {n}] = [const {{ std::sync::atomic::AtomicU64::new(0) }}; {n}];"),
+        );
+    }
+    if run_tests || !comparisons.is_empty() {
+        if run_tests {
             output.emit(
                 1,
                 "fn blasto_report<T: PartialEq + std::fmt::Debug>(i: usize, got: T, want: T) {",
@@ -156,16 +254,41 @@ fn program(source: &str, mode: Mode) -> Parsed<Translation> {
             );
             output.emit(1, "}");
             output.emit(1, "fn main() {");
+            if probe == Some(FixProbe::Detect) {
+                for line in include_str!("arithmetic.rs.template").lines() {
+                    output.emit(1, line);
+                }
+            }
         } else {
             output.emit(1, "fn blasto_check_tests() {");
         }
         for (index, (got, want)) in comparisons.into_iter().enumerate() {
-            let check = if mode == Mode::Tests {
+            let line = output.tests[index].line;
+            if probe == Some(FixProbe::Detect) {
+                output.emit(
+                    line,
+                    &format!(
+                        "    BLASTO_CASE.store({index}, std::sync::atomic::Ordering::Relaxed);"
+                    ),
+                );
+            }
+            let check = if probe == Some(FixProbe::Skip(index)) {
+                // Preserve inference (for instance a u64 literal outside i32).
+                format!(
+                    "    blasto_report({index}, if false {{ {got} }} else {{ {want} }}, {want});"
+                )
+            } else if run_tests {
                 format!("    blasto_report({index}, {got}, {want});")
             } else {
                 format!("    let _ = ({got}) == ({want});")
             };
-            output.emit(output.tests[index].line, &check);
+            output.emit(line, &check);
+        }
+        if coverage {
+            // A single final record keeps the volume independent of call count.
+            output.emit(1, r#"    print!("coverage");"#);
+            output.emit(1, r#"    for counter in &BLASTO_CALLS { print!("\t{}", counter.load(std::sync::atomic::Ordering::Relaxed)); }"#);
+            output.emit(1, "    println!();");
         }
         output.emit(1, "}");
     }
@@ -413,7 +536,7 @@ impl<'a> Parser<'a> {
             }
         }
         let (result, pure) = if main {
-            if matches!(self.mode, Mode::Tests | Mode::Server) {
+            if matches!(self.mode, Mode::Tests { .. } | Mode::Server) {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
                 output.emit(line, "fn main() {");
@@ -461,6 +584,11 @@ impl<'a> Parser<'a> {
                 line,
                 &format!("fn f_{name}{lifetime}({args}) -> {} {{", rust_type(ty)),
             );
+            if matches!(self.mode, Mode::Tests { coverage: true }) {
+                // Indices match helper declaration order, including forward calls.
+                let index = output.functions.len();
+                output.emit(line, &format!("    BLASTO_CALLS[{index}].fetch_add(1, std::sync::atomic::Ordering::Relaxed);"));
+            }
             (Some(ty), pure)
         };
         if let Some(route) = &mut route {
@@ -512,6 +640,7 @@ impl<'a> Parser<'a> {
                     name: name.to_owned(),
                     signature: signature.to_owned(),
                     body: start..self.token_end,
+                    rust_line: output.lines.len() + 1,
                     line,
                     pure,
                 });
@@ -689,6 +818,21 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn coverage_instruments_only_requested_test_builds() {
+        let source = "fn f()->u8 {1} test f() == 1 fn main() { print(f()) }";
+        for ordinary in [
+            translate(source),
+            translate_tests(source),
+            translate_server(source),
+        ] {
+            assert!(!ordinary.unwrap().rust.contains("BLASTO_CALLS"));
+        }
+        let code = translate_coverage(source).unwrap();
+        assert_eq!(code.rust.matches(".fetch_add(").count(), 1);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
 
     #[test]
     fn lines_cover_multiline_and_multiple_statements() {

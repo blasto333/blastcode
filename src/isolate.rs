@@ -151,6 +151,9 @@ fn container(
             cmd.args(["--function", name]);
         }
     } else {
+        if opt.coverage {
+            cmd.arg("--coverage");
+        }
         if opt.release {
             cmd.arg("--release");
         }

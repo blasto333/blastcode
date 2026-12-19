@@ -10,10 +10,19 @@ Register this repository as the tap. The explicit URL is needed because the repo
 brew tap blasto333/tap https://github.com/blasto333/blasto.git
 brew install blasto333/tap/blasto
 brew test blasto333/tap/blasto
+blasto --version
 blasto doctor
 ```
 
-For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
+Check the installed version against the [formula on main](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb). For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
+
+## Using Windows x64?
+
+[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) and follow the [Windows guide](../windows/README.md). [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the catalog**, you can use PowerShell instead.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
 
 ## Publish the tap
 

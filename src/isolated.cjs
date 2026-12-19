@@ -70,7 +70,7 @@ function validate([command, path, ...args]) {
   const invalid = 'invalid isolated command'
   check(['test', 'fix', 'generate'].includes(command) && path === source, invalid)
   const allowed = new Set(command === 'test'
-    ? ['--json', '--release', '--target'] : ['--json', '--function', '--reply', '--hidden-tests'])
+    ? ['--json', '--release', '--target', '--coverage'] : ['--json', '--function', '--reply', '--hidden-tests'])
   for (let i = 0; i < args.length; i++) {
     const flag = args[i]
     check(allowed.delete(flag), invalid)

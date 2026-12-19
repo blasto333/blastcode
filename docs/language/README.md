@@ -24,9 +24,15 @@ Each example runs in a separate Web Worker. Blasto gives the example its inputs 
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.2.1`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
 
-On Windows x64 you can also use the [signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) with Rust, the MSVC C++ build tools and the Windows SDK. Open a new terminal after installation.
+On Windows x64, [download the signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust, the MSVC C++ build tools and the Windows SDK.
 
-In the folder containing `main.blasto`, run these commands.
+**After Blasto appears in the WinGet catalog**, you can install it from PowerShell instead.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+Open a new terminal in the folder containing `main.blasto` and run these commands.
 
 ```sh
 blasto --version
@@ -55,7 +61,8 @@ Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](htt
 ## Before generating code
 
 - Check `blasto --version`. Only the preview supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
+- The 0.4.0 source preview adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.
 - Use integers and strings. The preview also accepts booleans. Loops, arrays, module imports, outbound HTTP and user-defined async functions are unavailable.
-- Prefer saved replies for offline verification. Use `--remote` only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
+- Prefer saved replies for offline verification. Use `--remote` or a hosted `--configured` choice only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
 - Run `blasto check main.blasto --json`, fix the first error and check again. Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

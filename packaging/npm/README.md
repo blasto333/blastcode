@@ -1,6 +1,6 @@
 # Blasto for npm
 
-Blasto compiles small, typed programs to native executables and WebAssembly. [Try it in your browser](https://blasto.dev/#examples) or install the CLI to run a `.blasto` file locally.
+Make a shopping cart that totals three $5 items and prints `15`. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
 
 Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blasto333/blasto#install-from-source).
 
@@ -13,9 +13,29 @@ blasto new hello
 blasto hello/src/main.blasto
 ```
 
-You should see `Hello, Blasto!`. Starting in 0.2.1 you can also run any standalone file with `blasto main.blasto`. Add `--release` for an optimized build. Earlier versions require `blasto run main.blasto`.
+You should see `Hello, Blasto!`. To try the cart, save this as `cart.blasto`.
+
+```blasto
+fn main() {
+    let price = 5;
+    let quantity = 3;
+    print(price * quantity)
+}
+```
+
+Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. These commands work in 0.2.1 and later. Add `--release` for an optimized build.
 
 [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
+
+## Windows x64 without npm
+
+[Download the signed 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the WinGet catalog**, you can install it from PowerShell.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+Open a new terminal and run `blasto doctor`. Building programs requires Rust, the MSVC C++ build tools and the Windows SDK.
 
 ## Local development
 
@@ -26,10 +46,10 @@ node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```
 
-Copy both archives from `dist/npm` to a separate npm project and install them together. These filenames assume Linux x64 and version 0.3.0. Use the names printed by the build for your host.
+Copy both archives from `dist/npm` to a separate npm project and install them together. The following examples use a local Linux x64 build of 0.4.0. Replace the filenames with the ones printed by your build.
 
 ```sh
-npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.3.0.tgz ./blasto-0.3.0.tgz
+npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.4.0.tgz ./blasto-0.4.0.tgz
 ./node_modules/.bin/blasto --version
 ./node_modules/.bin/blasto new hello
 ./node_modules/.bin/blasto hello/src/main.blasto
@@ -43,10 +63,10 @@ Stage the three tested native binaries as `dist/linux-x64/blasto`, `dist/darwin-
 
 ```sh
 node packaging/npm/pack.mjs --standalone dist dist/standalone
-node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.3.0.tgz
+node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.4.0.tgz
 ```
 
-Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.3.0.tgz`.
+Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.4.0.tgz`.
 
 **Split release** keeps downloads smaller by using exact optional dependencies on `@blasto333/blasto-<platform>`. Generate all four tarballs with `node packaging/npm/pack.mjs dist dist/npm`. This format requires npm optional dependencies enabled. Verify scope ownership and publish the three platform packages before the unscoped launcher.
 

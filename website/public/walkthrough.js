@@ -5,6 +5,13 @@ const next = document.getElementById("next-step");
 const position = document.getElementById("step-count");
 let current = 0;
 
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#walkthrough") {
+    document.querySelector("#film video").pause();
+    show(0);
+  }
+});
+
 function show(index) {
   current = index;
   for (const [i, button] of steps.entries()) {

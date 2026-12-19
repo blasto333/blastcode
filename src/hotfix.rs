@@ -94,10 +94,8 @@ pub fn serve(source: &str, opt: &Options) -> Result<ExitCode, Failure> {
     }
     let mut server = Command::new(artifact);
     crate::testing::clear_env(&mut server);
-    let mut child = server
-        .arg("--port")
-        .arg(opt.port.unwrap_or(3000).to_string())
-        .spawn()?;
+    opt.server_args(&mut server);
+    let mut child = server.spawn()?;
     // Unix can unlink a running binary. Remove the generated source and build
     // tree now so Ctrl+C cannot leave them behind. Windows locks the EXE.
     #[cfg(unix)]

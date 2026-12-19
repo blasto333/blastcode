@@ -12,7 +12,7 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
-## Try the 0.3.0 source preview
+## Try the 0.4.0 source preview
 
 From the [repository](https://github.com/blasto333/blasto) root, build the preview and try the guest list. The `--` separates compiler options from your program's arguments.
 
@@ -35,17 +35,43 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
 - [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
 - [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
+- In the latest development checkout, add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
 - [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs a current source build, an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
 - [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
+- [Connect AI and GitHub](https://blasto.dev/docs/connect.md) to save a model choice or open a draft. A hosted choice with `--configured` can incur charges before GitHub confirmation.
 - For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
+
+## See which helpers ran
+
+**0.4.0 source preview.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
+
+```sh
+cargo build --release --locked
+target/release/blasto test examples/tickets.blasto --coverage
+```
+
+```output
+2 passed, 0 failed
+Coverage: 1 of 1 helpers called
+```
+
+Both tests called `seats`. Both groups had staff. You could still [try a group without staff](https://blasto.dev/docs/fix.md). A helper counts as covered after one call, even if a different input would take a different path.
+
+Add `--json` to see how many times each helper ran.
+
+```json
+{"schema":1,"ok":true,"tests":2,"failures":[],"coverage":{"covered":1,"total":1,"calls":{"seats":2},"uncovered":[]}}
+```
+
+The counts include calls through other helpers and calls on either side of a test. Tests skip `main`. A missed helper appears in `uncovered` and does not fail the run. A wrong answer still fails. With no tests, the command returns `no_tests`. Use `--target wasm32-wasip1` to count calls in WebAssembly. Ordinary builds and tests without `--coverage` have no counters.
 
 ## What needs to be installed?
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
-- Use Node.js 22+ for the npm launcher, WASI tests, replay, generation and fixes. For WebAssembly builds and verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
+- Use Node.js 22+ for the npm launcher, WASI tests, replay, generation, fixes and test suggestions. For WebAssembly builds and repair verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
 - The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 

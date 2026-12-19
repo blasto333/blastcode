@@ -18,8 +18,38 @@ pub(crate) fn failure_json(case: &TestCase, result: &TestResult) -> String {
     )
 }
 
+fn coverage_summary(functions: &[Function], calls: &[u64], json: bool) -> String {
+    let helpers = functions.iter().zip(calls);
+    let missed: Vec<_> = helpers
+        .clone()
+        .filter(|(_, count)| **count == 0)
+        .map(|(helper, _)| helper.name.as_str())
+        .collect();
+    let total = functions.len();
+    let covered = total - missed.len();
+    if json {
+        let counts = helpers
+            .map(|(helper, count)| format!("{}:{count}", quoted(&helper.name)))
+            .collect::<Vec<_>>()
+            .join(",");
+        let names = missed.into_iter().map(quoted).collect::<Vec<_>>().join(",");
+        format!(
+            r#","coverage":{{"covered":{covered},"total":{total},"calls":{{{counts}}},"uncovered":[{names}]}}"#
+        )
+    } else {
+        let mut summary = format!("\nCoverage: {covered} of {total} helpers called");
+        if !missed.is_empty() {
+            summary.push_str(&format!("\nNot called: {}", missed.join(", ")));
+        }
+        summary
+    }
+}
+
 fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
-    let results = testing::run(code, opt)?;
+    let testing::TestReport { results, calls } = testing::run(code, opt)?;
+    let coverage = calls
+        .map(|counts| coverage_summary(&code.functions, &counts, opt.json))
+        .unwrap_or_default();
     let failures: Vec<_> = code
         .tests
         .iter()
@@ -34,7 +64,7 @@ fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
             .collect::<Vec<_>>()
             .join(",");
         println!(
-            r#"{{"schema":1,"ok":{ok},"tests":{},"failures":[{details}]}}"#,
+            r#"{{"schema":1,"ok":{ok},"tests":{},"failures":[{details}]{coverage}}}"#,
             results.len()
         );
     } else {
@@ -49,7 +79,7 @@ fn run_tests(opt: &Options, code: &Translation) -> Result<ExitCode, Failure> {
             );
         }
         println!(
-            "{} passed, {} failed",
+            "{} passed, {} failed{coverage}",
             results.len() - failures.len(),
             failures.len()
         );
@@ -68,9 +98,9 @@ pub(crate) fn cross_check(code: &Translation) -> Result<Vec<TestResult>, Failure
         release: true,
         ..Options::default()
     };
-    let native = testing::run(code, &opts)?;
+    let native = testing::run(code, &opts)?.results;
     opts.target = Some("wasm32-wasip1".into());
-    let wasm = testing::run(code, &opts)?;
+    let wasm = testing::run(code, &opts)?.results;
     if native != wasm {
         return Err(Failure::new(
             "target_mismatch",
@@ -123,7 +153,11 @@ pub(crate) fn proposal(
         Some(2) => {
             return Err(Failure::new(
                 "reply",
-                "expected a JSON object with only id, rev and replace strings",
+                if id.ends_with(".inputs") {
+                    "expected id, rev and an inputs array of one to four single-line strings"
+                } else {
+                    "expected a JSON object with only id, rev and replace strings"
+                },
             ))
         }
         Some(3) => {
@@ -185,7 +219,11 @@ pub(crate) fn verify_results(
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let code = frontend::translate_tests(&source)?;
+    let code = if opt.coverage {
+        frontend::translate_coverage(&source)?
+    } else {
+        frontend::translate_tests(&source)?
+    };
     let Some(name) = opt.function.as_deref() else {
         return run_tests(opt, &code);
     };

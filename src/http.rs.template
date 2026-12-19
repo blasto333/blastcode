@@ -41,7 +41,8 @@ fn route_request(req: &Request<Incoming>) -> Result<String, u16> {
 }
 
 async fn respond(req: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
-    let (status, mut json) = match route_request(&req) {
+    let result = watch::observe(|| watch_handler(req.uri().path()), || route_request(&req));
+    let (status, mut json) = match result {
         Ok(json) => (StatusCode::OK, json),
         Err(400) => (
             StatusCode::BAD_REQUEST,
@@ -99,20 +100,32 @@ async fn serve(port: u16) -> io::Result<()> {
 }
 
 fn start_server() -> Result<(), Box<dyn std::error::Error>> {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let port = match args.as_slice() {
-        [] => 3000,
-        [flag, value] if flag == "--port" => value
-            .to_str()
-            .and_then(|s| s.parse::<u16>().ok())
-            .ok_or("expected a port between 0 and 65535")?,
-        _ => return Err("usage: <server> [--port PORT]".into()),
-    };
+    const USAGE: &str = "usage: <server> [--port PORT] [--watch-ms MILLISECONDS]";
+    let mut args = std::env::args_os().skip(1);
+    let (mut port, mut budget) = (None, None);
+    while let Some(flag) = args.next() {
+        let value = args.next().ok_or(USAGE)?;
+        let value = value.to_str().ok_or(USAGE)?;
+        if flag == "--port" && port.is_none() {
+            port = Some(
+                value
+                    .parse::<u16>()
+                    .map_err(|_| "expected a port between 0 and 65535")?,
+            );
+        } else if flag == "--watch-ms" && budget.is_none() {
+            budget = Some(watch::budget(value)?);
+        } else {
+            return Err(USAGE.into());
+        }
+    }
+    if let Some(ms) = budget {
+        watch::start(ms);
+    }
     tokio::runtime::Builder::new_current_thread()
         .enable_io()
         .enable_time()
         .build()?
-        .block_on(serve(port))?;
+        .block_on(serve(port.unwrap_or(3000)))?;
     Ok(())
 }
 

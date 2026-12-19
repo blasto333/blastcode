@@ -34,7 +34,10 @@ p{margin:0;color:var(--muted);letter-spacing:-.016em}
 .primary span{font-size:20px;line-height:1}
 .outline{border:1px solid #c4c4ba}
 .outline:hover,.git:hover{background:#eeede6;color:var(--ink)}
-.stack{width:103%;height:auto;margin-left:-1%;display:block}
+.film{min-width:0;margin:0}
+.film figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;font-weight:600}
+.film figcaption>span{color:var(--muted);font:550 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.film figcaption a:hover{text-decoration:underline}
 .block{border-top:1px solid var(--line);padding-block:65px 80px}
 .section-heading{justify-content:space-between;gap:28px;align-items:end;margin-bottom:32px}
 h2{font-size:clamp(34px,3.35vw,51px);line-height:1.09;letter-spacing:-.061em;margin:15px 0 0}
@@ -72,7 +75,6 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
 .split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
 .film video{display:block;width:100%;height:auto;border-radius:16px;background:#0b0b0f;box-shadow:0 12px 30px #22211114}
-.film summary{cursor:pointer;font-size:15px;font-weight:600}
 .hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
 p code{font:500 .88em var(--mono);color:var(--ink)}
 .textlink{font-weight:620;font-size:15px}
@@ -115,9 +117,9 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .hero{padding-block:52px 24px}
  h1{font-size:clamp(44px,13vw,78px);margin:23px 0}
  .hero p{max-width:550px}
- .stack{width:min(100%,480px);margin:auto}
  .actions{gap:9px;margin-top:25px}
  .button{min-height:48px;gap:8px}
+ .film{margin-bottom:16px}
  .section-heading{display:block;margin-bottom:21px}
  .section-heading p{margin-top:15px;max-width:100%}
  .block{padding-block:47px}
@@ -138,6 +140,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
 @media(max-width:470px){
  nav a[href="#install"]{display:none}
  .files{gap:0;padding:0 8px}
+ .actions .button{padding-inline:11px;font-size:13px}
  .files button{font-size:11px;padding:0 4px}
  #run{gap:4px;padding:0 7px;font-size:12px}
  .source,.output,.commands{padding:16px 13px}

@@ -1,10 +1,10 @@
 # Blasto development review
 
-**Blasto 0.3.0 is available for [Windows x64](README.md#get-blasto) and from source.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
+**Blasto 0.4.0 is in the source checkout. The signed [Windows x64 download](README.md#get-blasto) is 0.3.0.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
 
 ## A short demo and Windows installation
 
-The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. Check the poster and playback at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
 
 ## Try these first
 
@@ -30,12 +30,30 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 
 | Decision | Why | What we checked |
 | --- | --- | --- |
-| Ask a model only when a test fails. | A passing program needs no repair call. | [Fix](docs/language/fix.md) makes one request with the signature, calculation and first failure. [Generation](docs/language/generation.md) fills one missing calculation. Both local server formats passed with synthetic replies. Real model quality remains unmeasured. |
+| Ask for a repair only when a test fails. | A passing program needs no repair call. | [Fix](docs/language/fix.md) makes one request with the signature, calculation and first failure. [Generation](docs/language/generation.md) fills one missing calculation. Both local server formats passed with synthetic replies. Real model quality remains unmeasured. |
 | Make saving a separate choice. | Keep an assistant from silently rewriting a file. | [Tests](tests/fix.mjs) cover preview, failing suggestions, a concurrent edit, an existing backup and a successful `--apply`. Verified fixes get an independent backup, even if an editor can still write to the old file. No deployment is triggered. |
 | Generate safe Rust and build HTTP support into the server. | A standalone server can run without a separate language runtime. | [Local HTTP](docs/language/web.md) passed the greeting, 606 prices, invalid queries, concurrent requests and overflow recovery. The [Worker prototype](docs/language/worker.md) passed locally in Node and Wrangler. It has no public endpoint. |
 | Import a small PHP function first. | Preserve behavior before tackling a whole application. | [PHP, imported and handwritten code](examples/migration/) agreed on 606 prices across five runs covering PHP and both Blasto targets. The importer rejects unsupported syntax. It cannot convert a PHP application. |
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
+
+## Packaging 0.4.0
+
+Check each destination independently. The Windows submission now defers a second new-package PR while Microsoft reviews the first. The [guard tests](packaging/windows/test-submit-winget.py) use simulated responses. Check the original submission before rerunning the WinGet channel. The npm package still includes a separate Windows build. Use GitHub downloads for the signed installer.
+
+## From a crash to a draft
+
+Choose a saved provider with `--configured`. Hosted calls can send code and cost money before a GitHub confirmation appears. The [owner guide](docs/language/connect.md) shows the two modes. The local CLI asks for confirmation by default when opening a draft. Crash automation requires an explicit repository, one arithmetic crash and independent tests. Personal repositories on `main` only. The separate owner-run GitHub workflow still defaults to Auto PR when the owner requests a real repair.
+
+[Draft tests](tests/draft.py) simulate GitHub and providers. They check that the wrong owner, revision, prior draft, duplicate attempt, CI or an ordinary wrong answer blocks crash automation. The separate [queue example](examples/alerts/QUEUE.md) previews by default and claims at most one recent incident. A failed attempt consumes the budget. Because alerts contain no user inputs, a human must first check that a test captures the right problem. No production incident, paid model or live draft was used in these checks.
+
+The [cloud input examples](examples/alerts/CLOUD.md) read small filtered batches through provider tools. Direct vendor OAuth and a managed receiver remain future work. Verify account permissions, volume and costs before connecting any production source.
+
+## Finding missing tests
+
+These features require the latest checkout after 0.3.0. [Coverage checks](tests/repair.mjs) counted direct and indirect calls on native and WASI builds, including a call on the expected side of a failed test. The skipped branch and `main` added no calls. The [CLI tests](tests/cli.rs) also check that plain tests keep their existing JSON format.
+
+The [suggestion tests](tests/suggest.mjs) used saved replies and two local mock servers. They rejected stale replies, extra fields, incorrect argument types and attempts to inject code. A program that would fail if run still produced suggestions. [Mocked hosted requests](tests/model.mjs) sent only the helper signature as program context. No live model was evaluated. The programmer still needs to choose useful cases and independent expected answers.
 
 ## One cart across five runtimes
 
@@ -97,6 +115,14 @@ The [terminal trial](docs/language/web.md#try-a-fix-on-your-computer) is a post-
 
 The [Linux terminal tests](tests/hotfix.py) use a real pseudo-terminal, local HTTP requests and saved replies. They cover an extra test catching a shortcut, invalid requests, unrelated routes, the twentieth request, early promotion, manual rollback and an overflow after promotion. The original can still be wrong, and a successful response can be wrong too. Keep this out of production. This trial neither deploys a patch nor makes a model request.
 
+## From a failure to a test
+
+**Latest development checkout only.** Native servers can report a panic, three consecutive HTTP 500 replies or a slow calculation on stderr with `--watch-ms`. This is opt-in. The server needs no model, Node.js or network exporter. Dispatch timing excludes network time. Each handler emits at most ten reports of each kind per one-minute window. [Alert intake](examples/alerts/) runs separately on Linux or macOS with Node.js 22+. It accepts one operator-selected service, handler and exact revision. It stores up to three incident files per mapping. Production webhooks need an external HTTPS proxy and a private bearer token.
+
+The [browser example](examples/browser-repair/) works on a disposable copy. It needs the same numeric error on both targets. A separate candidate must pass the original browser check before anyone accepts it. The default checks use a saved reply. The optional local model receives only a repair request. Neither example changes the deployed application.
+
+Verified with synthetic local OTLP, New Relic and Datadog requests, replay and rejection checks, a watched standalone server and a local hotfix trial. In headless Chromium the original button returned three seats and the candidate returned four. CI runs the offline bridge checks without a browser. Real vendor accounts and a production proxy remain untested.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
@@ -118,6 +144,8 @@ The optional Linux x64 SDK can run tests and verify a saved fix or generated exp
 The development machine's Docker engine cannot enforce CPU limits. The command correctly stopped before sending the source. The [Linux runner](https://github.com/blasto333/blasto/actions/runs/50445445463) passed native and WASI tests, checked the saved cart fix and rejected a regression. The [SDK workflow](.github/workflows/sdk.yml) also checks generated code and additional cases. These checks do not establish safety for arbitrary hostile programs. Docker, the SDK and the host kernel remain trusted.
 
 ## Next work in the plan
+
+- [Keep syntax small](PLAN.md#keep-the-language-small). Prioritize collections, loops and simple conditions. Namespaces and records should remove ambiguity in larger projects. Introduce traits only for a concrete need. Test any change on both targets and keep the first program short.
 
 - Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.

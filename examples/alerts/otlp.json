@@ -1,0 +1,19 @@
+{
+  "resourceLogs": [{
+    "resource": {
+      "attributes": [
+        {"key": "service.name", "value": {"stringValue": "demo"}}
+      ]
+    },
+    "scopeLogs": [{
+      "logRecords": [{
+        "severityNumber": 17,
+        "attributes": [
+          {"key": "blasto.handler", "value": {"stringValue": "seats"}},
+          {"key": "blasto.event", "value": {"stringValue": "panic"}},
+          {"key": "blasto.revision", "value": {"stringValue": "0123456789abcdef0123456789abcdef01234567"}}
+        ]
+      }]
+    }]
+  }]
+}

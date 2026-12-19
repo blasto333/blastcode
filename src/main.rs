@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 mod backend;
+mod connect;
 mod documentation;
+mod draft;
 mod fix;
 mod frontend;
 mod generation;
@@ -10,7 +12,11 @@ mod import_php;
 mod isolate;
 mod json;
 mod replay;
+mod suggest;
 mod testing;
+// The CLI uses the budget parser. The rest runs inside generated servers.
+#[allow(dead_code)]
+mod watch;
 mod web;
 mod worker;
 
@@ -28,32 +34,46 @@ Blasto compiler
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run a single file
   blasto new <directory>                   Create a project with src/main.blasto
+  blasto connect github                   Sign in with GitHub CLI in your browser
+  blasto connect ai <provider> <model>    Save a model name without calling it
+  blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]
   blasto doctor                            Check the native compiler and linker
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
-  blasto test [file] [--json] [--release] [--target wasm32-wasip1] [--isolate]
-  blasto fix [file] [--function name] (--model name | --reply file.json) [--hidden-tests file] [--apply | --isolate] [--json]
-  blasto generate [file] --function name [--reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
+  blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--isolate]
+  blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
+  blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
+  blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
+  blasto generate [file] --function name [--configured | --reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
-  blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
-  blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--release]
+  blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
+  blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
   blasto --version
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
+Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
+--watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
-Tests skip main. Replay runs offline and never edits your source.
+Tests skip main. Use --coverage to see which helpers ran and which were missed.
+Replay runs offline and never edits your source.
 --isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
 --hidden-tests checks extra examples without sending them to the model.
-Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
+Suggest-tests shares only the signature. Decide each expected answer yourself.
+Fix, generate, suggest-tests, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
+Use blasto connect ai with ollama (local), openai, anthropic or gemini.
+Only --configured uses the saved choice. Hosted models send code and may cost money.
 --model uses local Ollama. Use --provider openai for a local compatible server.
 --remote openai|anthropic|gemini with --model sends selected code and examples
 to the chosen API once and may incur charges. Set OPENAI_API_KEY, ANTHROPIC_API_KEY
 or GEMINI_API_KEY in the environment. Never pass a key on the command line.
 Optional --port selects the local model port. Only fix --apply changes your file.
+Use fix --pr with --hidden-tests in a terminal to review a GitHub draft PR.
+Only --auto-pr skips review before opening a draft for a reproduced crash.
+Run at your personal repository root on main with Git and gh. Omit --json.
 Default source: src/main.blasto. Outputs: target/blasto/[target/]<debug|release>/.
 Native builds require rustc and a linker. Cross-builds need target support.";
 
@@ -69,6 +89,15 @@ enum Hosted {
 }
 
 impl Hosted {
+    fn parse(name: &str) -> Result<Self, String> {
+        match name {
+            "openai" => Ok(Self::OpenAi),
+            "anthropic" => Ok(Self::Anthropic),
+            "gemini" => Ok(Self::Gemini),
+            _ => Err("choose openai, anthropic or gemini for a hosted model".into()),
+        }
+    }
+
     fn settings(self) -> (&'static str, &'static str) {
         match self {
             Self::OpenAi => ("remote-openai", "OPENAI_API_KEY"),
@@ -84,17 +113,21 @@ struct Options {
     output: Option<PathBuf>,
     target: Option<String>,
     release: bool,
+    coverage: bool,
     json: bool,
     emit: Emit,
     function: Option<String>,
     reply: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
     port: Option<u16>,
+    watch_ms: Option<u32>,
     program_args: Vec<String>,
     model: Option<String>,
     provider: Option<String>,
     remote: Option<Hosted>,
     apply: bool,
+    pr: bool,
+    auto_pr: Option<String>,
     isolate: bool,
     live_hotfix: bool,
 }
@@ -103,30 +136,48 @@ impl Options {
     fn parse(command: &str, mut args: impl Iterator<Item = String>) -> Result<Self, String> {
         let mut opt = Options::default();
         let mut source = None;
+        let mut configured = false;
         while let Some(arg) = args.next() {
             match (command, arg.as_str()) {
-                ("check" | "doc" | "test" | "replay" | "generate" | "fix", "--json") => {
-                    opt.json = true
-                }
+                (
+                    "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests",
+                    "--json",
+                ) => opt.json = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("run", "--") => {
                     opt.program_args.extend(args);
                     break;
                 }
-                ("serve" | "fix" | "generate", "--port") if opt.port.is_none() => {
+                ("serve" | "fix" | "generate" | "suggest-tests", "--port")
+                    if opt.port.is_none() =>
+                {
                     let port = args.next().ok_or("missing port")?;
                     opt.port = Some(
                         port.parse()
                             .map_err(|_| "expected a port from 0 to 65535")?,
                     );
                 }
+                ("test", "--coverage") if !opt.coverage => opt.coverage = true,
                 ("test", "--target") if opt.target.is_none() => {
                     if args.next().as_deref() != Some("wasm32-wasip1") {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
                     }
                     opt.target = Some("wasm32-wasip1".into());
                 }
+                ("serve", "--watch-ms") if opt.watch_ms.is_none() => {
+                    opt.watch_ms = Some(watch::budget(
+                        &args.next().ok_or("missing --watch-ms value")?,
+                    )?);
+                }
                 ("serve", "--live-hotfix") if !opt.live_hotfix => opt.live_hotfix = true,
+                ("fix", "--pr") if !opt.pr => opt.pr = true,
+                ("fix", "--auto-pr") if opt.auto_pr.is_none() => {
+                    opt.auto_pr = Some(
+                        args.next()
+                            .filter(|s| !s.starts_with('-'))
+                            .ok_or("missing OWNER/REPO")?,
+                    );
+                }
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
                 ("test" | "fix" | "generate", "--isolate") if !opt.isolate => opt.isolate = true,
                 ("fix" | "generate" | "serve", "--hidden-tests") if opt.hidden_tests.is_none() => {
@@ -137,22 +188,20 @@ impl Options {
                             .into(),
                     );
                 }
-                ("fix" | "generate", "--model") if opt.model.is_none() => {
+                ("fix" | "generate" | "suggest-tests", "--configured") if !configured => {
+                    configured = true
+                }
+                ("fix" | "generate" | "suggest-tests", "--model") if opt.model.is_none() => {
                     opt.model = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
                             .ok_or("missing model name")?,
                     );
                 }
-                ("fix" | "generate", "--remote") if opt.remote.is_none() => {
-                    opt.remote = Some(match args.next().as_deref() {
-                        Some("openai") => Hosted::OpenAi,
-                        Some("anthropic") => Hosted::Anthropic,
-                        Some("gemini") => Hosted::Gemini,
-                        _ => return Err("choose --remote openai, anthropic or gemini".into()),
-                    });
+                ("fix" | "generate" | "suggest-tests", "--remote") if opt.remote.is_none() => {
+                    opt.remote = Some(Hosted::parse(&args.next().ok_or("missing provider")?)?);
                 }
-                ("fix" | "generate", "--provider") if opt.provider.is_none() => {
+                ("fix" | "generate" | "suggest-tests", "--provider") if opt.provider.is_none() => {
                     let provider = args.next().ok_or("missing provider")?;
                     if !matches!(provider.as_str(), "ollama" | "openai") {
                         return Err("choose --provider ollama or --provider openai".into());
@@ -160,7 +209,7 @@ impl Options {
                     opt.provider = Some(provider);
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
-                ("replay" | "generate" | "fix" | "serve", "--function")
+                ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--function")
                     if opt.function.is_none() =>
                 {
                     opt.function = Some(
@@ -169,7 +218,9 @@ impl Options {
                             .ok_or("missing function name")?,
                     );
                 }
-                ("replay" | "generate" | "fix" | "serve", "--reply") if opt.reply.is_none() => {
+                ("replay" | "generate" | "fix" | "serve" | "suggest-tests", "--reply")
+                    if opt.reply.is_none() =>
+                {
                     opt.reply = Some(
                         args.next()
                             .filter(|v| !v.starts_with("--"))
@@ -205,13 +256,30 @@ impl Options {
                 }
             }
         }
+        if command == "suggest-tests" && source.is_none() {
+            return Err("specify a .blasto file".into());
+        }
         opt.source = source
             .unwrap_or_else(|| "src/main.blasto".to_owned())
             .into();
         if !is_source(&opt.source) {
             return Err("expected a .blasto source file".into());
         }
-        if matches!(command, "fix" | "generate") {
+        if opt.auto_pr.is_some() {
+            if !configured || opt.pr || opt.auto_pr.as_deref() == Some("") {
+                return Err("--auto-pr requires --configured and cannot use --pr".into());
+            }
+            opt.pr = true;
+        }
+        if opt.pr && (opt.hidden_tests.is_none() || opt.apply || opt.isolate || opt.json) {
+            return Err(
+                "--pr requires --hidden-tests and cannot use --apply, --isolate or --json".into(),
+            );
+        }
+        if configured {
+            connect::load(&mut opt)?;
+        }
+        if matches!(command, "fix" | "generate" | "suggest-tests") {
             if opt.remote.is_some()
                 && (opt.model.is_none()
                     || opt.provider.is_some()
@@ -231,7 +299,7 @@ impl Options {
                 && opt.reply.is_none()
                 && opt.model.is_none()
             {
-                return Err("use --model <name> or --reply <file.json>".into());
+                return Err("use --configured, --model <name> or --reply <file.json>".into());
             }
         }
         if opt.isolate
@@ -242,7 +310,7 @@ impl Options {
                     .into(),
             );
         }
-        if command == "generate" && opt.function.is_none() {
+        if matches!(command, "generate" | "suggest-tests") && opt.function.is_none() {
             return Err("specify --function <name>".into());
         }
         if command == "serve" {
@@ -271,6 +339,15 @@ impl Options {
             return Err("replay requires --function <name> to select an editable helper".into());
         }
         Ok(opt)
+    }
+
+    fn server_args(&self, server: &mut Command) {
+        server
+            .arg("--port")
+            .arg(self.port.unwrap_or(3000).to_string());
+        if let Some(ms) = self.watch_ms {
+            server.arg("--watch-ms").arg(ms.to_string());
+        }
     }
 
     fn destination(&self) -> PathBuf {
@@ -332,6 +409,35 @@ fn cli() -> Result<ExitCode, String> {
     match command.as_str() {
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
+        "connect" => connect::execute(&args.collect::<Vec<_>>())?,
+        "alerts" => {
+            if !cfg!(any(target_os = "linux", target_os = "macos")) {
+                return Err("alerts currently require Linux or macOS".into());
+            }
+            let args: Vec<_> = args.collect();
+            let mut node =
+                testing::node_command().map_err(|_| "alerts require Node.js 22+ on PATH")?;
+            node.args([
+                "--input-type=commonjs",
+                "-e",
+                include_str!("receive.cjs"),
+                "--",
+            ]);
+            if !args.iter().any(|arg| arg == "--stdin") {
+                if let Some(token) = env::var_os("BLASTO_ALERT_TOKEN") {
+                    node.env("BLASTO_ALERT_TOKEN", token);
+                }
+            }
+            node.args(args);
+            // Keep the listener in the foreground. Stopping the CLI stops intake.
+            #[cfg(unix)]
+            {
+                use std::os::unix::process::CommandExt;
+                return Err(format!("could not start alerts: {}", node.exec()));
+            }
+            #[cfg(not(unix))]
+            return Err("alerts require a private Unix queue".into());
+        }
         "doctor" => {
             println!("{VERSION} ({}-{})", env::consts::OS, env::consts::ARCH);
             println!(
@@ -378,11 +484,12 @@ fn cli() -> Result<ExitCode, String> {
             }
             new_project(Path::new(&path))?;
         }
-        "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve" => {
+        "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
+        | "suggest-tests" => {
             let args: Vec<_> = args.collect();
             let json = matches!(
                 command.as_str(),
-                "check" | "doc" | "test" | "replay" | "generate" | "fix"
+                "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests"
             ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
@@ -418,6 +525,7 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
         _ if opt.isolate => isolate::execute(command, opt),
         "fix" => fix::execute(opt),
         "generate" => generation::execute(opt),
+        "suggest-tests" => suggest::execute(opt),
         "test" | "replay" => replay::execute(opt),
         _ => compile_and_run(command, opt),
     };
@@ -502,9 +610,8 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             fs::rename(artifact, &dest)?;
             drop(scratch);
             let mut server = Command::new(dest.canonicalize()?);
-            server
-                .arg("--port")
-                .arg(opt.port.unwrap_or(3000).to_string());
+            backend::remove_credentials(&mut server);
+            opt.server_args(&mut server);
             #[cfg(unix)]
             {
                 use std::os::unix::process::CommandExt;
@@ -520,7 +627,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             println!("Built {}", dest.display());
         }
         "run" => {
-            let status = Command::new(artifact).args(&opt.program_args).status()?;
+            let mut program = Command::new(artifact);
+            backend::remove_credentials(&mut program);
+            let status = program.args(&opt.program_args).status()?;
             if !status.success() {
                 return Ok(ExitCode::from(
                     status

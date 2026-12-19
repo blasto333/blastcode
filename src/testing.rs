@@ -4,7 +4,7 @@ use crate::frontend::Translation;
 use crate::Options;
 use std::env;
 use std::io::Read;
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -26,6 +26,12 @@ pub struct TestResult {
     pub want: String,
 }
 
+pub struct TestReport {
+    pub results: Vec<TestResult>,
+    /// One counter per helper in declaration order when coverage was requested.
+    pub calls: Option<Vec<u64>>,
+}
+
 pub fn node_command() -> Result<Command, Failure> {
     let node = env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .map(|dir| dir.join(format!("node{}", env::consts::EXE_SUFFIX)))
@@ -44,7 +50,26 @@ pub(crate) fn clear_env(cmd: &mut Command) {
     }
 }
 
-pub fn run(code: &Translation, opt: &Options) -> Result<Vec<TestResult>, Failure> {
+pub fn run(code: &Translation, opt: &Options) -> Result<TestReport, Failure> {
+    let output = run_process(code, opt)?;
+    if !output.status.success() {
+        let err = &output.stderr;
+        let detail = String::from_utf8_lossy(&err[..err.len().min(2048)]);
+        let mut message = format!("test process failed ({})", output.status);
+        if !detail.trim().is_empty() {
+            message.push_str(": ");
+            message.push_str(detail.trim());
+        }
+        return Err(Failure::new("runtime", message));
+    }
+    records(
+        &output.stdout,
+        code.tests.len(),
+        opt.coverage.then_some(code.functions.len()),
+    )
+}
+
+pub(crate) fn run_process(code: &Translation, opt: &Options) -> Result<Output, Failure> {
     if code.tests.is_empty() {
         return Err(Failure::new("no_tests", "no test cases found"));
     }
@@ -72,8 +97,7 @@ pub fn run(code: &Translation, opt: &Options) -> Result<Vec<TestResult>, Failure
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let output = execute(&mut cmd)?;
-    records(&output, code.tests.len())
+    execute(&mut cmd)
 }
 
 // Drain both pipes concurrently so a full stderr cannot stall stdout or vice versa.
@@ -92,7 +116,7 @@ pub(crate) fn read_limited(pipe: impl Read) -> Result<Vec<u8>, Failure> {
     Ok(bytes)
 }
 
-fn execute(cmd: &mut Command) -> Result<Vec<u8>, Failure> {
+fn execute(cmd: &mut Command) -> Result<Output, Failure> {
     let mut child = cmd
         .spawn()
         .map_err(|e| Failure::io(&format!("cannot start tests: {e}")))?;
@@ -114,25 +138,23 @@ fn execute(cmd: &mut Command) -> Result<Vec<u8>, Failure> {
         return Err(failure);
     };
     let reader_failed = |_| Failure::io("error collecting test output");
-    let out = stdout.join().map_err(reader_failed)??;
-    let err = stderr.join().map_err(reader_failed)??;
-    if !status.success() {
-        let detail = String::from_utf8_lossy(&err[..err.len().min(2048)]);
-        let mut message = format!("test process failed ({status})");
-        if !detail.trim().is_empty() {
-            message.push_str(": ");
-            message.push_str(detail.trim());
-        }
-        return Err(Failure::new("runtime", message));
-    }
-    Ok(out)
+    Ok(Output {
+        status,
+        stdout: stdout.join().map_err(reader_failed)??,
+        stderr: stderr.join().map_err(reader_failed)??,
+    })
 }
 
-fn records(bytes: &[u8], count: usize) -> Result<Vec<TestResult>, Failure> {
+pub(crate) fn records(
+    bytes: &[u8],
+    count: usize,
+    helpers: Option<usize>,
+) -> Result<TestReport, Failure> {
     let malformed = || Failure::io("malformed test output");
     let text = std::str::from_utf8(bytes).map_err(|_| malformed())?;
     let mut results = Vec::new();
-    for line in text.lines() {
+    let mut lines = text.lines();
+    for line in lines.by_ref().take(count) {
         let mut fields = line.split('\t');
         let index = fields.next().ok_or_else(malformed)?;
         let passed = fields
@@ -157,10 +179,25 @@ fn records(bytes: &[u8], count: usize) -> Result<Vec<TestResult>, Failure> {
             want: want.into(),
         });
     }
-    if results.len() != count || !text.ends_with('\n') {
+    let calls = if let Some(helpers) = helpers {
+        let mut fields = lines.next().ok_or_else(malformed)?.split('\t');
+        if fields.next() != Some("coverage") {
+            return Err(malformed());
+        }
+        let values = fields
+            .map(|s| s.parse::<u64>().map_err(|_| malformed()))
+            .collect::<Result<Vec<_>, _>>()?;
+        if values.len() != helpers {
+            return Err(malformed());
+        }
+        Some(values)
+    } else {
+        None
+    };
+    if results.len() != count || lines.next().is_some() || !text.ends_with('\n') {
         return Err(Failure::io("incomplete or unexpected test results"));
     }
-    Ok(results)
+    Ok(TestReport { results, calls })
 }
 
 #[cfg(test)]
@@ -169,7 +206,9 @@ mod tests {
 
     #[test]
     fn parses_debug_values_and_mismatches() {
-        let cases = records(b"0\ttrue\t1\t1\n1\tfalse\t\"a\\tb\"\t\"c\"\n", 2).unwrap();
+        let cases = records(b"0\ttrue\t1\t1\n1\tfalse\t\"a\\tb\"\t\"c\"\n", 2, None)
+            .unwrap()
+            .results;
         assert!(cases[0].passed);
         assert!(!cases[1].passed);
         assert_eq!(cases[1].got, r#""a\tb""#);
@@ -188,9 +227,27 @@ mod tests {
             "0\ttrue\t\t1\n",
             "0\ttrue\t1\t1\textra\n",
         ] {
-            assert!(records(output.as_bytes(), 1).is_err());
+            assert!(records(output.as_bytes(), 1, None).is_err());
         }
-        assert!(records(b"0\ttrue\t1\t1\n0\ttrue\t1\t1\n", 2).is_err());
-        assert!(records(b"0\ttrue\t1\t1\n", 2).is_err());
+        assert!(records(b"0\ttrue\t1\t1\n0\ttrue\t1\t1\n", 2, None).is_err());
+        assert!(records(b"0\ttrue\t1\t1\n", 2, None).is_err());
+    }
+
+    #[test]
+    fn coverage_requires_exactly_one_counter_per_helper() {
+        let sample = b"0\ttrue\t1\t1\ncoverage\t0\t3\n";
+        assert_eq!(records(sample, 1, Some(2)).unwrap().calls, Some(vec![0, 3]));
+        for count in [None, Some(1), Some(3)] {
+            assert!(records(sample, 1, count).is_err());
+        }
+        for suffix in [
+            "",
+            "other\t1\n",
+            "coverage\tbad\n",
+            "coverage\t1\ncoverage\t2\n",
+        ] {
+            let output = format!("0\ttrue\t1\t1\n{suffix}");
+            assert!(records(output.as_bytes(), 1, Some(1)).is_err());
+        }
     }
 }

@@ -1,3 +1,4 @@
+.tour:not(:target){display:none}
 .tour{display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:6%}
 .tour-intro>p{max-width:370px;margin:20px 0;font-size:17px}
 .tour-steps{display:grid;gap:3px}

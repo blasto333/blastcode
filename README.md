@@ -1,34 +1,42 @@
-<h1 align="center"><a href="https://blasto.dev/#examples"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></h1>
+<p align="center"><a href="https://blasto.dev/"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></p>
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
-  <a href="https://blasto.dev/#film">Watch the 24-second demo</a> ·
   <a href="#get-blasto">Install Blasto</a> ·
-  <a href="https://blasto.dev/docs/">Learn the language</a> ·
-  <a href="https://blasto.dev/llms.txt">Guide for coding agents</a> ·
+  <a href="https://blasto.dev/docs/">Read the docs</a> ·
+  <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a>
 </p>
 
-**Build fast apps. Spend less time fixing bugs.**
+## Build fast apps. Spend less time fixing bugs.
 
-Blasto is a new programming language. When a test fails, you can ask AI for help. Blasto tries the fix on a copy and shows you what changed. You choose whether to keep it. Your app runs on its own, even offline.
+Blasto is a programming language that lets you ask AI for help when a test fails. Blasto tries the fix on a copy and shows you exactly what changed. **You decide what ships.** Your app runs on its own, even offline.
 
-## See a fix in action
+<p align="center">
+  <a href="https://blasto.dev/#film">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="website/public/blasto-film.jpg">
+      <img src="docs/blasto-demo.webp" width="100%" alt="Three guests take their seats. AI suggests counting the guide too. Blasto tests the change and opens a draft pull request for review.">
+    </picture>
+  </a>
+</p>
 
-Imagine your ticket app saves three seats for three guests. It forgot the guide. How do you get that fourth seat back?
-
-[![Example workflow. A test finds the missing seat. The owner asks AI for help. Blasto tests the fix and opens a draft pull request. A person reviews the change before it can go live.](website/public/blasto-repair.png)](https://blasto.dev/#walkthrough)
-
-[**Walk through the fix →**](https://blasto.dev/#walkthrough) · [Try a fix offline](#test-and-replay-a-saved-repair) · [Set up Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression)
-
-A **pull request (PR)** is a proposed change on GitHub. In this example, the owner asks for help and Blasto opens a draft after the tests pass. You can read the change, ask for edits or close it. Merging puts the fix into the project. You choose when to release it.
+<p align="center">
+  <strong><a href="https://blasto.dev/#film">▶ Watch with sound · 24 seconds</a></strong> ·
+  <a href="https://github.com/blasto333/blasto/raw/refs/heads/main/website/public/blasto.mp4">Download MP4</a> ·
+  <a href="https://blasto.dev/#walkthrough">Read the steps</a>
+</p>
 
 ## Get Blasto
 
-- **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
-- **WinGet** — [Microsoft is reviewing the first submission](https://github.com/microsoft/winget-pkgs/pull/511276) for `Blasto333.Blasto`. Use the signed MSI above while you wait.
-- **Build from source · 0.3.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
-- **Package managers · 0.2.1** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These packages support the first program below.
+| Choose your setup | Where to start |
+| --- | --- |
+| Windows x64 · 0.3.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS) |
+| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once Microsoft lists Blasto, run `winget install --id Blasto333.Blasto --exact --source winget`. |
+| Package managers · 0.2.1 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
+| Source · 0.4.0 | [Build the latest preview](#install-from-source) to try [test coverage](#find-a-missing-test) and [drafts from crashes](#from-a-crash-to-a-draft-pr). |
+
+Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation.
 
 ## Run a single file
 
@@ -51,7 +59,7 @@ Hello, Blasto!
 Install [Rust 1.88 or newer](https://rustup.rs/) and your [system build tools](#choose-your-development-tools). Keep them installed so Blasto can compile your programs.
 
 ```sh
-cargo install blasto@0.2.1 --locked
+cargo install blasto --locked
 blasto doctor
 ```
 
@@ -67,10 +75,10 @@ Blasto runs `src/main.blasto` and prints `Hello, Blasto!`.
 
 ## Install with npm or Homebrew
 
-**[npm](https://www.npmjs.com/package/blasto/v/0.2.1)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
+**[npm](https://www.npmjs.com/package/blasto)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
 
 ```sh
-npm install --global blasto@0.2.1
+npm install --global blasto
 blasto doctor
 ```
 
@@ -87,13 +95,13 @@ blasto doctor
 The [Docker image](https://hub.docker.com/r/blasto333/blasto) includes the compiler and build tools for Linux amd64 and arm64.
 
 ```sh
-docker run --rm --network none blasto333/blasto:0.2.1 doctor
+docker run --rm --network none blasto333/blasto:latest doctor
 ```
 
 In a Linux or macOS shell, run the [hello program](#run-a-single-file) from the folder containing `main.blasto`. Docker gives the compiler read-only access to that folder.
 
 ```sh
-docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:0.2.1 main.blasto
+docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:latest main.blasto
 ```
 
 ## Build and inspect
@@ -110,14 +118,14 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-**The examples below use a 0.3.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+**The examples below use a 0.4.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
 target/release/blasto --version
 ```
 
-Expect `blasto 0.3.0`. On Windows use `target/release/blasto.exe`.
+Expect `blasto 0.4.0`. On Windows use `target/release/blasto.exe`.
 
 ### Choose your development tools
 
@@ -141,6 +149,27 @@ target/release/blasto import php examples/migration/add.php
 
 The command prints editable Blasto code. The [comparison](examples/migration/) checks that PHP, native Blasto and WebAssembly agree on 606 prices. Importing a whole PHP application is outside this preview.
 
+## From a crash to a draft PR
+
+Imagine your app crashes when staff arrive before the first guest. In the **0.4.0 source preview**, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
+
+Use `--pr` to confirm before sharing a fix. Choose `--auto-pr OWNER/REPO` to allow one attempt for that version of your code. Both modes leave your local file alone. The model request comes before the GitHub confirmation. You control merging and deployment.
+
+You can also [reproduce the missing seat from a browser test](examples/browser-repair/) or [set up repairs in GitHub Actions](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression). For a running app, [collect small alerts](examples/alerts/) on a separate machine. You can [read filtered cloud logs](examples/alerts/CLOUD.md) and [preview one queued crash](examples/alerts/QUEUE.md) without starting AI.
+
+## Find a missing test
+
+The [ticket example](examples/tickets.blasto) checks two groups. Both include staff. What happens when two guests arrive without any staff?
+
+**Build the latest checkout for these commands.** They were added after 0.3.0. Check that `target/release/blasto --help` lists `suggest-tests`. The second command needs Node.js 22+.
+
+```sh
+target/release/blasto test examples/tickets.blasto --coverage
+target/release/blasto suggest-tests examples/tickets.blasto --function seats --json
+```
+
+The first command shows that the tests called `seats`. They still missed the group without staff. The second prints a request you can use to [try new inputs](docs/language/fix.md#find-a-missing-test). Both commands work offline. Add `--model` with a model name to ask AI for ideas. You choose the expected answer and add the test yourself.
+
 ## Test and replay a saved repair
 
 **New in the source checkout after 0.3.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
@@ -162,7 +191,7 @@ To ask a **local model**, use the same tools and start [Ollama](https://ollama.c
 target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 ```
 
-To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the [hosted model guide](docs/language/fix.md#use-a-hosted-model). The source preview requires an explicit `--remote` choice and the provider’s API key. Selected code and examples leave your machine. API charges may apply. Add `--hidden-tests examples/repair/cart.tests` to keep a fourth example out of the request.
+To use **OpenAI, Anthropic or Google Gemini** without a local server, follow the [hosted model guide](docs/language/fix.md#use-a-hosted-model). Choose `--remote` or use a [saved hosted model](docs/language/connect.md) with `--configured`. Both need the provider’s API key. Selected code and examples leave your machine. API charges may apply. Add `--hidden-tests examples/repair/cart.tests` to keep a fourth example out of the request.
 
 Blasto runs the tests first. It checks the proposed change by running all three tests again, once as a native program and once in WebAssembly using WASI. The saved reply changes `price + quantity` to `price * quantity`. A live model may suggest something different.
 

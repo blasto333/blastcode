@@ -4,6 +4,26 @@ Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/wo
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
+## Prepare 0.4.0
+
+1. Check that `Cargo.toml` and `Cargo.lock` both say `0.4.0`. Rehearse `all` from the reviewed commit on `main`.
+2. For a staged release, publish `github` first to include Linux, macOS and signed Windows downloads. Verify the four downloads against `SHA256SUMS`. Choosing `windows` alone uses the same tag and leaves out Linux and macOS.
+3. Publish `crates`, `npm`, `docker` and `homebrew` from the same commit. Check each registry independently. The Homebrew change reaches users after the tap PR merges.
+4. Run `winget` against the public signed installer. If the first Blasto package is still under review, the workflow links to the open PR and defers submission. Once Microsoft resolves it, review the outcome and rerun only `winget` for `0.4.0`. Confirm which version the catalog lists before announcing availability.
+5. Update installation instructions for verified channels and run `website` last. In an `all` run the website can deploy while the packages are still building.
+
+## Check the Windows installation
+
+While [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276), use the [signed 0.3.0 MSI for Windows x64](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi). Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
+
+**Only after the catalog lists Blasto**, test installation in PowerShell on a clean Windows x64 machine.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+Open a new terminal and compare `blasto --version` with the catalog version.
+
 ## One-time setup and release behavior
 
 | Channel | Setup | What a publish run does |
@@ -61,7 +81,7 @@ Review platform test results and provenance before publishing. The basic build p
 
 ## Publish to crates.io
 
-The crate includes the compiler, CLI tests, two examples, lockfile, README and MIT license. Confirm the Cargo version is unused on crates.io. Run these checks from a clean release checkout.
+The crate includes the compiler, language guide, CLI tests, examples, lockfile, README and MIT license. Confirm the Cargo version is unused on crates.io. Run these checks from a clean release checkout.
 
 ```sh
 cargo test --locked
@@ -71,4 +91,4 @@ cargo publish --locked --dry-run
 
 For the first release, sign in to crates.io and verify an email address. Use a short-lived token with permission to publish new crates. Store it as the GitHub Actions repository secret `CARGO_REGISTRY_TOKEN`. For an existing crate, restrict the token to publishing updates to `blasto`. Select `crates` and check **Publish** in the release workflow. The publishing job receives the credential only after verification. Remove the temporary secret and revoke the token after the release.
 
-Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. Verify the published crate in a clean directory using `cargo install --locked blasto --version 0.2.1`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
+Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.4.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.4.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.

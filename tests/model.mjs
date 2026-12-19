@@ -18,6 +18,8 @@ const generate = {
   expression: '?body', examples: [{ line: 5, expr: 'quote(25, 4)', want: '100' }]
 }
 const model = 'qwen2.5-coder:7b'
+const suggest = { schema: 1, id: 'due.inputs', rev: repair.rev, signature: repair.signature }
+const inputs = ['10, 0', '19, 50']
 const fix = 'checked_u32((u64(cents) * (100 - u64(pct))) / 100)'
 const fill = 'u64(cents) * u64(units)'
 const message = replace => ({ role: 'assistant', content: JSON.stringify({ replace }) })
@@ -82,7 +84,8 @@ async function run({ args = ['ollama', model], input = repair, response = ollama
     assert.ok(!options.body.includes(rev))
     assert.ok(!options.body.includes(id))
   }
-  assert.deepEqual(JSON.parse(stdout), { id, rev, replace: input.failure ? fix : fill })
+  assert.deepEqual(JSON.parse(stdout), input === suggest ? { id, rev, inputs } :
+    { id, rev, replace: input.failure ? fix : fill })
   return { url, body, headers }
 }
 
@@ -108,6 +111,8 @@ for (const input of [
   { ...repair, schema: true }, { ...repair, id: 'other.body' }, { ...repair, rev: 'a' },
   { ...repair, line: 0 }, { ...repair, signature: 'fn due() -> u32' }, { ...repair, failure: {} },
   { ...repair, expression: 'π'.repeat(33000) }, { ...repair, expression: '"'.repeat(20000) },
+  { ...suggest, examples: [] }, { ...suggest, id: 'other.inputs' },
+  { ...suggest, signature: 'fn due(// PRIVATE\ncents: u32) -> u32 !pure' },
   { ...repair, examples: [] }, { ...generate, examples: [] }, { ...generate, examples: [{}] }
 ]) await run({ input, fails: 'before' })
 
@@ -198,6 +203,18 @@ const providers = [
 for (const provider of providers) {
   const { args, answer, auth, invalid, payload } = provider
   const config = { args, key: fakeKey }
+  const testRequest = await run({ ...config, input: suggest, response: answer(JSON.stringify({ inputs })) })
+  const body = testRequest.body
+  const sent = body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text
+  assert.deepEqual(JSON.parse(sent), { signature: suggest.signature })
+  assert.match(body.instructions ?? body.system ?? body.systemInstruction.parts[0].text, /"inputs"/)
+  if (args[0] === 'remote-openai') {
+    assert.deepEqual(body.text.format.schema, { type: 'object', additionalProperties: false,
+      properties: { inputs: { type: 'array', items: { type: 'string' } } }, required: ['inputs'] })
+  }
+  for (const reply of [{ replace: '7' }, { inputs, want: '7' }, { inputs: [] }, { inputs: [1] }]) {
+    await run({ ...config, input: suggest, response: answer(JSON.stringify(reply)), fails: 'after' })
+  }
   for (const input of [repair, generate]) {
     const { schema, id, rev, line, ...context } = input
     const response = answer(message(input === repair ? fix : fill).content)
