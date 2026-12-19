@@ -159,6 +159,28 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
 }
 
 #[test]
+fn test_ranges_type_check_every_input_and_expected_answer() {
+    let work = Work::new();
+    let file = "ranges.blasto";
+    let source = "fn value(n:u8) -> u8 !pure { n }\n\
+                  test for n in 254..256 { value(n) == n }\nfn main() {}";
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
+    for bad in [
+        source.replace("254..256", "255..257"),
+        source.replace("== n", "== true"),
+        source.replace("value(n)", "value(n, 0)"),
+    ] {
+        fs::write(work.0.join(file), bad).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(!result.status.success());
+        let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(error["code"], "compile", "{error}");
+        assert_eq!(error["line"], 2, "{error}");
+    }
+}
+
+#[test]
 fn boolean_operators_short_circuit_and_preserve_test_boundaries() {
     let work = Work::new();
     let file = "logic.blasto";

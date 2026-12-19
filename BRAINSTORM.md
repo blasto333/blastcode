@@ -64,6 +64,12 @@ A good agent feature should also be useful to someone working without AI.
 | Can I trust the example? | Run an explicitly marked example in the docs as a test. | Ordinary prose stays data. Documentation should never quietly issue commands. |
 | Can it be faster? | Compare two correct solutions on the same workload and machine. | Report compile time, execution, memory and model cost separately. An example target is a goal until measured. |
 
+### What we learned from Rattle
+
+In [Rattle’s list example](https://github.com/anthropics/rattle#overview), the caller proves an item exists before reading it. The [research project](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) spells out what it trusts. The useful question for Blasto is which promise a suggested fix has to keep.
+
+Our [empty-cart rule](docs/language/syntax.md#test-a-rule-across-several-prices) now lives next to the code in the source preview. A person chooses the prices and the answer. A model can suggest a new calculation. It cannot change that rule through the repair command. Blasto reports each failing price. Passing every selected price leaves other prices open.
+
 ### Two passing fixes, one missing rule
 
 A tour has one guide. Today we only test bookings with one or more guests. Two fixes pass. One always counts the guide. The other counts the guide only if a guest booked.

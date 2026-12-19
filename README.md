@@ -27,6 +27,18 @@ Blasto is a programming language that lets you ask AI for help when a test fails
   <a href="https://blasto.dev/#walkthrough">Read the steps</a>
 </p>
 
+## Blasto vs. Rattle
+
+**An empty cart should cost $0.** [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview) lets you prove a rule like that for every allowed input under stated assumptions. Blasto tests the inputs you choose and blocks an AI fix if any fail.
+
+In the [Blasto source preview](docs/language/syntax.md#test-a-rule-across-several-prices) after 0.4.0, this rule checks every whole-dollar price from $0 through $15.
+
+```text
+test for price in 0..16 { total(price, 0) == 0 }
+```
+
+[Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
 ## Get Blasto
 
 | Choose your setup | Where to start |

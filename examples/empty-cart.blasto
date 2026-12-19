@@ -1,0 +1,13 @@
+/// A cart with no items costs nothing.
+fn total(price: u32, quantity: u32) -> u32 !pure {
+    price * quantity
+}
+
+test total(2, 2) == 4
+test for price in 0..16 {
+    total(price, 0) == 0
+}
+
+fn main() {
+    print(total(5, 0))
+}

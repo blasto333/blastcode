@@ -111,6 +111,13 @@ try {
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
+  for (const text of ["Blasto vs. Rattle", "https://github.com/anthropics/rattle#overview"]) {
+    assert.ok(rendered.includes(text) && read("README.md").includes(text));
+  }
+  for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix"]) {
+    assert.ok(rendered.includes('href="/docs/#' + section + '"'));
+    assert.ok(full.toLowerCase().replaceAll(" ", "-").includes("##-" + section + "\n"));
+  }
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
@@ -164,6 +171,14 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/menu.blasto")), "Keep the menu guide in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/first-item.blasto")), "Keep the damaged list example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/remove-item.blasto")), "Keep the failed edit example in sync");
+  const emptyCart = read("examples/empty-cart.blasto");
+  assert.ok(programs.some(([, code]) => code === emptyCart), "Keep the range example in sync");
+  assert.ok(blasto("--help").includes("test for price in 0..16"));
+  assert.ok(asset("llms.txt").includes("examples/empty-cart.blasto"));
+  writeFileSync(join(cwd, "empty-cart.blasto"), emptyCart);
+  for (const flags of [[], ["--target", "wasm32-wasip1"]]) {
+    assert.equal(blasto("test", "empty-cart.blasto", ...flags), "17 passed, 0 failed\n");
+  }
   const checkList = ["run", join(root, "examples/check-list.blasto"), "--save-as", "checked.json"];
   const broken = spawnSync(compiler, checkList, { ...options, input: "[" });
   assert.equal(broken.status, 1);

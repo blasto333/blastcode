@@ -16,6 +16,8 @@ Add `--hidden-tests examples/repair/cart.tests` for a fourth cart. Check the [ho
 
 For a fresh local suggestion, start Ollama and replace `--reply examples/repair/cart-reply.json` with `--model` and the name of an installed model. Blasto only asks the model if a test fails. Add `--apply` to save a passing change and keep a backup. See the [walkthrough](../../docs/language/fix.md) and [agent reply format](../../docs/language/repair.md).
 
+After 0.4.0, the [empty cart](../empty-cart.blasto) checks a rule across 16 prices. See [how a rule protects a fix](../../docs/language/fix.md#keep-a-rule-during-a-fix). Leave the original cart alone so its saved reply still matches.
+
 ## Regression tests
 
 [price.blasto](price.blasto) and [reply.json](reply.json) cover a separate rounding issue. `node tests/repair.mjs target/release/blasto` checks rejected suggestions and 606 pricing cases. Run tests only with trusted sources and tools.

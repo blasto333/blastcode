@@ -6,6 +6,7 @@ mod growable;
 mod guards;
 mod loops;
 mod records;
+mod test_ranges;
 
 use crate::error_help::Hint;
 use crate::web::Route;
@@ -278,11 +279,22 @@ fn generate_with_text(
         "#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]",
     );
     let mut comparisons = Vec::new();
+    let mut remaining = test_ranges::CASE_BUDGET;
     while !parser.rest.is_empty() {
         let line = parser.line();
         if parser.at_word("record") {
             parser.record(&mut output, doc_tests)?;
         } else if parser.take("test") {
+            if parser.starts_test_range() {
+                parser.test_range(
+                    line,
+                    &mut remaining,
+                    &mut output,
+                    &mut comparisons,
+                    doc_tests,
+                )?;
+                continue;
+            }
             let start = parser.offset();
             // At test scope the only bare == separates the actual and expected
             // expressions. Inside parentheses, calls and branches it compares.

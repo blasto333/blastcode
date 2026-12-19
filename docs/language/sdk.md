@@ -29,6 +29,10 @@ Hello, Blasto!
 4
 ```
 
+## Check a rule offline
+
+If `./bin/blasto --help` lists `test for`, run `./bin/blasto test examples/empty-cart.blasto`. One example plus [a range of 16 prices](https://blasto.dev/docs/#test-a-rule-across-several-prices) gives 17 passes. The native tests need no model, Node.js or internet connection.
+
 ## Edit a list offline
 
 In the latest development kit after 0.4.0, [try to remove a missing item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.

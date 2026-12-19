@@ -17,6 +17,8 @@ Four seats are free. A group of three fits, so the program prints `Alex`. Change
 3. For trusted files with tests, run `./bin/blasto test examples/gate.blasto --json`. Require exit status 0 and `ok: true` for both checks.
 4. Build a standalone program with `./bin/blasto build examples/gate.blasto --release -o ./gate`. Run `./gate Alex 4 3` to check the result.
 
+Run `./bin/blasto test examples/empty-cart.blasto` to check a rule across 16 prices and one ordinary case. Expect 17 passes. Keep rules intact when editing the calculation. A passing range covers only the selected values.
+
 To import a PHP addition function, run `./bin/blasto import php examples/migration/add.php`. Review the printed code before saving it to a new file. The importer reads PHP as text and needs no PHP installation. See `docs/language/migration.md`.
 
 ## Build a local Worker

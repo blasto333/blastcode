@@ -67,6 +67,14 @@ Look for `"tests":3` and `"hidden_tests":1`. You can add the same `--hidden-test
 
 Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each input and expected answer must be a literal. A malformed file returns `hidden_tests`. A failed extra check returns `hidden_regression` without revealing its values. If only the extra tests fail, Blasto leaves the program unchanged and makes no model call.
 
+## Keep a rule during a fix
+
+**Source preview after 0.4.0.** An empty cart should always cost $0. Add `test for price in 0..16 { total(price, 0) == 0 }` to a program with a `total` helper. See the [complete example](https://blasto.dev/docs/#test-a-rule-across-several-prices). The range checks prices from $0 through $15.
+
+- Blasto runs each case on native and WebAssembly when checking a fix. If a case fails, the suggestion cannot be saved or turned into a draft PR. A passing suggestion still needs your review.
+- A model can see a failing public example. To keep a rule local, put it in your `--hidden-tests` file. The public and private ranges together can create up to 256 cases. Only a failure in the program’s public tests can start a model request.
+- A saved reply must match the exact source. Adding a rule to the program changes that revision. Keep the original cart example unchanged to try its saved reply.
+
 ## Fix a bug with a local model
 
 Start [Ollama](https://ollama.com/) with a model you have installed locally. This example uses `qwen2.5-coder:7b`. Substitute your local model name if needed.
