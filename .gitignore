@@ -4,6 +4,7 @@
 __pycache__/
 node_modules/
 /.wix/
+/website/public/index.html
 /website/public/demos/
 /website/.wrangler/
 /.wrangler/

@@ -98,6 +98,9 @@ try {
   const args = '-9223372036854775808, "a, // b", true'
   const raw = JSON.stringify({ id, rev: context.rev, inputs: [args] })
   assert.deepEqual((await run(offline, { code: mixed, raw })).suggestions, ['test seats(' + args + ') == ?'])
+  const text = mixed.replace('{ s }', '{ text.trim(s) }')
+  const textReply = JSON.stringify({ id, rev: (await run([], {code: text})).rev, inputs: [args] })
+  assert.deepEqual((await run(offline, {code: text, raw: textReply})).suggestions, ['test seats(' + args + ') == ?'])
   for (const extra of [['--apply'], ['--isolate'], ['--hidden-tests', 'example.blasto'],
     [...offline, '--model', 'test'], ['--remote', 'openai'], ['--port', '1234']]) {
     await run(extra, { error: 'usage' })

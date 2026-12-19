@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod backend;
+mod builtins;
 mod connect;
 mod diff;
 mod documentation;
@@ -11,7 +12,10 @@ mod frontend;
 mod generation;
 mod hidden;
 mod hotfix;
+mod import;
+mod import_expr;
 mod import_php;
+mod import_stmt;
 mod isolate;
 mod json;
 mod replay;
@@ -45,7 +49,8 @@ Usage:
   blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]
   blasto doctor                            Check the native compiler and linker
   blasto doctor --target=cloudflare-workers <file.blasto> [--json]
-  blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
+  blasto import php <file.php> [--list | --function name] [--json]
+    List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
   blasto doc [file] --affected name [--json]  Find callers and tests that may use a function
@@ -62,6 +67,7 @@ Usage:
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
+  blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
@@ -461,6 +467,11 @@ fn cli() -> Result<ExitCode, String> {
         _ => args.next().unwrap_or_else(|| "--help".into()),
     };
     match command.as_str() {
+        "--licenses" => print!(
+            "{}\n{}",
+            include_str!("../LICENSE"),
+            include_str!("../THIRD_PARTY_NOTICES.txt")
+        ),
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
         "diff" => return diff::execute(args.collect()),
@@ -501,37 +512,7 @@ fn cli() -> Result<ExitCode, String> {
             );
             backend::doctor()?;
         }
-        "import" => {
-            let mut values: Vec<_> = args.collect();
-            let json = values.last().is_some_and(|arg| arg == "--json");
-            if json {
-                values.pop();
-            }
-            let result = match values.as_slice() {
-                [lang, file] if lang == "php" && file.ends_with(".php") => {
-                    convert_php(Path::new(file))
-                }
-                _ => Err(backend::Failure::new(
-                    "usage",
-                    "usage: blasto import php <file.php> [--json]",
-                )),
-            };
-            match result {
-                Ok(source) if json => println!(
-                    r#"{{"ok":true,"schema":"blasto.import.v1","language":"php","source":{}}}"#,
-                    backend::quoted(&source)
-                ),
-                Ok(source) => print!("{source}"),
-                Err(error) => {
-                    let file = Path::new(values.get(1).map(String::as_str).unwrap_or(""));
-                    if json {
-                        println!("{}", error.json(file));
-                        return Ok(ExitCode::FAILURE);
-                    }
-                    return Err(error.display(file));
-                }
-            }
-        }
+        "import" => return import::execute(args.collect()),
         "new" => {
             let path = args.next().ok_or("usage: blasto new <directory>")?;
             if args.next().is_some() {
@@ -584,17 +565,6 @@ fn cli() -> Result<ExitCode, String> {
         }
     }
     Ok(ExitCode::SUCCESS)
-}
-
-fn convert_php(file: &Path) -> Result<String, backend::Failure> {
-    // Read as data. Neither the PHP nor the translated program is executed.
-    let source = fs::read_to_string(file)?;
-    let output =
-        import_php::convert(&source).map_err(|error| backend::Failure::new("import", error))?;
-    let code = frontend::translate(&output)?;
-    let scratch = Scratch::new(&env::temp_dir())?;
-    compile(&scratch, &code, &Options::default(), true)?;
-    Ok(output)
 }
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {

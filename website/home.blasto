@@ -1,4 +1,28 @@
-<!doctype html>
+// Run this file with the development compiler to print the whole page.
+fn main() {
+    // Update each version only when that download is available.
+    let github = "0.4.0";
+    let cargo = "0.4.0";
+    let npm = "0.4.0";
+    let homebrew = "0.4.0";
+    let docker = "0.4.0";
+
+    print(page_head());
+    print(header());
+    print("  <main>");
+    print(hero());
+    print(walkthrough());
+    print(examples());
+    print(repair());
+    print(hosted_models());
+    print(server());
+    print(install(github, cargo, npm, homebrew, docker));
+    print("  </main>");
+    print(footer())
+}
+
+fn page_head() -> str {
+    """<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -25,23 +49,48 @@
   <script type="module" src="/walkthrough.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
-<body>
-  <header class="wrap">
+<body>"""
+}
+
+fn external_arrow() -> str {
+    """<svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg>"""
+}
+
+// Links use fixed destinations in this file. Escape both attributes and labels.
+fn nav_link(destination: str, label: str) -> str {
+    text.join([
+        "      <a href=\"", html.escape(destination), "\">",
+        html.escape(label), "</a>\n"
+    ])
+}
+
+test nav_link("/docs/", "Q&A") == "      <a href=\"/docs/\">Q&amp;A</a>\n"
+test html.escape("<b>") == "&lt;b&gt;"
+
+fn header() -> str {
+    text.join([
+        """  <header class="wrap">
     <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
     <nav aria-label="Main">
-      <a href="#examples">Examples</a>
-      <a href="/docs/">Docs</a>
-      <a href="#repair">Repair</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/blasto333/blasto/blob/main/PLAN.md">Roadmap</a>
-    </nav>
+""",
+        nav_link("#examples", "Examples"),
+        nav_link("/docs/", "Docs"),
+        nav_link("#repair", "Repair"),
+        nav_link("#install", "Install"),
+        nav_link("https://github.com/blasto333/blasto/blob/main/PLAN.md", "Roadmap"),
+        """    </nav>
     <a class="git" href="https://github.com/blasto333/blasto">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
-      GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+      GitHub <span aria-hidden="true">""",
+        external_arrow(),
+        """</span>
     </a>
-  </header>
-  <main>
-    <section class="wrap hero" aria-labelledby="title">
+  </header>"""
+    ])
+}
+
+fn hero() -> str {
+    """    <section class="wrap hero" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
         <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
@@ -59,19 +108,33 @@
         <figcaption><span>Demo · 24 sec</span><a href="#walkthrough">Read the steps <span aria-hidden="true">↓</span></a></figcaption>
         <span id="film-description" hidden>Music and sound effects accompany a ticket app that misses the guide's seat. AI suggests adding staff to the count. Blasto tests the change and opens a draft on GitHub. A person reviews it and decides what to release.</span>
       </figure>
-    </section>
-    <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
+    </section>"""
+}
+
+fn step(number: str, panel: str, label: str) -> str {
+    let selected = if number == "1" { "true" } else { "false" };
+    text.join([
+        "          <button type=\"button\" aria-pressed=\"", selected,
+        "\" aria-controls=\"", html.escape(panel), "\"><b>", html.escape(number),
+        "</b> ", html.escape(label), "</button>\n"
+    ])
+}
+
+fn walkthrough() -> str {
+    text.join([
+        """    <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
       <div class="tour-intro">
         <a class="textlink" href="#film">↑ Back to the video</a>
         <h2 id="tour-title">One missing seat.<br>One simple fix.</h2>
         <p>Three guests book a tour. The app saves three seats. Where does the guide sit?</p>
         <div class="tour-steps" role="group" aria-label="Choose a step">
-          <button type="button" aria-pressed="true" aria-controls="seat-count"><b>1</b> Spot the bug</button>
-          <button type="button" aria-pressed="false" aria-controls="seat-request"><b>2</b> Ask AI for help</button>
-          <button type="button" aria-pressed="false" aria-controls="seat-check"><b>3</b> Test the fix</button>
-          <button type="button" aria-pressed="false" aria-controls="seat-pr"><b>4</b> Open a draft PR</button>
-          <button type="button" aria-pressed="false" aria-controls="seat-review"><b>5</b> Review and release</button>
-        </div>
+""",
+        step("1", "seat-count", "Spot the bug"),
+        step("2", "seat-request", "Ask AI for help"),
+        step("3", "seat-check", "Test the fix"),
+        step("4", "seat-pr", "Open a draft PR"),
+        step("5", "seat-review", "Review and release"),
+        """        </div>
       </div>
       <div>
         <div class="tour-window">
@@ -122,11 +185,15 @@
             <button type="button" id="next-step">Next →</button>
           </div>
         </div>
-        <p class="tour-note">This example uses a saved fix. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test (latest source only)</a></p>
+        <p class="tour-note">This example uses a saved fix. <a href="/docs/#send-a-fix-for-review-on-github">How Auto PR works</a> · <a href="/docs/#find-a-missing-test">Find a missing test</a></p>
         <p class="tour-note">In Blasto 0.4.0, <a href="/docs/#connect-ai-and-open-a-draft-pr">connect AI and GitHub</a> to open a draft when a test repeats a crash. <a href="/docs/#check-a-browser-failure">Try the missing seat in a browser test</a> or <a href="/docs/#spot-a-server-problem">save a server alert for review</a>.</p>
       </div>
-    </section>
-    <section class="wrap block" id="examples" aria-labelledby="ex-title">
+    </section>"""
+    ])
+}
+
+fn examples() -> str {
+    """    <section class="wrap block" id="examples" aria-labelledby="ex-title">
       <div class="section-heading">
         <div>
           <div class="eyebrow"><b>01</b> / Examples</div>
@@ -171,8 +238,11 @@
         </div>
       </form>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
-    </section>
-    <section class="wrap block split" id="repair" aria-labelledby="repair-title">
+    </section>"""
+}
+
+fn repair() -> str {
+    """    <section class="wrap block split" id="repair" aria-labelledby="repair-title">
       <div>
         <div class="eyebrow"><b>02</b> / AI repair</div>
         <h2 id="repair-title">From a failing test to a fix.</h2>
@@ -205,8 +275,23 @@
         <pre id="replay" tabindex="0">./target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json</pre>
         <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
-    </section>
-    <section class="wrap block split" id="hosted" aria-labelledby="hosted-title">
+    </section>"""
+}
+
+fn provider(name: str, key_name: str, flag: str) -> str {
+    let expanded = if flag == "openai" { " open" } else { "" };
+    text.join([
+        "          <details name=\"provider\"", expanded, ">\n",
+        "            <summary>", html.escape(name), " <small>", html.escape(key_name), "</small></summary>\n",
+        "            <pre tabindex=\"0\">./target/release/blasto fix examples/cart.blasto --remote ",
+        html.escape(flag), " --model MODEL_ID</pre>\n",
+        "          </details>\n"
+    ])
+}
+
+fn hosted_models() -> str {
+    text.join([
+        """    <section class="wrap block split" id="hosted" aria-labelledby="hosted-title">
       <div>
         <div class="eyebrow"><b>03</b> / Model options</div>
         <h2 id="hosted-title">Choose a hosted model.</h2>
@@ -217,24 +302,20 @@
       </div>
       <div class="commands">
         <div class="methods">
-          <details name="provider" open>
-            <summary>OpenAI <small>OPENAI_API_KEY</small></summary>
-            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote openai --model MODEL_ID</pre>
-          </details>
-          <details name="provider">
-            <summary>Anthropic <small>ANTHROPIC_API_KEY</small></summary>
-            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote anthropic --model MODEL_ID</pre>
-          </details>
-          <details name="provider">
-            <summary>Google Gemini <small>GEMINI_API_KEY</small></summary>
-            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote gemini --model MODEL_ID</pre>
-          </details>
-        </div>
+""",
+        provider("OpenAI", "OPENAI_API_KEY", "openai"),
+        provider("Anthropic", "ANTHROPIC_API_KEY", "anthropic"),
+        provider("Google Gemini", "GEMINI_API_KEY", "gemini"),
+        """        </div>
         <p>Set the selected environment variable to your API key. Replace <code>MODEL_ID</code> with your model’s ID.</p>
         <p>Use <code>--hidden-tests</code> to keep extra tests private.</p>
       </div>
-    </section>
-    <section class="wrap block split" id="server" aria-labelledby="server-title">
+    </section>"""
+    ])
+}
+
+fn server() -> str {
+    """    <section class="wrap block split" id="server" aria-labelledby="server-title">
       <div>
         <div class="eyebrow"><b>04</b> / Web servers</div>
         <h2 id="server-title">One file. A working API.</h2>
@@ -250,63 +331,137 @@
         <p>With Blasto 0.4.0 you can <a href="https://github.com/blasto333/blasto/tree/main/examples/alerts">collect alerts</a> from OpenTelemetry, New Relic or Datadog on a separate machine. <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/CLOUD.md">Read filtered cloud logs</a> or <a href="https://github.com/blasto333/blasto/blob/main/examples/alerts/QUEUE.md">preview one crash</a> without calling AI.</p>
         <p>Open <code>http://127.0.0.1:3000/</code> on your machine. Expect <code>{"message":"Hello, Blasto!"}</code>. The first build downloads the Rust web libraries.</p>
       </div>
-    </section>
-    <section class="wrap block split" id="install" aria-labelledby="install-title">
-      <div>
-        <div class="eyebrow"><b>05</b> / Get started</div>
-        <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>Windows x64 · v0.4.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi">Signed MSI</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip">Compiler ZIP</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS">Checksums</a></p>
-        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK.</p>
-        <p><strong>More downloads · v0.4.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-linux-x64.tar.gz">Linux x64</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-darwin-arm64.tar.gz">Mac with Apple silicon</a> · <a href="https://github.com/blasto333/blasto#install-from-source">Source</a></p>
-        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
-        <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
-        <a class="textlink" href="https://github.com/blasto333/blasto#get-blasto">Read the installation guide <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      </div>
-      <div class="commands methods">
-        <details name="method">
-          <summary>WinGet <small>Windows · in review</small></summary>
-          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once it appears in the catalog, run this in PowerShell.</p>
-          <div class="pane-head"><span>Windows x64</span><button data-copy="winget">Copy command</button></div>
-          <pre id="winget" tabindex="0">winget install --id Blasto333.Blasto --exact --source winget</pre>
-        </details>
-        <details name="method" open>
-          <summary>Cargo <small>v0.4.0</small></summary>
-          <div class="pane-head"><a href="https://crates.io/crates/blasto">crates.io <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="setup">Copy commands</button></div>
-          <pre id="setup" tabindex="0">cargo install blasto@0.4.0 --locked
+    </section>"""
+}
+
+fn download(version: str, file: str, label: str) -> str {
+    text.join([
+        "<a href=\"https://github.com/blasto333/blasto/releases/download/v",
+        html.escape(version), "/", html.escape(file), "\">", html.escape(label), "</a>"
+    ])
+}
+
+fn downloads(version: str) -> str {
+    let msi = text.join(["Blasto-", version, "-x64.msi"]);
+    let zip = text.join(["blasto-", version, "-win32-x64.zip"]);
+    let linux = text.join(["blasto-", version, "-linux-x64.tar.gz"]);
+    let mac = text.join(["blasto-", version, "-darwin-arm64.tar.gz"]);
+    text.join([
+        "        <p><strong>Windows x64 · v", html.escape(version), "</strong><br>",
+        download(version, msi, "Signed MSI"), " · ",
+        download(version, zip, "Compiler ZIP"), " · ",
+        download(version, "SHA256SUMS", "Checksums"), "</p>\n",
+        "        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK.</p>\n",
+        "        <p><strong>More downloads · v", html.escape(version), "</strong><br>",
+        download(version, linux, "Linux x64"), " · ",
+        download(version, mac, "Mac with Apple silicon"), " · ",
+        "<a href=\"https://github.com/blasto333/blasto#install-from-source\">Source</a></p>\n"
+    ])
+}
+
+fn package_title(name: str, version: str) -> str {
+    text.join([
+        "          <summary>", html.escape(name), " <small>v",
+        html.escape(version), "</small></summary>\n"
+    ])
+}
+
+// The copy button and its command share one ID.
+fn commands(id: str, label: str, url: str, script: str, multiple: bool) -> str {
+    let title = if url == "" {
+        text.join(["<span>", html.escape(label), "</span>"])
+    } else {
+        text.join(["<a href=\"", html.escape(url), "\">", html.escape(label), " ", external_arrow(), "</a>"])
+    };
+    let action = if multiple { "Copy commands" } else { "Copy command" };
+    text.join([
+        "          <div class=\"pane-head\">", title,
+        "<button data-copy=\"", html.escape(id), "\">", action, "</button></div>\n",
+        "          <pre id=\"", html.escape(id), "\" tabindex=\"0\">", html.escape(script), "</pre>\n"
+    ])
+}
+
+fn install_commands(cargo: str, npm: str, homebrew: str, docker: str) -> str {
+    let winget = "winget install --id Blasto333.Blasto --exact --source winget";
+    let cargo_setup = text.join(["cargo install blasto@", cargo, """ --locked
 blasto doctor
 blasto new hello
 cd hello
-blasto run</pre>
-        </details>
-        <details name="method">
-          <summary>npm <small>v0.4.0</small></summary>
-          <div class="pane-head"><a href="https://www.npmjs.com/package/blasto">npm registry <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="npm">Copy commands</button></div>
-          <pre id="npm" tabindex="0">npm install --global blasto@0.4.0
+blasto run"""]);
+    let npm_setup = text.join(["npm install --global blasto@", npm, """
 blasto doctor
 blasto new hello
-blasto hello/src/main.blasto</pre>
-          <p>Use Node.js 22+ on Linux x64 (glibc), Apple Silicon or Windows x64. For a standalone file, run <code>blasto main.blasto</code> from its folder.</p>
-        </details>
-        <details name="method">
-          <summary>Homebrew <small>v0.4.0</small></summary>
-          <div class="pane-head"><span>macOS or Linux</span><button data-copy="brew">Copy commands</button></div>
-          <pre id="brew" tabindex="0">brew tap blasto333/tap https://github.com/blasto333/blasto.git
+blasto hello/src/main.blasto"""]);
+    let brew_setup = """brew tap blasto333/tap https://github.com/blasto333/blasto.git
 brew install blasto333/tap/blasto
-blasto doctor</pre>
+blasto doctor""";
+    let docker_setup = text.join(["docker run --rm --network none blasto333/blasto:", docker, " doctor"]);
+
+    text.join([
+        """      <div class="commands methods">
+        <details name="method">
+          <summary>WinGet <small>Windows · in review</small></summary>
+          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once it appears in the catalog, run this in PowerShell.</p>
+""",
+        commands("winget", "Windows x64", "", winget, false),
+        """        </details>
+        <details name="method" open>
+""",
+        package_title("Cargo", cargo),
+        commands("setup", "crates.io", "https://crates.io/crates/blasto", cargo_setup, true),
+        """        </details>
+        <details name="method">
+""",
+        package_title("npm", npm),
+        commands("npm", "npm registry", "https://www.npmjs.com/package/blasto", npm_setup, true),
+        """          <p>Use Node.js 22+ on Linux x64 (glibc), Apple Silicon or Windows x64. For a standalone file, run <code>blasto main.blasto</code> from its folder.</p>
         </details>
         <details name="method">
-          <summary>Docker <small>v0.4.0</small></summary>
-          <div class="pane-head"><a href="https://hub.docker.com/r/blasto333/blasto">Linux amd64 and arm64 <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button data-copy="docker">Copy command</button></div>
-          <pre id="docker" tabindex="0">docker run --rm --network none blasto333/blasto:0.4.0 doctor</pre>
-        </details>
+""",
+        package_title("Homebrew", homebrew),
+        commands("brew", "macOS or Linux", "", brew_setup, true),
+        """        </details>
+        <details name="method">
+""",
+        package_title("Docker", docker),
+        commands("docker", "Linux amd64 and arm64", "https://hub.docker.com/r/blasto333/blasto", docker_setup, false),
+        """        </details>
+      </div>"""
+    ])
+}
+
+fn install(github: str, cargo: str, npm: str, homebrew: str, docker: str) -> str {
+    text.join([
+        """    <section class="wrap block split" id="install" aria-labelledby="install-title">
+      <div>
+        <div class="eyebrow"><b>05</b> / Get started</div>
+        <h2 id="install-title">Install Blasto.</h2>
+""",
+        downloads(github),
+        """        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
+        <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
+        <a class="textlink" href="https://github.com/blasto333/blasto#get-blasto">Read the installation guide """,
+        external_arrow(),
+        """</a>
       </div>
-    </section>
-  </main>
-  <footer class="wrap">
+""",
+        install_commands(cargo, npm, homebrew, docker),
+        "\n    </section>"
+    ])
+}
+
+fn footer() -> str {
+    text.join([
+        """  <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
+    <a href="https://github.com/blasto333/blasto/blob/main/website/home.blasto">Built with Blasto</a>
     <a href="/contact/">Contact</a>
-    <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues <svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+    <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues """,
+        external_arrow(),
+        """</a>
     <a href="#title">Back to top ↑</a>
   </footer>
 </body>
-</html>
+</html>"""
+    ])
+}

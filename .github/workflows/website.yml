@@ -37,7 +37,8 @@ jobs:
       - name: Build and test WebAssembly demos and language documentation
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
-          cargo build --release --locked
+          cargo fetch --locked
+          cargo build --release --locked --offline
           node website/build-demos.mjs
           node website/test-demos.mjs
           node website/build-docs.mjs

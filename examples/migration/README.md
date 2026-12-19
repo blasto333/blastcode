@@ -1,13 +1,28 @@
 # Import and compare PHP functions
 
-Try the [addition example](add.php) with **Blasto 0.4.0**. From the repository root, use Rust 1.88+, Cargo and a native linker.
+Try the [addition example](add.php) with **Blasto 0.4.0** or a newer checkout. Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ tools to build Tree-sitter and its PHP grammar. Cargo fetches these dependencies on the first build. Start at the repository root.
 
 ```sh
-cargo build --release --locked
+cargo build --locked --release
 target/release/blasto import php examples/migration/add.php
 ```
 
-The importer reads a single typed integer function as text. It prints checked Blasto source with an empty `main`. It runs neither PHP nor the generated program. Follow the [import guide](../../docs/language/migration.md) to call `add(2, 3)` and check that the answer is `5`.
+Blasto prints checked source with an empty `main`. The import leaves your file alone and runs neither PHP nor the generated program. No AI service is involved. Follow the [import guide](../../docs/language/migration.md) to call `add(2, 3)` and check that the answer is `5`.
+
+## Count seats with two functions
+
+This example needs the **development checkout after 0.4.0**. Look for `--list` next to `import php` in `target/release/blasto --help`.
+
+In [tickets.php](tickets.php), `seats` adds up guests and staff. The `admission` function checks whether everyone fits. Two guests and one staff member get `Welcome` with three seats and `Waitlist` with two.
+
+```sh
+target/release/blasto import php examples/migration/tickets.php --list
+target/release/blasto import php examples/migration/tickets.php --function admission
+```
+
+The first command lists both functions as candidates. The second checks and prints both because `admission` calls `seats`. Choose `--function seats` for the count alone. To try both outcomes, use the [two tests in the guide](../../docs/language/migration.md#choose-a-function-in-the-development-checkout).
+
+If the list marks a function `blocked`, read the reason beside its name. You can still select a candidate that doesn't call the blocked function. For scripts, put [`--json` last](../../docs/language/migration.md#import-as-json).
 
 ## Try a shopping cart
 
@@ -68,7 +83,7 @@ For each of six prices, the script tries all 101 whole percentages from 0 throug
 - The imported Blasto function, compiled to native code and WASI WebAssembly.
 - The [handwritten Blasto function](../discount.blasto), compiled to both targets.
 
-Use the same tools as the cart check. After building the preview, run these commands.
+Use the same tools as the cart check. After building Blasto, run these commands.
 
 ```sh
 rustup target add wasm32-wasip1

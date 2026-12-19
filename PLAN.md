@@ -327,9 +327,13 @@ These are targets for deciding what to keep. A [first arithmetic benchmark](REVI
 
 ## 8. Convert existing projects and reuse their packages
 
-**How we write import rules.** The [current importer](src/import_php.rs) reads one small function with hand-written Rust rules. A parser recognizes a calculation such as `$price * $quantity`. A separate decision determines when multiplication has the same meaning in both languages. For whole numbers that fit in a signed 64-bit result we can preserve it. If a PHP calculation can become a decimal, an integer translation needs a limit or an explicit decision from the developer.
+**In development after 0.4.0.** [Tree-sitter’s PHP grammar](https://github.com/tree-sitter/tree-sitter-php) reads the syntax. Blasto checks what each operation means. The [shared driver](src/import.rs) rejects malformed input, displays candidates and blockers, follows selected dependencies and checks generated Blasto without running the source. The PHP rules cover typed local values, calls, branches and a small [function library](docs/language/syntax.md#built-in-functions). Keep the existing one-function command and JSON result stable. A language adapter is compiled into the CLI and has no way to load commands from a user's file.
 
-**Next experiment.** Compare [Tree-sitter’s PHP grammar](https://github.com/tree-sitter/tree-sitter-php) with the existing reader on the same accepted and rejected examples. Use an established parser to identify functions, operators and source lines. Reject incomplete or recovered parses. Keep the conversion rules in Blasto, with one positive example and one refusal for each rule. Check the generated program against the original in isolated tests. Evaluate startup time, added binary size and accuracy before taking a dependency. Keep large migration tools optional so an app built from converted code needs no parser or PHP runtime.
+**Finish the PHP subset first.** Grow from the [ticket example](examples/migration/tickets.php). Test another family of everyday PHP functions only when a real program needs it. Define supported types, integer range, ordering, string encoding and error behavior before each mapping. Compare both targets with a pinned PHP runtime. Record at least one refusal where behavior could differ. Keep keyed arrays, nullable results, floating point, objects, classes, general loops, database calls and dynamic execution blocked until there is a faithful representation. Decide on a missing-value type before importing functions such as `strpos` that can return an integer or false.
+
+**Keep the library small.** Use one reviewed Blasto name per operation. Implement it with Rust where the behavior matches, including timing and failure modes that matter to the caller. Test the same code on native and WASI. A PHP name is an importer rule. It does not add a second spelling in Blasto. Do not expose arbitrary Rust symbols. Keep a short compatibility list in the [language guide](docs/language/migration.md).
+
+**Try each feature in our own software.** The [homepage](website/home.blasto) builds navigation, section markup, provider choices and package commands using block strings, functions, `text.join` and `html.escape`. Keep HTML generation in the build. Test the prebuilt browser demos, mobile layout and links separately. Next measure binary size and allocations when building larger pages, then consider moving a second page if it reduces duplication.
 
 Start with PHP business logic. Make a PHP application able to adopt one converted function at a time. Distinguish three outcomes in every migration report.
 
@@ -366,14 +370,14 @@ Use a typed binding before attempting to translate a working dependency. The [br
 
 ### Evidence and importer milestones
 
-The [PHP importer](docs/language/migration.md) accepts one typed integer function with one return expression. It prints editable Blasto and never runs the input. The [migration check](examples/migration/) compares the PHP implementation, automatically imported native and WASI builds, and handwritten native and WASI builds against an independent formula. All five passed 606 cases. This evidence covers one calculation with bounded inputs. Larger migrations need the checks below.
+The [0.4.0 PHP importer](docs/language/migration.md) accepts one typed integer function with one return expression. It prints editable Blasto and never runs the input. The [migration check](examples/migration/) compares the PHP implementation, automatically imported native and WASI builds, and handwritten native and WASI builds against an independent formula. All five passed 606 cases. This evidence covers one calculation with bounded inputs. Larger migrations need the checks below.
 
 | Milestone | Deliverable | Acceptance check |
 | --- | --- | --- |
 | Classify | A PHP parser reports supported typed, side-effect-free integer functions with file and line information. | Reject dynamic calls, unsupported coercions, overflow uncertainty and missing input bounds. Leave original files untouched. |
 | Translate | Generate an editable `.blasto` module from the PHP syntax tree. Record PHP version, strict typing, platform, preconditions and every runtime dependency. | Generate the pricing function without a hand-written replacement. Run the 606 cases, additional unseen generated cases and invalid inputs. Preserve each specified result or error. |
 | Integrate | Compare one read-only PHP route against a typed Blasto binding on sanitized fixtures. | Report differences in values, types, warnings and observable side effects. Exercise rollback without duplicating writes. |
-| Expand | Add a typed TypeScript subset, then evaluate annotated Python, Java and C# frontends independently. Prefer existing Rust libraries through bindings. | Report per-language coverage by function, encountered blockers and how much code still requires the original runtime. Never infer full application compatibility from one fixture suite. |
+| Expand | Finish the PHP milestones first. Then evaluate TypeScript, annotated Python, Java and C# independently. Prefer existing Rust libraries through bindings. | Report per-language coverage by function, encountered blockers and how much code still requires the original runtime. Never infer full application compatibility from one fixture suite. |
 
 A model may propose missing annotations and compatibility helpers for human review. Keep mechanically translated code, model suggestions and intentional behavior changes distinguishable in the report.
 

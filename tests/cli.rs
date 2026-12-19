@@ -1208,6 +1208,57 @@ fn conditional_branches_evaluate_only_the_selected_result() {
 }
 
 #[test]
+fn blasto_templates_keep_markup_literal_and_escape_inserted_data() {
+    let work = Work::new();
+    let file = "home.blasto";
+    let source = r##"/// test heading("A&B") == "<h1>A&amp;B</h1>"
+fn heading(name: str) -> str { text.join(["<h1>", html.escape(name), "</h1>"]) }
+fn main(name: str) {
+    print("""<div class="menu">
+{hello} // literal</div>""");
+    print(heading(name));
+    print(json.encode([name, name]));
+    print(heading(name))
+}"##;
+    fs::write(work.0.join(file), source.replace('\n', "\r\n")).unwrap();
+    let page = work.ok(&["run", file, "--", "<Q&\"'>"]);
+    assert!(page.starts_with("<div class=\"menu\">\n{hello} // literal</div>\n"));
+    assert_eq!(
+        page.matches("<h1>&lt;Q&amp;&quot;&#39;&gt;</h1>").count(),
+        2
+    );
+    assert!(page.contains(r#"["<Q&\"'>","<Q&\"'>"]"#));
+    assert!(work.ok(&["test", file, "--doc"]).contains("1 passed"));
+    for bad in [
+        r#"text.join([1,2])"#,
+        r#"json.encode(1,2)"#,
+        r#"html.escape(3)"#,
+        r#"text.unknown("test")"#,
+        r#""""unclosed"#,
+    ] {
+        fs::write(work.0.join(file), format!("fn main() {{ print({bad}) }}")).unwrap();
+        assert!(!work.output(&["check", file]).status.success(), "{bad}");
+    }
+}
+
+#[test]
+fn blasto_stops_repeated_text_growth() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("grow.blasto"),
+        r#"fn main() {
+        let mut word = "a";
+        for i in 0..30 { word = text.join([word,word]); }
+        print(text.bytes(word))
+    }"#,
+    )
+    .unwrap();
+    let result = work.output(&["run", "grow.blasto"]);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("text result exceeds 1 MiB"));
+}
+
+#[test]
 fn importer_writes_a_checked_program_and_leaves_the_input_unchanged() {
     let work = Work::new();
     let php = include_str!("../examples/migration/typed.php");

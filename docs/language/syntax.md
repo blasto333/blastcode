@@ -80,7 +80,7 @@ Box "A"
 Shelf 2
 ```
 
-Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Literal line breaks inside quotes are invalid. Braces print as written.
+Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Ordinary strings cannot contain literal line breaks. The development checkout adds block strings in the section on building a web page below. Braces print as written.
 
 Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in` and `mut` have special meanings in loop and variable declarations.
 
@@ -100,7 +100,7 @@ Alex
 
 The declaration is `fn main(name: str, seats: u16, group: u16)`. The `--` separates compiler options from program inputs. Try `Alex 2 3` to get `Waitlist`. A saved executable takes the arguments directly.
 
-Use UTF-8 text for `str`, lowercase `true` or `false` for `bool` and decimal digits for integers. Missing, extra or invalid arguments to a parameterized `main` cause exit status 2. A `str` helper can return a string literal or text borrowed from an input.
+Use UTF-8 text for `str`, lowercase `true` or `false` for `bool` and decimal digits for integers. Missing, extra or invalid arguments to a parameterized `main` cause exit status 2. A `str` helper can return a string literal or text from an input. The development checkout can also build new strings.
 
 ## Integers and evaluation
 
@@ -223,6 +223,75 @@ fn main() {
 
 Write `test left == right` outside functions. The semicolon is optional. Both values must have the same type. The outer `==` separates the actual and expected values. Wrap a separate equality in parentheses, as in `test (2 == 3) == false`. Other comparisons work directly, as in `test 2 < 3 == true`.
 
+## Built-in functions
+
+**Development checkout after 0.4.0.** Check for `import php` with `--list` in the help. This is also the first checkout with the library functions below. Use `target/release/blasto` for the examples.
+
+Send a list of three prices as JSON. Blasto creates a string containing the prices. The same code runs on your computer or in WebAssembly.
+
+```blasto
+fn main() {
+    let prices = [4, 3, 2];
+    print(json.encode(prices))
+}
+```
+
+```output
+[4,3,2]
+```
+
+`json.encode` accepts a string, integer, boolean or fixed list of those values. It writes compact JSON. Slashes and non-ASCII letters use escapes, matching the default PHP encoder on the [supported inputs](https://blasto.dev/docs/migration.md). Objects, floating point numbers and custom encoding options need more language support.
+
+### Build a web page
+
+Give the store **Tea & Cake** a heading. A browser treats the ampersand as text when the HTML contains `&amp;`.
+
+```blasto
+fn heading(name: str) -> str {
+    text.join(["<h1>", html.escape(name), "</h1>"])
+}
+
+fn main() {
+    print(heading("Tea & Cake"))
+}
+```
+
+```output
+<h1>Tea &amp; Cake</h1>
+```
+
+`text.join` combines a fixed list of strings. `html.escape` encodes `&`, `<`, `>` and both kinds of quotes. Use it for plain text and quoted HTML attributes. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
+
+For a section of fixed HTML, use three double quotes at each end. Everything between them is literal text, including spaces, backslashes, quotes and line breaks. Windows line endings become a single newline. There is no interpolation. The closing three quotes end the block. Use ordinary quoted strings with escapes when you need those three characters in the output.
+
+```blasto
+fn main() {
+    print("""<header>
+  <a href="/">Home</a>
+</header>""")
+}
+```
+
+```output
+<header>
+  <a href="/">Home</a>
+</header>
+```
+
+[Blasto’s homepage](https://github.com/blasto333/blasto/blob/main/website/home.blasto) uses the same tools. Run `target/release/blasto website/home.blasto` from the checkout to see the complete HTML. The build saves that output as a static page.
+
+### Other small functions
+
+- `text.bytes("Tea")` returns `3` as an `i64`. A letter can take several UTF-8 bytes. PHP’s `strlen` counts the same bytes.
+- `text.upper` and `text.lower` change ASCII letters. Other characters keep their original form. They correspond to PHP 8.2+ `strtoupper` and `strtolower`.
+- `text.trim` removes spaces, tabs, line feeds, carriage returns, NUL and vertical tabs from both ends, like PHP’s default `trim`.
+- `text.contains`, `text.starts_with` and `text.ends_with` each take two strings and return a boolean. Searches are case-sensitive. They correspond to `str_contains`, `str_starts_with` and `str_ends_with`.
+- `math.min` and `math.max` compare two `i64` numbers. `math.abs` takes one `i64`. The most negative number has no positive `i64` counterpart and causes an overflow. Use the [PHP importer](https://blasto.dev/docs/migration.md) only when these limits fit your data.
+
+The result of `json.encode`, `text.join` or `html.escape` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
+
+The dot selects a known library function. It does not load arbitrary Rust packages, fetch software or grant file or network access.
+
 ## Compact grammar
 
 This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition.
@@ -256,6 +325,7 @@ list    = "[" expr { "," expr } "]"
 primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | "if" expr "{" expr "}" "else" "{" expr "}"
         | name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
+        | name "." name "(" expr { "," expr } ")"
 ```
 
 ## Diagnostics and limits

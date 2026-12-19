@@ -1,4 +1,4 @@
-# Import a typed PHP function
+# Import PHP functions
 
 Add two numbers in PHP, then run the same calculation in Blasto. Start with [examples/migration/add.php](https://github.com/blasto333/blasto/blob/main/examples/migration/add.php).
 
@@ -10,24 +10,18 @@ function add(int $a, int $b): int
 }
 ```
 
-## How the rules work
-
-The [PHP reader](https://github.com/blasto333/blasto/blob/v0.4.0/src/import_php.rs) recognizes a function and translates each supported part. For example, `$price * $quantity` becomes `price * quantity`. Three items at $5 still cost $15. Blasto checks the new code before printing it. You still need tests to check what the code does.
-
-A PHP calculation like `5 / 2` can give `2.5`. The importer stops there because this version of Blasto only has whole numbers. Use `intdiv` only when the original rule really does call for whole-number division.
-
 ## Import from a checkout
 
-**Blasto 0.4.0** reads the PHP file as text and checks the generated Blasto without running either program. You don't need PHP or a model to import a function.
+**Blasto 0.4.0** can import one named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
 
-From the repository root with Rust 1.88+, Cargo and a native linker installed, run these commands.
+Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ build tools. The first build downloads Tree-sitter and its PHP grammar. Run these commands from the repository root.
 
 ```sh
-cargo build --release --locked
+cargo build --locked --release
 target/release/blasto import php examples/migration/add.php
 ```
 
-The command prints a complete Blasto file. Copy it into a new `add.blasto` file. The importer maps PHP `int` to Blasto `i64` and leaves `main` empty.
+Copy the result into a new `add.blasto` file. Blasto maps PHP `int` to `i64` and leaves `main` empty.
 
 ## Verify the translation
 
@@ -54,17 +48,75 @@ target/release/blasto test add.blasto
 target/release/blasto run add.blasto
 ```
 
-The first command checks the expected sum. The second prints `5`.
+## Choose a function in the development checkout
+
+This example needs the **development checkout after 0.4.0**. Tree-sitter reads several functions in one PHP file. Check for `--list` on the `import php` line of `target/release/blasto --help` before trying it.
+
+In [tickets.php](https://github.com/blasto333/blasto/blob/main/examples/migration/tickets.php), two guests and one staff member need three seats. First, find the functions in the file.
+
+```sh
+target/release/blasto import php examples/migration/tickets.php --list
+```
+
+```output
+4  seats  candidate
+9  admission  candidate
+```
+
+The numbers are PHP line numbers. A `candidate` looks supported. Listing skips compilation. A `blocked` entry explains what stopped the translation.
+
+```sh
+target/release/blasto import php examples/migration/tickets.php --function admission
+```
+
+This imports `admission` and the `seats` function it calls. Choose `--function seats` to get just the counter. Omit both options to import every function.
+
+Blasto checks the whole file for syntax errors. Selecting a function lets you skip unrelated blocked functions. If a helper you need is blocked, fix it first.
+
+Copy the result into a new `tickets.blasto` file. Add two tests and replace the empty `main` to try both outcomes.
+
+```blasto
+fn seats(guests: i64, staff: i64) -> i64 !pure {
+    guests + staff
+}
+
+fn admission(guests: i64, staff: i64, available: i64) -> str !pure {
+    let needed = seats(guests, staff);
+    if (needed <= available) {
+        "Welcome"
+    } else {
+        "Waitlist"
+    }
+}
+
+test admission(2, 1, 3) == "Welcome"
+test admission(2, 1, 2) == "Waitlist"
+
+fn main() {
+    print(admission(2, 1, 3));
+    print(admission(2, 1, 2))
+}
+```
+
+```output
+Welcome
+Waitlist
+```
+
+```sh
+target/release/blasto test tickets.blasto
+target/release/blasto run tickets.blasto
+```
 
 ## Use an imported function on the web
 
-The [shopping cart](https://github.com/blasto333/blasto/tree/main/examples/migration) starts with a PHP function that multiplies a price by a quantity. A Blasto function handles the web request and calls the imported calculation. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
+The [shopping cart](https://github.com/blasto333/blasto/tree/main/examples/migration) imports a PHP calculation and calls it from a Blasto web route. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
 
 ## Check a fix after importing
 
-What happens if someone edits the new calculation and three $5 items suddenly cost $8? The [cart check](https://github.com/blasto333/blasto/tree/main/examples/migration#repair-an-imported-cart) makes that mistake in a temporary copy. It tries two saved answers without calling a model. An extra cart catches a guess that every item costs $5. Multiplication passes.
+The [cart check](https://github.com/blasto333/blasto/tree/main/examples/migration#repair-an-imported-cart) breaks a temporary copy so three $5 items cost $8. It tries two saved fixes without calling a model. An extra cart catches a guess that every item costs $5.
 
-Use the source build with Python 3.11+, Node.js 22.19+, the WASI target and Docker. From the project root, run the following command.
+Use the source build with Python 3.11+, Node.js 22.19+, the WASI target and Docker.
 
 ```sh
 python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair
@@ -87,12 +139,25 @@ target/release/blasto import php examples/migration/add.php --json
 }
 ```
 
-Require exit status 0 and `ok: true`. Save only the decoded `source` string to a new file. A failed import exits nonzero and returns `ok: false`, `code` and `message`. For `import` errors, read the one-based PHP line in the message. For `toolchain` errors, run `blasto doctor`.
+For scripts and agents, put `--json` last. Require exit status 0 and `ok: true`.
+
+- Imports use `blasto.import.v1`, including `--function admission --json`. Save only the decoded `source` string to a new file.
+- In the development checkout, `--list --json` returns `blasto.import.list.v1`, `language: "php"` and a `functions` array. Each entry has `name`, one-based `line`, `status` and `reason`. The reason is null for a `candidate`. A successful list can include `blocked` entries.
+- Errors exit nonzero and include `ok: false`, `code`, `file`, `line`, `column` and `message`. For `import` errors, look in the message for the PHP line. The separate line and column can be null. For `usage`, choose either `--list` or `--function name`. For `toolchain`, run `blasto doctor`.
 
 ## Supported input
 
-- Use one named function with `int` parameters, an `int` result and a single `return` statement. Use ASCII names valid in both languages.
-- The opening `<?php` tag followed by whitespace and `declare(strict_types=1);` are optional. Use lowercase keywords and `//` comments. Omit the closing tag.
-- Use parameter variables, decimal integers without leading zeros, parentheses, `+`, `-`, `*` or two-argument `intdiv`. The importer rejects `/`, assignments, other calls, branching, arrays and input or output.
+Start with a UTF-8 `.php` file containing only named functions. Use ASCII names valid in both languages. The opening `<?php` tag followed by whitespace and `declare(strict_types=1);` are optional. Omit the closing tag and keep input and output in a separate file.
 
-Compare results against 64-bit PHP before switching callers. Keep every intermediate value within `i64`. PHP can switch to floating point on overflow. Blasto checks overflow. Avoid division by zero and dividing the minimum signed integer by `-1`. The [comparison guide](https://github.com/blasto333/blasto/tree/main/examples/migration) shows how to test a larger function.
+**0.4.0** accepts parameters, decimal integers without leading zeros, parentheses, `+`, `-`, `*` and two-argument `intdiv`. Use lowercase keywords and `//` comments. PHP's `5 / 2` gives `2.5`, so the importer rejects `/`. Use `intdiv` only for whole-number division.
+
+**The development checkout** also accepts these features.
+
+- Use explicit `int`, `bool` and `string` types. They become `i64`, `bool` and `str`. Keep quoted text free of escapes and embedded variables.
+- Assign local values before the first `if`. Use `.` between strings to join them. Integer remainder uses `%`. Reassignments must keep the same type. Use boolean conditions, braces around nested branches and a return value on every path. Supported forms include `if`, `elseif`, `else`, early returns and full ternary expressions.
+- Compare integers with `<`, `<=`, `>` or `>=`. Use `===` or `!==` for same-type equality checks. Combine booleans with `!`, `&&` and `||`.
+- Call helpers in the same file by their exact names. Pass arguments in order. Recursion, loops, classes and dynamic calls are blocked.
+- With one integer, boolean, string or short list literal, `json_encode` maps to `json.encode`. A list needs 1 to 64 values of the same type and no explicit keys. The PHP function `strlen` becomes `text.bytes` and counts UTF-8 bytes. See the [built-in functions](https://blasto.dev/docs/syntax.md). JSON flags, extra arguments, floats, general PHP arrays and objects are unsupported. Avoid the minimum signed integer with `abs` or with `% -1`.
+- Keep files within 256 KiB and 128 functions, with up to 32 parameters per function. Split long or deeply nested calculations into smaller helpers.
+
+Compare results against 64-bit PHP before switching callers. Keep every intermediate value within `i64`. PHP can switch to floating point on overflow. Blasto checks overflow. Keep generated text within the 1 MiB limit per join or JSON call. Avoid division by zero and dividing the minimum signed integer by `-1`. The [comparison guide](https://github.com/blasto333/blasto/tree/main/examples/migration) shows how to test a larger function.

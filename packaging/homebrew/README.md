@@ -26,6 +26,8 @@ winget install --id Blasto333.Blasto --exact --source winget
 
 ## Publish the tap
 
+For a new release with Rust dependencies, the formula generator adds `cargo fetch --locked` before the offline install. The build uses the system C compiler for the PHP parser. Users can import PHP offline once Blasto is installed.
+
 Choose Homebrew in the [release workflow](../../.github/workflows/release.yml) on `main`. A dry run pins the selected commit's GitHub source archive, checks its commit ID, computes SHA-256, then installs and tests the candidate on macOS. An existing version is skipped only if its compiler sources and archive checksum still match. Changed sources require a new version.
 
 With **Publish** checked, the workflow reproduces the tested formula and verifies its digest. The built-in Actions token pushes only `Formula/blasto.rb` to `homebrew/v<version>-<short SHA>` and requests a pull request into `main`. A rerun reuses a matching branch and open PR. A conflicting branch stops the job without overwriting it. If `main` moves, review the new commit and rerun from that revision.

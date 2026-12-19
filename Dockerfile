@@ -3,9 +3,10 @@ FROM rust:1.88.0-slim-bookworm@sha256:38bc5a86d998772d4aec2348656ed21438d20fcdce
 
 FROM toolchain AS builder
 WORKDIR /build
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock LICENSE THIRD_PARTY_NOTICES.txt ./
 COPY src/ src/
 COPY examples/hello.blasto examples/
+RUN cargo fetch --locked
 RUN cargo build --release --locked --offline
 
 # Blasto invokes rustc and the system linker when compiling user programs.

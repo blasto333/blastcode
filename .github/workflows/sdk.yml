@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'src/import*'
+      - 'src/builtins*'
+      - 'THIRD_PARTY_NOTICES.txt'
       - 'src/isolate*'
       - 'packaging/sdk/**'
       - '.github/workflows/sdk.yml'
@@ -23,8 +28,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - name: Install pinned compiler and target libraries
-        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl,wasm32-wasip1 --no-self-update
+      - name: Install pinned Rust and the musl C compiler
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-unknown-linux-musl,wasm32-wasip1 --no-self-update
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
       - name: Assemble the Linux x64 development kit
         run: python3 packaging/sdk/build.py
       - name: Cache the pinned runtime for offline verification

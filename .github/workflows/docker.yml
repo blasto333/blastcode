@@ -94,6 +94,10 @@ jobs:
           test "$(run_blasto --version)" = "blasto $VERSION"
           docker run --rm --network none --entrypoint cat "$IMAGE:$VERSION-$ARCH" /usr/local/share/doc/blasto/LICENSE | cmp LICENSE -
           run_blasto doctor
+          cp examples/migration/add.php "$RUNNER_TEMP/example/add.php"
+          run_blasto import php add.php > "$RUNNER_TEMP/example/imported.blasto"
+          printf '\ntest add(2, 3) == 5\n' >> "$RUNNER_TEMP/example/imported.blasto"
+          run_blasto test imported.blasto
           run_blasto new hello
           test "$(run_blasto run hello/src/main.blasto)" = "Hello, Blasto!"
           run_blasto build hello/src/main.blasto --release -o hello-app

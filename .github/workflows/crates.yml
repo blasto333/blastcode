@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       available: ${{ steps.check.outputs.available }}
+      digest: ${{ steps.check.outputs.digest }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -53,8 +54,10 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           fi
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
-          cargo test --locked
-          cargo package --locked --list
+          cargo fetch --locked
+          cargo test --locked --offline
+          cargo package --locked --offline
+          echo "digest=$(sha256sum target/package/blasto-$RELEASE_VERSION.crate | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           cargo publish --locked --dry-run
           echo "Cargo package checks passed for $RELEASE_VERSION." >> "$GITHUB_STEP_SUMMARY"
 
@@ -70,7 +73,16 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      - name: Fetch the locked dependencies before registry authentication
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo fetch --locked
+      - name: Match the archive verified by the read-only job
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          cargo package --locked --offline --no-verify
+          echo "$DIGEST  target/package/blasto-$RELEASE_VERSION.crate" | sha256sum --check
       - name: Choose the configured authentication method
         id: method
         env:
@@ -89,7 +101,9 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token || secrets.CARGO_REGISTRY_TOKEN }}
         run: |
           test -n "$CARGO_REGISTRY_TOKEN"
-          cargo publish --locked --registry crates-io
+          # The verify job built and tested this archive without publish credentials.
+          # Do not execute dependency build scripts again in the token-bearing step.
+          cargo publish --locked --registry crates-io --no-verify
       - name: Verify a clean install from the public registry
         env:
           CARGO_HOME: ${{ runner.temp }}/cargo-check

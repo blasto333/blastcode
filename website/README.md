@@ -1,5 +1,13 @@
 # Blasto website
 
+## The homepage is a Blasto program
+
+Edit [home.blasto](home.blasto). Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another. `text.join` combines the parts. `html.escape` protects plain text and quoted attribute values. Keep destinations fixed and reviewed. Never use untrusted input in scripts, style rules, raw tags or links.
+
+Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters. The [build below](#build-the-demos-and-documentation) writes the page to `public/index.html`. Leave this generated file out of Git. CI compares the native page with a separate WebAssembly build.
+
+The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The documentation reader and contact page remain separate static pages.
+
 The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
 
 Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
@@ -42,7 +50,7 @@ The [Go specification](https://go.dev/ref/spec#Notation) informed the grammar no
 
 ## Build the demos and documentation
 
-Run all commands from the repository root. Use Rust 1.88 or newer with rustup, Cargo and a host linker, plus Node.js 22.19+ with npm.
+Run all commands from the repository root. Use Rust 1.88 or newer with rustup, Cargo, a C compiler and a host linker, plus Node.js 22.19+ with npm.
 
 ```sh
 cargo build --release --locked

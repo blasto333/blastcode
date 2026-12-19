@@ -40,9 +40,11 @@ Open a new terminal and run `blasto doctor`. Building programs requires Rust, th
 
 ## Local development
 
-From the repository root, build with `cargo build --release --locked`. Use `blasto.exe` on Windows.
+Build the CLI from the repository root with Rust and a C11 compiler. Use `blasto.exe` on Windows.
 
 ```sh
+cargo fetch --locked
+cargo build --release --locked --offline
 node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```

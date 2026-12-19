@@ -51,10 +51,13 @@ With `all`, WinGet follows the GitHub release. With `winget` alone, the signed d
 
 ## Native packages
 
-Run these commands from the repository root with Python 3.11+ and a Rust 1.88 toolchain. This example builds for an x64 Linux host with glibc. Use a fresh output directory.
+Use a clean checkout, Python 3.11+, Rust 1.88 and a C11 compiler for the PHP parser. Fetch the locked dependencies once per fresh Cargo cache, without release credentials. The compiler then builds offline. The parser ships inside the CLI so users can import PHP without installing PHP or downloading crates.
+
+Run these commands from the repository root on an x64 Linux host with glibc. Use a fresh output directory.
 
 ```sh
-cargo build --release --locked
+cargo fetch --locked
+cargo build --release --locked --offline
 python3 packaging/release/package.py stage linux-x64 target/release/blasto dist
 python3 packaging/release/package.py bundle dist
 (cd dist/downloads && sha256sum -c SHA256SUMS)
@@ -84,11 +87,14 @@ Review platform test results and provenance before publishing. The basic build p
 The crate includes the compiler, language guide, CLI tests, examples, lockfile, README and MIT license. Confirm the Cargo version is unused on crates.io. Run these checks from a clean release checkout.
 
 ```sh
-cargo test --locked
-cargo package --locked --list
+cargo fetch --locked
+cargo test --locked --offline
+cargo package --locked --offline
 cargo publish --locked --dry-run
 ```
 
 For the first release, sign in to crates.io and verify an email address. Use a short-lived token with permission to publish new crates. Store it as the GitHub Actions repository secret `CARGO_REGISTRY_TOKEN`. For an existing crate, restrict the token to publishing updates to `blasto`. Select `crates` and check **Publish** in the release workflow. The publishing job receives the credential only after verification. Remove the temporary secret and revoke the token after the release.
+
+The release workflow builds the crate and performs a publish dry run before authentication. The publishing job checks the package checksum against that verified archive before obtaining a token. Cargo skips the duplicate build only for the matching upload. The public install check runs in a later step without the registry token.
 
 Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.4.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.4.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
