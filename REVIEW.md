@@ -75,6 +75,10 @@ The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signatur
 
 The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112) built the executable. The first two attempts stopped during Azure login. After the [app access checks](packaging/windows/SIGNING.md#azure-reports-no-subscriptions-found), [attempt 3](https://github.com/blasto333/blasto/actions/runs/50448166112/attempts/3) signed and timestamped one EXE, verified Windows trust and the expected publisher, and discarded the signed file. The trial published nothing. The [migration script](.github/Blasto-Move-Azure.py) can narrow six repository variables to the protected signing environment. It grants no Azure access. [Simulated tests](.github/test-move-azure.py) covered preview, conflicting values, incomplete copies, changes before deletion and reruns. Live settings require the owner’s GitHub CLI access.
 
+### Windows-only downloads
+
+Use [Release Blasto](packaging/release/README.md) with the `windows` channel to ship just the signed Windows compiler, installer and checksums. Approval exposes certificate details publicly. The job preserves existing releases, verifies the asset names and SHA-256 digests, and leaves other registries alone. A separate WinGet check must install these exact public bytes before submission. The standalone EXE trial alone cannot establish installer or registry support.
+
 ## Before merging
 
 Use the [PR checklist](AGENTS.md#use-a-pull-request-for-every-change) for every change, including website and formula updates. A green build alone does not settle review feedback. Check the latest commit, every conversation and the final review status. Keep release approval separate.
