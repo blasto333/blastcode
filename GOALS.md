@@ -26,6 +26,10 @@ Every pull request runs five Blasto examples on native code and WebAssembly. If 
 
 What if a test in Chrome finds the mistake first? In the latest development checkout you can [turn a wrong seat count into a test](examples/browser-repair/) and check a fix on a copy. You can also [collect a server alert](examples/alerts/) without saving anyone’s request. [Connect a model and GitHub](docs/language/connect.md) to turn a crash you can repeat into a draft change. You choose the repository, tests and budget. You review the result before it ships. An alert tells you where to look. A test tells Blasto what the right answer should be.
 
+## How a fix can help the next developer
+
+When the owner explains that the guide needs a seat, keep that answer in a test and in the example people read. If a rule is unclear, show a small case where two possible fixes disagree. The [design notebook](BRAINSTORM.md) explains these ideas and how to keep private data out of repairs.
+
 ## How Blasto helps AI write faster code
 
 Suppose the cashier sees ten results, but the app sorts every matching product first. Could it keep only the ten best matches while it searches?
