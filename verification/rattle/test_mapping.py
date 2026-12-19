@@ -110,6 +110,20 @@ class CartMapping(unittest.TestCase):
             with self.subTest(left=left, right=right), self.assertRaises(SystemExit):
                 reviewed_model(left, right, proof_module(left, right).encode())
 
+    def test_distinct_negative_controls(self):
+        model = SNAPSHOT.decode()
+        variants = CHECK["negative_models"](model, proof_module("*", "+"))
+        self.assertEqual({key for key, _, _ in variants}, {
+            "wrong-lowering", "both-add", "silent-zero", "wrong-upper", "wrong-lower",
+            "reversed-branch",
+        })
+        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 7)
+        for key, broken, names in variants:
+            with self.subTest(key=key):
+                self.assertTrue(names and set(names) <= set(CHECK["THEOREMS"]))
+                with self.assertRaises(SystemExit):
+                    reviewed_model("*", "*", broken.encode())
+
     def test_reject_missing_proof_or_changed_statement(self):
         for name in CHECK["THEOREMS"]:
             for token in (f"pub {name} :", f"\n{name} "):

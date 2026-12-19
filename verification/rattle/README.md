@@ -16,9 +16,18 @@ The script generates a pair of calculations using ordinary whole numbers, then a
 | `empty_cart` and `one_item` | Zero items cost zero. One item costs its price. |
 | `empty_fits` and `one_fits` | If the price fits a limit, both totals fit that limit too. This includes the largest unsigned 32-bit value, 4,294,967,295. |
 | `product_fits` and `product_overflows` | For every price, quantity and limit, the checked model returns the exact total if it fits, including equality. It returns no value above the limit. |
-| `antt-core` | A second checker rechecks all seven named proofs from a fresh cache. We require reports with no axioms or answers from native extensions. |
+| `split_product` | Multiplying the high part by the base and adding the low part recovers the exact total. |
+| `lower_fits` and `upper_fits` | The low part always fits. The high part fits whenever both inputs fit. |
+| `branch_agrees` | Returning the low part only when the high part is zero gives exactly the same answer as checking the full total against the limit. |
+| `antt-core` | A second checker rechecks all eleven named proofs from a fresh cache. We require reports with no axioms or answers from native extensions. |
 | Native Linux and WebAssembly (WASI) | Each must print exactly `0` and a newline from the original release build. Each also runs 41 test calls with coverage. We check 20 prices at both zero and one item, then two $2 items. Prices include 0 through 16, 65,535, 2,147,483,648 and 4,294,967,295. |
 | Release builds on both targets | Two items at 2,147,483,647 each give 4,294,967,294. At the next price, the program must report overflow. These are two execution tests. |
+
+### How does the model catch overflow?
+
+Imagine a display with one digit. Three $3 mugs cost $9 and fit on the display. Four cost $12. Showing just the last digit would tell the customer to pay $2. To catch that mistake, we check whether any digits were left off.
+
+The model works in any positive base. Choose a limit and set the base to one more than the limit. Divide the product by the base. The quotient is the high part and the remainder is the low part. In the display example, 12 divided by 10 gives a high part of 1 and a low part of 2. The high part is nonzero, so the model reports overflow. For `u32` the base is 2³². These are arithmetic proofs. They do not inspect processor instructions.
 
 ### How do we know what ran?
 
@@ -28,7 +37,7 @@ For each version we compare the release output from Blasto with a direct build o
 
 For the second copy we try seven quantities. They are zero through three, then 65,535, 65,536 and 4,294,967,295. We calculate the largest safe price independently using Python integers. Each target must produce seven exact totals. For the five quantities where a higher price fits the input type, that next price must cause an overflow error with no total printed. We also check three invalid calls, with an oversized price, negative quantity or extra argument.
 
-**Scope.** The proofs cover two extracted natural-number calculations and a limit check written in AnTT. The check uses `some` for a result and `none` for overflow. Choosing 4,294,967,295 as the limit describes the range of `u32`. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proofs leave actual runtime overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
+**Scope.** The proofs cover two extracted natural-number calculations and two ways of checking overflow written in AnTT. The check uses `some` for a result and `none` for overflow. Choosing 4,294,967,295 as the limit describes the range of `u32`. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proofs leave actual runtime overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
 
 The workflow builds the proof tools from [Anthropic’s research preview](https://github.com/anthropics/rattle#rattle). Blasto still compiles through Rust. Review any change to the pinned commit, Rust toolchain, model or expected statements together. Run only on trusted inputs.
 
@@ -36,7 +45,7 @@ The workflow builds the proof tools from [Anthropic’s research preview](https:
 
 - On pull requests, the Linux build runs the Blasto checks without fetching Rattle.
 - On protected `main`, changes to the compiler, Cargo files, example, WASI runner, proof or workflow run the [full check](../../.github/workflows/rattle.yml). A failed run on `main` reports a problem after merge. It cannot edit code, approve a change, publish a release or roll one back.
-- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. In one temporary copy, the script changes only the Rust multiplication to addition. The two models must then disagree. In another, both sides add. The two cart rules must fail. A third copy returns zero on overflow. It must fail the overflow rule. Each negative check requires the expected theorem names and type errors in a fresh cache.
+- If the helper or emitted code changes, review the calculation before updating the expected text. A proof error means the checker could not establish the rule. A missing theorem, build error or timeout also fails the job. In one temporary copy, the script changes only the Rust multiplication to addition. The two models must then disagree. In another, both sides add. The two cart rules must fail. A third copy returns zero on overflow. It must fail the overflow rule. Three more copies use the wrong high part, the wrong low part or reverse the overflow decision. Each negative check requires the expected theorem names and type errors in a fresh cache.
 
 ## Run locally on Linux x64
 
@@ -66,4 +75,4 @@ git -C target/rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
 python3 -I verification/rattle/check.py --antt target/rattle/antt
 ```
 
-Look for all seven theorem names followed by `AnTT rejected wrong-lowering.`, `AnTT rejected both-add.` and `AnTT rejected silent-zero.` The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.
+Look for all eleven theorem names and six `AnTT rejected` messages for `wrong-lowering`, `both-add`, `silent-zero`, `wrong-upper`, `wrong-lower` and `reversed-branch`. The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.

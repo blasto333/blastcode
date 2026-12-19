@@ -85,7 +85,9 @@ The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle
 
 What if the compiler adds the numbers by mistake? We change the Rust calculation in a copy and check that the proof fails. If both copies use addition, they agree but both cart rules fail.
 
-What if the total gets too large? The math model returns the exact total up to the limit and no answer above it. Trying to return zero instead fails a proof. We still need to check the real program. We also check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
+What if the total gets too large? The math model returns the exact total up to the limit and no answer above it. Trying to return zero instead fails a proof. Imagine a display that can show only one digit. Four $3 mugs cost $12. Showing just the last digit would charge $2. The model detects the extra digit and reports that the total is too large. We proved this check agrees with comparing the full price against the display limit.
+
+For the real program, we check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
 
 A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
 
