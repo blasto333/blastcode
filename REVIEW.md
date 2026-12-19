@@ -79,7 +79,7 @@ The [first combined run](https://github.com/blasto333/blasto/actions/runs/504509
 
 ### Windows signing and WinGet controls
 
-Manual Windows signing and WinGet validation and submission require the owner on the main branch for both the original run and any rerun. Preserve the branch policy and the Azure environment identity. Removing the environment’s second reviewer prompt does not authorize releases from pull requests or change model approvals.
+Manual Windows signing and WinGet validation and submission require the owner on the main branch for both the original run and any rerun. Preserve the branch policy and the Azure environment identity. Old workflow reruns retain the original code for 30 days. The repository collaborator check found only the owner with push access. [Keep access restricted](packaging/windows/SIGNING.md#protect-github-access) during that window or retain an owner reviewer. PR and model approvals stay separate.
 
 [WinGet validation](https://github.com/blasto333/blasto/actions/runs/50451882520) passed the public file and publisher checks but rejected the lowercase type in the schema URL. The generator now uses `defaultLocale` in both places. The signed bytes stay unchanged. Microsoft’s catalog review is a separate step.
 

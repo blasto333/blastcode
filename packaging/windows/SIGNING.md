@@ -43,7 +43,9 @@ An independent maintainer can sign under their own verified name. If the portal 
 
 ## Protect GitHub access
 
-Open **Settings → Environments** and choose `blasto-windows-signing`. Create it only if missing. Restrict deployment to the selected **branch** `main` only. Exclude tags. Keep this environment for Azure’s identity check. With the owner-only workflows on `main`, clear **Required reviewers** and save to avoid a second signing prompt. Only the owner can start or rerun the signing and WinGet jobs. The model environment and PR review rules are separate.
+Open **Settings → Environments** and choose `blasto-windows-signing`. Create it only if missing. Restrict deployment to the selected **branch** `main` only. Exclude tags. Keep this environment for Azure’s identity check. The current workflows check the owner for both dispatch and reruns. The model environment and PR review rules are separate.
+
+**Check older runs before removing the prompt.** [GitHub reruns use the original commit](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). For 30 days after a run starts, older workflows could sign without the new owner check. Keep **Required reviewers** enabled until all such runs expire if anyone else can start or rerun Actions. Check collaborators, installed apps and delegated tokens. If only the owner controls Actions, clear **Required reviewers** and save after the owner checks land on `main`. Keep access owner-only during the transition. Restore the reviewer before granting anyone else write access or Actions control during this window.
 
 In the Entra app, add a federated credential using **Other issuer** with the exact values below. The [immutable subject](https://docs.github.com/actions/reference/security/oidc#immutable-subject-claims) includes both numeric IDs. The environment supplies the subject suffix, so GitHub enforces the branch restriction.
 
