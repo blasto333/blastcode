@@ -1,25 +1,31 @@
-// Each synchronous entry point gets its own allowance. Charge a complete
-// range once before entering its body, including calls made by nested loops.
+// Share the allowance across every loop in one synchronous entry point.
+// Ranges and lists reserve their full length up front, even with a break.
+// A while loop charges one iteration after each successful condition.
 const BLASTO_LIMIT: i128 = 1_000_000;
 std::thread_local! {
     static BLASTO_REMAINING: std::cell::Cell<i128> = const { std::cell::Cell::new(BLASTO_LIMIT) };
 }
 
 #[track_caller]
-fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
-    // i128 can represent the difference of any two Blasto integers.
-    let count = (end.into() - start.into()).max(0);
+fn blasto_charge(count: i128) {
     let remaining = BLASTO_REMAINING.get();
     assert!(
         count <= remaining,
         "loop limit exceeded (1000000 iterations)"
     );
     BLASTO_REMAINING.set(remaining - count);
+}
+
+#[track_caller]
+fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
+    // i128 can represent the difference of any two Blasto integers.
+    blasto_charge((end.into() - start.into()).max(0));
     start..end
 }
 
-// Share the ordinary loop allowance, including nested template loops.
-fn blasto_template_items<T, const N: usize>(items: &[T; N]) -> std::slice::Iter<'_, T> {
-    let _ = blasto_range(0, N as u32);
+// A template borrows each item. A regular loop takes its own copy.
+#[track_caller]
+fn blasto_items<T, const N: usize>(items: &[T; N]) -> std::slice::Iter<'_, T> {
+    blasto_charge(N as i128);
     items.iter()
 }

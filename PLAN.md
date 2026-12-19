@@ -45,6 +45,7 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 
 ## In development after 0.4.0
 
+- [Check each price](examples/affordable.blasto) with `for price in prices` and an `if` block. The latest source adds optional `else if` and `else`, bounded `while`, `break;` and `continue;`. Range and list loops reserve their full length, even on an early exit. A `while` loop counts each entry. Each run, test or web request shares a million iterations across all loops.
 - [Add three prices](examples/order.blasto) with a local list, a bounded integer range and an explicit mutable total. Conditions now support short-circuit boolean logic. These features work in native and WASI tests. Keep the current repair and generation restrictions on loops and mutable bindings.
 - [Run examples written above a function](docs/EXAMPLE_TESTS.md), [trace related tests and emit OpenAPI](docs/language/documentation.md), and [check Worker compatibility](docs/language/worker.md#check-before-building) before building. Related tests show possible paths. Coverage counts actual calls.
 - [Explore small inputs](docs/EXPLORE.md) for a false rule or two different answers. Keep the expected answer under human control. [Compare changes](docs/CHANGE_REVIEW.md) before opening a draft. The strict check permits one result expression.
@@ -100,6 +101,14 @@ Give each common task one obvious spelling. Keep the same syntax in hand-written
 5. Give agents a compact map of signatures, direct callers and related tests. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
 
 Review every new feature against a small example. Keep it only if it solves a common problem without creating competing spellings or surprising behavior.
+
+### A shopping list that remembers your changes
+
+A useful next test for everyday programs is to add milk and bread, mark the milk as bought, close the app and reopen it. The list should still show bread as the one thing left to buy.
+
+1. The current checkout can [walk through a fixed list](examples/affordable.blasto) and make decisions for each item. Test the same rules on native and WebAssembly.
+2. Add a record for one item and a list that can start empty and grow. Test adding, checking off and removing an item, including two items with the same name.
+3. Separate the list rules from storage. Start with one explicitly chosen local file. Report missing access and invalid data clearly. Check that an interrupted save leaves the prior list readable. Browser and server storage need their own adapters and permission checks.
 
 ### Language influences
 

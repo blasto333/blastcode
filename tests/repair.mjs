@@ -67,8 +67,10 @@ try {
   // A changed comment also invalidates a previously valid proposal.
   const stale = run('replay', source + '// edited\n', { reply: recorded, fails: true })
   assert.equal(stale.code, 'stale')
-  const withLoop = source + '\nfn other(n:u32)->u32 { for i in 0..n {} n }\n'
-  assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
+  for (const loop of ['for i in 0..n {}', 'for i in [n] { break; }', 'while false {}']) {
+    const withLoop = source + '\nfn other(n:u32)->u32 { ' + loop + ' n }\n'
+    assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
+  }
   assert.equal(run('replay', source, { reply: '{', fails: true }).code, 'reply')
   const duplicate = recorded.replace('{', '{"id":"other.body",')
   assert.equal(run('replay', source, { reply: duplicate, fails: true }).code, 'reply')
@@ -188,15 +190,49 @@ try {
     assert.deepEqual(run('test', loops, { target, coverage: true }).coverage.calls,
       { bound: 6, add: 4, sum: 3 })
 
+    // A break ends only the inner loop. Count each condition check, including
+    // the final false check when the loop reaches the end without a break.
+    const groups = [
+      'fn pending(i:u32, n:u32)->bool { i < n }',
+      'fn count(n:u32)->str !pure {',
+      '    let mut total = 0;',
+      '    for size in [0, n, 3] {',
+      '        let mut i = 0;',
+      '        while pending(i, size) {',
+      '            i = i + 1;',
+      '            if i == 1 { continue; }',
+      '            if i == 3 { break; }',
+      '            total = total + 1;',
+      '        }',
+      '    }',
+      '    if total > 1 { "Many" } else { "One" }',
+      '}',
+      'test count(4) == "Many"',
+      'test count(1) == "One"',
+      'fn main() {}'
+    ].join('\n')
+    assert.deepEqual(run('test', groups, { target, coverage: true }).coverage.calls,
+      { pending: 13, count: 2 })
+
+    // Ranges and lists charge their full length up front, even with break.
+    // The while loop charges only its two iterations, despite continue.
     const limit = [
       'fn work(n:u64)->u64 { for i in 0..n {} n }',
       'fn outer(n:u64)->u64 { for j in 0..2 { let x = work(n); } n }',
+      'fn mixed(n:u64)->u64 {',
+      '    for i in 0..n { break; }',
+      '    for item in ["Tea", "Milk"] { break; }',
+      '    let mut ticks = 0;',
+      '    while ticks < 2 { ticks = ticks + 1; continue; }',
+      '    ticks',
+      '}',
       'test work(1000000) == 1000000',
       'test outer(499999) == 499999',
+      'test mixed(999996) == 2',
       'fn main() {}'
     ].join('\n')
-    assert.equal(run('test', limit, { target, coverage: true }).tests, 2)
-    for (const test of ['outer(500000)', 'work(18446744073709551615)']) {
+    assert.equal(run('test', limit, { target, coverage: true }).tests, 3)
+    for (const test of ['outer(500000)', 'work(18446744073709551615)', 'mixed(999997)']) {
       const over = run('test', limit + '\ntest ' + test + ' == 0', { target, coverage: true, fails: true })
       assert.equal(over.code, 'runtime')
       assert.match(over.message, /loop limit exceeded/)

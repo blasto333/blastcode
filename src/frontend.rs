@@ -2,6 +2,8 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+mod loops;
+
 use crate::error_help::Hint;
 use crate::web::Route;
 
@@ -474,6 +476,8 @@ fn keyword(name: &str) -> bool {
     )
 }
 
+const MAX_BLOCK_DEPTH: usize = 32;
+
 struct Parser<'a> {
     source: &'a str,
     rest: &'a str,
@@ -493,12 +497,25 @@ struct Parser<'a> {
 
 impl<'a> Parser<'a> {
     fn new(source: &'a str, mode: Mode) -> Self {
+        let newlines = source.match_indices('\n').map(|(pos, _)| pos).collect();
+        Self::with_lines(source, mode, newlines)
+    }
+
+    // Only at the end of a helper can a statement and an expression start
+    // alike. Probe one bounded expression without changing the call graph,
+    // list limits or source positions, or indexing the rest of the file again.
+    // Only the real parse knows line numbers.
+    fn look_ahead(&self) -> Self {
+        Self::with_lines(self.rest, self.mode, Vec::new())
+    }
+
+    fn with_lines(source: &'a str, mode: Mode, newlines: Vec<usize>) -> Self {
         let mut parser = Self {
             source,
             rest: source,
             mode,
             token_end: 0,
-            newlines: source.match_indices('\n').map(|(pos, _)| pos).collect(),
+            newlines,
             terms: 0,
             list_items: 0,
             list_ops: false,
@@ -563,12 +580,16 @@ impl<'a> Parser<'a> {
         true
     }
 
+    fn at_word(&self, word: &str) -> bool {
+        self.rest
+            .strip_prefix(word)
+            .is_some_and(|rest| !rest.starts_with(ident_char))
+    }
+
     fn next_statement(&self) -> bool {
-        ["let", "print"].iter().any(|word| {
-            self.rest
-                .strip_prefix(word)
-                .is_some_and(|rest| !rest.starts_with(ident_char))
-        })
+        ["let", "print", "if", "for", "while", "break", "continue"]
+            .iter()
+            .any(|word| self.at_word(word))
     }
 
     fn expect(&mut self, token: &str) -> Parsed<()> {
@@ -817,7 +838,7 @@ impl<'a> Parser<'a> {
         let signature = &self.source[start..self.token_end];
         let body_start = self.offset();
         self.expect("{")?;
-        self.statements(output, main, 0)?;
+        self.statements(output, main, 0, 0)?;
         if result.is_some() {
             let start = self.offset();
             let line = self.line();
@@ -865,7 +886,13 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    fn statements(&mut self, output: &mut Translation, main: bool, depth: usize) -> Parsed<()> {
+    fn statements(
+        &mut self,
+        output: &mut Translation,
+        main: bool,
+        depth: usize,
+        loop_depth: usize,
+    ) -> Parsed<()> {
         let indent = "    ".repeat(depth + 1);
         loop {
             let line = self.line();
@@ -897,30 +924,19 @@ impl<'a> Parser<'a> {
                     }
                     break;
                 }
+            } else if self.at_word("if") {
+                if !self.if_statement(output, main, depth, loop_depth)? {
+                    break;
+                }
             } else if self.rest.starts_with(ident_start) {
+                if self.loop_statement(output, main, depth, loop_depth)? {
+                    continue;
+                }
                 // A helper's result can begin with a name too. Consume only
-                // assignment or loop heads. In particular, preserve ==.
+                // assignment heads. In particular, preserve ==.
                 let saved = (self.rest, self.token_end);
                 let head = self.ident()?;
-                if head == "for" && self.rest.starts_with(ident_start) {
-                    if depth >= 16 {
-                        return self.error("loops may nest at most 16 levels");
-                    }
-                    output.has_loops = true;
-                    let index = self.name()?;
-                    self.expect("in")?;
-                    let start = self.expression(0)?;
-                    self.expect("..")?;
-                    let end = self.expression(0)?;
-                    self.expect("{")?;
-                    output.emit(
-                        line,
-                        &format!("{indent}for v_{index} in blasto_range({start}, {end}) {{"),
-                    );
-                    self.statements(output, main, depth + 1)?;
-                    output.emit(self.line(), &format!("{indent}}}"));
-                    self.expect("}")?;
-                } else if !keyword(head)
+                if !keyword(head)
                     && conversion(head).is_none()
                     && !self.rest.starts_with("==")
                     && self.take("=")
@@ -938,6 +954,62 @@ impl<'a> Parser<'a> {
             }
         }
         Ok(())
+    }
+
+    // A helper can finish with an if expression, even as the first operand
+    // of a longer calculation. A statement block can never parse as a single
+    // value in each arm. Leave the cursor untouched for a final expression.
+    fn if_statement(
+        &mut self,
+        output: &mut Translation,
+        main: bool,
+        mut depth: usize,
+        loop_depth: usize,
+    ) -> Parsed<bool> {
+        let mut value_error = if !main && depth == 0 {
+            let mut value = self.look_ahead();
+            let Err(error) = value.primary(0) else {
+                return Ok(false);
+            };
+            Some((value.rest, error))
+        } else {
+            None
+        };
+        let mut prefix = "";
+        loop {
+            let line = self.line();
+            let conditional = self.take("if");
+            let header = if conditional {
+                if depth >= MAX_BLOCK_DEPTH {
+                    return self.error("control flow may nest at most 32 levels");
+                }
+                format!("{prefix}if {}", self.expression(0)?)
+            } else {
+                "else".to_owned()
+            };
+            self.expect("{")?;
+            let indent = "    ".repeat(depth + 1);
+            output.emit(line, &format!("{indent}{header} {{"));
+            self.statements(output, main, depth + 1, loop_depth)?;
+            // If a value stopped the first block, keep the more specific
+            // expression diagnostic, e.g. a missing else after a valid value.
+            if let Some((rest, error)) = value_error.take() {
+                if !self.rest.starts_with('}') && rest.len() <= self.rest.len() {
+                    self.rest = rest;
+                    return self.error_with_hint(error.message, error.hint);
+                }
+            }
+            output.emit(self.line(), &format!("{indent}}}"));
+            self.expect("}")?;
+            if !conditional || !self.take("else") {
+                return Ok(true);
+            }
+            // Each else if adds a nested branch in the generated program.
+            if self.at_word("if") {
+                depth += 1;
+            }
+            prefix = "else ";
+        }
     }
 
     fn expression(&mut self, depth: usize) -> Parsed<String> {
@@ -1280,6 +1352,96 @@ mod tests {
             "s; s = 1; s",
         ] {
             assert!(validate_replacement(edit).is_err(), "{edit}");
+        }
+    }
+
+    #[test]
+    fn branch_statements_keep_the_final_expression_and_calls_separate() {
+        let source = r#"fn count(ready:bool) -> u32 {
+    let mut total = 0;
+    if open(ready) {
+        if ready { total = first(); }
+    } else if later() {
+        let extra = second();
+        total = extra;
+    } else {}
+    if ready { total } else { last() } + 1
+}
+fn main() { if true { print(count(true)) } }"#;
+        let program = translate_docs(source).unwrap();
+        let helper = &program.functions[0];
+        assert!(program.has_mutation && !program.has_loops);
+        assert_eq!(program.lines.len(), program.rust.lines().count());
+        assert_eq!(program.lines[helper.rust_line - 1], 9);
+        assert_eq!(
+            &source[helper.body.clone()],
+            "if ready { total } else { last() } + 1"
+        );
+        assert_eq!(
+            program.declarations[0].calls,
+            ["open", "first", "later", "second", "last"]
+        );
+        assert!(validate_replacement("if true { total = 1; }").is_err());
+    }
+
+    #[test]
+    fn if_statements_require_blocks_and_limit_nested_or_chained_conditions() {
+        for bad in [
+            "if true print(1)",
+            "if true {} else print(2)",
+            "if true { 1 } else { 2 }",
+            "if true {} else {} else {}",
+            "if true { print(1) print(2) }",
+            "if true {};",
+        ] {
+            assert!(
+                translate(&format!("fn main() {{ {bad} }}")).is_err(),
+                "{bad}"
+            );
+        }
+        for levels in [32, 33] {
+            for body in [
+                format!("{}{}", "if true {".repeat(levels), "}".repeat(levels)),
+                format!(
+                    "{}if true {{}} else {{}}",
+                    "if false {} else ".repeat(levels - 1)
+                ),
+            ] {
+                let source = format!("fn main() {{ {body} }}");
+                assert_eq!(translate(&source).is_ok(), levels == 32, "{body}");
+                let helper = format!("fn f()->u8 {{ {body} 1 }} fn main() {{}}");
+                if levels == 32 {
+                    translate(&helper).unwrap();
+                } else {
+                    assert!(translate(&helper)
+                        .unwrap_err()
+                        .message
+                        .contains("32 levels"));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn malformed_helper_branches_report_the_failed_value_or_statement() {
+        for (body, line, message) in [
+            ("if true { 1 }", 3, "expected `else`"),
+            (
+                "if true { 1 } else { ?body }",
+                2,
+                "unresolved expression hole",
+            ),
+            ("if true { let n = 1 } 0", 2, "expected `;`"),
+            (
+                "if true { break; } 0",
+                2,
+                "break is only allowed inside a loop",
+            ),
+        ] {
+            let source = format!("fn value() -> u8 {{\n{body}\n}} fn main() {{}}");
+            let error = translate(&source).unwrap_err();
+            assert_eq!(error.message, message, "{body}");
+            assert_eq!(error.line, line, "{body}");
         }
     }
 

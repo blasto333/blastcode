@@ -14,7 +14,7 @@ This snapshot describes the [reviewed 0.4.0 source](https://github.com/blasto333
 | --- | --- |
 | In 0.4.0 source | Typed functions, conditions, integer calculations, tests, helper coverage, AI test suggestions, local or hosted model choices, saved replies, browser test example and owner-controlled draft repairs. |
 | In 0.4.0 source, with setup | A native server can report selected problems. A separate receiver can save a small alert. Sample adapters read selected cloud records. Real provider accounts still need field and permission checks. |
-| Experiments after 0.4.0 | Range loops, lists, boolean operators, examples as tests, related tests, change reports, small counterexamples, recovery hints, generated OpenAPI and a Cloudflare Workers check. Try these after the corresponding changes reach your checkout. |
+| Experiments after 0.4.0 | [List and range loops, bounded `while`, `if` blocks](docs/language/syntax.md#check-each-price), boolean operators, examples as tests, related tests, change reports, small counterexamples, recovery hints, generated OpenAPI and a Cloudflare Workers check. Try these after the corresponding changes reach your checkout. |
 | Design ideas | Namespaces, records, traits, exact money, general packages, a local agent server, automatic grouping of support questions, direct vendor sign-in and a managed receiver. |
 
 **Our working definition of self-improvement** is that a verified lesson survives the original conversation. It might become a test, a clearer error, a better example, a smaller program or a reviewed code change. There is no requirement to train a model on customer data. Most finished apps should need no model to run.

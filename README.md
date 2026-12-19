@@ -115,6 +115,8 @@ target/release/blasto test examples/order.blasto --doc --coverage
 
 The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
 
+Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for price in prices` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
+
 ## Build a page with Blasto
 
 [The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.
