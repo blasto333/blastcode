@@ -1,0 +1,714 @@
+[
+  {
+    "id": "campsite",
+    "group": "before",
+    "change": "upper",
+    "task": "Give main a cabin (str). Print one line with \"Cabin\", one space, then the cabin in uppercase.",
+    "literal_task": "Give main a cabin (str). Print one line with \"Cabin \", then the cabin in uppercase.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(cabin: str) {\n    print(\"Cabin \", text.upper(cabin))\n}\n",
+    "cases": [
+      [
+        [
+          "oak"
+        ],
+        "Cabin OAK"
+      ],
+      [
+        [
+          "Pine  2"
+        ],
+        "Cabin PINE  2"
+      ],
+      [
+        [
+          "  Fir "
+        ],
+        "Cabin   FIR "
+      ],
+      [
+        [
+          "a-7"
+        ],
+        "Cabin A-7"
+      ],
+      [
+        [
+          ""
+        ],
+        "Cabin "
+      ]
+    ]
+  },
+  {
+    "id": "seedling",
+    "group": "before",
+    "change": "lower",
+    "task": "Give main a flower (str). Print one line with \"Grow\", one space, then the flower in lowercase.",
+    "literal_task": "Give main a flower (str). Print one line with \"Grow \", then the flower in lowercase.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(flower: str) {\n    print(\"Grow \", text.lower(flower))\n}\n",
+    "cases": [
+      [
+        [
+          "ROSE"
+        ],
+        "Grow rose"
+      ],
+      [
+        [
+          "Blue  Bell"
+        ],
+        "Grow blue  bell"
+      ],
+      [
+        [
+          " Lily "
+        ],
+        "Grow  lily "
+      ],
+      [
+        [
+          "A-7"
+        ],
+        "Grow a-7"
+      ],
+      [
+        [
+          ""
+        ],
+        "Grow "
+      ]
+    ]
+  },
+  {
+    "id": "audition",
+    "group": "before",
+    "change": "trim",
+    "task": "Give main a singer (str). Print one line with \"Featuring\", one space, then the singer with whitespace removed from both ends.",
+    "literal_task": "Give main a singer (str). Print one line with \"Featuring \", then the singer with whitespace removed from both ends.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(singer: str) {\n    print(\"Featuring \", text.trim(singer))\n}\n",
+    "cases": [
+      [
+        [
+          " Tom "
+        ],
+        "Featuring Tom"
+      ],
+      [
+        [
+          "\tLi  Ann  "
+        ],
+        "Featuring Li  Ann"
+      ],
+      [
+        [
+          "Mia"
+        ],
+        "Featuring Mia"
+      ],
+      [
+        [
+          "  "
+        ],
+        "Featuring "
+      ],
+      [
+        [
+          ""
+        ],
+        "Featuring "
+      ]
+    ]
+  },
+  {
+    "id": "attic",
+    "group": "before",
+    "change": "replace",
+    "task": "Give main a box (str). Print one line with \"Store\", one space, then the box with every underscore replaced by a space.",
+    "literal_task": "Give main a box (str). Print one line with \"Store \", then the box with every underscore replaced by a space.",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(box: str) {\n    print(\"Store \", text.replace(box, \"_\", \" \"))\n}\n",
+    "cases": [
+      [
+        [
+          "red_hat"
+        ],
+        "Store red hat"
+      ],
+      [
+        [
+          "toy__boat"
+        ],
+        "Store toy  boat"
+      ],
+      [
+        [
+          "_rope_"
+        ],
+        "Store  rope "
+      ],
+      [
+        [
+          "keys"
+        ],
+        "Store keys"
+      ],
+      [
+        [
+          ""
+        ],
+        "Store "
+      ]
+    ]
+  },
+  {
+    "id": "sailingclub",
+    "group": "after",
+    "change": "upper",
+    "task": "Give main a sailboat (str). Print one line with the sailboat in uppercase, one space, then \"docked\".",
+    "literal_task": "Give main a sailboat (str). Print one line with the sailboat in uppercase, then \" docked\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(sailboat: str) {\n    print(text.upper(sailboat), \" docked\")\n}\n",
+    "cases": [
+      [
+        [
+          "luna"
+        ],
+        "LUNA docked"
+      ],
+      [
+        [
+          "Blue  Moon"
+        ],
+        "BLUE  MOON docked"
+      ],
+      [
+        [
+          " Ava "
+        ],
+        " AVA  docked"
+      ],
+      [
+        [
+          "t-2"
+        ],
+        "T-2 docked"
+      ],
+      [
+        [
+          ""
+        ],
+        " docked"
+      ]
+    ]
+  },
+  {
+    "id": "concession",
+    "group": "after",
+    "change": "lower",
+    "task": "Give main a snack (str). Print one line with the snack in lowercase, one space, then \"available\".",
+    "literal_task": "Give main a snack (str). Print one line with the snack in lowercase, then \" available\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(snack: str) {\n    print(text.lower(snack), \" available\")\n}\n",
+    "cases": [
+      [
+        [
+          "POPCORN"
+        ],
+        "popcorn available"
+      ],
+      [
+        [
+          "Salted  Nuts"
+        ],
+        "salted  nuts available"
+      ],
+      [
+        [
+          " Gum "
+        ],
+        " gum  available"
+      ],
+      [
+        [
+          "X2"
+        ],
+        "x2 available"
+      ],
+      [
+        [
+          ""
+        ],
+        " available"
+      ]
+    ]
+  },
+  {
+    "id": "matinee",
+    "group": "after",
+    "change": "trim",
+    "task": "Give main a movie (str). Print one line with the movie with whitespace removed from both ends, one space, then \"tonight\".",
+    "literal_task": "Give main a movie (str). Print one line with the movie with whitespace removed from both ends, then \" tonight\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(movie: str) {\n    print(text.trim(movie), \" tonight\")\n}\n",
+    "cases": [
+      [
+        [
+          " Dune "
+        ],
+        "Dune tonight"
+      ],
+      [
+        [
+          "\tThe  Fox  "
+        ],
+        "The  Fox tonight"
+      ],
+      [
+        [
+          "Up"
+        ],
+        "Up tonight"
+      ],
+      [
+        [
+          "   "
+        ],
+        " tonight"
+      ],
+      [
+        [
+          ""
+        ],
+        " tonight"
+      ]
+    ]
+  },
+  {
+    "id": "bakerycase",
+    "group": "after",
+    "change": "replace",
+    "task": "Give main a pastry (str). Print one line with the pastry with every underscore replaced by a space, one space, then \"sold\".",
+    "literal_task": "Give main a pastry (str). Print one line with the pastry with every underscore replaced by a space, then \" sold\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(pastry: str) {\n    print(text.replace(pastry, \"_\", \" \"), \" sold\")\n}\n",
+    "cases": [
+      [
+        [
+          "lemon_tart"
+        ],
+        "lemon tart sold"
+      ],
+      [
+        [
+          "apple__pie"
+        ],
+        "apple  pie sold"
+      ],
+      [
+        [
+          "_bun_"
+        ],
+        " bun  sold"
+      ],
+      [
+        [
+          "scone"
+        ],
+        "scone sold"
+      ],
+      [
+        [
+          ""
+        ],
+        " sold"
+      ]
+    ]
+  },
+  {
+    "id": "pony",
+    "group": "between",
+    "change": "upper",
+    "task": "Give main a rider (str) followed by a pony (str). Print one line with the rider in uppercase, one space, \"on\", one space, then the pony unchanged.",
+    "literal_task": "Give main a rider (str) followed by a pony (str). Print one line with the rider in uppercase, \" on \", then the pony unchanged.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(rider: str, pony: str) {\n    print(text.upper(rider), \" on \", pony)\n}\n",
+    "cases": [
+      [
+        [
+          "ben",
+          "Daisy"
+        ],
+        "BEN on Daisy"
+      ],
+      [
+        [
+          "Lou  Lee",
+          "Red Star"
+        ],
+        "LOU  LEE on Red Star"
+      ],
+      [
+        [
+          " Wes ",
+          " Pip "
+        ],
+        " WES  on  Pip "
+      ],
+      [
+        [
+          "a-3",
+          ""
+        ],
+        "A-3 on "
+      ],
+      [
+        [
+          "",
+          "Bo"
+        ],
+        " on Bo"
+      ]
+    ]
+  },
+  {
+    "id": "takeout",
+    "group": "between",
+    "change": "lower",
+    "task": "Give main a meal (str) followed by a customer (str). Print one line with the meal in lowercase, one space, \"for\", one space, then the customer unchanged.",
+    "literal_task": "Give main a meal (str) followed by a customer (str). Print one line with the meal in lowercase, \" for \", then the customer unchanged.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(meal: str, customer: str) {\n    print(text.lower(meal), \" for \", customer)\n}\n",
+    "cases": [
+      [
+        [
+          "PIZZA",
+          "Moe"
+        ],
+        "pizza for Moe"
+      ],
+      [
+        [
+          "Hot  Soup",
+          "Dee Li"
+        ],
+        "hot  soup for Dee Li"
+      ],
+      [
+        [
+          " Rice ",
+          " Jay "
+        ],
+        " rice  for  Jay "
+      ],
+      [
+        [
+          "B12",
+          ""
+        ],
+        "b12 for "
+      ],
+      [
+        [
+          "",
+          "Kay"
+        ],
+        " for Kay"
+      ]
+    ]
+  },
+  {
+    "id": "gallery",
+    "group": "between",
+    "change": "trim",
+    "task": "Give main a painting (str) followed by a room (str). Print one line with the painting with whitespace removed from both ends, one space, \"in\", one space, then the room unchanged.",
+    "literal_task": "Give main a painting (str) followed by a room (str). Print one line with the painting with whitespace removed from both ends, \" in \", then the room unchanged.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(painting: str, room: str) {\n    print(text.trim(painting), \" in \", room)\n}\n",
+    "cases": [
+      [
+        [
+          " Lake ",
+          "Blue"
+        ],
+        "Lake in Blue"
+      ],
+      [
+        [
+          "\tLost  Day  ",
+          "East Hall"
+        ],
+        "Lost  Day in East Hall"
+      ],
+      [
+        [
+          "Box",
+          " A "
+        ],
+        "Box in  A "
+      ],
+      [
+        [
+          "   ",
+          ""
+        ],
+        " in "
+      ],
+      [
+        [
+          "",
+          "C"
+        ],
+        " in C"
+      ]
+    ]
+  },
+  {
+    "id": "showtime",
+    "group": "between",
+    "change": "replace",
+    "task": "Give main a show (str) followed by a venue (str). Print one line with the show with every underscore replaced by a space, one space, \"at\", one space, then the venue unchanged.",
+    "literal_task": "Give main a show (str) followed by a venue (str). Print one line with the show with every underscore replaced by a space, \" at \", then the venue unchanged.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "source": "fn main(show: str, venue: str) {\n    print(text.replace(show, \"_\", \" \"), \" at \", venue)\n}\n",
+    "cases": [
+      [
+        [
+          "Magic_Night",
+          "Pier"
+        ],
+        "Magic Night at Pier"
+      ],
+      [
+        [
+          "Kids__Club",
+          "Town Park"
+        ],
+        "Kids  Club at Town Park"
+      ],
+      [
+        [
+          "_Dance_",
+          " Inn "
+        ],
+        " Dance  at  Inn "
+      ],
+      [
+        [
+          "Bingo",
+          ""
+        ],
+        "Bingo at "
+      ],
+      [
+        [
+          "",
+          "Cafe"
+        ],
+        " at Cafe"
+      ]
+    ]
+  },
+  {
+    "id": "scrimmage",
+    "group": "around",
+    "change": "upper",
+    "task": "Give main a team (str). Print one line with \"Go\", one space, the team in uppercase, one space, then \"go\".",
+    "literal_task": "Give main a team (str). Print one line with \"Go \", the team in uppercase, then \" go\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(team: str) {\n    print(\"Go \", text.upper(team), \" go\")\n}\n",
+    "cases": [
+      [
+        [
+          "foxes"
+        ],
+        "Go FOXES go"
+      ],
+      [
+        [
+          "Red  Sox"
+        ],
+        "Go RED  SOX go"
+      ],
+      [
+        [
+          " Cubs "
+        ],
+        "Go  CUBS  go"
+      ],
+      [
+        [
+          "u-9"
+        ],
+        "Go U-9 go"
+      ],
+      [
+        [
+          ""
+        ],
+        "Go  go"
+      ]
+    ]
+  },
+  {
+    "id": "farmstand",
+    "group": "around",
+    "change": "lower",
+    "task": "Give main a fruit (str). Print one line with \"Fresh\", one space, the fruit in lowercase, one space, then \"today\".",
+    "literal_task": "Give main a fruit (str). Print one line with \"Fresh \", the fruit in lowercase, then \" today\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(fruit: str) {\n    print(\"Fresh \", text.lower(fruit), \" today\")\n}\n",
+    "cases": [
+      [
+        [
+          "PEARS"
+        ],
+        "Fresh pears today"
+      ],
+      [
+        [
+          "Red  Apples"
+        ],
+        "Fresh red  apples today"
+      ],
+      [
+        [
+          " Mango "
+        ],
+        "Fresh  mango  today"
+      ],
+      [
+        [
+          "X8"
+        ],
+        "Fresh x8 today"
+      ],
+      [
+        [
+          ""
+        ],
+        "Fresh  today"
+      ]
+    ]
+  },
+  {
+    "id": "setlist",
+    "group": "around",
+    "change": "trim",
+    "task": "Give main a band (str). Print one line with \"See\", one space, the band with whitespace removed from both ends, one space, then \"live\".",
+    "literal_task": "Give main a band (str). Print one line with \"See \", the band with whitespace removed from both ends, then \" live\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(band: str) {\n    print(\"See \", text.trim(band), \" live\")\n}\n",
+    "cases": [
+      [
+        [
+          " Orbit "
+        ],
+        "See Orbit live"
+      ],
+      [
+        [
+          "\tThe  Mix  "
+        ],
+        "See The  Mix live"
+      ],
+      [
+        [
+          "Loop"
+        ],
+        "See Loop live"
+      ],
+      [
+        [
+          "   "
+        ],
+        "See  live"
+      ],
+      [
+        [
+          ""
+        ],
+        "See  live"
+      ]
+    ]
+  },
+  {
+    "id": "lostfound",
+    "group": "around",
+    "change": "replace",
+    "task": "Give main a toy (str). Print one line with \"Lost\", one space, the toy with every underscore replaced by a space, one space, then \"yesterday\".",
+    "literal_task": "Give main a toy (str). Print one line with \"Lost \", the toy with every underscore replaced by a space, then \" yesterday\".",
+    "params": [
+      "str"
+    ],
+    "source": "fn main(toy: str) {\n    print(\"Lost \", text.replace(toy, \"_\", \" \"), \" yesterday\")\n}\n",
+    "cases": [
+      [
+        [
+          "blue_bear"
+        ],
+        "Lost blue bear yesterday"
+      ],
+      [
+        [
+          "small__train"
+        ],
+        "Lost small  train yesterday"
+      ],
+      [
+        [
+          "_ball_"
+        ],
+        "Lost  ball  yesterday"
+      ],
+      [
+        [
+          "kite"
+        ],
+        "Lost kite yesterday"
+      ],
+      [
+        [
+          ""
+        ],
+        "Lost  yesterday"
+      ]
+    ]
+  }
+]

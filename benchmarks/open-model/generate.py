@@ -11,8 +11,8 @@ HERE = Path(__file__).resolve().parent
 INSTRUCTION = "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. "
 
 
-def writing_prompt(task, quote=False):
-    text = task["task"]
+def writing_prompt(task, quote=False, *, literal=False):
+    text = task["literal_task" if literal else "task"]
     if quote:
         for word in task["words"]:
             text, count = re.subn(r"\b" + re.escape(word) + r"\b", lambda m: '"' + m[0] + '"', text)
@@ -42,6 +42,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust", action="store_true", help="Run the same tasks in Rust 2021 with no Blasto context")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--spacing", action="store_true", help="Use 16 text spacing tasks")
+    parser.add_argument("--literal", action="store_true", help="Put spaces inside the quotes in --spacing")
     group.add_argument("--print", dest="printing", action="store_true", help="Use 24 output formatting tasks")
     group.add_argument("--transfer", action="store_true", help="Use the independent text transfer set")
     group.add_argument("--text", action="store_true", help="Use 16 text writing tasks")
@@ -64,6 +66,12 @@ def main():
         parser.error("choose --rust or --context")
     context = b"" if args.rust else args.context.read_bytes()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.spacing:
+        if args.rust or args.blind or args.fresh or args.paired or args.labels:
+            parser.error("--spacing uses its own Blasto tasks")
+        tasks = HERE / "spacing-writing.json"
+    if args.literal and not args.spacing:
+        parser.error("--literal requires --spacing")
     if args.printing:
         if args.rust or args.blind or args.fresh or args.paired:
             parser.error("--print uses its own Blasto tasks")
@@ -105,7 +113,8 @@ def main():
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()
     for task in json.loads(data):
-        prompt = reading_prompt(task["source"], task["args"]) if args.read else writing_prompt(task, args.quote)
+        prompt = (reading_prompt(task["source"], task["args"]) if args.read
+                  else writing_prompt(task, args.quote, literal=args.literal))
         if args.bind:
             prompt = bound_prompt(task["source"], task["args"])
         if args.trace:

@@ -221,6 +221,37 @@ fn menu.contains(item: str) -> bool !pure { item == "Tea" }"#;
 }
 
 #[test]
+fn recover_simple_single_quoted_replace_arguments_only() {
+    let source = r#"fn main(box: str) {
+    print("café ", box.replace('_', ' ')); // box.replace('_', ' ')
+    print(box.replace(',','('))
+}"#;
+    let expected = source
+        .replacen("box.replace('_', ' ')", r#"text.replace(box, "_", " ")"#, 1)
+        .replace("box.replace(',','(')", r#"text.replace(box, ",", "(")"#);
+    assert_rewrite(source, &expected, 2);
+    for source in [
+        r#"fn main(box: str) { print(box.replace('ab', ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace('\n', ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace('"', ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace('é', ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace('_', " ")) }"#,
+        r#"fn main(box: str) { print(box.replace('_', ' ', 'x')) }"#,
+        r#"fn main(box: str) { print(box.replace('_', // keep
+            ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace(// keep
+            '_', ' ')) }"#,
+        r#"fn main(box: str) { print(box.replace('_', ' ')) }
+            fn box.replace(a: str, b: str) -> str { a }"#,
+        r#"fn main(box: u32) { print(box.replace('_', ' ')) }"#,
+        r#"test box.replace('_', ' ') == " " fn main() {}"#,
+        r#"fn main() { print('_') }"#,
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
 fn skip_ambiguous_joins_and_calls_that_could_drop_comments_or_change_tests() {
     for source in [
         r#"fn main(a: str, b: str) { print(a + b) }"#,

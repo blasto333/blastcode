@@ -34,7 +34,7 @@ def check_writing(row, task, reply, path):
     require((success, signature, checked) == (row["success"], row["signature_pass"], row["checked_pass"]), path)
 
 
-def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None):
+def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None, literal=False):
     folder = root / name
     report = json.loads((root / f"{name}.json").read_bytes())
     reading = name.startswith("read-")
@@ -65,7 +65,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
             prompt = generate.bound_prompt if named else generate.reading_prompt
             question = prompt(task["source"], task["args"])
         else:
-            question = generate.writing_prompt(task, quote)
+            question = generate.writing_prompt(task, quote, literal=literal)
             check_writing(row, task, reply, path)
         models.add(reply["model"])
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)

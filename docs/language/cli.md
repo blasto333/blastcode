@@ -129,7 +129,9 @@ target/release/blasto doc --agent=text
 target/release/blasto doc --agent=read
 ```
 
-When you need an exact word, put it in quotes. Try “Take a count. Print `"full"` for eight or more seats and `"open"` for fewer.” Check seven and eight. For labels, include any space inside the quotes, as in `"Seat "`. See [what the model got right and wrong](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/LABELS.md).
+When you need an exact word, put it in quotes. Try “Take a count. Print `"full"` for eight or more seats and `"open"` for fewer.” Check seven and eight. See [what the model got right and wrong](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/LABELS.md).
+
+Want `Seat 7`? Ask for `"Seat "` followed by the seat number. Put the space inside the quotes. In [16 short requests](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SPACING.md), that helped a small model keep the spaces in its answers.
 
 The current text guide uses [several pieces in one print](https://blasto.dev/docs/#print-a-label-and-a-number). Earlier compilers accept only one. Use the guide that comes with your compiler.
 
@@ -182,6 +184,8 @@ Review the change on a copy. Run the trusted copy and check that it prints `4`. 
 For a tool, `start` is the first byte to replace and `end` is the first byte to keep. Count UTF-8 bytes from zero in the original file. Check the file has not changed. Apply the whole list to a copy from last to first, then review and test it. The replacements can contain local names. Keep them private.
 
 Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()`, `name.lower()`, `name.upper()` and `items.len()`. The suggested `text.lower(name)` and `text.upper(name)` calls change ASCII letters only. It can also suggest `text.join(["Gate ", code])` for `"Gate " + code` or `text.contains(note, "rain")` for `note.contains("rain")`. Joining requires a quoted string and simple parts on one line. Arithmetic keeps its meaning. For `contains`, `starts_with`, `ends_with` and `replace` the receiver must be a name and the arguments must be names or quoted strings. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
+
+For example, a model may write `name.replace('_', ' ')`. Blasto uses double quotes for text. The compiler can suggest `text.replace(name, "_", " ")` for two simple single-quoted characters. Run the corrected copy with `Blue_Sky` and check for `Blue Sky`. This suggestion covers printable ASCII characters without backslashes or quotes.
 
 ## Look up library functions
 
