@@ -104,14 +104,17 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .section-heading p{max-width:320px}
  .split{gap:4%}
 }
+@media(max-width:860px){
+ header nav{gap:20px}
+}
 @media(max-width:760px){
  header{height:74px}
  .wordmark{font-size:26px;gap:5px}
  .wordmark img{width:31px}
  .git{border:0;padding:6px 0}
- nav{gap:16px}
+ header nav{gap:16px}
  nav a,.git{font-size:13px}
- nav a:last-child,nav a[href="#repair"],.git span{display:none}
+ nav a[href$="/PLAN.md"],nav a[href="#repair"],nav a[href="/#repair"],.git span{display:none}
  .hero,.split{grid-template-columns:minmax(0,1fr);gap:30px}
  .split>div:first-child p{max-width:100%;margin:16px 0}
  .hero{padding-block:52px 24px}
@@ -138,7 +141,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer a{font-size:12px}
 }
 @media(max-width:470px){
- nav a[href="#install"]{display:none}
+ nav a[href="#install"],nav a[href="/#install"]{display:none}
  .files{gap:0;padding:0 8px}
  .actions .button{padding-inline:11px;font-size:13px}
  .files button{font-size:11px;padding:0 4px}

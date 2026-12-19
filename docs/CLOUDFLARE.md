@@ -45,6 +45,21 @@ That output is HTML. The browser reads `&amp;` and displays **&**. The [real hom
 3. **Publish.** With publishing enabled, [the deploy script](../website/deploy.mjs) uses Cloudflare’s Wrangler tool to upload the [public folder](../website/wrangler.jsonc). The workflow then [checks the live files](../website/verify-live.mjs).
 4. **Visit.** Cloudflare sends the finished page to the browser. A visit needs no Blasto compiler, Rust installation or running copy of `home.blasto`.
 
+## How does JavaScript call Blasto?
+
+Five guests need **Two rows**. In the [ticket desk example](../examples/browser/), JavaScript loads a prebuilt Blasto program once and calls it like a regular function.
+
+```js
+import { Blasto } from "./seat-kit/blasto.mjs";
+
+const shop = await Blasto.load();
+document.getElementById("rows").textContent = shop.seating(5);
+```
+
+The [development compiler after 0.4.0](language/cli.md#call-blasto-from-javascript) makes both files. `blasto.mjs` loads `program.wasm` from the same folder. WebAssembly calculates the answer on the visitor’s device. JavaScript puts the words on the page.
+
+Change the ticket count after the page loads and the seats update offline. Click **Ask for a price** and JavaScript sends the count to a separate Worker. Keep the price rules and any secrets on the server. Anyone can inspect the files the browser downloads.
+
 ## Is WebAssembly running in my browser?
 
 **Yes, for the demos.** WebAssembly, often called Wasm, is a format for a compiled program. Where it runs depends on who loads it.

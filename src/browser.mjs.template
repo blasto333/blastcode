@@ -1,0 +1,89 @@
+// Load only trusted Blasto builds. A matching signature checks compatibility,
+// not authorship. Each synchronous call runs a fresh instance on this thread.
+const signature = __BLASTO_EXPORT__
+
+__BLASTO_WASI__
+
+const limits = {
+  u8:  [0, 255],
+  u16: [0, 65535],
+  u32: [0, 4294967295],
+  u64: [0n, (1n << 64n) - 1n],
+  i8:  [-128, 127],
+  i16: [-32768, 32767],
+  i32: [-2147483648, 2147483647],
+  i64: [-(1n << 63n), (1n << 63n) - 1n],
+}
+
+function integer(type, value, label) {
+  const [min, max] = limits[type]
+  if (typeof min === 'bigint' ? typeof value !== 'bigint' : !Number.isInteger(value)) {
+    throw new TypeError(`${label} expects ${type} as ${typeof min === 'bigint' ? 'a BigInt' : 'an integer'}`)
+  }
+  if (value < min || value > max) throw new RangeError(`${label} is outside the ${type} range`)
+  return value
+}
+
+function argument(value, index) {
+  const type = signature.params[index]
+  const label = `${signature.name} argument ${index + 1}`
+  if (type === 'str') {
+    if (typeof value !== 'string' || /[\0\uD800-\uDFFF]/u.test(value)) {
+      throw new TypeError(`${label} expects a Unicode string without NUL`)
+    }
+    if (value.length > 4096 || new TextEncoder().encode(value).length > 4096) {
+      throw new RangeError(`${label} exceeds 4096 UTF-8 bytes`)
+    }
+    return value
+  }
+  if (type === 'bool') {
+    if (typeof value !== 'boolean') throw new TypeError(`${label} expects a boolean`)
+    return String(value)
+  }
+  return String(integer(type, value, label))
+}
+
+function result(text) {
+  const type = signature.result
+  if (type === 'str') return text
+  if (type === 'bool') {
+    if (text === 'true') return true
+    if (text === 'false') return false
+    throw new Error('Invalid Blasto boolean result')
+  }
+  if (text.length > 20 || !/^-?[0-9]+$/.test(text)) throw new Error('Invalid Blasto integer result')
+  const value = type.endsWith('64') ? BigInt(text) : Number(text)
+  return integer(type, value, 'Blasto result')
+}
+
+async function load(source = './program.wasm') {
+  let program = source
+  if (!(source instanceof WebAssembly.Module)) {
+    if (!(source instanceof URL) && !(typeof source === 'string' && source.trim())) {
+      throw new TypeError('Blasto.load expects a path, URL or WebAssembly.Module')
+    }
+    const url = new URL(source, import.meta.url)
+    const origin = globalThis.location?.origin ?? new URL(import.meta.url).origin
+    if (url.origin !== origin || url.username || url.password || !['http:', 'https:', 'file:'].includes(url.protocol)) {
+      throw new TypeError('Use a same-origin Blasto file without credentials')
+    }
+    const response = await fetch(url, { mode: 'same-origin', redirect: 'error' })
+    if (!response.ok) throw new Error(`Could not load Blasto program (HTTP ${response.status})`)
+    program = await WebAssembly.compile(await response.arrayBuffer())
+  }
+  const sections = WebAssembly.Module.customSections(program, 'blasto.browser.v1')
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+  if (sections.length !== 1 || decoder.decode(sections[0]) !== JSON.stringify(signature)) {
+    throw new Error('Blasto program signature does not match this JavaScript module')
+  }
+  const api = Object.create(null)
+  api[signature.name] = (...values) => {
+    if (values.length !== signature.params.length || values.length > 32) {
+      throw new TypeError(`${signature.name} expects ${signature.params.length} arguments`)
+    }
+    return result(invoke(program, values.map(argument), 1024 * 1024))
+  }
+  return Object.freeze(api)
+}
+
+export const Blasto = Object.freeze({ load })

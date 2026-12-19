@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 mod backend;
+mod browser;
 mod builtins;
 mod connect;
 mod diff;
@@ -69,6 +70,8 @@ Usage:
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
+  blasto build [file] --emit=browser --function name [--release] [-o directory]
+    Call one !pure helper from JavaScript with blasto.mjs and program.wasm.
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
@@ -162,7 +165,14 @@ impl Options {
         let mut opt = Options::default();
         let mut source = None;
         let mut configured = false;
+        let mut emit_seen = false;
         while let Some(arg) = args.next() {
+            if command == "build" && arg.starts_with("--emit=") {
+                if emit_seen {
+                    return Err("choose only one --emit format".into());
+                }
+                emit_seen = true;
+            }
             match (command, arg.as_str()) {
                 (
                     "check" | "doc" | "test" | "explore" | "replay" | "generate" | "fix"
@@ -260,7 +270,7 @@ impl Options {
                 ("replay", "--offline") => {} // Replay never contacts a provider.
                 ("doc", "--affected")
                 | (
-                    "replay" | "generate" | "fix" | "serve" | "suggest-tests" | "explore",
+                    "replay" | "generate" | "fix" | "serve" | "suggest-tests" | "explore" | "build",
                     "--function",
                 ) if opt.function.is_none() => {
                     opt.function = Some(
@@ -279,15 +289,20 @@ impl Options {
                             .into(),
                     );
                 }
+                ("build", "--emit=browser") => opt.emit = Emit::Browser,
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
                 ("build", "--emit=server") => opt.emit = Emit::Server,
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
-                ("build", "-o") => {
-                    opt.output = Some(args.next().ok_or("missing output path")?.into())
+                ("build", "-o") if opt.output.is_none() => {
+                    let path = args
+                        .next()
+                        .filter(|v| !v.is_empty() && !v.starts_with('-'))
+                        .ok_or("missing output path after -o (use ./ for names starting with -)")?;
+                    opt.output = Some(path.into());
                 }
-                ("build", "--target") => {
+                ("build", "--target") if opt.target.is_none() => {
                     let triple = args.next().ok_or("missing target triple")?;
                     if !triple.starts_with(|c: char| c.is_ascii_alphanumeric())
                         || !triple
@@ -391,9 +406,12 @@ impl Options {
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
         }
-        if matches!(opt.emit, Emit::Worker) {
+        if command == "build" && matches!(opt.emit, Emit::Browser) != opt.function.is_some() {
+            return Err("use --emit=browser and --function <name> together".into());
+        }
+        if matches!(opt.emit, Emit::Worker | Emit::Browser) {
             if opt.target.as_deref().is_some_and(|t| t != "wasm32-wasip1") {
-                return Err("worker builds use wasm32-wasip1, omit --target".into());
+                return Err("browser and worker builds use wasm32-wasip1, omit --target".into());
             }
             opt.target = Some("wasm32-wasip1".into());
         }
@@ -429,6 +447,7 @@ impl Options {
             Emit::Server if cfg!(windows) => "-server.exe",
             Emit::Server => "-server",
             Emit::Worker => "-worker",
+            Emit::Browser => "-browser",
             Emit::Bin if target.starts_with("wasm") => ".wasm",
             Emit::Bin if target.contains("windows") => ".exe",
             Emit::Bin => "",
@@ -603,6 +622,8 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let source = fs::read_to_string(&opt.source)?;
     let code = if command == "doc" {
         frontend::translate_docs(&source)?
+    } else if matches!(opt.emit, Emit::Browser) {
+        frontend::translate_browser(&source)?
     } else if matches!(opt.emit, Emit::Worker) {
         // Both HTTP targets keep main for type checking but supply their own entry point.
         frontend::translate_server(&source)?
@@ -636,13 +657,21 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     if (opt.openapi || matches!(opt.emit, Emit::Server | Emit::Worker)) && code.routes.is_empty() {
         return Err(backend::Failure::new("route", "no @GET routes found"));
     }
-    if matches!(opt.emit, Emit::Worker) {
-        if dest.try_exists()? {
-            return Err(backend::Failure::io(
-                "choose a new directory for the Worker output",
-            ));
+    if matches!(opt.emit, Emit::Worker | Emit::Browser) {
+        match dest.symlink_metadata() {
+            Ok(_) => {
+                return Err(backend::Failure::io(
+                    "choose a new directory for the build output",
+                ))
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(err.into()),
         }
-        let bundle = worker::compile(&scratch, code, opt)?;
+        let bundle = if matches!(opt.emit, Emit::Browser) {
+            browser::compile(&scratch, code, opt)?
+        } else {
+            worker::compile(&scratch, code, opt)?
+        };
         fs::rename(bundle, &dest)?;
         println!("Built {}", dest.display());
         return Ok(ExitCode::SUCCESS);

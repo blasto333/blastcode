@@ -16,6 +16,7 @@ pub enum Emit {
     Rust,
     Server,
     Worker,
+    Browser,
 }
 
 // A fresh directory for every invocation also isolates failed and concurrent builds.
@@ -207,8 +208,8 @@ pub fn compile(
         return Ok(input);
     }
     let mut cmd = rustc_command()?;
-    if matches!(opt.emit, Emit::Worker) {
-        // Do not let a rustup proxy fetch a missing toolchain during a Worker check.
+    if matches!(opt.emit, Emit::Worker | Emit::Browser) {
+        // Do not let a rustup proxy fetch a missing toolchain for a WASI bundle.
         cmd.env("RUSTUP_AUTO_INSTALL", "0");
     }
     let (emit, file) = match (&opt.emit, check) {

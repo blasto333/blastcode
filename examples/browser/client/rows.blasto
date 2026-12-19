@@ -1,0 +1,13 @@
+/// Show how many rows a group of up to eight people needs.
+fn seating(people: u8) -> str !pure {
+    if people <= 4 { "One row" } else { "Two rows" }
+}
+
+test seating(1) == "One row"
+test seating(4) == "One row"
+test seating(5) == "Two rows"
+test seating(8) == "Two rows"
+
+fn main() {
+    print(seating(5))
+}

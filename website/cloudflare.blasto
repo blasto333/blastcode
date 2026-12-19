@@ -29,9 +29,14 @@ fn page_start() -> str {
     <nav aria-label="Main">
       <a href="/#examples">Examples</a>
       <a href="/docs/">Docs</a>
+      <a href="/#repair">Repair</a>
       <a href="/#install">Install</a>
+      <a href="https://github.com/blasto333/blasto/blob/main/PLAN.md">Roadmap</a>
     </nav>
-    <a class="git" href="https://github.com/blasto333/blasto">GitHub <span aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
+    <a class="git" href="https://github.com/blasto333/blasto">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
+      GitHub <span aria-hidden="true"><svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+    </a>
   </header>
   <main class="wrap">"""
 }
@@ -106,6 +111,24 @@ fn place(number: str, title: str, detail: str) -> str {
         <p>{{ detail }}</p>""")
 }
 
+fn browser_example() -> str {
+    let example = """import { Blasto } from './seat-kit/blasto.mjs';
+const shop = await Blasto.load('/seat-kit/program.wasm');
+shop.seating(5); // 'Two rows'""";
+    text.join([
+        """      <details class="source" id="browser-example">
+        <summary>Call a Blasto function from JavaScript</summary>
+        <p>Five guests need two rows. The browser works that out on your device. The server calculates the ticket price only when you ask for it.</p>
+        """,
+        html.template("<pre><code>{{ example }}</code></pre>"),
+        """
+        <p><strong>Source preview after 0.4.0.</strong> Build a trusted <code>!pure</code> function with <code>--emit=browser --function seating</code>. Blasto creates the WebAssembly file and the JavaScript loader used above.</p>
+        <a href="https://github.com/blasto333/blasto/tree/main/examples/browser">Try the seating example on your computer</a>
+      </details>
+"""
+    ])
+}
+
 fn guide() -> str {
     text.join([
         """    <section class="block" aria-labelledby="ways">
@@ -127,7 +150,9 @@ fn guide() -> str {
           <a href="/#examples">Try the browser demos</a>
         </article>
       </div>
-      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
+""",
+        browser_example(),
+        """      <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
     </section>"""
     ])
 }

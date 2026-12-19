@@ -12,13 +12,9 @@ section p{color:#dcddd5;margin-top:16px}
 .button:hover{background:#ff996e;color:#221c16}
 .notice{font-size:14px;color:#bdbeb6}
 @media(max-width:760px){
- header nav a[href="/#repair"]{display:none}
  main{grid-template-columns:minmax(0,1fr);align-content:center;gap:40px;padding-block:50px}
  h1{font-size:clamp(40px,11.5vw,62px)}
  section{padding:26px 22px}
-}
-@media(max-width:470px){
- header nav a[href="/#install"]{display:none}
 }
 @media print{
  @page{margin:20mm}

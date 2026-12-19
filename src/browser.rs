@@ -1,0 +1,152 @@
+//! A browser bundle exposes one checked Blasto helper through a generated JS module.
+use crate::backend::{self, quoted, Failure, Scratch};
+use crate::frontend::Translation;
+use crate::Options;
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+
+const ADAPTER: &str = include_str!("browser.mjs.template");
+const SECTION: &str = "blasto.browser.v1";
+
+fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
+    if !code.routes.is_empty() {
+        return Err(Failure::new(
+            "browser",
+            "keep @GET routes in a separate server file",
+        ));
+    }
+    // An async loader would treat a callable named 'then' as a Promise.
+    if name == "then" {
+        return Err(Failure::new(
+            "browser",
+            "JavaScript reserves then for promises. Choose a different helper name.",
+        ));
+    }
+    let helper = code
+        .declarations
+        .iter()
+        .find(|item| item.name == name && item.pure)
+        .ok_or_else(|| Failure::new("browser", "select a helper marked !pure with --function"))?;
+    let line = helper.line;
+    let params = &helper.parameter_types;
+    if params.len() > 32 {
+        return Err(Failure::new(
+            "browser",
+            "browser helpers accept at most 32 arguments",
+        ));
+    }
+    // Generate both sides from the parsed declaration. Never paste CLI text into code.
+    let metadata = format!(
+        r#"{{"name":{},"params":[{}],"result":{}}}"#,
+        quoted(&helper.name),
+        params
+            .iter()
+            .map(|ty| quoted(ty))
+            .collect::<Vec<_>>()
+            .join(","),
+        quoted(helper.result_type.as_deref().expect("pure helper")),
+    );
+    let mut body = vec![
+        "fn main() {".to_owned(),
+        "let mut args = std::env::args().skip(1);".to_owned(),
+    ];
+    let mut args = Vec::new();
+    for (i, ty) in params.iter().enumerate() {
+        let parse = if ty == "str" {
+            String::new()
+        } else {
+            format!(".parse::<{ty}>().expect(\"invalid argument\")")
+        };
+        body.push(format!(
+            r#"let p{i} = args.next().expect("missing argument"){parse};"#
+        ));
+        args.push(if ty == "str" && !code.owned_text {
+            format!("p{i}.as_str()")
+        } else {
+            format!("p{i}")
+        });
+    }
+    body.push("assert!(args.next().is_none());".into());
+    body.push(format!(
+        r#"println!("{{}}", f_{}({}));"#,
+        helper.name,
+        args.join(", ")
+    ));
+    body.push("}".into());
+    for statement in body {
+        code.emit(line, &statement);
+    }
+    Ok(metadata)
+}
+
+// WebAssembly uses unsigned LEB128 for section and string lengths.
+fn length(bytes: &mut Vec<u8>, mut value: usize) {
+    while value >= 128 {
+        bytes.push((value as u8 & 0x7f) | 0x80);
+        value >>= 7;
+    }
+    bytes.push(value as u8);
+}
+
+fn signature_section(metadata: &str) -> Vec<u8> {
+    let mut payload = Vec::new();
+    length(&mut payload, SECTION.len());
+    payload.extend_from_slice(SECTION.as_bytes());
+    payload.extend_from_slice(metadata.as_bytes());
+    let mut section = vec![0]; // Custom section
+    length(&mut section, payload.len());
+    section.extend(payload);
+    section
+}
+
+pub fn compile(
+    scratch: &Scratch,
+    mut code: Translation,
+    opt: &Options,
+) -> Result<PathBuf, Failure> {
+    let name = opt
+        .function
+        .as_deref()
+        .expect("browser build requires --function");
+    let metadata = dispatch(&mut code, name)?;
+    let program = backend::compile(scratch, &code, opt, false)?;
+    fs::OpenOptions::new()
+        .append(true)
+        .open(&program)?
+        .write_all(&signature_section(&metadata))?;
+    let directory = scratch.0.join("browser");
+    fs::create_dir(&directory)?;
+    fs::rename(program, directory.join("program.wasm"))?;
+    fs::write(
+        directory.join("blasto.mjs"),
+        ADAPTER
+            .replace("__BLASTO_WASI__", include_str!("wasi.mjs.template"))
+            .replace("__BLASTO_EXPORT__", &metadata),
+    )?;
+    Ok(directory)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dispatch_exposes_only_the_requested_helper() {
+        let mut code = crate::frontend::translate_browser(
+            r#"fn main() { print("ignored") }
+            fn seating(n: u8) -> str !pure { if n <= 4 { "One row" } else { "Two rows" } }
+            fn other() -> bool !pure { true }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            dispatch(&mut code, "seating").unwrap(),
+            r#"{"name":"seating","params":["u8"],"result":"str"}"#
+        );
+        assert_eq!(code.rust.matches("fn main()").count(), 1);
+        let entry = code.rust.split_once("fn main()").unwrap().1;
+        assert!(entry.contains("f_seating(p0)"));
+        assert!(!entry.contains("ignored") && !entry.contains("f_other"));
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+    }
+}

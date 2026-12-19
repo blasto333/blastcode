@@ -34,6 +34,8 @@ Use the [design notebook](../BRAINSTORM.md) for ideas and research. Check each f
 
 The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about a missing seat. Visitors can step through the story without a GitHub account. This illustration cannot run user code, request a model, start Actions or change a repository. The final decision to release is separate from a merge. Keep the [README animation](../docs/blasto-demo.webp), the labels in [the workflow](../.github/workflows/repair.yml) and the illustrated draft consistent. Check the walkthrough at phone and desktop widths with the keyboard as well as a pointer.
 
+The [guide](https://blasto.dev/cloudflare/#browser-example) also shows how to call `shop.seating(5)` in a separate [ticket desk example](../examples/browser/). The development build generates the JavaScript and WebAssembly files for that example. The guide displays the code as text and preserves the three fixed demos on blasto.dev.
+
 ## What the browser demos can do
 
 Only `hello`, `gate` and `cart` are available. The build embeds one module of at most 256 KiB into each worker. The page sends only arguments and the expected SHA-256. The worker rejects extra message fields and checks the embedded program against the build manifest before compiling it. The manifest catches a mismatched file. It cannot protect a page if its scripts and manifest are both replaced. Treat the entire site, including the generated Rust and WebAssembly, as public.

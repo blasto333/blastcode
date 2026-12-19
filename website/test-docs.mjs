@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
@@ -34,7 +34,7 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
-for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers"]) {
+for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers", "--emit=browser"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
 }
@@ -78,12 +78,33 @@ try {
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   assert.ok(rendered.includes('href="/cloudflare/"'));
+  // Keep the same links, order and GitHub button on every page with a main menu.
+  const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
+    .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "");
+  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html"]) {
+    assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
+  }
   const guide = join(root, "website/cloudflare.blasto");
   blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
   const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
   assert.equal(guideHtml, asset("cloudflare/index.html"), "Native and WASI Cloudflare guides must match");
   const example = guideHtml.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]
     .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"');
+  assert.ok(guideHtml.includes('id="browser-example"'));
+  assert.ok(guideHtml.includes("shop.seating(5)"));
+  assert.ok(guideHtml.includes("--emit=browser --function seating"));
+  assert.ok(asset("docs/cli.md").includes("## Call Blasto from JavaScript\n"));
+  const rows = join(root, "examples/browser/client/rows.blasto");
+  const quote = join(root, "examples/browser/server/quote.blasto");
+  for (const source of [rows, quote]) {
+    blasto("test", source);
+    blasto("test", source, "--target", "wasm32-wasip1");
+  }
+  blasto("build", rows, "--emit=browser", "--function", "seating", "--release", "-o", "seat-kit");
+  const { Blasto } = await import(pathToFileURL(join(cwd, "seat-kit/blasto.mjs")).href);
+  const shop = await Blasto.load(new WebAssembly.Module(readFileSync(join(cwd, "seat-kit/program.wasm"))));
+  assert.equal(shop.seating(4), "One row");
+  assert.equal(shop.seating(5), "Two rows");
   const greetingProgram = read("website/greeting.blasto");
   const [handler, sample] = example.trim().split("\n\n");
   assert.ok(greetingProgram.includes(handler) && greetingProgram.includes(sample), "Show the deployed greeting code");

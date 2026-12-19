@@ -108,8 +108,62 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 ```
 
 - `--emit=bin` is the default. Use `--emit=asm` for assembly or `--emit=rust` for Rust source. Rust emission skips backend type checking. Use `check` separately.
-- `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker builds require a new directory.
-- Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. A browser needs a WASI host. The preview's `--emit=server` builds only for the current machine.
+- `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker and browser builds require a new directory.
+- Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. The preview's `--emit=server` builds only for the current machine.
+
+## Call Blasto from JavaScript
+
+**Latest source after 0.4.0 only.** Four guests fit in one row. For five guests, the page shows **Two rows**. JavaScript displays the answer. A [Blasto function](https://github.com/blasto333/blasto/blob/main/examples/browser/client/rows.blasto) works it out in your browser without sending the guest count to a server. Try groups of one to eight.
+
+From the [repository](https://github.com/blasto333/blasto) root, build the development compiler and install the WebAssembly target. Look for `browser` under `build` in the help. Start with a new `public` folder for this example.
+
+```sh
+cargo build --release --locked
+rustup target add wasm32-wasip1
+target/release/blasto --help
+target/release/blasto build examples/browser/client/rows.blasto --emit=browser --function seating --release -o public/seat-kit
+```
+
+The build produces `program.wasm` and `blasto.mjs` in `public/seat-kit`. Keep the two files together. Save this page as `public/index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Guest seating</title>
+<p id="answer"></p>
+<script type="module">
+  import { Blasto } from './seat-kit/blasto.mjs';
+  const shop = await Blasto.load('/seat-kit/program.wasm');
+  document.getElementById('answer').textContent = shop.seating(5);
+</script>
+</html>
+```
+
+Serve just the example folder with Python 3.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Open `http://127.0.0.1:8000/` to see **Two rows**. Change `5` to `4` in the page and reload to see **One row**. Press Ctrl+C to stop the server.
+
+### Choose a browser function
+
+- Put browser code in its own `.blasto` file. Keep `main` for command-line use or leave it empty. The compiler checks it and the browser skips it. Choose one helper marked `!pure` with `--function`. The name `then` is reserved for JavaScript promises.
+- Keep all `@GET` routes in a separate [server file](https://blasto.dev/docs/worker.md). Treat browser files and results as public. Keep secrets, permission checks and final decisions on the server. See the [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser).
+- `await Blasto.load()` looks for `program.wasm` beside `blasto.mjs`. You can pass a same-origin URL string or `URL` object. In Node.js, pass a precompiled `WebAssembly.Module`. Load only reviewed files from fixed locations. Never let a visitor choose the program or its URL.
+- Call `shop.seating(5)` without `await`. Each call runs synchronously in a fresh WebAssembly instance. Long calculations can block the page. Failed loads reject the promise and failed calls throw an error.
+- `seating` is a method on the JavaScript object. The generated module passes WASI arguments to the compiled program and reads its printed result. The Wasm file has no direct `seating` export.
+
+### Pass values between JavaScript and Blasto
+
+Supply up to 32 arguments in declaration order. Use the same types for results.
+
+- For `u8`, `u16`, `u32`, `i8`, `i16` and `i32`, use JavaScript numbers that are whole and within the declared range.
+- For `u64` and `i64`, use JavaScript `BigInt` values such as `5n`.
+- For `bool`, use `true` or `false`. For `str`, use a string. Each string argument can contain up to 4,096 UTF-8 bytes. NUL characters and unpaired UTF-16 surrogates are rejected.
+- Output is limited to 1 MiB per call. These limits do not make untrusted programs safe to run.
 
 ## Read diagnostics
 

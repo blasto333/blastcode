@@ -76,6 +76,9 @@ jobs:
         run: |
           node tests/repair.mjs "$CLI"
           node tests/explore.mjs "$CLI"
+      - name: Call Blasto WebAssembly from JavaScript
+        if: runner.os == 'Linux'
+        run: node tests/browser.mjs "$CLI"
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |

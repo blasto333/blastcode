@@ -2,66 +2,7 @@ import program from './program.wasm'
 
 const routes = __BLASTO_ROUTES__
 
-// Implement the WASI Preview 1 imports used by generated programs. Give each
-// invocation fresh memory, argv and stdout. Never compile code from a request.
-function invoke(index, values) {
-  const encoder = new TextEncoder()
-  const args = ['blasto', String(index), ...values].map(s => encoder.encode(s + '\0'))
-  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
-  let output = ''
-  const exit = new Error('normal exit')
-  const memory = () => new DataView(instance.exports.memory.buffer)
-  const instance = new WebAssembly.Instance(program, {
-    wasi_snapshot_preview1: {
-      args_sizes_get(count, size) {
-        memory().setUint32(count, args.length, true)
-        memory().setUint32(size, args.reduce((n, s) => n + s.length, 0), true)
-        return 0
-      },
-      args_get(argv, offset) {
-        const view = memory()
-        for (const arg of args) {
-          view.setUint32(argv, offset, true)
-          new Uint8Array(view.buffer, offset, arg.length).set(arg)
-          argv += 4
-          offset += arg.length
-        }
-        return 0
-      },
-      environ_sizes_get(count, size) {
-        memory().setUint32(count, 0, true)
-        memory().setUint32(size, 0, true)
-        return 0
-      },
-      environ_get() { return 0 },
-      fd_write(fd, vectors, count, written) {
-        if (fd !== 1) return 8 // EBADF
-        const view = memory()
-        let total = 0
-        for (let i = 0; i < count; i++) {
-          const ptr = view.getUint32(vectors + 8 * i, true)
-          const size = view.getUint32(vectors + 8 * i + 4, true)
-          output += decoder.decode(new Uint8Array(view.buffer, ptr, size), { stream: true })
-          total += size
-        }
-        view.setUint32(written, total, true)
-        return 0
-      },
-      proc_exit(code) {
-        if (code === 0) throw exit
-        throw new Error('WASI command failed')
-      },
-    },
-  })
-  try {
-    instance.exports._start()
-  } catch (error) {
-    if (error !== exit) throw error
-  }
-  output += decoder.decode()
-  if (!output.endsWith('\n')) throw new Error('Missing output')
-  return output.slice(0, -1)
-}
+__BLASTO_WASI__
 
 // Match the native server's raw ASCII decimal query format. URLSearchParams
 // would decode percent escapes that the native server rejects.
@@ -99,7 +40,7 @@ export function handle(request) {
   const args = argumentsFor(search.slice(1), params)
   if (!args) return json(400, { error: 'invalid_request' })
   try {
-    const value = invoke(index, args)
+    const value = invoke(program, [String(index), ...args])
     if (result !== 'str' && !/^[0-9]+$/.test(value)) throw new Error('Invalid result')
     return json(200, { [field]: result === 'str' ? value : Number(value) })
   } catch {
