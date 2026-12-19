@@ -175,11 +175,12 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let dest = opt.destination();
     let build = command == "build";
     let scratch = if build {
-        if dest.extension().is_some_and(|ext| {
-            ext.eq_ignore_ascii_case("blasto") || ext.eq_ignore_ascii_case("blast")
-        }) || dest
-            .canonicalize()
-            .is_ok_and(|p| opt.source.canonicalize().is_ok_and(|s| s == p))
+        if dest
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("blasto"))
+            || dest
+                .canonicalize()
+                .is_ok_and(|p| opt.source.canonicalize().is_ok_and(|s| s == p))
         {
             return Err(backend::Failure::io("refusing to replace a source file"));
         }

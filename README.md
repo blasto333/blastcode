@@ -16,12 +16,12 @@ This prints `50`. The [full example](examples/discount.blasto) also tests a pric
 
 ## Install with Cargo
 
-This preview accepts only `.blasto` files. Rename older `.blast` sources, including `src/main.blast`, to use the new extension. The original 0.1.0 packages cannot open the new files.
+Blasto source files use `.blasto`. A new project starts at `src/main.blasto`.
 
 With [Rust](https://rustup.rs/) 1.88+ and a native linker installed, run the following in a fresh directory.
 
 ```sh
-cargo install blasto --version 0.2.0 --locked
+cargo install --git https://github.com/blasto333/blasto --locked
 blasto doctor
 blasto new hello
 cd hello
@@ -58,7 +58,7 @@ docker run --rm --network none blasto333/blasto:0.2.0 doctor
 From a checkout of this repository, use a Linux or macOS shell to mount the examples read-only at `/work`.
 
 ```sh
-docker run --rm --network none --user "$(id -u):$(id -g)" \
+docker run --rm --network none \
   -v "$PWD:/work:ro" blasto333/blasto:0.2.0 run examples/hello.blasto
 ```
 
@@ -123,8 +123,8 @@ See [registry descriptions and examples](packaging/REGISTRY-COPY.md) for package
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [crates.io](https://crates.io/crates/blasto) | Install with `cargo install blasto --version 0.2.0 --locked`. |
-| [npm](packaging/npm/) | Version 0.1.0 uses the original file extension. Use Cargo or Homebrew for `.blasto`. |
+| [crates.io](https://crates.io/crates/blasto) | Use the Git install above until the 0.2.0 crate is available. |
+| [npm](packaging/npm/) | The npm release is still at 0.1.0. Use Cargo or Homebrew for 0.2.0. |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | Public Linux amd64 and arm64 images with the native build tools |
 | [MSI and WinGet](packaging/windows/) | WiX installer and manifest generator. [Windows signing](packaging/windows/SIGNING.md) requires a verified individual profile before public release. |

@@ -4,7 +4,7 @@
 
 Blasto is a programming language for building native applications and WebAssembly programs. Its compiler is written in Rust.
 
-The 0.2.0 preview accepts single-file `.blasto` programs. The original 0.1.0 packages require the old extension. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
+The 0.2.0 preview accepts single-file `.blasto` programs. Use `blasto check` for diagnostics, `blasto run` to compile and run a project, and `blasto build` to save a native executable. WebAssembly commands target WASI Preview 1 and require the Rust `wasm32-wasip1` target and a compatible runtime.
 
 [Source and installation guide](https://github.com/blasto333/blasto#readme) · [Examples](https://github.com/blasto333/blasto/tree/main/examples) · [Report an issue](https://github.com/blasto333/blasto/issues) · [MIT license](https://github.com/blasto333/blasto/blob/main/LICENSE)
 

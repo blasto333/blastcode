@@ -47,7 +47,7 @@ fn fresh_project_build_run_and_rebuild() {
     assert!(!work.output(&["new", "project"]).status.success());
     work.0.push("project");
     assert!(work.0.join("src/main.blasto").is_file());
-    assert!(!work.0.join("src/main.blast").exists());
+    assert_eq!(fs::read_dir(work.0.join("src")).unwrap().count(), 1);
     assert_eq!(work.ok(&["check", "--json"]).trim(), r#"{"ok":true}"#);
     assert_eq!(work.ok(&["run"]), "Hello, Blasto!\n");
     work.ok(&["build", "--release"]);
@@ -165,7 +165,7 @@ fn accepts_only_blasto_and_protects_existing_sources() {
     let sample = include_str!("../examples/hello.blasto");
     fs::write(work.0.join("hello.blasto"), sample).unwrap();
     assert_eq!(work.ok(&["run", "hello.blasto"]), "Hello, Blasto!\n");
-    for file in ["hello.blast", "hello.BLASTO", "hello.blasto.txt", "hello"] {
+    for file in ["other.txt", "upper.BLASTO", "hello.blasto.txt", "hello"] {
         fs::write(work.0.join(file), sample).unwrap();
         for command in ["check", "build", "run"] {
             let result = work.output(&[command, file]);
@@ -175,7 +175,7 @@ fn accepts_only_blasto_and_protects_existing_sources() {
             );
         }
     }
-    for file in ["hello.blast", "hello.BLASTO", "other.blasto"] {
+    for file in ["upper.BLASTO", "other.blasto"] {
         fs::write(work.0.join(file), sample).unwrap();
         assert!(!work
             .output(&["build", "hello.blasto", "-o", file])
@@ -184,7 +184,7 @@ fn accepts_only_blasto_and_protects_existing_sources() {
         assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), sample);
     }
     fs::create_dir(work.0.join("src")).unwrap();
-    fs::write(work.0.join("src/main.blast"), sample).unwrap();
+    fs::write(work.0.join("src/main.txt"), sample).unwrap();
     let result = work.output(&["run"]);
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("main.blasto"));
