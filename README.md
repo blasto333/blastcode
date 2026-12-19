@@ -2,16 +2,16 @@
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
-  <a href="https://blasto.dev/#walkthrough">See how a fix works</a> ·
+  <a href="https://blasto.dev/#film">Watch the 24-second demo</a> ·
   <a href="#get-blasto">Install Blasto</a> ·
   <a href="https://blasto.dev/docs/">Learn the language</a> ·
   <a href="https://blasto.dev/llms.txt">Guide for coding agents</a> ·
   <a href="GOALS.md">Our vision</a>
 </p>
 
-**Blasto is a programming language for building fast apps with AI.** Stuck on a bug? Ask Blasto for a fix. It tests the change on a copy of your code. You decide what to keep.
+**Build fast apps. Spend less time fixing bugs.**
 
-AI helps while you build. Your app runs on its own, even offline.
+Blasto is a new programming language. When a test fails, you can ask AI for help. Blasto tries the fix on a copy and shows you what changed. You choose whether to keep it. Your app runs on its own, even offline.
 
 ## See a fix in action
 
@@ -26,6 +26,7 @@ A **pull request (PR)** is a proposed change on GitHub. In this example, the own
 ## Get Blasto
 
 - **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
+- **WinGet** — [Microsoft is reviewing the first submission](https://github.com/microsoft/winget-pkgs/pull/511276) for `Blasto333.Blasto`. Use the signed MSI above while you wait.
 - **Build from source · 0.3.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
 - **Package managers · 0.2.1** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These packages support the first program below.
 

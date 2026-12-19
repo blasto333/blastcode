@@ -45,13 +45,30 @@
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
         <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
-        <p>Blasto is a programming language for building fast apps with AI. Stuck on a bug? Ask Blasto for a fix. It tests the change on a copy of your code. You decide what to keep. <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Why Blasto?</a></p>
+        <p>Blasto is a new programming language. When a test fails, you can ask AI for help. Blasto tries the fix on a copy and shows you what changed. You choose whether to keep it. <a href="#film">Watch the 24-second demo</a></p>
         <div class="actions">
           <a class="button primary" href="#walkthrough">See a fix <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#examples"><svg viewBox="0 0 16 16" width="14" fill="currentColor" aria-hidden="true"><path d="M3 1.5V14.5L14 8z"/></svg> Try in browser</a>
         </div>
       </div>
       <img class="stack" src="/stack.svg" alt="An exploded view of three layers of a processor with the Blasto emblem." width="600" height="480">
+    </section>
+    <section class="wrap block split film" id="film" aria-labelledby="film-title">
+      <div>
+        <div class="eyebrow"><i></i> Demo / 24 seconds</div>
+        <h2 id="film-title">From bug to<br>pull request.</h2>
+        <p>Watch a ticket app miss a seat, then see how AI helps fix it. A pull request lets you review the change on GitHub before you accept it.</p>
+        <details>
+          <summary>Read the video description</summary>
+          <p>Over music and sound effects, three guests take their seats. The guide has nowhere to sit. AI suggests adding staff to the seat count. Blasto checks three groups on both native code and WebAssembly. All pass. A sample GitHub draft shows the one-line change. You decide when to review, merge and release it.</p>
+        </details>
+      </div>
+      <div>
+        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-labelledby="film-title">
+          <source src="/blasto.mp4" type="video/mp4">
+          <a href="/blasto.mp4">Download the video</a>
+        </video>
+      </div>
     </section>
     <section class="wrap block tour" id="walkthrough" aria-labelledby="tour-title">
       <div class="tour-intro">
@@ -246,6 +263,7 @@
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
         <p><strong>Windows x64 · v0.3.0</strong><br><a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi">Signed MSI</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip">Compiler ZIP</a> · <a href="https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS">Checksums</a></p>
+        <p><strong>WinGet</strong> · <a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI until <code>Blasto333.Blasto</code> appears in the catalog.</p>
         <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK. To follow the v0.3.0 examples on macOS or Linux, <a href="https://github.com/blasto333/blasto#install-from-source">build from source</a>.</p>
         <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>
         <p>Building offline on Linux x64? The <a href="/docs/#offline-sdk-for-linux-x64">preview SDK</a> includes the compiler, linker and web libraries, plus a local guide for coding agents. You can also <a href="/docs/#check-a-fix-in-docker">check a saved fix in Docker</a>.</p>
