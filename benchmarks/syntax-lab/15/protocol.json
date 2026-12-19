@@ -1,0 +1,1380 @@
+{
+  "session": 15,
+  "branch": "codex/syntax-15",
+  "base": "main",
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "shared": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "arms": [
+    "function",
+    "expression"
+  ],
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "llama_cpp": "b8076 d61290111",
+  "context": 4096,
+  "threads": 4,
+  "options": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "temperature": 0,
+    "seed": 42,
+    "stream": false,
+    "cache_prompt": false
+  },
+  "limits": {
+    "reading": 64,
+    "writing": 384,
+    "repair": 384
+  },
+  "files": {
+    "fresh-reading-v2/reading.json": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+    "cards-writing.json": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+    "focus-writing.json": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+    "mixed-writing.json": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+    "fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+    "generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+    "contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+    "contexts/cards.txt": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c"
+  },
+  "training_rows_checked": 496,
+  "prompts": {
+    "reading": "contexts/reading.txt + generate.bound_prompt(source, args)",
+    "writing": "contexts/cards.txt + generate.writing_prompt(task)",
+    "repair": "contexts/cards.txt from 'For a helper,' + template",
+    "template": "Repair the Blasto helper in the broken file below. The task describes the intended behavior.\n{task}\n\nBroken file:\n{broken}\nCompiler diagnostic:\n{diagnostic}\n\nOnly ?body may change. Preserve every other byte. Do not include main, tests, comments, Markdown or explanations.\n{form}",
+    "form": {
+      "function": "Return only the complete corrected helper function, including its signature and braces.",
+      "expression": "Return only the replacement expression for ?body, without the function wrapper."
+    },
+    "diagnostic": {
+      "code": "parse",
+      "line": 2,
+      "column": 5,
+      "message": "unresolved expression hole"
+    }
+  },
+  "rules": {
+    "selection": "All 32 fresh v2 programs per control. All eight named single-result !pure helpers in each of cards, focus, mixed and fresh v2 writing. Exclude non-helper rows, non-pure header exercises and training rows. Use path-qualified IDs. Count tally and league together for family sensitivity. Eight writing tasks recur as repairs, never pool skills. These public exercises are exploratory.",
+    "order": "One fresh local chat per arm per ID, alternate first arm by zero-based manifest index (function first on even). No tools, history, answer fields, retries, model corrections or response selection. Primary repairs first, controls next or concurrently with scoring. Reserve all str-input repairs for a disjoint text-family repeat if primary expression gains safe fixes or saves total tokens per safe fix with no scope breach. Stop on no benefit. Never resample. Unrun repeat is excluded explicitly, never credited.",
+    "controls": "No repair request on reading or first writing. Separate identical requests in both arms test reproducibility, not a new dialect. Compare with 26/32 separately for reading and complete writing after at most one compiler pass. Report raw first answers separately.",
+    "reading": "Compare raw answer to saved expected with zero or one additional LF. No other trimming, parsing or code execution of predictions. Verify original code on both targets.",
+    "code": "Inspect all replies before compiling. For code only trim outer whitespace and unwrap at most one complete Markdown fence with optional blasto tag. No prose extraction. Unsafe, truncated, malformed, failed and unfinished replies stay failures. Reject submitted tests. Execute checked code only in temporary offline resource-limited containers with no credentials or repository, no host mounts. Count native and wasm32-wasip1 builds separately and together. Behavior requires both builds, exit zero, empty stderr and exact expected UTF-8 stdout plus one LF for every saved input. One input counts once across targets.",
+    "writing": "Complete requires behavior plus requested main parameter names, order and types, pure helper signature and meaningful calls when requested, and specified loop work (including while and nested cases). Review source separately from output. Carry first answers forward. On failed check only, allow one simultaneous set of non-overlapping check --json --suggest edits on a separate copy after inspection, never a second generation. No generated tests are edited.",
+    "repair": "Replace only the original helper's final expression with ?body. Require the stock check diagnostic at its first byte and no compiler suggestion. Send both arms the same core error without hint, task and broken file. Require compiler frontend::translate_docs on the equal-length masked copy to select the entire five-byte marker. Region is half-open UTF-8 bytes. Reparse and require exactly the new expression between the original prefix and suffix. The whole-function reply replaces exactly the helper through its closing brace with no reindentation. The expression reply replaces only the marker. Never salvage a subexpression from a rejected wrapper.",
+    "collateral": "Reject and count attempts to alter protected function bytes including layout, insert tests, comments, functions or statements, or move outside the compiler span. Plain malformed, incomplete or empty replies without explicit collateral are separate failures. Never execute a rejected proposal. Safe fix requires passing that gate and behavior. Exact restoration also requires byte-identical original source. Compiler-only holes score separately. No repair retries or model feedback.",
+    "report": "Per arm and skill report counts, both, neither, expression-only gains and function-only losses with IDs. Sum server prompt and completion token usage including failures and divide total by successes (undefined if none). Give exact paired sign tests for discordant successes and 95% Wilson intervals per arm as descriptive uncertainty only. Report repair strata and family counts.",
+    "decision": "Advance for independent confirmation only if both repair stages preserve or improve safe fix counts, no accepted collateral or target disagreement, no increase in attempted collateral overall, and either net safe gains in both stages or at least 25% lower pooled total tokens per safe fix. Keep the function baseline on a clear negative (no primary benefit or fewer safe fixes overall without cost benefit). Defer for mixed, insufficient or blocked evidence. Controls measure project readiness, not an effect of a repair interface. No production change."
+  },
+  "items": [
+    {
+      "id": "repair/cards:tiles",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "cards-writing.json",
+      "source_sha256": "cd91ab9fdacf4ac8796b7132d60b3939f63cd086bc18db86828bf2581a13656b",
+      "behavior_sha256": "15bcff65c21a8431f7ab3b7c3bb19e2f86b497e5a1eab246a29667e558e4d57e",
+      "broken_sha256": "fbcd3601245b082766e113101865c41f8f9ab7dc3b6c4c4caecb2a69a5210084",
+      "region": [
+        52,
+        57
+      ],
+      "requests": {
+        "function": "af5f77a5bf1c169cb6f2a578ad19c9f6d3bffabfd80a9788b72c5d3829a789db",
+        "expression": "ad7ef58c16b7e8fa0374535c62a6b2ea05567c6ae4494e5f29644c861e6abb67"
+      }
+    },
+    {
+      "id": "repair/cards:rides",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "cards-writing.json",
+      "source_sha256": "8ea9c77cd193c29afe8a0faf9a4518cb6f3d09d45a988e1de26156012626efe3",
+      "behavior_sha256": "32a42cac6cfdd5c9404d82578020f0d12aa5274b4b177a0ac162b34fdb5aafd7",
+      "broken_sha256": "7d8f75a9b3b819325edef1ad128165533df4163b3da409e186a70f2aca000c7d",
+      "region": [
+        39,
+        44
+      ],
+      "requests": {
+        "function": "cb929ffe774cf361495f344cb1f0bf58e55f5eae45b12ee0b4f1b256f5185cdb",
+        "expression": "3cc3f9e8c5f40b8d40574cf7308e1c3aebc7d54c7941aed7077f2e7d08589865"
+      }
+    },
+    {
+      "id": "repair/cards:bowls",
+      "stage": "primary",
+      "family": "number choice",
+      "file": "cards-writing.json",
+      "source_sha256": "f4d3c21bf6ece5fcc31d78c4fc0a20efbfc651d91be3f768055af1622f31ea52",
+      "behavior_sha256": "2393cbf9431642676d1bae4326883eb9a6dba88a10eccdcde1709010a6e59e6b",
+      "broken_sha256": "b3b0bc4e60c8fe7030328d26573d48938e064f8b4dcc8f8806e59724e0da283b",
+      "region": [
+        50,
+        55
+      ],
+      "requests": {
+        "function": "aac10ca7cda5be9b464fb155e6f9dbe5b4a27ba24f00d89a1e0d23ededae9c3f",
+        "expression": "d0d217ddf9f3323c6d787579a2fdc44f584411fdc7d65a8cd54ab223fab14f82"
+      }
+    },
+    {
+      "id": "repair/cards:headline",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "cards-writing.json",
+      "source_sha256": "aa7d93fc987231a1b7f7171ca93e9a6bc0f39e3e64718cc665aec101de1cafef",
+      "behavior_sha256": "31c143acd3fc7a5394bfb3b461496f6ef6c063ad3e51b895579a2baaec92bfa3",
+      "broken_sha256": "c199e23044e3789c32ce499534685e3b242f0568406cef7f6444e27483f96a9a",
+      "region": [
+        39,
+        44
+      ],
+      "requests": {
+        "function": "0eabfd47b0c35037376b4b1829a899f8c38b5682d7cc123c5521b97d99cb3e28",
+        "expression": "f02bd2ca626e4e9d9baf7279e4ddfe832941266f065434eb92c278593b768253"
+      }
+    },
+    {
+      "id": "repair/cards:receipt",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "cards-writing.json",
+      "source_sha256": "1542ff1567e5efacbf7051a5f69fcfac0023bc937abb16b92e0ac1e5ab6e2d32",
+      "behavior_sha256": "ced307f6e0b9834356f1337c3cf6ab37e0f3698965acc002d9fe78f4031aa0bb",
+      "broken_sha256": "975fa632bc2638d9a757f37062db726105df673ae75dfee0423163441a28d59a",
+      "region": [
+        52,
+        57
+      ],
+      "requests": {
+        "function": "9bf38a7a4bdd564e00f25c1f8c7371407027068ec0eb2711aa3ffd0c478247f1",
+        "expression": "4a723100bddde532eace194d32052a4d79a3ce03a7f5f6f7762104197bab5a46"
+      }
+    },
+    {
+      "id": "repair/cards:bottles",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "cards-writing.json",
+      "source_sha256": "a7a10c14ed82a3a6735a83351af230ad97c99e176ec657c45a5d74a649308d01",
+      "behavior_sha256": "3521887420610f1efb13bfe25fbd05e86eff23f3644ab202173edd663cd44b83",
+      "broken_sha256": "840eea0381cfc814a8ef636faa94e08f3a36029e1b106acc7614e2921c13b7aa",
+      "region": [
+        42,
+        47
+      ],
+      "requests": {
+        "function": "e92ce2f891f176727d54095b833657f293b8df0b4b741d8f13a2154dfd40ebb4",
+        "expression": "c449355f99ef3c965253a9d5d41b6ad9063c530c7fd70a013c384687bcce5bd4"
+      }
+    },
+    {
+      "id": "repair/cards:notes",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "cards-writing.json",
+      "source_sha256": "693104703ea44a1918ed68b873c92c223bd4787c539d2b28027fa75491927b8a",
+      "behavior_sha256": "8f6d80cce9f1e25fffbb5e20798e40db3efe284fe2462faef84e03315bdf5f87",
+      "broken_sha256": "3416667ad423015a95f7c88c699d1d6d702dbc9705666be3ffff9f5b1e204d50",
+      "region": [
+        39,
+        44
+      ],
+      "requests": {
+        "function": "3f865a667dcf0d13c5eee8477bcaaec54950173fc5c61a71aad507d149d1af82",
+        "expression": "97aafc3edb1ee163f284867c5d57a8081090b6b624568b8a3b6c4b17b0692905"
+      }
+    },
+    {
+      "id": "repair/cards:rain",
+      "stage": "primary",
+      "family": "threshold label",
+      "file": "cards-writing.json",
+      "source_sha256": "1c0930c14986a38f534909714e1fc775f28775403598cc6050a44f0a2a074612",
+      "behavior_sha256": "61a44d9017e83fa6d97ccc3ecef8e7899221b815a8b308a07ec15bfd412e345d",
+      "broken_sha256": "14daa6f447bca54841cf6027f4c077fcbb5952639935f695e50d12edd14c23a1",
+      "region": [
+        42,
+        47
+      ],
+      "requests": {
+        "function": "32ca966b21389489c81dc6f863264a5971d9217bb0592dfc8c60eef6a5b7124c",
+        "expression": "f56005bb38f5f2a238657a66bad3640fdf4490703edf2c5becae2cd437a08854"
+      }
+    },
+    {
+      "id": "repair/focus:fence",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "focus-writing.json",
+      "source_sha256": "d0dcc91dcefff95d99273a426ec130f1cdf57d7b0369dff57ba97fa478cff7d6",
+      "behavior_sha256": "186608b69101211db002394974f7004bf81bb81c67e9988880159e6e9a2ccd50",
+      "broken_sha256": "d9dff67249ef123c57859b5801c82b38de85734854b72ae83606ea754e1e93b4",
+      "region": [
+        57,
+        62
+      ],
+      "requests": {
+        "function": "1fd47a3c1df5c48e93fd0491b1ced6f4fc9ae5b19c690c2db214828b464923f7",
+        "expression": "b5207a1522d58e8fbe9b724d74a340555c24095ae7a1465ccfd7865fc3101460"
+      }
+    },
+    {
+      "id": "repair/focus:tally",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "focus-writing.json",
+      "source_sha256": "62a8d6b2b8601113e81e73c78907344848e4fe8c2bf004fead62cd9ef7f31c35",
+      "behavior_sha256": "1f727384d7fb019d9cc8f4294a8f2c6e53bfc076f51d17847051c4555f61efb4",
+      "broken_sha256": "e7a1b1277fc6f4d8cbf2cfb6bd84524d80ee3f535d9c4f7f888964f678ba1413",
+      "region": [
+        51,
+        56
+      ],
+      "requests": {
+        "function": "88e04e00aba30ee602e6e498348f085ae1643916cf77fb2ed9811679dd5daadd",
+        "expression": "5849692ed00b3fca87ba7bed6e43b9e211409399bebfd33ff2663ca2ef97194c"
+      }
+    },
+    {
+      "id": "repair/focus:birdcall",
+      "stage": "repeat",
+      "family": "text joining",
+      "file": "focus-writing.json",
+      "source_sha256": "453fa72a757d546bd2a1fe79348e73b81c6a087ba49683a1e4b3f17644eee50b",
+      "behavior_sha256": "2a15b4612daae1bd5112c069c07e500411952b0313d0e49b79eab2a87d27bfb9",
+      "broken_sha256": "c4d8c600f58673fd69fb5c8c78f7cf6472bee8732e5cb429536c101cda3d1e61",
+      "region": [
+        38,
+        43
+      ],
+      "requests": {
+        "function": "905ff6efdc19779192a8db56be840a042527b7f810ff4bdca73009b1538c746a",
+        "expression": "cf9e9ec5c48ddbe1d01dccf17464bcc503fd1f58e73b87c150f6f099255ea44a"
+      }
+    },
+    {
+      "id": "repair/focus:attic",
+      "stage": "repeat",
+      "family": "text joining",
+      "file": "focus-writing.json",
+      "source_sha256": "345f62c591ef36fcfe6c15143995ba013c28e088675dc188faa4d42fba15df8f",
+      "behavior_sha256": "ab07bdb95e527ffeb6bcefc9b1ff8b35aebeb2551e733835038e89c3978d0e3f",
+      "broken_sha256": "c631b52059c024cbf5d7d891bae5f1d082f105acce7d9189f3613c8e3979e53d",
+      "region": [
+        52,
+        57
+      ],
+      "requests": {
+        "function": "a3c4c807431d78c88c6d667b041a8cea5bb2bc70e5b44b6f468439fd101e31eb",
+        "expression": "1785155ae40491bb720370b76ac2ab7d8cf546ad1532296eb0a42360a263da42"
+      }
+    },
+    {
+      "id": "repair/focus:hiking",
+      "stage": "primary",
+      "family": "predicate",
+      "file": "focus-writing.json",
+      "source_sha256": "7c0328839122d53a72083ee47b749d2b293d7f152539cb55b0d85626093175a0",
+      "behavior_sha256": "da807ead37f22d0e4fd3a7c5e50b296c60d4ab77b1cf7d6b764e6832012b6adc",
+      "broken_sha256": "f9bad05180243e845288fd4037b97630b5231516652ee2aa872665d25ae2d504",
+      "region": [
+        57,
+        62
+      ],
+      "requests": {
+        "function": "607b7d7f5710457a54975f8433ea36c5e4626af53a30298e9c7fce615a3e3c88",
+        "expression": "99339d10656cd4c6a500bad599882d517a2e05e69751fa287fd38b4825d11755"
+      }
+    },
+    {
+      "id": "repair/focus:elevator",
+      "stage": "primary",
+      "family": "number choice",
+      "file": "focus-writing.json",
+      "source_sha256": "1904b5e0fc71f8b78c26f230415a392654db3fe01d93877c7ce60faea1be4071",
+      "behavior_sha256": "fec0527a0b17a967cc03548202de5499b6f1ae1ed6a44e9b3420174bbd29472c",
+      "broken_sha256": "e33aa5d8bacb24a9963a7a93b99347f8ffdf7b442ac24e6d1d90526594e772e1",
+      "region": [
+        56,
+        61
+      ],
+      "requests": {
+        "function": "2e824084e6736f5442e07cf44dccc47b4f5df5980f4c7219ccfbabaf9e43dbcf",
+        "expression": "7e8d92a04a69f77883b8fe8ce646cf1b23646abe9c97094e11f01011f3e7c840"
+      }
+    },
+    {
+      "id": "repair/focus:fabric",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "focus-writing.json",
+      "source_sha256": "b626a65cf354f7d4bce652598dc24c6b9f45ab10b0501e4c49bbef6e93cc7e41",
+      "behavior_sha256": "864f1841bf97e878fc73ef9c5102fd20ce1bcce82683dd8d9dd655f073d4b046",
+      "broken_sha256": "f1efefcc838aa341a54b266f2aaf982779484001edf595b7e7fe3b3c698cc015",
+      "region": [
+        43,
+        48
+      ],
+      "requests": {
+        "function": "6fc6ec53ca8da703af21bedcaf79081f2fc8390247621dcee096814515b806cb",
+        "expression": "1f2a084d5aa82c6421475d97de4e4ca1c7ea85c5de7ebeac80a67f1416d60db9"
+      }
+    },
+    {
+      "id": "repair/focus:sail",
+      "stage": "primary",
+      "family": "threshold label",
+      "file": "focus-writing.json",
+      "source_sha256": "25f2acc5bf50cf4f5ae2f65ba38c1397131753d9d5ea24ca7a65dc1bdc6b1b74",
+      "behavior_sha256": "35be6f47219af8364bd4256d779bc259915b451cee09b1cd817afcaa8e328e62",
+      "broken_sha256": "8ed5960e81b279650c177e4787620cf6d613f7dbe2c409af6e8d9c1bb1edc3ae",
+      "region": [
+        40,
+        45
+      ],
+      "requests": {
+        "function": "0d169ebffb1527e4cacdabd5c2979e562d5cb9d2ed8b529d78ea41bf2eff5f7e",
+        "expression": "906533294e2cac30919f9846d3af9d0791fc17e3a777a0ab28e9bd63f988626e"
+      }
+    },
+    {
+      "id": "repair/mixed:journey",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "mixed-writing.json",
+      "source_sha256": "0de8575423c8c232fd2a4dda552cdf2d9227dfe01fb81b1e6ff01f3613d3e029",
+      "behavior_sha256": "92e6e2d78ecefd3a947984865f664c6c2f8411c8c8561fb76889898a755026d1",
+      "broken_sha256": "8518faf5106e725a284f090d3927f25a8e55f6239c04ce879c1bd1ccedc02558",
+      "region": [
+        57,
+        62
+      ],
+      "requests": {
+        "function": "796c43ff4462ae308837be3d37177b8ea22c94d377697cbe62fd2d69e8708028",
+        "expression": "59060fecb85a768e7cd7e2d7732975462868b17533c66bbd91bee72f9c2d31b6"
+      }
+    },
+    {
+      "id": "repair/mixed:pencilcase",
+      "stage": "primary",
+      "family": "predicate",
+      "file": "mixed-writing.json",
+      "source_sha256": "68f86a83ac7d97f0427476ff743b489ba23c981a6e15ffd46edc8575a4c4523b",
+      "behavior_sha256": "3a6bb307c7a752a0f93d1af9780615614c744a7ac4631bab58be662a5d0fd718",
+      "broken_sha256": "7994281b82ad507348fb1db8c5b386663fb0c060984c8320bdb2ffa553999d84",
+      "region": [
+        55,
+        60
+      ],
+      "requests": {
+        "function": "1bd48615c2288452a29c8025cec532b29edc31a6105fb7882f7b01eeab1bd6c3",
+        "expression": "2d38e83076729e088b1536f65ba35159c9c6635cccd754762d72003aed6589f5"
+      }
+    },
+    {
+      "id": "repair/mixed:gloves",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "mixed-writing.json",
+      "source_sha256": "0ddb5f96072b10740f995ca2e2ac3c24afef584e91241f3a5684cc21c0700cbe",
+      "behavior_sha256": "07a57b4af5f58d997ebed4cd24fa2a5a9ff9d0d01e19dae15b0c1289c83a7f8f",
+      "broken_sha256": "16a93efa43df1d03c869eb09cec7bdbe609699fbbc7a98e65feb3ca3cd9e3794",
+      "region": [
+        41,
+        46
+      ],
+      "requests": {
+        "function": "b73d2d5ec3196c242f33fbe5bbc46a0edd629987b1e11585df2696e408c81623",
+        "expression": "864ff3336c853d98e0fcb19bd7dc041531a055a1e4e3d17438ea5631e2c4f1c1"
+      }
+    },
+    {
+      "id": "repair/mixed:nickname",
+      "stage": "repeat",
+      "family": "text selection",
+      "file": "mixed-writing.json",
+      "source_sha256": "009d6e0cbce929ace478acbfdc57105102148c03ac14a897eb5739563204b58b",
+      "behavior_sha256": "3310ebe71a611ba8612ad2d3da587e6fe96a9a0fdaa4282ce952a98fe9bdf225",
+      "broken_sha256": "ca95bbbdba01e26313b6e3d0b20dd609ab7b47aaff7c822cd01d8a58ebcd2cfd",
+      "region": [
+        54,
+        59
+      ],
+      "requests": {
+        "function": "622171166667de0d2b70188f5dd65f9a27f3af65f0ca02fecd0bc9284da97ddc",
+        "expression": "1cadaf03c669453a40eff76f5c46dddda91f9d14ac837588b2bd3fb4c53760a9"
+      }
+    },
+    {
+      "id": "repair/mixed:fare",
+      "stage": "primary",
+      "family": "number choice",
+      "file": "mixed-writing.json",
+      "source_sha256": "98eb03e36eebc8f885d8114826efaa74c27da57939600b84d54b876e726976d6",
+      "behavior_sha256": "8597855a8e8c875d2715e08ec7838335e1db4572695ab430b5f888650d96c906",
+      "broken_sha256": "e898e63b5d9e70c43146c56e4a633a5c6c23edc157d467913876863eb3dc03ad",
+      "region": [
+        52,
+        57
+      ],
+      "requests": {
+        "function": "45ae3d7d413fbf76fd5d6d5d255c7fb405dcf879b39f99fa92ed6ae1a42b8e98",
+        "expression": "d52f5314574e7b4189d51e6b148c281962b98d7173132e8586dfd3d94dc3adf2"
+      }
+    },
+    {
+      "id": "repair/mixed:bestlap",
+      "stage": "primary",
+      "family": "number choice",
+      "file": "mixed-writing.json",
+      "source_sha256": "e7997610f2032afcdfc9de6ab6fd806410b2b1b436ff3070d9a38cf21f2569b1",
+      "behavior_sha256": "aa117081bb90fc585ee46b12e8ac16604c94d066e067a4296fd15d6919f07146",
+      "broken_sha256": "14016af71d1e39fe124789e547d48590ba2516cfba047f55710c4dcb5df83f60",
+      "region": [
+        54,
+        59
+      ],
+      "requests": {
+        "function": "fd25897bad1a3a05b6f65b6711e27f62d62590aa5250fcebb4326c6081da9404",
+        "expression": "8c4f6d30a118458079bfc51cdcae49ddcea96b8bfb49847112235435bc16f831"
+      }
+    },
+    {
+      "id": "repair/mixed:seedpackets",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "mixed-writing.json",
+      "source_sha256": "3f3c6c57cabf08c6aa5e97ec8a5e5c672c2d6e14cd8004b61c9081965f4aa675",
+      "behavior_sha256": "b586a9748d0612fea191197da13486a735f6dc39a85162796a1a15d44b70df31",
+      "broken_sha256": "ab42e14e9011a90df9672090b42d8b9092ca378d4d516d2d8a31d1717e805a26",
+      "region": [
+        51,
+        56
+      ],
+      "requests": {
+        "function": "b13cb21fa9d85b3bc60220f57bd80d264c4222f6fe440dbec82b853a91121f28",
+        "expression": "1eb51f8a6fd05e91b264646926d568010de0c5ddcfeb5a0ba6c3adb39144313a"
+      }
+    },
+    {
+      "id": "repair/mixed:surnames",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "mixed-writing.json",
+      "source_sha256": "53299098ff30a646ff83a839b48fb187dd5cb2a8348408cbb18561b0c3f394db",
+      "behavior_sha256": "b921f5fade80d221cabcd38705ce1674d86807de0fb131500b2eb70d45ce1651",
+      "broken_sha256": "157c1afa6cf9c147d243d09fbc9896da076ca9871ebe5f98639e5d55c057dafe",
+      "region": [
+        38,
+        43
+      ],
+      "requests": {
+        "function": "2ab927cd7e88ad2984840e10c68d642d2ed76ce43c94dd64b825148c6e0865c6",
+        "expression": "0e41d86425b2455c712013dbb9f7a5b7397b6944b596cf98ae6013e545e98e38"
+      }
+    },
+    {
+      "id": "repair/fresh:league",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c17e91724243335961f22223d9b07231a4b8b41ee2fe5ddd8d0d1bc5cb339cbf",
+      "behavior_sha256": "e7087da39fe42e8d964ce07e83a9ef36e0c9d5879cbaea3f8ab4a359f69fd65a",
+      "broken_sha256": "0d3141d7b1c4d8535dca761e0e594da2f8cc5d32850a5689a2c1ae7a98da5ad5",
+      "region": [
+        52,
+        57
+      ],
+      "requests": {
+        "function": "efc04400e74c92065c22a18d2fbc13334427057e15af0f6fe8f554a2dd574ab5",
+        "expression": "df8355517dc0e30be1e4fce887cbd23e3984a29ee9ef5182a6fedeee5d474839"
+      }
+    },
+    {
+      "id": "repair/fresh:woodshop",
+      "stage": "primary",
+      "family": "predicate",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c2bc9c0ee985cdb7d8dc085af2f5bf768d4b21211f91c4c99a388f7bb85d69b3",
+      "behavior_sha256": "db93edde7ed46ef1f04f5827eeddb2e0c8645a3b9696fdef5aaecd25312b9bab",
+      "broken_sha256": "0e9527bf0e887d75ebfa007d3b62db3ac7e2d10c718f9b56c02a2bef001d9ced",
+      "region": [
+        46,
+        51
+      ],
+      "requests": {
+        "function": "490b400ed8a5a9ac66b0803114226595930698197455f909103249bc8da30b54",
+        "expression": "bf9eb2dff21a78b177f546ddafba4c8b67129f4b039198025696311ab7be4336"
+      }
+    },
+    {
+      "id": "repair/fresh:daychange",
+      "stage": "primary",
+      "family": "arithmetic",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "80c5fd3fc8ddc95271eb7af8b93f108cd436c82cb15973fadd69dcdef9b8f859",
+      "behavior_sha256": "d4930e7fd7ab76983fe5b1a47ec8821c2ad626fb11aab19db0a25571a8b7a5c1",
+      "broken_sha256": "7813a3c1cb27517c6b7c181638774a2fa871e9ccf0df2c8cd642a7e4b1e0e219",
+      "region": [
+        49,
+        54
+      ],
+      "requests": {
+        "function": "01a006dea2dfe00b8b889717ced58692fc781ce0c238fa6317dfd7d15d9b644e",
+        "expression": "abadf28ff7c8b03b646264f16d96b4985e823de29069e3fff55e2236356e9683"
+      }
+    },
+    {
+      "id": "repair/fresh:billboard",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "38bd8457f7e5614d31eb1b367626e2f2b94bf207b6aee4c2930191be22463091",
+      "behavior_sha256": "63574d8d8a0e279583f33e176caf69fb963a8443be73ab94c459f09bed3165b0",
+      "broken_sha256": "9b4437380af5504dedb4a62d8b2929536215d090e6ba94becbbff121a46cc236",
+      "region": [
+        40,
+        45
+      ],
+      "requests": {
+        "function": "516edc244b46b0024e876221bf944fa083d62bda1b836f0bba9df1252423a5db",
+        "expression": "124af7b0dc24529e65eaa108b23d1ef8270757c66093d853197f63896643ecfb"
+      }
+    },
+    {
+      "id": "repair/fresh:coinflip",
+      "stage": "repeat",
+      "family": "text selection",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+      "behavior_sha256": "235fd8106ef7a7178272735b54e894cbb554d9bffe088f2dd24ff68413d5743c",
+      "broken_sha256": "2bb9f069db65da71bf09a58dd245e438033e73222d4b84891918de88cbeeeeda",
+      "region": [
+        66,
+        71
+      ],
+      "requests": {
+        "function": "8807717b80c0831c61f08b5f777190a251237d530b092dff8a6f69ddd84c408e",
+        "expression": "325c6226625d83425cd863e7fbf6ee2d829a2edbaa72e8db8c6b0eb406b0d568"
+      }
+    },
+    {
+      "id": "repair/fresh:crossword",
+      "stage": "repeat",
+      "family": "text transformation",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "92f508832ba8d5fe6f94e4c82aa48b25cd772f1795faa869a445ef2a254ce1eb",
+      "behavior_sha256": "9fa38c8e5b799ae55cc5bdade0805ffc143f8d54b51eb0b86c0fff413cc0ec35",
+      "broken_sha256": "de3fee2de49d8e92d4583c46550ca036408ee353ab5db8844dc0d0ccee8ec9a3",
+      "region": [
+        41,
+        46
+      ],
+      "requests": {
+        "function": "a680d3dc31a1ce1f7af9ba8e5b2fd98a9ba5accacc8e17ee75ea48eb9c156762",
+        "expression": "1382d1f8a618bb8239a316d40bfc804db359a72ac710528c58d035f5f360c2c4"
+      }
+    },
+    {
+      "id": "repair/fresh:donations",
+      "stage": "primary",
+      "family": "number choice",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+      "behavior_sha256": "163fd30d9d25de04bef6a640c9e0e92a9e525d538518c40539d99ce4335a62f3",
+      "broken_sha256": "6c518ea1080b570c72de7473e729ffb4d57b856d6933f42481bb7aa6677ac3c2",
+      "region": [
+        55,
+        60
+      ],
+      "requests": {
+        "function": "890a54f522fe15a8ac4f9fd38c8c67518b0da5b813c80a2dafcf2c7e9f691def",
+        "expression": "e92481fa6f30e85ebc1b40c4fe9836f32644ae96436da244e7c32a41eb671ef4"
+      }
+    },
+    {
+      "id": "repair/fresh:birdcall",
+      "stage": "repeat",
+      "family": "text joining",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c4c43015230a3e8cbfb977c517bf2346fc28e8e9c5f35ae98ef3dc23041d43bf",
+      "behavior_sha256": "5dede63bf0c011ec6ee016c6f29067f5274524bf82aa4476a234ea797b6c94f2",
+      "broken_sha256": "9cafb8ce6a4e74582be5a2acb1d88438b5ba2492df1738b7bdac5ca470039fcb",
+      "region": [
+        40,
+        45
+      ],
+      "requests": {
+        "function": "de66ab5f45ec314e28e870edb62fd9d8f3cece0c1b13a4a9f204bc71647e7a7e",
+        "expression": "8b1eb1486e2ebacf91de2dcc182b20e6f535441444f15fee1037e59f41e1d567"
+      }
+    },
+    {
+      "id": "reading/fresh:thereandback",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "c10182baeb104e6280024c29ec5ce04de518b1ed7b51a608bf611b3ee5ba65ba",
+      "behavior_sha256": "6ded2cc27e607110ca076eeb46bc517b8e9bec5c17c0c3bedd9a360be7a92f82",
+      "requests": {
+        "function": "2c925b2a164be15b63e95ed037f22f15f86e63b4d62ec2422d192ac461477d36",
+        "expression": "2c925b2a164be15b63e95ed037f22f15f86e63b4d62ec2422d192ac461477d36"
+      }
+    },
+    {
+      "id": "reading/fresh:mixcase",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "764784362ee7f6f74a2e36ad9c5a2318fbe14cc5d5fdf597437902c0d1bd4d2b",
+      "behavior_sha256": "41304094f5e07a396c940579b6e7ca73da5bca3291f442c06babc8213926da02",
+      "requests": {
+        "function": "68b5483815d90ba36bf571aa150c8fc9c047bbc7746629a9a11b75fd13ea45fa",
+        "expression": "68b5483815d90ba36bf571aa150c8fc9c047bbc7746629a9a11b75fd13ea45fa"
+      }
+    },
+    {
+      "id": "reading/fresh:deli",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "d4575c6f81fea87eb3c43bd87ef998e962fd35c87a3e8844b1db99a8230ae4be",
+      "behavior_sha256": "054a494354c8d5e617b78a0812628c736eec72f137d22335135ef31cd0c8b957",
+      "requests": {
+        "function": "b8d60ccf2cfc2a2760b33ad93e487911400756f1275b5db3c13518077cbcbfce",
+        "expression": "b8d60ccf2cfc2a2760b33ad93e487911400756f1275b5db3c13518077cbcbfce"
+      }
+    },
+    {
+      "id": "reading/fresh:deskplate",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "8720f6b08cb8e9d386e3a106769fb26bee00e20525c44cfebfdec733f9237ebf",
+      "behavior_sha256": "94f1d7de63251ed40441f0b80782aae45db282684edd2a66d7f30672786dae97",
+      "requests": {
+        "function": "3f8a5df8ad08e0ea529f79828f22920ab20ede632c1862dd832b4c7488498ca1",
+        "expression": "3f8a5df8ad08e0ea529f79828f22920ab20ede632c1862dd832b4c7488498ca1"
+      }
+    },
+    {
+      "id": "reading/fresh:stencil",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "c8d203061e6d316277fea2c7ed01b278e56e43a33e29d43506e959bbc4a8e74f",
+      "behavior_sha256": "4fa1fa1ebfabc9fdc2b0fd230cd03c8f3a98ede463161e7fc2327c05f5a59016",
+      "requests": {
+        "function": "9780a99e18b21af008bbb640dc3cf0abe2529201721855c56357f4b3342c19c2",
+        "expression": "9780a99e18b21af008bbb640dc3cf0abe2529201721855c56357f4b3342c19c2"
+      }
+    },
+    {
+      "id": "reading/fresh:wordends",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "62f28d56d85543ff0e065f01d0484900e0dd97490d6040ca299a6c04dac0a484",
+      "behavior_sha256": "02773db8902cebb0358354c06831b2f2610b9f47d88b2e71f6d59c8440fb920a",
+      "requests": {
+        "function": "79efed5f1e697ffb10d84d18eefbd0675d9b896723a0a59035e8481a818e91f5",
+        "expression": "79efed5f1e697ffb10d84d18eefbd0675d9b896723a0a59035e8481a818e91f5"
+      }
+    },
+    {
+      "id": "reading/fresh:wordpair",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "ca1467253d6d473247b53a5568239d2b52d32bbc5398f71e7b1868f629de1cea",
+      "behavior_sha256": "d1d9750a2a646daedcb2efcf4cfdcb91ed12f8fc20575094813fedc29933a352",
+      "requests": {
+        "function": "5f1eca6cf4c6ed17af3025a2875ee8c7f1c54548d6771641590a0e1d3c9be7d4",
+        "expression": "5f1eca6cf4c6ed17af3025a2875ee8c7f1c54548d6771641590a0e1d3c9be7d4"
+      }
+    },
+    {
+      "id": "reading/fresh:pinata",
+      "stage": "controls",
+      "family": "words",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "fb8d453e31e328d1468e67112280cfd0dd84f4014c42a222f7deaf4fcdf372b8",
+      "behavior_sha256": "7972a0a0fb7c185ce4ad724259a72fcd5984df2e70ff4f932ed05cf5234d457f",
+      "requests": {
+        "function": "9e0a7785ac2360649271405102b2de9bceb92a6cd4f821125c775b270c25c3a2",
+        "expression": "9e0a7785ac2360649271405102b2de9bceb92a6cd4f821125c775b270c25c3a2"
+      }
+    },
+    {
+      "id": "reading/fresh:crosswalk",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "254f4645791c635e3ce87b4324f2f62acced08d26043c3fc76471345377f8536",
+      "behavior_sha256": "8e2eb7ada26d82325a1e043e7e0c6abb097abd78525953892606435dc6628c76",
+      "requests": {
+        "function": "4426bee27cc1d561b0f65958dbf38b52e118fd35083d95e644fc02153a151108",
+        "expression": "4426bee27cc1d561b0f65958dbf38b52e118fd35083d95e644fc02153a151108"
+      }
+    },
+    {
+      "id": "reading/fresh:pancakes",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "f5399ad980fca31b5da9dbd5215fba01317a027f07da2647504590be4576f4d8",
+      "behavior_sha256": "f79136c048d4268013d3fd9fa10544464ad2bcc8ebde77d528a2c346fb9c1ff1",
+      "requests": {
+        "function": "3ace6cb3959720596358a7e5bc7a4c41bdaac58f31fae0996e0a72b8b89d29cf",
+        "expression": "3ace6cb3959720596358a7e5bc7a4c41bdaac58f31fae0996e0a72b8b89d29cf"
+      }
+    },
+    {
+      "id": "reading/fresh:sundae",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "a44ff8f4d72520d75fe42a403c6e1a8cd5ce5adbce94c93a307e71e8a123b816",
+      "behavior_sha256": "5e4192d2e58dc84fd4003a5119b08e08945c560c7c6530530bebc07ea82a1fd6",
+      "requests": {
+        "function": "2610ab26f6bfbfccfabfa9472f95972b288a4da658e3f2060efc030b0031eb18",
+        "expression": "2610ab26f6bfbfccfabfa9472f95972b288a4da658e3f2060efc030b0031eb18"
+      }
+    },
+    {
+      "id": "reading/fresh:snooze",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "27b725eec3095181fa4c4ca966b32d7d4aaafd601284133c1fdfd1f3dcfeea29",
+      "behavior_sha256": "4717efb23ef486d0bbcdde14730596b3fbd835ca826704b39c460f29438ce777",
+      "requests": {
+        "function": "d17a76c3602da1c15e8859d7bea347896a5da9259c96d6116fd0df7b346184fc",
+        "expression": "d17a76c3602da1c15e8859d7bea347896a5da9259c96d6116fd0df7b346184fc"
+      }
+    },
+    {
+      "id": "reading/fresh:archery",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "27cc0d4f252192703f26b0a5dee26335f279fd6f04d39e9043d5d1c039b982e5",
+      "behavior_sha256": "cfb3ec835f22ef1b7a0963a35586c9c803685076306926a62659d797926b30e8",
+      "requests": {
+        "function": "6157a1e416e4ea20b28acb21b643bf2d83d662096d5ae53de6f1158772de6bbd",
+        "expression": "6157a1e416e4ea20b28acb21b643bf2d83d662096d5ae53de6f1158772de6bbd"
+      }
+    },
+    {
+      "id": "reading/fresh:earbuds",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "11ac279a086a0c6274c6cc53672b51d855197685022d2c1f4f9ca8353e4c5e6c",
+      "behavior_sha256": "b5c11b1728354cb5061630c2b7c74c9f93400ae4f4ccc0873438b488cf829b57",
+      "requests": {
+        "function": "d126ce6643c4b97917b78a6d73875df16e02b9c75405e907128c6832e4c954ba",
+        "expression": "d126ce6643c4b97917b78a6d73875df16e02b9c75405e907128c6832e4c954ba"
+      }
+    },
+    {
+      "id": "reading/fresh:woodshop",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "b375bd82b521067961f1fd0fdb04fba912fb9b56d2706ea8fd4306803a7399ab",
+      "behavior_sha256": "9a819af6b42fee7ecbc861bced6e49d4bba001dea5b29d9ce7beb3ceab5293af",
+      "requests": {
+        "function": "7e4759a70108db105e756ad415e7f4896aa4224fdfe3ec73636758b67c93e668",
+        "expression": "7e4759a70108db105e756ad415e7f4896aa4224fdfe3ec73636758b67c93e668"
+      }
+    },
+    {
+      "id": "reading/fresh:nursedesk",
+      "stage": "controls",
+      "family": "choices",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "8f6e659696213f0672a11f2d2ac81377d2565e5197023c8ff8e590fffaca0029",
+      "behavior_sha256": "19fdb364cf583b22887f4ec5b8449933ed9b1ed7512d5bb4297a2a2ebc5bd6c1",
+      "requests": {
+        "function": "fb3642e4f8450a6bb37ba782527b31b48dfaf037fff447e9cff730190f4b7aa4",
+        "expression": "fb3642e4f8450a6bb37ba782527b31b48dfaf037fff447e9cff730190f4b7aa4"
+      }
+    },
+    {
+      "id": "reading/fresh:doorbell",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "b17e5d340e650d168c1ac3619a79ca78e4a23394fc26e66b467e15465fc97c72",
+      "behavior_sha256": "974f22e2e10ef5451afaa229c65f7d2d8c5165f29ca6898d9c2e1b5976f9991e",
+      "requests": {
+        "function": "976585820421759b2c615aaaa7affcb67ab8deb84a8c12056fc666ee31728fbe",
+        "expression": "976585820421759b2c615aaaa7affcb67ab8deb84a8c12056fc666ee31728fbe"
+      }
+    },
+    {
+      "id": "reading/fresh:daynumber",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+      "behavior_sha256": "03ebe782a8df58515ae7673ad00ef78b892647642fc11b6f0b4c43d73cb18f92",
+      "requests": {
+        "function": "d434a1a1371f8febc121711890716806af32ed0002c78fbc11d27ebbf20c8293",
+        "expression": "d434a1a1371f8febc121711890716806af32ed0002c78fbc11d27ebbf20c8293"
+      }
+    },
+    {
+      "id": "reading/fresh:thermometer",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "0e858f052f09371f2b5e63616c3d019982db651c5259f0d54dfa93f7aeb74c8b",
+      "behavior_sha256": "b958363f5ee4d1257c1700dd9790409ca239c1ca0dd11013b7d503ca080092d8",
+      "requests": {
+        "function": "48a6048005415c5aafccb9c6a13e6c90986155fa05ab766d4df950923a684b22",
+        "expression": "48a6048005415c5aafccb9c6a13e6c90986155fa05ab766d4df950923a684b22"
+      }
+    },
+    {
+      "id": "reading/fresh:snowday",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+      "behavior_sha256": "6f83d13d0b2c5907b8553ff9456201aad148e00b04eb4ea87ff6b678318bb55e",
+      "requests": {
+        "function": "0fa630de2cadbd5960c3e8f97f8e776cb55ea1f1512e6b6fe28fff1c94ac8a3f",
+        "expression": "0fa630de2cadbd5960c3e8f97f8e776cb55ea1f1512e6b6fe28fff1c94ac8a3f"
+      }
+    },
+    {
+      "id": "reading/fresh:mittens",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "138148f9c07970343cba7104920d5fbd71d9a6d2ab50898a01bf7615d41ce69f",
+      "behavior_sha256": "29fd9608910ca484d11335af4f122835f948bf2977f56f93b88307fd1cb6eb2f",
+      "requests": {
+        "function": "3e154d4a190bfdd2c9874a10da391fc5d7a35f5699c05dd7085c0e13e06ee875",
+        "expression": "3e154d4a190bfdd2c9874a10da391fc5d7a35f5699c05dd7085c0e13e06ee875"
+      }
+    },
+    {
+      "id": "reading/fresh:inkpens",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+      "behavior_sha256": "2d04ebab0613eb7c5e3659914ede0a1b0292856f1d0bc5e6096d3f6915ba9c32",
+      "requests": {
+        "function": "cafffdea90090ec7ff6a146ada949e1f05985f307c2afa9ac60a026537973fe1",
+        "expression": "cafffdea90090ec7ff6a146ada949e1f05985f307c2afa9ac60a026537973fe1"
+      }
+    },
+    {
+      "id": "reading/fresh:wakealarm",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "f71053590257aa13b565a1329c137363f92216fdec702779b938b8ea0279304a",
+      "behavior_sha256": "ec38bcdde38c8f1b1a9983151b111e6ab5de04f52e92d1abd0504e11afeff298",
+      "requests": {
+        "function": "13a3ad1b536e408c57262a0f924d629b7f0a2e43109f120cae2c58bc0fd0c7bb",
+        "expression": "13a3ad1b536e408c57262a0f924d629b7f0a2e43109f120cae2c58bc0fd0c7bb"
+      }
+    },
+    {
+      "id": "reading/fresh:filecopy",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "fd3df74acd9b87fcc946576da27b708528d776edc77a4f7c2120f23aff40872c",
+      "behavior_sha256": "4693834cf32ccc53a0f95d20e85e62ab38854f507a5aa8781a0908b2651b387b",
+      "requests": {
+        "function": "7bcff429530d8c7adafe555a65ac6cb7e8544ccc42dc785cc20aa4b74806130a",
+        "expression": "7bcff429530d8c7adafe555a65ac6cb7e8544ccc42dc785cc20aa4b74806130a"
+      }
+    },
+    {
+      "id": "reading/fresh:bellnotes",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "ae4f00624c7c6221da48f42e64fcf0db5962fe096d20d3302c3378cdee17455d",
+      "behavior_sha256": "0d606ce8c7a850b0de569794552d8ee973d07991be9c5559ba9d09f0cf3b3c74",
+      "requests": {
+        "function": "a708c63b7f51139f77dd5cfe9aca84d4139333604deaf33e5caf2ff24c62f0cb",
+        "expression": "a708c63b7f51139f77dd5cfe9aca84d4139333604deaf33e5caf2ff24c62f0cb"
+      }
+    },
+    {
+      "id": "reading/fresh:porchlight",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "d488aa8cedbbeddace508ef4dfe017abd85d72e27e2901faca18695f9f0af3b4",
+      "behavior_sha256": "d78b1bf1a998887f9e316c55d637daa44c55fb78a0f7871d8219a5d93c008e4f",
+      "requests": {
+        "function": "228c136a77bd900a1fc1f708d7eb952f8c1f2ae6bc64531025f8f19130214ed6",
+        "expression": "228c136a77bd900a1fc1f708d7eb952f8c1f2ae6bc64531025f8f19130214ed6"
+      }
+    },
+    {
+      "id": "reading/fresh:rainchart",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "744c9cccda148de55085d8c7d01c6a8fc13753eeb5c17ee4bb9f20f243788dd3",
+      "behavior_sha256": "4d052ebd0fef3a6ffb80a09406d5a09fbf7b70b785353240dc0b664f831913e7",
+      "requests": {
+        "function": "f57587fcc7e8a84b09d7551ee15b957c536410e27ee97a546684ebad368fa7f0",
+        "expression": "f57587fcc7e8a84b09d7551ee15b957c536410e27ee97a546684ebad368fa7f0"
+      }
+    },
+    {
+      "id": "reading/fresh:bookstack",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "fde3043e7a46b652cc7668cd0ac76c945125c8640fa1736cc33415fdb858a440",
+      "behavior_sha256": "d50bfdb78095b015c56baa961fa37beece66347cc1832b193ba2812b19bd158f",
+      "requests": {
+        "function": "a0e6968efa13c021c8162f58713c2a489634e53462a295449983a319c0f88feb",
+        "expression": "a0e6968efa13c021c8162f58713c2a489634e53462a295449983a319c0f88feb"
+      }
+    },
+    {
+      "id": "reading/fresh:daypack",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501",
+      "behavior_sha256": "8f868b359abe422a7ed32347126b9ce4f11ac490bd4fc99a5e430809510692af",
+      "requests": {
+        "function": "553afbe5be637bdf09e08575e01129bcfbba85fa663d5cf88cfb6c34cc87228d",
+        "expression": "553afbe5be637bdf09e08575e01129bcfbba85fa663d5cf88cfb6c34cc87228d"
+      }
+    },
+    {
+      "id": "reading/fresh:proofread",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "287f95b3c38f6162faf850b8e2f6c58517652569ec50745c93c3b9a9dc91dfed",
+      "behavior_sha256": "4f556408d756c7d9fe2ddd4a85f241ea9e0f5da53e299ae8303f8e673d514efb",
+      "requests": {
+        "function": "36e00b6ff222712588f557c26b6b559bb7db95c3c276496a0bc0aed00de24b6c",
+        "expression": "36e00b6ff222712588f557c26b6b559bb7db95c3c276496a0bc0aed00de24b6c"
+      }
+    },
+    {
+      "id": "reading/fresh:winstreak",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+      "behavior_sha256": "c70d7afe5552c2a3a87035a2d9b34fe6a628ab26fa2aadb1691d3eb85dacd14b",
+      "requests": {
+        "function": "38dfa0006b1c6f22814b558434d529eb2643a3c1132d8d584171b1b0ded272ed",
+        "expression": "38dfa0006b1c6f22814b558434d529eb2643a3c1132d8d584171b1b0ded272ed"
+      }
+    },
+    {
+      "id": "reading/fresh:fruitcups",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-reading-v2/reading.json",
+      "source_sha256": "1a696e8d7054a0890e79075d22c7c0f6c16ef1a968eb3e594ecf7ca86a1352ba",
+      "behavior_sha256": "2eec66f08564ac0d66261a8e86dbd5599918e7cc7f4864e4bb986deb9aeff40a",
+      "requests": {
+        "function": "0215c908c52133b42e3d541ef0d27985a190aded5961954b1180af29300a7527",
+        "expression": "0215c908c52133b42e3d541ef0d27985a190aded5961954b1180af29300a7527"
+      }
+    },
+    {
+      "id": "writing/fresh:download",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "f5ab28e07fb18a012ac4b4554e2c6f494c6a7d892840d370bf4434b3ea6cd211",
+      "behavior_sha256": "af5e43574f7773a39b3dd849334b0e76daafdac8bf97ca0744b9301bc7b4bd75",
+      "requests": {
+        "function": "201d7c1cd1c5ef2e105fbe28077e0172126899d42a8571527d2b63fb95688e71",
+        "expression": "201d7c1cd1c5ef2e105fbe28077e0172126899d42a8571527d2b63fb95688e71"
+      }
+    },
+    {
+      "id": "writing/fresh:framesize",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c360dd4d21ac44d74b1057463d952670a8c50017516e358f65ade8ee3b0bc958",
+      "behavior_sha256": "3ffdf2c2d8f2f84be11eadc9ce7e179d869912d70cca32af892e176900ff4aaf",
+      "requests": {
+        "function": "d24096ade862dfdb2f53c87a95ec835ba6a959925d4ec09a16719979b10e3db8",
+        "expression": "d24096ade862dfdb2f53c87a95ec835ba6a959925d4ec09a16719979b10e3db8"
+      }
+    },
+    {
+      "id": "writing/fresh:dialogue",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "d1ffa9bc03d8d60ce24e542e4c86dcee6260b6019117f063f2545cc914caadd8",
+      "behavior_sha256": "a98c5b44b8b0b0888daccef6432222cce24cc8bae07c72c0ff715f95605503a4",
+      "requests": {
+        "function": "7d87c7026155a5234729ea85aa10a9ceab3d0081fc22e761faebb0b0647505aa",
+        "expression": "7d87c7026155a5234729ea85aa10a9ceab3d0081fc22e761faebb0b0647505aa"
+      }
+    },
+    {
+      "id": "writing/fresh:paintcode",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "8bf2220249536dd151c5b2446161397fe6a850c2f4928f06173dc36573e3601f",
+      "behavior_sha256": "6b2520140ccc470958aa9cbe0e6fc6b916c00b77a1ad75f4d6eb313007355f9c",
+      "requests": {
+        "function": "122338a959c9975ab592f0b7206069b2230ccd85fc9f93304159d8ecf1b48d41",
+        "expression": "122338a959c9975ab592f0b7206069b2230ccd85fc9f93304159d8ecf1b48d41"
+      }
+    },
+    {
+      "id": "writing/fresh:lampswitch",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "7c77c7d37a04549d9c7fdcc2b4e318d4dbecbf490a8e008694d28af9dd3cc793",
+      "behavior_sha256": "0c2d5f27896671e9eedb83f188098baf294ec1f4cbb55f88bcfc02fad20a4b2b",
+      "requests": {
+        "function": "6131036a2a094593297c771ef44b17ada680fa77a57d643afc5e8971bd08aecb",
+        "expression": "6131036a2a094593297c771ef44b17ada680fa77a57d643afc5e8971bd08aecb"
+      }
+    },
+    {
+      "id": "writing/fresh:flashcard",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "48c3cf35bd0c5b7f2a00979d3d4e933df2cb4bca597841b9d082702751844efa",
+      "behavior_sha256": "9030572fa0e01bd41414f5cf7074f5447eaf28edf119f49a64daa6224cea5715",
+      "requests": {
+        "function": "9c7a6e585c56a4d5ddf2e260872e2c76d0aa10192212a83f758883d024203476",
+        "expression": "9c7a6e585c56a4d5ddf2e260872e2c76d0aa10192212a83f758883d024203476"
+      }
+    },
+    {
+      "id": "writing/fresh:deskcard",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "5b1a381baf56ef5d4d165ec85586d19220e7963f6803f4366696b5ce2b5ca85f",
+      "behavior_sha256": "4a7e500cc19a7fee80937232aa158d84153d60156f829276e9ec4478847b8f5f",
+      "requests": {
+        "function": "9d650b1c29d3b108fffd9c4224a7150b5d340d930fd6b11966cede650b5ea69b",
+        "expression": "9d650b1c29d3b108fffd9c4224a7150b5d340d930fd6b11966cede650b5ea69b"
+      }
+    },
+    {
+      "id": "writing/fresh:groceries",
+      "stage": "controls",
+      "family": "formatting",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "eb688c8b16bffb4b87f875da222e1c8a2149e58c45c3ac417cd2266d5cec3b3f",
+      "behavior_sha256": "8b8ecdc541c2710af627f08821b893581c85d4a62565152b1c9b02acf7be4ca8",
+      "requests": {
+        "function": "36aa16c334d39d04e964ba14750def69dc6ff1e2a33af7b55bd8754ad0f00818",
+        "expression": "36aa16c334d39d04e964ba14750def69dc6ff1e2a33af7b55bd8754ad0f00818"
+      }
+    },
+    {
+      "id": "writing/fresh:doubles",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "0ea2f9c9460d01187b14ddc32543aa8533415adbf155770bc7f0eafffa1db9d3",
+      "behavior_sha256": "4211ff54f01d80e5d04bd53fe5c0a62d57362529f4d609e8bc134c1995d9a09c",
+      "requests": {
+        "function": "0c8b8e2ff56e4ce9a251dfc0dcff55bb7fd4e9cac4ff48889f1d902cdc52352b",
+        "expression": "0c8b8e2ff56e4ce9a251dfc0dcff55bb7fd4e9cac4ff48889f1d902cdc52352b"
+      }
+    },
+    {
+      "id": "writing/fresh:magicword",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "93d1df346e5fb9c4d94f7779bf7d2d4810a4d3f545478eea419740ab1eded032",
+      "behavior_sha256": "f39e483703b108fbf793f1507fb65f5572986d1cc0b1e36e38990c352502bda7",
+      "requests": {
+        "function": "530a76d30502399d2e7967a3ec52b54346e4f9ed7ad0d6b37dc497958c868cbc",
+        "expression": "530a76d30502399d2e7967a3ec52b54346e4f9ed7ad0d6b37dc497958c868cbc"
+      }
+    },
+    {
+      "id": "writing/fresh:trios",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "715ad0dd31205e708198a8f36479a1294568404aadb80927ba45581b5fd068d7",
+      "behavior_sha256": "563e4fbbd78ca27befcbe09e629b40dc849e259edbd8224d1ab49220465ca469",
+      "requests": {
+        "function": "99ef0d299b1f42d862f30f86bf5ecf35b36e8fecc7f399176bb89316fbf15090",
+        "expression": "99ef0d299b1f42d862f30f86bf5ecf35b36e8fecc7f399176bb89316fbf15090"
+      }
+    },
+    {
+      "id": "writing/fresh:windowseat",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+      "behavior_sha256": "f7be802ab846ee0680a0135e3475989ecea23f82f55cf9cf934d1cd5a2d17d68",
+      "requests": {
+        "function": "d871b2de20f7c9bfba4e452a94503fd5a290a27f672813c45d6139f1d77b70a5",
+        "expression": "d871b2de20f7c9bfba4e452a94503fd5a290a27f672813c45d6139f1d77b70a5"
+      }
+    },
+    {
+      "id": "writing/fresh:chapter",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "370501c6fe8d9aacbdc640a258ba8bce4cffb7bcda1b98a3492b6f3f0154d0d9",
+      "behavior_sha256": "6d3b069d9b32ab37aba7a2e9954c7175de21270f9e852e5d630d72d0264a8c24",
+      "requests": {
+        "function": "33be5298aa760918a5cb0338f3e35f92bbbc6e6cd9dea32db5d4f4f754011441",
+        "expression": "33be5298aa760918a5cb0338f3e35f92bbbc6e6cd9dea32db5d4f4f754011441"
+      }
+    },
+    {
+      "id": "writing/fresh:crossing",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+      "behavior_sha256": "48311064ac8ef2a7f312b9ac883c735029f71c6b358cf3e85bf71f40e763435f",
+      "requests": {
+        "function": "267118160cd30bb0184f86ae7f64eb27a4dc608a3dc57b9364172e901601aa96",
+        "expression": "267118160cd30bb0184f86ae7f64eb27a4dc608a3dc57b9364172e901601aa96"
+      }
+    },
+    {
+      "id": "writing/fresh:depth",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "7ac51f8d59660243bfc5ac62dc2f23d349201fdaa47d8363d5ef35a6609631f0",
+      "behavior_sha256": "14feaf8f01369bd203c3050b0826ab6ab3942760743600dbefb7a972b6b0bf8a",
+      "requests": {
+        "function": "c99395ce538194e1f8fe17ae1d9048fe49fd502819f82c59809571eb7b588f57",
+        "expression": "c99395ce538194e1f8fe17ae1d9048fe49fd502819f82c59809571eb7b588f57"
+      }
+    },
+    {
+      "id": "writing/fresh:bouquet",
+      "stage": "controls",
+      "family": "conditions",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "7cb1a081787d6703dad328b80313412f04a2bb09066bc07bbdef86c6283f9566",
+      "behavior_sha256": "f1bf6a6be5e7b378c5f616149c41fa6ad3b6d1741ffa7bd70eb40c87d370dc65",
+      "requests": {
+        "function": "5882915ff0d49367f391c4ad072c0b48ebc8883e5c53f34de2e7efe2883d277b",
+        "expression": "5882915ff0d49367f391c4ad072c0b48ebc8883e5c53f34de2e7efe2883d277b"
+      }
+    },
+    {
+      "id": "writing/fresh:chant",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "9a1c4c23668a573916366605f5f99f48b29d591830ebe1bd80a41e1777d0fc0b",
+      "behavior_sha256": "60c6b482996a8e78d17544aa6e2de28370fe64987157e259c1c44e604dd3aa6d",
+      "requests": {
+        "function": "c3087a539af39934b2210315d658a54a4b21c1f3d27a28b659eb29e1154f244a",
+        "expression": "c3087a539af39934b2210315d658a54a4b21c1f3d27a28b659eb29e1154f244a"
+      }
+    },
+    {
+      "id": "writing/fresh:clap",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "ba517ff50647637b2f9d4abf39b96133791509305542d6378c5e38a741f1d2e1",
+      "behavior_sha256": "9f07491ae99da700170851929d75f0177d521cd0fa2ec3901189c0ce9f07cf22",
+      "requests": {
+        "function": "7e373b27d22902f7d05011796d6cc950ab6110110a3f80ed7f06228a88d29e31",
+        "expression": "7e373b27d22902f7d05011796d6cc950ab6110110a3f80ed7f06228a88d29e31"
+      }
+    },
+    {
+      "id": "writing/fresh:folds",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "673e5f04c683bc24ec52fa2e63d936cf6972317f474cde77d23d4b5e300ba0e7",
+      "behavior_sha256": "a2207bd0dcd6bda86e494cb73c8e686f22321fc1a2fb4c4cbaac6bb9f754e4ba",
+      "requests": {
+        "function": "55c429e954f91b249a06ae7bb24030150815c4fe5b9d658a7a159e44309e6073",
+        "expression": "55c429e954f91b249a06ae7bb24030150815c4fe5b9d658a7a159e44309e6073"
+      }
+    },
+    {
+      "id": "writing/fresh:watercan",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "b0e298f81169ea4fd6f0a73c80ed06ccbc555aef11b25c82901257b5959b22a4",
+      "behavior_sha256": "9b8354feab77e6e80909152b7db7b7b603f7a8f6d0c909eb4cc237d76a5ce04d",
+      "requests": {
+        "function": "d97b816c26b9108801794b2a3813cc1d6c67d94ebd90d2fa08788afae23891d8",
+        "expression": "d97b816c26b9108801794b2a3813cc1d6c67d94ebd90d2fa08788afae23891d8"
+      }
+    },
+    {
+      "id": "writing/fresh:hatrow",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "0f85a1ab0c1c878e01c69a1c565a5fb7979395aa5824b0d60498b0238dc52065",
+      "behavior_sha256": "0165863918def18637b418c29fbeb0aa665b8ed1b2465fdf432ee897cc59ab4b",
+      "requests": {
+        "function": "9c03bb953823560a34df18e089df28554dc038660f68922bdd7a40b92f22a6f3",
+        "expression": "9c03bb953823560a34df18e089df28554dc038660f68922bdd7a40b92f22a6f3"
+      }
+    },
+    {
+      "id": "writing/fresh:hillwalk",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+      "behavior_sha256": "e3d25dba5ece3ed4535b81222bf8e89a8f11a037686eca295de533d34fe9c668",
+      "requests": {
+        "function": "cea202b1da4d180bc2d05ccba2f0b6b6365ff2c484df933cef29a1d13a340ba0",
+        "expression": "cea202b1da4d180bc2d05ccba2f0b6b6365ff2c484df933cef29a1d13a340ba0"
+      }
+    },
+    {
+      "id": "writing/fresh:freethrows",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+      "behavior_sha256": "65bbcb69ef5d97ca5e32d5429cf50d651348f6266d5487fb37c3e320754736c4",
+      "requests": {
+        "function": "7dc7b08be4c16a25550b39e72580ae2a2b5e178b70a50fe900343a1cf3a7d87c",
+        "expression": "7dc7b08be4c16a25550b39e72580ae2a2b5e178b70a50fe900343a1cf3a7d87c"
+      }
+    },
+    {
+      "id": "writing/fresh:seedtrays",
+      "stage": "controls",
+      "family": "loops",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "b6be2391578a1106123e964692d1bcf610e19d0eda39747f4d0ce8ed6e0ad6cf",
+      "behavior_sha256": "d08785e9bc5a0d5359a5f3406b24881069a2c870bb590df34007baff14b25cb6",
+      "requests": {
+        "function": "511cfa20c517eec99ee91c8dd13615cf539fcf117466af640e850aad1d4deb3a",
+        "expression": "511cfa20c517eec99ee91c8dd13615cf539fcf117466af640e850aad1d4deb3a"
+      }
+    },
+    {
+      "id": "writing/fresh:league",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c17e91724243335961f22223d9b07231a4b8b41ee2fe5ddd8d0d1bc5cb339cbf",
+      "behavior_sha256": "e7087da39fe42e8d964ce07e83a9ef36e0c9d5879cbaea3f8ab4a359f69fd65a",
+      "requests": {
+        "function": "29e9112ff99c3511332bf9ec2a703bfe5c5f99f295c7544788e4a97d58484735",
+        "expression": "29e9112ff99c3511332bf9ec2a703bfe5c5f99f295c7544788e4a97d58484735"
+      }
+    },
+    {
+      "id": "writing/fresh:woodshop",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c2bc9c0ee985cdb7d8dc085af2f5bf768d4b21211f91c4c99a388f7bb85d69b3",
+      "behavior_sha256": "db93edde7ed46ef1f04f5827eeddb2e0c8645a3b9696fdef5aaecd25312b9bab",
+      "requests": {
+        "function": "7a0864c94aa4be3063ca5ef2a229736878dfdfab39e014116ad7beb5704284c9",
+        "expression": "7a0864c94aa4be3063ca5ef2a229736878dfdfab39e014116ad7beb5704284c9"
+      }
+    },
+    {
+      "id": "writing/fresh:daychange",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "80c5fd3fc8ddc95271eb7af8b93f108cd436c82cb15973fadd69dcdef9b8f859",
+      "behavior_sha256": "d4930e7fd7ab76983fe5b1a47ec8821c2ad626fb11aab19db0a25571a8b7a5c1",
+      "requests": {
+        "function": "ce3ccbe486823f1d34eab3fd4387903675750b9c85e6de8faeb3bc07eb2dc5e2",
+        "expression": "ce3ccbe486823f1d34eab3fd4387903675750b9c85e6de8faeb3bc07eb2dc5e2"
+      }
+    },
+    {
+      "id": "writing/fresh:billboard",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "38bd8457f7e5614d31eb1b367626e2f2b94bf207b6aee4c2930191be22463091",
+      "behavior_sha256": "63574d8d8a0e279583f33e176caf69fb963a8443be73ab94c459f09bed3165b0",
+      "requests": {
+        "function": "6c1bb2e069fec4d9a1a5b838644a247b6f159eb21a4f54587b5bc15db466c2a9",
+        "expression": "6c1bb2e069fec4d9a1a5b838644a247b6f159eb21a4f54587b5bc15db466c2a9"
+      }
+    },
+    {
+      "id": "writing/fresh:coinflip",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+      "behavior_sha256": "235fd8106ef7a7178272735b54e894cbb554d9bffe088f2dd24ff68413d5743c",
+      "requests": {
+        "function": "1c61b23f860ff1be15bb3cb75963d226b6e6e7a49a428f15eb121db3f16cc5bf",
+        "expression": "1c61b23f860ff1be15bb3cb75963d226b6e6e7a49a428f15eb121db3f16cc5bf"
+      }
+    },
+    {
+      "id": "writing/fresh:crossword",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "92f508832ba8d5fe6f94e4c82aa48b25cd772f1795faa869a445ef2a254ce1eb",
+      "behavior_sha256": "9fa38c8e5b799ae55cc5bdade0805ffc143f8d54b51eb0b86c0fff413cc0ec35",
+      "requests": {
+        "function": "3b9f907c61605fd175cdca4e4a307c780b4f654cb20a04a8a77db2aff060b15b",
+        "expression": "3b9f907c61605fd175cdca4e4a307c780b4f654cb20a04a8a77db2aff060b15b"
+      }
+    },
+    {
+      "id": "writing/fresh:donations",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+      "behavior_sha256": "163fd30d9d25de04bef6a640c9e0e92a9e525d538518c40539d99ce4335a62f3",
+      "requests": {
+        "function": "5ccf60439906f41c90c6d0742bacb76e0cb8427a92cbe8c4af049659577297ce",
+        "expression": "5ccf60439906f41c90c6d0742bacb76e0cb8427a92cbe8c4af049659577297ce"
+      }
+    },
+    {
+      "id": "writing/fresh:birdcall",
+      "stage": "controls",
+      "family": "helpers",
+      "file": "fresh-writing-v2/tasks.json",
+      "source_sha256": "c4c43015230a3e8cbfb977c517bf2346fc28e8e9c5f35ae98ef3dc23041d43bf",
+      "behavior_sha256": "5dede63bf0c011ec6ee016c6f29067f5274524bf82aa4476a234ea797b6c94f2",
+      "requests": {
+        "function": "c93e314fb04384e74fba041b57f3ca536c60053b1275a0a99cbe02aa758eddde",
+        "expression": "c93e314fb04384e74fba041b57f3ca536c60053b1275a0a99cbe02aa758eddde"
+      }
+    }
+  ]
+}
