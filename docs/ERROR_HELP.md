@@ -23,6 +23,26 @@ fn main() {
 4
 ```
 
+## Changing a value
+
+If a number can change, declare it with `let mut`. Add one with `count = count + 1;`. For a parameter or loop item, change a local copy instead. Here three people arrive and one more joins them.
+
+```blasto
+fn main() {
+    let mut count = 3;
+    count = count + 1;
+    print(count)
+}
+```
+
+```output
+4
+```
+
+## Text functions
+
+Use `text.trim(name)` to remove spaces at either end of a name. A call such as `name.trim()` looks for a separate function inside a namespace. For more examples, run `blasto doc --builtins` from the development build.
+
 ## Missing `in`
 
 Put `in` after the name you give each item. Use `for price in prices` for a list or `for seat in 1..4` for seats 1, 2 and 3.

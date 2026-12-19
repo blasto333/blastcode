@@ -249,7 +249,7 @@ pub(crate) fn candidate(
     frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
     let mut updated = source.to_string();
     updated.replace_range(function.body.clone(), edit);
-    frontend::translate_tests(&updated).map_err(Into::into)
+    frontend::translate_candidate(&updated, &function.name).map_err(Into::into)
 }
 
 pub(crate) fn verify_results(

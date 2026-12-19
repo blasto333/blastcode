@@ -239,6 +239,23 @@ enum Mode {
     Replacement,
 }
 
+// Re-parsing an edit must keep the original numeric-only conversion rule
+// in the edited expression. Rust still checks local and parameter types.
+pub(crate) fn translate_candidate(source: &str, name: &str) -> Parsed<Translation> {
+    generate_with_text(
+        source,
+        Mode::Tests { coverage: false },
+        None,
+        false,
+        None,
+        Some(name),
+    )
+}
+
+pub(crate) fn translate_review(source: &str, name: &str) -> Parsed<Translation> {
+    generate_with_text(source, Mode::Documentation, None, false, None, Some(name))
+}
+
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
     generate(source, mode, None, false)
 }
@@ -249,7 +266,7 @@ fn generate(
     probe: Option<FixProbe>,
     doc_tests: bool,
 ) -> Parsed<Translation> {
-    generate_with_text(source, mode, probe, doc_tests, None)
+    generate_with_text(source, mode, probe, doc_tests, None, None)
 }
 
 // On the first pass, remember which arguments take records. The second pass
@@ -262,6 +279,7 @@ fn generate_with_text(
     probe: Option<FixProbe>,
     doc_tests: bool,
     known: Option<(&[Record], &RecordInputs)>,
+    replacement: Option<&str>,
 ) -> Parsed<Translation> {
     let owned = known.is_some();
     let mut parser = Parser::new(source, mode);
@@ -319,7 +337,7 @@ fn generate_with_text(
         } else {
             let start = parser.offset();
             let index = output.functions.len();
-            parser.function(&mut output)?;
+            parser.function(&mut output, replacement)?;
             if doc_tests {
                 let comments = parser.doc_lines(start, line);
                 let first = line - comments.len();
@@ -356,7 +374,13 @@ fn generate_with_text(
             probe,
             doc_tests,
             Some((&output.records, &parser.discovered_inputs)),
+            replacement,
         );
+    }
+    if parser.conversions {
+        for line in include_str!("conversions.rs.template").lines() {
+            output.emit(1, line);
+        }
     }
     if parser.builtins {
         for line in include_str!("builtins.rs.template").lines() {
@@ -621,6 +645,8 @@ struct Parser<'a> {
     list_items: usize,
     list_ops: bool,
     builtins: bool,
+    conversions: bool,
+    numeric_only: bool,
     encodes_json: bool,
     decodes_json: bool,
     handles_failure: bool,
@@ -659,6 +685,8 @@ impl<'a> Parser<'a> {
             list_items: 0,
             list_ops: false,
             builtins: false,
+            conversions: false,
+            numeric_only: mode == Mode::Replacement,
             encodes_json: false,
             decodes_json: false,
             handles_failure: false,
@@ -868,7 +896,7 @@ impl<'a> Parser<'a> {
         Ok(route)
     }
 
-    fn function(&mut self, output: &mut Translation) -> Parsed<()> {
+    fn function(&mut self, output: &mut Translation, replacement: Option<&str>) -> Parsed<()> {
         if self.mode == Mode::Server
             && matches!(
                 self.rest.split(|c| !ident_char(c)).next(),
@@ -1089,7 +1117,9 @@ impl<'a> Parser<'a> {
         if result.is_some() {
             let start = self.offset();
             let line = self.line();
+            self.numeric_only = replacement == Some(name);
             let value = self.expression(0)?;
+            self.numeric_only = false;
             output.functions.push(Function {
                 name: name.to_owned(),
                 signature: signature.to_owned(),
@@ -1226,6 +1256,12 @@ impl<'a> Parser<'a> {
                 // assignment heads. In particular, preserve ==.
                 let saved = (self.rest, self.token_end);
                 let head = self.ident()?;
+                if self.rest.starts_with("+=") || self.rest.starts_with("-=") {
+                    return self.error_with_hint(
+                        "write the full assignment instead of `+=` or `-=`",
+                        Hint::Assignment,
+                    );
+                }
                 if self.is_field_assignment() {
                     return self.error("record fields are read-only");
                 }
@@ -1408,6 +1444,9 @@ impl<'a> Parser<'a> {
             return self.error("expression too complex; split it into let bindings");
         }
         let value = self.primary(depth)?;
+        if self.mode != Mode::Replacement && self.rest.starts_with(".trim()") {
+            return self.error_with_hint("unexpected `.trim()` after a value", Hint::Trim);
+        }
         if self.mode != Mode::Replacement && self.take("[") {
             self.list_ops = true;
             let index = self.expression(depth + 1)?;
@@ -1438,7 +1477,11 @@ impl<'a> Parser<'a> {
         if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
             value.insert_str(prefix.len(), "i128");
         }
-        Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"))
+        if self.numeric_only {
+            return Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"));
+        }
+        self.conversions = true;
+        Ok(format!("BlastoInteger::<{ty}>::blasto_integer({value})"))
     }
 
     fn primary(&mut self, depth: usize) -> Parsed<String> {
@@ -1507,7 +1550,7 @@ impl<'a> Parser<'a> {
         if let Some(ty) = conversion(name) {
             let converted = self.integer_conversion(ty, depth + 1)?;
             return Ok(format!(
-                "{converted}.expect(\"integer out of range for {ty}\")"
+                "{converted}.expect(\"invalid decimal or integer out of range for {ty}\")"
             ));
         }
         if self.mode != Mode::Replacement && matches!(name, "true" | "false") {

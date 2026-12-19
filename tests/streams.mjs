@@ -10,6 +10,7 @@ const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto streams-'))
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
 const pantry = fileURLToPath(new URL('../examples/pantry.blasto', import.meta.url))
+const expenses = fileURLToPath(new URL('../examples/expenses.blasto', import.meta.url))
 const input = join(cwd, 'in')
 const output = join(cwd, 'out')
 
@@ -56,6 +57,15 @@ try {
     echo(exact + 'x', [], /standard input/)
     echo(Buffer.concat([Buffer.from('private-cart'), Buffer.of(0xff)]), [], /standard input/)
 
+    const sum = build(expenses, 'expenses', wasm)
+    assert.equal(sum('4\n5\n').toString(), '9\n')
+    assert.equal(sum(' \r\n 0004 \r\n5').toString(), '9\n')
+    assert.equal(sum('').toString(), '0\n')
+    assert.equal(sum('4294967295\n1').toString(), '4294967296\n')
+    for (const bad of ['private-cart', '-1', '+1', '4.99', '１２', '4294967296']) {
+      sum('4\n' + bad + '\n5', [], /Check the amount on each line\./)
+    }
+
     const add = build(pantry, 'pantry', wasm)
     const saved = add('[]', ['Milk'])
     assert.equal(saved.toString(), '["Milk"]\n')
@@ -64,7 +74,7 @@ try {
     add('["Milk",7]', ['Bread'], /invalid JSON list at item 2: expected a string/)
     add('["private-cart","bad\\q"]', ['Bread'], /invalid JSON list at item 2: invalid string/)
   }
-  console.log('Native and WASI programs preserve text, enforce input limits and reopen the saved list.')
+  console.log('Native and WASI programs preserve text, validate expenses, enforce input limits and reopen the saved list.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

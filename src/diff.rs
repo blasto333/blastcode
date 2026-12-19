@@ -12,9 +12,12 @@ struct Snapshot {
 }
 
 impl Snapshot {
-    fn read(path: &Path) -> Result<Self, Failure> {
+    fn read(path: &Path, replacement: Option<&str>) -> Result<Self, Failure> {
         let source = std::fs::read_to_string(path)?;
-        let code = frontend::translate_docs(&source)?;
+        let code = match replacement {
+            Some(name) => frontend::translate_review(&source, name)?,
+            None => frontend::translate_docs(&source)?,
+        };
         let scratch = Scratch::new(&std::env::temp_dir())?;
         backend::compile(&scratch, &code, &Options::default(), true)?;
         Ok(Self { source, code })
@@ -286,11 +289,11 @@ pub fn execute(mut args: Vec<String>) -> Result<ExitCode, String> {
             )
         }
     };
-    let a = match Snapshot::read(Path::new(before)) {
+    let a = match Snapshot::read(Path::new(before), None) {
         Ok(s) => s,
         Err(e) => return error(e, Path::new(before)),
     };
-    let b = match Snapshot::read(Path::new(after)) {
+    let b = match Snapshot::read(Path::new(after), only) {
         Ok(s) => s,
         Err(e) => return error(e, Path::new(after)),
     };

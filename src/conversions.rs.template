@@ -1,0 +1,35 @@
+// A checked cast uses TryFrom for numbers and Rust's base-ten parser for
+// strings. Failures never include the original text.
+#[diagnostic::on_unimplemented(message = "expected an integer, bool or decimal string")]
+trait BlastoInteger<T> {
+    fn blasto_integer(self) -> Result<T, ()>;
+}
+
+macro_rules! blasto_integer_sources {
+    ($($source:ty),+) => {$(
+        impl<T: TryFrom<$source>> BlastoInteger<T> for $source {
+            fn blasto_integer(self) -> Result<T, ()> {
+                T::try_from(self).map_err(|_| ())
+            }
+        }
+    )+};
+}
+
+blasto_integer_sources!(i8, i16, i32, i64, i128, u8, u16, u32, u64, bool);
+
+impl<T: std::str::FromStr> BlastoInteger<T> for &str {
+    fn blasto_integer(self) -> Result<T, ()> {
+        // FromStr also permits a leading '+'. Keep only ASCII digits and
+        // an optional minus for signed types. Leading zeroes are decimal.
+        if self.starts_with('+') {
+            return Err(());
+        }
+        self.parse::<T>().map_err(|_| ())
+    }
+}
+
+impl<T: std::str::FromStr> BlastoInteger<T> for String {
+    fn blasto_integer(self) -> Result<T, ()> {
+        self.as_str().blasto_integer()
+    }
+}

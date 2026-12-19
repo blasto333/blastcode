@@ -44,7 +44,7 @@ jobs:
       - name: Check and build
         run: |
           cargo fmt --all -- --check
-          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template src/builtins.rs.template
+          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template src/builtins.rs.template src/conversions.rs.template
           cargo fetch --locked
           python packaging/notices.py
           python packaging/homebrew/test-source.py

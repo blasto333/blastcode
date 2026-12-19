@@ -55,6 +55,8 @@ Spend roughly **70% of development effort on syntax, functions and libraries bac
 
 ## In development after 0.4.0
 
+- [Read expenses](examples/expenses.blasto) with checked decimal conversion. Exercise all eight integer types and both text representations on native and WASI. Keep AI edits limited to numeric conversions. Explain common assignment and text errors with examples from [compiler help](docs/ERROR_HELP.md). Next, measure whether one hint fixes a failed first answer.
+
 - [Count a guest list](examples/guests.blasto) with `text.split` and a read-only list argument. Check [the functions](tests/functions.mjs), PHP imports and the [catalog](docs/language/cli.md#look-up-library-functions) on native and WASI. Reject attempts to edit the borrowed list and test the limits before accepting larger input.
 
 - [Check each price](examples/affordable.blasto) with `for price in prices` and an `if` block. The latest source adds optional `else if` and `else`, bounded `while`, `break;` and `continue;`. Range and list loops reserve their full length, even on an early exit. A `while` loop counts each entry. Each run, test or web request shares a million iterations across all loops.

@@ -476,6 +476,37 @@ fn main() {
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
 
+### Read a number from text
+
+**Source preview after 0.4.0.** A customer types a quantity into a form. Accept a whole number or ask them to try again.
+
+```blasto
+fn main() {
+    let answer = " 12 ";
+    if let count = u32(text.trim(answer)) {
+        print(count)
+    } else {
+        print("Enter a whole number.")
+    }
+}
+```
+
+```output
+12
+```
+
+All eight integer types accept strings of decimal digits from `0` to `9`. Leading zeroes are fine. Signed types accept a leading minus. Empty text, a leading plus, spaces, fractions and numbers outside the type’s range fail. Trim spaces first if you want to accept them. Typed command-line arguments still accept a leading plus.
+
+Use `if let` for input that might be wrong. A direct call such as `u32("12")` stops the program if conversion fails. The error leaves out the input text. AI replacement expressions keep their existing numeric conversions only.
+
+Try [adding expenses from a file](https://github.com/blasto333/blasto/blob/main/examples/expenses.blasto). Each line holds one whole-dollar amount. The program skips blank lines and prints the total only when all entries are valid. It uses a larger type for the total. The example uses [the list limit](https://blasto.dev/docs/#growable-list-limits) of 1,024 parts including blank lines and the empty part after a final newline.
+
+```sh
+printf '4\n5\n' | target/release/blasto examples/expenses.blasto
+```
+
+This prints `9`. Try changing `5` to `five`. You should see `Check the amount on each line.` and no total.
+
 ### Ignore a negative delivery
 
 **Source preview after 0.4.0.** The store starts with eight books. Three more bring the total to eleven. If someone enters a negative delivery, keep the original count.

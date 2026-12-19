@@ -245,7 +245,7 @@ fn examples() -> str {
         </div>
       </form>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
-      <p>Building from source after 0.4.0? <a href="/docs/#count-a-guest-list">Count a guest list</a> or <a href="/docs/#look-up-library-functions">browse 22 built-in functions</a>.</p>
+      <p>Building from source after 0.4.0? <a href="/docs/#count-a-guest-list">Count guests</a>, <a href="/docs/#read-a-number-from-text">add up expenses</a> or <a href="/docs/#look-up-library-functions">browse 22 built-in functions</a>.</p>
     </section>"""
 }
 

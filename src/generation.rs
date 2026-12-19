@@ -142,13 +142,14 @@ fn inspect(source: &str, name: &str) -> Result<Hole, Failure> {
 fn verify(
     source: &str,
     hole: &Hole,
+    name: &str,
     edit: &str,
     hidden: &crate::hidden::Suite<'_>,
 ) -> Result<(), Failure> {
     frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
     let mut filled = source.to_owned();
     filled.replace_range(hole.span.clone(), edit);
-    let candidate = frontend::translate_tests(&filled)?;
+    let candidate = frontend::translate_candidate(&filled, name)?;
     // A multi-line replacement can move test lines. Both expressions must match.
     if candidate.tests.len() != hole.original.tests.len()
         || candidate
@@ -211,7 +212,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         edit
     };
     if proposed {
-        verify(&source, &hole, &edit, &hidden)?;
+        verify(&source, &hole, name, &edit, &hidden)?;
     }
     if fs::read(&opt.source)? != source.as_bytes() {
         return Err(Failure::new("stale", "source changed during generation"));
