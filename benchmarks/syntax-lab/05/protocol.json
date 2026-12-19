@@ -1,0 +1,833 @@
+{
+  "session": "05",
+  "protocol_commit": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-05",
+  "base": "main",
+  "arms": {
+    "current": "Unmodified snapshot. Only let mut declares a mutable local.",
+    "var": "Same snapshot plus var.patch in separate disposable tree. Only var declares a mutable local. Immutable let, guarded bindings, assignment and permissions unchanged."
+  },
+  "runtime": {
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "llama_cpp": "b8076",
+    "archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "options": "-c 4096 -np 1 -t 4 -ngl 0 --host 127.0.0.1 --port 18437 --no-webui",
+    "design": "Local untuned Q4_K_M. Each task receives one fresh chat per spelling, current then var. No tools, history, retries or feedback."
+  },
+  "settings": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "temperature": 0,
+    "seed": 42
+  },
+  "selection": {
+    "read": "All 34 reading exercises with a reassigned scalar local. First 32 have one mutable declaration, last two have two. Report the 32 separately too.",
+    "lists": "Separate secondary reading stratum of seven with list updates. Four additional split-only declarations lack updates (berries, deli, mixed market, platforms). Other 219 lack mutable locals.",
+    "write": "14 of 320 source-backed requests actually reassign a scalar in the reference. Exclude fields (no update) and 305 without mutable declarations. Add five of 40 without references for list/range reductions or repeated state changes, excluding 35 others. No repeated inputs counted as tasks.",
+    "repair": "Reuse all 34 scalar reads. Change only the first reassigned local declaration to immutable let. Verify rejection by both assigned compilers. Repairs are correlated with reads.",
+    "screen": "Use open-model evaluation JSON only. Hash full suites including expected behavior. Screen against normalized training sources and requests. Public exploratory tasks. Never send saved tests, solutions, answer keys, other outputs or diagnostics."
+  },
+  "prompts": {
+    "read": {
+      "budget": 64,
+      "context": "contexts/reading.txt",
+      "user": "generate.bound_prompt on paired source and saved arguments"
+    },
+    "lists": {
+      "budget": 64,
+      "context": "contexts/reading.txt",
+      "user": "generate.bound_prompt on paired source and saved arguments"
+    },
+    "write": {
+      "budget": 384,
+      "context": "contexts/short-v3.txt",
+      "user": "generate.writing_prompt on task only, then append suffix",
+      "suffix": " Use a mutable local and update it as part of the calculation.",
+      "savings": " Use u32 for the number of weeks."
+    },
+    "repair": {
+      "budget": 64,
+      "context": "contexts/short-v3.txt",
+      "template": "This Blasto program assigns to an immutable local. Only its declaration on line {line} is damaged. Make that local mutable. Keep its name, initializer and all other code unchanged. Return just the corrected declaration line without indentation, Markdown or explanation.\n\n{broken}"
+    }
+  },
+  "context_rule": "Use existing examples, omit the unrelated cost test from both arms, replace let mut with var in the alternative context only. User prompts differ only at intact mutable declarations. Ordered serialized request list hashed by study.py.",
+  "scoring": {
+    "all": "Keep every task in denominator. Require finish stop. Inspect replies before compilation. Use disposable bounded offline native Linux and wasm32-wasip1 runs without host repo or credentials. Do not run unsafe replies.",
+    "read": "Exact saved text or that text plus one LF only. Verify each source on both targets. Separate list stratum.",
+    "write": "Remove at most one enclosing Markdown fence. Count successful builds on both targets separately. Complete requires ordered main parameter types, requested lists and effective loops (including while for watercan), meaningful mutable update, no hardcoding, exact stdout plus final LF on every saved input and passing any inline tests on both targets. No required helper in selection. Require requested signatures and actual use if applicable.",
+    "correction": "Report first answers, then carry forward unchanged unless check --suggest offers edits on an invalid answer. Inspect and score at most one compiler-only copy, no retries.",
+    "repair": "One full replacement declaration. Preserve every token including initializer except restoring the required permission. Allow horizontal layout differences and one optional final LF. Reject extra edits, comments and test changes. Restore on copies only, require both builds and all saved outputs and tests. Count exact replacement separately against original line without indentation and one optional LF.",
+    "uncertainty": "Per skill show gains, losses, ties, families, Wilson 95% intervals and exact two-sided sign test on discordances. Descriptive only given family overlap. Divide all prompt plus reply tokens including failures by successes, null for zero.",
+    "decision": "Compare var minus current for scalar reading, unassisted and corrected writing, and safe repairs separately. Keep if safety weakens or any primary endpoint loses at least 3 net across at least two net-losing families. If none worse and reading or unassisted writing gains at least 3 net across at least two net-winning families, repeat those skills once using the pinned local SmolLM2 from SMOL.md with identical settings except model alias. Advance for independent confirmation only if gains persist without regression in the repeat. Otherwise defer. Secondary list reads and exact repairs cannot trigger advancement. No adoption claim. Report 26/32 targets only for full sets."
+  },
+  "training": [
+    "focus-train.json",
+    "read-train.json",
+    "text-train.json",
+    "train.json",
+    "training-v2/helpers/decisions.json",
+    "training-v2/helpers/namespaces.json",
+    "training-v2/helpers/pure.json",
+    "training-v2/helpers/text.json",
+    "training-v2/loops/read-train.json"
+  ],
+  "cases": {
+    "read": [
+      {
+        "file": "blind-reading.json",
+        "id": "mural",
+        "family": "range accumulation",
+        "behavior_sha256": "9c3ce9f9708b0bc486ef30ca2fd94c5b4a63fd3abe6e14bbcd1103e5f35e0c9c",
+        "source_sha256": "4ffb738a24fc878aa47c56a3e0cca6a868dd65541dbfebaa7a550611a2bea925"
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "coffee",
+        "family": "straight update",
+        "behavior_sha256": "565bcfb2165a7b87ee35db66459d658af5cbff724ed16110ecbfc0d0742488a7",
+        "source_sha256": "66c2cbec8734c3233b45be1e0d2f3a1d027f8046395d05323790702ec81d50b9"
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "museum",
+        "family": "branch update",
+        "behavior_sha256": "dc5af096c32554a7fd3e3fb5aba95d006d11174ce176a54188efbe8e75fbaa37",
+        "source_sha256": "b0717692f484ca862d850edb732a28d7b3bd0d684f2d22827952b493063f7039"
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "bowling",
+        "family": "list accumulation",
+        "behavior_sha256": "ac0e1df78573c0fcb3ab3bef022a9b3c72991050bce73cda035a362a08e6b1ba",
+        "source_sha256": "179a50fbaa802085200457cf50fb141e22e9dc19214459e65029b28892e7e81c"
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "fuel",
+        "family": "list accumulation",
+        "behavior_sha256": "4c0e855e2511e774d7bb953316a6ad2ca07610f43ae21855e81e9d2f66f5c6f3",
+        "source_sha256": "109c8864f8e37f15051a515c967b307e81930b36207bde0f6250164b3b404cf3"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "savings",
+        "family": "range accumulation",
+        "behavior_sha256": "6b4388b867fdffbf38a48d97d121e8e93a045a3c8b0d873427575e2658e3459a",
+        "source_sha256": "07fafe48d91864285c8aa432f0660d8dc37982a83f64e732b3985718309f5807"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "bus",
+        "family": "early exit",
+        "behavior_sha256": "747d18058ae1bb19e6b96844505a658cb117498808a13cbe4cb2ca2c822a2453",
+        "source_sha256": "f04f536f0450aa6f9b4b6aca7430199c118649bd42740b4b3e62ef5daecfbdba"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "piles",
+        "family": "threshold loop",
+        "behavior_sha256": "7e989e9f2f88eb432a394f554941ed3dd72cfa16d7750472b6ec3a535d7069c4",
+        "source_sha256": "76d8ae7383117417a318255fa70160d9dbeb2c05a4a9e85ba99a6a3d2839142c"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "kites",
+        "family": "filtered count",
+        "behavior_sha256": "100111346d8d2a79e034872c3cc226e29e093ae13541b247682d03ca9937c0a1",
+        "source_sha256": "866772750f9dce9d9742dd1de91edff5c7737abfc839eb4204d3a9fec9dcb3f5"
+      },
+      {
+        "file": "compose-reading.json",
+        "id": "hike",
+        "family": "countdown",
+        "behavior_sha256": "6e48fa0c296560c2f4825bbefc37401592217798bc540f36b109ac0915706539",
+        "source_sha256": "6684ef82d854f673824cdaacd813e7862df4dd07dc2fb13377a5bf65862c6ab8"
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "trail",
+        "family": "list accumulation",
+        "behavior_sha256": "9f1f0c69968de9ff5987ab64c7ab8d68f7c59e8d234719d04cf16841e7534775",
+        "source_sha256": "9331ed5aac80891a2406f53b0830dc375e12705dcdfba40028e66c5030a319c8"
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "overtime",
+        "family": "filtered count",
+        "behavior_sha256": "4e643f2769e1a719b3b42585c7dfc6855bd3a74da301f42f2443a5bb6ef9f6c0",
+        "source_sha256": "b05486450de523d2ee738ab4d76ddd11f7bcbfbc90fddc6d8b7670b7c945ece3"
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "tower",
+        "family": "range accumulation",
+        "behavior_sha256": "7e989e9f2f88eb432a394f554941ed3dd72cfa16d7750472b6ec3a535d7069c4",
+        "source_sha256": "b8b7cde46df701ae746a22878606fbd21a7d3c7e2be3cbf47ebcadc4f9688690"
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "candles",
+        "family": "countdown",
+        "behavior_sha256": "9dc0500e072890fec3453439284c6963799f3411c9564bfc3accab5fda46f94d",
+        "source_sha256": "8d534e2d4302e381a7f7c28142a56542b1e259ef6a4e80e7835cc9093f04b3c8"
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "woodshop",
+        "family": "branch update",
+        "behavior_sha256": "1e06e112a5380fbee7f43720b3be2a9870d85249ed6cd2776649e16528b483f5",
+        "source_sha256": "b375bd82b521067961f1fd0fdb04fba912fb9b56d2706ea8fd4306803a7399ab"
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "porchlight",
+        "family": "state transition",
+        "behavior_sha256": "1b1d5c79960a9ac5d990181d29833b32d947fc11fd6d5159ed93eda56af487f1",
+        "source_sha256": "d488aa8cedbbeddace508ef4dfe017abd85d72e27e2901faca18695f9f0af3b4"
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "bookstack",
+        "family": "countdown",
+        "behavior_sha256": "25fa51bb3013e60c4c50e43cce23a1a303f9e56a1a61e4382b6664b999145e0c",
+        "source_sha256": "fde3043e7a46b652cc7668cd0ac76c945125c8640fa1736cc33415fdb858a440"
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "daypack",
+        "family": "early exit",
+        "behavior_sha256": "d262580d7626b7e1b8a758acd8b550359960cfab02d78b53b403e0ad115556ba",
+        "source_sha256": "c222e41989e942e09d72fd81176bc0c2620f5c61ad38b3ca5fa0eba9f48a3501"
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "winstreak",
+        "family": "state transition",
+        "behavior_sha256": "f4673c47a5715efeafcaf6172b205584f71feb42415f00017e2c8ff539c0ef30",
+        "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b"
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "relay",
+        "family": "range accumulation",
+        "behavior_sha256": "910ac6a4eed494ea7dd723799285c3407b9b7a04856ad8f0b8a1594b2f9ae1e9",
+        "source_sha256": "6234a52a4bd7ad95feed9b87388c5f9d89e0ea86b6409c912777ebe54746759f"
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "park",
+        "family": "branch update",
+        "behavior_sha256": "f2adc1d711c1286d30018230fa68f302b048188ca3cac33d1d03ef56bafc2ea8",
+        "source_sha256": "4d2d1cdd5ee89719fca2af8587b664c47620ded11db92c27cbb8cd1165325272"
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "steps",
+        "family": "list accumulation",
+        "behavior_sha256": "66b4c3c0fb7df4bf2c617e49f63e1d6c033462cf6c7fd79933face07f35563ac",
+        "source_sha256": "5538a635d8669eb102db9cc4764dd68d5d1f5335b995382605a7d8d0319776f4"
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "tips",
+        "family": "list accumulation",
+        "behavior_sha256": "71edebee667f88574117f4a7bda28018c07c2a94b2e3e9a8d2486a535a61980b",
+        "source_sha256": "d4d7d35f05a3a5a72ab93b40f404e01850b28e7a2b6688b1aed6da93f4fc3845"
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "plants",
+        "family": "threshold loop",
+        "behavior_sha256": "a5d0650bb02c434c7ce83de8cc92d5b5cb98257362642378d55398b6e8049099",
+        "source_sha256": "0787086d4b8d6f40e2c122de306dce13fa7fb36a0e9e7e19d838564d0ca0daca"
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "walking",
+        "family": "filtered count",
+        "behavior_sha256": "b4a9b74a8cefafbd144535ad3097cb08c87fe229fc965a730741bdb57acba6a8",
+        "source_sha256": "a66901b8a61ac8f573d68939cee4e61b96c1006cf86110f9327d01f905c2ba6d"
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "thaw",
+        "family": "straight update",
+        "behavior_sha256": "b800b19ee1424e1762a3deec9a34c2e6594b7ec08c5efa3cd84926ff68706ff0",
+        "source_sha256": "fba7e3f786e762d02d284df31db6ea8123088181eeb1c1b73e28539002f1f2b7"
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "stamps",
+        "family": "straight update",
+        "behavior_sha256": "c53b8067f5cb8624efc1a99d4013cad6594b49aec4ca99123e0d6fd313d01a6a",
+        "source_sha256": "f25b0f87f18f7b6615f845976d7f4f75f166bab828f88dc3adfc6bdd8ba4e008"
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "cupcakes",
+        "family": "branch update",
+        "behavior_sha256": "571b9e54a3554799c88a0c30230b8a5e884e3d9fd45ad7f3f8f274c8901a1956",
+        "source_sha256": "c0f95305aad7149b2d4c102a1c317a80f80ed66dade169de7c37bd4a1244acb2"
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "elevator",
+        "family": "branch update",
+        "behavior_sha256": "e98c6d743a8b8489d7e60fc218679e090b9c6d5f61696b60b5eff85dd40fe0f6",
+        "source_sha256": "bb1bc25f2f2479c1e209876be4a7bb49f40fd1f2f399db606ae99180c94543a7"
+      },
+      {
+        "file": "reading.json",
+        "id": "lake",
+        "family": "straight update",
+        "behavior_sha256": "0f0940d2f4e360a1499687b1abf1d5d0c8c8ae8261bb53c0d3c407dbed388d93",
+        "source_sha256": "74a85cf056e31050022c1f0b693d7cf7909d0c7248f6fb187cec7ca27c7bce8b"
+      },
+      {
+        "file": "reading.json",
+        "id": "garden",
+        "family": "branch update",
+        "behavior_sha256": "3e725148e4128a20aeba4d853f6c87cfc0614c9acf8be67ace081fcf162219ce",
+        "source_sha256": "408533988c2e4a1354f7703f2779dc2e4eb542caa293182d44b30281e323e86c"
+      },
+      {
+        "file": "reading.json",
+        "id": "drums",
+        "family": "list accumulation",
+        "behavior_sha256": "66b4c3c0fb7df4bf2c617e49f63e1d6c033462cf6c7fd79933face07f35563ac",
+        "source_sha256": "3dde0dfd187466abbc97af7726f762548c6e3526152601b11cff36715772e362"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "market",
+        "family": "filtered count",
+        "behavior_sha256": "8e3c848795f639f5a736c4f8ba0d20c5e751794ccc46b711797c543b07175c3b",
+        "source_sha256": "ebf9c4eff041bdf3926d226806e3c942b4bd5534731fc90145724b1d9daa9b19"
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "steps",
+        "family": "threshold loop",
+        "behavior_sha256": "e046dc37912a8a0006eac19719d119a709917022092362eb1410abe3118bdbe7",
+        "source_sha256": "f3ad3a3070cd8f037f926254cdb70343f0bab63ff8a7428c4648f213b3a48e6f"
+      }
+    ],
+    "lists": [
+      {
+        "file": "blind-reading.json",
+        "id": "classroom",
+        "family": "list removal",
+        "behavior_sha256": "f1b9017c6e0c9fb4976c8b9a3bfd54a28a79785183ac99ea093f4178f99315fe",
+        "source_sha256": "52e93093140512b87c72a8b137644bd227476d8b446d7f71221c292e83bfe77d"
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "ink",
+        "family": "list replacement",
+        "behavior_sha256": "fe16e2a6b33419a1142dce233496f35a34cbf686f5267010e35b895b50a909bc",
+        "source_sha256": "5c8686027b1dc28bd8c67f2b35e5dc4063f8265c95a70cbd3b1d3d5adf1f0c7a"
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "drawers",
+        "family": "list removal",
+        "behavior_sha256": "06d6f8c758de50401829c82c354200011fb32065ee91b33a023579eb4bb18d7f",
+        "source_sha256": "729d6582459fdaa18155782866cfad34cb154ded566db5d7ab6cb281783fab0b"
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "choir",
+        "family": "list replacement",
+        "behavior_sha256": "dc8f2f9952cfab5a3ccd6a8af9941b854fc43009e94b209a38f85c2c67ce8c48",
+        "source_sha256": "3bd3bba86d0f3ae0ea82589cac533273f804ba192abde2ec750d15eff6782e6d"
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "errands",
+        "family": "list removal",
+        "behavior_sha256": "664efa2a0894afb8c52fc6c7a19d28c3fe5a664b2fa91ee678c23a888944095f",
+        "source_sha256": "0fe0149ab06b32c514c14d4df7cdb18e6a48766330969fc339873d4d21daff7d"
+      },
+      {
+        "file": "reading.json",
+        "id": "boats",
+        "family": "list removal",
+        "behavior_sha256": "8c67429d21981dba9699c419cd49e4ad7fd26f9445066b1440655da348867d86",
+        "source_sha256": "2e6a147c25e81558b315833a4063c13af3b77f2d5bf2f739102e72216e49ad4e"
+      },
+      {
+        "file": "reading.json",
+        "id": "puzzle",
+        "family": "list replacement",
+        "behavior_sha256": "be97014d37958b9cf65d0014ca2ecc997417be86bed1476ce42ca8e98eeef1dc",
+        "source_sha256": "e3ee2345a8e08a18f900a85079247ab72c0eedb6519023ac02bad1b3170e0eaf"
+      }
+    ],
+    "write": [
+      {
+        "file": "blind-writing.json",
+        "id": "rain",
+        "family": "filtered count",
+        "behavior_sha256": "1a38d63c8278b07a272e95595f91bff67080fe065efee36fa8a30b7e210bcd3d",
+        "source_sha256": "2804d5d0af70c8a9c0c288a5e7f2d983353e6a1114f0f80897c2ae4baecfba8a",
+        "params": [
+          "u32",
+          "u32",
+          "u32",
+          "u32"
+        ],
+        "loop": false
+      },
+      {
+        "file": "blind-writing.json",
+        "id": "stamps",
+        "family": "range accumulation",
+        "behavior_sha256": "3967dd3ad3729d6ea312fc81166154e8a01c699b49a4eba6c84a94081823c63e",
+        "source_sha256": "3adfb0a2cb115f12b0b24f784e7be1d07a54dd0f4b7cd1dc4e9aec9b9c7e1b54",
+        "params": [
+          "u32"
+        ],
+        "loop": false
+      },
+      {
+        "file": "blind-writing.json",
+        "id": "tally",
+        "family": "filtered count",
+        "behavior_sha256": "09924110eb9be6d67faeb01ec4eee55b4ca103738ea2996a344d466da37f57f6",
+        "source_sha256": "8d78569825f9ce3dcc22d9f0132ceb09bfa46b03c35be2d9ecac37ec3c556512",
+        "params": [
+          "str",
+          "str"
+        ],
+        "loop": false
+      },
+      {
+        "file": "fresh-writing-v2/tasks.json",
+        "id": "folds",
+        "family": "compound growth",
+        "behavior_sha256": "a2207bd0dcd6bda86e494cb73c8e686f22321fc1a2fb4c4cbaac6bb9f754e4ba",
+        "source_sha256": "673e5f04c683bc24ec52fa2e63d936cf6972317f474cde77d23d4b5e300ba0e7",
+        "params": [
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing-v2/tasks.json",
+        "id": "watercan",
+        "family": "threshold loop",
+        "behavior_sha256": "9b8354feab77e6e80909152b7db7b7b603f7a8f6d0c909eb4cc237d76a5ce04d",
+        "source_sha256": "b0e298f81169ea4fd6f0a73c80ed06ccbc555aef11b25c82901257b5959b22a4",
+        "params": [
+          "u32",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing-v2/tasks.json",
+        "id": "hatrow",
+        "family": "early exit",
+        "behavior_sha256": "0165863918def18637b418c29fbeb0aa665b8ed1b2465fdf432ee897cc59ab4b",
+        "source_sha256": "0f85a1ab0c1c878e01c69a1c565a5fb7979395aa5824b0d60498b0238dc52065",
+        "params": [
+          "str"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing-v2/tasks.json",
+        "id": "hillwalk",
+        "family": "filtered sum",
+        "behavior_sha256": "e3d25dba5ece3ed4535b81222bf8e89a8f11a037686eca295de533d34fe9c668",
+        "source_sha256": "abea1d32c4552cefaeea2598970a3f57619acc722477dbd5ad4bc5d784a721de",
+        "params": [
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing-v2/tasks.json",
+        "id": "freethrows",
+        "family": "early exit",
+        "behavior_sha256": "65bbcb69ef5d97ca5e32d5429cf50d651348f6266d5487fb37c3e320754736c4",
+        "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+        "params": [
+          "bool",
+          "bool",
+          "bool"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing.json",
+        "id": "bins",
+        "family": "filtered count",
+        "behavior_sha256": "aa0ea3df3478ea2897102aa86679cb73eb4c1ce302d812a3a60bca9a2a88d10a",
+        "params": [
+          "u32",
+          "u32",
+          "u32",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "fresh-writing.json",
+        "id": "tide",
+        "family": "minimum",
+        "behavior_sha256": "1f2300b0c0862c82413d0827b4b614cadacfbb73cfb1ffec00b05dabcf20db62",
+        "params": [
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "header-writing.json",
+        "id": "reading",
+        "family": "range accumulation",
+        "behavior_sha256": "8db2395dab0bd3bc28bc1109fc0e4ab4bb37cf5f7f9cd1c0a945c6425fa30066",
+        "source_sha256": "7626215a2dacf7bea6487872e157055d84069226cc359ff5a9575a0adb6313f1",
+        "params": [
+          "u32",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "header-writing.json",
+        "id": "backstage",
+        "family": "countdown",
+        "behavior_sha256": "47cffc00a004b3417da3173d28d14e9ac131757c34ccfef3214cde5f1fd1f7f3",
+        "source_sha256": "ca19a6d402179b1c59370a063fe26508d308887989c7e285f909dc5338eba0fe",
+        "params": [
+          "str",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "header-writing.json",
+        "id": "ribbons",
+        "family": "threshold loop",
+        "behavior_sha256": "dde067b134bfadf5677333b91b5f72c4065d932832627433e98f0e966c2b35c0",
+        "source_sha256": "94d1acd83dcc3c7aee8bfaa8d7f0bb2b238708098927b6e4bf425a5aec1f7780",
+        "params": [
+          "u32",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "holdout.json",
+        "id": "savings",
+        "family": "compound growth",
+        "behavior_sha256": "2ded4ce8ec01c88783f1dadf2c876da1b8ae744a7a3688944a85c4421c319ad5",
+        "params": [
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "mixed-writing.json",
+        "id": "washcycle",
+        "family": "countdown",
+        "behavior_sha256": "1ac4b87540fef5f455ad8a4e1e91e23669a7f2bd8a1c87a000601fd6ebd023e9",
+        "source_sha256": "51b797c3c1969686786136b413b2557c07c97db96a3237b06859d6f4cfefa129",
+        "params": [
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "mixed-writing.json",
+        "id": "readinglog",
+        "family": "list accumulation",
+        "behavior_sha256": "c0d1e0ae8109c1cc807ee86729b365b5443e21decbbe585c391d46234aa84be8",
+        "source_sha256": "2d8288dcd1483fa1b064dfe69bde6befa15769ffa8713347985205a23d9eb087",
+        "params": [
+          "u32",
+          "u32",
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "mixed-writing.json",
+        "id": "warmdays",
+        "family": "filtered count",
+        "behavior_sha256": "f7937f79c16922ac7b04c0b2f1d3c5d6f2d439127ce2680ea473c4a6e3aa0199",
+        "source_sha256": "596e778472ef4ca6787a467d4df1fcb005d01f3b5a3fb7664d402874d7f71b1a",
+        "params": [
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "tasks.json",
+        "id": "loop",
+        "family": "range accumulation",
+        "behavior_sha256": "9ff51c03447695ebcb7a3faeb0236aaba8b238ae47fc26aa1f756b9ae6eb7107",
+        "params": [
+          "u32"
+        ],
+        "loop": true
+      },
+      {
+        "file": "tasks.json",
+        "id": "prices",
+        "family": "filtered count",
+        "behavior_sha256": "2e8e9022b117ad7d3dbe8e43bba4af9fad905a0912ee166b05f254016abef5cd",
+        "params": [
+          "u32"
+        ],
+        "loop": false
+      }
+    ],
+    "repair": [
+      {
+        "file": "blind-reading.json",
+        "id": "mural",
+        "family": "range accumulation",
+        "line": 2
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "coffee",
+        "family": "straight update",
+        "line": 2
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "museum",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "bowling",
+        "family": "list accumulation",
+        "line": 3
+      },
+      {
+        "file": "blind-reading.json",
+        "id": "fuel",
+        "family": "list accumulation",
+        "line": 3
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "savings",
+        "family": "range accumulation",
+        "line": 2
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "bus",
+        "family": "early exit",
+        "line": 2
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "piles",
+        "family": "threshold loop",
+        "line": 2
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "kites",
+        "family": "filtered count",
+        "line": 2
+      },
+      {
+        "file": "compose-reading.json",
+        "id": "hike",
+        "family": "countdown",
+        "line": 2
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "trail",
+        "family": "list accumulation",
+        "line": 2
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "overtime",
+        "family": "filtered count",
+        "line": 3
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "tower",
+        "family": "range accumulation",
+        "line": 2
+      },
+      {
+        "file": "focus-reading.json",
+        "id": "candles",
+        "family": "countdown",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "woodshop",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "porchlight",
+        "family": "state transition",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "bookstack",
+        "family": "countdown",
+        "line": 3
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "daypack",
+        "family": "early exit",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading-v2/reading.json",
+        "id": "winstreak",
+        "family": "state transition",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "relay",
+        "family": "range accumulation",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "park",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "fresh-reading.json",
+        "id": "steps",
+        "family": "list accumulation",
+        "line": 3
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "tips",
+        "family": "list accumulation",
+        "line": 2
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "plants",
+        "family": "threshold loop",
+        "line": 2
+      },
+      {
+        "file": "mixed-reading.json",
+        "id": "walking",
+        "family": "filtered count",
+        "line": 2
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "thaw",
+        "family": "straight update",
+        "line": 2
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "stamps",
+        "family": "straight update",
+        "line": 2
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "cupcakes",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "paired-reading.json",
+        "id": "elevator",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "reading.json",
+        "id": "lake",
+        "family": "straight update",
+        "line": 2
+      },
+      {
+        "file": "reading.json",
+        "id": "garden",
+        "family": "branch update",
+        "line": 2
+      },
+      {
+        "file": "reading.json",
+        "id": "drums",
+        "family": "list accumulation",
+        "line": 3
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "market",
+        "family": "filtered count",
+        "line": 2
+      },
+      {
+        "file": "cards-reading.json",
+        "id": "steps",
+        "family": "threshold loop",
+        "line": 2
+      }
+    ]
+  },
+  "sha256": {
+    "../../open-model/blind-reading.json": "99ecdfce4a174bd976ce267160e8ddb82df81566be9da8c2bfb4bab0f680e46a",
+    "../../open-model/blind-writing.json": "d2f5e8f9096a3cbae08c1f4beb71c433301f53f04feb53bcfbb31568e3cf5b92",
+    "../../open-model/cards-reading.json": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+    "../../open-model/compose-reading.json": "efc0f9cbf5dbd4c0c104f282085fd2c0a5155bca4bd9d39757ca4c9e6c53e4c9",
+    "../../open-model/contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+    "../../open-model/contexts/short-v3.txt": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+    "../../open-model/focus-reading.json": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+    "../../open-model/focus-train.json": "693806fdeb1be59671bc8c723931d011d233652ac3447ec72586de389b569f09",
+    "../../open-model/fresh-reading-v2/reading.json": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+    "../../open-model/fresh-reading.json": "357d2c72eb28a4c9f612134d72e3d791716e5ef29d5d3e4868d4e306a5242610",
+    "../../open-model/fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+    "../../open-model/fresh-writing.json": "abd05b76a9e221cdbf9cb82b07996c58265dacf5fbfe30dac9647e0bc37dde98",
+    "../../open-model/generate.py": "9c4e4f945caeb02137c56b76f20f6b8b124f93297fde9dd6d9c8656c71eeeb51",
+    "../../open-model/header-writing.json": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+    "../../open-model/holdout.json": "ab15e3d2d86c210a05d62b196b183ba476d73eb2d8db5500d884187ab9ce92a6",
+    "../../open-model/mixed-reading.json": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+    "../../open-model/mixed-writing.json": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+    "../../open-model/paired-reading.json": "7a128e45b86f0d0701871112bd48191312fb035d1e6a5abe99a9b0efac7f28ed",
+    "../../open-model/read-train.json": "964fb0f0774564063a2d8f9eab861d2474fe901be2a4b8d31790c9174baa0d50",
+    "../../open-model/reading.json": "f75e3ab99cc1899a4b4f74d3d9928879604118baf57cc1d7c382fd36b4817b91",
+    "../../open-model/tasks.json": "2b90912eae18727c4e632da2cf1163ea167cc728ed1c3706154d242d2faf67b1",
+    "../../open-model/text-train.json": "25e0bd0e6a276d6698f195df0b8a6a932b702781826402b91e3032fca8cf2457",
+    "../../open-model/train.json": "a8b51817e503252b18fc4bd39d5874a80960bb87ea7011df6371d6feb602a638",
+    "../../open-model/training-v2/helpers/decisions.json": "b67fac7b43cd62d7e08adf2361b5dc0d850076edd2bc22b2666622c0ad4b9e5a",
+    "../../open-model/training-v2/helpers/namespaces.json": "1e28a0ed5a648b1dc15d31f8a1e9aa5754da6f5935a23df697959d1e437e0ee1",
+    "../../open-model/training-v2/helpers/pure.json": "b9f086c28d2ba907575ee8bf2d831c1be489fcbbdaf9eb348f3e12c0dfb23a18",
+    "../../open-model/training-v2/helpers/text.json": "ba399c1150813d3cee69763eb3d1b84202fde9d2cb63ec7b731e0eac41304727",
+    "../../open-model/training-v2/loops/read-train.json": "2bd8138197954ca6805dcbe5f66738e1e77c975237012991fad8fb32cb479012",
+    "study.py": "1c7df75397bf85a2ff9a78874ff1cca942c038a95e1fad9c8d194e550bcb6494",
+    "var.patch": "32e92a88593d4c444841e0be19b19224319c51eb656c507ea157678e02414520",
+    "variant.py": "44a92ff47a004b6b8f3023c9e13847d94b0f6e4e632ea36497aae0b836510342"
+  },
+  "requests_sha256": "ea1f8ec2340de49279a9db0ee1243b039d03489ed5bd897a911d8484c88bc604"
+}

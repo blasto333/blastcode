@@ -1,0 +1,46 @@
+--- a/src/frontend.rs
++++ b/src/frontend.rs
+@@ -776,3 +776,9 @@
++    // Like "try", "var" still works as a name outside a declaration.
++    fn starts_var(&self) -> bool {
++        let mut probe = self.look_ahead();
++        probe.take("var") && probe.rest.starts_with(ident_start)
++    }
++
+     fn next_statement(&self) -> bool {
+-        [
++        self.starts_var() || [
+             "let", "print", "fail", "if", "for", "while", "break", "continue",
+@@ -1239,8 +1245,9 @@
+             let line = self.line();
+-            if self.take("let") {
+-                // Contextual keywords keep existing names like "let mut = 1" valid.
+-                let mut var = self.name()?;
+-                let mutable = var == "mut" && self.rest.starts_with(ident_start);
++            let mutable = self.starts_var();
++            if mutable || self.take("let") {
+                 if mutable {
+-                    var = self.name()?;
++                    self.expect("var")?;
++                }
++                let var = self.name()?;
++                if mutable {
+                     output.has_mutation = true;
+--- a/src/frontend/edits.rs
++++ b/src/frontend/edits.rs
+@@ -70,3 +70,5 @@
+     pub(super) fn suggest_binding_separator(&mut self, main: bool) -> bool {
+-        if self.edits.len() >= LIMIT || !(self.at_word("let") || main && self.at_word("print")) {
++        if self.edits.len() >= LIMIT
++            || !(self.at_word("let") || self.starts_var() || main && self.at_word("print"))
++        {
+             return false;
+--- a/src/error_help.rs
++++ b/src/error_help.rs
+@@ -61,4 +61,4 @@
+             Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
+-            Self::Assignment => ("changing-a-value", "Declare a counter with `let mut n = 0;`. Write `n = n + 1;` or `n = n - 1;` to change it."),
+-            Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),
++            Self::Assignment => ("changing-a-value", "Declare a counter with `var n = 0;`. Write `n = n + 1;` or `n = n - 1;` to change it."),
++            Self::Immutable => ("changing-a-value", "Use `var n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `var n = value;`."),
+             Self::Trim => ("text-functions", "To remove spaces from both ends, pass the text to `text.trim(name)`."),
