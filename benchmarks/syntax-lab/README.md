@@ -30,7 +30,7 @@ Start one Cloud chat per number. Copy the entire block for that session. Start 0
 ### 01 · Show the output directly
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 01. Use a separate branch codex/syntax-01 from current main. Only commit in benchmarks/syntax-lab/01/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 01. Use a separate branch codex/syntax-01 from current main. Only commit in benchmarks/syntax-lab/01/.
 
 Compare print("Seat ", n) with print("Seat {n}") for simple names. Keep punctuation, quoting, Unicode, escape rules and newlines exact. Reject ambiguous braces. Measure missing spaces and extra lines.
 
@@ -40,7 +40,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 02 · Text calls
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 02. Use a separate branch codex/syntax-02 from current main. Only commit in benchmarks/syntax-lab/02/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 02. Use a separate branch codex/syntax-02 from current main. Only commit in benchmarks/syntax-lab/02/.
 
 Compare text.trim(name) with name.trim() for the same fixed, existing text operations. Preserve argument order and exact case rules. Check collisions with declared helpers and chains.
 
@@ -50,7 +50,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 03 · Function keyword
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 03. Use a separate branch codex/syntax-03 from current main. Only commit in benchmarks/syntax-lab/03/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 03. Use a separate branch codex/syntax-03 from current main. Only commit in benchmarks/syntax-lab/03/.
 
 Compare fn with function alone. Keep parameters, braces, types, return style and purity markers identical. Check whether the model invents unrelated JavaScript.
 
@@ -60,7 +60,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 04 · Type names
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 04. Use a separate branch codex/syntax-04 from current main. Only commit in benchmarks/syntax-lab/04/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 04. Use a separate branch codex/syntax-04 from current main. Only commit in benchmarks/syntax-lab/04/.
 
 Compare str and bool with string and boolean, preserving numeric names and all value ranges. Report text and boolean results separately and count mixed spellings.
 
@@ -70,7 +70,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 05 · Mutable values
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 05. Use a separate branch codex/syntax-05 from current main. Only commit in benchmarks/syntax-lab/05/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 05. Use a separate branch codex/syntax-05 from current main. Only commit in benchmarks/syntax-lab/05/.
 
 Compare let mut total = 0; with var total = 0; for mutable locals only. Keep let immutable and require the same explicit mutation permissions.
 
@@ -80,7 +80,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 06 · Updating a value
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 06. Use a separate branch codex/syntax-06 from current main. Only commit in benchmarks/syntax-lab/06/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 06. Use a separate branch codex/syntax-06 from current main. Only commit in benchmarks/syntax-lab/06/.
 
 Compare total = total + n; with total += n; for plain mutable locals only. Count exact updates, type errors and accidental overwrites. Keep evaluation order and overflow checks. Exclude *=, handled separately.
 
@@ -90,7 +90,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 07 · Statement endings
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 07. Use a separate branch codex/syntax-07 from current main. Only commit in benchmarks/syntax-lab/07/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 07. Use a separate branch codex/syntax-07 from current main. Only commit in benchmarks/syntax-lab/07/.
 
 Compare required statement semicolons with newline termination on an unambiguous one-statement-per-line subset. Preserve expression results, comments and strings. Count missing delimiters and accidental line joins.
 
@@ -100,7 +100,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 08 · Conditions
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 08. Use a separate branch codex/syntax-08 from current main. Only commit in benchmarks/syntax-lab/08/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 08. Use a separate branch codex/syntax-08 from current main. Only commit in benchmarks/syntax-lab/08/.
 
 Compare if ready { ... } with if (ready) { ... } alone. Keep booleans, operators, branches and braces identical. Include nested choices.
 
@@ -110,7 +110,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 09 · Choosing a value
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 09. Use a separate branch codex/syntax-09 from current main. Only commit in benchmarks/syntax-lab/09/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 09. Use a separate branch codex/syntax-09 from current main. Only commit in benchmarks/syntax-lab/09/.
 
 Compare if ready { a } else { b } with ready ? a : b as expressions only. Preserve branch laziness, precedence and result types. Include nested choices and account for parentheses.
 
@@ -120,7 +120,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 10 · Loop bounds
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 10. Use a separate branch codex/syntax-10 from current main. Only commit in benchmarks/syntax-lab/10/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 10. Use a separate branch codex/syntax-10 from current main. Only commit in benchmarks/syntax-lab/10/.
 
 Compare start..stop with range(start, stop) in for loops. Both exclude stop. Include empty ranges, nonzero starts and single iterations. Track off-by-one errors.
 
@@ -130,7 +130,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 11 · List loops
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 11. Use a separate branch codex/syntax-11 from current main. Only commit in benchmarks/syntax-lab/11/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 11. Use a separate branch codex/syntax-11 from current main. Only commit in benchmarks/syntax-lab/11/.
 
 Compare for item in items with for item of items. Change only the connecting word for list traversal. Preserve ordering, mutation restrictions, break and continue. Count index-versus-value confusion.
 
@@ -140,7 +140,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 12 · Helper purity
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 12. Use a separate branch codex/syntax-12 from current main. Only commit in benchmarks/syntax-lab/12/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 12. Use a separate branch codex/syntax-12 from current main. Only commit in benchmarks/syntax-lab/12/.
 
 Compare fn cost(...) -> u32 !pure with pure fn cost(...) -> u32. Keep the same restrictions and helper body. Track missing markings, unused helpers and accidental side effects.
 
@@ -150,7 +150,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 13 · Function result types
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 13. Use a separate branch codex/syntax-13 from current main. Only commit in benchmarks/syntax-lab/13/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 13. Use a separate branch codex/syntax-13 from current main. Only commit in benchmarks/syntax-lab/13/.
 
 Compare fn cost(n: u32) -> u32 with fn cost(n: u32): u32. Keep fn, type spellings, result expressions and purity markers fixed. Include helpers returning text and booleans.
 
@@ -160,7 +160,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 14 · Missing list items
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 14. Use a separate branch codex/syntax-14 from current main. Only commit in benchmarks/syntax-lab/14/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 14. Use a separate branch codex/syntax-14 from current main. Only commit in benchmarks/syntax-lab/14/.
 
 Compare if let item = items[i] with if let item = items.get(i) in the checked access form only. Keep the identical missing-item branch and index rules. Reject a silent default or a crash where a fallback is required.
 
@@ -170,7 +170,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 15 · Repair just the damaged part
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 15. Use a separate branch codex/syntax-15 from current main. Only commit in benchmarks/syntax-lab/15/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 15. Use a separate branch codex/syntax-15 from current main. Only commit in benchmarks/syntax-lab/15/.
 
 Compare whole-function replacement with replacement of one compiler-identified expression. Use the same broken source and diagnostic and the same final allowed edit region. Count exact fixes, behavior, collateral edits and tokens. Use temporary copies. No live repair, changes to checks, model access to answers or PR automation.
 
@@ -180,7 +180,7 @@ Make this your goal. Use up to six subagents in parallel as available. Keep work
 ### 16 · Independent language comparison
 
 ```text
-Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol on branch codex/syntax-lab at benchmarks/syntax-lab/README.md, session 16. Use a separate branch codex/syntax-16 from current main. Only commit in benchmarks/syntax-lab/16/.
+Work on blasto333/blasto. Follow AGENTS.md. Use the shared protocol at commit 1c9c13bcc2dc12fad447468d488219bc1e8278aa in benchmarks/syntax-lab/README.md, session 16. Use a separate branch codex/syntax-16 from current main. Only commit in benchmarks/syntax-lab/16/.
 
 Compare unchanged Blasto with Python, TypeScript and Rust on identical existing problems. Use equivalent typed wrappers, identical I/O, same budgets and matched context. Report whole-program overhead separately from function logic. Run Blasto on native and WASI and each other language on its normal runtime. Require TypeScript type checking. Separate language differences from compiler assistance. This is the baseline study, not a new Blasto dialect.
 
