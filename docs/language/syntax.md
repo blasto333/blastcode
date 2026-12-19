@@ -259,7 +259,9 @@ fn main() {
 
 ### HTML templates
 
-Write the HTML directly inside `html.template` with ordinary or triple quotes. The compiler checks the names. The result is a string you can save or print.
+With the development compiler, use `html.template` in any `.blasto` file. No import, special extension or template flag is needed. Put the HTML in ordinary or triple quotes. The compiler checks the names. The result is a string you can return, save or print.
+
+The same template syntax works on the command line, in the browser, on a standalone server, in a Cloudflare Worker and in CGI. An `@GET` handler returns the string inside JSON. To build a complete HTML page, print the result at build time like the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto).
 
 - `{{ shop }}` fills in a string, whole number or boolean. Blasto escapes `&`, `<`, `>` and both kinds of quotes once. Pass the original value.
 - Use one name at a time. Do calculations and call functions in Blasto first, then use the result’s name in the template.
@@ -278,7 +280,7 @@ fn main() {
 <p>Open</p>
 ```
 
-The condition must be a boolean. Close each branch’s HTML tags inside that branch.
+The condition must be a boolean. Close each branch’s HTML tags inside that branch. In [the ticket desk](https://github.com/blasto333/blasto/tree/main/examples/browser), `{% if cgi %}` chooses the price address when the page is built. The browser uses the same JavaScript in both cases.
 
 Make one list item for each shop. In [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto), the line break after `</li>` repeats with each name.
 
@@ -308,13 +310,11 @@ Use the name of a fixed list after `in`. The current item, `shop`, is available 
 
 ### Join text and write fixed HTML
 
-`text.join` combines a fixed list of strings. When building HTML by hand, use `html.escape` on plain text and quoted attribute values. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
-
-This helper builds the same shop heading one piece at a time.
+Use a helper when several parts of a page need the same layout. Pass the original text each time. `html.template` escapes it once.
 
 ```blasto
 fn heading(name: str) -> str {
-    text.join(["<h1>", html.escape(name), "</h1>"])
+    html.template("<h1>{{ name }}</h1>")
 }
 
 fn main() {
@@ -325,6 +325,8 @@ fn main() {
 ```output
 <h1>Tea &amp; Cake</h1>
 ```
+
+`text.join` combines a fixed list of strings. Use it when you need to combine complete sections. For quoted attributes outside a template, `html.escape` handles special characters. Check link destinations separately. Keep untrusted values out of scripts, styles and raw markup.
 
 For a section of fixed HTML, use three double quotes at each end. Everything between them is literal text, including spaces, backslashes, quotes and line breaks. Windows line endings become a single newline. There is no interpolation. The closing three quotes end the block. Use ordinary quoted strings with escapes when you need those three characters in the output.
 

@@ -56,6 +56,8 @@ const shop = await Blasto.load();
 document.getElementById("rows").textContent = shop.seating(5);
 ```
 
+[The ticket page](../examples/browser/page.blasto) uses `html.template` for the two headings and the price address. The build picks `/quote` for a Worker or proxy and `/cgi-bin/tickets.cgi/quote` for CGI. Both pages load the same JavaScript file.
+
 The [development compiler after 0.4.0](language/cli.md#call-blasto-from-javascript) makes both files. `blasto.mjs` loads `program.wasm` from the same folder. WebAssembly calculates the answer on the visitor’s device. JavaScript puts the words on the page.
 
 Change the ticket count after the page loads and the seats update offline. Click **Ask for a price** and JavaScript sends the count to a separate Worker. Keep the price rules and any secrets on the server. Anyone can inspect the files the browser downloads.

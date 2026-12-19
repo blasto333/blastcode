@@ -128,6 +128,8 @@ target/release/blasto website/home.blasto
 
 The tests check links and special characters. The second command prints the page. To make your own page, try a [shop heading](docs/language/syntax.md#build-a-web-page) or [a list of shops](examples/shops.blasto). Write `<h1>{{ shop }}</h1>` in `html.template`. Blasto checks the name and escapes the text so **Tea & Cake** displays as written.
 
+Use [HTML templates](docs/language/syntax.md#html-templates) anywhere in a `.blasto` program. The [ticket desk page](examples/browser/page.blasto) uses one template for both section headings and chooses the price address at build time.
+
 ### Call Blasto from JavaScript
 
 Five guests need **Two rows**. In the [ticket desk example](examples/browser/), change the guest count and the answer updates immediately, even offline after the page loads. Only the price button asks the server for an answer.

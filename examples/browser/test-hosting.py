@@ -1,4 +1,4 @@
-"""Check the upload folder, then optionally test real local Apache and Nginx."""
+"""Compare the ticket pages and upload folder, then optionally test Apache and Nginx."""
 import argparse
 from contextlib import contextmanager
 from http.client import HTTPConnection
@@ -16,14 +16,37 @@ DESK = Path(__file__).resolve().parent
 CGI = "/cgi-bin/tickets.cgi"
 
 
-def check_package(cli, site):
+def check_pages(cli, root):
+    page = DESK / "page.blasto"
+    wasm = root / "page.wasm"
+    runner = DESK.parents[1] / "tests/wasi.mjs"
+    target = ["--target", "wasm32-wasip1"]
+    # Run the page's escaping tests on both targets before comparing complete pages.
+    for flags in ([], target):
+        subprocess.run([cli, "test", page, *flags], check=True)
+    subprocess.run([cli, "build", page, "--release", *target, "-o", wasm], check=True)
+
+    pages = {}
+    for prefix, flag in [("", "false"), (CGI, "true")]:
+        html = subprocess.check_output([cli, "run", page, "--release", "--", flag], timeout=60)
+        assert html == subprocess.check_output(["node", "--no-warnings", runner, wasm, flag], timeout=10)
+        assert html.count(b'id="request"') == 1
+        assert f'<code id="request">{prefix}/quote</code>'.encode() in html
+        pages[prefix] = html
+    assert pages[CGI].replace(f"{CGI}/quote".encode(), b"/quote", 1) == pages[""]
+    print("Native and WASI pages match. Only the price route changes for CGI.")
+    return pages
+
+
+def check_package(cli, site, pages):
     build = [sys.executable, DESK / "cgi/build.py", "--blasto", cli, "--output", site]
     subprocess.run(build, check=True)
     assert {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()} == {
         "public/index.html", "public/desk.css", "public/cart.js",
         "public/seat-kit/blasto.mjs", "public/seat-kit/program.wasm", "cgi-bin/tickets.cgi",
     }
-    assert f'{CGI}/quote' in (site / "public/cart.js").read_text()
+    assert (site / "public/index.html").read_bytes() == pages[CGI]
+    assert (site / "public/cart.js").read_bytes() == (DESK / "public/cart.js").read_bytes()
     assert subprocess.run(build, capture_output=True).returncode != 0
     env = {"REQUEST_METHOD": "GET", "SCRIPT_NAME": CGI, "PATH_INFO": "/quote",
            "QUERY_STRING": "quantity=5", "REQUEST_URI": CGI + "/quote?quantity=5"}
@@ -73,15 +96,18 @@ def request(port, path, method="GET"):
         connection.close()
 
 
-def check_http(port, prefix=""):
+def check_http(port, pages, prefix=""):
     for path, mime in [("/", "text/html"), ("/cart.js", "text/javascript"),
                        ("/seat-kit/blasto.mjs", "text/javascript"),
                        ("/seat-kit/program.wasm", "application/wasm")]:
         status, headers, body = request(port, path)
         assert status == 200 and headers.get_content_type() == mime, (port, path, status)
+        if path == "/":
+            assert body == pages[prefix]
         if path == "/cart.js":
-            assert f'const quotePath = "{prefix}/quote";'.encode() in body
-    for path in ["/server/quote.blasto", "/build/program.wasm", "/proxy/apache.conf", "/.run/apache.log"]:
+            assert body == (DESK / "public/cart.js").read_bytes()
+    for path in ["/page.blasto", "/client/rows.blasto", "/server/quote.blasto",
+                 "/build/program.wasm", "/proxy/apache.conf", "/.run/apache.log"]:
         assert request(port, path)[0] in (403, 404), path
     for method, query, status, expected in [
         ("GET", "quantity=3", 200, {"dollars": 15}),
@@ -98,19 +124,19 @@ def check_http(port, prefix=""):
             assert headers["Allow"] == "GET"
 
 
-def check_servers(cli, root, site, modules):
+def check_servers(cli, root, site, modules, pages):
     if os.geteuid() == 0:
         raise SystemExit("Run the local examples as an ordinary user.")
     config = DESK / "proxy"
     apache = ["apache2", "-C", f'Define MODULES "{modules}"', "-f", config / "apache.conf"]
     (site / ".run").mkdir()
     with running([*apache, "-DFOREGROUND", "-d", site, "-C", f'Define TICKET_SITE "{site}"'], 8856):
-        check_http(8856, CGI)
+        check_http(8856, pages, CGI)
     print("Apache CGI passed without a running Blasto server.")
 
     proxy = root / "proxy"
     shutil.copytree(site / "public", proxy / "public")
-    shutil.copyfile(DESK / "public/cart.js", proxy / "public/cart.js")
+    (proxy / "public/index.html").write_bytes(pages[""])
     (proxy / ".run").mkdir()
     server = root / "ticket-server"
     subprocess.run([cli, "build", DESK / "server/quote.blasto", "--emit=server",
@@ -118,9 +144,9 @@ def check_servers(cli, root, site, modules):
     nginx = ["nginx", "-e", "stderr", "-p", str(proxy) + "/", "-c", config / "nginx.conf"]
     with running([server, "--port", "3000"], 3000):
         with running([*apache, "-X", "-d", proxy], 8856):
-            check_http(8856)
+            check_http(8856, pages)
         with running(nginx, 8855):
-            check_http(8855)
+            check_http(8855, pages)
     print("Standalone server passed behind Apache and Nginx.")
 
 
@@ -133,6 +159,7 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="ticket desk ") as directory:
         root = Path(directory)
         site = root / "upload"
-        check_package(args.blasto, site)
+        pages = check_pages(args.blasto, root)
+        check_package(args.blasto, site, pages)
         if args.web_servers:
-            check_servers(args.blasto, root, site, args.modules)
+            check_servers(args.blasto, root, site, args.modules, pages)

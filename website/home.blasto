@@ -56,15 +56,20 @@ fn external_arrow() -> str {
     """<svg width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg>"""
 }
 
-// Links use fixed destinations in this file. Escape both attributes and labels.
-fn nav_link(destination: str, label: str) -> str {
+// Keep destinations fixed in this file. The template handles the visible label.
+fn link(destination: str, label: str, show_arrow: bool) -> str {
+    let icon = if show_arrow { text.join([" ", external_arrow()]) } else { "" };
     text.join([
-        "      <a href=\"", html.escape(destination), "\">",
-        html.escape(label), "</a>\n"
+        "<a href=\"", html.escape(destination), "\">",
+        html.template("{{ label }}"), icon, "</a>"
     ])
 }
 
-test nav_link("/docs/", "Q&A") == "      <a href=\"/docs/\">Q&amp;A</a>\n"
+fn nav_link(destination: str, label: str) -> str {
+    text.join(["      ", link(destination, label, false), "\n"])
+}
+
+test nav_link("/?a=1&b=2", "Q&A") == "      <a href=\"/?a=1&amp;b=2\">Q&amp;A</a>\n"
 test html.escape("<b>") == "&lt;b&gt;"
 
 fn header() -> str {
@@ -336,10 +341,8 @@ fn server() -> str {
 }
 
 fn download(version: str, file: str, label: str) -> str {
-    text.join([
-        "<a href=\"https://github.com/blasto333/blasto/releases/download/v",
-        html.escape(version), "/", html.escape(file), "\">", html.escape(label), "</a>"
-    ])
+    let url = text.join(["https://github.com/blasto333/blasto/releases/download/v", version, "/", file]);
+    link(url, label, false)
 }
 
 fn downloads(version: str) -> str {
@@ -348,12 +351,12 @@ fn downloads(version: str) -> str {
     let linux = text.join(["blasto-", version, "-linux-x64.tar.gz"]);
     let mac = text.join(["blasto-", version, "-darwin-arm64.tar.gz"]);
     text.join([
-        "        <p><strong>Windows x64 · v", html.escape(version), "</strong><br>",
+        "        <p>", html.template("<strong>Windows x64 · v{{ version }}</strong><br>"),
         download(version, msi, "Signed MSI"), " · ",
         download(version, zip, "Compiler ZIP"), " · ",
         download(version, "SHA256SUMS", "Checksums"), "</p>\n",
         "        <p>On Windows, install Rust, the MSVC C++ build tools and the Windows SDK.</p>\n",
-        "        <p><strong>More downloads · v", html.escape(version), "</strong><br>",
+        "        <p>", html.template("<strong>More downloads · v{{ version }}</strong><br>"),
         download(version, linux, "Linux x64"), " · ",
         download(version, mac, "Mac with Apple silicon"), " · ",
         "<a href=\"https://github.com/blasto333/blasto#install-from-source\">Source</a></p>\n"
@@ -371,15 +374,20 @@ fn commands(id: str, label: str, url: str, script: str, multiple: bool) -> str {
     let title = if url == "" {
         html.template("<span>{{ label }}</span>")
     } else {
-        text.join(["<a href=\"", html.escape(url), "\">", html.escape(label), " ", external_arrow(), "</a>"])
+        link(url, label, true)
     };
-    let action = if multiple { "Copy commands" } else { "Copy command" };
+    let action = html.template("Copy command{% if multiple %}s{% endif %}");
+    let command_id = html.escape(id);
     text.join([
         "          <div class=\"pane-head\">", title,
-        "<button data-copy=\"", html.escape(id), "\">", action, "</button></div>\n",
-        "          <pre id=\"", html.escape(id), "\" tabindex=\"0\">", html.escape(script), "</pre>\n"
+        "<button data-copy=\"", command_id, "\">", action, "</button></div>\n",
+        "          <pre id=\"", command_id, "\" tabindex=\"0\">", html.template("{{ script }}"), "</pre>\n"
     ])
 }
+
+test commands("start", "Shell", "", "build && run", true) == """          <div class="pane-head"><span>Shell</span><button data-copy="start">Copy commands</button></div>
+          <pre id="start" tabindex="0">build &amp;&amp; run</pre>
+"""
 
 fn install_commands(cargo: str, npm: str, homebrew: str, docker: str) -> str {
     let winget = "winget install --id Blasto333.Blasto --exact --source winget";

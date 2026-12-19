@@ -18,11 +18,6 @@ def require_new(path):
 def build(blasto, output):
     require_new(output)
     source = DESK / "public"
-    cart = (source / "cart.js").read_text(encoding="utf-8")
-    anchor = 'const quotePath = "/quote";'
-    if cart.count(anchor) != 1:
-        raise ValueError("Expected exactly one quotePath declaration in cart.js")
-    cart = cart.replace(anchor, 'const quotePath = "/cgi-bin/tickets.cgi/quote";')
 
     # Stage on the same filesystem so the finished site appears in one rename.
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -32,9 +27,12 @@ def build(blasto, output):
         cgi = site / "cgi-bin"
         public.mkdir(parents=True)
         cgi.mkdir()
-        for name in ("index.html", "desk.css"):
+        for name in ("cart.js", "desk.css"):
             shutil.copyfile(source / name, public / name)
-        (public / "cart.js").write_text(cart, encoding="utf-8")
+        # Build the page with the CGI price path. The browser script stays the same.
+        with (public / "index.html").open("wb") as page:
+            subprocess.run([blasto, "run", DESK / "page.blasto", "--", "true"],
+                           stdout=page, check=True)
 
         subprocess.run([
             blasto, "build", DESK / "client/rows.blasto", "--emit=browser",
@@ -56,7 +54,7 @@ def main():
     args = parser.parse_args()
     try:
         build(args.blasto, args.output)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Could not build the ticket desk. {error}\n")
     print(f"Built the ticket desk in {args.output}")
 

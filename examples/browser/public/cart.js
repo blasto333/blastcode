@@ -1,10 +1,11 @@
 import { Blasto } from "./seat-kit/blasto.mjs";
 
-const quotePath = "/quote";
 const quantity = document.getElementById("quantity");
 const rows = document.getElementById("rows");
 const seats = document.querySelectorAll("#seats i");
 const request = document.getElementById("request");
+// Read the fixed path chosen by page.blasto before showing a sample request.
+const quotePath = request.textContent;
 const ask = document.getElementById("ask");
 const result = document.getElementById("result");
 
@@ -36,6 +37,7 @@ ask.addEventListener("click", async () => {
   try {
     const response = await fetch(quotePath + "?quantity=" + quantity.value, {
       signal: AbortSignal.timeout(8000),
+      mode: "same-origin",
       credentials: "omit",
       redirect: "error"
     });

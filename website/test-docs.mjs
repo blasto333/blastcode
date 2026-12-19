@@ -88,6 +88,12 @@ try {
   blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
   const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
   assert.equal(guideHtml, asset("cloudflare/index.html"), "Native and WASI Cloudflare guides must match");
+  for (const page of [home, guide]) {
+    assert.deepEqual(JSON.parse(blasto("test", page, "--target", "wasm32-wasip1", "--json")).ok, true);
+  }
+  assert.deepEqual(JSON.parse(blasto("test", guide, "--json")).ok, true);
+  assert.ok(guideHtml.includes("{{ message }}"));
+  assert.ok(guideHtml.includes("&lt;p&gt;Good morning&lt;/p&gt;"));
   const example = guideHtml.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]
     .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"');
   assert.ok(guideHtml.includes('id="browser-example"'));

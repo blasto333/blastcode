@@ -23,6 +23,8 @@ python3 examples/browser/cgi/build.py
 
 The [builder](build.py) writes six files in `target/ticket-site`. To rebuild, choose a fresh folder with `--output target/ticket-site-2`. Python, Rust and Blasto stay on your build machine.
 
+The builder runs [page.blasto](../page.blasto) with `true` to create `public/index.html`. That selects `/cgi-bin/tickets.cgi/quote` as the price address. The same [JavaScript](../public/cart.js) reads the address from the page on every host.
+
 | What to upload | Where to put it |
 | --- | --- |
 | Contents of `public/`, including `seat-kit/` | The document root of an empty test site, often `public_html/` |
@@ -31,9 +33,11 @@ The [builder](build.py) writes six files in `target/ticket-site`. To rebuild, ch
 ## Try it with cPanel
 
 1. Choose a **test site** that has its own document root. Open **File Manager** and check the folder your host assigned. This example assumes the page is at the site root and CGI uses `/cgi-bin/`. Keep any existing site intact.
-2. Upload the program as a binary to the designated CGI folder. Use **Permissions** to give it the execute permission your host specifies. Never give everyone write access. Keep your `.blasto` source, credentials and build tools off the public site.
+2. Upload the program as a binary to the designated CGI folder. Use **Permissions** to give the program the execute permission your host specifies. The web server must be able to read the public files and traverse each parent folder, including the path to the CGI program. Use the directory read and execute permissions your provider recommends. Never give everyone write access. Keep your `.blasto` source, credentials and build tools off the public site.
 3. Visit `/cgi-bin/tickets.cgi/quote?quantity=5` on the test site. Expect `{"dollars":20}`. If the browser downloads the executable, remove it from that location and ask the host to enable CGI. For an error, check the web server log and confirm permissions, executable compatibility and `PATH_INFO`.
 4. Upload the public files. Open the site and try five tickets. If the page loads but the seats don't appear, check that the server sends `.mjs` as JavaScript and `.wasm` as `application/wasm`.
+
+If your site rewrites URLs, keep the original path and query intact for CGI. For example, `/cgi-bin/tickets.cgi/quote?quantity=5` must reach the program with `/quote` as `PATH_INFO` and `quantity=5` as `QUERY_STRING`. If the host supplies `REQUEST_URI`, Blasto checks that it matches the script, route and query. A mismatch returns HTTP 400.
 
 ## Build just the server
 
