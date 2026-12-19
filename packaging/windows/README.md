@@ -1,5 +1,7 @@
 # Windows x64 installer
 
+[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS).
+
 The WiX package installs `blasto.exe` under Program Files for all users and adds its directory to the machine PATH. Open a fresh terminal after installing. The compiler currently needs a compatible Rust toolchain, MSVC build tools and the Windows SDK to build native applications. The MSI leaves those dependencies alone.
 
 For Windows-only publication use the [`windows` channel](../release/README.md) on reviewed `main`. Approving the signing job on a publish run authorizes the public signed MSI, signed compiler ZIP, checksums and version tag. Check the publisher's certificate details before approval. WinGet submission is a separate step.
@@ -14,11 +16,11 @@ dotnet tool install wix --version 5.0.2 --tool-path .wix
 ./packaging/windows/build.ps1
 ```
 
-The version comes from Cargo. Version 0.2.0 produces `target/windows/Blasto-0.2.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
+The version comes from Cargo. Version 0.3.0 produces `target/windows/Blasto-0.3.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
 
 ## Release and WinGet
 
-The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft checks installer integrity, URL reputation, security scans and installation behavior. Use [individual Azure signing](SIGNING.md) for the public Windows release. Version 0.2.0 requires a signed MSI and a signed compiler for WinGet. Unsigned installations are for testing only. Publication and submission are separate manual steps.
+The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft checks installer integrity, URL reputation, security scans and installation behavior. Use [individual Azure signing](SIGNING.md) for the public Windows release. Blasto requires a signed MSI and a signed compiler for WinGet. Unsigned installations are for testing only. Publication and submission are separate manual steps.
 
 Use an isolated Windows x64 machine with elevation, PowerShell 7, Cargo, and a WinGet client supporting schema 1.28.0. Use the exact MSI approved for the GitHub release. Rebuilding changes its hash and product code. Obtain the expected SHA-256 independently from the approved release record. Computing the expected hash from the candidate file itself provides no integrity check.
 

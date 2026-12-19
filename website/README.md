@@ -1,5 +1,7 @@
 # Blasto website
 
+The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
+
 Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which verifies the selected file and starts a fresh [Web Worker](public/demo-worker.js). No source code is sent to a compilation service.
 
 ## What the browser demos can do
@@ -12,7 +14,7 @@ The build uses Blasto's Rust output and the same checked release settings as ord
 
 ## CLI examples on the page
 
-The install panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
+The installation section links directly to the signed Windows installer, ZIP and checksums. The package manager panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
 
 The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` function imported from [PHP](../examples/migration/cart.php). The browser runs the compiled WebAssembly on your device. The CLI command `target/release/blasto run examples/migration/cart.blasto -- 5 3` prints the same total of `15`. The [local HTTP guide](../docs/language/web.md) covers the native server. With `--emit=worker`, Blasto builds a [local Cloudflare Worker](../docs/language/worker.md) from the same route functions. The website serves static documentation and demos without exposing these local endpoints.
 

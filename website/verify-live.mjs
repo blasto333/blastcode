@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 const origin = "https://blasto.dev/";
 const assets = [
   "index.html", "app.js", "styles.css", "runner.js", "demo-worker.js", "mark.svg", "stack.svg",
+  "blasto-banner.png", "blasto-social.png",
   "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
   "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt",

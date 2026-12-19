@@ -10,11 +10,13 @@ The preview accepts single-file `.blasto` programs. Use `blasto check` for diagn
 
 ### GitHub About
 
-A typed programming language for native applications and WebAssembly, with a compiler written in Rust.
+A typed programming language for AI-assisted development. Compile to native code and WebAssembly, then test AI-generated fixes on both targets.
+
+**Website** [blasto.dev](https://blasto.dev)
 
 **Topics**
 
-`programming-language` `compiler` `rust` `cli` `native-code` `webassembly` `wasi`
+`programming-language` `compiler` `rust` `webassembly` `wasi` `native-code` `ai-assisted-development` `coding-agents` `code-generation` `automated-program-repair` `cloudflare-workers`
 
 ### [Docker Hub](https://hub.docker.com/r/blasto333/blasto)
 
@@ -82,7 +84,7 @@ These snippets are proposals for future package updates. They do not change exis
 {
   "description": "Blasto compiler and CLI for native programs and WASI WebAssembly commands",
   "keywords": ["blasto", "compiler", "programming-language", "rust", "cli", "webassembly", "wasi"],
-  "homepage": "https://github.com/blasto333/blasto#readme",
+  "homepage": "https://blasto.dev",
   "bugs": "https://github.com/blasto333/blasto/issues"
 }
 ```
@@ -104,7 +106,7 @@ desc "Blasto compiler for native code and WebAssembly"
 
 ### WinGet submission draft
 
-The proposed ID `Blasto333.Blasto` is pending a public signed installer and registry review. Use the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for the release checks. Add an installation command only after acceptance.
+The [signed 0.3.0 installer](https://github.com/blasto333/blasto/releases/tag/v0.3.0) is available directly. Check Microsoft’s catalog for `Blasto333.Blasto` before advertising WinGet availability. Use the [Windows packaging guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for the release checks. Add an installation command only after acceptance.
 
 ```yaml
 PackageName: Blasto
