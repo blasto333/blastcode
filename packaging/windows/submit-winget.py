@@ -50,14 +50,25 @@ def existing(version):
     result = api("/search/issues?" + query)
     if result["incomplete_results"] or result["total_count"] > len(result["items"]):
         raise SystemExit("Incomplete WinGet duplicate check. Review pending pull requests.")
+    pending = None
     for item in result["items"]:
         number = int(item["number"])
         files = api(f"{UPSTREAM}/pulls/{number}/files?per_page=100")
         if len(files) == 100:
             raise SystemExit("Review the large pending WinGet change before submitting.")
+        url = f"https://github.com/microsoft/winget-pkgs/pull/{number}"
         if any(f["filename"].startswith(f"{PREFIX}/{version}/") for f in files):
-            report(f"WinGet submission already open at https://github.com/microsoft/winget-pkgs/pull/{number}")
+            report(f"WinGet submission already open at {url}")
             return True
+        if any(f["filename"].startswith(f"{PREFIX}/") for f in files):
+            pending = url
+    # Until Microsoft accepts the first version, every version is a new package.
+    if pending and not api(f"{UPSTREAM}/contents/{PREFIX}", optional=True):
+        message = (f"WinGet {PACKAGE} {version} deferred. The initial submission is still open at {pending}. "
+                   f"After Microsoft resolves that PR, rerun only the winget channel for {version}.")
+        report(message)
+        print(f"::warning::{message}")
+        return True
     return False
 
 

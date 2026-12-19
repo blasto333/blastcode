@@ -10,10 +10,11 @@ Register this repository as the tap. The explicit URL is needed because the repo
 brew tap blasto333/tap https://github.com/blasto333/blasto.git
 brew install blasto333/tap/blasto
 brew test blasto333/tap/blasto
+blasto --version
 blasto doctor
 ```
 
-For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
+Check the installed version against the [formula on main](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb). For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
 
 ## Publish the tap
 
