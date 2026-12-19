@@ -26,12 +26,18 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 
 | Decision | Why | What we checked |
 | --- | --- | --- |
-| Ask a model only when a test fails. | A passing program needs no repair call. | [Fix](docs/language/fix.md) makes one request with the signature, calculation and first failure. [Generation](docs/language/generation.md) fills one missing calculation. Both local server formats passed with synthetic replies. Real model quality remains unmeasured. |
+| Ask for a repair only when a test fails. | A passing program needs no repair call. | [Fix](docs/language/fix.md) makes one request with the signature, calculation and first failure. [Generation](docs/language/generation.md) fills one missing calculation. Both local server formats passed with synthetic replies. Real model quality remains unmeasured. |
 | Make saving a separate choice. | Keep an assistant from silently rewriting a file. | [Tests](tests/fix.mjs) cover preview, failing suggestions, a concurrent edit, an existing backup and a successful `--apply`. Verified fixes get an independent backup, even if an editor can still write to the old file. No deployment is triggered. |
 | Generate safe Rust and build HTTP support into the server. | A standalone server can run without a separate language runtime. | [Local HTTP](docs/language/web.md) passed the greeting, 606 prices, invalid queries, concurrent requests and overflow recovery. The [Worker prototype](docs/language/worker.md) passed locally in Node and Wrangler. It has no public endpoint. |
 | Import a small PHP function first. | Preserve behavior before tackling a whole application. | [PHP, imported and handwritten code](examples/migration/) agreed on 606 prices across five runs covering PHP and both Blasto targets. The importer rejects unsupported syntax. It cannot convert a PHP application. |
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
+
+## Finding missing tests
+
+These features require the latest checkout after 0.3.0. [Coverage checks](tests/repair.mjs) counted direct and indirect calls on native and WASI builds, including a call on the expected side of a failed test. The skipped branch and `main` added no calls. The [CLI tests](tests/cli.rs) also check that plain tests keep their existing JSON format.
+
+The [suggestion tests](tests/suggest.mjs) used saved replies and two local mock servers. They rejected stale replies, extra fields, incorrect argument types and attempts to inject code. A program that would fail if run still produced suggestions. [Mocked hosted requests](tests/model.mjs) sent only the helper signature as program context. No live model was evaluated. The programmer still needs to choose useful cases and independent expected answers.
 
 ## One cart across five runtimes
 

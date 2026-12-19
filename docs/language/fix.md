@@ -88,6 +88,43 @@ target/release/blasto run examples/cart.blasto
 
 The program now prints `15`. Blasto saves an independent copy of the original in `examples/cart.blasto.bak`. Blasto refuses to overwrite an existing backup. Review the change and add tests for cases that matter to you. Passing three tests cannot guarantee a correct answer for every cart.
 
+## Find a missing test
+
+**Latest checkout only, after 0.3.0.** Build from source with Rust 1.88+ and use Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
+
+```sh
+cargo build --release --locked
+target/release/blasto test examples/tickets.blasto --coverage --json
+target/release/blasto suggest-tests examples/tickets.blasto --function seats --json
+```
+
+The tests called `seats` twice. The last command prints a request. Neither command contacts a model. If your request has the same `id` and `rev` as the reply below, save this reply as `inputs.json`. A different revision means the file has different contents. Check the file and prepare a fresh reply for that version.
+
+```json
+{"id":"seats.inputs","rev":"d442ae29109af1db5d73ce9daa969ae7aebfd44b33c4baa477ed94ed8d8760fc","inputs":["2, 0"]}
+```
+
+```sh
+target/release/blasto suggest-tests examples/tickets.blasto --function seats --reply inputs.json
+```
+
+Look for `test seats(2, 0) == ?`. The question mark leaves the answer to you. Each guest needs one seat, so add `test seats(2, 0) == 2` to your own copy and run the tests again. Blasto never runs your program or saves a test during `suggest-tests`.
+
+To ask a local Ollama model for ideas instead, use `--model` with a model you have installed.
+
+```sh
+target/release/blasto suggest-tests examples/tickets.blasto --function seats --model qwen2.5-coder:7b
+```
+
+The same local and hosted provider options as `fix` are available. Only the function signature goes to the model, including parameter names and types. Comments, function bodies and tests stay local. A hosted call requires `--remote` and may cost money.
+
+## Test suggestions for agents
+
+- Select one `!pure` helper with parameters. The JSON request contains `schema` 1, `id`, `rev` and `signature`. The revision is the SHA-256 of the exact source bytes. After an edit, request new suggestions.
+- A saved reply contains only `id`, `rev` and `inputs`. Supply one to four strings of comma-separated literals in parameter order. Blasto checks argument types and ranges. It drops duplicates and inputs already used in direct tests.
+- With a reply or model, `--json` returns `ok`, `schema`, `id`, `rev`, `suggestions`, `model_called` and `applied` set to false. Each suggestion is an unfinished test. Choose the expected answer from the requirements. Never use the program’s current output as the answer.
+- Check `scope` for a wrong helper, `stale` for changed source, `reply` for malformed saved data, `inputs` for invalid arguments and `no_new_inputs` for repeats.
+
 ## For agents
 
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.

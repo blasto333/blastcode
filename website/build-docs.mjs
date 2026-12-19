@@ -10,7 +10,7 @@ const publish = (file, text) => writeFileSync(join(root, "website/public", file)
 const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version."],
   ["syntax", "Types, operators, limits and compact grammar."],
-  ["cli", "Diagnostics, release builds, assembly and WebAssembly."],
+  ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly."],
   ["documentation", "Generate Markdown and JSON from /// comments in 0.3.0."],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes in 0.3.0."],
@@ -27,6 +27,7 @@ const index = [
   "# Blasto", "", "> " + description, "",
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
   "Version 0.2.1 adds `blasto main.blasto`. Use 0.3.0 (Windows x64 or source) for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
+  "", "The latest checkout after 0.3.0 adds `test --coverage` and `suggest-tests`. Check `target/release/blasto --help`. Only the signature goes to a test suggestion model. Choose expected answers from requirements.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
   "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote only with permission to share code and incur API charges.", "", "## Language reference", ""

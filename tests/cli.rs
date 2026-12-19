@@ -124,6 +124,56 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
 }
 
 #[test]
+fn test_coverage_counts_calls_in_selected_branches_and_skips_main() {
+    let work = Work::new();
+    let file = "calls.blasto";
+    let source = r#"fn order(pickup: bool) -> u8 {
+    if pickup { item() + item() } else { delivery() }
+}
+fn item() -> u8 !pure { 5 }
+fn delivery() -> u8 { 12 }
+fn main() { print(delivery()) }
+test order(true) == 10"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(
+        work.ok(&["test", file, "--coverage", "--release"]),
+        "1 passed, 0 failed\nCoverage: 2 of 3 helpers called\nNot called: delivery\n"
+    );
+    assert_eq!(
+        work.ok(&["test", file, "--coverage", "--json"]).trim(),
+        r#"{"schema":1,"ok":true,"tests":1,"failures":[],"coverage":{"covered":2,"total":3,"calls":{"order":1,"item":2,"delivery":0},"uncovered":["delivery"]}}"#
+    );
+    assert!(!work.ok(&["test", file, "--json"]).contains("coverage"));
+    for args in [
+        vec!["test", file, "--coverage", "--coverage"],
+        vec!["check", file, "--coverage"],
+        vec!["fix", file, "--coverage", "--reply", "unneeded.json"],
+    ] {
+        let result = work.output(&args);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("--coverage"));
+    }
+}
+
+#[test]
+fn test_coverage_keeps_failures_and_handles_empty_suites() {
+    let work = Work::new();
+    let file = "checks.blasto";
+    let check = || work.output(&["test", file, "--coverage", "--json"]);
+    fs::write(work.0.join(file), "fn main() {}").unwrap();
+    let empty = check();
+    assert_eq!(empty.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&empty.stdout).contains(r#""code":"no_tests""#));
+    fs::write(work.0.join(file), "fn main() {} test 2 == 3").unwrap();
+    let failed = check();
+    assert_eq!(failed.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8(failed.stdout).unwrap().trim(),
+        r#"{"schema":1,"ok":false,"tests":1,"failures":[{"line":1,"expr":"2","got":"2","want":"3"}],"coverage":{"covered":0,"total":0,"calls":{},"uncovered":[]}}"#
+    );
+}
+
+#[test]
 fn test_requires_real_checks_and_rejects_incompatible_flags() {
     let work = Work::new();
     let file = "empty.blasto";

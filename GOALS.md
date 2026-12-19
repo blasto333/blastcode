@@ -8,6 +8,7 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 - **Cargo, npm, Homebrew and Docker · 0.2.1.** [Install Blasto](README.md#install-with-cargo). Save a program as `main.blasto` and run `blasto main.blasto`.
 - **Windows x64 and source · 0.3.0.** [Get the signed Windows download](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
+- **Latest source only, after 0.3.0.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
 
 ## What happens when AI gets it wrong?
 

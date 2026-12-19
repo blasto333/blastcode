@@ -112,7 +112,7 @@ async function run({ args = test, files = {}, stat = {}, uid = 65532, euid = 655
 }
 
 await run()
-await run({ args: [...test, '--release', '--target', 'wasm32-wasip1'],
+await run({ args: [...test, '--coverage', '--release', '--target', 'wasm32-wasip1'],
   files: { '/proc/self/cgroup': '0::/child', '/sys/fs/cgroup/cpu.max': '25000 100000' },
   result: { status: 1, stdout: Buffer.from('failed\n'), stderr: Buffer.from([0, 255, 10]) } })
 await run({ args: fix, input: frame(source, patch) })
@@ -128,6 +128,7 @@ await run({ args: [...generate, ...withHidden],
 for (const args of [
   ['run', program], ['test', '/other.blasto'], ['fix', program], ['fix', program, '--reply', '/other'],
   [...test, '--json'], [...test, '--reply', reply], [...test, '--target', 'other'],
+  [...test, '--coverage', '--coverage'], [...fix, '--coverage'], [...generate, '--coverage'],
   [...fix, '--function'], [...fix, '--function', 'x/y'], [...fix, '--apply'], [...fix, '--model', 'x'],
   ['generate', program, '--reply', reply], ['generate', program, '--function', 'quote'],
   ['generate', program, '--function', '3x', '--reply', reply], [...generate, '--function', 'other'],

@@ -41,10 +41,34 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
+## See which helpers ran
+
+**Latest checkout only, after 0.3.0.** Build from the repository root. The version still reads `0.3.0`, so look for `--coverage` in `target/release/blasto --help`.
+
+```sh
+cargo build --release --locked
+target/release/blasto test examples/tickets.blasto --coverage
+```
+
+```output
+2 passed, 0 failed
+Coverage: 1 of 1 helpers called
+```
+
+Both tests called `seats`. Both groups had staff. You could still [try a group without staff](https://blasto.dev/docs/fix.md). A helper counts as covered after one call, even if a different input would take a different path.
+
+Add `--json` to see how many times each helper ran.
+
+```json
+{"schema":1,"ok":true,"tests":2,"failures":[],"coverage":{"covered":1,"total":1,"calls":{"seats":2},"uncovered":[]}}
+```
+
+The counts include calls through other helpers and calls on either side of a test. Tests skip `main`. A missed helper appears in `uncovered` and does not fail the run. A wrong answer still fails. With no tests, the command returns `no_tests`. Use `--target wasm32-wasip1` to count calls in WebAssembly. Ordinary builds and tests without `--coverage` have no counters.
+
 ## What needs to be installed?
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
-- Use Node.js 22+ for the npm launcher, WASI tests, replay, generation and fixes. For WebAssembly builds and verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
+- Use Node.js 22+ for the npm launcher, WASI tests, replay, generation, fixes and test suggestions. For WebAssembly builds and repair verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
 - The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. It uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
