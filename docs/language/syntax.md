@@ -696,9 +696,11 @@ Run `target/release/blasto test examples/empty-cart.blasto`. Expect `17 passed, 
 
 In a copy, change `price * quantity` to `price + quantity`. Two plus two still gives four. The first empty cart that fails is `total(1, 0)`. Blasto shows which calls failed and points back to the rule. A [suggested fix](https://blasto.dev/docs/#keep-a-rule-during-a-fix) must pass every case. The checks cover the prices you chose. They say nothing about $16 or higher.
 
+For a helper that returns an uppercase label for each box, `test for n in 1..3 { label("tea", n) == "TEA" }` checks boxes 1 and 2. You can use double-quoted text both as an input and as the expected answer.
+
 ### Limits for test ranges
 
-- Use one direct call to a helper in this file. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number or a boolean. Use ordinary tests for strings and calculations. Keep the comparison within 512 bytes.
+- Use one direct call to a helper in this file. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number, a boolean or double-quoted text. Use ordinary tests for block strings and calculations. Keep the comparison within 512 bytes.
 - Use two nonnegative whole numbers that fit in `u64`. A test range needs at least one value. For `..` the end must be greater than the start. With `..=` they can be equal. Every call and answer must fit the helper’s types. All ranges together can produce up to 256 cases, including any hidden ranges. Ordinary tests do not count toward this limit.
 - Each value counts as one test in `test --json`, `test --coverage` and `doc --affected`. Run `test` to check the range. `test --doc` runs examples in comments separately. Like other tests, a range adds no work to a running app.
 
@@ -1002,7 +1004,8 @@ print   = "print" "(" expr { "," expr } ")"
 test    = "test" side "==" side [ ";" ] | range_test
 range_test = "test" "for" name "in" decimal range_op decimal "{"
              helper_name "(" value { "," value } ")" "==" value [ ";" ] "}" [ ";" ]
-value   = name | decimal | "true" | "false"
+value   = name | decimal | "true" | "false" | quoted_text
+quoted_text = ? ordinary double-quoted string ?
 side    = side_and { "||" side_and }
 side_and = side_cmp { "&&" side_cmp }
 side_cmp = sum [ other sum ]
