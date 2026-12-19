@@ -1,0 +1,12 @@
+[package]
+name = "blastc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Compiler and command-line tools for Blastcode"
+repository = "https://github.com/blasto333/blastcode"
+publish = false
+
+[profile.release]
+strip = true
+overflow-checks = true

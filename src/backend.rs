@@ -1,0 +1,246 @@
+//! Invoke rustc directly, without a shell, Cargo project or dependency downloads.
+use crate::frontend::{Diagnostic, Translation};
+use crate::Options;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+#[derive(Default)]
+pub enum Emit {
+    #[default]
+    Bin,
+    Asm,
+    Rust,
+}
+
+// A fresh directory for every invocation also isolates failed and concurrent builds.
+pub struct Scratch(PathBuf);
+
+impl Scratch {
+    pub fn new(parent: &Path) -> io::Result<Self> {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let path = parent.join(format!(".blast-{}-{nonce}", std::process::id()));
+        let mut dir = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            dir.mode(0o700);
+        }
+        dir.create(&path)?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[derive(Debug)]
+pub struct Failure {
+    code: &'static str,
+    line: Option<usize>,
+    column: Option<usize>,
+    message: String,
+}
+
+impl From<Diagnostic> for Failure {
+    fn from(d: Diagnostic) -> Self {
+        Self {
+            code: "parse",
+            line: Some(d.line),
+            column: Some(d.column),
+            message: d.message,
+        }
+    }
+}
+
+impl From<io::Error> for Failure {
+    fn from(e: io::Error) -> Self {
+        Self::io(&e.to_string())
+    }
+}
+
+fn quoted(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\0'..='\u{1f}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+impl Failure {
+    pub fn io(message: &str) -> Self {
+        Self {
+            code: "io",
+            line: None,
+            column: None,
+            message: message.to_owned(),
+        }
+    }
+    pub fn json(&self, path: &Path) -> String {
+        let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
+        format!(
+            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}}}"#,
+            self.code,
+            quoted(&path.to_string_lossy()),
+            num(self.line),
+            num(self.column),
+            quoted(&self.message)
+        )
+    }
+    pub fn display(&self, path: &Path) -> String {
+        let mut location = path.display().to_string();
+        if let Some(line) = self.line {
+            location.push_str(&format!(":{line}"))
+        }
+        if let Some(col) = self.column {
+            location.push_str(&format!(":{col}"))
+        }
+        format!("{location}: {}: {}", self.code, self.message)
+    }
+    fn compiler(stderr: &str, code: &Translation) -> Self {
+        // rustc --error-format=short uses input.rs:LINE:COLUMN: error[...].
+        // Rust columns refer to generated syntax, so only report mapped lines.
+        for msg in stderr.lines() {
+            if let Some(raw) = msg.strip_prefix("input.rs:") {
+                let mut pieces = raw.splitn(3, ':');
+                let line = pieces.next().and_then(|s| s.parse::<usize>().ok());
+                let _col = pieces.next();
+                if let Some(message) = pieces
+                    .next()
+                    .map(str::trim)
+                    .filter(|s| s.starts_with("error"))
+                {
+                    return Self {
+                        code: "compile",
+                        line: line
+                            .and_then(|i| i.checked_sub(1))
+                            .and_then(|i| code.lines.get(i).copied()),
+                        column: None,
+                        message: message.to_owned(),
+                    };
+                }
+            }
+        }
+        Self {
+            code: "toolchain",
+            line: None,
+            column: None,
+            message: stderr.trim().to_owned(),
+        }
+    }
+}
+
+fn rustc_error(e: io::Error) -> Failure {
+    Failure {
+        code: "toolchain",
+        line: None,
+        column: None,
+        message: format!(
+            "cannot start rustc: {e}. Install Rust 1.88+ from https://rustup.rs and check PATH."
+        ),
+    }
+}
+
+pub fn compile(
+    scratch: &Scratch,
+    code: &Translation,
+    opt: &Options,
+    check: bool,
+) -> Result<PathBuf, Failure> {
+    let input = scratch.0.join("input.rs");
+    fs::write(&input, &code.rust)?;
+    if matches!(opt.emit, Emit::Rust) {
+        return Ok(input);
+    }
+    let mut cmd = Command::new("rustc");
+    let (emit, file) = match (&opt.emit, check) {
+        (_, true) => ("metadata", "output.rmeta"),
+        (Emit::Asm, _) => ("asm", "output.s"),
+        _ if opt.target.as_deref().is_some_and(|t| t.starts_with("wasm")) => {
+            ("link", "output.wasm")
+        }
+        _ if opt
+            .target
+            .as_deref()
+            .unwrap_or(std::env::consts::OS)
+            .contains("windows") =>
+        {
+            ("link", "output.exe")
+        }
+        _ => ("link", "output"),
+    };
+    cmd.current_dir(&scratch.0).args([
+        "input.rs",
+        "--crate-name",
+        "blast_main",
+        "--edition=2021",
+        "--error-format=short",
+        "--color=never",
+        "-C",
+        "overflow-checks=yes",
+        "--emit",
+        emit,
+        "-o",
+        file,
+    ]);
+    if opt.release {
+        cmd.arg("-O");
+    }
+    if let Some(target) = &opt.target {
+        cmd.arg("--target").arg(target);
+    }
+    let result = cmd.output().map_err(rustc_error)?;
+    if !result.status.success() {
+        return Err(Failure::compiler(
+            &String::from_utf8_lossy(&result.stderr),
+            code,
+        ));
+    }
+    Ok(scratch.0.join(file))
+}
+
+pub fn doctor() -> Result<(), String> {
+    let rustc = Command::new("rustc")
+        .arg("--version")
+        .output()
+        .map_err(|e| rustc_error(e).message)?;
+    if !rustc.status.success() {
+        return Err(String::from_utf8_lossy(&rustc.stderr).into_owned());
+    }
+    println!("{}", String::from_utf8_lossy(&rustc.stdout).trim());
+    let scratch = Scratch::new(&std::env::temp_dir()).map_err(|e| e.to_string())?;
+    let code = crate::frontend::translate(crate::HELLO).map_err(|d| d.message)?;
+    compile(&scratch, &code, &Options::default(), false).map_err(|e| {
+        format!(
+            "native link failed: {}. Check your platform's linker and SDK.",
+            e.message
+        )
+    })?;
+    println!("Native compile and link: OK");
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn json_escape() {
+        assert_eq!(super::quoted("x\n\t\\\"\0"), r#""x\n\t\\\"\u0000""#);
+    }
+}
