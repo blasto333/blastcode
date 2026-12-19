@@ -44,6 +44,43 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
+## Read a grocery list from a file
+
+**Source preview after 0.4.0.** Yesterday you saved milk in a text file. Today you want to add bread. Build [pantry.blasto](https://github.com/blasto333/blasto/blob/main/examples/pantry.blasto) once. The program runs on its own after that.
+
+Run these commands from the repository root on macOS or Linux. Start with a new `pantry` executable name.
+
+```sh
+cargo build --release --locked
+target/release/blasto build examples/pantry.blasto --release -o pantry
+printf '%s\n' '["Milk"]' | ./pantry Bread
+```
+
+```output
+["Milk","Bread"]
+```
+
+The pipe `|` sends the list to `@stdin saved: str`. The program adds the item you typed and prints the new list. To read a real file, use `./pantry Bread < yesterday.json`.
+
+### Save a new copy
+
+Use `--save-as` with `blasto run` to keep the result. Start with milk, save a copy with bread, then read it back and add apples.
+
+```sh
+printf '%s\n' '["Milk"]' | target/release/blasto run examples/pantry.blasto --save-as today.json -- Bread
+./pantry Apples < today.json
+```
+
+```output
+["Milk","Bread","Apples"]
+```
+
+The first command saves `["Milk","Bread"]` in `today.json`. Check that it succeeded before reading the file. The second command prints the longer list. On Windows, use `cmd.exe` with `pantry.exe`, `<` and a UTF-8 file.
+
+- `--save-as` belongs to `blasto run`. It collects what the program prints, including line breaks, up to 1 MiB. It creates a new file only after success. Errors still appear in the terminal.
+- Pick an unused file name in an existing folder you control. An existing file, a symbolic link, a failed run or too much output stops the save. The file system must support hard links so two saves cannot replace each other.
+- Avoid `>` for a file you want to keep. A shell can clear the old file before your program runs. See [input limits](https://blasto.dev/docs/syntax.md).
+
 ## Check a change before sharing it
 
 **Source experiments after 0.4.0.** Build the latest checkout as shown above. Check `target/release/blasto --help` for `--affected`. These commands work locally without an AI model.

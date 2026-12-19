@@ -82,6 +82,14 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
 
+## Use a real file with the pantry program
+
+Build the [pantry example](docs/language/cli.md#read-a-grocery-list-from-a-file) from the latest source after 0.4.0. Run `./pantry Bread < yesterday.json` with `["Milk"]` in the file. The result is `["Milk","Bread"]`.
+
+- `@stdin` marks one string parameter on `main`. The shell opens the file. No helper can open a path. Check argument errors before reading. Reject a terminal, invalid UTF-8 and streams over 1 MiB. Keep tests, web handlers and automatic expression repair separate from this input.
+- [Native and WASI tests](tests/streams.mjs) use real input and output files, reopen the list, add the same name twice and compare exact bytes. The CLI tests check documentation, parameter placement and errors.
+- Use `blasto run --save-as` to save a new copy. Stage the output after a successful run, sync it and link it under a fresh name. Refuse existing files, links and results over 1 MiB. The destination folder must support hard links. An abrupt interruption may leave a private temporary directory. This protects the old copy. It gives no power-loss guarantee for the new name. On Linux, two writers tried the same name. Exactly one succeeded. Interrupting a run that was waiting for input left the destination absent. Replacing an existing file and coordinating shared edits remain future work.
+
 ## Reopen yesterday’s groceries
 
 Run `target/release/blasto examples/reload.blasto` from the source preview after 0.4.0. The program reads `["Milk"]`, adds bread and prints `["Milk","Bread"]`.

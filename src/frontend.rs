@@ -86,6 +86,7 @@ pub struct Translation {
     pub routes: Vec<Route>,
     pub has_loops: bool,
     pub has_mutation: bool,
+    pub reads_stdin: bool,
     pub(crate) owned_text: bool,
 }
 
@@ -350,6 +351,11 @@ fn generate_with_text(
             for record in parser.record_types {
                 record.emit_json(&mut output);
             }
+        }
+    }
+    if output.reads_stdin && matches!(mode, Mode::Program | Mode::Documentation) {
+        for line in include_str!("stdin.rs.template").lines() {
+            output.emit(1, line);
         }
     }
     if parser.decodes_json {
@@ -848,16 +854,29 @@ impl<'a> Parser<'a> {
         self.expect("(")?;
         let internal = !main && route.is_none();
         let mut params = Vec::new();
+        let mut stdin = None;
         let mut names = std::collections::HashSet::new();
         if !self.take(")") {
             loop {
                 let param_line = self.line();
+                let from_stdin = self.at_word("@stdin") && self.take("@stdin");
+                if from_stdin && (!main || route.is_some() || stdin.is_some()) {
+                    return self.error("use @stdin once on a str parameter of main");
+                }
                 let param = self.name()?;
                 if !names.insert(param) {
                     return self.error("duplicate parameter name");
                 }
                 self.expect(":")?;
                 let ty = self.ty(internal)?;
+                if from_stdin {
+                    if ty != "str" {
+                        return self.error("@stdin reads text. Use @stdin saved: str");
+                    }
+                    stdin = Some((param, param_line));
+                    output.reads_stdin = true;
+                    self.needs_text = true;
+                }
                 if let Some(route) = &mut route {
                     if let Err(message) = route.add_param(param, ty) {
                         return self.error(message);
@@ -882,6 +901,9 @@ impl<'a> Parser<'a> {
                     "    let mut blasto_args = std::env::args_os().skip(1);",
                 );
                 for &(param, ty, origin) in &params {
+                    if stdin == Some((param, origin)) {
+                        continue;
+                    }
                     let parse = if ty == "str" {
                         String::new()
                     } else {
@@ -895,6 +917,16 @@ impl<'a> Parser<'a> {
                     }
                 }
                 output.emit(line, r#"    if blasto_args.next().is_some() { eprintln!("unexpected extra argument"); std::process::exit(2) }"#);
+            }
+            // Validate ordinary arguments before waiting for a pipe. Test and web
+            // hosts replace main and have no reason to access standard input.
+            if let Some((param, origin)) = stdin {
+                let read = if matches!(self.mode, Mode::Program | Mode::Documentation) {
+                    "blasto_read_stdin()"
+                } else {
+                    "String::new()"
+                };
+                output.emit(origin, &format!("    let v_{param} = {read};"));
             }
             (None, false)
         } else {
@@ -973,7 +1005,14 @@ impl<'a> Parser<'a> {
         if let Some((description, doc_examples)) = documentation {
             let doc_args = params
                 .iter()
-                .map(|(param, ty, _)| format!("{param}: {ty}"))
+                .map(|&(param, ty, origin)| {
+                    let tag = if stdin == Some((param, origin)) {
+                        "@stdin "
+                    } else {
+                        ""
+                    };
+                    format!("{tag}{param}: {ty}")
+                })
                 .collect::<Vec<_>>()
                 .join(", ");
             let mut signature = format!("fn {name}({doc_args})");
@@ -1479,6 +1518,28 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_cli_entry_point_can_read_standard_input() {
+        let source = "fn main(@stdin text: str) { print(text) }";
+        let cli = translate(source).unwrap();
+        assert!(cli.rust.contains("std::io::stdin()"));
+        assert!(crate::replay::require_expression_scope(&cli).is_err());
+        for host in [
+            translate_tests,
+            translate_coverage,
+            translate_browser,
+            translate_server,
+        ] {
+            let code = host(source).unwrap();
+            assert!(code.reads_stdin);
+            assert!(!code.rust.contains("blasto_read_stdin"));
+            assert!(crate::replay::require_expression_scope(&code).is_err());
+        }
+        let ordinary = translate("fn main(text: str) { print(text) }").unwrap();
+        assert!(!ordinary.reads_stdin);
+        assert!(!ordinary.rust.contains("blasto_read_stdin"));
+    }
 
     #[test]
     fn template_loops_follow_the_same_repair_rules_as_other_loops() {

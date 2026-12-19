@@ -20,6 +20,7 @@ mod import_stmt;
 mod isolate;
 mod json;
 mod replay;
+mod save;
 mod suggest;
 mod template;
 mod template_tag;
@@ -68,7 +69,7 @@ Usage:
   blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
   blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
-  blasto run [file] [--release] [-- args...]      Compile and run on the host
+  blasto run [file] [--release] [--save-as new-file] [-- args...]
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker] [--target triple]
   blasto build [file] --emit=browser --function name [--release] [-o directory]
     Call one !pure helper from JavaScript with blasto.mjs and program.wasm.
@@ -136,6 +137,7 @@ impl Hosted {
 struct Options {
     source: PathBuf,
     output: Option<PathBuf>,
+    save_as: Option<PathBuf>,
     target: Option<String>,
     release: bool,
     coverage: bool,
@@ -297,6 +299,15 @@ impl Options {
                 ("build", "--emit=asm") => opt.emit = Emit::Asm,
                 ("build", "--emit=rust") => opt.emit = Emit::Rust,
                 ("build", "--emit=bin") => opt.emit = Emit::Bin,
+                ("run", "--save-as") if opt.save_as.is_none() => {
+                    let path = args
+                        .next()
+                        .filter(|v| !v.is_empty() && !v.starts_with('-'))
+                        .ok_or(
+                            "missing new file after --save-as (use ./ for names starting with -)",
+                        )?;
+                    opt.save_as = Some(path.into());
+                }
                 ("build", "-o") if opt.output.is_none() => {
                     let path = args
                         .next()
@@ -736,7 +747,12 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         "run" => {
             let mut program = Command::new(artifact);
             backend::remove_credentials(&mut program);
-            let status = program.args(&opt.program_args).status()?;
+            program.args(&opt.program_args);
+            let status = if let Some(path) = &opt.save_as {
+                save::run(&mut program, path)?
+            } else {
+                program.status()?
+            };
             if !status.success() {
                 return Ok(ExitCode::from(
                     status

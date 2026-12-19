@@ -1806,6 +1806,163 @@ fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
 }
 
 #[test]
+fn stdin_keeps_the_whole_stream_separate_from_arguments_and_tests() {
+    let work = Work::new();
+    let file = "list.blasto";
+    let source = r#"fn echo(s: str) -> str !pure { s }
+test echo("Tea") == "Tea"
+fn main(first:u8,@stdin saved:str,last:bool) {
+    print(first);
+    print(echo(saved));
+    print(last)
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    let doc = work.ok(&["doc", file, "--json"]);
+    assert!(doc.contains(r#""signature":"fn main(first: u8, @stdin saved: str, last: bool)""#));
+
+    let read = |cmd: &mut Command, bytes: &[u8]| {
+        let input = work.0.join("input");
+        fs::write(&input, bytes).unwrap();
+        cmd.current_dir(&work.0)
+            .stdin(fs::File::open(input).unwrap())
+            .output()
+            .unwrap()
+    };
+    let cli = || Command::new(env!("CARGO_BIN_EXE_blasto"));
+    let args = ["7", "true"];
+    let exe = format!("list{}", std::env::consts::EXE_SUFFIX);
+    work.ok(&["build", file, "--release", "-o", &exe]);
+    let native = || Command::new(work.0.join(&exe));
+    let input = b"Milk\r\nBread\0\n";
+    for result in [
+        read(cli().args(["run", file, "--"]).args(args), input),
+        read(native().args(args), input),
+    ] {
+        assert!(result.status.success(), "{result:?}");
+        assert_eq!(result.stdout, b"7\nMilk\r\nBread\0\n\ntrue\n");
+    }
+    let tests = read(cli().args(["test", file, "--coverage"]), b"\xff");
+    assert!(tests.status.success(), "{tests:?}");
+    assert!(String::from_utf8_lossy(&tests.stdout).contains("1 of 1 helpers called"));
+
+    // Reject argument errors before reading invalid input.
+    for (args, error) in [
+        (&["7"][..], "expected argument last"),
+        (&["7", "true", "extra"][..], "unexpected extra argument"),
+    ] {
+        let result = read(native().args(args), b"\xff");
+        assert_eq!(result.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&result.stderr).contains(error));
+        assert!(result.stdout.is_empty());
+    }
+}
+
+#[test]
+fn save_as_publishes_a_new_file_without_overwriting_input_or_source() {
+    let work = Work::new();
+    let source = include_str!("../examples/pantry.blasto");
+    let input = work.0.join("yesterday.json");
+    let original = b"[\"Milk\"]\n";
+    fs::write(work.0.join("list.blasto"), source).unwrap();
+    fs::write(&input, original).unwrap();
+    let save = |dest: &str, item: &str| {
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .args(["run", "list.blasto", "--save-as", dest, "--", item])
+            .stdin(fs::File::open(&input).unwrap())
+            .output()
+            .unwrap()
+    };
+    let done = save("today.json", "Bread");
+    assert!(done.status.success() && done.stdout.is_empty(), "{done:?}");
+    for path in ["today.json", "yesterday.json", "list.blasto", "missing/out"] {
+        let result = save(path, "Soup");
+        assert!(
+            !result.status.success() && result.stdout.is_empty(),
+            "{path}"
+        );
+    }
+    assert_eq!(fs::read(&input).unwrap(), original);
+    assert_eq!(
+        fs::read_to_string(work.0.join("list.blasto")).unwrap(),
+        source
+    );
+    assert_eq!(
+        fs::read(work.0.join("today.json")).unwrap(),
+        b"[\"Milk\",\"Bread\"]\n"
+    );
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 3);
+    #[cfg(unix)]
+    {
+        let link = work.0.join("link");
+        std::os::unix::fs::symlink("absent.json", &link).unwrap();
+        assert!(!save("link", "Tea").status.success());
+        assert_eq!(fs::read_link(link).unwrap(), PathBuf::from("absent.json"));
+        assert_eq!(fs::read_dir(&work.0).unwrap().count(), 4);
+    }
+}
+
+#[test]
+fn save_as_discards_partial_and_oversize_output() {
+    let work = Work::new();
+    let source = r#"fn main(fail: bool) {
+    if fail {
+        print("unfinished");
+        let mut list: [str] = [];
+        print(list[0]);
+    }
+    let mut block = "x";
+    for i in 0..20 { block = text.join([block, block]); }
+    print(block)
+}"#;
+    // The final print adds a newline to exactly 1 MiB of text.
+    fs::write(work.0.join("app.blasto"), source).unwrap();
+    work.ok(&["check", "app.blasto"]);
+    for action in ["true", "false"] {
+        let result = work.output(&["run", "app.blasto", "--save-as", "out", "--", action]);
+        assert!(
+            !result.status.success() && result.stdout.is_empty(),
+            "{action}"
+        );
+        assert_eq!(fs::read_dir(&work.0).unwrap().count(), 1);
+    }
+}
+
+#[test]
+fn save_as_requires_a_single_path_and_run() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("app.blasto"),
+        include_str!("../examples/hello.blasto"),
+    )
+    .unwrap();
+    for args in [
+        &["build", "app.blasto", "--save-as", "out"][..],
+        &["run", "app.blasto", "--save-as"],
+        &["run", "app.blasto", "--save-as", "out", "--save-as", "next"],
+    ] {
+        assert!(!work.output(args).status.success(), "{args:?}");
+    }
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 1);
+}
+
+#[test]
+fn stdin_is_only_for_one_string_in_main() {
+    let work = Work::new();
+    let file = "invalid.blasto";
+    for source in [
+        "fn main(@stdin n: u8) {}",
+        "fn main(@stdinname: str) {}",
+        "fn main(@stdin a: str, @stdin b: str) {}",
+        "fn echo(@stdin s: str) -> str !pure { s } fn main() {}",
+        r#"@GET "/tea" fn tea(@stdin s: str) -> str !pure { s } fn main() {}"#,
+    ] {
+        fs::write(work.0.join(file), source).unwrap();
+        assert!(!work.output(&["check", file]).status.success(), "{source}");
+    }
+}
+
+#[test]
 fn conditional_branches_evaluate_only_the_selected_result() {
     let work = Work::new();
     let file = "branch.blasto";

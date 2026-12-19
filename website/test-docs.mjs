@@ -71,6 +71,19 @@ const cwd = mkdtempSync(join(tmpdir(), "blasto-docs-"));
 const options = { cwd, encoding: "utf8", timeout: 60000 };
 const blasto = (...args) => execFileSync(compiler, args, options).replaceAll("\r\n", "\n");
 try {
+  const pantry = join(root, "examples/pantry.blasto");
+  const pantryExe = join(cwd, process.platform === "win32" ? "pantry.exe" : "pantry");
+  blasto("build", pantry, "--release", "-o", pantryExe);
+  const add = (item, input) => execFileSync(pantryExe, [item], { ...options, input });
+  execFileSync(compiler, ["run", pantry, "--save-as", "today.json", "--", "Bread"], {
+    ...options, input: '["Milk"]\n',
+  });
+  const today = readFileSync(join(cwd, "today.json"), "utf8");
+  assert.equal(today, '["Milk","Bread"]\n');
+  const next = add("Apples", today);
+  assert.equal(next, '["Milk","Bread","Apples"]\n');
+  assert.ok(asset("docs/cli.md").includes(today) && asset("docs/cli.md").includes(next));
+  assert.ok(asset("docs/cli.md").includes("--save-as today.json -- Bread"));
   const home = join(root, "website/home.blasto");
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);

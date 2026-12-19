@@ -82,6 +82,7 @@ jobs:
           node tests/browser.mjs "$CLI"
           node tests/growable.mjs "$CLI"
           node tests/decode.mjs "$CLI"
+          node tests/streams.mjs "$CLI"
           python3 examples/browser/test-hosting.py --blasto "$CLI"
           export PATH="$PWD/target/release:$PATH"
           cd examples/shopping
