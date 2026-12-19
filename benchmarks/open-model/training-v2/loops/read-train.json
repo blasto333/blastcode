@@ -1,0 +1,1307 @@
+[
+  {
+    "id": "trace_loops_count_votes",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(color: str) {\n    let mut votes = 0;\n    for pick in [\"red\", \"blue\", \"red\", \"red\"] {\n        if pick == color {\n            votes = votes + 1;\n        }\n    }\n    print(votes)\n}\n",
+    "cases": [
+      [
+        [
+          "red"
+        ],
+        "3"
+      ],
+      [
+        [
+          "blue"
+        ],
+        "1"
+      ],
+      [
+        [
+          "green"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_cartons",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(eggs: u32) {\n    let mut loose = eggs;\n    let mut full = 0;\n    while loose >= 6 {\n        loose = loose - 6;\n        full = full + 1;\n    }\n    print(full);\n    print(loose)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "0\n5"
+      ],
+      [
+        [
+          "6"
+        ],
+        "1\n0"
+      ],
+      [
+        [
+          "14"
+        ],
+        "2\n2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_streak",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(goal: u32) {\n    let mut days = 0;\n    let mut best = 0;\n    for laps in [5, 6, 2, 5, 8, 6] {\n        if laps >= goal {\n            days = days + 1;\n            if days > best {\n                best = days;\n            }\n        } else {\n            days = 0;\n        }\n    }\n    print(best)\n}\n",
+    "cases": [
+      [
+        [
+          "5"
+        ],
+        "3"
+      ],
+      [
+        [
+          "2"
+        ],
+        "6"
+      ],
+      [
+        [
+          "7"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_turns",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rounds: u32, ana_first: bool) {\n    let mut ana = 0;\n    let mut ben = 0;\n    let mut next_ana = ana_first;\n    for turn in 0..rounds {\n        if next_ana {\n            ana = ana + 1;\n        } else {\n            ben = ben + 1;\n        }\n        next_ana = !next_ana;\n    }\n    print(ana);\n    print(ben)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "false"
+        ],
+        "1\n2"
+      ],
+      [
+        [
+          "3",
+          "true"
+        ],
+        "2\n1"
+      ],
+      [
+        [
+          "4",
+          "false"
+        ],
+        "2\n2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_climbs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(start: u32, hill: u32) {\n    let heights = [start, 3, hill, 7];\n    let mut climbs = 0;\n    for i in 1..len(heights) {\n        if heights[i] > heights[i - 1] {\n            climbs = climbs + 1;\n        }\n    }\n    print(climbs)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "4"
+        ],
+        "3"
+      ],
+      [
+        [
+          "3",
+          "6"
+        ],
+        "2"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_clock",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(hour: u32, steps: u32) {\n    let mut hand = hour;\n    print(hand);\n    for step in 0..steps {\n        if hand == 12 {\n            hand = 1;\n        } else {\n            hand = hand + 1;\n        }\n        print(hand);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "10",
+          "0"
+        ],
+        "10"
+      ],
+      [
+        [
+          "10",
+          "2"
+        ],
+        "10\n11\n12"
+      ],
+      [
+        [
+          "11",
+          "3"
+        ],
+        "11\n12\n1\n2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_bells",
+    "kind": "read",
+    "task": "",
+    "source": "fn rings(first: u32, last: u32) -> u32 !pure {\n    let mut count = 0;\n    for minute in first..=last {\n        if minute % 5 == 0 {\n            count = count + 1;\n        }\n    }\n    count\n}\n\nfn main(start: u32, end: u32) {\n    print(rings(start, end))\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "5"
+        ],
+        "1"
+      ],
+      [
+        [
+          "6",
+          "9"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4",
+          "15"
+        ],
+        "3"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_gate",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(inside: u32) {\n    let mut guests = inside;\n    for entering in [false, true, true, false] {\n        if entering {\n            guests = guests + 1;\n        } else if guests > 0 {\n            guests = guests - 1;\n        }\n        print(guests);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0\n1\n2\n1"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1\n2\n3\n2"
+      ],
+      [
+        [
+          "3"
+        ],
+        "2\n3\n4\n3"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_records",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(old_best: u32) {\n    let mut best = old_best;\n    let mut wins = 0;\n    for jump in [4, 7, 5, 8, 8] {\n        if jump > best {\n            best = jump;\n            wins = wins + 1;\n        }\n    }\n    print(best);\n    print(wins)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "8\n3"
+      ],
+      [
+        [
+          "7"
+        ],
+        "8\n1"
+      ],
+      [
+        [
+          "9"
+        ],
+        "9\n0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_race",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(time: u32) {\n    let mut ahead = 0;\n    let mut tied = 0;\n    for other in [9, 12, 10, 12] {\n        if other < time {\n            ahead = ahead + 1;\n        } else if other == time {\n            tied = tied + 1;\n        }\n    }\n    print(ahead);\n    print(tied)\n}\n",
+    "cases": [
+      [
+        [
+          "8"
+        ],
+        "0\n0"
+      ],
+      [
+        [
+          "12"
+        ],
+        "2\n2"
+      ],
+      [
+        [
+          "13"
+        ],
+        "4\n0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_digits",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(page: u32) {\n    let mut number = page;\n    let mut digits = 1;\n    while number >= 10 {\n        number = number / 10;\n        digits = digits + 1;\n    }\n    print(digits)\n}\n",
+    "cases": [
+      [
+        [
+          "9"
+        ],
+        "1"
+      ],
+      [
+        [
+          "10"
+        ],
+        "2"
+      ],
+      [
+        [
+          "304"
+        ],
+        "3"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_count_pairs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(players: u32) {\n    let mut games = 0;\n    for first in 0..players {\n        for second in (first + 1)..players {\n            games = games + 1;\n        }\n    }\n    print(games)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "0"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "4"
+        ],
+        "6"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_bus_hours",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: u32, close: u32) {\n    for hour in first..close {\n        print(hour);\n    }\n    print(\"Closed\")\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "11"
+        ],
+        "8\n9\n10\nClosed"
+      ],
+      [
+        [
+          "9",
+          "9"
+        ],
+        "Closed"
+      ],
+      [
+        [
+          "6",
+          "7"
+        ],
+        "6\nClosed"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_lift",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(low: i32, high: i32) {\n    print(\"Floors\");\n    for floor in low..=high {\n        if floor == 0 {\n            print(\"Lobby\");\n        } else {\n            print(floor);\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "-1",
+          "1"
+        ],
+        "Floors\n-1\nLobby\n1"
+      ],
+      [
+        [
+          "2",
+          "2"
+        ],
+        "Floors\n2"
+      ],
+      [
+        [
+          "5",
+          "3"
+        ],
+        "Floors"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_sandwich",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(bread: str, filling: str) {\n    let layers = [bread, filling, bread];\n    for layer in layers {\n        print(layer);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "rye",
+          "egg"
+        ],
+        "rye\negg\nrye"
+      ],
+      [
+        [
+          "toast",
+          "jam"
+        ],
+        "toast\njam\ntoast"
+      ],
+      [
+        [
+          "bun",
+          "bean patty"
+        ],
+        "bun\nbean patty\nbun"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_route",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(start: u32) {\n    let stops = [\"Hill\", \"Park\", \"Lake\"];\n    for i in start..len(stops) {\n        print(stops[i]);\n    }\n    print(\"End\")\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "Lake\nEnd"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Hill\nPark\nLake\nEnd"
+      ],
+      [
+        [
+          "3"
+        ],
+        "End"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_paper",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(width: u32) {\n    let mut size = width;\n    print(size);\n    while size > 1 {\n        size = size / 2;\n        print(size);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "8"
+        ],
+        "8\n4\n2\n1"
+      ],
+      [
+        [
+          "7"
+        ],
+        "7\n3\n1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_tokens",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tokens: u32) {\n    let mut left = tokens;\n    while left >= 3 {\n        print(\"Ride\");\n        left = left - 3;\n    }\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "Ride\n0"
+      ],
+      [
+        [
+          "8"
+        ],
+        "Ride\nRide\n2"
+      ],
+      [
+        [
+          "2"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_steps",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(left: bool, steps: u32) {\n    let mut foot = left;\n    for step in 0..steps {\n        if foot {\n            print(\"L\");\n        } else {\n            print(\"R\");\n        }\n        foot = !foot;\n    }\n    print(\"Rest\")\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "3"
+        ],
+        "L\nR\nL\nRest"
+      ],
+      [
+        [
+          "false",
+          "2"
+        ],
+        "R\nL\nRest"
+      ],
+      [
+        [
+          "false",
+          "0"
+        ],
+        "Rest"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_tables",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tables: u32) {\n    for table in 1..=tables {\n        for seat in [\"A\", \"B\"] {\n            print(table, seat);\n        }\n    }\n    print(\"Ready\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Ready"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1A\n1B\nReady"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1A\n1B\n2A\n2B\nReady"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_piano",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(notes: u32) {\n    print(\"Practice\");\n    for last in 1..=notes {\n        for note in 1..=last {\n            print(note);\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "Practice\n1\n1\n2"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Practice"
+      ],
+      [
+        [
+          "3"
+        ],
+        "Practice\n1\n1\n2\n1\n2\n3"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_ticket_roll",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(tickets: u32) {\n    let mut left = tickets;\n    for number in 1..=left {\n        left = left - 1;\n        print(number, \" sold, \", left, \" left\");\n    }\n    print(\"Sold out\")\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "1 sold, 0 left\nSold out"
+      ],
+      [
+        [
+          "3"
+        ],
+        "1 sold, 2 left\n2 sold, 1 left\n3 sold, 0 left\nSold out"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Sold out"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_prices",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(limit: u32) {\n    for price in [4, 2, 5] {\n        if price <= limit {\n            print(price);\n        } else {\n            print(\"Skip\");\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "4\n2\nSkip"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Skip\nSkip\nSkip"
+      ],
+      [
+        [
+          "5"
+        ],
+        "4\n2\n5"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_iter_undo",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(keep: u32) {\n    let moves = [\"walk\", \"jump\", \"turn\"];\n    let mut next = len(moves);\n    while next > keep {\n        next = next - 1;\n        print(moves[next]);\n    }\n    print(\"Done\")\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "turn\njump\nwalk\nDone"
+      ],
+      [
+        [
+          "3"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "1"
+        ],
+        "turn\njump\nDone"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_tower",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(rows: u32) {\n    let mut blocks = 0;\n    for row in 1..=rows {\n        blocks = blocks + row;\n    }\n    print(blocks)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "4"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_outfits",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(shirts: u32, hats: u32) {\n    let shoes = 2;\n    let mut outfits = 1;\n    for choices in [shirts, hats, shoes] {\n        outfits = outfits * choices;\n    }\n    print(outfits)\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "3"
+        ],
+        "12"
+      ],
+      [
+        [
+          "4",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_floors",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(start: i32, move: i32) {\n    let mut floor = start;\n    for change in [2, move, -1] {\n        floor = floor + change;\n        print(floor);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "2\n2\n1"
+      ],
+      [
+        [
+          "1",
+          "-4"
+        ],
+        "3\n-1\n-2"
+      ],
+      [
+        [
+          "-2",
+          "3"
+        ],
+        "0\n3\n2"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_sale",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(limit: u32) {\n    let mut cost = 0;\n    for price in [5, 2, 4] {\n        if price <= limit {\n            cost = cost + price;\n        }\n    }\n    print(cost)\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "6"
+      ],
+      [
+        [
+          "5"
+        ],
+        "11"
+      ],
+      [
+        [
+          "1"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_share",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(pears: u32, plums: u32) {\n    let mut fruit = 0;\n    for basket in [pears, plums, 2] {\n        fruit = fruit + basket;\n    }\n    print(fruit / 3);\n    print(fruit % 3)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0\n2"
+      ],
+      [
+        [
+          "3",
+          "4"
+        ],
+        "3\n0"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "1\n1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_checkout",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(books: u32, pens: u32) {\n    let prices = [4, 2];\n    let amounts = [books, pens];\n    let mut bill = 0;\n    for i in 0..len(prices) {\n        bill = bill + prices[i] * amounts[i];\n    }\n    print(bill)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "3"
+        ],
+        "6"
+      ],
+      [
+        [
+          "2",
+          "0"
+        ],
+        "8"
+      ],
+      [
+        [
+          "1",
+          "3"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_ticket",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: u32, last: u32) {\n    let mut code = 0;\n    for digit in [first, 2, last] {\n        code = code * 10 + digit;\n    }\n    print(code)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "0"
+        ],
+        "320"
+      ],
+      [
+        [
+          "0",
+          "5"
+        ],
+        "25"
+      ],
+      [
+        [
+          "7",
+          "1"
+        ],
+        "721"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_digits",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(number: u32) {\n    let mut rest = number;\n    let mut sum = 0;\n    while rest > 0 {\n        sum = sum + rest % 10;\n        rest = rest / 10;\n    }\n    print(sum)\n}\n",
+    "cases": [
+      [
+        [
+          "43"
+        ],
+        "7"
+      ],
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "208"
+        ],
+        "10"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_path",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(start: str, stop: str) {\n    let mut path = start;\n    for place in [stop, \"Home\"] {\n        path = text.join([path, \"/\", place]);\n    }\n    print(path)\n}\n",
+    "cases": [
+      [
+        [
+          "Park",
+          "Pool"
+        ],
+        "Park/Pool/Home"
+      ],
+      [
+        [
+          "Home",
+          "Shop"
+        ],
+        "Home/Shop/Home"
+      ],
+      [
+        [
+          "Lake",
+          "Lake"
+        ],
+        "Lake/Lake/Home"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_teams",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: u32, last: u32) {\n    let points = [first, 3, 2, last];\n    let mut red = 0;\n    let mut blue = 0;\n    for i in 0..len(points) {\n        if i % 2 == 0 {\n            red = red + points[i];\n        } else {\n            blue = blue + points[i];\n        }\n    }\n    print(red);\n    print(blue)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "0"
+        ],
+        "3\n3"
+      ],
+      [
+        [
+          "4",
+          "2"
+        ],
+        "6\n5"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "2\n4"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_bounce",
+    "kind": "read",
+    "task": "",
+    "source": "fn distance(height: u32) -> u32 !pure {\n    let mut travel = height;\n    let mut bounce = height / 2;\n    while bounce > 0 {\n        travel = travel + 2 * bounce;\n        bounce = bounce / 2;\n    }\n    travel\n}\n\nfn main(drop: u32) {\n    print(distance(drop))\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "6"
+        ],
+        "14"
+      ],
+      [
+        [
+          "5"
+        ],
+        "11"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_total_purse",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(coins: u32) {\n    let mut left = coins;\n    for price in [4, 3, 2] {\n        if left >= price {\n            left = left - price;\n        }\n    }\n    print(coins - left);\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "0\n1"
+      ],
+      [
+        [
+          "6"
+        ],
+        "6\n0"
+      ],
+      [
+        [
+          "10"
+        ],
+        "9\n1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_bus",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(destination: str) {\n    for stop in [\"Park\", \"Lake\", \"Hill\"] {\n        print(stop);\n        if stop == destination {\n            break;\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Park"
+        ],
+        "Park"
+      ],
+      [
+        [
+          "Lake"
+        ],
+        "Park\nLake"
+      ],
+      [
+        [
+          "Beach"
+        ],
+        "Park\nLake\nHill"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_checkout",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(cash: u32) {\n    let mut left = cash;\n    for price in [3, 5, 1] {\n        if price > left {\n            break;\n        }\n        left = left - price;\n    }\n    print(left)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "2"
+      ],
+      [
+        [
+          "7"
+        ],
+        "4"
+      ],
+      [
+        [
+          "9"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_goal",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(goal: u32) {\n    let mut score = 0;\n    for points in [2, 3, 1, 4] {\n        score = score + points;\n        if score >= goal {\n            break;\n        }\n    }\n    print(score);\n    print(score >= goal)\n}\n",
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "2\ntrue"
+      ],
+      [
+        [
+          "4"
+        ],
+        "5\ntrue"
+      ],
+      [
+        [
+          "11"
+        ],
+        "10\nfalse"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_pairs",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(socks: u32, limit: u32) {\n    let mut loose = socks;\n    let mut pairs = 0;\n    while loose >= 2 {\n        if pairs == limit {\n            break;\n        }\n        loose = loose - 2;\n        pairs = pairs + 1;\n    }\n    print(pairs);\n    print(loose)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "3"
+        ],
+        "0\n1"
+      ],
+      [
+        [
+          "6",
+          "2"
+        ],
+        "2\n2"
+      ],
+      [
+        [
+          "5",
+          "4"
+        ],
+        "2\n1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_seats",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(group: u32) {\n    for row in [2, 4] {\n        let mut seated = 0;\n        for seat in 1..=row {\n            if seat > group {\n                break;\n            }\n            seated = seat;\n        }\n        print(seated);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0\n0"
+      ],
+      [
+        [
+          "3"
+        ],
+        "2\n3"
+      ],
+      [
+        [
+          "4"
+        ],
+        "2\n4"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_labels",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(first: str, last: str) {\n    let mut kept = 0;\n    for label in [first, \"Map\", last] {\n        let name = text.trim(label);\n        if name == \"\" {\n            continue;\n        }\n        print(name);\n        kept = kept + 1;\n    }\n    print(kept)\n}\n",
+    "cases": [
+      [
+        [
+          " ",
+          ""
+        ],
+        "Map\n1"
+      ],
+      [
+        [
+          "Hat ",
+          "  "
+        ],
+        "Hat\nMap\n2"
+      ],
+      [
+        [
+          "Pen",
+          " Bag"
+        ],
+        "Pen\nMap\nBag\n3"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_lift",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(closed: u32) {\n    let mut floor = 4;\n    while floor > 0 {\n        floor = floor - 1;\n        if floor == closed {\n            continue;\n        }\n        print(floor);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "3"
+        ],
+        "2\n1\n0"
+      ],
+      [
+        [
+          "0"
+        ],
+        "3\n2\n1"
+      ],
+      [
+        [
+          "4"
+        ],
+        "3\n2\n1\n0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_prizes",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(absent: u32, prizes: u32) {\n    let mut given = 0;\n    for runner in 1..=4 {\n        if runner == absent {\n            continue;\n        }\n        if given == prizes {\n            break;\n        }\n        print(runner);\n        given = given + 1;\n    }\n    print(\"Done\")\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "0"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "1",
+          "2"
+        ],
+        "2\n3\nDone"
+      ],
+      [
+        [
+          "5",
+          "4"
+        ],
+        "1\n2\n3\n4\nDone"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_doubles",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(second: u32, third: u32) {\n    let rolls = [3, second, third, 1];\n    for i in 1..len(rolls) {\n        if rolls[i] == rolls[i - 1] {\n            print(\"Pair\");\n            break;\n        }\n        print(rolls[i]);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "4"
+        ],
+        "Pair"
+      ],
+      [
+        [
+          "2",
+          "2"
+        ],
+        "2\nPair"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "2\n5\n1"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_box",
+    "kind": "read",
+    "task": "",
+    "source": "fn box_size(cups: u32) -> u32 !pure {\n    let mut size = 0;\n    for space in [4, 6, 12] {\n        if space >= cups {\n            size = space;\n            break;\n        }\n    }\n    size\n}\n\nfn main(order: u32) {\n    print(box_size(order))\n}\n",
+    "cases": [
+      [
+        [
+          "4"
+        ],
+        "4"
+      ],
+      [
+        [
+          "5"
+        ],
+        "6"
+      ],
+      [
+        [
+          "13"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_ticket",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(ticket: u32) {\n    let mut number = ticket;\n    while number > 0 {\n        if number % 10 == 0 {\n            break;\n        }\n        number = number / 10;\n    }\n    print(number)\n}\n",
+    "cases": [
+      [
+        [
+          "40"
+        ],
+        "40"
+      ],
+      [
+        [
+          "205"
+        ],
+        "20"
+      ],
+      [
+        [
+          "62"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "trace_loops_exit_keys",
+    "kind": "read",
+    "task": "",
+    "source": "fn main(drawer: u32) {\n    let mut found = false;\n    for n in 1..=3 {\n        if n == drawer {\n            found = true;\n            break;\n        }\n        print(\"Empty\");\n    }\n    print(found)\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "true"
+      ],
+      [
+        [
+          "3"
+        ],
+        "Empty\nEmpty\ntrue"
+      ],
+      [
+        [
+          "4"
+        ],
+        "Empty\nEmpty\nEmpty\nfalse"
+      ]
+    ]
+  }
+]
