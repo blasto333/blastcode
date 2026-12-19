@@ -1,11 +1,14 @@
 """Recount the local run without compiling answers or contacting a model."""
+import argparse
 import json
+import re
 from collections import Counter
 from math import comb
+from pathlib import Path
 
 from evaluate import unfence
 from spellings import census, translate
-from study import ARMS, HERE, digest, verify
+from study import ARMS, HERE, PLAN, damaged, digest, verify
 
 
 def sign_test(gains, losses):
@@ -15,7 +18,7 @@ def sign_test(gains, losses):
     return min(1.0, 2 * tail / 2**n)
 
 
-def outcome(record, row, stage):
+def outcome(record, row, stage, repair_type=None):
     arm, text = record["arm"], record["text"]
     stopped = record["finish"] == "stop"
     if stage == "reading":
@@ -24,12 +27,25 @@ def outcome(record, row, stage):
     if stage == "repair":
         expected = translate(row["source"], "short", arm)
         body = expected.removesuffix("\n")
-        return dict(success=stopped and code in (body, body + "\n"),
-                    raw_exact=stopped and text == expected, **spelling_counts(code, arm))
+        success = stopped and code in (body, body + "\n")
+        # Descriptive split of failed edits. Only the byte comparison above scores.
+        before, _, after = damaged(body, arm, repair_type).partition("TYPE")
+        one_word = re.fullmatch(re.escape(before) + r"[A-Za-z_]\w*" + re.escape(after),
+                                code.removesuffix("\n"), flags=re.ASCII)
+        return dict(success=success, raw_exact=stopped and text == expected,
+                    wrong_word_only=not success and bool(one_word), outside_slot=not one_word,
+                    **spelling_counts(code, arm))
     check = record["first"]
     if stage == "compiler" and "suggestion" in check:
         code = check["suggestion"]
         check = record["corrected"]
+    if check.get("outcomes"):
+        statuses = check["outcomes"]
+        if (any(len(statuses[t]) != check["cases"] for t in ("native", "wasi"))
+                or sum(a and b for a, b in zip(statuses["native"], statuses["wasi"])) != check["passed"]):
+            raise ValueError("inconsistent saved input outcomes")
+    elif check["passed"] != (check["cases"] if check["compiled"] else 0):
+        raise ValueError("missing input outcomes")
     if check["cases"] != len(row["cases"]) or check.get("case_status_disagreement"):
         raise ValueError("investigate target or denominator discrepancy")
     success = stopped and check["compiled"] and check["passed"] == check["cases"]
@@ -40,8 +56,11 @@ def outcome(record, row, stage):
         success = success and check["requirements_ok"]
     if bool(success) != check["complete"]:
         raise ValueError(f"inconsistent writing report for {record['key']}")
+    counts = spelling_counts(code, arm)
+    if check["compiled"] and any(counts.values()):
+        raise ValueError("build accepted an opposite spelling")
     return dict(success=check["complete"], builds=check["compiled"], inputs=check["cases"],
-                inputs_passed=check["passed"], **spelling_counts(code, arm))
+                inputs_passed=check["passed"], **counts)
 
 
 def spelling_counts(code, arm):
@@ -91,7 +110,7 @@ def recount(records, stages):
                 identity = (skill, key, arm)
                 used.add(identity)
                 record = answers[identity]
-                pair[arm] = dict(outcome(record, requests[identity][0], stage),
+                pair[arm] = dict(outcome(record, requests[identity][0], stage, item.get("repair_type")),
                                  prompt_tokens=record["prompt_tokens"],
                                  completion_tokens=record["completion_tokens"],
                                  unfinished=record["finish"] != "stop")
@@ -109,5 +128,11 @@ def recount(records, stages):
 
 
 if __name__ == "__main__":
-    records = [json.loads(line) for line in (HERE / "records.jsonl").read_text().splitlines()]
-    print(json.dumps(recount(records, ["reading"]), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("records", type=Path, nargs="?", default=HERE / "records.jsonl")
+    data = parser.parse_args().records.read_text()
+    records = [json.loads(line) for line in data.splitlines()]
+    result = recount(records, ["reading", "writing", "compiler", "repair"])
+    result["protocol_sha256"] = digest(PLAN.read_text())
+    result["records_sha256"] = digest(data)
+    print(json.dumps(result, indent=2))

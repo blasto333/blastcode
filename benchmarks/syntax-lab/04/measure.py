@@ -39,19 +39,22 @@ def writing(records, requests, decisions, corrections):
         if record["skill"] != "writing":
             continue
         arm = record["arm"]
-        task, _ = requests["writing", record["key"], arm]
+        task, body = requests["writing", record["key"], arm]
+        if record["request_sha256"] != digest(body):
+            raise ValueError("request is outside the frozen plan")
         if corrections:
             if "suggestion" not in record["first"]:
                 continue
             text = record["first"]["suggestion"]
             field = "corrected"
         else:
+            record.pop("corrected", None)
             text = record["text"]
             field = "first"
         review = decisions[record["key"]][arm][field]
         if review["sha256"] != digest(text):
             raise ValueError("reply changed since review")
-        if record["finish"] != "stop" or not review["safe"]:
+        if record["finish"] != "stop" or review["safe"] is not True:
             report = dict(compiled=False, complete=False, passed=0, cases=len(task["cases"]),
                           error="unfinished" if record["finish"] != "stop" else "unsafe")
         else:

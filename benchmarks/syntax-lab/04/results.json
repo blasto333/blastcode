@@ -119,5 +119,612 @@
       "losses": [],
       "sign_p": 1.0
     }
-  }
+  },
+  "writing": {
+    "all": {
+      "n": 32,
+      "families": {
+        "branch": 12,
+        "other": 3,
+        "text-operation": 9,
+        "helper": 7,
+        "loop": 1
+      },
+      "short": {
+        "success": 16,
+        "builds": 21,
+        "inputs": 166,
+        "inputs_passed": 95,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 13259,
+        "completion_tokens": 1471,
+        "unfinished": 0,
+        "tokens_per_success": 920.6
+      },
+      "long": {
+        "success": 17,
+        "builds": 21,
+        "inputs": 166,
+        "inputs_passed": 98,
+        "mixed": 0,
+        "opposite_only": 1,
+        "prompt_tokens": 13259,
+        "completion_tokens": 1479,
+        "unfinished": 0,
+        "tokens_per_success": 866.9
+      },
+      "both": 16,
+      "neither": 15,
+      "gains": [
+        "spacing-writing.json:attic"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "text": {
+      "n": 12,
+      "families": {
+        "branch": 1,
+        "other": 2,
+        "text-operation": 9
+      },
+      "short": {
+        "success": 6,
+        "builds": 9,
+        "inputs": 60,
+        "inputs_passed": 32,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 4773,
+        "completion_tokens": 363,
+        "unfinished": 0,
+        "tokens_per_success": 856.0
+      },
+      "long": {
+        "success": 7,
+        "builds": 9,
+        "inputs": 60,
+        "inputs_passed": 35,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 4773,
+        "completion_tokens": 360,
+        "unfinished": 0,
+        "tokens_per_success": 733.3
+      },
+      "both": 6,
+      "neither": 5,
+      "gains": [
+        "spacing-writing.json:attic"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "boolean": {
+      "n": 12,
+      "families": {
+        "branch": 6,
+        "helper": 5,
+        "loop": 1
+      },
+      "short": {
+        "success": 6,
+        "builds": 8,
+        "inputs": 66,
+        "inputs_passed": 43,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 5143,
+        "completion_tokens": 746,
+        "unfinished": 0,
+        "tokens_per_success": 981.5
+      },
+      "long": {
+        "success": 6,
+        "builds": 8,
+        "inputs": 66,
+        "inputs_passed": 43,
+        "mixed": 0,
+        "opposite_only": 1,
+        "prompt_tokens": 5143,
+        "completion_tokens": 757,
+        "unfinished": 0,
+        "tokens_per_success": 983.3
+      },
+      "both": 6,
+      "neither": 6,
+      "gains": [],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "dual": {
+      "n": 8,
+      "families": {
+        "branch": 5,
+        "other": 1,
+        "helper": 2
+      },
+      "short": {
+        "success": 4,
+        "builds": 4,
+        "inputs": 40,
+        "inputs_passed": 20,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 3343,
+        "completion_tokens": 362,
+        "unfinished": 0,
+        "tokens_per_success": 926.2
+      },
+      "long": {
+        "success": 4,
+        "builds": 4,
+        "inputs": 40,
+        "inputs_passed": 20,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 3343,
+        "completion_tokens": 362,
+        "unfinished": 0,
+        "tokens_per_success": 926.2
+      },
+      "both": 4,
+      "neither": 4,
+      "gains": [],
+      "losses": [],
+      "sign_p": 1.0
+    }
+  },
+  "compiler": {
+    "all": {
+      "n": 32,
+      "families": {
+        "branch": 12,
+        "other": 3,
+        "text-operation": 9,
+        "helper": 7,
+        "loop": 1
+      },
+      "short": {
+        "success": 17,
+        "builds": 23,
+        "inputs": 166,
+        "inputs_passed": 100,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 13259,
+        "completion_tokens": 1471,
+        "unfinished": 0,
+        "tokens_per_success": 866.5
+      },
+      "long": {
+        "success": 19,
+        "builds": 23,
+        "inputs": 166,
+        "inputs_passed": 108,
+        "mixed": 0,
+        "opposite_only": 1,
+        "prompt_tokens": 13259,
+        "completion_tokens": 1479,
+        "unfinished": 0,
+        "tokens_per_success": 775.7
+      },
+      "both": 17,
+      "neither": 13,
+      "gains": [
+        "spacing-writing.json:attic",
+        "spacing-writing.json:campsite"
+      ],
+      "losses": [],
+      "sign_p": 0.5
+    },
+    "text": {
+      "n": 12,
+      "families": {
+        "branch": 1,
+        "other": 2,
+        "text-operation": 9
+      },
+      "short": {
+        "success": 7,
+        "builds": 11,
+        "inputs": 60,
+        "inputs_passed": 37,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 4773,
+        "completion_tokens": 363,
+        "unfinished": 0,
+        "tokens_per_success": 733.7
+      },
+      "long": {
+        "success": 9,
+        "builds": 11,
+        "inputs": 60,
+        "inputs_passed": 45,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 4773,
+        "completion_tokens": 360,
+        "unfinished": 0,
+        "tokens_per_success": 570.3
+      },
+      "both": 7,
+      "neither": 3,
+      "gains": [
+        "spacing-writing.json:attic",
+        "spacing-writing.json:campsite"
+      ],
+      "losses": [],
+      "sign_p": 0.5
+    },
+    "boolean": {
+      "n": 12,
+      "families": {
+        "branch": 6,
+        "helper": 5,
+        "loop": 1
+      },
+      "short": {
+        "success": 6,
+        "builds": 8,
+        "inputs": 66,
+        "inputs_passed": 43,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 5143,
+        "completion_tokens": 746,
+        "unfinished": 0,
+        "tokens_per_success": 981.5
+      },
+      "long": {
+        "success": 6,
+        "builds": 8,
+        "inputs": 66,
+        "inputs_passed": 43,
+        "mixed": 0,
+        "opposite_only": 1,
+        "prompt_tokens": 5143,
+        "completion_tokens": 757,
+        "unfinished": 0,
+        "tokens_per_success": 983.3
+      },
+      "both": 6,
+      "neither": 6,
+      "gains": [],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "dual": {
+      "n": 8,
+      "families": {
+        "branch": 5,
+        "other": 1,
+        "helper": 2
+      },
+      "short": {
+        "success": 4,
+        "builds": 4,
+        "inputs": 40,
+        "inputs_passed": 20,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 3343,
+        "completion_tokens": 362,
+        "unfinished": 0,
+        "tokens_per_success": 926.2
+      },
+      "long": {
+        "success": 4,
+        "builds": 4,
+        "inputs": 40,
+        "inputs_passed": 20,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 3343,
+        "completion_tokens": 362,
+        "unfinished": 0,
+        "tokens_per_success": 926.2
+      },
+      "both": 4,
+      "neither": 4,
+      "gains": [],
+      "losses": [],
+      "sign_p": 1.0
+    }
+  },
+  "repair": {
+    "all": {
+      "n": 32,
+      "families": {
+        "text-operation": 7,
+        "loop": 3,
+        "other": 2,
+        "helper": 7,
+        "branch": 13
+      },
+      "short": {
+        "success": 21,
+        "raw_exact": 7,
+        "wrong_word_only": 4,
+        "outside_slot": 7,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 4084,
+        "completion_tokens": 1425,
+        "unfinished": 0,
+        "tokens_per_success": 262.3
+      },
+      "long": {
+        "success": 3,
+        "raw_exact": 1,
+        "wrong_word_only": 10,
+        "outside_slot": 19,
+        "mixed": 0,
+        "opposite_only": 20,
+        "prompt_tokens": 4084,
+        "completion_tokens": 1429,
+        "unfinished": 0,
+        "tokens_per_success": 1837.7
+      },
+      "both": 3,
+      "neither": 11,
+      "gains": [],
+      "losses": [
+        "labels-reading.json:room",
+        "compose-reading.json:movienight",
+        "focus-reading.json:picnic",
+        "mixed-reading.json:laundry",
+        "fresh-reading-v2/reading.json:winstreak",
+        "paired-reading.json:radio",
+        "focus-reading.json:lease",
+        "paired-reading.json:switches",
+        "paired-reading.json:cupcakes",
+        "fresh-reading.json:park",
+        "cards-reading.json:concert",
+        "paired-reading.json:picnic",
+        "mixed-reading.json:picnic",
+        "paired-reading.json:trail",
+        "fresh-reading-v2/reading.json:inkpens",
+        "compose-reading.json:refill",
+        "paired-reading.json:ferry",
+        "blind-reading.json:theater"
+      ],
+      "sign_p": 7.62939453125e-06
+    },
+    "text": {
+      "n": 12,
+      "families": {
+        "text-operation": 7,
+        "loop": 2,
+        "other": 1,
+        "helper": 1,
+        "branch": 1
+      },
+      "short": {
+        "success": 4,
+        "raw_exact": 1,
+        "wrong_word_only": 1,
+        "outside_slot": 7,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 1441,
+        "completion_tokens": 466,
+        "unfinished": 0,
+        "tokens_per_success": 476.8
+      },
+      "long": {
+        "success": 3,
+        "raw_exact": 1,
+        "wrong_word_only": 1,
+        "outside_slot": 8,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 1441,
+        "completion_tokens": 466,
+        "unfinished": 0,
+        "tokens_per_success": 635.7
+      },
+      "both": 3,
+      "neither": 8,
+      "gains": [],
+      "losses": [
+        "labels-reading.json:room"
+      ],
+      "sign_p": 1.0
+    },
+    "boolean": {
+      "n": 12,
+      "families": {
+        "branch": 8,
+        "loop": 1,
+        "other": 1,
+        "helper": 2
+      },
+      "short": {
+        "success": 12,
+        "raw_exact": 4,
+        "wrong_word_only": 0,
+        "outside_slot": 0,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 1567,
+        "completion_tokens": 547,
+        "unfinished": 0,
+        "tokens_per_success": 176.2
+      },
+      "long": {
+        "success": 0,
+        "raw_exact": 0,
+        "wrong_word_only": 9,
+        "outside_slot": 3,
+        "mixed": 0,
+        "opposite_only": 12,
+        "prompt_tokens": 1567,
+        "completion_tokens": 547,
+        "unfinished": 0,
+        "tokens_per_success": null
+      },
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "compose-reading.json:movienight",
+        "focus-reading.json:picnic",
+        "mixed-reading.json:laundry",
+        "fresh-reading-v2/reading.json:winstreak",
+        "paired-reading.json:radio",
+        "focus-reading.json:lease",
+        "paired-reading.json:switches",
+        "paired-reading.json:cupcakes",
+        "fresh-reading.json:park",
+        "cards-reading.json:concert",
+        "paired-reading.json:picnic",
+        "mixed-reading.json:picnic"
+      ],
+      "sign_p": 0.00048828125
+    },
+    "dual": {
+      "n": 8,
+      "families": {
+        "branch": 4,
+        "helper": 4
+      },
+      "short": {
+        "success": 5,
+        "raw_exact": 2,
+        "wrong_word_only": 3,
+        "outside_slot": 0,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 1076,
+        "completion_tokens": 412,
+        "unfinished": 0,
+        "tokens_per_success": 297.6
+      },
+      "long": {
+        "success": 0,
+        "raw_exact": 0,
+        "wrong_word_only": 0,
+        "outside_slot": 8,
+        "mixed": 0,
+        "opposite_only": 8,
+        "prompt_tokens": 1076,
+        "completion_tokens": 416,
+        "unfinished": 0,
+        "tokens_per_success": null
+      },
+      "both": 0,
+      "neither": 3,
+      "gains": [],
+      "losses": [
+        "paired-reading.json:trail",
+        "fresh-reading-v2/reading.json:inkpens",
+        "compose-reading.json:refill",
+        "paired-reading.json:ferry",
+        "blind-reading.json:theater"
+      ],
+      "sign_p": 0.0625
+    },
+    "removed_text": {
+      "n": 16,
+      "families": {
+        "text-operation": 7,
+        "loop": 2,
+        "other": 1,
+        "helper": 3,
+        "branch": 3
+      },
+      "short": {
+        "success": 5,
+        "raw_exact": 1,
+        "wrong_word_only": 4,
+        "outside_slot": 7,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 1984,
+        "completion_tokens": 685,
+        "unfinished": 0,
+        "tokens_per_success": 533.8
+      },
+      "long": {
+        "success": 3,
+        "raw_exact": 1,
+        "wrong_word_only": 1,
+        "outside_slot": 12,
+        "mixed": 0,
+        "opposite_only": 4,
+        "prompt_tokens": 1984,
+        "completion_tokens": 685,
+        "unfinished": 0,
+        "tokens_per_success": 889.7
+      },
+      "both": 3,
+      "neither": 11,
+      "gains": [],
+      "losses": [
+        "labels-reading.json:room",
+        "compose-reading.json:refill"
+      ],
+      "sign_p": 0.5
+    },
+    "removed_boolean": {
+      "n": 16,
+      "families": {
+        "branch": 10,
+        "loop": 1,
+        "other": 1,
+        "helper": 4
+      },
+      "short": {
+        "success": 16,
+        "raw_exact": 6,
+        "wrong_word_only": 0,
+        "outside_slot": 0,
+        "mixed": 0,
+        "opposite_only": 0,
+        "prompt_tokens": 2100,
+        "completion_tokens": 740,
+        "unfinished": 0,
+        "tokens_per_success": 177.5
+      },
+      "long": {
+        "success": 0,
+        "raw_exact": 0,
+        "wrong_word_only": 9,
+        "outside_slot": 7,
+        "mixed": 0,
+        "opposite_only": 16,
+        "prompt_tokens": 2100,
+        "completion_tokens": 744,
+        "unfinished": 0,
+        "tokens_per_success": null
+      },
+      "both": 0,
+      "neither": 0,
+      "gains": [],
+      "losses": [
+        "compose-reading.json:movienight",
+        "focus-reading.json:picnic",
+        "mixed-reading.json:laundry",
+        "fresh-reading-v2/reading.json:winstreak",
+        "paired-reading.json:radio",
+        "focus-reading.json:lease",
+        "paired-reading.json:switches",
+        "paired-reading.json:cupcakes",
+        "fresh-reading.json:park",
+        "cards-reading.json:concert",
+        "paired-reading.json:picnic",
+        "mixed-reading.json:picnic",
+        "paired-reading.json:trail",
+        "fresh-reading-v2/reading.json:inkpens",
+        "paired-reading.json:ferry",
+        "blind-reading.json:theater"
+      ],
+      "sign_p": 3.0517578125e-05
+    }
+  },
+  "protocol_sha256": "3cf51f1e785407f57d766a3106059d1fa5b833b5a91d2b7c3c284ffe6645f832",
+  "records_sha256": "68a5ca90ed7c99e391fdc2aad42f2f255dc3efdb2b8a00ca2e94c9c34e2fd35a"
 }
