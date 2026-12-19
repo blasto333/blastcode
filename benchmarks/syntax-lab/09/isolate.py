@@ -4,7 +4,9 @@ Linux x86_64 with Debian's merged /usr, GCC, rustc (including wasm32-wasip1),
 Node 22+ and unprivileged user namespaces. No fallback to host execution.
 """
 
+import ctypes
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,10 +19,14 @@ LIMIT = 64 * 1024
 def _box(mounts, command, *, build=False, artifact=None):
     # Only compiler steps get a toolchain. Each invocation has fresh, bounded
     # scratch space, no host write mounts, no shared network or inherited env.
+    # Some container init processes never reap Bubblewrap's orphaned
+    # namespace helpers. Adopt them here in this single-process driver.
+    if ctypes.CDLL(None).prctl(36, 1, 0, 0, 0):  # Linux PR_SET_CHILD_SUBREAPER
+        raise RuntimeError("cannot supervise child processes")
     seconds = 20 if build else 3
     argv = [
         "/usr/bin/prlimit", f"--cpu={seconds}", "--core=0", "--nofile=128",
-        "--nproc=512", f"--as={(3072 if build or command[0] == '/node' else 512) << 20}",
+        "--nproc=768", f"--as={(3072 if build or command[0] == '/node' else 512) << 20}",
         f"--fsize={16 << 20 if build else LIMIT}", "--",
         "/usr/bin/bwrap", "--unshare-all", "--unshare-user", "--disable-userns",
         "--new-session", "--die-with-parent", "--clearenv", "--cap-drop", "ALL",
@@ -38,6 +44,12 @@ def _box(mounts, command, *, build=False, artifact=None):
                                   stdout=out, stderr=err, timeout=seconds + 2).returncode
         except subprocess.TimeoutExpired:
             return dict(code=124, out="", err="wall timeout")
+        finally:
+            try:
+                while os.waitpid(-1, os.WNOHANG)[0]:
+                    pass
+            except ChildProcessError:
+                pass
         err.seek(0)
         errors = err.read(LIMIT + 1)
         if errors.startswith(b"bwrap:"):

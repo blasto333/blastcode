@@ -1,0 +1,150 @@
+{
+  "compiler_only_edits_attempted": 0,
+  "interpretation": [
+    "Gains favor ternary. Family counts refer to successful answers.",
+    "Wilson 95% intervals and two-sided exact sign tests treat tasks as independent. Related public tasks limit that assumption. Values are descriptive.",
+    "Token costs include failed attempts. Null costs indicate missing usage or no successes.",
+    "Parentheses count lexical pairs, including calls. Joint counts restrict both arms to the same successes."
+  ],
+  "skills": {
+    "read": {
+      "n": 32,
+      "arms": {
+        "if": {
+          "attempts": 32,
+          "success": 19,
+          "wilson95": {
+            "success": [
+              0.4226,
+              0.7448
+            ]
+          },
+          "failures": {
+            "output": 13
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 111,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 9063,
+              "completion": 129,
+              "combined": 9192
+            },
+            "totals": {
+              "prompt": 9063,
+              "completion": 129,
+              "combined": 9192
+            },
+            "per_success": {
+              "prompt": 477.0,
+              "completion": 6.79,
+              "combined": 483.79
+            }
+          }
+        },
+        "ternary": {
+          "attempts": 32,
+          "success": 16,
+          "wilson95": {
+            "success": [
+              0.33631,
+              0.66369
+            ]
+          },
+          "failures": {
+            "output": 16
+          },
+          "finish": {
+            "stop": 32
+          },
+          "paren_pairs": 114,
+          "tokens": {
+            "known_attempts": 32,
+            "known_totals": {
+              "prompt": 8952,
+              "completion": 129,
+              "combined": 9081
+            },
+            "totals": {
+              "prompt": 8952,
+              "completion": 129,
+              "combined": 9081
+            },
+            "per_success": {
+              "prompt": 559.5,
+              "completion": 8.06,
+              "combined": 567.56
+            }
+          }
+        }
+      },
+      "paired": {
+        "success": {
+          "both": 16,
+          "neither": 13,
+          "gains": 0,
+          "losses": 3,
+          "net": -3,
+          "gain_ids": [],
+          "loss_ids": [
+            "cards-reading.json:race",
+            "mixed-reading.json:pastries",
+            "mixed-reading.json:rental"
+          ],
+          "sign_p": 0.25
+        }
+      },
+      "paren_pairs_on_joint_successes": {
+        "if": 45,
+        "ternary": 47
+      },
+      "families": {
+        "arithmetic": {
+          "n": 5,
+          "if": 2,
+          "ternary": 1,
+          "gains": 0,
+          "losses": 1
+        },
+        "format": {
+          "n": 1,
+          "if": 1,
+          "ternary": 0,
+          "gains": 0,
+          "losses": 1
+        },
+        "label": {
+          "n": 12,
+          "if": 9,
+          "ternary": 8,
+          "gains": 0,
+          "losses": 1
+        },
+        "price": {
+          "n": 8,
+          "if": 4,
+          "ternary": 4,
+          "gains": 0,
+          "losses": 0
+        },
+        "selection": {
+          "n": 4,
+          "if": 2,
+          "ternary": 2,
+          "gains": 0,
+          "losses": 0
+        },
+        "text": {
+          "n": 2,
+          "if": 1,
+          "ternary": 1,
+          "gains": 0,
+          "losses": 0
+        }
+      }
+    }
+  }
+}
