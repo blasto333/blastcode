@@ -104,7 +104,7 @@ for (const args of [
 ]) await run({ args, fails: 'before' })
 
 for (const input of [
-  '{', JSON.stringify(repair).replace('{', '{"id":"other.body",'), JSON.stringify(repair) + '{}',
+  '{', '{"id":"other.body",' + JSON.stringify(repair).slice(1), JSON.stringify(repair) + '{}',
   { ...repair, schema: true }, { ...repair, id: 'other.body' }, { ...repair, rev: 'a' },
   { ...repair, line: 0 }, { ...repair, signature: 'fn due() -> u32' }, { ...repair, failure: {} },
   { ...repair, expression: 'π'.repeat(33000) }, { ...repair, expression: '"'.repeat(20000) },
@@ -228,12 +228,14 @@ for (const provider of providers) {
   await run({ ...config, input: commented, response: valid })
   const urlLiteral = { ...repair, expression: '"https://example.invalid/"' }
   const literalRequest = await run({ ...config, input: urlLiteral, response: valid })
-  assert.ok(JSON.stringify(literalRequest.body).includes('https://example.invalid/'))
+  const { schema, id, rev, line, ...literalContext } = urlLiteral
+  assert.deepEqual(literalRequest.body, payload(args[1], JSON.stringify(literalContext)))
   for (const response of [
     ...invalid(valid).map(change => ({ ...valid, ...change })),
     new Error('PRIVATE'), Response.redirect('https://example.invalid/'),
     new Response('PRIVATE', { status: 429 }), new Response('PRIVATE', { status: 401 }),
-    new Response(JSON.stringify(valid).replace('{', '{"error":"PRIVATE","error":null,')),
+    // Force duplicate top-level keys while preserving the nested payload.
+    new Response('{"error":"PRIVATE","error":null,' + JSON.stringify(valid).slice(1)),
     new Response('{'), new Response(new Uint8Array([255])),
     { ...valid, error: { message: 'PRIVATE' } }, { ...valid, notes: 'π'.repeat(33000) },
     ...['PRIVATE', '{"replace":"a","replace":"b"}', '{"replace":"a","id":"x"}',
