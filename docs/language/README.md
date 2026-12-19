@@ -58,6 +58,18 @@ Four seats fit three guests, so the program prints `Alex`. On Windows use `targe
 
 Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Preview guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md), [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
 
+## Make a short list in HTML
+
+**Latest source after 0.4.0 only.** A single line of HTML can repeat for each shop in a list. Try [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto) from the repository root. The first build needs a C compiler and downloads the project’s dependencies.
+
+```sh
+cargo build --release --locked
+target/release/blasto check examples/shops.blasto
+target/release/blasto run examples/shops.blasto
+```
+
+Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
+
 ## Before generating code
 
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.

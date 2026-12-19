@@ -115,8 +115,8 @@ fn step(number: str, panel: str, label: str) -> str {
     let selected = if number == "1" { "true" } else { "false" };
     text.join([
         "          <button type=\"button\" aria-pressed=\"", selected,
-        "\" aria-controls=\"", html.escape(panel), "\"><b>", html.escape(number),
-        "</b> ", html.escape(label), "</button>\n"
+        "\" aria-controls=\"", html.escape(panel), "\">",
+        html.template("<b>{{ number }}</b> {{ label }}"), "</button>\n"
     ])
 }
 
@@ -282,9 +282,9 @@ fn provider(name: str, key_name: str, flag: str) -> str {
     let expanded = if flag == "openai" { " open" } else { "" };
     text.join([
         "          <details name=\"provider\"", expanded, ">\n",
-        "            <summary>", html.escape(name), " <small>", html.escape(key_name), "</small></summary>\n",
-        "            <pre tabindex=\"0\">./target/release/blasto fix examples/cart.blasto --remote ",
-        html.escape(flag), " --model MODEL_ID</pre>\n",
+        html.template("""            <summary>{{ name }} <small>{{ key_name }}</small></summary>
+            <pre tabindex="0">./target/release/blasto fix examples/cart.blasto --remote {{ flag }} --model MODEL_ID</pre>
+"""),
         "          </details>\n"
     ])
 }
@@ -360,16 +360,15 @@ fn downloads(version: str) -> str {
 }
 
 fn package_title(name: str, version: str) -> str {
-    text.join([
-        "          <summary>", html.escape(name), " <small>v",
-        html.escape(version), "</small></summary>\n"
-    ])
+    html.template("          <summary>{{ name }} <small>v{{ version }}</small></summary>\n")
 }
+
+test package_title("A&B", "1") == "          <summary>A&amp;B <small>v1</small></summary>\n"
 
 // The copy button and its command share one ID.
 fn commands(id: str, label: str, url: str, script: str, multiple: bool) -> str {
     let title = if url == "" {
-        text.join(["<span>", html.escape(label), "</span>"])
+        html.template("<span>{{ label }}</span>")
     } else {
         text.join(["<a href=\"", html.escape(url), "\">", html.escape(label), " ", external_arrow(), "</a>"])
     };

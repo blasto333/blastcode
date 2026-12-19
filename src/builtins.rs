@@ -30,6 +30,12 @@ const TABLE: &[Builtin] = &[
         inputs: &[None],
         result: Str,
     },
+    // The frontend compiles this literal directly so variables are type checked.
+    Builtin {
+        name: "html.template",
+        inputs: &[Some(Str)],
+        result: Str,
+    },
     Builtin {
         name: "html.escape",
         inputs: &[Some(Str)],

@@ -26,6 +26,13 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## HTML templates after 0.4.0
+
+Try `target/release/blasto examples/shops.blasto`. Two shops appear in a list. The compiler checks a [small set of tags](src/template_tag.rs), names and block structure at build time. [Templates](src/template.rs) use the existing HTML escaping rules. A name can only fill a text slot. A template produces an ordinary string, so the caller must still place it in an HTML text context. Keep attributes fixed. Dynamic URLs, scripts, styles, external files and raw substitutions are outside this version.
+
+- The [homepage](website/home.blasto) uses templates for package titles, step labels, provider summaries and command labels. Compare the complete page before and after changes on native and WASI. A template should need no interpreter or browser library.
+- Check the [tests](tests/cli.rs) for wrong names and types, literal values that resemble template instructions, both branches, scope and output limits. Template loops use the range loop allowance and trigger the same restrictions on AI repairs. Keep browser demos prebuilt.
+
 ## PHP imports and the homepage after 0.4.0
 
 [The PHP adapter](src/import_php.rs) uses the maintained Tree-sitter PHP grammar. The [shared import driver](src/import.rs) handles the input limit, syntax errors, function selection, dependencies, cycles and final compiler check. `--list` gives an estimate. Only a successful conversion produces checked source. We do not execute PHP during either operation.

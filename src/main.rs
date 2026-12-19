@@ -20,6 +20,8 @@ mod isolate;
 mod json;
 mod replay;
 mod suggest;
+mod template;
+mod template_tag;
 mod testing;
 // The CLI uses the budget parser. The rest runs inside generated servers.
 #[allow(dead_code)]
