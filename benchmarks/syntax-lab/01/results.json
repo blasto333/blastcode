@@ -1,0 +1,788 @@
+{
+  "schema": "blasto.syntax-lab.01.v1",
+  "protocol_sha256": "6eec36c0a69e42985df1969459ff3305581e9035017f6972e83ecba7de54a48a",
+  "model": {
+    "name": "qwen2.5-coder-1.5b-instruct",
+    "weights": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "runtime": "llama.cpp b8076",
+    "runtime_archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "context": 4096,
+    "threads": 4,
+    "parallel_slots": 1,
+    "gpu_layers": 0,
+    "seed": 42,
+    "temperature": 0,
+    "cache_prompt": false,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 384
+    }
+  },
+  "compiler_and_data_commit": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "evidence_sha256": {
+    "replies": "7b6094e2069ad1e30433cf10546749e7d256ec06086b802f0697b1da96868452"
+  },
+  "excluded": {
+    "training": {
+      "training_row": 496
+    },
+    "reading": {
+      "no_target_site": 198,
+      "other_print_shape": 49
+    },
+    "writing": {
+      "no_target_site": 243,
+      "other_print_shape": 67,
+      "no_reference_source": 40
+    }
+  },
+  "paired": {
+    "reading": {
+      "pairs": 17,
+      "attempted_pairs": 17,
+      "both_pass": 4,
+      "neither_pass": 12,
+      "gained": [],
+      "lost": [
+        "mixed-reading/tips"
+      ],
+      "exact_sign_p": 1.0,
+      "conditions": {
+        "baseline": {
+          "planned": 17,
+          "scored": 17,
+          "attempted": 17,
+          "completed": 16,
+          "successes": 5,
+          "compiled": 0,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 0,
+          "prompt_tokens": 7710,
+          "completion_tokens": 175,
+          "tokens_per_success": 1577.0,
+          "output_errors": {
+            "reading": {
+              "observed_outputs": 17,
+              "missing_spaces": 0,
+              "extra_lines": 1
+            }
+          }
+        },
+        "alternative": {
+          "planned": 17,
+          "scored": 17,
+          "attempted": 17,
+          "completed": 16,
+          "successes": 4,
+          "compiled": 0,
+          "raw_exact_repairs": 0,
+          "source_exact_repairs": 0,
+          "prompt_tokens": 7694,
+          "completion_tokens": 173,
+          "tokens_per_success": 1966.75,
+          "output_errors": {
+            "reading": {
+              "observed_outputs": 17,
+              "missing_spaces": 0,
+              "extra_lines": 1
+            }
+          }
+        }
+      },
+      "families": {
+        "two-labels": 1,
+        "lines-in-loop": 4,
+        "choice-and-label": 6,
+        "arithmetic-and-label": 3,
+        "transformed-text": 2,
+        "loop-accumulator": 1
+      }
+    }
+  },
+  "results": [
+    {
+      "skill": "reading",
+      "id": "cards-reading/postcard",
+      "condition": "baseline",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 436,
+      "completion_tokens": 7,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "cards-reading/postcard",
+      "condition": "alternative",
+      "family": "two-labels",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 435,
+      "completion_tokens": 7,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "cards-reading/photos",
+      "condition": "baseline",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 440,
+      "completion_tokens": 12,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 1
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "cards-reading/photos",
+      "condition": "alternative",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 439,
+      "completion_tokens": 12,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 1
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/lockerkey",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 456,
+      "completion_tokens": 8,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/lockerkey",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 455,
+      "completion_tokens": 8,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/cushions",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 466,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/cushions",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 465,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/mealprep",
+      "condition": "baseline",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 442,
+      "completion_tokens": 7,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/mealprep",
+      "condition": "alternative",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 441,
+      "completion_tokens": 7,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/drumroll",
+      "condition": "baseline",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": false,
+      "prompt_tokens": 435,
+      "completion_tokens": 64,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "compose-reading/drumroll",
+      "condition": "alternative",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": false,
+      "prompt_tokens": 434,
+      "completion_tokens": 64,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "focus-reading/locker",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 467,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "focus-reading/locker",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 466,
+      "completion_tokens": 7,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "focus-reading/flowers",
+      "condition": "baseline",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 450,
+      "completion_tokens": 3,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "focus-reading/flowers",
+      "condition": "alternative",
+      "family": "lines-in-loop",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 449,
+      "completion_tokens": 3,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/pancakes",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 465,
+      "completion_tokens": 13,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/pancakes",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 464,
+      "completion_tokens": 11,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/earbuds",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 452,
+      "completion_tokens": 5,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/earbuds",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 451,
+      "completion_tokens": 5,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/nursedesk",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 470,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "fresh-reading-v2/nursedesk",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 470,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "labels-reading/handle",
+      "condition": "baseline",
+      "family": "transformed-text",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 428,
+      "completion_tokens": 5,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "labels-reading/handle",
+      "condition": "alternative",
+      "family": "transformed-text",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 427,
+      "completion_tokens": 5,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "labels-reading/parcel",
+      "condition": "baseline",
+      "family": "transformed-text",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 431,
+      "completion_tokens": 4,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "labels-reading/parcel",
+      "condition": "alternative",
+      "family": "transformed-text",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 430,
+      "completion_tokens": 4,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/parcel",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 462,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/parcel",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 461,
+      "completion_tokens": 6,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/choir",
+      "condition": "baseline",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 489,
+      "completion_tokens": 12,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/choir",
+      "condition": "alternative",
+      "family": "arithmetic-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 489,
+      "completion_tokens": 12,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/rental",
+      "condition": "baseline",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 471,
+      "completion_tokens": 7,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/rental",
+      "condition": "alternative",
+      "family": "choice-and-label",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 470,
+      "completion_tokens": 7,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/tips",
+      "condition": "baseline",
+      "family": "loop-accumulator",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 450,
+      "completion_tokens": 4,
+      "success": true,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    },
+    {
+      "skill": "reading",
+      "id": "mixed-reading/tips",
+      "condition": "alternative",
+      "family": "loop-accumulator",
+      "gate_note": null,
+      "infrastructure_failed": false,
+      "attempted": true,
+      "completed": true,
+      "prompt_tokens": 448,
+      "completion_tokens": 3,
+      "success": false,
+      "output_errors": {
+        "reading": {
+          "observed_outputs": 1,
+          "missing_spaces": 0,
+          "extra_lines": 0
+        }
+      }
+    }
+  ],
+  "status": "Reading complete. Writing and repair inference and scoring pending."
+}
