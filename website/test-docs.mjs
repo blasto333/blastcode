@@ -34,7 +34,7 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
-for (const flag of ["--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers"]) {
+for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers"]) {
   assert.ok(asset("llms.txt").includes(flag), flag);
   assert.ok(asset("docs/cli.md").includes(flag), flag);
 }
@@ -44,6 +44,9 @@ for (const guide of ["change-review", "error-help", "example-tests"]) {
 assert.ok(asset("index.html").includes('href="/docs/#connect-ai-and-open-a-draft-pr"'));
 assert.ok(asset("docs/connect.md").includes("# Connect AI and open a draft PR\n"));
 assert.ok(asset("docs/connect.md").includes("--auto-pr OWNER/REPO"));
+assert.ok(asset("index.html").includes('href="/docs/#find-a-small-example-to-review"'));
+assert.ok(asset("docs/explore.md").startsWith("# Find a small example to review\n"));
+assert.ok(asset("docs/syntax.md").includes("## Add up a list of prices\n"));
 assert.ok(asset("llms.txt").includes("--configured"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
 assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));

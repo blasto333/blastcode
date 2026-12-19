@@ -50,6 +50,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 
 - Before editing, [find callers and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
 - [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
+- [Find a small counterexample](https://blasto.dev/docs/explore.md) with `blasto explore`. Supply `--against` to find where two answers differ. This runs trusted tests locally on two targets and leaves expected answers to you.
 - [Compare two files](https://blasto.dev/docs/change-review.md) with `target/release/blasto diff before.blasto after.blasto --only-body seats`. The check fails unless the only edit replaces the final expression of the `!pure` helper `seats`. Run the tests to check the answer.
 - [Describe a web API](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/web.blasto --openapi`. It prints OpenAPI 3.1 JSON without starting a server.
 - [Check Worker build tools](https://blasto.dev/docs/worker.md) with `target/release/blasto doctor --target=cloudflare-workers examples/web.blasto`. This checks routes and the Rust WebAssembly target without deploying anything.

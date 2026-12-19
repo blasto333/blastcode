@@ -54,7 +54,7 @@ fn main() {
 
 ### Fixed lists
 
-Each list holds 1 to 64 values of the same type. Use integers of the same type, strings or booleans. A file can use up to 1,024 items across all list literals. Lists stay local. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
+Each list holds 1 to 64 values of the same type. Use integers of the same type, strings or booleans. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
 
 Positions and lengths use `u32`. Check `i < len(prices)` before using a position from outside the program. An invalid position stops the calculation even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
 

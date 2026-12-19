@@ -14,6 +14,7 @@ const chapters = [
   ["error-help", "Read optional hint and docs fields for common errors after 0.4.0.", "../ERROR_HELP"],
   ["documentation", "Generate Markdown and JSON from /// comments. After 0.4.0, use doc --affected and doc --openapi."],
   ["example-tests", "Run literal examples from comments with test --doc after 0.4.0.", "../EXAMPLE_TESTS"],
+  ["explore", "Find small counterexamples or compare two solutions with explore --against after 0.4.0.", "../EXPLORE"],
   ["change-review", "Compare two files with diff --only-body after 0.4.0.", "../CHANGE_REVIEW"],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes in 0.3.0. Try a saved fix locally with --live-hotfix in a post-0.3.0 source checkout."],
