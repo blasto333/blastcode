@@ -65,6 +65,14 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 | Variable | `AZURE_CERTIFICATE_PROFILE` | Certificate profiles → active Public Trust profile → Name |
 | Secret | `AZURE_SIGNER_NAME` | Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
 
+## Test one signature without making a release
+
+Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Request approval to sign** unchecked. For a real signature test, check both boxes.
+
+The job builds and tests the exact commit, records the unsigned EXE hash and pauses at the protected environment for signing approval. Check the workflow commit, hash, profile, expected name and any Azure signing costs before approving. The real test signs and timestamps one Windows executable, verifies trust and the publisher, then removes the executable. Only the unsigned input is stored temporarily as a workflow artifact. GitHub job logs are public. The test does not sign an installer, upload signed files, create tags or publish releases.
+
+If login fails, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails, compare `AZURE_SIGNER_NAME` to the certificate’s common name. Keep the check enabled.
+
 ## Coordinated release
 
 Choose `github` or `all` in [Release Blasto](../release/README.md). The coordinated path builds the selected main commit, then awaits the configured signing approval on a publish run. Approving that job permits the workflow to publish the resulting signed downloads and create the tag. With `all`, the WinGet submission can proceed after verification. Review the configuration, source revision and certificate disclosure first.
