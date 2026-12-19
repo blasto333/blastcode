@@ -28,6 +28,8 @@ pub struct Function {
     pub signature: String,
     /// Byte range of the final expression, excluding let bindings and surrounding comments.
     pub body: std::ops::Range<usize>,
+    /// One-based generated Rust line for the final expression only.
+    pub rust_line: usize,
     pub line: usize,
     pub pure: bool,
 }
@@ -73,6 +75,17 @@ pub fn translate_tests(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Tests)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum FixProbe {
+    Detect,
+    Skip(usize),
+}
+
+/// Only fix may probe a checked panic or skip one confirmed crashing call.
+pub fn translate_fix(source: &str, probe: FixProbe) -> Result<Translation, Diagnostic> {
+    generate(source, Mode::Tests, Some(probe))
+}
+
 pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Documentation)
 }
@@ -108,6 +121,10 @@ enum Mode {
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
+    generate(source, mode, None)
+}
+
+fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Translation> {
     let mut parser = Parser::new(source, mode);
     let mut output = Translation::default();
     output.emit(1, "#![forbid(unsafe_code)]");
@@ -156,16 +173,35 @@ fn program(source: &str, mode: Mode) -> Parsed<Translation> {
             );
             output.emit(1, "}");
             output.emit(1, "fn main() {");
+            if probe == Some(FixProbe::Detect) {
+                for line in include_str!("arithmetic.rs.template").lines() {
+                    output.emit(1, line);
+                }
+            }
         } else {
             output.emit(1, "fn blasto_check_tests() {");
         }
         for (index, (got, want)) in comparisons.into_iter().enumerate() {
-            let check = if mode == Mode::Tests {
+            let line = output.tests[index].line;
+            if probe == Some(FixProbe::Detect) {
+                output.emit(
+                    line,
+                    &format!(
+                        "    BLASTO_CASE.store({index}, std::sync::atomic::Ordering::Relaxed);"
+                    ),
+                );
+            }
+            let check = if probe == Some(FixProbe::Skip(index)) {
+                // Preserve inference (for instance a u64 literal outside i32).
+                format!(
+                    "    blasto_report({index}, if false {{ {got} }} else {{ {want} }}, {want});"
+                )
+            } else if mode == Mode::Tests {
                 format!("    blasto_report({index}, {got}, {want});")
             } else {
                 format!("    let _ = ({got}) == ({want});")
             };
-            output.emit(output.tests[index].line, &check);
+            output.emit(line, &check);
         }
         output.emit(1, "}");
     }
@@ -512,6 +548,7 @@ impl<'a> Parser<'a> {
                     name: name.to_owned(),
                     signature: signature.to_owned(),
                     body: start..self.token_end,
+                    rust_line: output.lines.len() + 1,
                     line,
                     pure,
                 });

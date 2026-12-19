@@ -41,6 +41,29 @@ impl Drop for Work {
 }
 
 #[test]
+fn draft_pr_requires_hidden_tests_and_interactive_review() {
+    let work = Work::new();
+    let base = ["fix", "main.blasto", "--reply", "reply.json", "--pr"];
+    let mut args = base.to_vec();
+    let rejected = |args: &[&str], message: &str| {
+        let output = work.output(args);
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&[output.stdout, output.stderr].concat()).contains(message)
+        );
+    };
+    rejected(&base, "--pr requires --hidden-tests");
+    args.extend(["--hidden-tests", "extra.tests"]);
+    rejected(&args, "interactive terminal");
+    for flag in ["--apply", "--json", "--isolate"] {
+        let mut invalid = args.clone();
+        invalid.push(flag);
+        rejected(&invalid, "--pr requires --hidden-tests");
+    }
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 0);
+}
+
+#[test]
 fn fresh_project_build_run_and_rebuild() {
     let mut work = Work::new();
     work.ok(&["new", "project"]);
@@ -529,4 +552,136 @@ fn isolated_checks_cannot_go_online_or_edit_source() {
         assert!(!result.status.success());
         assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"isolation""#));
     }
+}
+
+#[test]
+fn model_choice_is_private_and_always_opt_in() {
+    let work = Work::new();
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .env("HOME", &work.0)
+            .env("USERPROFILE", &work.0)
+            .env("OPENAI_API_KEY", "fixture-key")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let file = work.0.join(".blasto/ai");
+    assert!(!run(&["fix", "--configured"]).status.success());
+    assert!(!file.exists());
+    for (name, model) in [
+        ("ollama", "qwen2.5-coder:7b"),
+        ("gemini", "gemini-demo"),
+        ("anthropic", "claude-demo"),
+        ("openai", "demo"),
+    ] {
+        let out = run(&["connect", "ai", name, model]);
+        assert!(out.status.success(), "{out:?}");
+        assert!(!String::from_utf8_lossy(&out.stdout).contains("fixture-key"));
+        assert_eq!(
+            fs::read_to_string(&file).unwrap(),
+            format!("{name}\n{model}\n")
+        );
+    }
+    for (name, model) in [
+        ("other", "demo"),
+        ("ollama", "demo:cloud"),
+        ("ollama", "http://invalid"),
+        ("openai", "sk-example"),
+        ("gemini", "AIzaExample"),
+        ("anthropic", "invalid\nkey"),
+    ] {
+        let out = run(&["connect", "ai", name, model]);
+        assert!(!out.status.success());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains(model));
+    }
+    assert_eq!(fs::read_to_string(&file).unwrap(), "openai\ndemo\n");
+    assert!(String::from_utf8_lossy(&run(&["fix"]).stderr).contains("--model"));
+    for flags in [
+        &["--model", "demo"][..],
+        &["--remote", "openai"],
+        &["--provider", "ollama"],
+        &["--isolate"],
+        &["--port", "1234"],
+        &["--reply", "response.json"],
+        &["--configured"],
+    ] {
+        let mut args = vec!["fix", "--configured"];
+        args.extend(flags);
+        let out = run(&args);
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("--configured"));
+    }
+    assert!(!run(&["replay", "--configured"]).status.success());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{symlink, PermissionsExt};
+        assert_eq!(
+            fs::metadata(&file).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+        assert_eq!(
+            fs::metadata(file.parent().unwrap())
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o700
+        );
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        let invalid = run(&["fix", "--configured"]);
+        assert!(String::from_utf8_lossy(&invalid.stderr).contains("only you"));
+        let target = work.0.join("other");
+        fs::rename(&file, &target).unwrap();
+        symlink(&target, &file).unwrap();
+        assert!(!run(&["connect", "ai", "ollama", "demo"]).status.success());
+        assert_eq!(fs::read_to_string(target).unwrap(), "openai\ndemo\n");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn github_status_hides_credentials_and_login_needs_a_terminal() {
+    use std::os::unix::fs::PermissionsExt;
+    let work = Work::new();
+    let gh = work.0.join("gh");
+    fs::write(
+        &gh,
+        r#"#!/bin/sh
+echo "$*" >> calls
+echo private-status-output >&2
+echo private-status-output
+[ "$*" = "auth status --hostname github.com" ] || exit 11
+[ -z "$GH_TOKEN$GITHUB_TOKEN$OPENAI_API_KEY$BLASTO_REMOTE_KEY$GH_DEBUG" ] || exit 12
+[ -f logged-in ]
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&gh, fs::Permissions::from_mode(0o700)).unwrap();
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .env("PATH", &work.0)
+            .env("GH_TOKEN", "fixture")
+            .env("GITHUB_TOKEN", "fixture")
+            .env("OPENAI_API_KEY", "fixture")
+            .env("BLASTO_REMOTE_KEY", "fixture")
+            .env("GH_DEBUG", "api")
+            .args(["connect", "github"])
+            .output()
+            .unwrap()
+    };
+    let out = run();
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("terminal"));
+    fs::write(work.0.join("logged-in"), "").unwrap();
+    let out = run();
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("private-status-output"));
+    assert_eq!(
+        fs::read_to_string(work.0.join("calls")).unwrap(),
+        "auth status --hostname github.com\n".repeat(2)
+    );
 }

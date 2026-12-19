@@ -74,6 +74,23 @@ impl<'a> Suite<'a> {
         };
         // Reject wrong input and output types before contacting a provider.
         let combined = suite.combined(source)?;
+        if opt.pr {
+            // A second copy of a public case adds no extra coverage.
+            let compact = |expr: &str| expr.split_whitespace().collect::<String>();
+            let public: std::collections::HashSet<_> =
+                program.tests.iter().map(|t| compact(&t.expr)).collect();
+            if combined
+                .tests
+                .iter()
+                .skip(program.tests.len())
+                .all(|t| public.contains(&compact(&t.expr)))
+            {
+                return Err(Failure::new(
+                    "hidden_tests",
+                    "--pr needs at least one separate input",
+                ));
+            }
+        }
         let scratch = Scratch::new(&std::env::temp_dir())?;
         compile(&scratch, &combined, &Options::default(), true).map_err(|_| invalid())?;
         Ok(suite)

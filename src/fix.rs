@@ -1,12 +1,14 @@
 //! One bounded suggestion. The same checks protect saved, local and hosted replies.
 use crate::backend::{quoted, Failure, Scratch};
 use crate::hidden::Suite;
-use crate::replay::{candidate, cross_check, failure_json, proposal, verify_results};
-use crate::{frontend, testing, Options};
+use crate::replay::{candidate, failure_json, proposal, verify_results};
+use crate::{draft, frontend, testing, Options};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
 use std::process::{ExitCode, Stdio};
+
+mod arithmetic;
 
 pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Result<String, Failure> {
     if request.len() > 65536 {
@@ -111,11 +113,14 @@ fn apply(path: &Path, before: &str, after: &str, hidden: &Suite<'_>) -> Result<(
 }
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
+    if opt.pr {
+        draft::check_local(opt)?;
+    }
     let source = fs::read_to_string(&opt.source)?;
-    let program = frontend::translate_tests(&source)?;
+    let program = frontend::translate_fix(&source, frontend::FixProbe::Detect)?;
     let hidden = Suite::load(opt, &source, &program)?;
     let extra = hidden.json();
-    let baseline = cross_check(&program)?;
+    let (baseline, crash) = arithmetic::baseline(&source, &program, opt.function.as_deref())?;
     let tests = baseline.len();
     let Some((case, result)) = program
         .tests
@@ -135,6 +140,12 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         }
         return Ok(ExitCode::SUCCESS);
     };
+    if opt.auto_pr.is_some() && crash.is_none() {
+        return Err(Failure::new(
+            "draft",
+            "--auto-pr requires one reproduced arithmetic crash",
+        ));
+    }
     let mut helpers = program
         .functions
         .iter()
@@ -148,23 +159,30 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let original = &source[function.body.clone()];
     // Only share a direct example of the chosen helper. An unrelated
     // failure elsewhere in the program may contain sensitive inputs.
-    let (case, result) = if opt.remote.is_some() {
+    let (case, result) = if let Some(index) = crash {
+        (&program.tests[index], &baseline[index])
+    } else if opt.remote.is_some() || opt.pr {
         if frontend::validate_replacement(original).is_err() {
             return Err(Failure::new(
                 "scope",
-                "hosted fixes require one simple expression without inline comments",
+                "hosted and PR fixes require one simple expression without inline comments",
             ));
         }
         program.tests.iter().zip(&baseline).find(|(test, result)| {
             !result.passed && crate::generation::direct_call(&test.expr, &function.name)
                 && crate::generation::after_literal(&test.want) == Some("")
-        }).ok_or_else(|| Failure::new("scope", "a hosted fix needs a failing direct test with literal inputs and expected result"))?
+        }).ok_or_else(|| Failure::new("scope", "hosted and PR fixes need a failing direct test with literal inputs and expected result"))?
     } else {
         (case, result)
     };
     let id = format!("{}.body", function.name);
     let (rev, edit) = proposal(&source, &id, opt.reply.as_deref())?;
-    if !opt.json {
+    let checkout = if opt.pr {
+        Some(draft::Checkout::inspect(opt, &rev, original)?)
+    } else {
+        None
+    };
+    if !opt.json && !opt.pr {
         println!(
             "{} returned {}. Expected {}.",
             case.expr, result.got, result.want
@@ -208,12 +226,26 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     after.replace_range(function.body.clone(), &edit);
     hidden.verify(&after)?;
     current(&opt.source, &source)?;
+    if let Some(checkout) = checkout {
+        hidden.report();
+        println!("All {tests} tests passed on native and WebAssembly.");
+        checkout.review(function, original, &edit, &after, &hidden)?;
+        return Ok(ExitCode::SUCCESS);
+    }
     if opt.apply {
         apply(&opt.source, &source, &after, &hidden)?;
     }
     if opt.json {
+        let crash = crash
+            .map(|index| {
+                format!(
+                    r#","crash":{}"#,
+                    failure_json(&program.tests[index], &baseline[index])
+                )
+            })
+            .unwrap_or_default();
         println!(
-            r#"{{"ok":true,"status":"verified","id":{},"rev":{},"expression":{},"replace":{},"tests":{tests}{extra},"targets":["native","wasm32-wasip1"],"model_called":{},"applied":{}}}"#,
+            r#"{{"ok":true,"status":"verified","id":{},"rev":{},"expression":{},"replace":{},"tests":{tests}{extra}{crash},"targets":["native","wasm32-wasip1"],"model_called":{},"applied":{}}}"#,
             quoted(&id),
             quoted(&rev),
             quoted(original),

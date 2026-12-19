@@ -4,7 +4,7 @@ use crate::frontend::Translation;
 use crate::Options;
 use std::env;
 use std::io::Read;
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -45,6 +45,21 @@ pub(crate) fn clear_env(cmd: &mut Command) {
 }
 
 pub fn run(code: &Translation, opt: &Options) -> Result<Vec<TestResult>, Failure> {
+    let output = run_process(code, opt)?;
+    if !output.status.success() {
+        let err = &output.stderr;
+        let detail = String::from_utf8_lossy(&err[..err.len().min(2048)]);
+        let mut message = format!("test process failed ({})", output.status);
+        if !detail.trim().is_empty() {
+            message.push_str(": ");
+            message.push_str(detail.trim());
+        }
+        return Err(Failure::new("runtime", message));
+    }
+    records(&output.stdout, code.tests.len())
+}
+
+pub(crate) fn run_process(code: &Translation, opt: &Options) -> Result<Output, Failure> {
     if code.tests.is_empty() {
         return Err(Failure::new("no_tests", "no test cases found"));
     }
@@ -72,8 +87,7 @@ pub fn run(code: &Translation, opt: &Options) -> Result<Vec<TestResult>, Failure
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let output = execute(&mut cmd)?;
-    records(&output, code.tests.len())
+    execute(&mut cmd)
 }
 
 // Drain both pipes concurrently so a full stderr cannot stall stdout or vice versa.
@@ -92,7 +106,7 @@ pub(crate) fn read_limited(pipe: impl Read) -> Result<Vec<u8>, Failure> {
     Ok(bytes)
 }
 
-fn execute(cmd: &mut Command) -> Result<Vec<u8>, Failure> {
+fn execute(cmd: &mut Command) -> Result<Output, Failure> {
     let mut child = cmd
         .spawn()
         .map_err(|e| Failure::io(&format!("cannot start tests: {e}")))?;
@@ -114,21 +128,14 @@ fn execute(cmd: &mut Command) -> Result<Vec<u8>, Failure> {
         return Err(failure);
     };
     let reader_failed = |_| Failure::io("error collecting test output");
-    let out = stdout.join().map_err(reader_failed)??;
-    let err = stderr.join().map_err(reader_failed)??;
-    if !status.success() {
-        let detail = String::from_utf8_lossy(&err[..err.len().min(2048)]);
-        let mut message = format!("test process failed ({status})");
-        if !detail.trim().is_empty() {
-            message.push_str(": ");
-            message.push_str(detail.trim());
-        }
-        return Err(Failure::new("runtime", message));
-    }
-    Ok(out)
+    Ok(Output {
+        status,
+        stdout: stdout.join().map_err(reader_failed)??,
+        stderr: stderr.join().map_err(reader_failed)??,
+    })
 }
 
-fn records(bytes: &[u8], count: usize) -> Result<Vec<TestResult>, Failure> {
+pub(crate) fn records(bytes: &[u8], count: usize) -> Result<Vec<TestResult>, Failure> {
     let malformed = || Failure::io("malformed test output");
     let text = std::str::from_utf8(bytes).map_err(|_| malformed())?;
     let mut results = Vec::new();

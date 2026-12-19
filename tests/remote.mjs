@@ -2,7 +2,8 @@
 // Only the ordinary revision and WASI helpers can invoke the real Node binary.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -23,6 +24,11 @@ function shim() {
       record('unexpected Node invocation')
       process.exit(125)
     }
+    if (wasi && fs.existsSync(__dirname + '/broken-wasi')) {
+      process.stderr.write('PRIVATE invalid marker\n')
+      process.exitCode = 74
+      return
+    }
     const child = require('node:child_process').spawnSync(process.execPath, args, { stdio: 'inherit' })
     process.exitCode = child.status ?? 125
     return
@@ -39,6 +45,10 @@ function shim() {
     const evidence = JSON.parse(body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text)
     if (evidence.expression === '?body') {
       if (evidence.examples?.length !== 3) record('unexpected public examples')
+    } else if (evidence.expression === 'price / quantity') {
+      const { expr, got, want } = evidence.failure
+      if (expr !== 'total(5, 0)' || got !== 'runtime error: division by zero' || want !== '0' ||
+          /input\.rs|wasm\.|panicked|BLASTO_ARITHMETIC|backtrace/.test(options.body)) record('wrong crash evidence')
     } else if (evidence.failure?.expr !== 'total(5, 3)') record('wrong failure')
     if (fs.existsSync(__dirname + '/deny')) return new Response('PRIVATE ' + key, { status: 401 })
     const text = JSON.stringify({ replace: 'price * quantity' })
@@ -73,6 +83,10 @@ function run(args, { failure, call, missing } = {}) {
   for (const name of ['RUSTUP_HOME', 'CARGO_HOME', 'RUSTUP_TOOLCHAIN']) {
     if (process.env[name]) env[name] = process.env[name]
   }
+  if (args.includes('--configured')) {
+    env.RUSTUP_HOME ??= join(env.HOME, '.rustup')
+    env.HOME = cwd
+  }
   if (missing) delete env[missing]
   writeFileSync(events, '')
   const result = spawnSync(cli, [...args, '--json'], {
@@ -88,6 +102,62 @@ function run(args, { failure, call, missing } = {}) {
   return json
 }
 
+function checkArithmetic(path, hosted) {
+  // A crash after a normal failure must be independently reproduced.
+  const broken = cart.replace('price + quantity', 'price / quantity')
+  writeFileSync(path, broken)
+  const result = run(hosted, { call: 'openai' })
+  assert.deepEqual(result.crash, {
+    line: 9, expr: 'total(5, 0)', got: 'runtime error: division by zero', want: '0'
+  })
+  assert.equal(result.hidden_tests, 1)
+  assert.equal(readFileSync(path, 'utf8'), broken)
+  const badRunner = join(cwd, 'broken-wasi')
+  writeFileSync(badRunner, '')
+  run(hosted, { failure: 'runtime' })
+  rmSync(badRunner)
+  // Reject an indirect crash, a changed oracle, an uneditable let, another
+  // crashing test and a failed checked cast, all before a provider request.
+  for (const bad of [
+    broken.replace('total(n, 2)', 'total(n, 0)'),
+    broken.replace('total(5, 0) == 0', 'total(5, 0) == 2 - 2'),
+    broken.replace('price / quantity', 'let x = price / quantity; x'),
+    broken + '\ntest total(8, 0) == 0',
+    broken.replace('price / quantity', 'u32(i64(quantity) - i64(price))')
+  ]) {
+    writeFileSync(path, bad)
+    run(hosted, { failure: 'runtime' })
+  }
+  writeFileSync(path, broken.replace('price / quantity', 'price / unknown'))
+  run(['fix', 'cart.blasto', '--function', 'total', ...remote('openai')], { failure: 'compile' })
+
+  // A saved offline proposal still needs every test and the original answers.
+  const reply = join(cwd, 'saved.json')
+  function saved(program, replace, failure) {
+    writeFileSync(path, program)
+    const rev = createHash('sha256').update(program).digest('hex')
+    writeFileSync(reply, JSON.stringify({ id: 'total.body', rev, replace }))
+    const check = run([...fix, '--reply', reply, '--apply'], { failure })
+    if (failure) {
+      assert.equal(readFileSync(path, 'utf8'), program)
+      assert.equal(existsSync(path + '.bak'), false)
+    }
+    return check
+  }
+  const small = example('cart.blasto').replace('price + quantity', 'price / quantity')
+  saved(small, 'quantity * (price % 10)', 'hidden_regression')
+  saved(small, 'price / quantity', 'runtime')
+  saved(small + '\ntest total(5, 3) == total(5, 3)', 'price * quantity', 'regression')
+  const underflow = small.replace('price / quantity', 'price - quantity')
+    .replace('test total(5, 3) == 15', 'test total(3, 5) == 15')
+  const verified = saved(underflow, 'price * quantity')
+  assert.equal(verified.crash.got, 'runtime error: subtraction overflow')
+  assert.equal(verified.model_called, false)
+  assert.equal(verified.applied, true)
+  assert.equal(readFileSync(path, 'utf8'), underflow.replace('price - quantity', 'price * quantity'))
+  assert.equal(readFileSync(path + '.bak', 'utf8'), underflow)
+}
+
 try {
   writeFileSync(join(cwd, 'node'), '#!' + process.execPath + '\n(' + shim.toString() + ')()\n', { mode: 0o700 })
   const path = join(cwd, 'cart.blasto')
@@ -97,6 +167,12 @@ try {
     writeFileSync(join(cwd, name + '.tests'), 'test ' + fn + '(906137, 2) == 1812274\n')
   }
   for (const [provider, command] of [['openai', fix], ['anthropic', generate], ['gemini', fix]]) {
+    const setup = spawnSync(cli, ['connect', 'ai', provider, 'demo'], {
+      cwd, env: { HOME: cwd, ...keys }, encoding: 'utf8'
+    })
+    assert.equal(setup.status, 0, setup.stderr)
+    assert.equal(readFileSync(join(cwd, '.blasto', 'ai'), 'utf8'), provider + '\ndemo\n')
+    assert.equal(run([...command, '--configured'], { call: provider }).applied, false)
     const json = run([...command, ...remote(provider)], { call: provider })
     assert.equal(json.replace, 'price * quantity')
     assert.equal(json.hidden_tests, 1)
@@ -106,6 +182,8 @@ try {
   assert.equal(readFileSync(path, 'utf8'), cart)
   assert.equal(readFileSync(join(cwd, 'quote.blasto'), 'utf8'), quote)
   const hosted = [...fix, ...remote('openai')]
+  checkArithmetic(path, hosted)
+  writeFileSync(path, cart)
   run(hosted, { missing: 'OPENAI_API_KEY', failure: 'model' })
   for (const extra of [['--isolate'], ['--provider', 'openai'], ['--port', '1234'],
     ['--reply', 'saved.json'], ['--remote', 'gemini']]) run([...hosted, ...extra], { failure: 'usage' })

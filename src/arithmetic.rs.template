@@ -1,0 +1,18 @@
+    static BLASTO_CASE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
+    std::panic::set_hook(Box::new(|panic| {
+        let Some(at) = panic.location().filter(|at| at.file() == "input.rs") else { return };
+        let code = match panic.payload().downcast_ref::<&str>().copied() {
+            Some("attempt to divide by zero") => "divide",
+            Some("attempt to calculate the remainder with a divisor of zero") => "remainder",
+            Some("attempt to add with overflow") => "add",
+            Some("attempt to subtract with overflow") => "subtract",
+            Some("attempt to multiply with overflow") => "multiply",
+            Some("attempt to divide with overflow") => "divide_overflow",
+            Some("attempt to calculate the remainder with overflow") => "remainder_overflow",
+            Some("attempt to negate with overflow") => "negate",
+            _ => return,
+        };
+        let index = BLASTO_CASE.load(std::sync::atomic::Ordering::Relaxed);
+        eprintln!("BLASTO_ARITHMETIC\t{index}\t{}\t{code}", at.line());
+        std::process::exit(74);
+    }));
