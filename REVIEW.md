@@ -2,10 +2,6 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
-## Test TypeScript-style Blasto separately
-
-The [opt-in frontend](experiments/typescript-blasto/) uses the TypeScript parser to translate a subset into checked Blasto. Only the experimental CLI accepts this spelling. The default language, website and packages are unchanged. The [study](experiments/typescript-blasto/study/) freezes six local models and 32 new tasks per skill. All 288 reference programs passed on native Linux and WASI. All 96 one-line defects compiled and failed at least one case. Compare more varied programs and unrestricted debugging before drawing conclusions about a language change.
-
 ## Find a function across Blasto files
 
 The [project map](docs/language/documentation.md#find-a-function-in-a-project) is an offline preview after 0.4.0. The shopping example finds `grocery` in `list.blasto`, its callers `item` and `main`, and tests on lines 13 and 14. Calls stay within the file. Only an explicit request for a single match returns its code or owner-maintained notes. The private cache stores declaration details. It never supplies paths to open. Each lookup reads local source bytes again and reuses unchanged entries. The map has no effect on model requests or `fix`.
@@ -13,6 +9,10 @@ The [project map](docs/language/documentation.md#find-a-function-in-a-project) i
 For a file-only agent, `map --save` creates a portable [shopping example](examples/shopping/blasto-map.json). `map --check` compares the snapshot to a fresh parse. Five export tests cover stale bodies, unchanged lookups, isolation from user caches, incomplete scans, edited files and symbolic links. Both commands ignore the private cache. The local Linux run passed all 264 Rust tests, 12 syntax checks and 52 documented programs. The saved map guide fit both phone and desktop layouts. The cache sets Unix permissions only on Unix so the Windows build can also treat warnings as errors.
 
 The eight lookup tests cover equal-size edits with preserved timestamps, deleted files, broken caches, duplicate names, isolation between files, symlinks, terminal escapes and notes. On Linux the [lookup benchmark](benchmarks/project-map.py) took median times of 6.09 ms with an empty map, 3.45 ms unchanged and 4.81 ms after a sibling edit. That run used 100 tiny files and nine samples per condition while another job was active. It includes command startup with warm OS caches. Repeat on larger applications before estimating savings. The site guide and offline agent index describe the same preview. Packages and the live site are unchanged.
+
+## Test TypeScript-style Blasto separately
+
+The [opt-in frontend](experiments/typescript-blasto/) uses the TypeScript parser to translate a subset into checked Blasto. Only the experimental CLI accepts this spelling. The default language, website and packages are unchanged. The [study](experiments/typescript-blasto/study/) freezes six local models and 32 new tasks per skill. All 288 reference programs passed on native Linux and WASI. All 96 one-line defects compiled and failed at least one case. Compare more varied programs and unrestricted debugging before drawing conclusions about a language change.
 
 ## Remove one prefix or suffix
 
