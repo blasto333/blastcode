@@ -75,6 +75,14 @@ Use a UTF-8 file up to 16 KiB with direct tests of the selected helper. Each inp
 - A model can see a failing public example. To keep a rule local, put it in your `--hidden-tests` file. The public and private ranges together can create up to 256 cases. Only a failure in the program’s public tests can start a model request.
 - A saved reply must match the exact source. Adding a rule to the program changes that revision. Keep the original cart example unchanged to try its saved reply.
 
+## Check the cart with Rattle
+
+A mug costs $5. Buy none and you owe $0. Buy one and you owe $5. Would those answers still make sense at every other price?
+
+The [GitHub Action](https://github.com/blasto333/blasto/actions/workflows/rattle.yml) uses AnTT, the proof checker from [Rattle](https://github.com/anthropics/rattle/tree/main/antt). It proves these two rules for every nonnegative whole-number price in a small math model. We deliberately try addition in place of multiplication and require the proof to fail.
+
+The workflow also checks that [the Blasto cart](https://github.com/blasto333/blasto/blob/main/examples/empty-cart.blasto) and the Rust code Blasto generates use multiplication. It runs 41 examples each on Linux and WebAssembly. Those tests can catch mistakes in the compiler. The proof only covers the math model. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle).
+
 ## Fix a bug with a local model
 
 Start [Ollama](https://ollama.com/) with a model you have installed locally. This example uses `qwen2.5-coder:7b`. Substitute your local model name if needed.

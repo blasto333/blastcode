@@ -81,6 +81,7 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 .comparison .comparison-lead{font-size:clamp(18px,1.55vw,21px)}
 .comparison strong,.comparison th{color:var(--ink)}
 .comparison p a{text-decoration:underline;text-underline-offset:4px}
+.comparison p+p{margin-top:12px}
 .comparison .textlink{display:inline-block;margin-top:10px}
 .comparison table{width:100%;margin:22px 0 26px;border-collapse:collapse;text-align:left;color:var(--muted)}
 .comparison th,.comparison td{vertical-align:top;padding:15px 20px;border-bottom:1px solid var(--line)}

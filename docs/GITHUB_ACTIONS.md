@@ -11,6 +11,12 @@ Blasto checks five working examples on Linux and in WebAssembly. The summary sho
 
 Only the `blasto333` account can run these jobs. GitHub may show the button to other users with write access. The workflow checks both the original actor and the user who requested a rerun. It skips other users, branches, tags and repositories. Normal PR checks still run independently.
 
+## Verify the cart with Rattle
+
+Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the proof or its workflow reach protected `main`.
+
+Read the summary for two results. AnTT checks the [mathematical model](../verification/rattle/Cart.antt) for empty carts and single items. Blasto runs 41 cases on each target. [The verification guide](../verification/rattle/) explains what a failure means. Pull requests run the quick execution checks in the Linux build. They never start the full proof job.
+
 ## From CI to a reviewed fix
 
 Pull requests and pushes to `main` run the five examples as a separate step in the Linux build. That step checks native and WebAssembly results without a model. A failing pull request shows the failed checks. On `main`, a failed calculation in `seats`, `checkout` or `price` can also show a link to the owner’s manual workflow. The link sends no code or logs.

@@ -34,6 +34,14 @@ The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#ratt
 
 The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
 
+## A proof check for two cart rules
+
+The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a fixed [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt). It runs on relevant pushes to protected `main` or an owner dispatch. It can read the public code and has no signing, publishing or model access. The [quick checks](verification/rattle/check.py) also run in Linux PR builds.
+
+Locally, AnTT checked [both theorems](verification/rattle/Cart.antt). The second checker reported no axioms for either one. Replacing multiplication with addition in a separate copy caused both theorems to fail. Blasto ran 41 calls per target including prices 0 and 4,294,967,295. Native and WASI gave the expected answers. Negative checks rejected a changed operator, a missing price, a mismatched Rust function, a different statement, a changed model and an unfinished proof. The exact-source and emitted-function checks are deliberately narrow. Changing the helper requires reviewing the model again.
+
+[AnTT](https://github.com/anthropics/rattle/tree/main/antt) fits on a standard Linux runner. A full Rattle bootstrap calls for 32 GiB of memory. We rely on the pinned research checker and its dependencies. This proof does not verify the Blasto compiler, machine code, WebAssembly or all possible quantities. Next, connect a typed expression to a proof automatically and check overflow separately.
+
 ## A rule that stays in place during a repair
 
 In the source preview after 0.4.0, run `target/release/blasto test examples/empty-cart.blasto`. Two $2 mugs cost $4. Adding the numbers also gives $4. The [empty-cart rule](docs/language/syntax.md#test-a-rule-across-several-prices) catches that mistake. It checks every whole-dollar price from $0 through $15.
