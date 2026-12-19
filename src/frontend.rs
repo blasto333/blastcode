@@ -489,6 +489,14 @@ impl<'a> Parser<'a> {
     fn function(&mut self, output: &mut Translation) -> Parsed<()> {
         let description = (self.mode == Mode::Documentation)
             .then(|| self.description(self.offset(), self.line()));
+        if self.mode == Mode::Server
+            && matches!(
+                self.rest.split(|c| !ident_char(c)).next(),
+                Some("import" | "use" | "extern")
+            )
+        {
+            return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
+        }
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
             if output.routes.iter().any(|other| other.path == route.path) {

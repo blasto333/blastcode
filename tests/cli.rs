@@ -375,6 +375,105 @@ fn doctor_reports_a_missing_rust_compiler() {
 }
 
 #[test]
+fn worker_doctor_requires_a_target_and_explicit_source() {
+    let work = Work::new();
+    let target = "--target=cloudflare-workers";
+    for args in [
+        vec![target],
+        vec!["hello.blasto"],
+        vec![target, "hello.php"],
+        vec![target, "hello.blasto", "--release"],
+        vec![target, "hello.blasto", target],
+        vec!["--target=unknown", "hello.blasto"],
+        vec![target, "hello.blasto", "--json"],
+    ] {
+        let result = work.output(&[&["doctor", "--json"][..], &args].concat());
+        assert!(!result.status.success() && result.stderr.is_empty());
+        assert!(
+            String::from_utf8_lossy(&result.stdout).starts_with(r#"{"ok":false,"code":"usage""#)
+        );
+    }
+}
+
+#[test]
+fn worker_doctor_reports_source_and_toolchain_problems_without_a_build() {
+    let work = Work::new();
+    let check = |source: &str, code: &str, hint: &str| {
+        fs::write(work.0.join("app.blasto"), source).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .env("PATH", &work.0)
+            .args([
+                "doctor",
+                "--target=cloudflare-workers",
+                "app.blasto",
+                "--json",
+            ])
+            .output()
+            .unwrap();
+        let out = String::from_utf8_lossy(&result.stdout);
+        assert!(!result.status.success() && result.stderr.is_empty());
+        assert!(
+            out.starts_with(&format!(
+                r#"{{"ok":false,"code":"{code}","file":"app.blasto""#
+            )),
+            "{out}"
+        );
+        assert!(out.contains(hint), "{out}");
+        assert_eq!(
+            fs::read_to_string(work.0.join("app.blasto")).unwrap(),
+            source
+        );
+        assert!(!work.0.join("target").exists());
+    };
+    check("fn main() {}", "route", "no @GET routes");
+    check("import curl\nfn main() {}", "parse", "no package imports");
+    check(
+        r#"@POST "/" fn hello() -> str !pure { "hi" } fn main() {}"#,
+        "parse",
+        "@GET",
+    );
+    check(
+        r#"@GET "/" fn a(n: str) -> str !pure { n } fn main() {}"#,
+        "parse",
+        "query parameters",
+    );
+    check(
+        r#"@GET "/" fn a() -> bool !pure { true } fn main() {}"#,
+        "parse",
+        "handlers must return",
+    );
+    check(
+        r#"@GET "/" fn a() -> u8 { 1 } fn main() {}"#,
+        "parse",
+        "!pure",
+    );
+    let app = include_str!("../examples/web.blasto");
+    check(app, "toolchain", "rustc");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let compiler = work.0.join("rustc");
+        // Keep these checks deterministic on hosts with and without WASI.
+        for (version, hint) in [
+            ("1.87.0", "require Rust 1.88+"),
+            ("1.88.0", "rustup target add wasm32-wasip1"),
+        ] {
+            let mock = format!(
+                r#"#!/bin/sh
+[ "$RUSTUP_AUTO_INSTALL" = "0" ] || exit 1
+[ "$1" = "--version" ] || exit 1
+echo "rustc {version}"
+"#
+            );
+            fs::write(&compiler, mock).unwrap();
+            fs::set_permissions(&compiler, fs::Permissions::from_mode(0o700)).unwrap();
+            check(app, "toolchain", hint);
+        }
+    }
+}
+
+#[test]
 fn accepts_only_blasto_and_protects_existing_sources() {
     let work = Work::new();
     let sample = include_str!("../examples/hello.blasto");

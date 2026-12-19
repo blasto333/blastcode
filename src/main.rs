@@ -38,6 +38,7 @@ Usage:
   blasto connect ai <provider> <model>    Save a model name without calling it
   blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]
   blasto doctor                            Check the native compiler and linker
+  blasto doctor --target=cloudflare-workers <file.blasto> [--json]
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
@@ -143,6 +144,10 @@ impl Options {
                     "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests",
                     "--json",
                 ) => opt.json = true,
+                ("doctor", "--json") if !opt.json => opt.json = true,
+                ("doctor", "--target=cloudflare-workers") if matches!(opt.emit, Emit::Bin) => {
+                    opt.emit = Emit::Worker;
+                }
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
                 ("run", "--") => {
                     opt.program_args.extend(args);
@@ -255,6 +260,11 @@ impl Options {
                     ))
                 }
             }
+        }
+        if command == "doctor" && (source.is_none() || !matches!(opt.emit, Emit::Worker)) {
+            return Err(
+                "usage: blasto doctor --target=cloudflare-workers <file.blasto> [--json]".into(),
+            );
         }
         if command == "suggest-tests" && source.is_none() {
             return Err("specify a .blasto file".into());
@@ -438,7 +448,7 @@ fn cli() -> Result<ExitCode, String> {
             #[cfg(not(unix))]
             return Err("alerts require a private Unix queue".into());
         }
-        "doctor" => {
+        "doctor" if args.peek().is_none() => {
             println!("{VERSION} ({}-{})", env::consts::OS, env::consts::ARCH);
             println!(
                 "executable: {}",
@@ -485,11 +495,18 @@ fn cli() -> Result<ExitCode, String> {
             new_project(Path::new(&path))?;
         }
         "check" | "doc" | "build" | "run" | "test" | "replay" | "generate" | "fix" | "serve"
-        | "suggest-tests" => {
+        | "suggest-tests" | "doctor" => {
             let args: Vec<_> = args.collect();
             let json = matches!(
                 command.as_str(),
-                "check" | "doc" | "test" | "replay" | "generate" | "fix" | "suggest-tests"
+                "doctor"
+                    | "check"
+                    | "doc"
+                    | "test"
+                    | "replay"
+                    | "generate"
+                    | "fix"
+                    | "suggest-tests"
             ) && args.iter().any(|arg| arg == "--json");
             let opt = match Options::parse(&command, args.into_iter()) {
                 Ok(opt) => opt,
@@ -523,6 +540,7 @@ fn convert_php(file: &Path) -> Result<String, backend::Failure> {
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     let result = match command {
         _ if opt.isolate => isolate::execute(command, opt),
+        "doctor" => worker::doctor(opt),
         "fix" => fix::execute(opt),
         "generate" => generation::execute(opt),
         "suggest-tests" => suggest::execute(opt),

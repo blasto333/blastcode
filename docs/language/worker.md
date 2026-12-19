@@ -21,6 +21,22 @@ Open `http://127.0.0.1:8844/`. You should see this response.
 
 Press Ctrl+C to stop the server. The build creates a new folder. Choose a different output name if it already exists. Only the last command starts Wrangler. It may download tools on the first run.
 
+## Check before building
+
+**Source preview after 0.4.0.** From a current checkout, check whether your file and local tools are ready. The greeting example should list `GET /` and `GET /price`.
+
+```sh
+target/release/blasto doctor --target=cloudflare-workers examples/web.blasto
+```
+
+The check links a built-in greeting in a temporary folder, then type-checks your file for WebAssembly. It runs no application code or tests, downloads nothing and leaves no Worker folder. Plain `blasto doctor` still checks native builds. Node.js and Wrangler are only needed to start the local Worker.
+
+- Add `--json` for agents. Require exit status zero and `ok: true`. The `blasto.doctor.v1` result includes the target and the same routes as `routes.json`. On failure, read `code`, `message` and any source location.
+- If the target is missing, run `rustup target add wasm32-wasip1` and check again.
+- Use at least one `@GET` route on a `!pure` helper. Inputs can be `u8`, `u16` or `u32`. A result can be one of those types or `str`. Keep native packages such as libcurl in the host application. Blasto cannot import packages yet.
+
+This check covers local build requirements. Test the compiled Worker separately for request handling and Cloudflare limits.
+
 ## Use a shopping cart instead
 
 [The cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) uses a function imported from PHP. Three $5 items cost $15. Run it on your computer first.
