@@ -8,7 +8,13 @@ Apache or Nginx serves the page. It sends just the price request to a Blasto pro
 
 ## Start Blasto
 
-[Build the browser files](../#build-the-browser-files) first. From the repository root, start the price server in one terminal.
+[Build the browser files](../#build-the-browser-files) first. The page build runs [page.blasto](../page.blasto) with `false`, so the browser asks for prices at `/quote`. If you edit the page, regenerate the HTML from the repository root.
+
+```sh
+target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html
+```
+
+From the repository root, start the price server in one terminal.
 
 ```sh
 target/release/blasto build examples/browser/server/quote.blasto --emit=server --release -o target/ticket-server

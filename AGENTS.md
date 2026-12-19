@@ -22,6 +22,12 @@ Use the [language guide](docs/language/README.md) and [syntax](docs/language/syn
 
 With Blasto 0.4.0 or later, check `blasto --help` for `test --coverage` and `suggest-tests`. Coverage counts calls to helpers. [Test suggestions](docs/language/fix.md#find-a-missing-test) leave the expected answer blank. Derive it from the requirements before adding a case. Keep model calls opt-in.
 
+## Use the template syntax in Blasto
+
+- In any `.blasto` file that builds HTML, use the [HTML template syntax](docs/language/syntax.md#html-templates) for variable text. This applies to web pages, examples, generated code and reusable functions on every target. Keep ordinary calculations and JSON responses simple.
+- Use `{{ name }}` for plain values, `{% if ready %}` for conditional text and `{% for item in items %}` for repeated content. Share helpers for repeated sections. Pass unescaped values once. Never interpolate raw markup, attributes, script or style content. Keep links and script paths fixed and reviewed. Use fixed block strings for markup outside the supported template tags.
+- Edit the `.blasto` source of a generated page. Never patch the generated HTML or rewrite JavaScript to select a deployment mode. Test escaping and both branches. Compare native and WebAssembly output where applicable.
+
 ## Keep every example simple
 
 Write for someone learning to program. Lead the README and homepage with what someone can build and why it helps. Use short, everyday words. Show the result first and save compiler terms for the technical guide. Apply this to the README, website, language and package guides, CLI help, goals, plan and sample programs. Teach one idea at a time. Use familiar tasks, small inputs and short names. Explain what to expect in plain language before showing the code. Identify exactly when AI is involved and what happens automatically.
@@ -34,7 +40,7 @@ Record implementation choices, verification and remaining work in [REVIEW.md](RE
 
 - Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
 - Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
-- Edit `website/home.blasto` for homepage changes. Run `node website/build-docs.mjs` to regenerate `website/public/index.html`. Use `html.template` for repeated HTML with variable text. Pass each value unescaped so it is escaped once. Keep untrusted content out of raw markup, links, scripts and styles.
+- Edit `website/home.blasto` for homepage changes. Run `node website/build-docs.mjs` to regenerate `website/public/index.html`. Apply the template rules above to every Blasto page.
 - Keep CLI help, examples, website copy buttons and generated demos consistent. Run the documented examples, check links, and test changed pages on mobile and desktop. Follow `website/README.md` to regenerate and verify the WebAssembly demos.
 - Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. Rebuild and test the reference and the agent files with `node website/build-docs.mjs` and `node website/test-docs.mjs` after building the release CLI and installing the WASI target. Never hand-edit generated docs.
 - When changing `@GET` routes, run `node tests/serve.mjs target/release/blasto`. When changing the SDK, run the [SDK build and extraction checks](.github/workflows/sdk.yml). Keep the host CLI and the optional offline kit distinct.

@@ -6,6 +6,8 @@ Use a separate branch and PR for every change. Never push directly to `main`. Fo
 
 Write for someone learning to program. Open the README and homepage with a benefit people can see. Use everyday words and save technical details for later. Show one familiar task, small inputs and the expected result. Explain the AI step explicitly. Move difficult logic and boundary cases to tests or a separate technical reference.
 
+Follow the [Blasto template rules](AGENTS.md#use-the-template-syntax-in-blasto) in every `.blasto` file that generates HTML, including examples. Use `html.template` for variable text, conditions and repeated sections. Supply plain values and keep untrusted content out of tags, attributes, links, scripts and styles.
+
 Follow the owner-only repair policy in AGENTS.md. Keep model calls opt-in, Auto PR limited to drafts and live hotfixes separately authorized. Require human approval for sensitive changes such as payments, sign-in and permissions.
 
 Always keep the documentation and website current with the implementation. Follow the shared checklist in [AGENTS.md](AGENTS.md) for every change, including updates to `README.md`, `GOALS.md`, `PLAN.md`, `REVIEW.md`, [language docs](docs/language/), `///` comments, agent guides, examples, installation guides and `website/`. Clearly label source-only work and verify published versions before recommending installation commands.

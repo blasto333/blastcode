@@ -26,6 +26,12 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## One template syntax for Blasto pages
+
+The [ticket desk](examples/browser/page.blasto) builds both sets of headings with one template. The `cgi` flag selects the price path at build time. Both builds ship the same JavaScript and keep Blasto source out of the public directory. The [hosting check](examples/browser/test-hosting.py) compares native and WebAssembly pages, including the escaped text and the exact price path.
+
+The homepage uses templates for visible labels, versions and copy commands. Its rendered HTML matches the previous page byte for byte. The Cloudflare guide shows a short template beside the greeting. Keep fixed links, controls, scripts and style rules outside variable text. HTTP handlers continue to return JSON.
+
 ## Shared hosting and standalone servers after 0.4.0
 
 The [ticket desk](examples/browser/) uses one price function for a Worker, a standalone program or CGI. Use `.blasto` for source and `.cgi` for the generated executable. The browser files and CGI folder are built separately. Only the executable belongs in the host's CGI folder.

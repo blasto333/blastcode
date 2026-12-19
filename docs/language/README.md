@@ -74,7 +74,7 @@ target/release/blasto check examples/shops.blasto
 target/release/blasto run examples/shops.blasto
 ```
 
-Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
+Use `html.template` for text in HTML in any `.blasto` file. The development compiler needs no template import or extra flag. Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
 ## Before generating code
 

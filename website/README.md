@@ -8,6 +8,8 @@ Edit [home.blasto](home.blasto) using the development checkout after 0.4.0. Each
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
 
+The [Cloudflare guide](cloudflare.blasto) uses the same syntax to show code as text. In [the ticket desk](../examples/browser/page.blasto), `{% if cgi %}` selects the price path at build time. Both hosting modes load the same script.
+
 Use placeholders only between tags. Keep each template's tags balanced. For the rest of the page, `text.join` combines the parts and `html.escape` escapes plain text and quoted attribute values. Keep destinations fixed and reviewed. Never use untrusted input in scripts, style rules, raw tags or links.
 
 Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters. The [build below](#build-the-demos-and-documentation) writes the page to `public/index.html`. Leave this generated file out of Git. CI compares the native page with a separate WebAssembly build.

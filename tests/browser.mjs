@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto browser-'))
@@ -115,6 +115,33 @@ fn main() { print(fail(0)) }`)
   for (const value of ['', 'Tea & Cake', '\uFEFFZoë\r\n東京\n', full]) assert.equal(text.label(value, true), value)
   for (const value of [null, 1, 'a\0b', '\uD800', '\uDC00', full + '!']) assert.throws(() => text.label(value, true))
   assert.equal(text.label('Tea', false), '')
+
+  // The same helper works in JavaScript, a CGI response and a Worker's WASI module.
+  const label = `fn tickets(n: u8) -> str !pure {
+    let shop = "Tea & Cake";
+    let many = n > 1;
+    html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>")
+  }
+  fn main() {}`
+  const { api: desk } = await build('tickets', label)
+  writeFileSync(file, '@GET "/tickets" -> label\n' + label)
+  const cgi = join(cwd, 'desk.cgi' + (process.platform === 'win32' ? '.exe' : ''))
+  run(['build', file, '--emit=cgi', '-o', cgi])
+  run(['build', file, '--emit=worker', '-o', 'worker'])
+  const wasi = new URL('./wasi.mjs', import.meta.url)
+  for (const [n, expected] of [[1, '<p>Tea &amp; Cake / 1 ticket</p>'], [2, '<p>Tea &amp; Cake / 2 tickets</p>']]) {
+    assert.equal(desk.tickets(n), expected)
+    const reply = spawnSync(cgi, [], {
+      env: { REQUEST_METHOD: 'GET', PATH_INFO: '/tickets', QUERY_STRING: 'n=' + n },
+      encoding: 'utf8', timeout: 5000,
+    })
+    assert.equal(reply.status, 0, reply.stderr)
+    assert.deepEqual(JSON.parse(reply.stdout.split('\r\n\r\n')[1]), { label: expected })
+    const worker = spawnSync(process.execPath, [fileURLToPath(wasi), 'worker/program.wasm', '0', String(n)],
+      { cwd, encoding: 'utf8', timeout: 5000 })
+    assert.equal(worker.status, 0, worker.stderr)
+    assert.equal(worker.stdout, expected + '\n')
+  }
 
   const { api: page } = await build('repeat', `fn repeat(line: str, extra: bool) -> str !pure {
     let mut output = line;

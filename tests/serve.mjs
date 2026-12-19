@@ -158,6 +158,12 @@ fn count(n: u32) -> u32 !pure {
     }
     total
 }
+@GET "/tickets" -> label
+fn tickets(n: u8) -> str !pure {
+    let shop = "Tea & Cake";
+    let many = n > 1;
+    html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>")
+}
 @GET "/repeat"
 fn repeat(n: u32) -> u32 !pure { count(n) + count(n) }
 fn main() {}
@@ -169,6 +175,8 @@ fn main() {}
     assert.equal(paths['/double'].get.parameters[0].schema.maximum, 255)
     await request('/group/count?n=65535', 200, { seats: 65535 })
     await request('/group/count?n=65536', 400, { error: 'invalid_request' })
+    await request('/tickets?n=1', 200, { label: '<p>Tea &amp; Cake / 1 ticket</p>' })
+    await request('/tickets?n=2', 200, { label: '<p>Tea &amp; Cake / 2 tickets</p>' })
     await request('/double?n=7', 200, { result: 14 })
     await request('/private-name?secret=value', 404)
     await request('/double?n=128', 500, { error: 'calculation_failed' })
