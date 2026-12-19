@@ -45,7 +45,7 @@ async function run(command, provider, failure) {
     assert.ok(result.code > 0)
     assert.equal(json.code, failure, result.stdout)
   }
-  const expected = provider && json.status !== 'clean'
+  const expected = provider && failure !== 'scope' && json.status !== 'clean'
   assert.equal(calls.length, expected ? 1 : 0)
   if (expected) {
     const [{ method, url, body }] = calls
@@ -104,6 +104,39 @@ try {
     { ok: true, status: 'clean', tests: 3, applied: false, model_called: false })
   assert.equal(readFileSync(cart, 'utf8'), fixed)
   assert.equal(readFileSync(backup, 'utf8'), source)
+
+  // Reject both explicit and implicit namespaced targets before a model call,
+  // Docker startup, reading a saved reply or changing the source.
+  const qualified = source.replaceAll('total(', 'cart.total(')
+  const target = ['--function', 'cart.total']
+  const file = 'qualified.blasto'
+  const hole = 'hole.blasto'
+  const isolated = ['--isolate', '--reply', 'missing.json']
+  writeFileSync(join(cwd, file), qualified)
+  writeFileSync(join(cwd, hole), qualified.replace('price + quantity', '?body'))
+  for (const args of [
+    ['fix', file, '--apply'],
+    ['fix', file, '--apply', ...target],
+    ['generate', hole, ...target],
+    ['suggest-tests', file, ...target],
+  ]) {
+    const denied = await run(args, 'ollama', 'scope')
+    assert.match(denied.message, /without a namespace/)
+  }
+  await run(['fix', file, ...target, ...isolated], null, 'scope')
+  await run(['generate', hole, ...target, ...isolated], null, 'scope')
+  await run(['replay', file, ...target], null, 'scope')
+  await assert.rejects(promisify(execFile)(cli, [
+    'serve', file, '--live-hotfix', ...target, '--reply', 'missing.json', '--hidden-tests', 'missing.tests'
+  ], { cwd, timeout: 10000 }), error => error.code === 1 && error.stderr.includes('without a namespace'))
+  assert.equal(readFileSync(join(cwd, file), 'utf8'), qualified)
+  assert.ok(!existsSync(join(cwd, file + '.bak')))
+
+  // The same short name can still be selected explicitly in a mixed file.
+  writeFileSync(join(cwd, file), source + '\nfn cart.total(n: u32) -> u32 !pure { n }\n')
+  await run(['fix', file], 'ollama', 'scope')
+  const selected = await run(['fix', file, '--function', 'total'], 'ollama')
+  assert.equal(selected.id, 'total.body')
 
   replace = JSON.parse(example('generation/reply.json')).replace
   const path = join(cwd, 'quote.blasto')

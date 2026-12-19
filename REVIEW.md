@@ -82,6 +82,14 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 - [Recovery hints](docs/ERROR_HELP.md) use a small set of recognized errors. Some depend on the underlying Rust compiler's wording. The [Worker check](docs/language/worker.md#check-before-building) cannot verify a remote deployment, account limits or traffic.
 - Local checks included Rust tests, CLI fixtures, generated OpenAPI versus HTTP responses, a Worker, native and WASI runs and the [simulated incident workflow](examples/alerts/README.md#follow-a-crash-to-a-draft). The original endpoint remained unchanged after the sample draft. No live model or provider account was needed.
 
+## Namespaces in one file
+
+In the source checkout after 0.4.0, run `target/release/blasto examples/totals.blasto`. The cart prints 10 and the invoice prints 12. Run `target/release/blasto doc examples/totals.blasto --affected cart.total` to see who uses that total. No imports or package downloads occur when resolving these names.
+
+- Use one dot and spell the name in full. The compiler keeps `a_b.c`, `a.b_c` and `a_b_c` distinct and reserves library prefixes. The tests check forward calls, typos, duplicate definitions, comments, coverage on both targets and plain web entry points.
+- Keep browser exports and route names simple. They can call grouped helpers. Model commands, saved repairs, strict change checks and live fixes still require a plain target. Tests check that a qualified target cannot trigger a model request or overwrite the source.
+- Next, design visibility and imports across files. Keep one-file programs useful without any project setup.
+
 ## Decisions to review
 
 | Decision | Why | What we checked |

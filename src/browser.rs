@@ -16,6 +16,12 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
             "keep @GET routes in a separate server file",
         ));
     }
+    if name.contains('.') {
+        return Err(Failure::new(
+            "browser",
+            "export a plain helper that calls the namespaced function",
+        ));
+    }
     // An async loader would treat a callable named 'then' as a Promise.
     if name == "then" {
         return Err(Failure::new(

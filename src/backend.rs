@@ -135,7 +135,7 @@ impl Failure {
                             .and_then(|i| i.checked_sub(1))
                             .and_then(|i| code.lines.get(i).copied()),
                         column: None,
-                        message: message.to_owned(),
+                        message: source_names(message),
                         hint: Hint::compiler(message),
                     };
                 }
@@ -149,6 +149,31 @@ impl Failure {
             hint: Hint::None,
         }
     }
+}
+
+// Restore qualified names in rustc's quoted identifiers, including typos
+// that never had a matching declaration. Leave unrelated diagnostics intact.
+fn source_names(message: &str) -> String {
+    let mut result = String::with_capacity(message.len());
+    for (i, part) in message.split('`').enumerate() {
+        if i != 0 {
+            result.push('`');
+        }
+        let qualified = || {
+            let (len, name) = part.strip_prefix("ns_")?.split_once('_')?;
+            let (prefix, rest) = name.split_at_checked(len.parse().ok()?)?;
+            let helper = rest.strip_prefix('_')?;
+            Some((prefix, helper))
+        };
+        if let Some((prefix, helper)) = (i % 2 == 1).then(qualified).flatten() {
+            result.push_str(prefix);
+            result.push('.');
+            result.push_str(helper);
+        } else {
+            result.push_str(part);
+        }
+    }
+    result
 }
 
 fn rustc_error(e: io::Error) -> Failure {
@@ -343,6 +368,17 @@ pub fn doctor() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn reports_qualified_names_without_guessing_at_underscores() {
+        assert_eq!(
+            super::source_names("`ns_3_a_b_c` and `ns_1_a_b_c` and `f_ns_3_a_b_c`"),
+            "`a_b.c` and `a.b_c` and `f_ns_3_a_b_c`"
+        );
+        for other in ["ns_4_cart_total", "`ns_1_ß_f`", "`ns_99_a`", "`ns_hello`"] {
+            assert_eq!(super::source_names(other), other);
+        }
+    }
+
     #[test]
     fn json_escape() {
         assert_eq!(super::quoted("x\n\t\\\"\0"), r#""x\n\t\\\"\u0000""#);

@@ -117,6 +117,10 @@ The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list
 
 Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for price in prices` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
 
+## Keep two totals separate
+
+In the latest source after 0.4.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).
+
 ## Build a page with Blasto
 
 [The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.

@@ -123,6 +123,7 @@ try {
   const programs = [...full.matchAll(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/gm)];
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
+  assert.ok(programs.some(([, code]) => code === read("examples/totals.blasto")), "Keep the namespace example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/shops.blasto")), "Keep the HTML template example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/affordable.blasto")), "Keep the menu loop example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");

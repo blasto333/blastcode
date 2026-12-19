@@ -101,3 +101,13 @@ const TABLE: &[Builtin] = &[
 pub(crate) fn find(name: &str) -> Option<&'static Builtin> {
     TABLE.iter().find(|entry| entry.name == name)
 }
+
+// Reserve the whole library namespace, including names added in future.
+pub(crate) fn is_namespace(name: &str) -> bool {
+    TABLE.iter().any(|entry| {
+        entry
+            .name
+            .split_once('.')
+            .is_some_and(|(prefix, _)| prefix == name)
+    })
+}

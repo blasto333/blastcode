@@ -465,6 +465,15 @@ pub(crate) fn reserved(name: &str) -> bool {
     keyword(name) || conversion(name).is_some()
 }
 
+/// Use only parsed helper names here. The separate prefix and byte length
+/// distinguish a_b.c from a.b_c and from every plain helper, including a_b_c.
+pub(crate) fn rust_helper(name: &str) -> String {
+    match name.split_once('.') {
+        Some((prefix, helper)) => format!("ns_{}_{prefix}_{helper}", prefix.len()),
+        None => format!("f_{name}"),
+    }
+}
+
 fn ident_start(c: char) -> bool {
     c == '_' || c.is_ascii_alphabetic()
 }
@@ -639,6 +648,21 @@ impl<'a> Parser<'a> {
         Ok(name)
     }
 
+    // Keep the original spelling for tests, docs and exact function selection.
+    // The two identifiers and their dot must form a single contiguous name.
+    fn qualified_helper(&mut self, prefix: &str) -> Parsed<&'a str> {
+        let start = self.token_end - prefix.len();
+        self.expect(".")?;
+        if self.offset() != start + prefix.len() + 1 {
+            return self.error("write the full name without spaces, as in `cart.total`");
+        }
+        self.name()?;
+        if self.rest.starts_with('.') {
+            return self.error("use just one namespace, as in `cart.total`");
+        }
+        Ok(&self.source[start..self.token_end])
+    }
+
     fn ty(&mut self) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
@@ -741,7 +765,20 @@ impl<'a> Parser<'a> {
             self.saw_main = true;
             "main"
         } else {
-            self.name()?
+            let first = self.name()?;
+            if self.rest.starts_with('.') {
+                if route.is_some() {
+                    return self.error("use a plain name for an @GET handler and call the namespaced helper inside it");
+                }
+                if crate::builtins::is_namespace(first) {
+                    return self.error(format!(
+                        "namespace `{first}` is reserved for library functions"
+                    ));
+                }
+                self.qualified_helper(first)?
+            } else {
+                first
+            }
         };
         self.expect("(")?;
         let mut params = Vec::new();
@@ -815,7 +852,8 @@ impl<'a> Parser<'a> {
             output.emit(
                 line,
                 &format!(
-                    "fn f_{name}{lifetime}({args}) -> {} {{",
+                    "fn {}{lifetime}({args}) -> {} {{",
+                    rust_helper(name),
                     rust_type(ty, self.owned)
                 ),
             );
@@ -1191,21 +1229,27 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error(format!("`{name}` cannot be used in an expression"));
         }
-        // Only registered functions may use dotted names. The double
-        // dot still belongs to a range such as a..b.
-        let builtin = if !self.rest.starts_with("..") && self.take(".") {
-            let method = self.ident()?;
-            let qualified = format!("{name}.{method}");
-            let Some(entry) = crate::builtins::find(&qualified) else {
-                self.rest = start;
-                return self.error(format!("unknown library function `{qualified}`"));
+        // A single dot selects a library function or a helper in this file.
+        // The double dot still belongs to a range such as a..b.
+        let (name, builtin) = if self.rest.starts_with('.') && !self.rest.starts_with("..") {
+            let (full, entry) = if crate::builtins::is_namespace(name) {
+                self.expect(".")?;
+                let method = self.ident()?;
+                let qualified = format!("{name}.{method}");
+                let Some(entry) = crate::builtins::find(&qualified) else {
+                    self.rest = start;
+                    return self.error(format!("unknown library function `{qualified}`"));
+                };
+                self.builtins = true;
+                self.needs_text |= name != "math";
+                (entry.name, Some(entry))
+            } else {
+                (self.qualified_helper(name)?, None)
             };
             self.expect("(")?;
-            self.builtins = true;
-            self.needs_text |= name != "math";
-            Some(entry)
+            (full, entry)
         } else if self.take("(") {
-            None
+            (name, None)
         } else {
             return Ok(if self.owned {
                 format!("Clone::clone(&v_{name})")
@@ -1263,7 +1307,7 @@ impl<'a> Parser<'a> {
                 args.join(", ")
             ));
         }
-        Ok(format!("f_{name}({})", args.join(", ")))
+        Ok(format!("{}({})", rust_helper(name), args.join(", ")))
     }
 
     fn string(&mut self) -> Parsed<String> {
@@ -1521,6 +1565,61 @@ fn main() { if true { print(count(true)) } }"#;
         ).unwrap();
         assert!(program.rust.contains("fn f_mainly<'s>(v_unsafe: &'s str)"));
         assert!(program.rust.contains("v_letdown"));
+    }
+
+    #[test]
+    fn qualified_helpers_keep_exact_names_and_body_ranges() {
+        let source = concat!(
+            "// Café\n",
+            "/// test cart.total(1) == 5\n",
+            "fn cart.total(n:u32)->u32 !pure { len.price() * n }\n",
+            "fn len.price()->u32 { 5 }\n",
+            "test cart.total(1) == len.price()\n",
+            "fn main() { print(cart.total(2)) }",
+        );
+        let docs = translate_docs(source).unwrap();
+        assert_eq!(docs.declarations[0].calls, ["len.price"]);
+        assert_eq!(docs.tests[0].calls, ["cart.total", "len.price"]);
+        for code in [
+            docs,
+            translate_server(source).unwrap(),
+            translate_browser(source).unwrap(),
+            translate_doc_tests(source, true).unwrap(),
+            translate_fix(source, FixProbe::Detect).unwrap(),
+        ] {
+            let cart = &code.functions[0];
+            assert_eq!(cart.name, "cart.total");
+            assert_eq!(&source[cart.body.clone()], "len.price() * n");
+            assert!(code.rust.contains("ns_4_cart_total(1)"));
+            assert!(!code.owned_text && !code.rust.contains("fn f_len"));
+            assert_eq!(code.lines.len(), code.rust.lines().count());
+        }
+        let wrong = source.replace("/// test cart.total", "/// test invoice.total");
+        assert!(translate_doc_tests(&wrong, false).is_err());
+        assert!(validate_replacement("cart.total(1)").is_err());
+        assert!(validate_replacement("u32(cart.total(1))").is_err());
+    }
+
+    #[test]
+    fn namespace_segments_are_identifiers_and_library_roots_stay_reserved() {
+        for name in [
+            "cart.main",
+            "cart.u8",
+            "if.total",
+            "cart.2",
+            "cart.// x\ntotal",
+        ] {
+            assert!(translate(&format!("fn {name}()->u8 {{1}} fn main(){{}}")).is_err());
+            assert!(translate(&format!("fn main(){{print({name}())}}")).is_err());
+        }
+        let error = translate("fn main() { print(text.missing()) }").unwrap_err();
+        assert_eq!(error.message, "unknown library function `text.missing`");
+        let code = translate(
+            "fn text()->u32 { 1 } fn cart.len()->u32 { 2 } fn main(){print(len([text(), cart.len()]))}",
+        )
+        .unwrap();
+        assert!(code.rust.contains("fn f_len<"));
+        assert!(code.rust.contains("f_text(), ns_4_cart_len()"));
     }
 
     #[test]

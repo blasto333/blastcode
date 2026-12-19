@@ -965,6 +965,60 @@ fn accepts_only_blasto_and_protects_existing_sources() {
 }
 
 #[test]
+fn qualified_helpers_keep_distinct_names_and_plain_route_wrappers() {
+    let work = Work::new();
+    let file = "names.blasto";
+    let program = r#"@GET "/count"
+fn count() -> u32 !pure { a_b.c() + a.b_c() + a_b_c() }
+fn main() {
+    print(count());
+    for i in a_b.c()..a.b_c() { print(i) }
+}
+fn a_b.c() -> u32 { 1 }
+fn a.b_c() -> u32 { 3 }
+fn a_b_c() -> u32 { 4 }"#;
+    fs::write(work.0.join(file), program).unwrap();
+    assert_eq!(work.ok(&[file]), "8\n1\n2\n");
+    let spec = work.ok(&["doc", file, "--openapi"]);
+    assert!(spec.contains(r#""operationId":"count""#));
+    assert!(!spec.contains("a_b.c") && !spec.contains("a.b_c"));
+}
+
+#[test]
+fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
+    let work = Work::new();
+    let file = "invalid.blasto";
+    for source in [
+        "fn text.total() -> u8 { 1 }",
+        "fn html.total() -> u8 { 1 }",
+        "fn math.total() -> u8 { 1 }",
+        "fn json.total() -> u8 { 1 }",
+        "fn cart .total() -> u8 { 1 }",
+        "fn cart. total() -> u8 { 1 }",
+        "fn cart.order.total() -> u8 { 1 }",
+        "fn cart.total() -> u8 { 1 } fn cart.total() -> u8 { 2 }",
+        "fn cart.total() -> u8 { 1 } test cart .total() == 1",
+        "fn cart.total() -> u8 { 1 } test cart. total() == 1",
+        "fn cart.total() -> u8 { 1 } test cart.totl() == 1",
+        "fn cart.total() -> u8 { 1 } test total() == 1",
+        r#"@GET "/total" fn cart.total() -> u8 !pure { 1 }"#,
+    ] {
+        fs::write(work.0.join(file), format!("{source}\nfn main() {{}}")).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        if source.contains("cart.totl") {
+            let report = String::from_utf8_lossy(&result.stdout);
+            assert!(report.contains("`cart.totl`") && report.contains("#unknown-name"));
+            assert!(!report.contains("ns_4_cart"));
+        }
+        assert!(
+            !result.status.success()
+                && String::from_utf8_lossy(&result.stdout).contains(r#""ok":false"#),
+            "{source}: {result:?}"
+        );
+    }
+}
+
+#[test]
 fn doc_reads_the_default_file_without_running_the_program_or_tests() {
     let work = Work::new();
     let src = work.0.join("src");
