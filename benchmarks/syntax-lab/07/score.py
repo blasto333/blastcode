@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from experiment import ARMS, HERE, SKILLS, digest, encode, frozen, select, verify_pair
+from experiment import ARMS, HERE, PRIMARY, REPEAT, SKILLS, digest, encode, frozen, select, verify_pair
 from measure import batch, candidate, validate
 
 TARGETS = ("native", "wasi")
@@ -60,10 +60,10 @@ def signature(row, execution):
     return True
 
 
-def evaluate(plan, row, arm, record):
+def evaluate(plan, row, arm, record, model):
     task = next(t for t in plan["tasks"] if t["id"] == row["id"])
     reply = record["answer"]
-    validate(plan, task, arm, reply)
+    validate(plan, task, arm, reply, model)
     if row["skill"] == "reading":
         return {"passed": reading(reply, row["cases"][0][1])}
     info, code = candidate(row, arm, reply)
@@ -173,7 +173,7 @@ def write_lines(path, items):
     path.write_text("".join(encode(item) + "\n" for item in items))
 
 
-def collect(plan, rows, answers, runs, output, skills):
+def collect(plan, rows, answers, runs, output, skills, model):
     if runs:
         references = [{"id": row["id"], "execution": json.loads(
             (runs / f"ref-{row['id']}.json").read_text())} for row in rows]
@@ -183,7 +183,7 @@ def collect(plan, rows, answers, runs, output, skills):
             decisions = json.loads((output / "reviews.json").read_text())[skill]
         items = []
         for arm in ARMS:
-            replies = batch(plan, answers, skill, arm)
+            replies = batch(plan, answers, skill, arm, model)
             if skill != "reading":
                 review = decisions[arm]
                 if digest(encode(replies)) != review["sha256"]:
@@ -202,7 +202,7 @@ def collect(plan, rows, answers, runs, output, skills):
         write_lines(output / f"{skill}.jsonl", items)
 
 
-def compute(plan, rows, directory, skills):
+def compute(plan, rows, directory, skills, model):
     report = {"protocol_sha256": digest((HERE / "protocol.json").read_text()),
               "compiler_corrections": 0}
     if "writing" in skills:
@@ -232,9 +232,13 @@ def compute(plan, rows, directory, skills):
                             "safe": name not in review["unsafe"],
                             "structure": name not in review["structure_failures"]}:
                         raise ValueError("adjudication mismatch")
-        scores = {(r["id"], a): evaluate(plan, r, a, records[r["id"], a]) for r in subset for a in ARMS}
+        scores = {(r["id"], a): evaluate(plan, r, a, records[r["id"], a], model)
+                  for r in subset for a in ARMS}
         report[skill] = summarize(subset, records, scores)
-    if skills == SKILLS:
+    if model == REPEAT:
+        # A repeat is reported separately and cannot trigger another run.
+        report["repeat_model"] = model
+    elif skills == SKILLS:
         gains = [report[s]["paired"]["passed"]["net"] for s in skills]
         target = all(report[s]["newline"]["passed"] >= 26 for s in ("reading", "writing"))
         candidate = target and min(gains) >= 0 and max(gains) >= 3
@@ -248,6 +252,7 @@ def compute(plan, rows, directory, skills):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reading-only", action="store_true")
+    parser.add_argument("--model", choices=[PRIMARY, REPEAT], default=PRIMARY)
     parser.add_argument("--collect", type=Path, help="Directory of saved replies")
     parser.add_argument("--runs", type=Path, help="Directory of isolated measurements")
     parser.add_argument("--directory", type=Path, default=HERE)
@@ -256,11 +261,15 @@ if __name__ == "__main__":
     rows, _ = select()
     skills = ("reading",) if args.reading_only else SKILLS
     output = args.directory / "results.json"
-    if args.collect and args.reading_only and output.exists() and "writing" in json.loads(output.read_text()):
-        parser.error("use a fresh directory for partial results")
+    if args.collect and output.exists():
+        previous = json.loads(output.read_text())
+        if previous.get("repeat_model", PRIMARY) != args.model:
+            parser.error("use a fresh directory per model")
+        if args.reading_only and "writing" in previous:
+            parser.error("use a fresh directory for partial results")
     if args.collect:
-        collect(plan, rows, args.collect, args.runs, args.directory, skills)
-    result = compute(plan, rows, args.directory, skills)
+        collect(plan, rows, args.collect, args.runs, args.directory, skills, args.model)
+    result = compute(plan, rows, args.directory, skills, args.model)
     if args.collect:
         output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     else:

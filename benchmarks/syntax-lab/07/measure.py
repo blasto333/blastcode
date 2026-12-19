@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from endings import Line, STATEMENTS, diagnostics, lower, render
-from experiment import ARMS, PRIMARY, digest, encode, frozen, request, select, verify_pair
+from experiment import ARMS, PRIMARY, REPEAT, digest, encode, frozen, request, select, verify_pair
 from isolate import run_reviewed
 
 
@@ -56,7 +56,7 @@ def candidate(row, arm, reply):
     return info, None
 
 
-def validate(plan, task, arm, reply, model=PRIMARY):
+def validate(plan, task, arm, reply, model):
     if (reply["skill"], reply["id"], reply["arm"], reply["model"]) != (
             task["skill"], task["id"], arm, model):
         raise ValueError("answer identity")
@@ -69,7 +69,7 @@ def validate(plan, task, arm, reply, model=PRIMARY):
         raise ValueError("token counts")
 
 
-def batch(plan, directory, skill, arm):
+def batch(plan, directory, skill, arm, model):
     replies = []
     for task in plan["tasks"]:
         if task["skill"] == skill:
@@ -78,7 +78,7 @@ def batch(plan, directory, skill, arm):
             # A reservation without a reply is a spent attempt. Never resubmit it.
             if not {"text", "usage", "finish"}.intersection(reply):
                 reply.update(finish="interrupted", text=None, usage=None)
-            validate(plan, task, arm, reply)
+            validate(plan, task, arm, reply, model)
             replies.append(reply)
     return replies
 
@@ -103,6 +103,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skill", choices=["references", "writing", "repair"])
     parser.add_argument("--arm", choices=ARMS)
+    parser.add_argument("--model", choices=[PRIMARY, REPEAT], default=PRIMARY)
     parser.add_argument("--answers", type=Path)
     parser.add_argument("--reviewed", help="Digest of the batch you inspected and cleared")
     parser.add_argument("--unsafe", nargs="*", default=[], help="Reject these IDs even if parseable")
@@ -117,7 +118,7 @@ def main():
     else:
         if not (args.answers and args.arm):
             parser.error("supply --arm and --answers")
-        replies = batch(plan, args.answers, args.skill, args.arm)
+        replies = batch(plan, args.answers, args.skill, args.arm, args.model)
         fingerprint = digest(encode(replies))
         for reply in replies:
             name = reply["id"]

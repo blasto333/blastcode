@@ -1,12 +1,13 @@
 """Offline tests of answer boundaries, protection and paired scoring."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from experiment import ARMS, digest, encode, frozen, request, select
-from measure import candidate
-from score import outputs, paired, reading, signature, summarize, wilson
+from experiment import ARMS, PRIMARY, REPEAT, digest, encode, frozen, request, select
+from measure import batch, candidate
+from score import collect, compute, outputs, paired, reading, signature, summarize, wilson
 
 
 def answer(text, finish="stop"):
@@ -34,6 +35,32 @@ class Scoring(unittest.TestCase):
                 if row["skill"] == "repair":
                     self.assertEqual(sum(line.strip() == "???" for line in user["content"].splitlines()), 1)
                     self.assertNotIn(row["source"].strip(), user["content"])
+
+    def test_repeat_identity_and_request_hash(self):
+        # Use interrupted fixture reservations only, without contacting either model.
+        plan = frozen()
+        task = plan["tasks"][0]
+        plan["tasks"] = [task]
+        rows = [self.rows[task["id"]]]
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for arm in ARMS:
+                path = work / f"reading-{arm}-{task['id']}.json"
+                stub = dict(skill="reading", id=task["id"], arm=arm, model=REPEAT,
+                            request_sha256=digest(encode(request(plan, task, arm, REPEAT))))
+                path.write_text(encode(stub))
+            collect(plan, rows, work, None, work, ("reading",), REPEAT)
+            report = compute(plan, rows, work, ("reading",), REPEAT)
+            self.assertEqual(report["repeat_model"], REPEAT)
+            self.assertEqual(report["reading"]["newline"]["unfinished"], 1)
+            with self.assertRaisesRegex(ValueError, "answer identity"):
+                compute(plan, rows, work, ("reading",), PRIMARY)
+            with self.assertRaisesRegex(ValueError, "answer identity"):
+                batch(plan, work, "reading", arm, PRIMARY)
+            stub["request_sha256"] = task["request_sha256"][arm]
+            path.write_text(encode(stub))
+            with self.assertRaisesRegex(ValueError, "request hash"):
+                batch(plan, work, "reading", arm, REPEAT)
 
     def test_exact_output(self):
         for ok in ("A B", "A B\n"):
