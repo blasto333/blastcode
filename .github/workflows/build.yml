@@ -3,7 +3,8 @@ name: Test and package Blasto
 on:
   workflow_call:
   push:
-    branches: ['**']
+    # Feature branches run on pull_request. Avoid duplicate checks with the same name.
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:

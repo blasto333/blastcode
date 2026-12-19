@@ -97,6 +97,7 @@ jobs:
     if: inputs.channel == 'all' || inputs.channel == 'homebrew'
     permissions:
       contents: write
+      pull-requests: write
     uses: ./.github/workflows/homebrew.yml
     with:
       version: ${{ inputs.version }}

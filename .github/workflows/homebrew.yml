@@ -60,6 +60,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -71,16 +72,54 @@ jobs:
         run: |
           python3 packaging/homebrew/source.py "$VERSION" "$GITHUB_SHA" Formula/blasto.rb
           echo "$EXPECTED  Formula/blasto.rb" | sha256sum -c -
-      - name: Fast-forward main with the formula update
+      - name: Submit the tested formula for review
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || {
-            echo "::error::main changed during release. Recheck the new commit before retrying."
+          branch="homebrew/v$VERSION-${GITHUB_SHA:0:12}"
+          ref="refs/heads/$branch"
+          title="Update Blasto Homebrew tap to $VERSION"
+          require_main() {
+            if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+              echo "::error::main changed during release. Review the new commit and rerun."
+              exit 1
+            fi
+          }
+          require_main
+          head=$(git ls-remote origin "$ref" | cut -f1)
+          if [[ -z "$head" ]]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "$title" -- Formula/blasto.rb
+            head=$(git rev-parse HEAD)
+            git -c credential.helper='!gh auth git-credential' push origin "HEAD:$ref"
+          else
+            # A rerun may reuse only a single commit with the exact tested tree.
+            git fetch --no-tags origin "$ref"
+            if [[ "$(git rev-list --parents -n 1 FETCH_HEAD)" != "$head $GITHUB_SHA" ]] ||
+               ! git diff --quiet FETCH_HEAD --; then
+              echo "::error::Conflicting Homebrew branch $branch. Review it before retrying."
+              exit 1
+            fi
+          fi
+          require_main
+          test "$(git ls-remote origin "$ref" | cut -f1)" = "$head" || {
+            echo "::error::Homebrew review branch changed during release."
             exit 1
           }
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update Blasto Homebrew tap to $VERSION" -- Formula/blasto.rb
-          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/main
-          echo "Published blasto333/tap/blasto $VERSION at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
+
+          manual_pr() {
+            compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+            echo "::error::Homebrew is pending. Check for an existing PR or open $compare"
+            echo "**Homebrew $VERSION is unpublished.** Check for an existing PR or [open one manually]($compare) for $head." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          echo "Verify the PR changes only Formula/blasto.rb. Approve pending PR workflow runs if prompted, wait for checks and merge into main to publish the tap." >> "$GITHUB_STEP_SUMMARY"
+          pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main \
+            -f "head=$GITHUB_REPOSITORY_OWNER:$branch" --jq '.[0].html_url // ""') || manual_pr
+          if [[ -z "$pr" ]]; then
+            pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --title "$title" \
+              --body "The pinned source at $GITHUB_SHA passed Homebrew installation and tests on macOS. Review the formula and approve any pending workflow runs before merging.") || manual_pr
+          fi
+          echo "[Homebrew $VERSION]($pr) awaits review and merge. The tap is unchanged." >> "$GITHUB_STEP_SUMMARY"

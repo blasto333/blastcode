@@ -544,6 +544,8 @@ The server executable includes the HTTP stack in either installation. [Go’s st
 
 ### Coordinated releases
 
+All changes go through a [reviewed pull request](AGENTS.md#use-a-pull-request-for-every-change). Check the latest commit, resolve every review concern and wait for passing builds before merging. A Homebrew formula update goes through its own PR before the tap changes.
+
 The [Release Blasto workflow](.github/workflows/release.yml) accepts the version from Cargo and a single destination or all destinations. The default is a rehearsal. The [release guide](packaging/release/README.md) covers authentication, signed Windows downloads, independent registry checks, the project Homebrew tap, WinGet review and deployment of blasto.dev. Keep Homebrew Core submission separate until the project qualifies.
 
 ### Release checks
