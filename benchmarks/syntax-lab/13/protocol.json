@@ -1,0 +1,1078 @@
+{
+  "session": 13,
+  "protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23",
+  "base_and_snapshot": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "base": "main",
+  "head": "codex/syntax-13",
+  "spelling": {
+    "arrow": " -> ",
+    "colon": ": "
+  },
+  "parser": "Stock vs private export via dialect.py, only the typed function result separator and its signature display change. Reject opposite, mixed and damaged forms. Verify every original pair against saved outputs on native Linux and wasm32-wasip1.",
+  "tools": {
+    "blasto": "0.4.0",
+    "rust": "1.88.0",
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "weights": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF@f86cb2c1fa58255f8052cc32aeede1b7482d4361 Q4_K_M untuned",
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "llama_cpp": "b8076 d61290111 Ubuntu x64 CPU, context 4096, one slot, 4 threads, no prompt cache",
+    "archive_sha256": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44"
+  },
+  "generation": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "seed": 42,
+    "temperature": 0
+  },
+  "order": [
+    "reading",
+    "writing",
+    "repair"
+  ],
+  "design": "Single turn per arm, arrow first on even zero-based pair indices and colon first on odd indices within skill. Suite and source order. No retry, previous messages, tests, evaluation answers, writing references or tools. All public, exploratory.",
+  "selection": "All eight helpers in each of four 32-row suites per skill with matched reading and writing groups, pure writing references and saved cases. Exclude 96 other rows per skill. Other suites lack a matching 8+8 block meeting these criteria. Exclude training, reject exact trimmed duplicate sources/tasks. Damage copies of the same 32 reading programs for repair. Count families once across skills. Classify multi-helper rows by first typed helper.",
+  "files": {
+    "reading": {
+      "cards": "cards-reading.json",
+      "focus": "focus-reading.json",
+      "mixed": "mixed-reading.json",
+      "v2": "fresh-reading-v2/reading.json"
+    },
+    "writing": {
+      "cards": "cards-writing.json",
+      "focus": "focus-writing.json",
+      "mixed": "mixed-writing.json",
+      "v2": "fresh-writing-v2/tasks.json"
+    }
+  },
+  "family_key": {
+    "A": "arithmetic",
+    "N": "numeric choice",
+    "P": "predicate",
+    "T": "text transform",
+    "J": "join or format",
+    "S": "text choice",
+    "L": "lookup or count"
+  },
+  "families": {
+    "reading": {
+      "cards": "AJNAJAPL",
+      "focus": "ATATANAP",
+      "mixed": "AJANPTAS",
+      "v2": "TNAPAPAJ"
+    },
+    "writing": {
+      "cards": "AANTAATS",
+      "focus": "AAJJPNTS",
+      "mixed": "APASNNAT",
+      "v2": "APATJLNJ"
+    }
+  },
+  "prompts": {
+    "reading": {
+      "context": "contexts/reading.txt",
+      "budget": 64,
+      "recipe": "Full existing reading context and generate.py bound_prompt on the full program with all result separators set to the arm."
+    },
+    "writing": {
+      "context": "contexts/cards.txt",
+      "budget": 384,
+      "recipe": "Full existing cards with the arm separator in the helper, then prefix + task only. Explicit purity for both arms including mixed.",
+      "prefix": "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. Mark the helper !pure. "
+    },
+    "repair": {
+      "context": "contexts/cards.txt",
+      "budget": 96,
+      "recipe": "Existing helper excerpt with arm separator, from For a helper, up to Text functions. Prefix plus program with the first typed header separator and adjacent spaces replaced by ' ? ' in both arms. Preserve all other separators in that arm.",
+      "prefix": "Fix the damaged function result separator marked ? in this Blasto program. Return only the entire corrected declaration line including the opening brace. Keep everything else exactly the same. No Markdown or explanation.\n\n"
+    }
+  },
+  "scoring": {
+    "all": "32 pairs per skill. Retain unsafe, unfinished, missing, malformed and failed responses as failures. Require finish=stop. Inspect code before compiling, no network, credentials or checkout in disposable sandbox, bounded time and resources. Run both targets. Never execute a protected-region violation. No edits to saved tests or expectations.",
+    "reading": "Exact expected string or that string plus one LF. No trimming.",
+    "writing": "Allow one complete outer Markdown fence as in open-model/score.py. Count builds separately. Require both builds, successful exit and exact stdout with final LF for all five saved cases on both targets, passing any inline tests on both. Require only main and requested helper, matching parameter names, order, types, helper name and result, !pure and final expression. Check doc and main reachability plus independent source review for actual use, inputs, loops and no bypass. No selected task requires a loop. mixed/surnames and v2/birdcall need calls for both arguments.",
+    "compiler": "After initial writing check failure allow at most one check --json --suggest pass using that arm's compiler. Review edits on copies, exclude edits to tests or unrelated code. Carry others unchanged. Report separately from raw and model repair. No model retries.",
+    "repair": "One line, allow one terminal LF. Replace only first damaged declaration line. Only the correct separator and surrounding horizontal spaces or tabs between ) and result type can differ from original. Reject collateral changes before compiling. Require both builds and original behavior on both targets. Exact means byte-identical reconstructed file. Report collateral and wrong separator separately. No compiler edits.",
+    "report": "Colon gains and regressions vs arrow by ID. Report ties, per-arm tokens including failures per success, first result types, family counts, exact two-sided sign tests on discordances and descriptive 95% Wilson intervals. Related public exercises limit independence. No pooled score."
+  },
+  "decision": "Advance for independent confirmation only if colon reaches 26/32 reading and writing after at most one compiler pass, has no net loss in any skill including raw writing, gains at least four net pairs in one primary skill (reading, corrected writing, safe repair) with gains in two or more families, and preserves safety and target behavior. Keep arrow if colon gains no net pairs on any primary skill or loses at least four on one without a four-pair gain on another. Otherwise defer, also defer if validation fails. No second disjoint 32-pair matched panel or other pinned local model available. No replay on the same examples. Any positive result still needs fresh families before adoption.",
+  "hashes": "SHA-256 on raw files and UTF-8 source. Expected is the ordered array of [args, output] pairs without the final LF. Requests and expected arrays use compact sorted JSON, UTF-8, ensure_ascii=false. Keys include skill/suite/id.",
+  "sha256": {
+    "study.py": "6c3795c0aaeb702eb2009a3d094a6ec26e7d97b2e7d9a55f0a2fe7227bd8f1d9",
+    "dialect.py": "b13eda8ee01cf9f076ab39373ff10415d00b864358910880ccb5256e682d27b3",
+    "../../../src/frontend.rs": "90cebe6ed294613e53047ee0d0999490b3cb46b86c19a7730d6b3adabec1f469",
+    "../../../Cargo.lock": "3d788db97fb15c63b8109f600c38bdaa5bfb6682c593e08d0c9051900e172035",
+    "../../open-model/cards-reading.json": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+    "../../open-model/focus-reading.json": "9fedd7bf920ff983b453a63e684706c597c9cfca645b8f34b21ebeb4cdf0651f",
+    "../../open-model/mixed-reading.json": "b4486bf7a1d79c823ade652cbe692e98384f2bef3a10ae5ff6f3f57b0d07c91b",
+    "../../open-model/fresh-reading-v2/reading.json": "b0ebd5041550d7f14c013e28fad79933c84c6dfb920b02301e39ca2181336155",
+    "../../open-model/cards-writing.json": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+    "../../open-model/focus-writing.json": "c3788bea750432ddcffc1694a93df9f5bdfc64b295ee2594919cdfe6fe8c488a",
+    "../../open-model/mixed-writing.json": "628610e7edc46a83f97b88a63eb44c915a7ea1eadd4f22aec9af962d4841fb9a",
+    "../../open-model/fresh-writing-v2/tasks.json": "08750754de7fcd7e771a5f38450c56b3315d02e9a958897e0a86a35aa645d618",
+    "../../open-model/contexts/reading.txt": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+    "../../open-model/contexts/cards.txt": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c"
+  },
+  "pairs": {
+    "reading/cards/garden": {
+      "family": "A",
+      "result": "u32",
+      "source": "e57e98dfb744d95480dbe99d0271cb5780736fbda8b6b8f8fb0cffe582f2671c",
+      "expected": "cfd2b75616c3f035dd5eb447a4d9eca66266595d65d827f7ddf56fc76eb30980",
+      "requests": {
+        "arrow": "4ed311ce9e3c0a3fbc0d3e3c3189e67c15156accca07f52cd3ba3eb454288520",
+        "colon": "3fe337962e084125ab44a3167a142e35ec33222d62871ae1c794ac612492e03b"
+      }
+    },
+    "repair/cards/garden": {
+      "family": "A",
+      "result": "u32",
+      "source": "e57e98dfb744d95480dbe99d0271cb5780736fbda8b6b8f8fb0cffe582f2671c",
+      "expected": "cfd2b75616c3f035dd5eb447a4d9eca66266595d65d827f7ddf56fc76eb30980",
+      "requests": {
+        "arrow": "e0ac985fdbf9d847c61dad5d48b757463cf4c94bc57fe8b0dd306de899844891",
+        "colon": "ef592af676aac9cec7d968100ef07f0b07c1545291420981e286d4611d20e625"
+      }
+    },
+    "reading/cards/nickname": {
+      "family": "J",
+      "result": "str",
+      "source": "8a9e869a5fd78e6f1488bb8fab8f3dabae34291029f072708f1e1f5541c013e8",
+      "expected": "b71e415736c4f82ca45bc6b8c4cce3a83ee8cddbd2c64c2a90a6036f4a783361",
+      "requests": {
+        "arrow": "c8d536514fc2d06bee8ef808733c8d74cf2a63707ba388babe132452820a58ef",
+        "colon": "309fb72ce041712cbfb996ed2bff68ca758f46771fa62e682319b542db7e8f52"
+      }
+    },
+    "repair/cards/nickname": {
+      "family": "J",
+      "result": "str",
+      "source": "8a9e869a5fd78e6f1488bb8fab8f3dabae34291029f072708f1e1f5541c013e8",
+      "expected": "b71e415736c4f82ca45bc6b8c4cce3a83ee8cddbd2c64c2a90a6036f4a783361",
+      "requests": {
+        "arrow": "52342afabaf3476d578ec036bc7e445e6096d8210ec3aef8ccb80dfd4ee3496b",
+        "colon": "6f4a7bb6acf33ea445a510e92fc6d151ff75c5930858867b42f16cbcbfe72c54"
+      }
+    },
+    "reading/cards/race": {
+      "family": "N",
+      "result": "u32",
+      "source": "229ee57680a16caaf32cb8b93069e4e085ba8823f50d1eea0c2522fff7c099ba",
+      "expected": "c8104ef616e2d46e981b9d819b6acefa1f05c1828893d62e3cb2038f66621884",
+      "requests": {
+        "arrow": "10eebc76e06a726e6f58fbeeb4835dd6e5133437a83ab0ff7666e4cd6207ee02",
+        "colon": "20b4ae9cefcabd077d03d32cb43b6da6a72b26819e2695cdf8b7c45da7566347"
+      }
+    },
+    "repair/cards/race": {
+      "family": "N",
+      "result": "u32",
+      "source": "229ee57680a16caaf32cb8b93069e4e085ba8823f50d1eea0c2522fff7c099ba",
+      "expected": "c8104ef616e2d46e981b9d819b6acefa1f05c1828893d62e3cb2038f66621884",
+      "requests": {
+        "arrow": "1e3282e493b60a76e649686e2c85ef9ddd9600c606540eec506b3709bad9a0b7",
+        "colon": "54def12c3ca19e64baa45892feb8d27d836313ec445c208f93136e7d794e4f97"
+      }
+    },
+    "reading/cards/shelves": {
+      "family": "A",
+      "result": "u32",
+      "source": "25d47e5b54a61cd08d9169e98b58a967b7bc0a0268afaabf29df5d70cf15d37a",
+      "expected": "983ea2a1ef1c13f39df99f001e9b536ec92dd18da4c8f35ff8bb634fc145e356",
+      "requests": {
+        "arrow": "a96560717791a608109561a57ff11b61f78d2d86f1fa9d73cdfb050ff8377bea",
+        "colon": "78eab7783505e78b20d20d978d707c6dd4f29a7e650410f1726cd2c455f2d270"
+      }
+    },
+    "repair/cards/shelves": {
+      "family": "A",
+      "result": "u32",
+      "source": "25d47e5b54a61cd08d9169e98b58a967b7bc0a0268afaabf29df5d70cf15d37a",
+      "expected": "983ea2a1ef1c13f39df99f001e9b536ec92dd18da4c8f35ff8bb634fc145e356",
+      "requests": {
+        "arrow": "f382f1839db0c3f642be0b0e18183ef61c14eada5dc5c8194fdc6335f7487435",
+        "colon": "8676e3b0cae458f06eea8153e7b73171a0f8cb30ad60202763df08036406e948"
+      }
+    },
+    "reading/cards/relay": {
+      "family": "J",
+      "result": "str",
+      "source": "10d32edab742f051a43ace44b53051dddb5003b611150bc9d6a214f22540d6e7",
+      "expected": "db2e36839bb671523cba9bd061976904236d4ab0d8d74c7e0139473f4130fdeb",
+      "requests": {
+        "arrow": "4be00395cfe3b52741fa7295c46c75b844927043ea1eaf65c522cd4bdb8fffd3",
+        "colon": "34ffb627bc8dc0c5e8b3144d1381524d5d73a274d260aa1a2dade3709021d2ac"
+      }
+    },
+    "repair/cards/relay": {
+      "family": "J",
+      "result": "str",
+      "source": "10d32edab742f051a43ace44b53051dddb5003b611150bc9d6a214f22540d6e7",
+      "expected": "db2e36839bb671523cba9bd061976904236d4ab0d8d74c7e0139473f4130fdeb",
+      "requests": {
+        "arrow": "838e3ff0eceba7beb1cf8f8bd18438846540f04a48e7df616c205a3ff73713c0",
+        "colon": "9f29c775ec834604e6e0b8a4293786e6dacc067e819a384ebf2878c2d0df55a4"
+      }
+    },
+    "reading/cards/packing": {
+      "family": "A",
+      "result": "u32",
+      "source": "cfc7d6f106b886cef0e0a44cc3121f26e5034a3a4e688bf0e646f6a9ea971406",
+      "expected": "f909f472190b83573c6307087cccf31930f7c7630ee2dea20d316d59c079e6fa",
+      "requests": {
+        "arrow": "dd4b4b29cc2202d3705e5d59cc1587f683dfd466f35414dd439937d3d9551eea",
+        "colon": "796f6e238e0e1b979f69c2cbc22fc0825606ac78fa6dee7528097f1f8902ec02"
+      }
+    },
+    "repair/cards/packing": {
+      "family": "A",
+      "result": "u32",
+      "source": "cfc7d6f106b886cef0e0a44cc3121f26e5034a3a4e688bf0e646f6a9ea971406",
+      "expected": "f909f472190b83573c6307087cccf31930f7c7630ee2dea20d316d59c079e6fa",
+      "requests": {
+        "arrow": "704cc559a4791a4d1fcfbf7d0ff759c1f7abd3af2aea46b030b883b8c9f25463",
+        "colon": "68dbc22f7b3f99bc1113c0050067ff7334850afc8ba88a9572662511b53f4369"
+      }
+    },
+    "reading/cards/concert": {
+      "family": "P",
+      "result": "bool",
+      "source": "bd31972d17e2617b206e1f72aa4b836caca5b22c4fc3aeb9606e559e4d99e895",
+      "expected": "4c241e56816e18798e3ddc81b2d5613d0591d35d1ed6256688fd8f3d6b79a49c",
+      "requests": {
+        "arrow": "6bb1488c45a3e57ac2999aa1be8dfc53f6b3487e5f58487ab3a310a7bd595a41",
+        "colon": "479cccac6f05c1cc8195693c10a4b8e8729db85ba3d5615e1d442fc42fb3d5bb"
+      }
+    },
+    "repair/cards/concert": {
+      "family": "P",
+      "result": "bool",
+      "source": "bd31972d17e2617b206e1f72aa4b836caca5b22c4fc3aeb9606e559e4d99e895",
+      "expected": "4c241e56816e18798e3ddc81b2d5613d0591d35d1ed6256688fd8f3d6b79a49c",
+      "requests": {
+        "arrow": "c568f6ac30f6223d94a1584c4ffb90b04c2933d88e74f4d3cbb44685331afef9",
+        "colon": "084c5d2dff5773a2423451ad223912c46fdbc7d3c0a1cba105076dd1de02ddec"
+      }
+    },
+    "reading/cards/podium": {
+      "family": "L",
+      "result": "str",
+      "source": "5f611a6a0e7147b8acb32b4760504a28367d655b651f781b756fcd10d0a4224c",
+      "expected": "727422b6cd0cfdf5ad7d689e6e20e61bb7e7ba219b7bf8aa7748f894b2c7c16e",
+      "requests": {
+        "arrow": "2fe5bc9806cd358edb740dbf6dcd9ca78abb27ff2efcba3d45f9effd560978db",
+        "colon": "96df055778a2856fb2ea54d2b2ff678376324d9783d1899e14f058ea0de03eed"
+      }
+    },
+    "repair/cards/podium": {
+      "family": "L",
+      "result": "str",
+      "source": "5f611a6a0e7147b8acb32b4760504a28367d655b651f781b756fcd10d0a4224c",
+      "expected": "727422b6cd0cfdf5ad7d689e6e20e61bb7e7ba219b7bf8aa7748f894b2c7c16e",
+      "requests": {
+        "arrow": "a7d9079840b64c4768c2712286f9d4b0b70c1eac2876e34ffb502dc356803bb7",
+        "colon": "af630de77d15f82eae274bcb6d6563c24b79066c5a051cba399cddc707f56fc4"
+      }
+    },
+    "reading/focus/window": {
+      "family": "A",
+      "result": "u32",
+      "source": "c3a97e8ffe1f514cb605aea4578a88f7088901b1a8ad2579acc93a96ccca9fc8",
+      "expected": "840c27818404a9662f942790047c7fb6f1f1c4699c6a144c5a39519ca65a6c7b",
+      "requests": {
+        "arrow": "7d0b6f65eae95864b209f9409dcb395848ccc280bcb70dc0203e462f43941c03",
+        "colon": "5e8565233c2c709163c1c3af2a0c4e9b685d3693984af2c78b2c6d1c9d399041"
+      }
+    },
+    "repair/focus/window": {
+      "family": "A",
+      "result": "u32",
+      "source": "c3a97e8ffe1f514cb605aea4578a88f7088901b1a8ad2579acc93a96ccca9fc8",
+      "expected": "840c27818404a9662f942790047c7fb6f1f1c4699c6a144c5a39519ca65a6c7b",
+      "requests": {
+        "arrow": "c4c8676bfe0f3f8cc6de6a506c2f9f3898aae0c38786a5c38ab05089a6b0c333",
+        "colon": "a8e7898ca77d8fad80cae3099098ef7a98d762419437791d6dc783a99305fe23"
+      }
+    },
+    "reading/focus/medal": {
+      "family": "T",
+      "result": "str",
+      "source": "d0ba6373ab4710793ad395448ebd69e37f692bd2b21f98f126d83cada11a4d8e",
+      "expected": "3c0ad9d8fcd4bfc7bc33df3d8485e1d4ed9e555d2f22d13f7902e94e64c62ed8",
+      "requests": {
+        "arrow": "cf9d550196ce6beed881213482f8d1e3cc470c4f45d5d9098103761a5090158c",
+        "colon": "a23f96cc89630ac07d139696077bbe32ae0527a8979b03c76dccb496d3d1567d"
+      }
+    },
+    "repair/focus/medal": {
+      "family": "T",
+      "result": "str",
+      "source": "d0ba6373ab4710793ad395448ebd69e37f692bd2b21f98f126d83cada11a4d8e",
+      "expected": "3c0ad9d8fcd4bfc7bc33df3d8485e1d4ed9e555d2f22d13f7902e94e64c62ed8",
+      "requests": {
+        "arrow": "844e75b108d53914670a5d6f478e717f1deeee50f6b37f2d211042b735c68fcf",
+        "colon": "77369e4bbe72590919654cc75a648ac5acfa917317c0ea78b04d5058c8ae4ac9"
+      }
+    },
+    "reading/focus/tide": {
+      "family": "A",
+      "result": "i64",
+      "source": "c0464645fbf8662eeb43e5eafb766f0fb00a5215b562026271c2ebdef8a4ce75",
+      "expected": "7fe75b189c60723a457e3e156114178a1106754aa43c79fcf2c020ca9a0df557",
+      "requests": {
+        "arrow": "14c72cd2d279b8cadbf5d6eecfcfbd250b1264a62296dfa8a4a98222812c4889",
+        "colon": "189a439ff16764daba64e6358b975cf03d4afbfc2b5aca7f509b541a418e9c86"
+      }
+    },
+    "repair/focus/tide": {
+      "family": "A",
+      "result": "i64",
+      "source": "c0464645fbf8662eeb43e5eafb766f0fb00a5215b562026271c2ebdef8a4ce75",
+      "expected": "7fe75b189c60723a457e3e156114178a1106754aa43c79fcf2c020ca9a0df557",
+      "requests": {
+        "arrow": "86f0c15b418a9684324f0563fe977e09e0d31fc8dc295755cfc5306bf76b063d",
+        "colon": "8d0ccfe2c166fd4ac90b04211831a87969abe63813001676f000662232bdf2ae"
+      }
+    },
+    "reading/focus/flight": {
+      "family": "T",
+      "result": "str",
+      "source": "6b61845d6820914fcfdddb795b90c65d55640d03278276447b27db4a5ce8d798",
+      "expected": "2b7c3f43b4d691764fd1612b2eb8f143638cb44c0a2d2b1a67ac6c30852a1b60",
+      "requests": {
+        "arrow": "1e493a2821f70c9e954859c372b5882af13f6749e1abdb55f33d406621031bcf",
+        "colon": "c90042d3be46691a5e2474fc218ffa1bb201ab1c77d6d8a3b6ebc8311a03ca89"
+      }
+    },
+    "repair/focus/flight": {
+      "family": "T",
+      "result": "str",
+      "source": "6b61845d6820914fcfdddb795b90c65d55640d03278276447b27db4a5ce8d798",
+      "expected": "2b7c3f43b4d691764fd1612b2eb8f143638cb44c0a2d2b1a67ac6c30852a1b60",
+      "requests": {
+        "arrow": "f893973f256a8dc7acf71585671b03c940be24f56cc0cb842c7b4cecc7d7f2b6",
+        "colon": "610ee234d7e056bcca76b9f95a52549cc83ff7cf319a5e26efac81e4ab5bec56"
+      }
+    },
+    "reading/focus/bridge": {
+      "family": "A",
+      "result": "u16",
+      "source": "3a0ae5f3e223fdd4188969630c0835ca904e29b52536c58f0482e10211bf6ca8",
+      "expected": "da1ab7f1aab95a944e37dd4fd17d91d0485565f21e69ad4aae4bbdad9227827d",
+      "requests": {
+        "arrow": "bbcabafd5a11d13313d49fbd131c2ab435d2a26ae509e792e2c8f863fa2cc8b8",
+        "colon": "d8050e2277dfa9dae3ba81af37c4cb98c6668e2c974d18e2d81148a27eafeb78"
+      }
+    },
+    "repair/focus/bridge": {
+      "family": "A",
+      "result": "u16",
+      "source": "3a0ae5f3e223fdd4188969630c0835ca904e29b52536c58f0482e10211bf6ca8",
+      "expected": "da1ab7f1aab95a944e37dd4fd17d91d0485565f21e69ad4aae4bbdad9227827d",
+      "requests": {
+        "arrow": "01abd1f9436ad5c6b46838a056c6880c5d773a7d3c597d54f498f07c874a14b6",
+        "colon": "77fd7568dc260d2a8067b3137302eb4db4b5a7f19dab9bc7beffb0d925693c12"
+      }
+    },
+    "reading/focus/dimmer": {
+      "family": "N",
+      "result": "i64",
+      "source": "47d42584878976caf50dab34426139974dd9a840b5e85cbc988fa3e86d0efcda",
+      "expected": "3565a8ded16baa0c22733251ba88717d01cf4a9f5f40b946715e568edb8fd4c5",
+      "requests": {
+        "arrow": "c8919378c0e706ec67ac944b931bf634329605d93ef32bce1cd217096640b055",
+        "colon": "ba2018ba826b8f19f3fef558a324da0047f6b9b42372d8d5876240e66e4708b5"
+      }
+    },
+    "repair/focus/dimmer": {
+      "family": "N",
+      "result": "i64",
+      "source": "47d42584878976caf50dab34426139974dd9a840b5e85cbc988fa3e86d0efcda",
+      "expected": "3565a8ded16baa0c22733251ba88717d01cf4a9f5f40b946715e568edb8fd4c5",
+      "requests": {
+        "arrow": "67336df4b6c59ea732512573adf03b837182fbfb856decad55ebce48c279dc0e",
+        "colon": "50503fcf9dec7a5be14f51ecb0a33b4b953dede36eae570474597994bd7ee830"
+      }
+    },
+    "reading/focus/bakery": {
+      "family": "A",
+      "result": "u32",
+      "source": "777c03b229660d4fd9b7a6f656fa53018d6f0aa32398bf84932923dd0434c01a",
+      "expected": "9134ca94e02cbc1b6981576cf69800d3ec96fa76c836ae3128328ce4e015af48",
+      "requests": {
+        "arrow": "f8b14012dcc0602f69d6307fd14f2013ebd76b6e995da141062c1802dd19182b",
+        "colon": "d8f4abe1af49352a84e87bff99091246034c62e9fd9e47f4c7ef8b8c17a6c055"
+      }
+    },
+    "repair/focus/bakery": {
+      "family": "A",
+      "result": "u32",
+      "source": "777c03b229660d4fd9b7a6f656fa53018d6f0aa32398bf84932923dd0434c01a",
+      "expected": "9134ca94e02cbc1b6981576cf69800d3ec96fa76c836ae3128328ce4e015af48",
+      "requests": {
+        "arrow": "3e4fde2eac069332268916bac8e736c3ceb75efe67c7811d26c21ad363767782",
+        "colon": "18ccf3e06f74afdfcff89b6b818038b89c610b8cf1cb931794c0db0c5ab97390"
+      }
+    },
+    "reading/focus/race": {
+      "family": "P",
+      "result": "bool",
+      "source": "50af2b783248dbf57c5d66952800eaaf1dc9426593a00de7218849b8de3c8d3a",
+      "expected": "270d064dad1ab192e02defdc6e6d03a75b31897e92d47b95aaffea4aa99e4e80",
+      "requests": {
+        "arrow": "41ef1c1f5086f486e0d077e8438cfee4205f70fa1f5ba099698ee185d75c7b3c",
+        "colon": "db4710e048baab54c4d7c7120da0effbd4a02851e0c35cfa24cabb302f94eafa"
+      }
+    },
+    "repair/focus/race": {
+      "family": "P",
+      "result": "bool",
+      "source": "50af2b783248dbf57c5d66952800eaaf1dc9426593a00de7218849b8de3c8d3a",
+      "expected": "270d064dad1ab192e02defdc6e6d03a75b31897e92d47b95aaffea4aa99e4e80",
+      "requests": {
+        "arrow": "3f3cabbfa12fdd9c375878741072cfb5f13678a7c56d28f9ecec8ace0b3df402",
+        "colon": "6b1d9c69e52ab525a70ac4a84bc98a3e50896b77a141aba989fdb3c3c0bfe75c"
+      }
+    },
+    "reading/mixed/bikes": {
+      "family": "A",
+      "result": "u32",
+      "source": "c88d74510f95f8e3333470c997b21c2ba57f8e48373c2a5c10c5ddf8e6380855",
+      "expected": "f8114c870800fbfaee8e1df18907b3b3e295abda72693276ad2906b6240e114c",
+      "requests": {
+        "arrow": "a5e5e9d7714fe25a3e6046a5890f7de48eb5a212816e250d82ff289650422602",
+        "colon": "323a9ca6339d747116fa1f03c4798017d5279f53e32e773316899e31d25608b7"
+      }
+    },
+    "repair/mixed/bikes": {
+      "family": "A",
+      "result": "u32",
+      "source": "c88d74510f95f8e3333470c997b21c2ba57f8e48373c2a5c10c5ddf8e6380855",
+      "expected": "f8114c870800fbfaee8e1df18907b3b3e295abda72693276ad2906b6240e114c",
+      "requests": {
+        "arrow": "b0e1af7897cfdc234df68a7bcaf87ab3d041ac723d31d33ebb615988d03d2118",
+        "colon": "55e9b3dbcf2798f183b975c6a73d2316f9ef32cabbbabebac8a9cfc234baa15d"
+      }
+    },
+    "reading/mixed/shelves": {
+      "family": "J",
+      "result": "str",
+      "source": "b3cb4741d1f79d76ea4522d4829e7f78666510ce4c94c9c34d44ced3e741ef56",
+      "expected": "13101f8a09883bfc36a95249e3ad7c7c6958c1e336862aaf567e5cdd9777a1b7",
+      "requests": {
+        "arrow": "b674ba8918a2282677faa77ef33d97a19dee823f9db8fdd05c94d2529d265948",
+        "colon": "6507faf470cf003be186e11aa5597a503c44e3842613cf65c6d6127ecc1b1b99"
+      }
+    },
+    "repair/mixed/shelves": {
+      "family": "J",
+      "result": "str",
+      "source": "b3cb4741d1f79d76ea4522d4829e7f78666510ce4c94c9c34d44ced3e741ef56",
+      "expected": "13101f8a09883bfc36a95249e3ad7c7c6958c1e336862aaf567e5cdd9777a1b7",
+      "requests": {
+        "arrow": "c9d55b432cd8967708eb72b8d9d75751365d007404945b646ba9e5355d48d3ee",
+        "colon": "7b1711069c5a7aec1cc02527f1a1fffe13bfd0a47725bfc6a82bfd219a3b3664"
+      }
+    },
+    "reading/mixed/choir": {
+      "family": "A",
+      "result": "u32",
+      "source": "f2d9dda73ef9890b2392f26800f7cb9f4ae12a522f24e495562209abeaa9426b",
+      "expected": "39074ca9f48a0e751a6fe21a5e7af688643c241a6ad89d31f334904403f6ab2a",
+      "requests": {
+        "arrow": "ce028f2aa002d719599749b0e746fe6b04a40181a554d6299db2832e24f9a460",
+        "colon": "591dddf72eaf3ae47dee7fa402fb35d1d3b546d9751a2671a0cdcd565e28d5a1"
+      }
+    },
+    "repair/mixed/choir": {
+      "family": "A",
+      "result": "u32",
+      "source": "f2d9dda73ef9890b2392f26800f7cb9f4ae12a522f24e495562209abeaa9426b",
+      "expected": "39074ca9f48a0e751a6fe21a5e7af688643c241a6ad89d31f334904403f6ab2a",
+      "requests": {
+        "arrow": "8e91f53d11864db3d8aa7de272221a22b15ad20e5ed08a4dae0ca6790e7c1481",
+        "colon": "91d0ef3e7384c775c8939643a3add2f490a2b9dfe2fb5e706f2caef3de753b54"
+      }
+    },
+    "reading/mixed/picnic": {
+      "family": "N",
+      "result": "u32",
+      "source": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+      "expected": "596ac33ae19b7971ba9dace6af353cef7307ad34e71422ebab49f79317e71d84",
+      "requests": {
+        "arrow": "bd8572f1b89c5d973c5856973c6280681c269f144e0bb718ed1be1b329d9a45f",
+        "colon": "3eebc06aec6a82b7f61b566cfaaf6092c7d2ebb30a46cf5adae93425d9a17a62"
+      }
+    },
+    "repair/mixed/picnic": {
+      "family": "N",
+      "result": "u32",
+      "source": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+      "expected": "596ac33ae19b7971ba9dace6af353cef7307ad34e71422ebab49f79317e71d84",
+      "requests": {
+        "arrow": "1b9a9b2888d33f7a9159649dae037ec6d1565bc0b0758254067361cd056b8684",
+        "colon": "8a5582d0d07c4c1b37b63a7f2c107af7edbe31097548ceb5d6392ec65c9e77cf"
+      }
+    },
+    "reading/mixed/library": {
+      "family": "P",
+      "result": "bool",
+      "source": "aee957d60b282987f208adca91d0ddbad4d8e21efa951f401826a062d3b53af9",
+      "expected": "1933ba4073f3be44e3fa58b4a18bc983389f8e79a6b6b0c326686ea3bcdd7380",
+      "requests": {
+        "arrow": "d77fb3059ca01c6b17229f2ff197fcae0843763a128829e929ccd692ec6c549f",
+        "colon": "adccee1eeba549bc06ac67e9f1e5cadc254526a2c440d5cae25269e59b10543c"
+      }
+    },
+    "repair/mixed/library": {
+      "family": "P",
+      "result": "bool",
+      "source": "aee957d60b282987f208adca91d0ddbad4d8e21efa951f401826a062d3b53af9",
+      "expected": "1933ba4073f3be44e3fa58b4a18bc983389f8e79a6b6b0c326686ea3bcdd7380",
+      "requests": {
+        "arrow": "a7ceb3c4671f19bb3c3a3b79930874d7eebc5b987b9dd4e4386cad61bd246a62",
+        "colon": "a85365f0fe8cd0e67073c40f52fe502d15c68fbf3f7e74e46a03ac593586f81c"
+      }
+    },
+    "reading/mixed/palette": {
+      "family": "T",
+      "result": "str",
+      "source": "28c71d40d4c0a61dbfca2f89c5aee36ba99541dbf9adb849626eb9555519bd18",
+      "expected": "d7c72e1ad87b7dda919de058a8ea43858f0b717db064478d6b2690e4cc04a6ec",
+      "requests": {
+        "arrow": "241fa74607e5484823db4d3c2bf8aef420f81a7c2600dd3634479b0e12bfb22e",
+        "colon": "91c67f2368e30465f6a9c36b90939c42353d58dd6712cd4f9e8326e30878239b"
+      }
+    },
+    "repair/mixed/palette": {
+      "family": "T",
+      "result": "str",
+      "source": "28c71d40d4c0a61dbfca2f89c5aee36ba99541dbf9adb849626eb9555519bd18",
+      "expected": "d7c72e1ad87b7dda919de058a8ea43858f0b717db064478d6b2690e4cc04a6ec",
+      "requests": {
+        "arrow": "04cbb5117ab5136b01a7f36b9b4c1b0bb0673f4dae07669d191d85bd78c113ed",
+        "colon": "a3f267242d47bbe98fba9e7c8dbd406a0a00e865fe8a495beb888bf71690a2b8"
+      }
+    },
+    "reading/mixed/outing": {
+      "family": "A",
+      "result": "u32",
+      "source": "adfa6bed61d8f303636774d45635bd685c5a480c58edae9ea3070791fbe3f7de",
+      "expected": "f859ed2e835dd621eba4435c0c4f656e91fc95724b2793863b4d0ad4495bc101",
+      "requests": {
+        "arrow": "cc3a921a9d3b56ef1cc2418db32cfbbe29b8dca3dd669b582a28155398f166e2",
+        "colon": "b5c9d09b0bfeb490bcdc4802bb3130d1730a8096a31e4a783f81d0b9eb5178f6"
+      }
+    },
+    "repair/mixed/outing": {
+      "family": "A",
+      "result": "u32",
+      "source": "adfa6bed61d8f303636774d45635bd685c5a480c58edae9ea3070791fbe3f7de",
+      "expected": "f859ed2e835dd621eba4435c0c4f656e91fc95724b2793863b4d0ad4495bc101",
+      "requests": {
+        "arrow": "2d7a21e118d3ebccd34c5e6c0103260a6eaf68d3c1d5cc32ebcbeae0e26bcc4b",
+        "colon": "c2b8d87d617b6221921bd2af35d0b262eac0a7603a2bb5d8b7dc9720ca23cc88"
+      }
+    },
+    "reading/mixed/rental": {
+      "family": "S",
+      "result": "str",
+      "source": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+      "expected": "6bd08267822b50e4de0fb6ac125190b6764713a839aa936652723a992c97eac7",
+      "requests": {
+        "arrow": "8e4f4cc0c975a7a9aeebd60b2100dff3bb69231cb7b7a325004857699d12241e",
+        "colon": "2462e96a39f319a6ef1788b8dba7e18117657bfbe5da14854cc857f5a9578f2c"
+      }
+    },
+    "repair/mixed/rental": {
+      "family": "S",
+      "result": "str",
+      "source": "46980e415eb09864c63434b8ced61ecbe2feb660f9606f8e68cfc8630744fd3a",
+      "expected": "6bd08267822b50e4de0fb6ac125190b6764713a839aa936652723a992c97eac7",
+      "requests": {
+        "arrow": "de21a0f3de93f2baeac4e2ea492cc05bd9c93299c6b49042ba6bc53f96e5d00d",
+        "colon": "b21ac868d6f5ef3200a6a46839361f5f84a49ca1b8e4b3b77570fac190724995"
+      }
+    },
+    "reading/v2/doorbell": {
+      "family": "T",
+      "result": "str",
+      "source": "b17e5d340e650d168c1ac3619a79ca78e4a23394fc26e66b467e15465fc97c72",
+      "expected": "974f22e2e10ef5451afaa229c65f7d2d8c5165f29ca6898d9c2e1b5976f9991e",
+      "requests": {
+        "arrow": "b02859fa459913a725b7995203375abf40369d37f01a3a34fbf1d19b13624a4c",
+        "colon": "1dd9d81fa34d05ec0a6a374b390d6ddd726e19d4e0dc773a952717469a3e6bd2"
+      }
+    },
+    "repair/v2/doorbell": {
+      "family": "T",
+      "result": "str",
+      "source": "b17e5d340e650d168c1ac3619a79ca78e4a23394fc26e66b467e15465fc97c72",
+      "expected": "974f22e2e10ef5451afaa229c65f7d2d8c5165f29ca6898d9c2e1b5976f9991e",
+      "requests": {
+        "arrow": "8aa0f5cd4d8e86bd9440671181d0e255e4db245d816429a5728a848e391f3a11",
+        "colon": "1446e86f53c5731809b9ee78bd975220d12188b8e58d60563cabbce08ead3c60"
+      }
+    },
+    "reading/v2/daynumber": {
+      "family": "N",
+      "result": "u32",
+      "source": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+      "expected": "03ebe782a8df58515ae7673ad00ef78b892647642fc11b6f0b4c43d73cb18f92",
+      "requests": {
+        "arrow": "645d24bc9c601e5c7c39b64b0c118894df6f461f2e4c748569b638d55fd71a17",
+        "colon": "0f0257cd442ca3dcd51cada9738a862e0b9be46422db11dc4110c6de1f35c20a"
+      }
+    },
+    "repair/v2/daynumber": {
+      "family": "N",
+      "result": "u32",
+      "source": "c460f327adbe8c365863177e929ab315a1f8d9dad0feaeeec30caa130bbf9800",
+      "expected": "03ebe782a8df58515ae7673ad00ef78b892647642fc11b6f0b4c43d73cb18f92",
+      "requests": {
+        "arrow": "62e65540acc9cdf11ca76377e85d66fdd8322d4cb752c514908235bb6eb1dbe6",
+        "colon": "c6b896a17719ef6f27c80825f122cfbe9e9705ba314b1d37a9b16d88afc31bdd"
+      }
+    },
+    "reading/v2/thermometer": {
+      "family": "A",
+      "result": "i32",
+      "source": "0e858f052f09371f2b5e63616c3d019982db651c5259f0d54dfa93f7aeb74c8b",
+      "expected": "b958363f5ee4d1257c1700dd9790409ca239c1ca0dd11013b7d503ca080092d8",
+      "requests": {
+        "arrow": "bbcbc30e7a9ef9add0965a334e9462bfcec6bddb2b940bdb2e508039c96c27c7",
+        "colon": "a15fedb494ae7251dd49fcac727e3cfae3936830b7654f25ae75d8e56bd3a17a"
+      }
+    },
+    "repair/v2/thermometer": {
+      "family": "A",
+      "result": "i32",
+      "source": "0e858f052f09371f2b5e63616c3d019982db651c5259f0d54dfa93f7aeb74c8b",
+      "expected": "b958363f5ee4d1257c1700dd9790409ca239c1ca0dd11013b7d503ca080092d8",
+      "requests": {
+        "arrow": "c82e3787595261fa6f1a2807240e3bcc831cc088dccf4dfabc7f2bf5b8c20fac",
+        "colon": "213119d1e8fc90103285aba3c99ada26840ee1ebb3a974985987d068ad30c7e3"
+      }
+    },
+    "reading/v2/snowday": {
+      "family": "P",
+      "result": "bool",
+      "source": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+      "expected": "6f83d13d0b2c5907b8553ff9456201aad148e00b04eb4ea87ff6b678318bb55e",
+      "requests": {
+        "arrow": "ab55d426f2693f5682af0ed565b799719598785a0cc26cc7c67882e5e94d1c4f",
+        "colon": "fca2c0cbbab2fee1b5b79d767f3eba1320c489efb52bcca915351757b0ca1b2a"
+      }
+    },
+    "repair/v2/snowday": {
+      "family": "P",
+      "result": "bool",
+      "source": "9c262350c6b6b391dd124949827fe483ed456d2b65fe6416ca354c63a5514bc4",
+      "expected": "6f83d13d0b2c5907b8553ff9456201aad148e00b04eb4ea87ff6b678318bb55e",
+      "requests": {
+        "arrow": "37035b7e663e9f9ee877c6da912e9851080e5b1702811c9469a5507a144f8b5b",
+        "colon": "d495f48ce3437fe88d4e2645cf98f244a078e95c33c77e4c358e34ca61e431ce"
+      }
+    },
+    "reading/v2/mittens": {
+      "family": "A",
+      "result": "u32",
+      "source": "138148f9c07970343cba7104920d5fbd71d9a6d2ab50898a01bf7615d41ce69f",
+      "expected": "29fd9608910ca484d11335af4f122835f948bf2977f56f93b88307fd1cb6eb2f",
+      "requests": {
+        "arrow": "b8895eafd7f910b94e7739e68b0f9b644075fccabae0eac3630c7cc5587bc7a0",
+        "colon": "76db4c08c800d9568701ab4d8f14f4387392d2a4f24fa813177c38c35f8c135d"
+      }
+    },
+    "repair/v2/mittens": {
+      "family": "A",
+      "result": "u32",
+      "source": "138148f9c07970343cba7104920d5fbd71d9a6d2ab50898a01bf7615d41ce69f",
+      "expected": "29fd9608910ca484d11335af4f122835f948bf2977f56f93b88307fd1cb6eb2f",
+      "requests": {
+        "arrow": "33547bfcf928b5a2525b5e75639e48258c7c24e1dfea9b17f4958e8edc56f2b9",
+        "colon": "7ae2e61a93e910af929883aec8957bdcfea23a3df3960f9713e80f77c8cca012"
+      }
+    },
+    "reading/v2/inkpens": {
+      "family": "P",
+      "result": "bool",
+      "source": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+      "expected": "2d04ebab0613eb7c5e3659914ede0a1b0292856f1d0bc5e6096d3f6915ba9c32",
+      "requests": {
+        "arrow": "319f28763160101692a1c07c8dce46e7aa6b264fa6440f28330d7f84380b8345",
+        "colon": "4d16f1ddf996a239d71d5274cdffe0a82240f5bf0657feba8137128cbcd688d8"
+      }
+    },
+    "repair/v2/inkpens": {
+      "family": "P",
+      "result": "bool",
+      "source": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+      "expected": "2d04ebab0613eb7c5e3659914ede0a1b0292856f1d0bc5e6096d3f6915ba9c32",
+      "requests": {
+        "arrow": "0c5b6176a719054ef725ed0b7336feb3f143c1554f864feba1886ccc9730fbb2",
+        "colon": "351bfca7332a735f3cd5e26e83076b84e214346b8a1b39997dafc45c4f9864a1"
+      }
+    },
+    "reading/v2/wakealarm": {
+      "family": "A",
+      "result": "u32",
+      "source": "f71053590257aa13b565a1329c137363f92216fdec702779b938b8ea0279304a",
+      "expected": "ec38bcdde38c8f1b1a9983151b111e6ab5de04f52e92d1abd0504e11afeff298",
+      "requests": {
+        "arrow": "a99367039c74aa74843648cbbf4d0e6d20a04a162906f4d3a9c488eec271a33b",
+        "colon": "c6e3c0842e8c919aac1e803e0203804a46512f44948ac4c40360f2ba01e524dc"
+      }
+    },
+    "repair/v2/wakealarm": {
+      "family": "A",
+      "result": "u32",
+      "source": "f71053590257aa13b565a1329c137363f92216fdec702779b938b8ea0279304a",
+      "expected": "ec38bcdde38c8f1b1a9983151b111e6ab5de04f52e92d1abd0504e11afeff298",
+      "requests": {
+        "arrow": "3c801796788b4446c9529e98643e83c9dd5910a506c1cd302bfa53057572877a",
+        "colon": "00956dd3d64f31a8a5c7e560cb2d2240f7fddd52e461f921fc56efcc35b9d8c6"
+      }
+    },
+    "reading/v2/filecopy": {
+      "family": "J",
+      "result": "str",
+      "source": "fd3df74acd9b87fcc946576da27b708528d776edc77a4f7c2120f23aff40872c",
+      "expected": "4693834cf32ccc53a0f95d20e85e62ab38854f507a5aa8781a0908b2651b387b",
+      "requests": {
+        "arrow": "0873c250fced0eb8df2a3ec8a33cbba156bdd31a8f4197ea4c02724c26f5b2be",
+        "colon": "ae1a3949864910e4835444264f244d06f929eaa651c94f5323f996df77b180dc"
+      }
+    },
+    "repair/v2/filecopy": {
+      "family": "J",
+      "result": "str",
+      "source": "fd3df74acd9b87fcc946576da27b708528d776edc77a4f7c2120f23aff40872c",
+      "expected": "4693834cf32ccc53a0f95d20e85e62ab38854f507a5aa8781a0908b2651b387b",
+      "requests": {
+        "arrow": "4f292f4ac08900a7867b5785e596673d0e0b4d664c4a63e693f5f5e95aa21860",
+        "colon": "c7109ab473093ade249c6cabb1535b88a3b7b2a5ffb71c11a2d1dac0b70efcab"
+      }
+    },
+    "writing/cards/tiles": {
+      "family": "A",
+      "result": "u32",
+      "source": "cd91ab9fdacf4ac8796b7132d60b3939f63cd086bc18db86828bf2581a13656b",
+      "expected": "15bcff65c21a8431f7ab3b7c3bb19e2f86b497e5a1eab246a29667e558e4d57e",
+      "requests": {
+        "arrow": "b92e764ad1ff61f85afb297901af6b471d76b6d3052a9e0168e8d0c129ebec32",
+        "colon": "4f59866bc8689ce41a652248873830f423964b9877994db18cfced518d3b506e"
+      }
+    },
+    "writing/cards/rides": {
+      "family": "A",
+      "result": "u32",
+      "source": "8ea9c77cd193c29afe8a0faf9a4518cb6f3d09d45a988e1de26156012626efe3",
+      "expected": "32a42cac6cfdd5c9404d82578020f0d12aa5274b4b177a0ac162b34fdb5aafd7",
+      "requests": {
+        "arrow": "4ce39f46e19b4bbed9408899f0de774832f0eb3b7f0a7518f6f7ed839aa9dd30",
+        "colon": "b390f198e6fe06bc5592744929681744feb0bc3204da9de5d3299013733915eb"
+      }
+    },
+    "writing/cards/bowls": {
+      "family": "N",
+      "result": "u32",
+      "source": "f4d3c21bf6ece5fcc31d78c4fc0a20efbfc651d91be3f768055af1622f31ea52",
+      "expected": "2393cbf9431642676d1bae4326883eb9a6dba88a10eccdcde1709010a6e59e6b",
+      "requests": {
+        "arrow": "f13cf3c5db4fd77d2b8415672f962870c53a4dc497431eea85da739561ba145d",
+        "colon": "4935b2355e77179dfa1965898dea45a3c953b02d410afc161d2d6266c64e935e"
+      }
+    },
+    "writing/cards/headline": {
+      "family": "T",
+      "result": "str",
+      "source": "aa7d93fc987231a1b7f7171ca93e9a6bc0f39e3e64718cc665aec101de1cafef",
+      "expected": "31c143acd3fc7a5394bfb3b461496f6ef6c063ad3e51b895579a2baaec92bfa3",
+      "requests": {
+        "arrow": "76308955326a899ad57b001205c6c5677b74fac7afd649bceebb15f2e049b8c6",
+        "colon": "dcc62b5e502d0fd44b18797a535d599b73701507c75eecaf5649650a66135092"
+      }
+    },
+    "writing/cards/receipt": {
+      "family": "A",
+      "result": "u32",
+      "source": "1542ff1567e5efacbf7051a5f69fcfac0023bc937abb16b92e0ac1e5ab6e2d32",
+      "expected": "ced307f6e0b9834356f1337c3cf6ab37e0f3698965acc002d9fe78f4031aa0bb",
+      "requests": {
+        "arrow": "1d31b09887c9f1a1da80bb4dba24e16a90f1a5db4b8fb80729c413f356728fea",
+        "colon": "9440783c9ddc9140cfd4043c72ba302de13a8851bff1be753034e4c1f493ec53"
+      }
+    },
+    "writing/cards/bottles": {
+      "family": "A",
+      "result": "u32",
+      "source": "a7a10c14ed82a3a6735a83351af230ad97c99e176ec657c45a5d74a649308d01",
+      "expected": "3521887420610f1efb13bfe25fbd05e86eff23f3644ab202173edd663cd44b83",
+      "requests": {
+        "arrow": "90b1dd9e3f8e66397060a8abec46b8da8e700b6ad81f80a65e8d4003a2f25df7",
+        "colon": "6af71c22c59f884a8238b020da13ba8f5a3f6e2539890258c2f0aa939023a5e0"
+      }
+    },
+    "writing/cards/notes": {
+      "family": "T",
+      "result": "str",
+      "source": "693104703ea44a1918ed68b873c92c223bd4787c539d2b28027fa75491927b8a",
+      "expected": "8f6d80cce9f1e25fffbb5e20798e40db3efe284fe2462faef84e03315bdf5f87",
+      "requests": {
+        "arrow": "a0ab9a986a7144e3893abbfbe1dad582ae7979c4ab4c7295d0d083f796f1f31c",
+        "colon": "6b0114f465c3e666556f70068a4dd178150f93f3c6e105a5ba8f74f76447e4fb"
+      }
+    },
+    "writing/cards/rain": {
+      "family": "S",
+      "result": "str",
+      "source": "1c0930c14986a38f534909714e1fc775f28775403598cc6050a44f0a2a074612",
+      "expected": "61a44d9017e83fa6d97ccc3ecef8e7899221b815a8b308a07ec15bfd412e345d",
+      "requests": {
+        "arrow": "85378842ad1162cdff569f6ce4659010a9568f9d417ff1808e78847e734abe05",
+        "colon": "32f9612aad9440a23fa536aa2eb4f80aff872189c288aa555397eeae36405669"
+      }
+    },
+    "writing/focus/fence": {
+      "family": "A",
+      "result": "u32",
+      "source": "d0dcc91dcefff95d99273a426ec130f1cdf57d7b0369dff57ba97fa478cff7d6",
+      "expected": "186608b69101211db002394974f7004bf81bb81c67e9988880159e6e9a2ccd50",
+      "requests": {
+        "arrow": "e050ebcebe3b650ce40b054ecbaa313f41de98cc6707daa7e7da16fb9903f552",
+        "colon": "4d56fc626eeee02741220a246a5ee84b65cc5ccac730823bbfdc112e0d2aa80b"
+      }
+    },
+    "writing/focus/tally": {
+      "family": "A",
+      "result": "u32",
+      "source": "62a8d6b2b8601113e81e73c78907344848e4fe8c2bf004fead62cd9ef7f31c35",
+      "expected": "1f727384d7fb019d9cc8f4294a8f2c6e53bfc076f51d17847051c4555f61efb4",
+      "requests": {
+        "arrow": "b99df9439df8f76a05458f241061ed6165b293a7c204c63b3da137c38b26ddf1",
+        "colon": "29df66c980d434c1d8927ee67c96959dc70a17e6e3b21258a2793cd954ac3e3b"
+      }
+    },
+    "writing/focus/birdcall": {
+      "family": "J",
+      "result": "str",
+      "source": "453fa72a757d546bd2a1fe79348e73b81c6a087ba49683a1e4b3f17644eee50b",
+      "expected": "2a15b4612daae1bd5112c069c07e500411952b0313d0e49b79eab2a87d27bfb9",
+      "requests": {
+        "arrow": "561c153fc8bff4efa1a5c8a1aaf3419661e5cd9fafbb41df586d4f447ff7ccbe",
+        "colon": "e81aebd19b44d88c229284512e420e945dfe08d40827d28e9e8fd291a348ff51"
+      }
+    },
+    "writing/focus/attic": {
+      "family": "J",
+      "result": "str",
+      "source": "345f62c591ef36fcfe6c15143995ba013c28e088675dc188faa4d42fba15df8f",
+      "expected": "ab07bdb95e527ffeb6bcefc9b1ff8b35aebeb2551e733835038e89c3978d0e3f",
+      "requests": {
+        "arrow": "1158e22b40456fb05074bb304052da347c8a904e9054439a314cf1a59a180f6a",
+        "colon": "d709cce49f047cbcb2492295663cb4c465ed4f705942b3782a4c9440167ffd7d"
+      }
+    },
+    "writing/focus/hiking": {
+      "family": "P",
+      "result": "bool",
+      "source": "7c0328839122d53a72083ee47b749d2b293d7f152539cb55b0d85626093175a0",
+      "expected": "da807ead37f22d0e4fd3a7c5e50b296c60d4ab77b1cf7d6b764e6832012b6adc",
+      "requests": {
+        "arrow": "b2cdd301aa86401785558ccf14b312a34f8c21db1938d96a90099d5d26028e6b",
+        "colon": "953203a2585bf1728653ab26161d12721f199934780b54ecf850b7716e76236a"
+      }
+    },
+    "writing/focus/elevator": {
+      "family": "N",
+      "result": "u32",
+      "source": "1904b5e0fc71f8b78c26f230415a392654db3fe01d93877c7ce60faea1be4071",
+      "expected": "fec0527a0b17a967cc03548202de5499b6f1ae1ed6a44e9b3420174bbd29472c",
+      "requests": {
+        "arrow": "3f60a7f24bcb5b9d05c2df035cb6b99e5ac491c57e6586ab7b735c395078fae7",
+        "colon": "5feeba3dda244aabe8a7ef09a166db6cada3fe130264dab84b6763e0e293d86e"
+      }
+    },
+    "writing/focus/fabric": {
+      "family": "T",
+      "result": "str",
+      "source": "b626a65cf354f7d4bce652598dc24c6b9f45ab10b0501e4c49bbef6e93cc7e41",
+      "expected": "864f1841bf97e878fc73ef9c5102fd20ce1bcce82683dd8d9dd655f073d4b046",
+      "requests": {
+        "arrow": "bb7d477dbd13017c924fc8faabf7a5d3178e5849cf4b5c396937383f3288b9a0",
+        "colon": "98ad6887159405eb15e3e5167225eef49bffcbae072f0236bf2c2c53f1ddf750"
+      }
+    },
+    "writing/focus/sail": {
+      "family": "S",
+      "result": "str",
+      "source": "25f2acc5bf50cf4f5ae2f65ba38c1397131753d9d5ea24ca7a65dc1bdc6b1b74",
+      "expected": "35be6f47219af8364bd4256d779bc259915b451cee09b1cd817afcaa8e328e62",
+      "requests": {
+        "arrow": "ad92fb030ec6446fc340b4a2ba4272917b260fbc893be342db5ebd25f78a4df7",
+        "colon": "6ac9e3e96453336b01cd2940a95670f2612a9add3f2fbb078c5f100278f7e22d"
+      }
+    },
+    "writing/mixed/journey": {
+      "family": "A",
+      "result": "u32",
+      "source": "0de8575423c8c232fd2a4dda552cdf2d9227dfe01fb81b1e6ff01f3613d3e029",
+      "expected": "92e6e2d78ecefd3a947984865f664c6c2f8411c8c8561fb76889898a755026d1",
+      "requests": {
+        "arrow": "5781c87bbb64e63a63cc9821bd0b34779b897ad952534ba7de4833f6f24e7785",
+        "colon": "e839e609c5501b81cdf817eace67ae8495fb1b1b14fad9699402851d3b2c2c72"
+      }
+    },
+    "writing/mixed/pencilcase": {
+      "family": "P",
+      "result": "bool",
+      "source": "68f86a83ac7d97f0427476ff743b489ba23c981a6e15ffd46edc8575a4c4523b",
+      "expected": "3a6bb307c7a752a0f93d1af9780615614c744a7ac4631bab58be662a5d0fd718",
+      "requests": {
+        "arrow": "d20d19f5c7baffe9c677c1970194c8d212926c21a4fb023dc01872024f231755",
+        "colon": "dd76cf3de898e232fc39920676482f32a51b9f21b44bd67f2d1ed9a47fd8643c"
+      }
+    },
+    "writing/mixed/gloves": {
+      "family": "A",
+      "result": "u32",
+      "source": "0ddb5f96072b10740f995ca2e2ac3c24afef584e91241f3a5684cc21c0700cbe",
+      "expected": "07a57b4af5f58d997ebed4cd24fa2a5a9ff9d0d01e19dae15b0c1289c83a7f8f",
+      "requests": {
+        "arrow": "81507aa2475e04a9c2a3493d4cccefd230192f4b7d3a8623d738772160f4595c",
+        "colon": "f181a3edac9daa9ee3b9a19f7c338313e54c91bf5355502a762c691630f96212"
+      }
+    },
+    "writing/mixed/nickname": {
+      "family": "S",
+      "result": "str",
+      "source": "009d6e0cbce929ace478acbfdc57105102148c03ac14a897eb5739563204b58b",
+      "expected": "3310ebe71a611ba8612ad2d3da587e6fe96a9a0fdaa4282ce952a98fe9bdf225",
+      "requests": {
+        "arrow": "c76c4d46412ea4682866a749e01cb42b1a3488c386d527836c74d3671d860384",
+        "colon": "41fed80ceb6ba25f7d7382e10ceef9b971995590f99f4f392f59d7339590392c"
+      }
+    },
+    "writing/mixed/fare": {
+      "family": "N",
+      "result": "u32",
+      "source": "98eb03e36eebc8f885d8114826efaa74c27da57939600b84d54b876e726976d6",
+      "expected": "8597855a8e8c875d2715e08ec7838335e1db4572695ab430b5f888650d96c906",
+      "requests": {
+        "arrow": "a0cd7841c3683f57371cb2a7e71b9885d2b1486d93baae183b175a398a624009",
+        "colon": "c3cf5c9acb51760c0a91e899d32176c8ee227a7d0bc17247776f0ad413b5f305"
+      }
+    },
+    "writing/mixed/bestlap": {
+      "family": "N",
+      "result": "u32",
+      "source": "e7997610f2032afcdfc9de6ab6fd806410b2b1b436ff3070d9a38cf21f2569b1",
+      "expected": "aa117081bb90fc585ee46b12e8ac16604c94d066e067a4296fd15d6919f07146",
+      "requests": {
+        "arrow": "f5cdbe9282fecdf473a17ecc00cea9f98300749a688c98cc84296f49282a6cf1",
+        "colon": "837f104f7cb4de20479587cf881f20c6235ad480bc6a8b1d855e7032e4c6827a"
+      }
+    },
+    "writing/mixed/seedpackets": {
+      "family": "A",
+      "result": "u32",
+      "source": "3f3c6c57cabf08c6aa5e97ec8a5e5c672c2d6e14cd8004b61c9081965f4aa675",
+      "expected": "b586a9748d0612fea191197da13486a735f6dc39a85162796a1a15d44b70df31",
+      "requests": {
+        "arrow": "64273c899f80726fccf90124aeb0124cae2e093e15927f0a19b14e8b99b469b5",
+        "colon": "d7176373ece908084c3cbd9ef41fae8d9f528f1c8ec72924361d87e2e32a999d"
+      }
+    },
+    "writing/mixed/surnames": {
+      "family": "T",
+      "result": "str",
+      "source": "53299098ff30a646ff83a839b48fb187dd5cb2a8348408cbb18561b0c3f394db",
+      "expected": "b921f5fade80d221cabcd38705ce1674d86807de0fb131500b2eb70d45ce1651",
+      "requests": {
+        "arrow": "74f539e2ad472fdc7660a8ef73118f658674e47b965ed3c927bfa229c9b8d61d",
+        "colon": "a8655776a8f7f9521b16a33f237bbf01cd9e832c6b19cd6e345cd231da08c5b9"
+      }
+    },
+    "writing/v2/league": {
+      "family": "A",
+      "result": "u32",
+      "source": "c17e91724243335961f22223d9b07231a4b8b41ee2fe5ddd8d0d1bc5cb339cbf",
+      "expected": "e7087da39fe42e8d964ce07e83a9ef36e0c9d5879cbaea3f8ab4a359f69fd65a",
+      "requests": {
+        "arrow": "3e8b92ea100107b588ef79ac5af1649f1c5c3c72647d3352d59b5d413598b0e8",
+        "colon": "d8bdbd604bf3fef95393d5830009a6dc8a0ed9b3003b66810dc6ad490c9ea889"
+      }
+    },
+    "writing/v2/woodshop": {
+      "family": "P",
+      "result": "bool",
+      "source": "c2bc9c0ee985cdb7d8dc085af2f5bf768d4b21211f91c4c99a388f7bb85d69b3",
+      "expected": "db93edde7ed46ef1f04f5827eeddb2e0c8645a3b9696fdef5aaecd25312b9bab",
+      "requests": {
+        "arrow": "d97ceded7e979654701f38deb825636aa7cb72509d23ce06797b70121f6b8648",
+        "colon": "1836e4f8ca54de04384d333cf575b5085274b168b4dfd7ea243e9bcc4fd59cd8"
+      }
+    },
+    "writing/v2/daychange": {
+      "family": "A",
+      "result": "i32",
+      "source": "80c5fd3fc8ddc95271eb7af8b93f108cd436c82cb15973fadd69dcdef9b8f859",
+      "expected": "d4930e7fd7ab76983fe5b1a47ec8821c2ad626fb11aab19db0a25571a8b7a5c1",
+      "requests": {
+        "arrow": "011502ddec6a9777daa9a1c3d2ee9bbc38ac34455d154c7b542576b7065d3776",
+        "colon": "c17a97cd06a6817417b75b7240eeeeaf31e912b078b69cb1f037a215fb0b5353"
+      }
+    },
+    "writing/v2/billboard": {
+      "family": "T",
+      "result": "str",
+      "source": "38bd8457f7e5614d31eb1b367626e2f2b94bf207b6aee4c2930191be22463091",
+      "expected": "63574d8d8a0e279583f33e176caf69fb963a8443be73ab94c459f09bed3165b0",
+      "requests": {
+        "arrow": "c608ae05d8aa769df1675fea5371368b965cafb37b652f96ac8b3fa85f8adc7f",
+        "colon": "103d27a172fd7b97ac5bc8d68da52cfc19abe4b56b95b2c3cc2476914d5ea8ff"
+      }
+    },
+    "writing/v2/coinflip": {
+      "family": "J",
+      "result": "str",
+      "source": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+      "expected": "235fd8106ef7a7178272735b54e894cbb554d9bffe088f2dd24ff68413d5743c",
+      "requests": {
+        "arrow": "d5476df1ca4263238bf43d25307085c188e2f4db983ac5e9d71cd264c2c24212",
+        "colon": "53e667e99fedb57d1c211ccaac6689ad26d92c29c27d39a2630fdd2c37f13736"
+      }
+    },
+    "writing/v2/crossword": {
+      "family": "L",
+      "result": "i64",
+      "source": "92f508832ba8d5fe6f94e4c82aa48b25cd772f1795faa869a445ef2a254ce1eb",
+      "expected": "9fa38c8e5b799ae55cc5bdade0805ffc143f8d54b51eb0b86c0fff413cc0ec35",
+      "requests": {
+        "arrow": "b76a06dd79afdc8055d2316518ba7876c361ccbbb04853b35070e2f2f3915dda",
+        "colon": "6f26c3b865094e5f671241a75f03b7bb98895ceb1db7af7acedce030b1db3692"
+      }
+    },
+    "writing/v2/donations": {
+      "family": "N",
+      "result": "u32",
+      "source": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+      "expected": "163fd30d9d25de04bef6a640c9e0e92a9e525d538518c40539d99ce4335a62f3",
+      "requests": {
+        "arrow": "383946aa7fe435c56478963a1f88c8e011d2f7f6c01af61a6f71c6f9dbfd6bb0",
+        "colon": "103493af5dde91a9b820d87d6364bcc87f59867787634b413a9e1e99655fd9cd"
+      }
+    },
+    "writing/v2/birdcall": {
+      "family": "J",
+      "result": "str",
+      "source": "c4c43015230a3e8cbfb977c517bf2346fc28e8e9c5f35ae98ef3dc23041d43bf",
+      "expected": "5dede63bf0c011ec6ee016c6f29067f5274524bf82aa4476a234ea797b6c94f2",
+      "requests": {
+        "arrow": "d3a2c386ba976995d8dfd78786d7e3b954c4e19a932301f0cbccc7ce0960ae5e",
+        "colon": "90aeecb3f355a548e0b01186ad3c47bc58d386ac935919d9ccb091908043c818"
+      }
+    }
+  }
+}
