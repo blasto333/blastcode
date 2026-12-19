@@ -599,6 +599,14 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
         explore::execute(opt)
     } else {
         match command {
+            "fix" | "generate" | "replay" | "suggest-tests" | "serve"
+                if opt
+                    .function
+                    .as_deref()
+                    .is_some_and(|name| name.contains('.')) =>
+            {
+                Err(fix::namespaced_target())
+            }
             _ if opt.isolate => isolate::execute(command, opt),
             "doctor" => worker::doctor(opt),
             "fix" => fix::execute(opt),

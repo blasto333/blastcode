@@ -289,6 +289,40 @@ fn main() {
 
 Write `test left == right` outside functions. The semicolon is optional. Both values must have the same type. The outer `==` separates the actual and expected values. Wrap a separate equality in parentheses, as in `test (2 == 3) == false`. Other comparisons work directly, as in `test 2 < 3 == true`.
 
+## Group helpers with namespaces
+
+**Latest source after 0.4.0 only.** Two books cost $10. With delivery, the bill comes to $12. In [totals.blasto](https://github.com/blasto333/blasto/blob/main/examples/totals.blasto), both helpers use the short name `total`. The part before the dot tells you which total you’re asking for.
+
+```blasto
+/// Each book costs $5.
+fn cart.total(books: u32) -> u32 !pure {
+    books * 5
+}
+
+/// Add $2 for delivery.
+/// test invoice.total(1) == 7
+fn invoice.total(books: u32) -> u32 !pure {
+    cart.total(books) + 2
+}
+
+test cart.total(2) == 10
+test invoice.total(2) == 12
+
+fn main() {
+    print(cart.total(2));
+    print(invoice.total(2))
+}
+```
+
+```output
+10
+12
+```
+
+- `cart` and `invoice` are **namespaces**. Write one prefix and one dot, with no spaces around the dot. Use the full name in every call and test, even inside the same namespace.
+- Define each helper in the same file. No import is needed. Blasto reserves the prefixes `html`, `text`, `math` and `json` for built-in functions.
+- Keep plain names for `main`, `@GET` handlers and functions exposed to JavaScript. They can call helpers such as `invoice.total`. AI repairs cannot yet target a helper with a dotted name.
+
 ## Built-in functions
 
 **Development checkout after 0.4.0.** Use `target/release/blasto` for the examples. Check for `import php` with `--list` in the help for the first set of library functions. HTML templates need a newer checkout with [shops.blasto](https://github.com/blasto333/blasto/blob/main/examples/shops.blasto).
@@ -422,7 +456,7 @@ fn main() {
 
 The result of `json.encode`, `text.join`, `html.escape` or `html.template` may contain up to 1 MiB of UTF-8 text per call. Exceeding that limit stops the calculation. This does not limit total program memory.
 
-The dot selects a known library function. It does not load arbitrary Rust packages, fetch software or grant file or network access.
+A dotted name selects a built-in function or a helper in the same file. It does not load arbitrary Rust packages, fetch software or grant file or network access.
 
 ## Compact grammar
 
@@ -432,8 +466,9 @@ This grammar includes the source experiments after 0.4.0. Quoted tokens are lite
 file    = { main | helper | test }
 main    = "fn" "main" "(" [ param { "," param } ] ")" block
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
-helper  = [ route ] "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
+helper  = (route "fn" name | "fn" helper_name) "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
           "{" { statement } expr "}"
+helper_name = name [ "." name ]
 param   = name ":" type
 type    = integer_type | "str" | "bool"
 block   = "{" { statement | print ";" } [ print ] "}"
@@ -457,12 +492,11 @@ atom    = ("-" | "!") atom | primary [ "[" expr "]" ]
 list    = "[" expr { "," expr } "]"
 primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | "if" expr "{" expr "}" "else" "{" expr "}"
-        | name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
-        | name "." name "(" expr { "," expr } ")"
+        | helper_name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
 
 ## Diagnostics and limits
 
-Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix helpers with `f_` and locals with `v_`.
+Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix plain helpers with `f_` and locals with `v_`.
 
 The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as` and `println!`. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, resizable lists, import statements or package calls.

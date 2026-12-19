@@ -157,8 +157,12 @@ fn main() { print(fail(0)) }`)
   const { api } = await build('total', many(32))
   assert.equal(api.total(...Array.from({ length: 32 }, (_, i) => i + 1)), 33)
 
+  const grouped = source.replaceAll('extra(', 'guest.extra(')
+  const wrapper = await build('seating', grouped)
+  assert.equal(wrapper.api.seating(2), 3)
   const rejected = join(cwd, 'rejected')
   for (const [code, options] of [
+    [grouped, flags('guest.extra')],
     [source, ['--emit=browser']], [source, ['--function', 'seating']],
     [source, [...flags('seating'), '--function', 'extra']],
     [source, [...flags('seating'), '--emit=rust']],

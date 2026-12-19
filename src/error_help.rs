@@ -18,6 +18,7 @@ impl Hint {
     pub fn compiler(message: &str) -> Self {
         if message.starts_with("error[E0425]: cannot find value `v_")
             || message.starts_with("error[E0425]: cannot find function `f_")
+            || message.starts_with("error[E0425]: cannot find function `ns_")
         {
             Self::Name
         } else if message.starts_with("error[E0308]: mismatched types:") {

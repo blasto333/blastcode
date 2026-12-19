@@ -92,10 +92,10 @@ Keep direct LLVM emission, a public package registry and additional language imp
 
 Give each common task one obvious spelling. Keep the same syntax in hand-written and AI-generated programs. Require explicit conversions between text and numbers, a real boolean for conditions and a clear boundary around changes to state. Avoid aliases, hidden variables, automatic truthiness and multiple ways to call the same function. A single file needs no namespace, trait or project setup.
 
-**Working order after 0.4.0.** The first step and parts of the agent interface are in development. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
+**Working order after 0.4.0.** The first two steps and parts of the agent interface are in development. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
 
 1. Count a few orders with a range loop, a running total and a small list. Check empty ranges, bounds and overflow on native and WebAssembly. Add short-circuit boolean operations with familiar precedence.
-2. Group related functions under explicit namespaces. A cart total and an invoice total can share a name. Resolve each name at compile time. Reject ambiguous imports. Start without wildcard imports.
+2. [Group functions in one file](examples/totals.blasto) with one prefix. `cart.total` and `invoice.total` are distinct at compile time, including in tests, docs and coverage. The built-in namespaces stay reserved. Keep web entry points and repair targets unqualified. Later, specify which names a file can export and reject ambiguous imports. Start without wildcard imports.
 3. Give a product record named fields for its name and price. Require all fields at construction. Add exact decimal money only with documented currency, rounding and overflow rules.
 4. Introduce traits only when two implementations need the same behavior. A delivery service might offer one operation to quote shipping. Prefer explicit implementations and compile-time selection. Reject missing or conflicting methods. Keep inheritance and implicit conversions out of the first version.
 5. The development CLI shows signatures and can trace direct and indirect callers, routes and related tests in one file. Extend this map across modules when imports arrive. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.

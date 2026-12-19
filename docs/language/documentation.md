@@ -34,6 +34,8 @@ target/release/blasto test examples/tickets.blasto
 
 `doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
 
+With [namespaces in the latest source](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
+
 ## Run an example from a comment
 
 **Source experiment after 0.4.0.** In your own copy, add `/// test seats(3, 1) == 4` immediately above `fn seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.

@@ -15,7 +15,7 @@ This snapshot describes the [reviewed 0.4.0 source](https://github.com/blasto333
 | In 0.4.0 source | Typed functions, conditions, integer calculations, tests, helper coverage, AI test suggestions, local or hosted model choices, saved replies, browser test example and owner-controlled draft repairs. |
 | In 0.4.0 source, with setup | A native server can report selected problems. A separate receiver can save a small alert. Sample adapters read selected cloud records. Real provider accounts still need field and permission checks. |
 | Experiments after 0.4.0 | [List and range loops, bounded `while`, `if` blocks](docs/language/syntax.md#check-each-price), boolean operators, examples as tests, related tests, change reports, small counterexamples, recovery hints, generated OpenAPI and a Cloudflare Workers check. Try these after the corresponding changes reach your checkout. |
-| Design ideas | Namespaces, records, traits, exact money, general packages, a local agent server, automatic grouping of support questions, direct vendor sign-in and a managed receiver. |
+| Design ideas | Multi-file imports, records, traits, exact money, general packages, a local agent server, automatic grouping of support questions, direct vendor sign-in and a managed receiver. |
 
 **Our working definition of self-improvement** is that a verified lesson survives the original conversation. It might become a test, a clearer error, a better example, a smaller program or a reviewed code change. There is no requirement to train a model on customer data. Most finished apps should need no model to run.
 
@@ -28,7 +28,7 @@ Keep one obvious spelling for common operations. Avoid silent conversion, hidden
 | Functions and local values | Give the number of seats a name. Mark a running total as changeable only when needed. | Assigning to a read-only value fails at its source line. |
 | Conditions and loops | Check that tickets are available and paid for. Walk through a cart once. | A skipped condition cannot trigger an error. An empty range does no work. A long loop has a clear limit. |
 | Lists and records | Start with a list of prices. Later keep a product's name and price together. | Reject mixed element types, missing fields and out-of-range access. Check native and WebAssembly results. |
-| Namespaces | `cart.total` and `invoice.total` make it clear which rule the caller uses. | Allow the same short name in both places. Resolve it without guessing or searching the whole machine. |
+| [Single-file namespaces](examples/totals.blasto) in the latest source | `cart.total` and `invoice.total` make it clear which rule the caller uses. | Allow the same short name in both places. Resolve it without guessing or searching the whole machine. |
 | Traits | Let a delivery company and an offline test double both implement one shipping quote operation. | Run one set of tests on both. Report a missing operation before execution. |
 | Money | Three items at $4.99 cost $14.97. | Specify currency and rounding. Reject accidental mixing of currencies and check overflow. |
 | Missing values and errors | A missing item should let checkout display “Item not found.” | Require the caller to handle a missing item. Distinguish missing, zero and an empty string. |
@@ -45,7 +45,7 @@ Here is how a checkout could work.
 3. The real provider asks a carrier. A test provider always returns $5. Both satisfy the same trait.
 4. A $20 cart with the test provider must total $25. The test uses no network. Another test checks what the app does when the carrier is unavailable.
 
-Start with explicit names and implementations that the compiler can resolve ahead of time. Defer inheritance, automatic conversions, wildcard imports and overloaded operators until a real example justifies the extra rules. Open decisions include how a file declares its namespace, whether visibility is private by default and how a caller selects an implementation.
+Start with explicit names and implementations that the compiler can resolve ahead of time. Defer inheritance, automatic conversions, wildcard imports and overloaded operators until a real example justifies the extra rules. The source preview puts a prefix on each grouped helper, as in `fn cart.total`. Visibility across files and how a caller selects a trait implementation remain open.
 
 ## What an agent should be able to ask
 
@@ -174,7 +174,7 @@ Run this first with a saved answer and simulated services. Then test one real se
 2. **Make the result inspectable.** Show related tests, example failures, a small counterexample and a change report. Make each tool work from a terminal and return structured output for agents.
 3. **Protect one real workflow.** Follow the cart demonstration above from a separate receiver to one draft. Repeat the same alert many times. Prove the operator can stop it.
 4. **Capture useful answers.** Let an owner convert a resolved question into a regression test or documentation PR. Generate examples, Markdown, the agent index and API reference from the approved source. Check that stale examples fail CI.
-5. **Grow the language carefully.** Prototype namespaced calls, a product record and the shipping trait. Ask a human and a coding agent to build the same checkout. Count the decisions and unfamiliar syntax each needs.
+5. **Grow the language carefully.** Build on namespaced calls with a product record and the shipping trait. Ask a human and a coding agent to build the same checkout. Count the decisions and unfamiliar syntax each needs.
 6. **Broaden integration.** Check each provider with one narrow connection. Add local, read-only MCP tools only after the CLI behavior is stable. Keep changing settings and opening drafts separate from reading docs.
 
 ### Related goals to keep in view

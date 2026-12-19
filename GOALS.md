@@ -14,6 +14,8 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 
 **After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. Or [count the items you can afford](examples/affordable.blasto) with `for price in prices` and a simple `if`. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You get a small example you can use to choose the right answer.
 
+As a program grows, give related functions a shared name. In the latest checkout, [`cart.total` and `invoice.total`](examples/totals.blasto) keep the price of the books separate from the price with delivery. A small program can still use a plain `total`.
+
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.

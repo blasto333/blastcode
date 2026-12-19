@@ -135,7 +135,28 @@ try {
   ])
   assert.deepEqual(affected('positive').tests, [{ number: 1, line: 16 }])
   assert.deepEqual(affected('missing').tests, [{ number: 1, line: 16 }, { number: 2, line: 17 }])
+  const totals = [
+    '/// test invoice.total(1) == 7',
+    'fn invoice.total(n:u32)->u32 !pure { cart.total(n) + 2 }',
+    'fn cart.total(n:u32)->u32 !pure { n * 5 }',
+    'fn total()->u32 { 1 }',
+    'fn main() { print(invoice.total(2)) }',
+    'test invoice.total(2) == 12',
+    'test 5 == cart.total(1)',
+    'test total() == 1'
+  ].join('\n')
+  writeFileSync(join(cwd, 'cart.blasto'), totals)
+  const api = JSON.parse(execFileSync(cli, ['doc', 'cart.blasto', '--json'], { cwd }))
+  assert.equal(api.functions[0].signature, 'fn invoice.total(n: u32) -> u32 !pure')
+  const impact = affected('cart.total')
+  assert.deepEqual(impact.callers, [{ name: 'invoice.total', line: 2 }, { name: 'main', line: 5 }])
+  assert.deepEqual(impact.tests, [{ number: 1, line: 6 }, { number: 2, line: 7 }])
   for (const target of [undefined, 'wasm32-wasip1']) {
+    const calls = run('test', totals, { target, coverage: true }).coverage.calls
+    assert.deepEqual(calls, { 'invoice.total': 1, 'cart.total': 2, total: 1 })
+    const example = run('test', totals, { target, coverage: true, doc: true })
+    assert.deepEqual(example.coverage.calls, { 'invoice.total': 1, 'cart.total': 1, total: 0 })
+
     const basket = run('test', cart, { target, coverage: true })
     assert.deepEqual(basket.coverage.calls, { positive: 2, missing: 1, subtotal: 1, display: 1 })
     assert.equal(run('test', cart, { target, doc: true }).tests, 1)

@@ -1,0 +1,18 @@
+/// Each book costs $5.
+fn cart.total(books: u32) -> u32 !pure {
+    books * 5
+}
+
+/// Add $2 for delivery.
+/// test invoice.total(1) == 7
+fn invoice.total(books: u32) -> u32 !pure {
+    cart.total(books) + 2
+}
+
+test cart.total(2) == 10
+test invoice.total(2) == 12
+
+fn main() {
+    print(cart.total(2));
+    print(invoice.total(2))
+}

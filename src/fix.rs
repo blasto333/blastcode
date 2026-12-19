@@ -10,6 +10,13 @@ use std::process::{ExitCode, Stdio};
 
 mod arithmetic;
 
+pub(crate) fn namespaced_target() -> Failure {
+    Failure::new(
+        "scope",
+        "choose a !pure helper without a namespace for this command",
+    )
+}
+
 pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Result<String, Failure> {
     if request.len() > 65536 {
         return Err(Failure::new("model", "model request exceeds 64 KiB"));
@@ -119,6 +126,17 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
     let program = frontend::translate_fix(&source, frontend::FixProbe::Detect)?;
     crate::replay::require_expression_scope(&program)?;
+    // Without --function a single pure helper is selected implicitly. Keep
+    // namespaced helpers in the search so a mixed file stays ambiguous.
+    let mut helpers = program
+        .functions
+        .iter()
+        .filter(|f| f.pure && opt.function.as_ref().is_none_or(|name| *name == f.name));
+    let selected = match (helpers.next(), helpers.next()) {
+        (Some(f), None) if f.name.contains('.') => return Err(namespaced_target()),
+        (Some(f), None) => Some(f),
+        _ => None,
+    };
     let hidden = Suite::load(opt, &source, &program)?;
     let extra = hidden.json();
     let (baseline, crash) = arithmetic::baseline(&source, &program, opt.function.as_deref())?;
@@ -147,11 +165,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             "--auto-pr requires one reproduced arithmetic crash",
         ));
     }
-    let mut helpers = program
-        .functions
-        .iter()
-        .filter(|f| f.pure && opt.function.as_ref().is_none_or(|name| *name == f.name));
-    let (Some(function), None) = (helpers.next(), helpers.next()) else {
+    let Some(function) = selected else {
         return Err(Failure::new(
             "scope",
             "select one !pure helper with --function <name>",
