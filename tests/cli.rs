@@ -209,6 +209,63 @@ fn logical_operators_require_booleans_even_on_skipped_branches() {
 }
 
 #[test]
+fn ranges_snapshot_their_endpoints_and_scope_each_iteration() {
+    let work = Work::new();
+    let file = "steps.blasto";
+    fs::write(work.0.join(file), include_str!("../examples/steps.blasto")).unwrap();
+    assert_eq!(work.ok(&[file, "--release"]), "6\n");
+    assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
+    let source = r#"fn main() {
+        let i = 8;
+        let mut end = 3;
+        let mut total = 0;
+        for i in 0..end {
+            end = 0;
+            let next = i + 1;
+            for j in 0..next {
+                total = total + j;
+            }
+            print(i)
+        }
+        for k in 3..3 { print(99) }
+        for k in 3..0 { print(99) }
+        print(total);
+        print(i)
+    }"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&[file]), "0\n1\n2\n4\n8\n");
+}
+
+#[test]
+fn range_type_and_binding_errors_point_to_the_statement() {
+    let work = Work::new();
+    for (statement, line) in [
+        ("for i in true..false {}", 2),
+        ("for i in \"a\"..\"b\" {}", 2),
+        ("for i in u8(1)..u16(2) {}", 2),
+        ("let n = 1;\nn = 2;", 3),
+        ("let mut n = 1;\nn = false;", 3),
+        ("count = 2;", 2),
+        ("missing = 2;", 2),
+        ("for i in 0..count {\ni = 2;\n}", 3),
+        ("for i in 0..count {}\nprint(i)", 3),
+        ("for i in 0..count {let n = i;}\nprint(n)", 3),
+        ("let mut x = 0;\nfor i in 0..count {let x = 0;\nx = i;}", 4),
+    ] {
+        let program = format!("fn main(count:u8) {{\n{statement}\n}}");
+        fs::write(work.0.join("bad.blasto"), program).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(!result.status.success(), "{statement}");
+        assert!(json.contains(r#""code":"compile""#), "{statement}: {json}");
+        assert!(
+            json.contains(&format!(r#""line":{line},"#)),
+            "{statement}: {json}"
+        );
+    }
+}
+
+#[test]
 fn test_coverage_counts_calls_in_selected_branches_and_skips_main() {
     let work = Work::new();
     let file = "calls.blasto";

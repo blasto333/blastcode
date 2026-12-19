@@ -150,7 +150,16 @@ fn triple(n: u8) -> u8 !pure { n * 3 }
 /// Say "hello" to π.
 /// [link](path) <b>text</b>
 @GET "/group/count" -> seats
-fn count(n: u16) -> u16 !pure { n }
+fn group_seats(n: u16) -> u16 !pure { n }
+fn count(n: u32) -> u32 !pure {
+    let mut total = 0;
+    for i in 0..n {
+        total = total + 1;
+    }
+    total
+}
+@GET "/repeat"
+fn repeat(n: u32) -> u32 !pure { count(n) + count(n) }
 fn main() {}
 `)
   const log = await serve('custom.blasto', true, async (request, paths) => {
@@ -172,6 +181,12 @@ fn main() {}
     for (let i = 0; i < 3; i++) await request('/double?n=128', 500)
     for (let i = 0; i < 5; i++) await request('/double?n=128', 500)
     await request('/double?n=3', 200, { result: 6 })
+    // Both helper calls share a budget. Each new request gets a fresh one,
+    // including after a panic and when several requests arrive together.
+    await request('/repeat?n=500000', 200, { result: 1000000 })
+    await request('/repeat?n=500001', 500)
+    await Promise.all([0, 1, 500000, 500000].map(n =>
+      request('/repeat?n=' + n, 200, { result: n * 2 })))
   })
   const panic = { schema: 'blasto.watch.v1', event: 'panic', handler: 'twice' }
   const repeated = { ...panic, event: 'repeated_500', count: 3 }
@@ -179,6 +194,7 @@ fn main() {}
   assert.deepEqual(log.trim().split(/\r?\n/).map(line => JSON.parse(line)), [
     panic, panic, panic, { ...panic, handler: 'triple' }, panic, panic, repeated, panic,
     panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
+    { ...panic, handler: 'repeat' },
   ])
   console.log('HTTP and OpenAPI checks passed, including 606 prices, query validation and overflow recovery.')
 } finally {

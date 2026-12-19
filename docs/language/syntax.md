@@ -29,6 +29,40 @@ Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/doc
 - Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. Empty lists are valid. Omit trailing commas.
 - A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The optional `!pure` marker follows the result type. Arithmetic can still fail in a marked helper.
 
+## Add up a range
+
+**Latest source checkout only.** A staircase needs one block on the first step, two on the next and three on the last. That makes six blocks. Build the compiler with `cargo build --release --locked` and try `target/release/blasto run examples/steps.blasto`.
+
+```blasto
+/// Build a staircase with one block on the first step, two on the next, and so on.
+fn blocks(steps: u32) -> u32 !pure {
+    let mut total = 0;
+    for i in 0..steps {
+        total = total + (i + 1);
+    }
+    total
+}
+
+test blocks(0) == 0
+test blocks(3) == 6
+
+fn main() {
+    print(blocks(3))
+}
+```
+
+```output
+6
+```
+
+With three steps, `0..steps` gives `0`, `1`, then `2`. Each time through the loop, `i + 1` gives the blocks for that step. The running total changes from `0` to `1`, then `3`, then `6`.
+
+- `let mut` creates a local you can change. An assignment ends with `;` and must keep the same type. Plain `let` names, function inputs and the loop index are read-only.
+- A range includes the start and stops before the end. Both ends must have the same integer type. They are evaluated once, left to right. Equal or reversed ends give an empty range.
+- Use loops in `main` or in helpers. The index and names declared inside the loop stay inside it. A `!pure` helper can update its own locals. Only `main` can print.
+- You can nest loops up to 16 levels. Each program run, individual test or web request allows a total of 1,000,000 iterations across all loops and helper calls. Blasto checks the full range before entering it. Exceeding the remaining limit stops the calculation. A web handler returns HTTP 500. This limits loop iterations only. It cannot bound all work or make untrusted programs safe.
+- `fix`, `replay`, `generate` and live hotfixes currently reject files with loops or mutable locals. The compiler can still run tests and report helper coverage.
+
 ## Names and strings
 
 A shipping label can span two lines. Use `\n` for a line break and `\"` for a quote.
@@ -193,13 +227,15 @@ This grammar describes the source preview. Quoted tokens are literal. Brackets m
 
 ```text
 file    = { main | helper | test }
-main    = "fn" "main" "(" [ param { "," param } ] ")" "{" { binding | print ";" } [ print ] "}"
+main    = "fn" "main" "(" [ param { "," param } ] ")" block
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
 helper  = [ route ] "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
-          "{" { binding } expr "}"
+          "{" { statement } expr "}"
 param   = name ":" type
 type    = integer_type | "str" | "bool"
-binding = "let" name "=" expr ";"
+block   = "{" { statement | print ";" } [ print ] "}"
+statement = binding | name "=" expr ";" | "for" name "in" expr ".." expr block
+binding = "let" [ "mut" ] name "=" expr ";"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ]
 side    = side_and { "||" side_and }
@@ -220,4 +256,4 @@ atom    = decimal | string | "true" | "false" | name | ("-" | "!") atom | "(" ex
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as`, `println!` and string interpolation. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, loops, arrays, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as`, `println!` and string interpolation. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, `while` loops, arrays, import statements or package calls.

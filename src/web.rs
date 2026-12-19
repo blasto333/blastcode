@@ -120,9 +120,18 @@ impl Route {
 }
 
 fn dispatch(program: &mut Translation, signature: &str) {
+    // Each handler runs synchronously on one thread. A new request starts
+    // with a full budget even after the previous handler panicked.
+    let reset = if program.has_loops {
+        "BLASTO_REMAINING.set(BLASTO_LIMIT); "
+    } else {
+        ""
+    };
     program.emit(
         1,
-        &format!("{signature}(path: &str, query: &str) -> Result<String, u16> {{ match path {{"),
+        &format!(
+            "{signature}(path: &str, query: &str) -> Result<String, u16> {{ {reset}match path {{"
+        ),
     );
     for route in std::mem::take(&mut program.routes) {
         program.emit(route.line, &route.handler());

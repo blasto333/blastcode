@@ -28,7 +28,7 @@ pub struct TestCase {
 pub struct Function {
     pub name: String,
     pub signature: String,
-    /// Byte range of the final expression, excluding let bindings and surrounding comments.
+    /// Byte range of the final expression, excluding statements and surrounding comments.
     pub body: std::ops::Range<usize>,
     /// One-based generated Rust line for the final expression only.
     pub rust_line: usize,
@@ -59,6 +59,8 @@ pub struct Translation {
     /// All functions, including main, when generating documentation.
     pub declarations: Vec<Declaration>,
     pub routes: Vec<Route>,
+    pub has_loops: bool,
+    pub has_mutation: bool,
 }
 
 impl Translation {
@@ -280,6 +282,9 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
         }
         for (index, (got, want)) in comparisons.into_iter().enumerate() {
             let line = output.tests[index].line;
+            if run_tests && output.has_loops {
+                output.emit(line, "    BLASTO_REMAINING.set(BLASTO_LIMIT);");
+            }
             if probe == Some(FixProbe::Detect) {
                 output.emit(
                     line,
@@ -308,6 +313,11 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
         }
         output.emit(1, "}");
     }
+    if output.has_loops {
+        for line in include_str!("ranges.rs.template").lines() {
+            output.emit(1, line);
+        }
+    }
     Ok(output)
 }
 
@@ -328,6 +338,10 @@ fn conversion(name: &str) -> Option<&str> {
 
 fn ident_char(c: char) -> bool {
     c == '_' || c.is_ascii_alphanumeric()
+}
+
+fn ident_start(c: char) -> bool {
+    c == '_' || c.is_ascii_alphabetic()
 }
 
 fn keyword(name: &str) -> bool {
@@ -430,10 +444,7 @@ impl<'a> Parser<'a> {
     }
 
     fn ident(&mut self) -> Parsed<&'a str> {
-        if !self
-            .rest
-            .starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        {
+        if !self.rest.starts_with(ident_start) {
             return self.error("expected an identifier");
         }
         Ok(self.consume_while(ident_char))
@@ -632,40 +643,20 @@ impl<'a> Parser<'a> {
         }
         let signature = &self.source[start..self.token_end];
         self.expect("{")?;
-        loop {
+        self.statements(output, main, 0)?;
+        if result.is_some() {
+            let start = self.offset();
             let line = self.line();
-            if self.take("let") {
-                let var = self.name()?;
-                self.expect("=")?;
-                let value = self.expression(0)?;
-                self.expect(";")?;
-                output.emit(line, &format!("    let v_{var} = {value};"));
-            } else if result.is_some() {
-                let start = self.offset();
-                let value = self.expression(0)?;
-                output.functions.push(Function {
-                    name: name.to_owned(),
-                    signature: signature.to_owned(),
-                    body: start..self.token_end,
-                    rust_line: output.lines.len() + 1,
-                    line,
-                    pure,
-                });
-                output.emit(line, &format!("    {value}"));
-                break;
-            } else {
-                if self.rest.starts_with('}') {
-                    break;
-                }
-                self.expect("print")?;
-                self.expect("(")?;
-                let value = self.expression(0)?;
-                self.expect(")")?;
-                output.emit(line, &format!("    println!(\"{{}}\", {value});"));
-                if !self.take(";") {
-                    break;
-                }
-            }
+            let value = self.expression(0)?;
+            output.functions.push(Function {
+                name: name.to_owned(),
+                signature: signature.to_owned(),
+                body: start..self.token_end,
+                rust_line: output.lines.len() + 1,
+                line,
+                pure,
+            });
+            output.emit(line, &format!("    {value}"));
         }
         output.emit(self.line(), "}");
         self.expect("}")?;
@@ -692,6 +683,74 @@ impl<'a> Parser<'a> {
                 calls: std::mem::take(&mut self.calls),
                 pure,
             });
+        }
+        Ok(())
+    }
+
+    fn statements(&mut self, output: &mut Translation, main: bool, depth: usize) -> Parsed<()> {
+        let indent = "    ".repeat(depth + 1);
+        loop {
+            let line = self.line();
+            if self.take("let") {
+                // Contextual keywords keep existing names like "let mut = 1" valid.
+                let mut var = self.name()?;
+                let mutable = var == "mut" && self.rest.starts_with(ident_start);
+                if mutable {
+                    var = self.name()?;
+                    output.has_mutation = true;
+                }
+                self.expect("=")?;
+                let value = self.expression(0)?;
+                self.expect(";")?;
+                let modifier = if mutable { "mut " } else { "" };
+                output.emit(line, &format!("{indent}let {modifier}v_{var} = {value};"));
+            } else if main && self.take("print") {
+                self.expect("(")?;
+                let value = self.expression(0)?;
+                self.expect(")")?;
+                output.emit(line, &format!("{indent}println!(\"{{}}\", {value});"));
+                if !self.take(";") {
+                    break;
+                }
+            } else if self.rest.starts_with(ident_start) {
+                // A helper's result can begin with a name too. Consume only
+                // assignment or loop heads. In particular, preserve ==.
+                let saved = (self.rest, self.token_end);
+                let head = self.ident()?;
+                if head == "for" && self.rest.starts_with(ident_start) {
+                    if depth >= 16 {
+                        return self.error("loops may nest at most 16 levels");
+                    }
+                    output.has_loops = true;
+                    let index = self.name()?;
+                    self.expect("in")?;
+                    let start = self.expression(0)?;
+                    self.expect("..")?;
+                    let end = self.expression(0)?;
+                    self.expect("{")?;
+                    output.emit(
+                        line,
+                        &format!("{indent}for v_{index} in blasto_range({start}, {end}) {{"),
+                    );
+                    self.statements(output, main, depth + 1)?;
+                    output.emit(self.line(), &format!("{indent}}}"));
+                    self.expect("}")?;
+                } else if !keyword(head)
+                    && conversion(head).is_none()
+                    && !self.rest.starts_with("==")
+                    && self.take("=")
+                {
+                    output.has_mutation = true;
+                    let value = self.expression(0)?;
+                    self.expect(";")?;
+                    output.emit(line, &format!("{indent}v_{head} = {value};"));
+                } else {
+                    (self.rest, self.token_end) = saved;
+                    break;
+                }
+            } else {
+                break;
+            }
         }
         Ok(())
     }
@@ -924,6 +983,68 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn loops_are_statements_and_keep_the_final_expression_separate() {
+        let source = concat!(
+            "fn sum(n:u32) -> u32 !pure {\n",
+            "    let mut s = 0;\n",
+            "    for i in 0..n {\n",
+            "        s = s + i;\n",
+            "    }\n",
+            "    s // answer\n}\nfn main() {}",
+        );
+        let code = translate(source).unwrap();
+        let helper = &code.functions[0];
+        assert!(code.has_loops && code.has_mutation && helper.pure);
+        assert_eq!(&source[helper.body.clone()], "s");
+        assert_eq!(helper.line, 6);
+        assert_eq!(code.lines[helper.rust_line - 1], 6);
+        assert_eq!(&code.lines[2..9], [1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        for edit in [
+            "for i in 0..1 {}",
+            "let mut s = 0; s",
+            "s = 1",
+            "s; s = 1; s",
+        ] {
+            assert!(validate_replacement(edit).is_err(), "{edit}");
+        }
+    }
+
+    #[test]
+    fn reject_malformed_or_excessively_nested_loops() {
+        for body in [
+            "for i in 0.. {}",
+            "for i in ..5 {}",
+            "for i in 1..=3 {}",
+            "for i in 1..2..3 {}",
+            "for i in 1..2 { i }",
+            "for i in 1..2 { print(i) }",
+            "for i in 1..2 { let n=2 }",
+            "let mut n = 1; n = 2",
+            "let mut n = 1; n += 2;",
+        ] {
+            let source = format!("fn f()->u32 {{ {body} 1 }} fn main(){{}}");
+            assert!(translate(&source).is_err(), "{body}");
+        }
+        for levels in [16, 17] {
+            let source = format!(
+                "fn main(){{{}{}}}",
+                "for i in 0..1 {".repeat(levels),
+                "}".repeat(levels)
+            );
+            assert_eq!(translate(&source).is_ok(), levels == 16);
+        }
+    }
+
+    #[test]
+    fn loop_words_are_contextual_and_ordinary_programs_have_no_budget() {
+        let source = "fn for(in:u32)->bool { let mut = 2; in == mut } fn main(){print(for(2))}";
+        let code = translate(source).unwrap();
+        assert!(!code.has_loops && !code.has_mutation);
+        assert!(!code.rust.contains("BLASTO_REMAINING"));
+    }
 
     #[test]
     fn coverage_instruments_only_requested_test_builds() {

@@ -118,6 +118,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     }
     let source = fs::read_to_string(&opt.source)?;
     let program = frontend::translate_fix(&source, frontend::FixProbe::Detect)?;
+    crate::replay::require_expression_scope(&program)?;
     let hidden = Suite::load(opt, &source, &program)?;
     let extra = hidden.json();
     let (baseline, crash) = arithmetic::baseline(&source, &program, opt.function.as_deref())?;

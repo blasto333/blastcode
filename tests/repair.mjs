@@ -62,6 +62,8 @@ try {
   // A changed comment also invalidates a previously valid proposal.
   const stale = run('replay', source + '// edited\n', { reply: recorded, fails: true })
   assert.equal(stale.code, 'stale')
+  const withLoop = source + '\nfn other(n:u32)->u32 { for i in 0..n {} n }\n'
+  assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
   assert.equal(run('replay', source, { reply: '{', fails: true }).code, 'reply')
   const duplicate = recorded.replace('{', '{"id":"other.body",')
   assert.equal(run('replay', source, { reply: duplicate, fails: true }).code, 'reply')
@@ -72,6 +74,7 @@ try {
     ['scope', { id: 'main.body' }],
     ['reply', { tests: [] }],
     ['expression', { replace: 'let extra = 0; ' + patch.replace }],
+    ['expression', { replace: 'for i in 0..cents {} ' + patch.replace }],
     ['expression', { replace: patch.replace + ' } test 1 == 1 fn extra() -> u32 { 0' }],
     ['expression', { replace: patch.replace + ' 0' }],
     ['expression', { replace: 'due(cents, pct)' }],
@@ -119,6 +122,35 @@ try {
     })
     const passed = run('test', program.replace('"Wrong"', '"OK"'), { target, coverage: true })
     assert.deepEqual(passed.coverage, failed.coverage)
+
+    const loops = [
+      'fn bound(n:i32)->i32 { n }',
+      'fn add(a:i32,b:i32)->i32 { a + b }',
+      'fn sum(a:i32,b:i32)->i32 !pure { let mut s = 0;',
+      '    for i in bound(a)..bound(b) { s = add(s, i); } s }',
+      'test sum(-2, 2) == -2',
+      'test sum(5, 2) == 0',
+      'test sum(0, 0) == 0',
+      'fn main() {}'
+    ].join('\n')
+    assert.deepEqual(run('test', loops, { target, coverage: true }).coverage.calls,
+      { bound: 6, add: 4, sum: 3 })
+
+    const limit = [
+      'fn work(n:u64)->u64 { for i in 0..n {} n }',
+      'fn outer(n:u64)->u64 { for j in 0..2 { let x = work(n); } n }',
+      'test work(1000000) == 1000000',
+      'test outer(499999) == 499999',
+      'fn main() {}'
+    ].join('\n')
+    assert.equal(run('test', limit, { target, coverage: true }).tests, 2)
+    for (const test of ['outer(500000)', 'work(18446744073709551615)']) {
+      const over = run('test', limit + '\ntest ' + test + ' == 0', { target, coverage: true, fails: true })
+      assert.equal(over.code, 'runtime')
+      assert.match(over.message, /loop limit exceeded/)
+    }
+    const overflow = 'fn count(n:u8)->u8 { let mut x=n; for i in 0..2 { x=x+1; } x } test count(254)==0 fn main(){}'
+    assert.equal(run('test', overflow, { target, coverage: true, fails: true }).code, 'runtime')
   }
   // Replay always verifies both targets.
   assert.equal(run('replay', extended, { reply }).tests, 606)

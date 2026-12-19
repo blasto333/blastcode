@@ -22,6 +22,7 @@ pub fn serve(source: &str, opt: &Options) -> Result<ExitCode, Failure> {
     }
     let name = opt.function.as_deref().expect("trial requires a function");
     let tests = frontend::translate_tests(source)?;
+    replay::require_expression_scope(&tests)?;
     let route = tests
         .routes
         .iter()
