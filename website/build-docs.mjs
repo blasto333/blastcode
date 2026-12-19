@@ -8,13 +8,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
 const publish = (file, text) => writeFileSync(join(root, "website/public", file), text);
 const chapters = [
-  ["quickstart", "Write, check and run one file. Choose a compiler version."],
-  ["syntax", "Types, operators, limits and compact grammar."],
+  ["quickstart", "Write, check and run one file. Choose a compiler version.", "README"],
+  ["syntax", "Types, grammar and limits. After 0.4.0, try fixed lists, for ranges and Boolean operators."],
   ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly."],
-  ["documentation", "Generate Markdown and JSON from /// comments in 0.3.0."],
+  ["error-help", "Read optional hint and docs fields for common errors after 0.4.0.", "../ERROR_HELP"],
+  ["documentation", "Generate Markdown and JSON from /// comments. After 0.4.0, use doc --affected and doc --openapi."],
+  ["example-tests", "Run literal examples from comments with test --doc after 0.4.0.", "../EXAMPLE_TESTS"],
+  ["change-review", "Compare two files with diff --only-body after 0.4.0.", "../CHANGE_REVIEW"],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
   ["web", "Build a native HTTP server with typed GET routes in 0.3.0. Try a saved fix locally with --live-hotfix in a post-0.3.0 source checkout."],
-  ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
+  ["worker", "Build a local Worker. After 0.4.0, check routes with doctor --target=cloudflare-workers."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["connect", "Save a model choice and open a verified draft PR in the 0.4.0 source preview."],
   ["repair", "Write tests and check a saved suggestion offline."],
@@ -29,13 +32,17 @@ const index = [
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
   "Version 0.2.1 adds `blasto main.blasto`. Use 0.3.0 (Windows x64 or source) for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
   "", "The 0.4.0 source preview adds `test --coverage`, `suggest-tests`, `connect`, `fix --pr`, `fix --auto-pr`, `serve --watch-ms` and `alerts`. Check `target/release/blasto --help`. Only the signature goes to a test suggestion model. Choose expected answers from requirements.",
+  "", "Source experiments after 0.4.0 require a fresh checkout. Build with `cargo build --release --locked`. Look for `--affected` in `target/release/blasto --help`. Only `test --doc` runs examples in comments. Run ordinary tests separately. Keep loops and mutable locals out of files for AI repairs.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
-  "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote or a saved hosted model with --configured only with permission to share code and incur API charges.", "", "## Language reference", ""
+  "Module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote or a saved hosted model with --configured only with permission to share code and incur API charges.", "", "## Language reference", ""
 ];
-for (const [slug, description] of chapters) {
-  const file = slug === "quickstart" ? "README" : slug;
-  const chapter = readFileSync(join(root, "docs/language", file + ".md"), "utf8").replaceAll("\r\n", "\n").trim();
+for (const [slug, description, file = slug] of chapters) {
+  // The web reader accepts absolute HTTPS links. Preserve GitHub section anchors
+  // when publishing the standalone guides alongside the language chapters.
+  const chapter = readFileSync(join(root, "docs/language", file + ".md"), "utf8")
+    .replaceAll("\r\n", "\n").trim()
+    .replaceAll("](language/", "](https://github.com/blasto333/blasto/blob/main/docs/language/");
   const title = chapter.match(/^# (.+)$/m)[1];
   publish("docs/" + slug + ".md", chapter + "\n");
   index.push("- [" + title + "](https://blasto.dev/docs/" + slug + ".md): " + description);

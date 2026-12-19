@@ -56,13 +56,14 @@ target/release/blasto run examples/gate.blasto -- Alex 4 3
 
 Four seats fit three guests, so the program prints `Alex`. On Windows use `target/release/blasto.exe`.
 
-Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Preview guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md) [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
+Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Preview guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md), [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
 
 ## Before generating code
 
 - Check `blasto --version`. Only the preview supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
 - The 0.4.0 source preview adds [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Write one UTF-8 `.blasto` file with one `main`. Use `print` in `main`. Give helpers typed inputs and a result type. Leave the last expression without a semicolon.
-- Use integers and strings. The preview also accepts booleans. Loops, arrays, module imports, outbound HTTP and user-defined async functions are unavailable.
+- The latest source checkout after 0.4.0 adds [fixed lists, range loops and combined conditions](https://blasto.dev/docs/syntax.md). Check `target/release/blasto --help` for `test --doc` before trying [examples in comments](https://blasto.dev/docs/example-tests.md). Installed 0.4.0 and earlier versions lack these experiments.
+- Use integers, strings and booleans. Module imports, outbound HTTP and user-defined async functions remain unavailable.
 - Prefer saved replies for offline verification. Use `--remote` or a hosted `--configured` choice only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
 - Run `blasto check main.blasto --json`, fix the first error and check again. Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

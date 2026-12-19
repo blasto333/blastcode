@@ -44,6 +44,16 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - For [hosted AI](https://blasto.dev/docs/fix.md) use `--remote openai`, `--remote anthropic` or `--remote gemini` with `--model MODEL_ID`. This sends selected code and examples to the provider and may incur charges. Local model options and saved replies are separate.
 - Add `--hidden-tests examples/repair/cart.tests` to the cart check for one more test that stays local.
 
+## Check a change before sharing it
+
+**Source experiments after 0.4.0.** Build the latest checkout as shown above. Check `target/release/blasto --help` for `--affected`. These commands work locally without an AI model.
+
+- Before editing, [find callers and tests](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/tickets.blasto --affected seats`. This lists possible uses without running them.
+- [Check examples in comments](https://blasto.dev/docs/example-tests.md) with `target/release/blasto test tickets.blasto --doc` after saving the linked example. Run ordinary tests separately.
+- [Compare two files](https://blasto.dev/docs/change-review.md) with `target/release/blasto diff before.blasto after.blasto --only-body seats`. The check fails unless the only edit replaces the final expression of the `!pure` helper `seats`. Run the tests to check the answer.
+- [Describe a web API](https://blasto.dev/docs/documentation.md) with `target/release/blasto doc examples/web.blasto --openapi`. It prints OpenAPI 3.1 JSON without starting a server.
+- [Check Worker build tools](https://blasto.dev/docs/worker.md) with `target/release/blasto doctor --target=cloudflare-workers examples/web.blasto`. This checks routes and the Rust WebAssembly target without deploying anything.
+
 ## See which helpers ran
 
 **0.4.0 source preview.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
@@ -107,5 +117,7 @@ Save `fn main() { print(?) }` as `bad.blasto`. The compiler needs a value to pri
 ```
 
 Replace `?` with `"Hello"` and check again.
+
+**Source experiment after 0.4.0.** For [common mistakes](https://blasto.dev/docs/error-help.md) such as a missing semicolon, Blasto adds a short hint and a documentation link. The compiler picks the hint locally. In JSON, `hint` and `docs` are optional. A hint never runs a command or edits a file.
 
 For agents, read one JSON object from stdout and check the exit status. Handle `parse` or `compile` by inspecting the source. For `usage` check flags, for `io` check paths, and for `toolchain` check installed tools. Location fields may be missing or null. Use `code` for decisions. Treat `message` as a hint. Run `blasto --help` for the installed command list.
