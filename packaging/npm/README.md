@@ -27,6 +27,16 @@ Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total
 
 [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 
+## Windows x64 without npm
+
+[Download the signed 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the WinGet catalog**, you can install it from PowerShell.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+Open a new terminal and run `blasto doctor`. Building programs requires Rust, the MSVC C++ build tools and the Windows SDK.
+
 ## Local development
 
 From the repository root, build with `cargo build --release --locked`. Use `blasto.exe` on Windows.

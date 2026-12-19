@@ -16,6 +16,14 @@ blasto doctor
 
 Check the installed version against the [formula on main](https://github.com/blasto333/blasto/blob/main/Formula/blasto.rb). For subsequent updates, run `brew update` and `brew upgrade blasto333/tap/blasto`. To remove the CLI, run `brew uninstall blasto333/tap/blasto`.
 
+## Using Windows x64?
+
+[Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) and follow the [Windows guide](../windows/README.md). [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the catalog**, you can use PowerShell instead.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
 ## Publish the tap
 
 Choose Homebrew in the [release workflow](../../.github/workflows/release.yml) on `main`. A dry run pins the selected commit's GitHub source archive, checks its commit ID, computes SHA-256, then installs and tests the candidate on macOS. An existing version is skipped only if its compiler sources and archive checksum still match. Changed sources require a new version.

@@ -24,9 +24,15 @@ Each example runs in a separate Web Worker. Blasto gives the example its inputs 
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.2.1`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
 
-On Windows x64 you can also use the [signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) with Rust, the MSVC C++ build tools and the Windows SDK. Open a new terminal after installation.
+On Windows x64, [download the signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). To build programs, install Rust, the MSVC C++ build tools and the Windows SDK.
 
-In the folder containing `main.blasto`, run these commands.
+**After Blasto appears in the WinGet catalog**, you can install it from PowerShell instead.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
+
+Open a new terminal in the folder containing `main.blasto` and run these commands.
 
 ```sh
 blasto --version

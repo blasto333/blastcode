@@ -2,7 +2,13 @@
 
 [Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS).
 
-[Track WinGet review for `Blasto333.Blasto`](https://github.com/microsoft/winget-pkgs/pull/511276). Until Microsoft lists it, use the MSI above. To check availability, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
+[Microsoft is reviewing the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). Use the MSI above for now. To check the catalog, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
+
+**Once the catalog lists Blasto**, you can install it with WinGet.
+
+```powershell
+winget install --id Blasto333.Blasto --exact --source winget
+```
 
 The WiX package installs `blasto.exe` under Program Files for all users and adds its directory to the machine PATH. Open a fresh terminal after installing. The compiler currently needs a compatible Rust toolchain, MSVC build tools and the Windows SDK to build native applications. The MSI leaves those dependencies alone.
 
@@ -18,7 +24,7 @@ dotnet tool install wix --version 5.0.2 --tool-path .wix
 ./packaging/windows/build.ps1
 ```
 
-The version comes from Cargo. Version 0.3.0 produces `target/windows/Blasto-0.3.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
+The version comes from Cargo. A local 0.4.0 build produces `target/windows/Blasto-0.4.0-x64.msi`. Run `./packaging/windows/smoke.ps1` **only on a disposable, elevated Windows runner**. It installs this MSI, checks the machine PATH and version, repairs the installation, runs the hello example and uninstalls it. CI stages unsigned test installers separately from release downloads.
 
 ## Release and WinGet
 
@@ -38,15 +44,15 @@ The script verifies the pinned digest before administrative extraction, checks t
 
 ### Test and submit
 
-1. Confirm that the tag's MIT license and the exact MSI at `https://github.com/blasto333/blasto/releases/download/v0.2.0/Blasto-0.2.0-x64.msi` are publicly accessible and the downloaded SHA-256 matches the manifest.
+1. Confirm that the tag's MIT license and the exact MSI at `https://github.com/blasto333/blasto/releases/download/v<version>/Blasto-<version>-x64.msi` are publicly accessible and the downloaded SHA-256 matches the manifest. Replace `<version>` throughout with the signed release version.
 2. In a disposable Windows environment, follow the [first-time contributor checklist](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md). Enable local manifests in an elevated shell if needed.
 
    ```powershell
    winget settings --enable LocalManifestFiles
-   $dir = './target/windows/winget/0.2.0'
+   $dir = './target/windows/winget/<version>'
    winget validate --manifest $dir
    winget install --manifest $dir
    ```
 
 3. Check `blasto run examples/hello.blasto` from a new shell in the repository root, then test repair and uninstall. Verify that unrelated PATH entries and project files stay intact. Keep the WiX upgrade code stable and test upgrades once a prior version exists.
-4. Check for existing submissions, then submit just the three manifest files under `manifests/b/Blasto333/Blasto/0.2.0/` in one pull request to `microsoft/winget-pkgs`. Monitor validation and follow any contributor agreement instructions personally. The proposed ID `Blasto333.Blasto` remains subject to registry review.
+4. Check for [pending submissions](WINGET.md#run-and-review) before submitting the three manifest files under `manifests/b/Blasto333/Blasto/<version>/` in one pull request to `microsoft/winget-pkgs`. Wait for the first submission to be resolved before submitting another version. Monitor validation and follow any contributor agreement instructions personally.

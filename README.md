@@ -1,36 +1,42 @@
-<h1 align="center"><a href="https://blasto.dev/#examples"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></h1>
+<p align="center"><a href="https://blasto.dev/"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></p>
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
-  <a href="https://blasto.dev/#film">Watch the 24-second demo</a> ·
   <a href="#get-blasto">Install Blasto</a> ·
-  <a href="https://blasto.dev/docs/">Learn the language</a> ·
-  <a href="https://blasto.dev/llms.txt">Guide for coding agents</a> ·
+  <a href="https://blasto.dev/docs/">Read the docs</a> ·
+  <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a>
 </p>
 
-**Build fast apps. Spend less time fixing bugs.**
+## Build fast apps. Spend less time fixing bugs.
 
-Blasto is a new programming language. When a test fails, you can ask AI for help. Blasto tries the fix on a copy and shows you what changed. You choose whether to keep it. Your app runs on its own, even offline.
+Blasto is a programming language that lets you ask AI for help when a test fails. Blasto tries the fix on a copy and shows you exactly what changed. **You decide what ships.** Your app runs on its own, even offline.
 
-## See a fix in action
+<p align="center">
+  <a href="https://blasto.dev/#film">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="website/public/blasto-film.jpg">
+      <img src="docs/blasto-demo.webp" width="100%" alt="Three guests take their seats. AI suggests counting the guide too. Blasto tests the change and opens a draft pull request for review.">
+    </picture>
+  </a>
+</p>
 
-Imagine your ticket app saves three seats for three guests. It forgot the guide. How do you get that fourth seat back?
-
-[![Example workflow. A test finds the missing seat. The owner asks AI for help. Blasto tests the fix and opens a draft pull request. A person reviews the change before it can go live.](website/public/blasto-repair.png)](https://blasto.dev/#walkthrough)
-
-[**Walk through the fix →**](https://blasto.dev/#walkthrough) · [Try a fix offline](#test-and-replay-a-saved-repair) · [Set up Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression)
-
-A **pull request (PR)** is a proposed change on GitHub. In this example, the owner asks for help and Blasto opens a draft after the tests pass. You can read the change, ask for edits or close it. Merging puts the fix into the project. You choose when to release it.
-
-**Latest development checkout only.** [Reproduce the missing seat from a browser test](examples/browser-repair/) or [save a server alert for review](examples/alerts/). Both examples work offline. Neither can deploy a change.
+<p align="center">
+  <strong><a href="https://blasto.dev/#film">▶ Watch with sound · 24 seconds</a></strong> ·
+  <a href="https://github.com/blasto333/blasto/raw/refs/heads/main/website/public/blasto.mp4">Download MP4</a> ·
+  <a href="https://blasto.dev/#walkthrough">Read the steps</a>
+</p>
 
 ## Get Blasto
 
-- **Windows x64 · 0.3.0** — [Download the signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi), [get the ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) or [check the hashes](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS). Install the [build tools](#choose-your-development-tools) too. After installing the MSI, open a new terminal and run `blasto doctor`.
-- **WinGet** — [Microsoft is reviewing the first submission](https://github.com/microsoft/winget-pkgs/pull/511276) for `Blasto333.Blasto`. Use the signed MSI above while you wait.
-- **Build from source · 0.4.0** — [Use the checkout](#install-from-source) to follow the examples for AI repair, web servers and [PHP import](docs/language/migration.md).
-- **Package managers** — Start with [Cargo](#install-with-cargo), [npm or Homebrew](#install-with-npm-or-homebrew), or [Docker](#run-with-docker). These commands install the latest version from each source. Check `blasto --version` before trying the 0.4.0 features.
+| Choose your setup | Where to start |
+| --- | --- |
+| Windows x64 · 0.3.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS) |
+| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once Microsoft lists Blasto, run `winget install --id Blasto333.Blasto --exact --source winget`. |
+| Package managers · 0.2.1 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
+| Source · 0.4.0 | [Build the latest preview](#install-from-source) to try [test coverage](#find-a-missing-test) and [drafts from crashes](#from-a-crash-to-a-draft-pr). |
+
+Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation.
 
 ## Run a single file
 
@@ -149,7 +155,7 @@ Imagine your app crashes when staff arrive before the first guest. In the **0.4.
 
 Use `--pr` to confirm before sharing a fix. Choose `--auto-pr OWNER/REPO` to allow one attempt for that version of your code. Both modes leave your local file alone. The model request comes before the GitHub confirmation. You control merging and deployment.
 
-For a running app, [collect small alerts](examples/alerts/) on a separate machine. You can [read filtered cloud logs](examples/alerts/CLOUD.md) and [preview one queued crash](examples/alerts/QUEUE.md) without starting AI.
+You can also [reproduce the missing seat from a browser test](examples/browser-repair/) or [set up repairs in GitHub Actions](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression). For a running app, [collect small alerts](examples/alerts/) on a separate machine. You can [read filtered cloud logs](examples/alerts/CLOUD.md) and [preview one queued crash](examples/alerts/QUEUE.md) without starting AI.
 
 ## Find a missing test
 

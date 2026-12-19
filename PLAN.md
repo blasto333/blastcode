@@ -8,7 +8,7 @@ The [compiler preview](README.md) runs a small language subset today. The sectio
 
 ## What works in the source preview
 
-The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. [Signed Windows x64 downloads](README.md#get-blasto) are available for 0.3.0. [The first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The examples below use a checkout of `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
+The published CLI is 0.2.1 on npm, crates.io, the Homebrew tap and Docker Hub. [Signed Windows x64 downloads](README.md#get-blasto) are available for 0.3.0. [The first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. Once Microsoft lists it, install with `winget install --id Blasto333.Blasto --exact --source winget`. The examples below use a checkout of `main`. Start with the [quick start](docs/language/) and [decisions to review](REVIEW.md).
 
 - [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
 - [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a chosen local or hosted model, or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
