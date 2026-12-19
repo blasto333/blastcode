@@ -1,0 +1,304 @@
+[
+  {
+    "id": "thereandback",
+    "source": "fn main(start: str, end: str) {\n    let trip = text.join([start, \">\", end, \">\", start]);\n    print(trip)\n}\n",
+    "args": [
+      "Pine",
+      "Hill"
+    ],
+    "expected": "Pine>Hill>Pine",
+    "group": "words"
+  },
+  {
+    "id": "mixcase",
+    "source": "fn main(note: str) {\n    let changed = text.replace(note, \"jam\", \"honey\");\n    print(text.lower(changed))\n}\n",
+    "args": [
+      "Jam and jam"
+    ],
+    "expected": "jam and honey",
+    "group": "words"
+  },
+  {
+    "id": "deli",
+    "source": "fn main(order: str) {\n    let mut layers: [str] = text.split(order, \"/\");\n    print(layers[2], \" on \", layers[0])\n}\n",
+    "args": [
+      "rye/mustard/ham"
+    ],
+    "expected": "ham on rye",
+    "group": "words"
+  },
+  {
+    "id": "deskplate",
+    "source": "fn main(name: str, desk: u32) {\n    print(\"[\", desk, \"] \", text.trim(name))\n}\n",
+    "args": [
+      "  Jo Lee  ",
+      "8"
+    ],
+    "expected": "[8] Jo Lee",
+    "group": "words"
+  },
+  {
+    "id": "stencil",
+    "source": "fn main(shape: str) {\n    let row = text.repeat(shape, 3);\n    print(row);\n    print(text.replace(row, \"><\", \"|\"))\n}\n",
+    "args": [
+      "<>"
+    ],
+    "expected": "<><><>\n<||>",
+    "group": "words"
+  },
+  {
+    "id": "wordends",
+    "source": "fn main(word: str, sound: str) {\n    print(text.starts_with(word, sound));\n    print(text.ends_with(word, sound))\n}\n",
+    "args": [
+      "moon",
+      "mo"
+    ],
+    "expected": "true\nfalse",
+    "group": "words"
+  },
+  {
+    "id": "wordpair",
+    "source": "fn main(word: str) {\n    print(text.slice(word, 4, 4));\n    print(text.slice(word, 0, 4))\n}\n",
+    "args": [
+      "raincoat"
+    ],
+    "expected": "coat\nrain",
+    "group": "words"
+  },
+  {
+    "id": "pinata",
+    "source": "fn main(word: str) {\n    let plain = text.replace(word, \"ñ\", \"n\");\n    print(text.bytes(word));\n    print(text.bytes(plain))\n}\n",
+    "args": [
+      "piñata"
+    ],
+    "expected": "7\n6",
+    "group": "words"
+  },
+  {
+    "id": "crosswalk",
+    "source": "fn main(light: str, car_turning: bool) {\n    if car_turning {\n        print(\"Wait for the car\")\n    } else if light == \"walk\" {\n        print(\"Cross\")\n    } else {\n        print(\"Wait for the light\")\n    }\n}\n",
+    "args": [
+      "walk",
+      "true"
+    ],
+    "expected": "Wait for the car",
+    "group": "choices"
+  },
+  {
+    "id": "pancakes",
+    "source": "fn main(pancakes: u32, plates: u32) {\n    let each = if plates == 0 { 0 } else { pancakes / plates };\n    print(\"Per plate: \", each);\n    print(\"Left: \", pancakes - each * plates)\n}\n",
+    "args": [
+      "7",
+      "0"
+    ],
+    "expected": "Per plate: 0\nLeft: 7",
+    "group": "choices"
+  },
+  {
+    "id": "sundae",
+    "source": "fn main(flavor: str, sauce: bool) {\n    print(flavor);\n    if sauce {\n        if flavor == \"vanilla\" {\n            print(\"Caramel\")\n        } else {\n            print(\"Fudge\")\n        }\n    }\n}\n",
+    "args": [
+      "mint",
+      "true"
+    ],
+    "expected": "mint\nFudge",
+    "group": "choices"
+  },
+  {
+    "id": "snooze",
+    "source": "fn main(reply: str, usual: u32) {\n    let delay = if let minutes = u32(reply) { minutes } else { usual };\n    print(\"Ring again in \", delay, \" minutes\")\n}\n",
+    "args": [
+      "ten",
+      "5"
+    ],
+    "expected": "Ring again in 5 minutes",
+    "group": "choices"
+  },
+  {
+    "id": "archery",
+    "source": "fn main(offset: i32) {\n    if offset < -2 {\n        print(\"Too far left\")\n    } else if offset <= 2 {\n        print(\"On target\")\n    } else {\n        print(\"Too far right\")\n    }\n}\n",
+    "args": [
+      "-2"
+    ],
+    "expected": "On target",
+    "group": "choices"
+  },
+  {
+    "id": "earbuds",
+    "source": "fn main(volume: u32, muted: bool) {\n    let audible = volume > 0 && !muted;\n    print(\"Volume \", volume);\n    if audible {\n        print(\"Playing\")\n    }\n}\n",
+    "args": [
+      "6",
+      "true"
+    ],
+    "expected": "Volume 6",
+    "group": "choices"
+  },
+  {
+    "id": "woodshop",
+    "source": "fn main(board: u32, cut: u32) {\n    let mut left = board;\n    if left >= cut {\n        left = left - cut;\n    }\n    if left < cut {\n        print(\"Too short for another cut\")\n    }\n    print(left, \" cm left\")\n}\n",
+    "args": [
+      "9",
+      "5"
+    ],
+    "expected": "Too short for another cut\n4 cm left",
+    "group": "choices"
+  },
+  {
+    "id": "nursedesk",
+    "source": "fn main(hour: u32, nurse: str) {\n    let night = hour >= 20 || hour < 6;\n    let desk = if night { \"West\" } else { \"East\" };\n    print(desk, \" desk\");\n    print(\"Nurse \", nurse)\n}\n",
+    "args": [
+      "3",
+      "Mia"
+    ],
+    "expected": "West desk\nNurse Mia",
+    "group": "choices"
+  },
+  {
+    "id": "doorbell",
+    "source": "fn ring(times: i64) -> str {\n    text.repeat(\"Ding!\", times)\n}\n\nfn main(presses: i64) {\n    print(ring(presses), \" Knock!\")\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "Ding!Ding! Knock!",
+    "group": "helpers"
+  },
+  {
+    "id": "daynumber",
+    "source": "fn tomorrow(day: u32) -> u32 {\n    if day == 7 { 1 } else { day + 1 }\n}\n\nfn main(today: u32) {\n    print(tomorrow(tomorrow(today)))\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "1",
+    "group": "helpers"
+  },
+  {
+    "id": "thermometer",
+    "source": "fn change(readings: [i32]) -> i32 !pure {\n    readings[len(readings) - 1] - readings[0]\n}\n\nfn main(morning: i32, evening: i32) {\n    let temps = [morning, 22, evening];\n    print(\"Change \", change(temps))\n}\n",
+    "args": [
+      "18",
+      "15"
+    ],
+    "expected": "Change -3",
+    "group": "helpers"
+  },
+  {
+    "id": "snowday",
+    "source": "fn deep(inches: u32) -> bool {\n    inches >= 4\n}\n\nfn footwear(snowy: bool) -> str {\n    if snowy { \"boots\" } else { \"shoes\" }\n}\n\nfn main(snow: u32) {\n    print(\"Wear \", footwear(deep(snow)))\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "Wear boots",
+    "group": "helpers"
+  },
+  {
+    "id": "mittens",
+    "source": "fn pairs(count: u32) -> u32 {\n    count / 2\n}\n\nfn main(red: u32, blue: u32) {\n    print(\"Matching \", pairs(red) + pairs(blue));\n    print(\"Any color \", pairs(red + blue))\n}\n",
+    "args": [
+      "3",
+      "5"
+    ],
+    "expected": "Matching 3\nAny color 4",
+    "group": "helpers"
+  },
+  {
+    "id": "inkpens",
+    "source": "fn same_ink(a: str, b: str) -> bool {\n    text.lower(a) == text.lower(b)\n}\n\nfn main(left: str, right: str) {\n    print(left == right);\n    print(same_ink(left, right))\n}\n",
+    "args": [
+      "Teal",
+      "TEAL"
+    ],
+    "expected": "false\ntrue",
+    "group": "helpers"
+  },
+  {
+    "id": "wakealarm",
+    "source": "fn school.alarm() -> u32 {\n    7\n}\n\nfn weekend.alarm() -> u32 {\n    school.alarm() + 2\n}\n\nfn main(day: str) {\n    print(day, \" at \", weekend.alarm());\n    print(\"Monday at \", school.alarm())\n}\n",
+    "args": [
+      "Sunday"
+    ],
+    "expected": "Sunday at 9\nMonday at 7",
+    "group": "helpers"
+  },
+  {
+    "id": "filecopy",
+    "source": "fn copy(name: str) -> str {\n    text.join([name, \" copy\"])\n}\n\nfn main(title: str) {\n    let draft = copy(title);\n    print(copy(draft));\n    print(draft)\n}\n",
+    "args": [
+      "Map"
+    ],
+    "expected": "Map copy copy\nMap copy",
+    "group": "helpers"
+  },
+  {
+    "id": "bellnotes",
+    "source": "fn main(middle: str) {\n    let notes = [\"do\", middle, \"mi\"];\n    for key in [2, 0, 1, 0] {\n        print(notes[key]);\n    }\n}\n",
+    "args": [
+      "re"
+    ],
+    "expected": "mi\ndo\nre\ndo",
+    "group": "loops"
+  },
+  {
+    "id": "porchlight",
+    "source": "fn main(on: bool) {\n    let mut lit = on;\n    for press in 1..=3 {\n        lit = !lit;\n        print(press, \" \", lit);\n    }\n}\n",
+    "args": [
+      "true"
+    ],
+    "expected": "1 false\n2 true\n3 false",
+    "group": "loops"
+  },
+  {
+    "id": "rainchart",
+    "source": "fn main(monday: u32) {\n    let rain = [monday, 0, 4];\n    for i in 0..len(rain) {\n        if rain[i] == 0 {\n            continue;\n        }\n        print(\"Day \", i + 1, \" got \", rain[i], \" mm\");\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "Day 1 got 2 mm\nDay 3 got 4 mm",
+    "group": "loops"
+  },
+  {
+    "id": "bookstack",
+    "source": "fn main(top: str) {\n    let books = [\"Stars\", \"Trees\", top];\n    let mut left = len(books);\n    while left > 0 {\n        left = left - 1;\n        print(books[left]);\n    }\n}\n",
+    "args": [
+      "Rivers"
+    ],
+    "expected": "Rivers\nTrees\nStars",
+    "group": "loops"
+  },
+  {
+    "id": "daypack",
+    "source": "fn main(capacity: u32) {\n    let mut space = capacity;\n    for weight in [3, 2, 4, 1] {\n        if weight > space {\n            break;\n        }\n        space = space - weight;\n    }\n    print(space, \" kg left\")\n}\n",
+    "args": [
+      "7"
+    ],
+    "expected": "2 kg left",
+    "group": "loops"
+  },
+  {
+    "id": "proofread",
+    "source": "fn main(done: u32, pages: u32) {\n    print(\"Checking\");\n    for i in done..pages {\n        print(\"Page \", i + 1);\n    }\n    print(\"Finished\")\n}\n",
+    "args": [
+      "3",
+      "3"
+    ],
+    "expected": "Checking\nFinished",
+    "group": "loops"
+  },
+  {
+    "id": "winstreak",
+    "source": "fn main(last_win: bool) {\n    let mut streak = 0;\n    for won in [true, false, true, last_win] {\n        if won {\n            streak = streak + 1;\n        } else {\n            streak = 0;\n        }\n    }\n    print(streak, \" in a row\")\n}\n",
+    "args": [
+      "true"
+    ],
+    "expected": "2 in a row",
+    "group": "loops"
+  },
+  {
+    "id": "fruitcups",
+    "source": "fn main(special: str) {\n    for size in [\"small\", \"large\"] {\n        for fruit in [\"pear\", special] {\n            print(size, \" \", fruit);\n        }\n    }\n}\n",
+    "args": [
+      "peach"
+    ],
+    "expected": "small pear\nsmall peach\nlarge pear\nlarge peach",
+    "group": "loops"
+  }
+]
