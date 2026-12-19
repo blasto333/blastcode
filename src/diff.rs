@@ -65,7 +65,9 @@ impl Snapshot {
         else {
             return false;
         };
-        left == prefix
+        crate::replay::require_expression_scope(&self.code).is_ok()
+            && crate::replay::require_expression_scope(&after.code).is_ok()
+            && left == prefix
             && right == suffix
             && old != new
             && frontend::validate_replacement(new).is_ok()
@@ -151,7 +153,7 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let (old_docs, new_docs) = (a.doc_tests(), b.doc_tests());
     let doc_tests_changed = old_docs != new_docs;
     let (doc_tests_before, doc_tests_after) = (old_docs.len(), new_docs.len());
-    const SCOPE: &str = "Change only the final expression of the selected !pure helper using a valid repair expression.";
+    const SCOPE: &str = "Change only the final expression of the selected !pure helper using a valid repair expression. Files with loops or mutable locals are out of scope.";
     if json {
         let paths = |x: &BTreeSet<&str>, y: &BTreeSet<&str>| {
             x.difference(y)

@@ -30,7 +30,7 @@ Try changing `"/seats"` to `"/guestlist"` in the copy. Run the last command agai
 
 ## Check an AI suggestion
 
-The ordinary comparison succeeds when both files can be checked, even if the changes are extensive. Use `--only-body seats` when an agent may change exactly one calculation. Both files must have the same `!pure` helper. The final expression must differ and the new expression must meet the [repair rules](language/fix.md). Every byte outside that expression must match, including comments, spaces, line endings, earlier `let` statements, other functions and tests. A missing helper or an unchanged file fails this check.
+The ordinary comparison succeeds when both files can be checked, even if the changes are extensive. Use `--only-body seats` when an agent may change exactly one calculation. Both files must have the same `!pure` helper. As with AI repairs, `--only-body` rejects files containing loops or mutable locals. The final expression must differ and the new expression must meet the [repair rules](language/fix.md). Every byte outside that expression must match, including comments, spaces, line endings, earlier `let` statements, other functions and tests. A missing helper or an unchanged file fails this check.
 
 For automation, add `--json`. Require exit status zero, `ok: true`, schema `blasto.diff.v1` and the intended `only_body` name. The report includes the following fields.
 

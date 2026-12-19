@@ -506,6 +506,34 @@ fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
 }
 
 #[test]
+fn diff_only_body_respects_the_file_limits_used_for_repairs() {
+    let work = Work::new();
+    for statements in ["let mut total = 0;", "let total = 0; for i in 0..2 {}"] {
+        let source = format!("fn lunch() -> u32 !pure {{ {statements} total }}\nfn main() {{}}");
+        fs::write(work.0.join("a.blasto"), &source).unwrap();
+        fs::write(
+            work.0.join("b.blasto"),
+            source.replace("total }", "total + 1 }"),
+        )
+        .unwrap();
+        let args = [
+            "diff",
+            "a.blasto",
+            "b.blasto",
+            "--only-body",
+            "lunch",
+            "--json",
+        ];
+        assert!(work.ok(&args[..3]).contains("Body changed"));
+        let result = work.output(&args);
+        assert!(!result.status.success());
+        assert!(String::from_utf8(result.stdout)
+            .unwrap()
+            .contains(r#""code":"scope""#));
+    }
+}
+
+#[test]
 fn diff_rejects_bad_options_and_reports_the_invalid_file() {
     let work = Work::new();
     fs::write(work.0.join("ok.blasto"), "fn main() {}").unwrap();
