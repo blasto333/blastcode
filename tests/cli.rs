@@ -407,6 +407,11 @@ fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
     let file = "none.blasto";
     fs::write(work.0.join(file), "fn main(){}").unwrap();
     for args in [
+        vec!["serve", file, "--watch-ms"],
+        vec!["serve", file, "--watch-ms", "+1"],
+        vec!["serve", file, "--watch-ms", "0"],
+        vec!["serve", file, "--watch-ms", "3", "--watch-ms", "4"],
+        vec!["build", file, "--watch-ms", "3"],
         vec!["serve", file, "--port", "65536"],
         vec!["serve", file, "--port", "0", "--port", "1"],
         vec!["build", file, "--emit=server", "--target", "wasm32-wasip1"],

@@ -88,6 +88,12 @@ target/release/blasto run examples/cart.blasto
 
 The program now prints `15`. Blasto saves an independent copy of the original in `examples/cart.blasto.bak`. Blasto refuses to overwrite an existing backup. Review the change and add tests for cases that matter to you. Passing three tests cannot guarantee a correct answer for every cart.
 
+## Check a browser failure
+
+**Latest development checkout only.** Three guests and a guide need four seats. A browser test sees three. The [browser repair example](https://github.com/blasto333/blasto/tree/main/examples/browser-repair) takes the counts from a Selenium or Playwright test and tries them on a copy of the program. Keep page contents, addresses and logs out of the report.
+
+Both native and WebAssembly builds must give the same wrong answer. The example checks a saved reply offline and writes a separate candidate. Only choosing `--model` requests a new suggestion. Review the change and run the original browser test against the candidate. Your source and tests stay in place.
+
 ## For agents
 
 When more than one helper is marked `!pure`, select one with `--function total`. Add `--json` for machine-readable results. A successful run reports `status`, `model_called` and `applied`. Use [offline replay](https://blasto.dev/docs/repair.md) for the exact reply format or [generation](https://blasto.dev/docs/generation.md) to fill a missing calculation.

@@ -3,3 +3,4 @@ examples/repair/price.blasto text eol=lf
 examples/generation/quote.blasto text eol=lf
 examples/cart.blasto text eol=lf
 examples/repair/seats.blasto text eol=lf
+examples/browser-repair/seats.blasto text eol=lf

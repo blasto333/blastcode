@@ -24,6 +24,8 @@ The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` 
 
 The repair panel uses a [separate cart with a bug](../examples/cart.blasto). Switch between the $8 mistake and the $15 fix. The panel illustrates a saved AI suggestion. Run the displayed command from the checkout to check that suggestion offline on native and WebAssembly builds. The [walkthrough](../docs/language/fix.md) explains how to ask a local model for a fresh fix and how to opt in to saving it.
 
+The walkthrough links to two examples for the latest development checkout. [Browser repair](../examples/browser-repair/) checks a saved suggestion on a local copy. [Alert intake](../examples/alerts/) stores a minimal incident. Neither tool runs on the public site.
+
 ## Language reference and agent files
 
 The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. The [web example](../examples/web.blasto) supplies route metadata for `/docs/routes.json`. The [SDK chapter](../docs/language/sdk.md) describes the optional offline toolchain. Generated files are ignored by Git.

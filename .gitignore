@@ -12,3 +12,6 @@ node_modules/
 /website/public/docs/routes.json
 /website/public/llms.txt
 /website/public/llms-full.txt
+/examples/alerts/incidents/
+/examples/browser-repair/candidate.blasto
+/examples/browser-repair/request.json

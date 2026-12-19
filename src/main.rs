@@ -11,6 +11,9 @@ mod isolate;
 mod json;
 mod replay;
 mod testing;
+// The CLI uses the budget parser. The rest runs inside generated servers.
+#[allow(dead_code)]
+mod watch;
 mod web;
 mod worker;
 
@@ -28,6 +31,7 @@ Blasto compiler
 Usage:
   blasto <file.blasto> [--release] [-- args...]   Compile and run a single file
   blasto new <directory>                   Create a project with src/main.blasto
+  blasto alerts --service name --handler name --revision COMMIT --queue DIR [--listen 4318 | --stdin]
   blasto doctor                            Check the native compiler and linker
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
@@ -36,14 +40,16 @@ Usage:
   blasto fix [file] [--function name] (--model name | --reply file.json) [--hidden-tests file] [--apply | --isolate] [--json]
   blasto generate [file] --function name [--reply file.json | --model name] [--hidden-tests file] [--isolate] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
-  blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
-  blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--release]
+  blasto serve [file] [--port 3000] [--watch-ms 500] [--release]  Serve @GET routes on 127.0.0.1
+  blasto serve [file] --live-hotfix --function name --reply file.json --hidden-tests file [--port 3000] [--watch-ms 500] [--release]
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [-- args...]      Compile and run on the host
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|worker] [--target triple]
   blasto --version
 
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
+Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
+--watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Replay runs offline and never edits your source.
 --isolate uses local Docker with the Linux x64 SDK for tests or saved replies only.
@@ -90,6 +96,7 @@ struct Options {
     reply: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
     port: Option<u16>,
+    watch_ms: Option<u32>,
     program_args: Vec<String>,
     model: Option<String>,
     provider: Option<String>,
@@ -125,6 +132,11 @@ impl Options {
                         return Err("test supports only the host or --target wasm32-wasip1".into());
                     }
                     opt.target = Some("wasm32-wasip1".into());
+                }
+                ("serve", "--watch-ms") if opt.watch_ms.is_none() => {
+                    opt.watch_ms = Some(watch::budget(
+                        &args.next().ok_or("missing --watch-ms value")?,
+                    )?);
                 }
                 ("serve", "--live-hotfix") if !opt.live_hotfix => opt.live_hotfix = true,
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
@@ -273,6 +285,15 @@ impl Options {
         Ok(opt)
     }
 
+    fn server_args(&self, server: &mut Command) {
+        server
+            .arg("--port")
+            .arg(self.port.unwrap_or(3000).to_string());
+        if let Some(ms) = self.watch_ms {
+            server.arg("--watch-ms").arg(ms.to_string());
+        }
+    }
+
     fn destination(&self) -> PathBuf {
         if let Some(path) = &self.output {
             return path.clone();
@@ -332,6 +353,34 @@ fn cli() -> Result<ExitCode, String> {
     match command.as_str() {
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
+        "alerts" => {
+            if !cfg!(any(target_os = "linux", target_os = "macos")) {
+                return Err("alerts currently require Linux or macOS".into());
+            }
+            let args: Vec<_> = args.collect();
+            let mut node =
+                testing::node_command().map_err(|_| "alerts require Node.js 22+ on PATH")?;
+            node.args([
+                "--input-type=commonjs",
+                "-e",
+                include_str!("receive.cjs"),
+                "--",
+            ]);
+            if !args.iter().any(|arg| arg == "--stdin") {
+                if let Some(token) = env::var_os("BLASTO_ALERT_TOKEN") {
+                    node.env("BLASTO_ALERT_TOKEN", token);
+                }
+            }
+            node.args(args);
+            // Keep the listener in the foreground. Stopping the CLI stops intake.
+            #[cfg(unix)]
+            {
+                use std::os::unix::process::CommandExt;
+                return Err(format!("could not start alerts: {}", node.exec()));
+            }
+            #[cfg(not(unix))]
+            return Err("alerts require a private Unix queue".into());
+        }
         "doctor" => {
             println!("{VERSION} ({}-{})", env::consts::OS, env::consts::ARCH);
             println!(
@@ -502,9 +551,8 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             fs::rename(artifact, &dest)?;
             drop(scratch);
             let mut server = Command::new(dest.canonicalize()?);
-            server
-                .arg("--port")
-                .arg(opt.port.unwrap_or(3000).to_string());
+            backend::remove_credentials(&mut server);
+            opt.server_args(&mut server);
             #[cfg(unix)]
             {
                 use std::os::unix::process::CommandExt;
@@ -520,7 +568,9 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
             println!("Built {}", dest.display());
         }
         "run" => {
-            let status = Command::new(artifact).args(&opt.program_args).status()?;
+            let mut program = Command::new(artifact);
+            backend::remove_credentials(&mut program);
+            let status = program.args(&opt.program_args).status()?;
             if !status.success() {
                 return Ok(ExitCode::from(
                     status

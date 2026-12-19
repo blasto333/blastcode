@@ -164,16 +164,17 @@ fn rustc_command() -> io::Result<Command> {
     } else {
         Command::new("rustc")
     };
-    remove_model_keys(&mut cmd);
+    remove_credentials(&mut cmd);
     Ok(cmd)
 }
 
-pub(crate) fn remove_model_keys(cmd: &mut Command) {
+pub(crate) fn remove_credentials(cmd: &mut Command) {
     for key in [
         "OPENAI_API_KEY",
         "ANTHROPIC_API_KEY",
         "GEMINI_API_KEY",
         "BLASTO_REMOTE_KEY",
+        "BLASTO_ALERT_TOKEN",
     ] {
         cmd.env_remove(key);
     }

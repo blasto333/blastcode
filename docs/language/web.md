@@ -53,6 +53,20 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 ./target/greeting --port 3000
 ```
 
+## Spot a server problem
+
+**Latest development checkout only.** Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.
+
+```sh
+target/release/blasto serve examples/web.blasto --watch-ms 500
+```
+
+The server prints one JSON line to standard error when a handler panics, returns HTTP 500 three times in a row or takes longer than the budget. A trial panic counts even when the original function recovers. The report names the function and leaves out paths, inputs, answers and error messages. The server never contacts a model or a monitoring service.
+
+Use a positive whole number of milliseconds. The same flag works when starting a compiled server. The timer covers only the handler. For each function, another result resets the failure count. Repeated failures generate one `repeated_500` event per streak. The `panic` and `slow` events are separate. To limit noise, each function can print up to ten reports of each kind per one-minute window. Leave off the flag to disable reports.
+
+[Try the alert receiver](https://github.com/blasto333/blasto/tree/main/examples/alerts) with three sample reports. It can also accept filtered OpenTelemetry logs and custom New Relic or Datadog webhooks. It saves a private record for review. You still need a test that shows what went wrong.
+
 ## Try a fix on your computer
 
 **Local experiment in the latest source checkout.** The signed Windows 0.3.0 download and earlier packages do not include this option. Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
