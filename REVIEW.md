@@ -39,6 +39,8 @@ The [cart](examples/migration/cart.blasto) reuses the exact helper printed by th
 
 The Worker compiler reads the parsed `@GET` declarations and emits one WebAssembly module, a JavaScript adapter, route metadata and a local Wrangler configuration. The adapter validates each request and starts a fresh instance. The compiler generates the route list from the same declarations used by the native server. Tests with the greeting and pricing routes also passed 606 independent prices and malformed request checks. This verifies local behavior only. The experimental service has no public endpoint.
 
+The [repair comparison](examples/migration/#repair-an-imported-cart) deliberately added the price and quantity after import. Three $5 items cost $8. A saved answer that assumed every item cost $5 passed the visible tests but failed for four $4 items. The correct multiplication changed only the helper and preserved a backup. Five totals then matched PHP in the native program, WASI, native HTTP and a newly built local Worker. Both HTTP targets rejected four invalid requests. The check makes no model call.
+
 ## First speed measurement
 
 One run of the [pricing benchmark](benchmarks/) compared 6,060,000 calculations per sample over 101 samples on a shared AMD EPYC 9V74 Linux x64 host with Rust 1.88.0. The median was **7.36 ms for generated Blasto code** and **7.05 ms for handwritten Rust**. Both used the same Rust compiler, driver and optimization settings. The numbers include the loop and checksum work. They exclude compilation, startup and model calls.
@@ -49,7 +51,7 @@ Repeat with `python3 benchmarks/pricing.py --samples 101 --json`. Timing varies 
 
 The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.md#use-a-hosted-model) without a local model server. This requires `--remote`, a model ID and a provider key. The selected calculation, signature and public examples can include sensitive values. Inspect them before authorizing an API request. Generation sends the direct examples for the selected helper. Repair sends one failing direct example. Each command allows at most one request. The API may charge for it.
 
-[Adapter tests](tests/model.mjs) and [CLI checks](tests/remote.mjs) use synthetic responses. They check provider selection, key handling, output validation, refusals, error handling and clean programs that skip the request. No provider account or paid model was used. A live trial with a chosen model and budget remains open.
+[Adapter tests](tests/model.mjs) and [CLI checks](tests/remote.mjs) use synthetic responses. They check provider selection, key handling, output validation, refusals, error handling and clean programs that skip the request. These automated tests use no provider accounts. The separate owner-run trials below tested one real hosted provider and a model running locally on GitHub.
 
 [Extra tests](tests/hidden.mjs) stay outside the model request. A proposed calculation passed the three public shopping cart examples but failed for a cart with four items. Blasto refused to save it. Tests also cover a changed test file, invalid examples, and preservation of the original and its backup. The sample tests in GitHub are public. Real evaluation cases should be stored separately.
 
@@ -57,13 +59,21 @@ The preview can contact [OpenAI, Anthropic or Google Gemini](docs/language/fix.m
 
 [GitHub Actions setup](docs/GITHUB_ACTIONS.md) describes the manual `Test Blasto examples` workflow. Only the repository owner can run the jobs on `main`. The workflow checks the original and rerun actors. Tests alone never request a key or model. A separate choice allows one proposal after a failure. Hosted credentials belong in `blasto-models`. The [Windows signing environment](packaging/windows/SIGNING.md#connect-an-existing-public-trust-profile) is separate.
 
-The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions in five examples on native and WASI. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The manual workflow, runner-local Qwen download and live provider calls still need an owner-run trial. Pull requests run fixture tests only. No automatic publication or merge is part of this workflow.
+The [local workflow test](.github/scripts/test-repair.py) checked 15 assertions in five examples on native and WASI. Synthetic replies verified a cart fix in a temporary copy, rejected a proposal that failed the extra example and produced a patch for a deliberately broken copy of the tickets example. The working example failure stayed red. The tests never edited the checkout. The owner’s [test-only result](https://github.com/blasto333/blasto/actions/runs/50449103694) passed 15 checks per target and skipped model jobs. In separate owner trials, [Qwen on the runner](https://github.com/blasto333/blasto/actions/runs/50449173345) and [Claude](https://github.com/blasto333/blasto/actions/runs/50449292832) each corrected the $8 cart to $15. Both suggestions passed three visible tests and one extra test on both targets. This is evidence for one calculation. It does not establish a general success rate or compare model cost.
+
+### Drafts for real failures
+
+The [manual workflow](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) can optionally request a draft for the first eligible real failure. It rechecks a revision-bound reply without model keys on a fresh runner. Only the last job can write to GitHub. It accepts one calculation in the expected helper, requires the tested main commit and creates a new branch. The original failure stays red. The demo cannot create a draft. The workflow never merges or deploys a change.
+
+[Local checks](.github/scripts/test-repair.py) verified the handoff without a second model request and blocked stale, misdirected, malformed and failing suggestions. [Simulated GitHub tests](.github/scripts/test-repair-pr.py) covered a draft, a moved branch, conflicting refs, unauthorized actors, unrelated edits and a link for manual submission. Live draft creation awaits a real regression. The integration cannot inspect the repository-wide Actions PR creation setting. Review every draft and wait for CI and Codex.
 
 [Model setup](docs/GITHUB_ACTIONS.md#use-the-setup-script) offers editable suggestions for small hosted models. A [simulated GitHub CLI](.github/test-blasto-setup.py) verified creation of a restricted environment, separate variables and secrets, preservation of existing values, and refusal of a wildcard policy. No real API keys or GitHub settings were used for that test.
 
 ## Windows signing rehearsal
 
 The [standalone signing workflow](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) can check one executable from the reviewed main commit without a matching release tag. This test uses the protected environment, verifies the expected individual publisher, signature and timestamp, then discards the executable. The release route keeps the separate MSI checks. A successful unsigned build alone does not establish access to Azure.
+
+The [signing trial](https://github.com/blasto333/blasto/actions/runs/50448166112) built the executable. The retry got past the missing federated credential, then reported no subscriptions during Azure login. No file was signed. Check the [app's role on the certificate profile](packaging/windows/SIGNING.md#azure-reports-no-subscriptions-found). The [migration script](.github/Blasto-Move-Azure.py) can narrow six repository variables to the protected signing environment. It grants no Azure access. [Simulated tests](.github/test-move-azure.py) covered preview, conflicting values, incomplete copies, changes before deletion and reruns. Live settings require the owner’s GitHub CLI access.
 
 ## Before merging
 
@@ -81,7 +91,7 @@ The development machine's Docker engine cannot enforce CPU limits. The command c
 
 - Review how to separate a live model server from the worker before using third-party programs.
 - Measure how often local models solve new problems against tests they never see. Compare one-expression repairs with longer rewrites, including all retries and model costs.
-- Test a repair of an imported helper across all five runtimes. Add PHP fixtures for unsupported cases and document mismatches.
+- Check the repaired program in a browser. Add PHP fixtures for unsupported cases and document mismatches.
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)

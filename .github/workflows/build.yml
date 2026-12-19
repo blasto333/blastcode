@@ -75,28 +75,21 @@ jobs:
           node tests/hidden.mjs "$CLI"
           node tests/remote.mjs "$CLI"
           python3 .github/scripts/test-repair.py
+          python3 .github/scripts/test-repair-pr.py
           python3 .github/test-blasto-setup.py
+          python3 .github/test-move-azure.py
       - name: Test the local Worker and benchmark harness
         if: runner.os == 'Linux'
         run: |
           node examples/worker/build.mjs
           node examples/worker/test.mjs
           python3 benchmarks/pricing.py --samples 3 --json > target/pricing-smoke.json
-      - name: Compare the PHP cart with native, WASI, HTTP and a local Worker
+      - name: Repair the imported cart and compare native, WASI, HTTP and a local Worker with PHP
         if: runner.os == 'Linux'
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-          WRANGLER_HIDE_BANNER: 'true'
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/worker" wrangler@4.176.0
-          bundle="$RUNNER_TEMP/cart-worker"
-          "$CLI" build examples/migration/cart.blasto --emit=worker --release -o "$bundle"
-          "$RUNNER_TEMP/worker/node_modules/.bin/wrangler" dev --local --config "$bundle/wrangler.jsonc" &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-connrefused --max-time 5 \
-            'http://127.0.0.1:8844/cart?price=5&quantity=3'
-          python3 examples/migration/cart.py --docker-php --blasto "$CLI" --worker http://127.0.0.1:8844
+          python3 examples/migration/cart.py --docker-php --blasto "$CLI" --repair \
+            --wrangler "$RUNNER_TEMP/worker/node_modules/.bin/wrangler"
       - name: Check native HTTP routes and a standalone server
         if: runner.os == 'Linux'
         run: |

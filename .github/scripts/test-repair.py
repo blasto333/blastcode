@@ -1,4 +1,5 @@
 """Exercise the manual workflow locally. No hosted requests or GitHub credentials."""
+import base64
 from contextlib import contextmanager
 import importlib.util
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -63,7 +64,7 @@ def main():
                 os.environ["MODEL_ID"] = "override"
                 assert repair.options(provider)[-1] == "override"
                 os.environ["MODEL_ID"] = ""
-        with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output), "TRY_FIX": "false",
+        with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output), "TRY_FIX": "false", "OPEN_PR": "false",
                                      "GITHUB_STEP_SUMMARY": str(folder / "summary")}):
             with rejects("Try a fix was not selected"):
                 repair.check("cart-demo")
@@ -96,7 +97,10 @@ def main():
                         repair.main()
                     assert not (folder / "target").exists()
                     Fixture.answer = "price * quantity"
+                    os.environ["OPEN_PR"] = "true"
                     repair.main()
+                    assert output.read_text() == "candidate=cart-demo\n"
+                    os.environ["OPEN_PR"] = "false"
                     saved = folder / "target/repair-review"
                     assert "+    price * quantity" in (saved / "suggestion.patch").read_text()
                     assert json.loads((saved / "report.json").read_text())["hidden_tests"] == 1
@@ -108,7 +112,40 @@ def main():
                         repair.main()
                     assert "+    guests + staff" in (saved / "suggestion.patch").read_text()
                     assert "guests * staff" in seats.read_text()
-                    assert Fixture.calls == 3
+                    saved.rename(folder / "manual")
+                    output.write_text("")
+                    os.environ["OPEN_PR"] = "true"
+                    repair.main()
+                    key, encoded = output.read_text().strip().split("=", 1)
+                    assert key == "reply"
+                    response = json.loads(base64.b64decode(encoded, validate=True))
+                    assert response["replace"] == "guests + staff"
+                    assert set(response) == {"id", "rev", "replace"}
+                    output.write_text("")
+                    sys.argv[1] = "recheck"
+                    os.environ["REPAIR_REPLY"] = encoded
+                    repair.main()
+                    key, fixed = output.read_text().strip().split("=", 1)
+                    assert key == "source"
+                    assert base64.b64decode(fixed, validate=True) == seats.read_bytes().replace(
+                        b"guests * staff", b"guests + staff")
+                    assert "guests * staff" in seats.read_text()
+                    output.write_text("")
+                    for edit in [{"rev": "0" * 64}, {"id": "price.body"},
+                                 {"replace": "staff + guests; print(1)"},
+                                 {"replace": "guests + staff + guests / 4"}]:
+                        os.environ["REPAIR_REPLY"] = base64.b64encode(
+                            json.dumps({**response, **edit}).encode()).decode()
+                        with rejects("No verified repair"):
+                            repair.main()
+                    os.environ["REPAIR_REPLY"] = "x\nsource=unverified"
+                    with rejects("Invalid encoded"):
+                        repair.main()
+                    sys.argv[-1] = "cart-demo"
+                    with rejects("demo cannot"):
+                        repair.main()
+                    assert not output.read_bytes()
+                    assert Fixture.calls == 4
                 finally:
                     server.shutdown()
                     worker.join()
