@@ -2,6 +2,10 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Choose syntax before expanding the language
+
+The [16 experiments](benchmarks/syntax-lab/) hold behavior fixed while comparing how models read, write and repair code. In the [initial return comparison](benchmarks/syntax-lab/return/REVIEW.md), the two spellings tied at 5 of 16 predictions and 4 of 16 working programs. Three attempted repairs also removed a purity marker. The experiment keeps the compiler and public language unchanged. Require an independent repeat before adopting a change.
+
 ## Remove one prefix or suffix
 
 In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` use Rust’s matching string methods. They remove one exact match at the requested end. An empty search or a missing match leaves the text unchanged.

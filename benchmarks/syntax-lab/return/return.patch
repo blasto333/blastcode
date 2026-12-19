@@ -1,0 +1,18 @@
+--- a/src/frontend.rs
++++ b/src/frontend.rs
+@@ -1130,6 +1130,7 @@
+         self.expect("{")?;
+         self.statements(output, main, 0, 0)?;
+         if result.is_some() {
++            self.expect("return")?;
+             let result_start = self.offset();
+             let line = self.line();
+             self.numeric_only = replacement == Some(name);
+@@ -1153,6 +1154,7 @@
+                 pure,
+             });
+             output.emit(line, &format!("    {value}"));
++            self.expect(";")?;
+         }
+         output.emit(self.line(), "}");
+         self.expect("}")?;
