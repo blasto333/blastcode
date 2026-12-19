@@ -120,6 +120,8 @@ The second command returns `blasto.agent.v1` with the same text in `guide`. The 
 
 For a small program with labels, two lines, a choice or a helper, try [four examples](https://blasto.dev/llms-examples.txt). Get the same guide offline with `target/release/blasto doc --agent=examples`. It asks the model to write only the program. Give it your own tests afterward. [Compare two sets of results](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/REPEAT.md).
 
+Use examples with the output you want. If the answer should be two numbers on separate lines, show two `print` calls without extra labels. The [syntax experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/plain) compares those examples in Blasto and an experimental spelling. Use regular `fn main` in your own files.
+
 If an agent swaps two inputs, give it the first line too. For a podcast, try `fn main(seconds: u32, show: str) {` and ask for the whole file. [We tried this with two models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
 
 To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See what changed when we named the inputs](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/CARDS.md).

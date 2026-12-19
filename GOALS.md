@@ -6,6 +6,8 @@ Blasto is a **general-purpose programming language**. Our goal is to let you bui
 
 We want the [language to stay small](PLAN.md#keep-the-language-small). One clear way to do a job makes code easier to learn and easier for AI to check. A first program should fit in one file. Larger projects can add structure when they need it.
 
+Familiar syntax should help AI make fewer mistakes. We [test that idea](benchmarks/open-model/plain/) by writing the same programs two ways and checking them against the same answers. We want changes that help across different models and still keep existing programs working.
+
 Imagine a cashier searching for a blue mug while the store’s internet connection is down. With the catalog on the laptop, the cashier should still see the right products and prices as they type. The store search is a goal for Blasto. The compiler and smaller examples are available today.
 
 ## What you can try today

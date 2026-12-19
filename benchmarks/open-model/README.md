@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Would TypeScript-style syntax help?](plain/)** We are testing two spellings of the same programs with the same Blasto compiler. Compare 48 matched examples and check the outputs on native Linux and WebAssembly.
+
 **[Do the results hold up on new tasks?](REPEAT.md)** We tried the same guides and reading LoRA on 64 more exercises, including loops. Each guide led to eight working programs out of 32 on the first try. One compiler pass raised the best result to 14.
 
 **[Check the guide before training](FOCUS.md)**. The named reading guide beat a new LoRA on 32 unseen programs. Four writing examples and one compiler pass produced 23 complete answers on 32 separate requests. Rebuild the report offline from the saved replies.

@@ -10,6 +10,10 @@ For a file-only agent, `map --save` creates a portable [shopping example](exampl
 
 The eight lookup tests cover equal-size edits with preserved timestamps, deleted files, broken caches, duplicate names, isolation between files, symlinks, terminal escapes and notes. On Linux the [lookup benchmark](benchmarks/project-map.py) took median times of 6.09 ms with an empty map, 3.45 ms unchanged and 4.81 ms after a sibling edit. That run used 100 tiny files and nine samples per condition while another job was active. It includes command startup with warm OS caches. Repeat on larger applications before estimating savings. The site guide and offline agent index describe the same preview. Packages and the live site are unchanged.
 
+## Compare two spellings with the same compiler
+
+The [TypeScript-style syntax experiment](benchmarks/open-model/plain/) lives outside the compiler. All 64 Blasto references and 48 translations passed 336 checks per target on Linux and WASI. The translator uses TypeScript 5.9.3 for parsing only. The study excludes loops from the syntax comparison. The 1,312 requests were [frozen before inference](https://github.com/blasto333/blasto/commit/7c31087ed15a02d6de6a5a1f2126be862e07703e). No spelling, package, site deployment or training default changed.
+
 ## Remove one prefix or suffix
 
 In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` use Rust’s matching string methods. They remove one exact match at the requested end. An empty search or a missing match leaves the text unchanged.
