@@ -11,6 +11,10 @@ on:
         description: Try a fix
         type: boolean
         default: false
+      open_pr:
+        description: Auto PR — open a draft for a verified fix (examples only, requires Try a fix)
+        type: boolean
+        default: true
       provider:
         description: Model for a failed test (runner uses Qwen, hosted APIs may charge)
         type: choice
@@ -68,12 +72,16 @@ jobs:
       needs.owner.outputs.candidate != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      reply: ${{ steps.propose.outputs.reply }}
     steps:
       - *source
       - *node
       - *build
       - name: Ask Qwen on this runner
+        id: propose
         env:
+          OPEN_PR: ${{ inputs.open_pr }}
           EXAMPLE: ${{ needs.owner.outputs.candidate }}
         run: bash .github/scripts/start-repair-model.sh python3 .github/scripts/repair-example.py runner "$EXAMPLE"
       - &unchanged
@@ -97,6 +105,8 @@ jobs:
       contains(fromJSON('["anthropic","openai","gemini"]'), inputs.provider) &&
       needs.owner.outputs.candidate != ''
     environment: blasto-models
+    outputs:
+      reply: ${{ steps.propose.outputs.reply }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -104,7 +114,9 @@ jobs:
       - *node
       - *build
       - name: Request one hosted suggestion and verify it locally
+        id: propose
         env:
+          OPEN_PR: ${{ inputs.open_pr }}
           EXAMPLE: ${{ needs.owner.outputs.candidate }}
           PROVIDER: ${{ inputs.provider }}
           MODEL_ID: ${{ inputs.model_id }}
@@ -117,3 +129,61 @@ jobs:
         run: python3 .github/scripts/repair-example.py "$PROVIDER" "$EXAMPLE"
       - *unchanged
       - *save
+
+  # Report the original failure independently of the proposed draft.
+  regression:
+    needs: owner
+    if: >-
+      github.triggering_actor == 'blasto333' && inputs.open_pr &&
+      inputs.suite == 'examples' && needs.owner.outputs.candidate != ''
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Report failing tests on main
+        run: |
+          echo "::error::An example failed on main. A proposed fix still needs review."
+          exit 1
+
+  recheck:
+    needs: [owner, runner, hosted]
+    if: >-
+      !cancelled() && github.triggering_actor == 'blasto333' &&
+      inputs.fix && inputs.open_pr && inputs.suite == 'examples' &&
+      needs.owner.result == 'success' && needs.owner.outputs.candidate != '' &&
+      ((needs.runner.result == 'success' && needs.hosted.result == 'skipped') ||
+       (needs.hosted.result == 'success' && needs.runner.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      source: ${{ steps.verify.outputs.source }}
+    steps:
+      - *source
+      - *node
+      - *build
+      - name: Verify the proposal on a fresh checkout without provider keys
+        id: verify
+        env:
+          EXAMPLE: ${{ needs.owner.outputs.candidate }}
+          REPAIR_REPLY: ${{ needs.runner.outputs.reply || needs.hosted.outputs.reply }}
+        run: python3 .github/scripts/repair-example.py recheck "$EXAMPLE"
+      - *unchanged
+
+  draft:
+    needs: [owner, recheck]
+    if: >-
+      !cancelled() && needs.owner.result == 'success' && needs.recheck.result == 'success' &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
+      inputs.fix && inputs.open_pr && inputs.suite == 'examples'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - *source
+      - name: Submit one verified calculation for review
+        env:
+          EXAMPLE: ${{ needs.owner.outputs.candidate }}
+          VERIFIED_SOURCE: ${{ needs.recheck.outputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/repair-pr.py

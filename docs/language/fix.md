@@ -103,9 +103,15 @@ Only `blasto333` can start this workflow. It runs only on `main`.
 - To try a repair, choose `cart-demo` and check **Try a fix**. Keep `runner` and leave **Model ID** blank to use Qwen on GitHub’s standard Linux runner.
 - Select **Run workflow** and open the results. For a verified fix, download **verified-repair** under **Artifacts**. The patch and report are public for seven days. Keep private data out of the examples.
 
-Blasto skips the model on test-only runs and when all tests pass. Otherwise it asks for at most one suggestion for the first eligible failure. Extra tests stay out of the prompt. Blasto tests a copy on the runner as native code and WebAssembly (WASI). It never edits the checkout, merges changes or publishes a release.
+Blasto skips the model on test-only runs and when all tests pass. Otherwise it asks for at most one suggestion for the first eligible failure. Extra tests stay out of the prompt. Blasto tests a copy on the runner as native code and WebAssembly (WASI). The model job has read-only access. It leaves the checkout unchanged.
 
 Failures in `examples` still fail the run, even if a suggested patch passes. Only `cart-demo` can turn its intentional failure into a passing run with a verified fix.
+
+## Send a fix for review on GitHub
+
+Only the owner can check **Try a fix**. It starts off. **Auto PR** starts on for a real failure in `examples`. Clear it for a patch only. With the defaults, the workflow just runs tests. A fresh job rechecks the same answer on both targets without asking the model again. A separate job can propose a single calculation on a new branch. Review the draft and wait for CI. Require human approval for sensitive changes, including payments, authentication and permissions. The workflow never merges or deploys a fix.
+
+If GitHub blocks draft creation, check the job summary for a manual link. The [setup guide](https://github.com/blasto333/blasto/blob/main/docs/GITHUB_ACTIONS.md) covers permissions and reviews. The deliberate `cart-demo` bug stays in place and cannot create a PR.
 
 ## Optional hosted models on GitHub
 

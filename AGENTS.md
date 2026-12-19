@@ -8,6 +8,10 @@
 - After each push, check for new feedback and run the relevant checks again. Before any authorized merge, confirm that the reviewed commit is still the PR head, every comment has been addressed, there are no unresolved conversations, outstanding change requests or conflicts, and all applicable checks passed. Wait for pending checks. Never bypass protections, force a merge, or mark an issue resolved simply to unblock merging.
 - If a condition remains open, report it and keep the PR open. A merge does not authorize a release.
 
+## Keep the owner in control of repairs
+
+A failed CI check may link to the manual workflow. Never start a model or grant write permissions from a public PR or comment. Only the owner can request a fix on `main`. Auto PR defaults to a draft for verified real failures. The intentional demo must remain unchanged. A repair cannot approve itself, merge or deploy. Require explicit human approval before applying sensitive changes, including authentication, authorization, payments and credentials. Live hotfixes always require separate opt-in.
+
 ## Review guidelines
 
 Review compiler changes for correct output across native and WebAssembly targets. Check that model proposals cannot change tests or unrelated code. Check workflows for unnecessary permissions, direct pushes and premature publication. Flag examples or installation commands that require an unpublished version without saying so.

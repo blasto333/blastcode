@@ -89,6 +89,9 @@ client=(env -i PATH="$PATH" HOME="$HOME" RUNNER_TEMP="$RUNNER_TEMP" RUSTUP_TOOLC
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     client+=("GITHUB_STEP_SUMMARY=$GITHUB_STEP_SUMMARY")
 fi
+if [[ "${OPEN_PR:-false}" == true ]]; then
+    client+=("OPEN_PR=true" "GITHUB_OUTPUT=${GITHUB_OUTPUT:?Expected a GitHub step output file}")
+fi
 "${client[@]}" "$@" &
 client_pid=$!
 status=0

@@ -1,5 +1,7 @@
 """Ask Blasto for a proposed change in a temporary copy, never in the checkout."""
 import argparse
+import base64
+import binascii
 import difflib
 import json
 import os
@@ -109,7 +111,7 @@ def options(provider):
 
 
 def verify(path, name, extra, provider):
-    offline = provider == "offline"
+    offline = provider in ("offline", "recheck")
     original = path.read_bytes()
     with TemporaryDirectory(prefix="blasto-check-") as directory:
         folder = Path(directory)
@@ -119,7 +121,20 @@ def verify(path, name, extra, provider):
         hidden.write_text(extra, encoding="utf-8")
         before = test(program)
         require(not before["ok"], "Refusing to ask for a change to a passing example.")
-        args = options(provider)
+        if provider == "recheck":
+            # Treat the previous job's output as untrusted. Only the CLI can
+            # authorize a replacement for this helper and exact source revision.
+            encoded = os.environ.get("REPAIR_REPLY", "")
+            require(0 < len(encoded) <= 22000, "Missing or oversized repair reply.")
+            try:
+                data = base64.b64decode(encoded, validate=True)
+            except (binascii.Error, ValueError):
+                raise SystemExit("Invalid encoded repair reply.") from None
+            reply = folder / "reply.json"
+            reply.write_bytes(data)
+            args = ["--reply", reply]
+        else:
+            args = options(provider)
 
         result = run("fix", program, "--function", name, "--hidden-tests", hidden, "--apply", *args)
         require(result.get("status") == "verified" and result.get("targets") == TARGETS
@@ -137,21 +152,35 @@ def verify(path, name, extra, provider):
             program.read_bytes().decode().splitlines(keepends=True),
             fromfile="a/" + relative, tofile="b/" + relative))
         require(bool(patch), "Empty suggestion.")
-        return patch, {"example": relative, "source_sha256": result["rev"],
-                       "targets": TARGETS, "tests": after["tests"], "hidden_tests": 1,
-                       "model_called": not offline, "demo": path == DEMO}
+        report = {"example": relative, "source_sha256": result["rev"],
+                  "targets": TARGETS, "tests": after["tests"], "hidden_tests": 1,
+                  "model_called": not offline, "demo": path == DEMO}
+        reply = {key: result[key] for key in ("id", "rev", "replace")}
+        return patch, report, reply, program.read_bytes()
+
+
+def job_output(key, data):
+    require(0 < len(data) <= 16384, "Draft PR data exceeds 16 KiB.")
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+        output.write(f"{key}={base64.b64encode(data).decode('ascii')}\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["check", "runner", "offline", *HOSTED])
+    parser.add_argument("mode", choices=["check", "runner", "offline", "recheck", *HOSTED])
     parser.add_argument("example")
     args = parser.parse_args()
     if args.mode == "check":
         return check(args.example)
     path, name, extra = sample(args.example)
     require(name, "This file needs a maintainer to review it.")
-    patch, report = verify(path, name, extra, args.mode)
+    if args.mode == "recheck":
+        require(args.example in PROJECTS, "The demo cannot become a draft PR.")
+    patch, report, reply, changed = verify(path, name, extra, args.mode)
+    if args.mode == "recheck":
+        job_output("source", changed)
+        summary(f"Rechecked the exact edit to `{report['example']}` without a model.")
+        return
     if args.mode == "offline":
         print(json.dumps(report))
         return
@@ -163,8 +192,12 @@ def main():
             f"Blasto passed {report['tests']} original tests and one extra example "
             "on native and WASI builds. Only the temporary copy changed. "
             "Inspect the verified-repair artifact.")
-    # A proposed correction can never turn a real regression green.
-    require(path == DEMO, "A working example failed. Review the patch before merging.")
+    if path != DEMO:
+        if os.environ.get("OPEN_PR") == "true":
+            # The independent regression job keeps the failed run red.
+            job_output("reply", json.dumps(reply, ensure_ascii=False).encode())
+        else:
+            raise SystemExit("A working example failed. Review the patch before merging.")
 
 
 if __name__ == "__main__":

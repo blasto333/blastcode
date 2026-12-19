@@ -65,6 +65,21 @@ Add these settings **inside that GitHub environment**. OIDC login requires no cl
 | Variable | `AZURE_CERTIFICATE_PROFILE` | Certificate profiles → active Public Trust profile → Name |
 | Secret | `AZURE_SIGNER_NAME` | Exact case-sensitive certificate subject simple name, without the `CN=` prefix |
 
+### Move repository variables into the environment
+
+If you saved the six variables at repository scope, the signing job can already see them. Move them to limit which jobs have access. This change grants no Azure permissions.
+
+Sign in to the GitHub CLI as `blasto333` on your computer. With Python 3.9+ and the [migration helper](../../.github/Blasto-Move-Azure.py), run these commands from the checkout.
+
+```sh
+python3 .github/Blasto-Move-Azure.py
+python3 .github/Blasto-Move-Azure.py --apply
+```
+
+The first command previews the six names. The second creates only missing environment variables, compares all six values and stops if two copies disagree. Type `DELETE` to remove the verified repository copies. The script checks both locations again before each deletion. Avoid editing the variables while it runs. If interrupted, preview again. Only the six named variables are eligible.
+
+GitHub cannot read back a secret value. The helper leaves all secrets alone. If `AZURE_SIGNER_NAME` is a repository secret, re-enter the certificate's exact common name as a secret in `blasto-windows-signing`. Confirm the new secret works before removing the old one.
+
 ## Test one signature without making a release
 
 Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Request approval to sign** unchecked. For a real signature test, check both boxes.
@@ -74,6 +89,38 @@ The job builds and tests the exact commit, records the unsigned EXE hash and pau
 If login reports `AADSTS70025`, Azure found the application but it has no federated credential. Open **App registrations → All applications** and select the app whose Application (client) ID matches `AZURE_CLIENT_ID`. Under **Manage → Certificates & secrets → Federated credentials**, select **Add credential → Other issuer**. Use the exact [issuer, subject and audience](#protect-github-access). Select **Add**. Allow time for the change to propagate before retrying the failed job.
 
 For other login failures, compare the tenant, subscription, app ID and federated subject. If Azure denies signing, check the app’s role on the selected profile. If the publisher check fails, compare `AZURE_SIGNER_NAME` to the certificate’s common name. Keep the check enabled.
+
+### Azure reports “No subscriptions found”
+
+The app must have access to the subscription that contains the signing profile. A successful login as the account owner does not grant the application access.
+
+1. In **Artifact Signing Accounts → your account → Overview**, compare the **Subscription ID** with `AZURE_SUBSCRIPTION_ID` in the [signing environment](https://github.com/blasto333/blasto/settings/environments). Note the **Resource group**.
+2. In **Microsoft Entra ID → App registrations → All applications**, find the application by `AZURE_CLIENT_ID`. Compare its **Directory (tenant) ID** to `AZURE_TENANT_ID` and to the subscription's directory.
+3. Open [Azure Cloud Shell](https://shell.azure.com/) in that directory and choose **Bash**. Run the following block to check the app and profile. Enter the four GitHub variable values and the Azure resource group at the prompts. Keep account details private.
+
+```bash
+(
+  set -e
+  read -rp "AZURE_SUBSCRIPTION_ID: " sub
+  read -rp "AZURE_CLIENT_ID: " client
+  read -rp "AZURE_SIGNING_ACCOUNT: " account
+  read -rp "AZURE_CERTIFICATE_PROFILE: " profile
+  read -rp "Resource group: " group
+  az account set --subscription "$sub"
+  az account show --query '{subscription:name,tenant:tenantId}' -o table
+  sp=$(az ad sp show --id "$client" --query id -o tsv)
+  scope="/subscriptions/$sub/resourceGroups/$group/providers/Microsoft.CodeSigning/codeSigningAccounts/$account/certificateProfiles/$profile"
+  az resource show --ids "$scope" --query id -o tsv
+  az ad sp show --id "$client" --query '{app:displayName,client:appId}' -o table
+  az role assignment list --scope "$scope" --assignee "$sp" --include-inherited --query '[].roleDefinitionName' -o tsv
+  read -rp "Correct app and profile, and missing signer role? Type yes to assign: " confirm
+  [ "$confirm" = yes ] || exit 1
+  az role assignment create --assignee-object-id "$sp" --assignee-principal-type ServicePrincipal \
+    --role "Artifact Signing Certificate Profile Signer" --scope "$scope" -o table
+)
+```
+
+Type `yes` only if the app and profile are correct and the signer role is missing. The [signer role](https://learn.microsoft.com/azure/artifact-signing/tutorial-assign-roles) applies to that profile alone. The operator needs permission to assign roles. If the role already exists, skip creation. Allow up to ten minutes for propagation. Retry the failed test job and review its deployment request. Never grant the app subscription Owner or Contributor to fix this error.
 
 ## Coordinated release
 

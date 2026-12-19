@@ -48,6 +48,16 @@ python3 examples/migration/cart.py --docker-php --blasto target/release/blasto -
 
 Look for `Worker matched PHP for 5 carts`. Press Ctrl+C in the first terminal to stop Wrangler.
 
+### Repair an imported cart
+
+The test breaks the imported calculation in a temporary file. Three $5 items cost $8. An extra cart with $4 items catches an answer that only works when the price is $5. Blasto verifies the correct answer and keeps the broken copy as a backup. Both answers are synthetic. No AI service is involved.
+
+```sh
+python3 examples/migration/cart.py --docker-php --blasto target/release/blasto --repair
+```
+
+To include the Worker, add `--wrangler /path/to/wrangler` with the path to your Wrangler 4.176.0 executable. The script starts a new local Worker from the repaired file and checks that all five totals match PHP. A server you already started might be running a different build, so `--repair` rejects `--worker`.
+
 ## Compare 606 inputs
 
 [compare.py](compare.py) imports the function in [typed.php](typed.php) with `blasto import php --json`. It first checks that the function matches the one in [discount.php](discount.php). The separate file keeps the PHP input and output code outside the importer.

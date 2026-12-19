@@ -122,7 +122,7 @@ The command prints editable Blasto code. The [comparison](examples/migration/) c
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) adds `5 + 3` and returns $8. A test catches the mistake.
 
-To run the examples on GitHub, follow the [Actions setup guide](docs/GITHUB_ACTIONS.md). The repository owner can ask for one verified patch. Tests alone need no model or API key. The [setup script](.github/Blasto-Models.py) suggests model IDs and saves the owner’s chosen API keys in GitHub environment secrets.
+To run the examples on GitHub, follow the [Actions setup guide](docs/GITHUB_ACTIONS.md). When the owner requests a fix for a real failure, [Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) proposes the verified change as a draft by default. The demo never opens a PR. Tests alone need no model or API key. The [setup script](.github/Blasto-Models.py) suggests model IDs and saves the owner’s chosen API keys in GitHub environment secrets.
 
 To try a correction **offline**, install Node.js 22 or newer and add Rust’s WebAssembly target once. Then use the saved reply. No model is needed.
 
@@ -164,7 +164,7 @@ target/release/blasto run examples/migration/cart.blasto -- 5 3
 target/release/blasto build examples/migration/cart.blasto --emit=worker --release -o target/cart-worker
 ```
 
-The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples).
+The first command prints `15`. The second needs `rustup target add wasm32-wasip1` and creates a new Worker folder. Follow the [local setup](docs/language/worker.md#use-a-shopping-cart-instead) or try `cart.blasto` in the [browser](https://blasto.dev/#examples). The [offline repair check](examples/migration/#repair-an-imported-cart) compares the corrected total with PHP across five carts.
 
 ## Generate docs from code
 

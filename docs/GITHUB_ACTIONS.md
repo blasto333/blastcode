@@ -70,6 +70,18 @@ Choose `cart-demo`, check **Try a fix** and choose your provider. Leave **Model 
 
 Blasto sends the selected function signature, calculation and one direct failing example with its expected and actual answers. It omits the project path, source revision, unrelated functions and extra test file. The runner makes at most one model request. It does not retry with another provider. A new run or rerun may cost money again.
 
+## Open a draft PR for a real regression
+
+Choose `examples` on `main` and check **Try a fix**. **Auto PR** is already checked. Clear it for a downloadable patch only. The first checkbox controls whether Blasto can ask a model. Auto PR alone cannot trigger a model or a write. A passing suite skips the model and creates no branch. The intentionally broken `cart-demo` always stays a demonstration, even if you check both boxes.
+
+Suppose the ticket example starts multiplying guests and staff. The model can suggest addition. A fresh job runs that exact change against the original tests and an extra group, on native and WebAssembly builds. This second check uses no model key or API call. The job that asks the model has read-only access.
+
+Only the final job can create a branch and draft. It accepts a single changed calculation in an eligible example. It checks that `main` still points to the tested revision, uses a new branch and never overwrites a previous branch. The original regression keeps the run red. A failed Linux build links to the manual workflow. It passes no code or data from a public PR. Public comments and fork events cannot start this workflow. The draft links back to the evidence. No automated merge, signing or live hotfix follows.
+
+- GitHub may block PR creation with the built-in token. Check the summary for a link to open the draft manually from the verified branch. To inspect the setting, open [Actions → General](https://github.com/blasto333/blasto/settings/actions) and look under **Workflow permissions**. **Allow GitHub Actions to create and approve pull requests** is repository-wide. You can leave it off and use the manual link. The workflow never approves a PR.
+- Require human approval for anything involving authentication, permissions, payments or other sensitive behavior. Inspect the one-line diff and select **Ready for review**. Approve any pending CI runs when prompted. If checks are missing, check the PR's Actions tab and follow GitHub's [workflow trigger rules](https://docs.github.com/actions/using-workflows/triggering-a-workflow). Require all checks and Codex review of the latest commit. Resolve every comment before merging.
+- A GitHub **Review deployments** prompt for `blasto-models` permits the hosted request. It makes no production changes. Re-running the model job may incur another charge.
+
 ## Understand the result
 
 - **All examples passed.** No model job is needed, even if you selected **Try a fix**.
@@ -77,7 +89,7 @@ Blasto sends the selected function signature, calculation and one direct failing
 - **A working example failed.** Blasto can propose a fix for a single calculation in the tickets, shop or web example. Conditions and other unsupported cases need human review. A real failure stays red even when the proposed repair passes.
 - **Missing key or model.** Check the names above in `blasto-models`, the provider menu and your access to the model. Confirm the environment allows the `main` branch.
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
-- **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. The action cannot push a change, approve a PR, sign software or publish a release.
+- **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
 
 ## Windows signing is separate
 
