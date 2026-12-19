@@ -18,6 +18,10 @@ The [experimental writing guide](https://blasto.dev/llms-examples.txt) gave 16 c
 
 The new semicolon suggestion helped two out of three new replies where it fired. One copy still repeated the pier number. In the [earlier text study](benchmarks/open-model/COMPOSE.md), replaying the whole compiler pass on known examples brought the public, short, text and adapted setups to 5, 11, 12 and 10 out of 16. Those totals include the examples that motivated the suggestion. Keep them separate from the new scores.
 
+## Keep new reading questions for evaluation
+
+The [32 reading exercises](benchmarks/open-model/fresh-reading-v2/) cover words, decisions, loops and helpers equally. Native Linux and WASI matched every expected line. Use only the source and inputs for prediction. Keep the answers out of prompts and all exercises out of training. Next, compare the same model with the public guide, named inputs and a separately trained adapter.
+
 ## Check writing and reading with the same text adapter
 
 We [tested 16 new text requests and 16 reading programs](benchmarks/open-model/COMPOSE.md). The text guide with LoRA solved seven writing tasks, up from five without it. One flower card lost a line break. Both setups got the same 11 reading answers right with the reading guide and named inputs. Keep LoRA optional. We checked all 96 reference inputs on Linux and WASI, reviewed the 64 writing answers before running them and replayed the full study from 112 saved replies.
