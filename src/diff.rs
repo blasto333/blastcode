@@ -31,6 +31,18 @@ impl Snapshot {
             .map(|t| (t.expr.as_str(), t.want.as_str()))
     }
 
+    fn doc_tests(&self) -> Vec<(&str, &str)> {
+        self.code
+            .declarations
+            .iter()
+            .flat_map(|f| {
+                f.doc_examples
+                    .iter()
+                    .map(|example| (f.name.as_str(), example.as_str()))
+            })
+            .collect()
+    }
+
     // A repair has a narrower scope than a function's full implementation.
     // Split each file independently at the parser's final-expression range.
     fn split(&self, name: &str) -> Option<(&str, &str, &str)> {
@@ -136,6 +148,9 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let source_changed = a.source != b.source;
     let tests_changed = !a.tests().eq(b.tests());
     let (tests_before, tests_after) = (a.code.tests.len(), b.code.tests.len());
+    let (old_docs, new_docs) = (a.doc_tests(), b.doc_tests());
+    let doc_tests_changed = old_docs != new_docs;
+    let (doc_tests_before, doc_tests_after) = (old_docs.len(), new_docs.len());
     const SCOPE: &str = "Change only the final expression of the selected !pure helper using a valid repair expression.";
     if json {
         let paths = |x: &BTreeSet<&str>, y: &BTreeSet<&str>| {
@@ -150,7 +165,7 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
             format!(r#","code":"scope","message":{}"#, quoted(SCOPE))
         };
         println!(
-            r#"{{"ok":{ok},"schema":"blasto.diff.v1"{error},"only_body":{},"source_changed":{source_changed},"api_changed":{api_changed},"get_added":[{}],"get_removed":[{}],"tests_changed":{tests_changed},"tests_before":{tests_before},"tests_after":{tests_after},"functions":[{}]}}"#,
+            r#"{{"ok":{ok},"schema":"blasto.diff.v1"{error},"only_body":{},"source_changed":{source_changed},"api_changed":{api_changed},"get_added":[{}],"get_removed":[{}],"tests_changed":{tests_changed},"tests_before":{tests_before},"tests_after":{tests_after},"doc_tests_changed":{doc_tests_changed},"doc_tests_before":{doc_tests_before},"doc_tests_after":{doc_tests_after},"functions":[{}]}}"#,
             only.map_or_else(|| "null".into(), quoted),
             paths(&new, &old),
             paths(&old, &new),
@@ -173,6 +188,12 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
             "Tests {} ({tests_before} before, {tests_after} after).",
             status(tests_changed)
         );
+        if doc_tests_before != 0 || doc_tests_after != 0 {
+            println!(
+                "Documentation tests {} ({doc_tests_before} before, {doc_tests_after} after).",
+                status(doc_tests_changed)
+            );
+        }
         if !ok {
             eprintln!("blasto: scope: {SCOPE}");
         } else if let Some(name) = only {

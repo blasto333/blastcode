@@ -478,6 +478,34 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
 }
 
 #[test]
+fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
+    let work = Work::new();
+    let before = "/// test seats(3) == 4\nfn seats(n: u8) -> u8 { n + 1 }\nfn main() {}";
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    for (after, changed, count) in [
+        (format!("/// New explanation\n{before}"), false, 1),
+        (before.replace("== 4", "== 5"), true, 1),
+        (before.replace("/// test", "///test"), true, 0),
+        (before.replace("\nfn seats", "\n\nfn seats"), true, 0),
+    ] {
+        fs::write(work.0.join("b.blasto"), after).unwrap();
+        let json = work.ok(&args);
+        assert!(json.contains(r#""tests_changed":false"#));
+        assert!(
+            json.contains(&format!(
+                r#""doc_tests_changed":{changed},"doc_tests_before":1,"doc_tests_after":{count}"#
+            )),
+            "{json}"
+        );
+        assert!(!json.contains("seats(3)"));
+    }
+    assert!(work
+        .ok(&args[..3])
+        .contains("Documentation tests changed (1 before, 0 after)."));
+}
+
+#[test]
 fn diff_rejects_bad_options_and_reports_the_invalid_file() {
     let work = Work::new();
     fs::write(work.0.join("ok.blasto"), "fn main() {}").unwrap();

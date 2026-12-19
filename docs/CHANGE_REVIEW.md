@@ -38,6 +38,7 @@ For automation, add `--json`. Require exit status zero, `ok: true`, schema `blas
 - `api_changed` covers added or removed functions, parameter names and types, return types, `!pure` and GET contracts. Blasto treats every declared function, including `main`, as visible for this comparison.
 - `get_added` and `get_removed` list paths. The per-function `before` and `after` entries show changed response fields and effective query limits even when the path stays the same.
 - `tests_changed` compares the ordered test expressions and expected answers. Moving a test down by a line alone has no effect. `tests_before` and `tests_after` count cases.
+- `doc_tests_changed` compares attached `/// test` examples and their function names separately. `doc_tests_before` and `doc_tests_after` count these lines. Blasto reads the examples as text here. Use [`test --doc`](https://blasto.dev/docs/example-tests.md) to check their answers.
 - `functions` lists changes by name. `body_changed` compares everything inside the braces, including comments and spacing. The report omits body text and test values.
 
 A scope violation returns a nonzero status with `ok: false`, `code: "scope"` and the comparison. Invalid arguments or files return diagnostics. Treat either as a failed check.

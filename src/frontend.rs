@@ -49,6 +49,8 @@ pub struct Declaration {
     /// Full source span including braces, let bindings and comments.
     pub body: std::ops::Range<usize>,
     pub description: String,
+    /// Attached directives, kept as inert text until test --doc is requested.
+    pub doc_examples: Vec<String>,
     pub route: Option<Route>,
     pub calls: Vec<String>,
     pub pure: bool,
@@ -257,7 +259,7 @@ fn generate(
                 let comments = parser.doc_lines(start, line);
                 let first = line - comments.len();
                 for (i, comment) in comments.into_iter().enumerate() {
-                    let Some(example) = comment.trim_start().strip_prefix("/// test ") else {
+                    let Some(example) = doc_directive(comment) else {
                         continue;
                     };
                     let line = first + i;
@@ -362,6 +364,10 @@ fn generate(
         }
     }
     Ok(output)
+}
+
+fn doc_directive(comment: &str) -> Option<&str> {
+    comment.trim_start().strip_prefix("/// test ")
 }
 
 // Parse each directive in isolation. Only the ordinary emitter's translation
@@ -627,12 +633,19 @@ impl<'a> Parser<'a> {
         {
             return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
         }
-        let description = (self.mode == Mode::Documentation).then(|| {
-            self.doc_lines(self.offset(), self.line())
+        let documentation = (self.mode == Mode::Documentation).then(|| {
+            let comments = self.doc_lines(self.offset(), self.line());
+            let examples = comments
+                .iter()
+                .filter_map(|text| doc_directive(text))
+                .map(|text| text.trim().to_owned())
+                .collect();
+            let description = comments
                 .into_iter()
                 .map(|text| text.trim_start()[3..].trim())
                 .collect::<Vec<_>>()
-                .join("\n")
+                .join("\n");
+            (description, examples)
         });
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
@@ -765,7 +778,7 @@ impl<'a> Parser<'a> {
         }
         output.emit(self.line(), "}");
         self.expect("}")?;
-        if let Some(description) = description {
+        if let Some((description, doc_examples)) = documentation {
             let doc_args = params
                 .iter()
                 .map(|(param, ty, _)| format!("{param}: {ty}"))
@@ -787,6 +800,7 @@ impl<'a> Parser<'a> {
                 line,
                 body: body_start..self.token_end,
                 description,
+                doc_examples,
                 route,
                 calls: std::mem::take(&mut self.calls),
                 pure,
