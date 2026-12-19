@@ -13,7 +13,8 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / "examples/empty-cart.blasto"
 PRICES = [*range(17), 65_535, 2_147_483_648, 4_294_967_295]
 THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits",
-            "product_fits", "product_overflows")
+            "product_fits", "product_overflows", "split_product", "lower_fits",
+            "upper_fits", "branch_agrees")
 # Only a single expression using both u32 parameters in declaration order.
 # The two recognizers bind their own operand names. Neither accepts statements.
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -100,13 +101,16 @@ def rust_operator(code, cases):
 
 
 def proof_module(source, rust):
-    # No identifiers or other user text enter AnTT. Addition is for negative checks.
+    # Only the two arithmetic operators vary. Addition in a cart expression
+    # is a negative control. The separate high/low identity always uses both.
     require(source in ("*", "+") and rust in ("*", "+"), "Unsupported cart operator.")
-    operators = ", ".join(f"◌{op}◌" for op in ("*", "+") if op in (source, rust))
-    return f"""from std.Nat use ℕ, zero, one, {operators}, mul-one, ◌≤◌, ◌<◌, zero-le, le_of_eq, le_trans, dec_le, not-le_of_lt
+    return f"""from std.Nat use ℕ, zero, one, ◌*◌, mul-one, ◌≤◌, ◌<◌, zero-le, le_of_eq, le_trans, dec_le, not-le_of_lt
 from std.Logic use ite, if_pos, if_neg
 from std.Option use Option, none, some
-from std.Path use ◌≡◌, refl
+from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
+from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-le-suc, zero-lt-suc
+from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
+from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price {source} quantity
@@ -142,6 +146,58 @@ pub product_overflows : (price quantity limit : ℕ) → limit < total price qua
     checked price quantity limit ≡ none
 product_overflows price quantity limit h =
     if_neg (dec_le (lowered price quantity) limit) (not-le_of_lt h) (some (lowered price quantity)) none
+
+-- Choosing the base as suc limit covers every positive base.
+abbrev pub upper : ℕ → ℕ → ℕ
+upper value limit = value / suc limit
+
+abbrev pub lower : ℕ → ℕ → ℕ
+lower value limit = value % suc limit
+
+abbrev pub branch : ℕ → ℕ → Option ℕ
+branch high low = ite (dec_le high zero) (some low) none
+
+pub split_product : (price quantity limit : ℕ) →
+    suc limit * upper (lowered price quantity) limit + lower (lowered price quantity) limit
+      ≡ total price quantity
+split_product price quantity limit =
+    div-add-mod (lowered price quantity) (suc limit) ∙ sym (same_product price quantity)
+
+pub lower_fits : (value limit : ℕ) → lower value limit ≤ limit
+lower_fits value limit = le_of_suc-le-suc (mod-lt value (zero-lt-suc limit))
+
+pub upper_fits : (price quantity limit : ℕ) → price ≤ limit → quantity ≤ limit →
+    upper (lowered price quantity) limit ≤ limit
+upper_fits price quantity limit hp hq =
+    le_of_suc-le-suc ((div-lt_iff_lt-mul (zero-lt-suc limit)).1
+      (lt_of_le_of_lt (mul-le-mul_left price (le_step hq))
+        (mul-lt-mul_of_pos_right (suc-le-suc hp) (zero-lt-suc limit))))
+
+pub branch_agrees : (price quantity limit : ℕ) →
+    branch (upper (lowered price quantity) limit) (lower (lowered price quantity) limit)
+      ≡ checked price quantity limit
+branch_agrees price quantity limit = split (dec_le (total price quantity) limit)
+  where
+    value : ℕ
+    value = total price quantity
+
+    high : ℕ
+    high = upper value limit
+
+    low : ℕ
+    low = lower value limit
+
+    split : Dec (value ≤ limit) → branch high low ≡ checked price quantity limit
+    split (yes h) =
+        if_pos (dec_le high zero) (le_of_eq (div-eq_of_lt (suc-le-suc h))) (some low) none
+        ∙ ap (λ (n : ℕ). some n) (mod-eq_of_lt (suc-le-suc h))
+        ∙ sym (product_fits price quantity limit h)
+    split (no h) =
+        if_neg (dec_le high zero)
+          (not-le_of_lt ((le-div_iff_mul-le (zero-lt-suc limit)).1
+            (le_trans (le_of_eq (one-mul (suc limit))) (lt_of_not-le h))))
+          (some low) none
+        ∙ sym (product_overflows price quantity limit (lt_of_not-le h))
 """
 
 
@@ -271,6 +327,27 @@ def check_program(cli, work):
     return model, proof_module(op, wrong)
 
 
+def negative_models(model, wrong_lowering):
+    def change(before, after):
+        require(model.count(before) == 1, f"Missing unique expression for a negative check: {before}")
+        return model.replace(before, after)
+
+    overflow = "ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none"
+    branch = "ite (dec_le high zero) (some low) none"
+    return [
+        ("wrong-lowering", wrong_lowering, ("same_product",)),
+        ("both-add", proof_module("+", "+"), ("empty_cart", "one_item")),
+        ("silent-zero", change(overflow, overflow.removesuffix("none") + "(some zero)"),
+         ("product_overflows",)),
+        ("wrong-upper", change("value / suc limit", "value % suc limit"),
+         ("split_product", "upper_fits", "branch_agrees")),
+        ("wrong-lower", change("value % suc limit", "value / suc limit"),
+         ("split_product", "lower_fits", "branch_agrees")),
+        ("reversed-branch", change(branch, "ite (dec_le high zero) none (some low)"),
+         ("branch_agrees",)),
+    ]
+
+
 def check_proofs(antt, work, model, wrong_lowering):
     tools = antt / "target/release"
     project = work / "proof"
@@ -296,14 +373,7 @@ def check_proofs(antt, work, model, wrong_lowering):
         print(f"AnTT and antt-core checked blasto.{name}.")
 
     # Each deliberate error must fail in the expected theorem with a fresh cache.
-    overflow = "ite (dec_le (lowered price quantity) limit) (some (lowered price quantity)) none"
-    require(model.count(overflow) == 1, "Missing checked multiplication in the reviewed model.")
-    silent_zero = model.replace(overflow, overflow.removesuffix("none") + "(some zero)")
-    for variant, broken, names in [
-        ("wrong-lowering", wrong_lowering, ("same_product",)),
-        ("both-add", proof_module("+", "+"), ("empty_cart", "one_item")),
-        ("silent-zero", silent_zero, ("product_overflows",)),
-    ]:
+    for variant, broken, names in negative_models(model, wrong_lowering):
         module.write_text(broken, encoding="utf-8")
         bad = subprocess.run([tools / "antt", "check", "src"], cwd=project,
                              env=dict(os.environ, ANTT_CACHE_DIR=str(work / variant)),

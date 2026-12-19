@@ -1,7 +1,10 @@
 from std.Nat use ℕ, zero, one, ◌*◌, mul-one, ◌≤◌, ◌<◌, zero-le, le_of_eq, le_trans, dec_le, not-le_of_lt
 from std.Logic use ite, if_pos, if_neg
 from std.Option use Option, none, some
-from std.Path use ◌≡◌, refl
+from std.Path use ◌≡◌, refl, sym, ap, ◌∙◌
+from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-le-suc, zero-lt-suc
+from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
+from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price * quantity
@@ -37,3 +40,55 @@ pub product_overflows : (price quantity limit : ℕ) → limit < total price qua
     checked price quantity limit ≡ none
 product_overflows price quantity limit h =
     if_neg (dec_le (lowered price quantity) limit) (not-le_of_lt h) (some (lowered price quantity)) none
+
+-- Choosing the base as suc limit covers every positive base.
+abbrev pub upper : ℕ → ℕ → ℕ
+upper value limit = value / suc limit
+
+abbrev pub lower : ℕ → ℕ → ℕ
+lower value limit = value % suc limit
+
+abbrev pub branch : ℕ → ℕ → Option ℕ
+branch high low = ite (dec_le high zero) (some low) none
+
+pub split_product : (price quantity limit : ℕ) →
+    suc limit * upper (lowered price quantity) limit + lower (lowered price quantity) limit
+      ≡ total price quantity
+split_product price quantity limit =
+    div-add-mod (lowered price quantity) (suc limit) ∙ sym (same_product price quantity)
+
+pub lower_fits : (value limit : ℕ) → lower value limit ≤ limit
+lower_fits value limit = le_of_suc-le-suc (mod-lt value (zero-lt-suc limit))
+
+pub upper_fits : (price quantity limit : ℕ) → price ≤ limit → quantity ≤ limit →
+    upper (lowered price quantity) limit ≤ limit
+upper_fits price quantity limit hp hq =
+    le_of_suc-le-suc ((div-lt_iff_lt-mul (zero-lt-suc limit)).1
+      (lt_of_le_of_lt (mul-le-mul_left price (le_step hq))
+        (mul-lt-mul_of_pos_right (suc-le-suc hp) (zero-lt-suc limit))))
+
+pub branch_agrees : (price quantity limit : ℕ) →
+    branch (upper (lowered price quantity) limit) (lower (lowered price quantity) limit)
+      ≡ checked price quantity limit
+branch_agrees price quantity limit = split (dec_le (total price quantity) limit)
+  where
+    value : ℕ
+    value = total price quantity
+
+    high : ℕ
+    high = upper value limit
+
+    low : ℕ
+    low = lower value limit
+
+    split : Dec (value ≤ limit) → branch high low ≡ checked price quantity limit
+    split (yes h) =
+        if_pos (dec_le high zero) (le_of_eq (div-eq_of_lt (suc-le-suc h))) (some low) none
+        ∙ ap (λ (n : ℕ). some n) (mod-eq_of_lt (suc-le-suc h))
+        ∙ sym (product_fits price quantity limit h)
+    split (no h) =
+        if_neg (dec_le high zero)
+          (not-le_of_lt ((le-div_iff_mul-le (zero-lt-suc limit)).1
+            (le_trans (le_of_eq (one-mul (suc limit))) (lt_of_not-le h))))
+          (some low) none
+        ∙ sym (product_overflows price quantity limit (lt_of_not-le h))
