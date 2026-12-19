@@ -1,5 +1,7 @@
 // Check inferred types so aliases obey the same restrictions as literals.
-#[diagnostic::on_unimplemented(message = "list items and mutable values must be integers, bool or str")]
+#[diagnostic::on_unimplemented(
+    message = "list items and mutable values must be integers, bool or str"
+)]
 trait BlastoItem: Copy {}
 impl BlastoItem for u8 {}
 impl BlastoItem for u16 {}
