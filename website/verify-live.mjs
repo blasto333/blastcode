@@ -6,19 +6,30 @@ import { setTimeout as delay } from "node:timers/promises";
 const origin = "https://blasto.dev/";
 const assets = [
   "index.html", "app.js", "styles.css", "runner.js", "mark.svg", "stack.svg",
-  "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json",
+  "blasto-banner.png", "blasto-social.png",
+  "fonts/inter.woff2", "fonts/space-grotesk.woff2", "demos/index.json", "demos/hashes.js",
   "contact/index.html", "contact/contact.css",
   "docs/index.html", "docs/docs.js", "docs/docs.css", "llms.txt", "llms-full.txt",
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
   "docs/fix.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
   "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/tickets.md", "docs/tickets.json",
+  "demos/workers/hello.js", "demos/workers/gate.js", "demos/workers/cart.js",
   "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm", "404.html"
 ];
 async function verify(file) {
   const path = file === "404.html" ? "missing-page" : file.replace(/index\.html$/, "");
   const result = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(12000) });
   assert.equal(result.status, file === "404.html" ? 404 : 200, file + " status");
-  if (!path) assert.match(result.headers.get("content-security-policy") || "", /wasm-unsafe-eval/);
+  const policy = result.headers.get("content-security-policy") || "";
+  if (!path) {
+    assert.match(policy, /worker-src 'self'/);
+    assert.doesNotMatch(policy, /wasm-unsafe-eval/);
+  }
+  if (file.startsWith("demos/workers/")) {
+    assert.match(policy, /script-src 'wasm-unsafe-eval'/);
+    assert.match(policy, /connect-src 'none'/);
+    assert.match(policy, /worker-src 'none'/);
+  }
   if (file.endsWith(".wasm")) assert.match(result.headers.get("content-type") || "", /^application\/wasm/);
   const bytes = await readFile(new URL("public/" + file, import.meta.url));
   assert.ok(bytes.equals(Buffer.from(await result.arrayBuffer())), file + " differs from the tested build");

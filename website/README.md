@@ -1,10 +1,20 @@
 # Blasto website
 
-Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), a minimal WASI Preview 1 host. No source code is sent to a compilation service.
+The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
+
+Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
+
+## What the browser demos can do
+
+Only `hello`, `gate` and `cart` are available. The build embeds one module of at most 256 KiB into each worker. The page sends only arguments and the expected SHA-256. The worker rejects extra message fields and checks the embedded program against the build manifest before compiling it. The manifest catches a mismatched file. It cannot protect a page if its scripts and manifest are both replaced. Treat the entire site, including the generated Rust and WebAssembly, as public.
+
+The worker accepts a fixed 4 MiB linear memory import and a small WASI interface for arguments, empty environment, standard output and exit. It gets no file or network functions. The page uses plain text for results. Each run allows three arguments of up to 256 UTF-8 bytes each, 4 KiB total output, and a two-second worker timeout including startup. One run can be active at a time. These limits cover the demo host, not the total memory cost of the browser. Only serve reviewed programs.
+
+The build uses Blasto's Rust output and the same checked release settings as ordinary WASI builds. Two browser-only linker flags import memory and cap its size. Tests compare all three programs with native results, reject an incorrect hash and oversized data, and check recovery after a stalled worker.
 
 ## CLI examples on the page
 
-The install panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
+The installation section links directly to the signed Windows installer, ZIP and checksums. The package manager panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
 
 The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` function imported from [PHP](../examples/migration/cart.php). The browser runs the compiled WebAssembly on your device. The CLI command `target/release/blasto run examples/migration/cart.blasto -- 5 3` prints the same total of `15`. The [local HTTP guide](../docs/language/web.md) covers the native server. With `--emit=worker`, Blasto builds a [local Cloudflare Worker](../docs/language/worker.md) from the same route functions. The website serves static documentation and demos without exposing these local endpoints.
 
@@ -49,7 +59,7 @@ npx --yes wrangler@4.176.0 dev --local --config website/wrangler.jsonc
 
 Open the local URL printed by Wrangler. Visit `/docs/` and `/contact/` on desktop and mobile. Check the Contact links on the homepage, docs and 404 page. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example with its defaults and compare the result to `output` in `/demos/index.json`. In the gate demo, try a group larger than the available seats and check for `Waitlist`. In the cart demo, change the quantity to `0` and press Enter. The total should change from `15` to `0`. Only the default inputs should show “Matches native”.
 
-On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation through `'wasm-unsafe-eval'` and block inline scripts and styles.
+On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation only under `/demos/workers/`. The worker policy blocks network connections and nested workers. The page blocks inline scripts and styles.
 
 CI builds and tests the examples on Linux and archives the complete static site as `blasto-dev`. The checked-in Inter and Space Grotesk Latin variable fonts are distributed with their SIL Open Font Licenses in [public/fonts/](public/fonts/). The source for each example and matching native output are visible in the generated index.
 

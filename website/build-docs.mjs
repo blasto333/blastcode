@@ -11,9 +11,9 @@ const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version."],
   ["syntax", "Types, operators, limits and compact grammar."],
   ["cli", "Diagnostics, release builds, assembly and WebAssembly."],
-  ["documentation", "Generate Markdown and JSON from /// comments. Source preview only."],
+  ["documentation", "Generate Markdown and JSON from /// comments in 0.3.0."],
   ["sdk", "Build offline on Linux x64 and check saved fixes in Docker with --isolate. Source preview only."],
-  ["web", "Try a saved fix on localhost with --live-hotfix in a post-0.3.0 source checkout. Build a native HTTP server with typed GET routes. Source preview only."],
+  ["web", "Build a native HTTP server with typed GET routes in 0.3.0. Try a saved fix locally with --live-hotfix in a post-0.3.0 source checkout."],
   ["worker", "Build a Cloudflare Worker with --emit=worker and run it locally."],
   ["fix", "Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub."],
   ["repair", "Write tests and check a saved suggestion offline."],
@@ -26,7 +26,7 @@ const reference = ["# Blasto language reference", description];
 const index = [
   "# Blasto", "", "> " + description, "",
   "Check `blasto --version` first. Use `blasto run main.blasto` on 0.2.0 or later. " +
-  "Version 0.2.1 adds `blasto main.blasto`. Use the 0.3.0 source preview for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
+  "Version 0.2.1 adds `blasto main.blasto`. Use 0.3.0 (Windows x64 or source) for typed inputs, bool, if/else, test, replay, fix, generate, doc, import php, @GET and serve.",
   "", "Start with one `fn main()`. Use `blasto check main.blasto --json` before running trusted code. " +
   "For the offline Linux x64 SDK, use `./bin/blasto`. " +
   "Loops, module imports, outbound HTTP and async syntax are still planned. Use saved replies for offline checks. --model defaults to local Ollama. Use --remote only with permission to share code and incur API charges.", "", "## Language reference", ""

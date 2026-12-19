@@ -14,9 +14,17 @@ fn main() {
 2
 ```
 
+## Try the website examples
+
+[Run a cart](https://blasto.dev/#examples) and change the quantity. Inputs stay in your browser. The page can run only the three prebuilt examples. You can download the programs and their source. Keep credentials and private data out of them.
+
+Each example runs in a separate Web Worker. Blasto gives the example its inputs and a way to print text. The WebAssembly program gets no access to the page, network, cookies or files. The browser stops the worker if it takes longer than two seconds. These limits apply to the website demos. Your own WebAssembly host controls the permissions it grants.
+
 ## Run your first file
 
 Install [Rust](https://rustup.rs/) 1.88+ and a native linker. With Node.js 22+ on a [supported host](https://github.com/blasto333/blasto#install-with-npm-or-homebrew), run `npm install --global blasto@0.2.1`. Keep Rust installed. The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools and uses `./bin/blasto`.
+
+On Windows x64 you can also use the [signed Blasto 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) with Rust, the MSVC C++ build tools and the Windows SDK. Open a new terminal after installation.
 
 In the folder containing `main.blasto`, run these commands.
 
@@ -33,7 +41,7 @@ blasto run main.blasto
 
 Blasto 0.2.0 supports `blasto run main.blasto`. Version 0.2.1 adds the shortcut `blasto main.blasto`.
 
-The **0.3.0 source preview** adds typed inputs, `bool`, `if` and `else`. Build it from the [repository](https://github.com/blasto333/blasto) on `main`. These commands leave the installed compiler in place.
+**Blasto 0.3.0** adds typed inputs, `bool`, `if` and `else`. Get the examples from the [repository](https://github.com/blasto333/blasto). With the Windows 0.3.0 installer, skip the build step and use `blasto` in place of `target/release/blasto`. These commands leave the installed compiler in place.
 
 ```sh
 cargo build --release --locked

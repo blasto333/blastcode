@@ -80,6 +80,12 @@ The first command previews the six names. The second creates only missing enviro
 
 GitHub cannot read back a secret value. The helper leaves all secrets alone. If `AZURE_SIGNER_NAME` is a repository secret, re-enter the certificate's exact common name as a secret in `blasto-windows-signing`. Confirm the new secret works before removing the old one.
 
+### When a standalone test passes but the release cannot find the publisher
+
+The direct workflow can read repository secrets. A reusable workflow needs the caller to pass them explicitly. The coordinated release passes just the repository publisher name as `REPOSITORY_SIGNER_NAME` to the signing and WinGet workflows. The protected job uses `AZURE_SIGNER_NAME` first, then the caller's value if necessary. You never need to create the alias in Settings. No certificate or signing key is copied.
+
+If the release stops at `Check the AZURE_SIGNER_NAME secret`, confirm the spelling and that you used **Environment secrets** in `blasto-windows-signing`. Keep the repository copy until the new setting works. After a workflow change, start a fresh run on the reviewed `main` commit. Re-running the old job uses the old workflow.
+
 ## Test one signature without making a release
 
 Open [Prepare Blasto for Windows signing](https://github.com/blasto333/blasto/actions/workflows/windows-sign.yml) and select **Run workflow** on `main`. Enter the numeric version from the current `Cargo.toml`. Check **Test current main**. For an unsigned rehearsal, leave **Request approval to sign** unchecked. For a real signature test, check both boxes.
