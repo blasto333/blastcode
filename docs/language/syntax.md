@@ -198,7 +198,7 @@ Tea
 ```
 
 - `-> Product` means `tea()` returns the whole product. Give it a name with `let drink = tea();` before reading `drink.name`.
-- `item: Product` means `price` takes a product. It can read the fields. The original stays unchanged.
+- `item: Product` means `price` takes a product. The original stays unchanged. When you write `price(drink)`, the function reads the price without copying the name. Blasto handles this for you.
 - Mark both helpers `!pure`. Your `main` function, `@GET` handlers and functions exposed to JavaScript can call these helpers. They cannot take or return whole records themselves.
 
 ### Record limits

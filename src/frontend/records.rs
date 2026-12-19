@@ -123,6 +123,23 @@ impl Parser<'_> {
         next.ident().is_ok() && next.rest.starts_with(':')
     }
 
+    // Parse and check the entire expression before choosing how to pass it.
+    // A bare variable already lives through the call. For anything else the
+    // generated expression owns a temporary until the end of the statement.
+    pub(super) fn record_argument(&mut self, depth: usize) -> Parsed<String> {
+        let start = self.offset();
+        let arg = self.expression(depth)?;
+        let source = &self.source[start..self.token_end];
+        if source.starts_with(ident_start)
+            && source.chars().all(super::ident_char)
+            && !super::reserved(source)
+        {
+            Ok(format!("&v_{source}"))
+        } else {
+            Ok(format!("&({arg})"))
+        }
+    }
+
     // Called after the opening parenthesis. Preserve the order of written
     // expressions, even when the declaration lists the fields differently.
     pub(super) fn record_value(&mut self, name: &str, depth: usize) -> Parsed<String> {
@@ -219,6 +236,26 @@ fn main() { print(label()) }"#;
         );
         assert!(code.rust.contains("field_end: f_Units(3), field_name:"));
         assert!(code.rust.contains("field_name: String,"));
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+    }
+
+    #[test]
+    fn calls_borrow_named_records_without_cloning_their_strings() {
+        let code = translate(
+            r#"fn main() {
+    let tea = Product(name: "Tea", price: 4);
+    print(cost(tea, 2));
+    print(cost(Product(name: "Milk", price: 3), 2))
+}
+fn cost(item: Product, count: u32) -> u32 !pure { item.price * count }
+record Product { name: str, price: u32 }"#,
+        )
+        .unwrap();
+        assert!(code
+            .rust
+            .contains("fn f_cost(v_item: &Record_Product, v_count: u32) -> u32"));
+        assert!(code.rust.contains("f_cost(&v_tea, 2)"));
+        assert!(!code.rust.contains("Clone::clone(&v_tea)"));
         assert_eq!(code.rust.lines().count(), code.lines.len());
     }
 
