@@ -68,6 +68,14 @@ class ContractTest(unittest.TestCase):
             self.assertFalse(report["ok"])
             self.assertTrue(report["unused"])
 
+    def test_doc_tests(self):
+        directive = "/// test area(2, 2) == 4\n"
+        self.assertFalse(self.replace("fn area", directive + "/// Example\nfn area")["ok"])
+        self.assertTrue(self.replace("fn area", directive + "\nfn area")["ok"])
+        self.assertTrue(self.replace("fn area", "// Example\nfn area")["ok"])
+        self.assertTrue(self.replace("print(area(rows, columns))",
+                                     "print((area((rows), columns)))")["ok"])
+
     def test_effects(self):
         for statement in ('print(rows)', 'fail("stop")', 'main(rows, columns)'):
             report = self.replace("rows *", statement + "; rows *")

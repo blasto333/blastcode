@@ -21,6 +21,35 @@ def _body(code, fn):
     return code[fn.body_start + 1:fn.end - 1]
 
 
+def _doc_tests(source, functions):
+    # Match the contiguous /// block above a declaration as in frontend.rs.
+    for fn in functions:
+        lines = source[:fn.start].split("\n")
+        if lines.pop().strip():
+            continue
+        for line in reversed(lines):
+            line = line.lstrip()
+            if not line.startswith("///") or line.startswith("////"):
+                break
+            if line.startswith("/// test "):
+                return True
+    return False
+
+
+def _unparen(expr):
+    expr = expr.strip()
+    while expr.startswith("(") and expr.endswith(")"):
+        depth = 0
+        for index, char in enumerate(expr):
+            depth += (char == "(") - (char == ")")
+            if depth == 0:
+                break
+        if index != len(expr) - 1 or depth:
+            break
+        expr = expr[1:-1].strip()
+    return expr
+
+
 def _printed(body, name):
     """Trace only straight-line calls, simple aliases and single-result prints.
 
@@ -39,10 +68,10 @@ def _printed(body, name):
         output = re.fullmatch(r"print\s*\((.*)\)", statement, re.S)
         if not binding and not output:
             return [], False
-        expr = (binding[2] if binding else output[1]).strip()
+        expr = _unparen(binding[2] if binding else output[1])
         call = re.fullmatch(rf"{helper}\s*\((.*)\)", expr, re.S)
         if call:
-            arguments = (s.strip() for s in call[1].split(","))
+            arguments = (_unparen(s) for s in call[1].split(","))
             value = tuple(aliases.get(a, a) for a in arguments)
         else:
             value = aliases.get(expr, expr)
@@ -80,10 +109,11 @@ def contract(row: dict, source: str, arm: str) -> dict:
         re.search(r"@stdin\b|\b(?:print|fail|main)\s*\(", code[f.start:f.end])
         for f in functions if f.name != "main"
     )
+    doc_tests = _doc_tests(source, functions)
     return dict(
-        parsed=True, signatures=signatures, helper_missing=helper is None,
+        doc_tests=doc_tests, parsed=True, signatures=signatures, helper_missing=helper is None,
         missing_mark=helper is not None and helper.mark == "missing",
         wrong_mark=helper is not None and helper.mark not in ("missing", arm),
         unused=unused, side_effect=side_effect, calls=calls,
-        ok=signatures and calls and helper.mark == arm and not side_effect,
+        ok=signatures and calls and helper.mark == arm and not side_effect and not doc_tests,
     )

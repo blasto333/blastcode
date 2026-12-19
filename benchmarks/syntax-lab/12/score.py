@@ -10,7 +10,7 @@ from contract import contract
 from execute import TARGETS, measure, passed
 from infer import requests
 from plan import ARMS, HERE, exercises, sha, variants, verify
-from syntax import translate
+from syntax import declarations, translate
 
 RECORDS = HERE / "records.jsonl"
 RUNS = HERE / "runs.jsonl"
@@ -28,10 +28,9 @@ def identity(row):
     return tuple(row[k] for k in ("skill", "id", "arm"))
 
 
-def answers(plan, records, reading_only=False):
+def answers(plan, records):
     tasks = {(s, key): row for s, key, _, row, _ in exercises()}
-    queries = [(key, body) for key, body in requests(plan) if not reading_only or key[0] == "read"]
-    for (key, body), rec in zip(queries, records, strict=True):
+    for (key, body), rec in zip(requests(plan), records, strict=True):
         if identity(rec) != key or rec["request_sha256"] != sha(body):
             raise ValueError("wrong request or order " + repr(key))
         if not (0 < rec["completion"] <= plan["max_tokens"][key[0]] and rec["prompt"] > 0):
@@ -76,15 +75,22 @@ def inspect_answer(rec, row):
     except ValueError as error:
         report["rejection"] = str(error)
         return report, None
+    if skill == "write":
+        report["program_sha256"] = sha(normalized)
+        for fn in declarations(source):
+            if fn.name == row["helper"]:
+                report["body_sha256"] = sha(source[fn.body_start:fn.end])
     return report, normalized
 
 
-def reviewed_runs(rust, digest):
+def reviewed_runs(rust, digest, only=None):
     raw = RECORDS.read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("records do not match the inspected bytes")
     records = [json.loads(line) for line in raw.splitlines()]
     for rec, row in answers(verify(), records):
+        if only and rec["skill"] != only:
+            continue
         _, source = inspect_answer(rec, row)
         if source is not None:
             run = measure(source, [args for args, _ in row["cases"]], rust)
@@ -145,6 +151,16 @@ def pairs(rows, field):
 def summarize(skill, rows, cases):
     summary = {"n": len(cases), "families": dict(Counter(c["family"] for c in cases)),
                "paired": pairs(rows, "success")}
+    if skill == "write":
+        # A paired comparison describes independent generations. Never change
+        # an answer to force identical bodies or drop pairs with different code.
+        for field in ("body_sha256", "program_sha256"):
+            stems = {a: {r["id"]: r.get(field) for r in rows if r["arm"] == a} for a in ARMS}
+            comparable = [k for k in stems["suffix"] if all(stems[a][k] for a in ARMS)]
+            different = [k for k in comparable if stems["prefix"][k] != stems["suffix"][k]]
+            summary[field.removesuffix("_sha256") + "_comparison"] = dict(
+                identical=len(comparable)-len(different), different=different,
+                unavailable=[k for k in stems["suffix"] if k not in comparable])
     if skill != "read":
         summary["paired_builds"] = pairs(rows, "built")
     for arm in ARMS:
@@ -161,6 +177,8 @@ def summarize(skill, rows, cases):
                 stats[metric] = sum(r.get(metric, 0) for r in side)
             stats["inputs"] = sum(len(c["expected"]) for c in cases)
         if skill == "write":
+            stats["needs_manual_classification"] = [
+                r["id"] for r in side if not r.get("contract", {}).get("parsed")]
             for flag in DEFECTS:
                 stats[flag] = [r["id"] for r in side if r.get("contract", {}).get(flag)]
         if skill == "repair":
@@ -169,14 +187,16 @@ def summarize(skill, rows, cases):
     return summary
 
 
-def audit(reading_only=False):
+def audit():
     plan = verify()
     records = load_lines(RECORDS)
-    runs = iter([] if reading_only else load_lines(RUNS))
+    runs = iter(load_lines(RUNS))
     results = {"model": plan["model"], "references": check_references(plan),
+               "frozen_at": "cfb9d4876d0680fab356f086aa115ef4a2939f61",
+               "records_sha256": hashlib.sha256(RECORDS.read_bytes()).hexdigest(),
                "writing_compiler_edits": 0, "excluded_after_selection": []}
     reports = []
-    for rec, row in answers(plan, records, reading_only):
+    for rec, row in answers(plan, records):
         report, source = inspect_answer(rec, row)
         report.update(prompt=rec["prompt"], completion=rec["completion"])
         if source is not None:
@@ -188,7 +208,7 @@ def audit(reading_only=False):
         reports.append(report)
     if next(runs, None) is not None:
         raise ValueError("extra execution record")
-    for skill in ("read",) if reading_only else SKILLS:
+    for skill in SKILLS:
         rows = [r for r in reports if r["skill"] == skill]
         cases = [c for c in plan["cases"] if c["skill"] == skill]
         results[skill] = summarize(skill, rows, cases)
@@ -202,13 +222,11 @@ def audit(reading_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--save", action="store_true")
-    parser.add_argument("--reading-only", action="store_true")
     args = parser.parse_args()
-    result = audit(args.reading_only)
+    result = audit()
     if args.save:
         RESULTS.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     if json.loads(RESULTS.read_text()) != result:
         raise ValueError("saved results do not reproduce")
     for skill in SKILLS:
-        if skill in result:
-            print(skill, *(result[skill][a]["success"] for a in ARMS), result[skill]["paired"])
+        print(skill, *(result[skill][a]["success"] for a in ARMS), result[skill]["paired"])

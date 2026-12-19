@@ -56,15 +56,18 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--references", action="store_true")
     mode.add_argument("--reviewed-sha256", help="SHA-256 of records.jsonl after manual inspection")
+    parser.add_argument("--only", choices=["write", "repair"], help="run a single reviewed skill")
     parser.add_argument("out", type=Path, help="new JSONL path")
     args = parser.parse_args()
+    if args.only and args.references:
+        parser.error("--only selects replies, not references")
     verify()
     rust = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
     if args.references:
         stream = references(rust)
     else:
         from score import reviewed_runs
-        stream = reviewed_runs(rust, args.reviewed_sha256)
+        stream = reviewed_runs(rust, args.reviewed_sha256, args.only)
     with args.out.open("x", encoding="utf-8") as out:
         for record in stream:
             print(json.dumps(record, sort_keys=True), file=out, flush=True)
