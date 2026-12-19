@@ -150,7 +150,7 @@ fn rustc_error(e: io::Error) -> Failure {
 
 const SDK_TARGET: &str = "x86_64-unknown-linux-musl";
 
-fn sdk_root() -> io::Result<PathBuf> {
+pub(crate) fn sdk_root() -> io::Result<PathBuf> {
     let path = std::env::current_exe()?;
     path.parent()
         .and_then(Path::parent)

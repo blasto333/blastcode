@@ -69,6 +69,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node tests/model.mjs
+          node tests/isolated.mjs
           node tests/fix.mjs "$CLI"
           node tests/generate.mjs "$CLI"
       - name: Test the local Worker and benchmark harness

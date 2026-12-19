@@ -77,15 +77,19 @@ pub fn run(code: &Translation, opt: &Options) -> Result<Vec<TestResult>, Failure
 }
 
 // Drain both pipes concurrently so a full stderr cannot stall stdout or vice versa.
-fn capture(pipe: impl Read + Send + 'static) -> thread::JoinHandle<Result<Vec<u8>, Failure>> {
-    thread::spawn(move || {
-        let mut bytes = Vec::new();
-        pipe.take(OUTPUT_LIMIT + 1).read_to_end(&mut bytes)?;
-        if bytes.len() as u64 > OUTPUT_LIMIT {
-            return Err(Failure::io("test output exceeded 1 MiB"));
-        }
-        Ok(bytes)
-    })
+pub(crate) fn capture(
+    pipe: impl Read + Send + 'static,
+) -> thread::JoinHandle<Result<Vec<u8>, Failure>> {
+    thread::spawn(move || read_limited(pipe))
+}
+
+pub(crate) fn read_limited(pipe: impl Read) -> Result<Vec<u8>, Failure> {
+    let mut bytes = Vec::new();
+    pipe.take(OUTPUT_LIMIT + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > OUTPUT_LIMIT {
+        return Err(Failure::io("process output exceeded 1 MiB"));
+    }
+    Ok(bytes)
 }
 
 fn execute(cmd: &mut Command) -> Result<Vec<u8>, Failure> {

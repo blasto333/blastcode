@@ -43,6 +43,29 @@ The WebAssembly command runs `main` in a WASI runtime. The native server listens
 
 Build a [Worker](https://blasto.dev/docs/worker.md) into a new folder with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Creating these files works offline. Running the local web preview requires Wrangler.
 
+## Check a fix in Docker
+
+Want to check an AI suggestion without giving it access to your project folder? Use a current Linux x64 SDK and local Docker with cgroup v2. Download the pinned Node.js image once while online.
+
+```sh
+docker pull "$(cat isolate-image.txt)"
+```
+
+Now you can disconnect. From the extracted SDK directory, check two guest list tests and the saved shopping cart fix.
+
+```sh
+./bin/blasto test examples/gate.blasto --isolate
+./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json
+```
+
+Expect `"tests":3`, `"model_called":false` and `"applied":false` for the fix. The cart file keeps its original contents. The check runs compilation and tests inside a temporary container. Docker gets read-only access to the SDK compiler and its toolchain. The CLI sends just the selected source and reply over standard input after checking the limits. It never mounts the project directory.
+
+## Isolation limits
+
+The container runs as a non-root user without external networking, with a read-only root and up to 256 MiB of scratch space. It requires a limit of one CPU, 768 MiB of memory and 128 processes or fewer. Verification has an 80-second timeout inside the container. Each test executable still has five seconds. The host limits source files to 256 KiB and replies to 16 KiB.
+
+Use `--isolate` with `test` or `fix --reply` only. A live model request or a file edit is rejected. Set `DOCKER_HOST` to a local Unix socket if you need a different path. A custom `DOCKER_CONTEXT` is unsupported. If Docker cannot enforce the limits, the CLI stops with `isolation` and never retries on the host. Check the Docker daemon, image and SDK permissions. An isolated diagnostic may name `/tmp/program.blasto`, the copy inside the container. Use a trusted SDK and Docker daemon. Containers still share a kernel with the host.
+
 ## Offline checks for agents
 
 Read `AGENTS.md` and the chapters in `docs/language/`. Check the web example before starting the server.

@@ -42,4 +42,17 @@ Expect `{"message":"Hello, Blasto!"}`. Stop the local server with Ctrl+C.
 
 Build the [cart Worker](../../docs/language/worker.md) offline with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Check `cart-worker/routes.json` for the `/cart` route. Use a separate installation of Wrangler to run it locally.
 
+## Check a saved fix without sharing a project folder
+
+Use local Docker on Linux x64 with cgroup v2. Download the pinned Node image once from the extracted SDK folder. The next command needs no network connection.
+
+```sh
+docker pull "$(cat isolate-image.txt)"
+./bin/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json --isolate --json
+```
+
+The container receives exactly one source file and one saved suggestion after verifying the resource limits. It mounts only the SDK binary and toolchain as read-only. Expect three passing tests on both targets and `applied: false`. See [isolation limits](../../docs/language/sdk.md#isolation-limits) for requirements. Missing controls stop the command.
+
+## Other ways to check code
+
 The SDK omits Node.js. Install Node.js 22+ separately on PATH for WASI tests, `fix`, `generate` or `replay`. For example, run `./bin/blasto test examples/web.blasto --target wasm32-wasip1` to execute the same five tests through Node's WASI host. Emitting a WASI module and running the native server require no JavaScript runtime.

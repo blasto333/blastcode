@@ -15,6 +15,8 @@ Three items at $5 each should cost $15. The [cart example](examples/cart.blasto)
 
 In the source preview, `blasto fix` runs the tests and asks a local model for a change. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
+You can also [check a saved suggestion inside Docker](docs/language/sdk.md#check-a-fix-in-docker). The Linux SDK sends just the program and the suggestion into a temporary container with no external network access.
+
 Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. We want the same care for larger changes, with a way to restore the last working version if a problem appears.
 
 ## How Blasto helps AI write faster code

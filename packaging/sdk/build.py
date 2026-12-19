@@ -108,6 +108,7 @@ def main():
         work = Path(tmp)
         files.update(build(work))
         files["LICENSE"] = ROOT / "LICENSE"
+        files["isolate-image.txt"] = ROOT / "src/isolate-image.txt"
         files["AGENTS.md"] = ROOT / "packaging/sdk/agent-guide.md"
         files["README.md"] = ROOT / "packaging/sdk/README.md"
         for name in EXAMPLES:

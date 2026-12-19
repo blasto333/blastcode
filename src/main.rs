@@ -5,6 +5,7 @@ mod fix;
 mod frontend;
 mod generation;
 mod import_php;
+mod isolate;
 mod json;
 mod replay;
 mod testing;
@@ -29,8 +30,8 @@ Usage:
   blasto import php <file.php> [--json]    Convert a typed integer function to Blasto
   blasto check [file] [--json]             Parse and type-check
   blasto doc [file] [--json]               Show signatures and /// comments as Markdown or JSON
-  blasto test [file] [--json] [--release] [--target wasm32-wasip1]
-  blasto fix [file] [--function name] (--model name | --reply file.json) [--apply] [--json]
+  blasto test [file] [--json] [--release] [--target wasm32-wasip1] [--isolate]
+  blasto fix [file] [--function name] (--model name | --reply file.json) [--apply | --isolate] [--json]
   blasto generate [file] --function name [--reply file.json | --model name] [--json]
   blasto replay [file] --function name [--reply file.json] [--json] [--offline]
   blasto serve [file] [--port 3000] [--release]  Serve @GET routes on 127.0.0.1
@@ -41,6 +42,7 @@ Usage:
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Replay runs offline and never edits your source.
+--isolate uses local Docker with the Linux x64 SDK for tests or saved fixes only.
 Fix, generate, replay and WASI tests use Node.js 22+. Verification needs wasm32-wasip1.
 --model uses local Ollama. Use --provider openai for a local compatible server.
 Optional --port selects the local model port. Only fix --apply changes your file.
@@ -66,6 +68,7 @@ struct Options {
     model: Option<String>,
     provider: Option<String>,
     apply: bool,
+    isolate: bool,
 }
 
 impl Options {
@@ -96,8 +99,13 @@ impl Options {
                     opt.target = Some("wasm32-wasip1".into());
                 }
                 ("fix", "--apply") if !opt.apply => opt.apply = true,
+                ("test" | "fix", "--isolate") if !opt.isolate => opt.isolate = true,
                 ("fix" | "generate", "--model") if opt.model.is_none() => {
-                    opt.model = Some(args.next().ok_or("missing model name")?);
+                    opt.model = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with("--"))
+                            .ok_or("missing model name")?,
+                    );
                 }
                 ("fix" | "generate", "--provider") if opt.provider.is_none() => {
                     let provider = args.next().ok_or("missing provider")?;
@@ -108,10 +116,19 @@ impl Options {
                 }
                 ("replay", "--offline") => {} // Replay never contacts a provider.
                 ("replay" | "generate" | "fix", "--function") if opt.function.is_none() => {
-                    opt.function = Some(args.next().ok_or("missing function name")?);
+                    opt.function = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with("--"))
+                            .ok_or("missing function name")?,
+                    );
                 }
                 ("replay" | "generate" | "fix", "--reply") if opt.reply.is_none() => {
-                    opt.reply = Some(args.next().ok_or("missing reply path")?.into());
+                    opt.reply = Some(
+                        args.next()
+                            .filter(|v| !v.starts_with("--"))
+                            .ok_or("missing reply path")?
+                            .into(),
+                    );
                 }
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
                 ("build", "--emit=server") => opt.emit = Emit::Server,
@@ -157,6 +174,12 @@ impl Options {
             if command == "fix" && opt.reply.is_none() && opt.model.is_none() {
                 return Err("use --model <local-model> or --reply <file.json>".into());
             }
+        }
+        if opt.isolate && (opt.apply || opt.model.is_some()) {
+            return Err(
+                "--isolate accepts tests or a saved --reply only, without --apply or --model"
+                    .into(),
+            );
         }
         if command == "serve" {
             opt.emit = Emit::Server;
@@ -318,6 +341,7 @@ fn convert_php(file: &Path) -> Result<String, backend::Failure> {
 
 fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
     let result = match command {
+        _ if opt.isolate => isolate::execute(command, opt),
         "fix" => fix::execute(opt),
         "generate" => generation::execute(opt),
         "test" | "replay" => replay::execute(opt),
