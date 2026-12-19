@@ -46,6 +46,14 @@ Run [the lunch example](examples/order.blasto) from a current checkout. The pric
 | Offer the small CLI and an optional [Linux x64 SDK](packaging/sdk/). | Agents can start in a clean workspace. | The initial offline kit was about 166 MiB and ran without development tools on PATH. The expanded checks cover guest inputs and PHP import. The SDK requires compatible Linux system libraries. Model and replay commands still use Node.js. |
 | Keep examples easy for a new programmer to follow. | Start with a familiar task, show the result and put the reference details last. | [Eleven documented programs](docs/language/) produced the expected native and WASI output. The [agent index](https://blasto.dev/llms.txt) points to short chapters. Tests check the JSON against the compiler. |
 
+## Release lookup
+
+The [0.4.0 rehearsal](https://github.com/blasto333/blasto/actions/runs/50457386064) reached the WinGet availability check after building the native archives. GitHub returned HTTP 403 on an anonymous release lookup. Both availability checks now use the workflow's built-in read-only access. The [offline test](packaging/windows/test-submit-winget.py) checks that the reader cannot create a branch. The separate submission job still requires `WINGET_TOKEN`.
+
+## Registry guides
+
+Use a [short Cargo guide](packaging/crates/README.md) for the package and keep the GitHub homepage separate. The packaged npm and Cargo instructions point Windows users to the latest signed release. They can outlive the current installer, tags and pending WinGet review. Check both archives before publication. Only the repository and website track the current rollout table.
+
 ## Packaging 0.4.0
 
 Check each destination independently. The Windows submission now defers a second new-package PR while Microsoft reviews the first. The [guard tests](packaging/windows/test-submit-winget.py) use simulated responses. Check the original submission before rerunning the WinGet channel. The npm package still includes a separate Windows build. Use GitHub downloads for the signed installer.

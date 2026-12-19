@@ -6,10 +6,10 @@ rust-version = "1.88"
 description = "Compiler and CLI for Blasto, a typed language for native code and WASI WebAssembly"
 repository = "https://github.com/blasto333/blasto"
 license = "MIT"
-readme = "README.md"
+readme = "packaging/crates/README.md"
 keywords = ["compiler", "language", "cli", "webassembly"]
 categories = ["compilers", "command-line-utilities"]
-include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/examples/generation/**", "/examples/migration/typed.php", "/examples/migration/add.php", "/examples/migration/cart.blasto", "/examples/migration/cart.php", "/tests/cli.rs", "/tests/repair.mjs", "/tests/explore.mjs", "/tests/serve.mjs", "/tests/generate.mjs", "/tests/fix.mjs", "/tests/model.mjs", "/tests/suggest.mjs", "/tests/isolated.mjs", "/tests/hidden.mjs", "/tests/remote.mjs", "/tests/draft.py", "/tests/wasi.mjs", "/Cargo.lock", "/LICENSE", "/README.md"]
+include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/examples/generation/**", "/examples/migration/typed.php", "/examples/migration/add.php", "/examples/migration/cart.blasto", "/examples/migration/cart.php", "/tests/cli.rs", "/tests/repair.mjs", "/tests/explore.mjs", "/tests/serve.mjs", "/tests/generate.mjs", "/tests/fix.mjs", "/tests/model.mjs", "/tests/suggest.mjs", "/tests/isolated.mjs", "/tests/hidden.mjs", "/tests/remote.mjs", "/tests/draft.py", "/tests/wasi.mjs", "/Cargo.lock", "/LICENSE", "/packaging/crates/README.md"]
 publish = ["crates-io"]
 
 [features]

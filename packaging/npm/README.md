@@ -8,6 +8,7 @@ Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64.
 
 ```sh
 npm install --global blasto
+blasto --version
 blasto doctor
 blasto new hello
 blasto hello/src/main.blasto
@@ -25,11 +26,11 @@ fn main() {
 
 Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. These commands work in 0.2.1 and later. Add `--release` for an optimized build.
 
-[Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
+[Watch the demo](https://blasto.dev/#film) · [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 
 ## Windows x64 without npm
 
-[Download the signed 0.3.0 installer](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) while [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). **After Blasto appears in the WinGet catalog**, you can install it from PowerShell.
+Get the signed MSI from the [latest GitHub release](https://github.com/blasto333/blasto/releases/latest). If you prefer WinGet, [check the listing status](https://github.com/microsoft/winget-pkgs/pull/511276). Once Blasto appears in the catalog, run this command in PowerShell.
 
 ```powershell
 winget install --id Blasto333.Blasto --exact --source winget

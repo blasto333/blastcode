@@ -45,7 +45,7 @@ blasto doctor
 
 ### [crates.io](https://crates.io/crates/blasto)
 
-Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
+Use the [packaged Cargo README](crates/README.md) on crates.io. Build the Blasto compiler from source with Cargo. The CLI translates Blasto programs into Rust and can also emit Rust source or assembly. Use Rust 1.88 or newer and a native linker. Keep both installed to build programs.
 
 ```sh
 cargo install blasto --version 0.2.1 --locked
