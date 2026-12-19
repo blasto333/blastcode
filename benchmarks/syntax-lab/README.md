@@ -4,6 +4,10 @@ Which way of writing a program is easiest for a model to read, write and repair?
 
 [Watch experiment PRs](https://github.com/blasto333/blasto/pulls?q=is%3Apr+%22%5BSyntax%22+in%3Atitle+sort%3Aupdated-desc) · [Current syntax](../../docs/language/syntax.md) · [Model setup](../open-model/README.md#how-to-repeat-the-run)
 
+## Who decides what a missing value means?
+
+Blasto should require the app's author to decide what happens when a value may be missing. For example, a store might hide an unavailable product or ask for help. An automatic repair must never invent a zero price to silence an error. Preserve existing checks and explicit choices. If the intended behavior is unclear, report it for review and leave the code unchanged. This is a design requirement for the experiments. The current compiler can still stop a calculation on an out-of-range index.
+
 ## Common rules
 
 These are experiments. Only the reviewed compiler defines Blasto. See the coordinator’s [first comparison of final expressions and explicit returns](return/REVIEW.md). Preserve current behavior throughout. In Blasto projects that opt into repair, verified low-risk changes may go to a working branch. Require human approval before sensitive edits and before any deployment. These research sessions only measure repairs on copies. Leave language expansion, new learning guides, training, releases and changes to the public website for later.

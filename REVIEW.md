@@ -4,7 +4,7 @@
 
 ## Choose syntax before expanding the language
 
-The [16 experiments](benchmarks/syntax-lab/) hold behavior fixed while comparing how models read, write and repair code. In the [initial return comparison](benchmarks/syntax-lab/return/REVIEW.md), the two spellings tied at 5 of 16 predictions and 4 of 16 working programs. Three attempted repairs also removed a purity marker. The experiment keeps the compiler and public language unchanged. Require an independent repeat before adopting a change.
+The [16 experiments](benchmarks/syntax-lab/) hold behavior fixed while comparing how models read, write and repair code. The app author chooses how to handle a missing value. A repair must preserve that choice and ask for review if the intended behavior is unclear. In the [initial return comparison](benchmarks/syntax-lab/return/REVIEW.md), the two spellings tied at 5 of 16 predictions and 4 of 16 working programs. Three attempted repairs also removed a purity marker. The experiment keeps the compiler and public language unchanged. Require an independent repeat before adopting a change.
 
 ## Remove one prefix or suffix
 
