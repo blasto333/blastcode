@@ -144,7 +144,10 @@ fn blasto_text_chars(value: String) -> i64 {
 }
 
 fn blasto_text_slice(value: String, start: i64, count: i64) -> String {
-    assert!(start >= 0 && count >= 0, "text.slice needs a nonnegative start and count");
+    assert!(
+        start >= 0 && count >= 0,
+        "text.slice needs a nonnegative start and count"
+    );
     // Offsets count Unicode scalar values. A large i64 may not fit a WASM index.
     fn boundary(text: &str, offset: i64) -> usize {
         let n = usize::try_from(offset).unwrap_or(usize::MAX);
@@ -157,7 +160,11 @@ fn blasto_text_slice(value: String, start: i64, count: i64) -> String {
 }
 
 fn blasto_text_replace(value: String, old: String, new: String) -> String {
-    let matches = if old.is_empty() { 0 } else { value.matches(&old).count() };
+    let matches = if old.is_empty() {
+        0
+    } else {
+        value.matches(&old).count()
+    };
     if matches == 0 {
         blasto_check_text(value.len());
         return value;
