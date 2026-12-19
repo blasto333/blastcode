@@ -274,6 +274,11 @@ def validate_canonical(source: str) -> str:
     return source
 
 
+def canonical_operations(source: str) -> set[str]:
+    """Find fixed namespace calls outside comments, strings and helper declarations."""
+    return {call.method for call in _Surface(source).calls("canonical")}
+
+
 def to_receiver(source: str) -> str:
     """Render a canonical source in the receiver dialect."""
     validate_canonical(source)

@@ -1,0 +1,185 @@
+{
+  "reading": {
+    "conditions": {
+      "namespace": {
+        "total": 32,
+        "recorded": 32,
+        "correct": 14,
+        "built": null,
+        "built_recorded": 0,
+        "exact_restoration": null,
+        "exact_restoration_recorded": 0,
+        "prompt_tokens": 8539,
+        "prompt_tokens_recorded": 32,
+        "completion_tokens": 274,
+        "completion_tokens_recorded": 32,
+        "tokens_per_success": 629.5,
+        "outcomes": {
+          "passed": 14,
+          "output": 17,
+          "length": 1
+        },
+        "replies_received": 32
+      },
+      "receiver": {
+        "total": 32,
+        "recorded": 32,
+        "correct": 15,
+        "built": null,
+        "built_recorded": 0,
+        "exact_restoration": null,
+        "exact_restoration_recorded": 0,
+        "prompt_tokens": 8628,
+        "prompt_tokens_recorded": 32,
+        "completion_tokens": 319,
+        "completion_tokens_recorded": 32,
+        "tokens_per_success": 596.47,
+        "outcomes": {
+          "passed": 15,
+          "output": 15,
+          "length": 2
+        },
+        "replies_received": 32
+      }
+    },
+    "paired": {
+      "both_correct": {
+        "count": 11,
+        "ids": [
+          "labels-reading--locker",
+          "labels-reading--handle",
+          "labels-reading--parcel",
+          "labels-reading--trail",
+          "labels-reading--train",
+          "labels-reading--audio",
+          "labels-reading--rhyme",
+          "focus-reading--locker",
+          "mixed-reading--find",
+          "mixed-reading--rail",
+          "compose-reading--cheer"
+        ]
+      },
+      "receiver_gain": {
+        "count": 4,
+        "ids": [
+          "labels-reading--paint",
+          "focus-reading--tunnel",
+          "mixed-reading--filename",
+          "mixed-reading--calendar"
+        ]
+      },
+      "receiver_regression": {
+        "count": 3,
+        "ids": [
+          "focus-reading--stamp",
+          "mixed-reading--palette",
+          "compose-reading--phonememo"
+        ]
+      },
+      "neither_correct": {
+        "count": 14,
+        "ids": [
+          "labels-reading--ribbon",
+          "focus-reading--poster",
+          "focus-reading--suitcase",
+          "focus-reading--crossword",
+          "focus-reading--album",
+          "focus-reading--medal",
+          "focus-reading--flight",
+          "mixed-reading--market",
+          "mixed-reading--directory",
+          "mixed-reading--shelves",
+          "compose-reading--theaterstub",
+          "compose-reading--pantryshelf",
+          "fresh-reading-v2--reading--pinata",
+          "blind-reading--typeface"
+        ]
+      },
+      "missing_pair": {
+        "count": 0,
+        "ids": []
+      }
+    },
+    "family_count": 24,
+    "families": {
+      "bytes+replace:straight-line": {
+        "neither_correct": 1
+      },
+      "bytes:loop": {
+        "neither_correct": 1
+      },
+      "chars+repeat+upper:straight-line": {
+        "receiver_regression": 1
+      },
+      "chars+trim:straight-line": {
+        "neither_correct": 2
+      },
+      "contains+lower:straight-line": {
+        "both_correct": 1,
+        "receiver_regression": 1
+      },
+      "ends_with+lower:straight-line": {
+        "neither_correct": 1
+      },
+      "ends_with:choice": {
+        "both_correct": 2
+      },
+      "join+upper:helper": {
+        "neither_correct": 1
+      },
+      "join:straight-line": {
+        "both_correct": 1
+      },
+      "lower+replace:helper": {
+        "receiver_regression": 1
+      },
+      "lower+replace:straight-line": {
+        "neither_correct": 1,
+        "receiver_gain": 1
+      },
+      "lower:straight-line": {
+        "both_correct": 1
+      },
+      "repeat+upper:straight-line": {
+        "both_correct": 1
+      },
+      "replace:straight-line": {
+        "both_correct": 1,
+        "receiver_gain": 1
+      },
+      "slice+upper:helper": {
+        "neither_correct": 1
+      },
+      "slice+upper:straight-line": {
+        "neither_correct": 1
+      },
+      "slice:straight-line": {
+        "neither_correct": 2,
+        "receiver_gain": 1
+      },
+      "split+trim:straight-line": {
+        "neither_correct": 1
+      },
+      "starts_with:choice": {
+        "both_correct": 1,
+        "neither_correct": 1
+      },
+      "trim+upper:straight-line": {
+        "receiver_gain": 1
+      },
+      "trim:choice": {
+        "both_correct": 1
+      },
+      "trim:straight-line": {
+        "both_correct": 1
+      },
+      "upper:helper": {
+        "neither_correct": 1
+      },
+      "upper:straight-line": {
+        "both_correct": 1
+      }
+    },
+    "case_sign_test_p": 1.0
+  }
+}

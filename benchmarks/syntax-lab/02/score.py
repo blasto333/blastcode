@@ -16,7 +16,7 @@ def exact_reading(text, expected):
 
 def program_source(text):
     """Remove one outer Markdown fence, preserving any whitespace in the code."""
-    fence = re.fullmatch(r"```(?:blasto)?[ \t]*\n(.*)\n```", text.strip(), re.DOTALL)
+    fence = re.fullmatch(r"```[A-Za-z0-9_+-]*[ \t]*\n(.*)\n```", text.strip(), re.DOTALL)
     return fence[1] if fence else text
 
 
