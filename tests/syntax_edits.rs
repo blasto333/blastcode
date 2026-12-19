@@ -350,6 +350,50 @@ fn bound_the_number_of_changes_and_support_same_line_edits() {
 }
 
 #[test]
+fn suggest_only_a_helpers_final_named_result() {
+    let source = r#"// café
+fn example(a: u32) -> u32 { let total = a + 2; return total; }
+fn label(s: str) -> str !pure { return s; }
+test example(1) == 3
+fn main() { print(label("return total;"), example(2)) }"#;
+    let expected = source
+        .replacen("return total;", "total", 1)
+        .replace("return s;", "s");
+    assert_rewrite(source, &expected, 2);
+    for source in [
+        "fn main(x: u32) { return x; }",
+        "test return x; == 3 fn main() {}",
+        "fn f(x: u32) -> u32 { return x; x } fn main() {}",
+        "fn f(x: u32) -> u32 { if x == 0 { return x; } x } fn main() {}",
+        "fn f(x: u32) -> u32 { return x + 1; } fn main() {}",
+        "fn f(x: u32) -> u32 { return x } fn main() {}",
+        "fn f(x: u32) -> u32 { return // keep\nx; } fn main() {}",
+        "fn f(x: u32) -> u32 { return x // keep\n; } fn main() {}",
+        "fn f(x: u32) -> u32 { return x; // keep\n} fn main() {}",
+        "fn f(x: u32) -> bool { return x; } fn main() {}",
+        "fn f(x: u32) -> u32 { return missing; } fn main() {}",
+        "fn f(x: u32) -> u32 { let return = 1; return x; } fn main() {}",
+        "fn f(return: u32, x: u32) -> u32 { return x; } fn main() {}",
+        "fn f(x: u32) -> u32 { return x; } fn return() -> u32 { 3 } fn main() {}",
+        "fn pay.f(x: u32) -> u32 { return x; } fn main() {}",
+        r#"@GET "/fee" fn fee() -> u32 !pure { let x = 1; return x; } fn main() {}"#,
+    ] {
+        assert!(suggestions(source).is_empty(), "{source}");
+    }
+}
+
+#[test]
+fn preserve_return_as_a_name() {
+    let code = "fn return(return: u32) -> u32 { return } fn main() { let return = 3; print(return(return)) }";
+    assert_eq!(check(code, true, 0), json!({"ok": true}));
+    let with_error = code.replace(
+        "print(return(return))",
+        "print(return(return)); let mut n = 1; n += 2;",
+    );
+    assert_rewrite(&with_error, &with_error.replace("n +=", "n = n +"), 1);
+}
+
+#[test]
 fn require_opt_in_and_json() {
     for flags in [
         &["check", "--suggest"][..],

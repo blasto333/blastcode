@@ -118,6 +118,8 @@ target/release/blasto doc --agent --json
 
 The second command returns `blasto.agent.v1` with the same text in `guide`. The website serves [the short guide](https://blasto.dev/llms-short.txt), [an index](https://blasto.dev/llms.txt) and [the full reference](https://blasto.dev/llms-full.txt). Use the local guide to match your compiler version.
 
+If an agent swaps two inputs, give it the first line too. For a podcast, try `fn main(seconds: u32, show: str) {` and ask for the whole file. [We tried this with two models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/INPUTS.md). Both used the right types more often. Check the output as well.
+
 To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See how well this worked](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md).
 
 ## Pick a guide for a specific task
@@ -186,6 +188,8 @@ Review the change on a copy. Run the trusted copy and check that it prints `4`. 
 For a tool, `start` is the first byte to replace and `end` is the first byte to keep. Count UTF-8 bytes from zero in the original file. Check the file has not changed. Apply the whole list to a copy from last to first, then review and test it. The replacements can contain local names. Keep them private.
 
 Blasto can suggest up to eight changes in function bodies. It recognizes simple `+=` and `-=` statements and some calls written as methods, such as `name.trim()`, `name.lower()`, `name.upper()` and `items.len()`. The suggested `text.lower(name)` and `text.upper(name)` calls change ASCII letters only. It can also suggest `text.join(["Gate ", code])` for `"Gate " + code` or `text.contains(note, "rain")` for `note.contains("rain")`. Joining requires a quoted string and simple parts on one line. Arithmetic keeps its meaning. For `contains`, `starts_with`, `ends_with` and `replace` the receiver must be a name and the arguments must be names or quoted strings. A declared helper keeps its meaning. If the complete copy fails to type-check or the mistake is unsupported, the reply omits `edits`. A valid file still returns `{"ok":true}`.
+
+When a model ends a helper with `return total;`, the compiler can suggest just `total`. See [how to finish a helper](https://blasto.dev/docs/#finish-a-helper). This suggestion only applies to a final name in a plain helper.
 
 If a model writes `word.chars().count()`, Blasto can suggest `text.chars(word)`. For `word.bytes().count()` it suggests `text.bytes(word)`. Try [counting the letters and bytes in Café](https://blasto.dev/docs/#text-functions). A model might also write `word.repeat(3)`. The preview suggests `text.repeat(word, 3)` for a plain count written in digits. With `"Hi"` this gives `"HiHiHi"`. The [result limit](https://blasto.dev/docs/#other-small-functions) is 1 MiB per call.
 

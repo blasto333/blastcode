@@ -8,6 +8,7 @@ from correct import apply_edits
 from score import source
 
 HERE = Path(__file__).resolve().parent
+INPUTS = ("smol-base", "smol-header", "qwen-base", "qwen-header")
 SPACING = ("separate", "literal", "separate-adapter", "literal-adapter")
 MIXED = {"read-baseline": "labels-public", "read-named": "reading", "read-adapter": "reading",
          "write-baseline": "labels-public", "write-short": "short-v3", "write-adapter": "short-v3"}
@@ -21,10 +22,12 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs(spacing=False, mixed=False, mixed_plain=False):
+def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False):
     mixed = mixed or mixed_plain
     study = "mixed" if mixed else "spacing" if spacing else "labels"
-    if mixed:
+    if inputs:
+        study, guides = "header", dict.fromkeys(INPUTS, "short-v3")
+    elif mixed:
         guides = MIXED_PLAIN if mixed_plain else MIXED
     else:
         guides = dict.fromkeys(SPACING, "text-v2") if spacing else GUIDES
@@ -61,8 +64,8 @@ def reading(rows):
     return {"rows": rows, "correct": sum(r["success"] for r in rows), "total": len(rows)}
 
 
-def pack(root, *, spacing=False, mixed=False, mixed_plain=False):
-    for run, ids, guide, versions in runs(spacing, mixed, mixed_plain):
+def pack(root, **options):
+    for run, ids, guide, versions in runs(**options):
         reports = {}
         for name in [run] + [run + "-" + v for v in versions]:
             path = root / name / "llms.txt"
@@ -93,9 +96,9 @@ def pack(root, *, spacing=False, mixed=False, mixed_plain=False):
             yield encode(record)
 
 
-def unpack(stream, root, *, spacing=False, mixed=False, mixed_plain=False):
+def unpack(stream, root, **options):
     root.mkdir()
-    for run, ids, guide, versions in runs(spacing, mixed, mixed_plain):
+    for run, ids, guide, versions in runs(**options):
         records = [json.loads(stream.readline()) for _ in ids]
         for v in [""] + versions:
             folder = root / (run + "-" + v if v else run)
@@ -123,11 +126,12 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("dest", type=Path)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--inputs", action="store_true", help="Use the multi-input study")
     group.add_argument("--mixed", action="store_true", help="Use the mixed study")
     group.add_argument("--mixed-plain", action="store_true", help="Use the mixed study without an adapter")
     group.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
-    options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain)
+    options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain, inputs=args.inputs)
     if args.action == "pack":
         data = b"".join(pack(args.src, **options))
         with args.dest.open("xb") as stream:

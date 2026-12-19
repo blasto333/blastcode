@@ -11,13 +11,16 @@ HERE = Path(__file__).resolve().parent
 INSTRUCTION = "Write a complete Blasto program in a single .blasto file. Return only source code, without Markdown or explanation. "
 
 
-def writing_prompt(task, quote=False, *, literal=False):
+def writing_prompt(task, quote=False, *, literal=False, header=False):
     text = task["literal_task" if literal else "task"]
     if quote:
         for word in task["words"]:
             text, count = re.subn(r"\b" + re.escape(word) + r"\b", lambda m: '"' + m[0] + '"', text)
             if count != 1:
                 raise ValueError(f"Ambiguous output word in {task['id']}")
+    if header:
+        fields = ", ".join(n + ": " + t for n, t in zip(task["names"], task["params"], strict=True))
+        text += "\nStart main with this line:\nfn main(" + fields + ") {"
     return INSTRUCTION + text
 
 
@@ -42,6 +45,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust", action="store_true", help="Run the same tasks in Rust 2021 with no Blasto context")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--inputs", action="store_true", help="Use 16 multi-input writing tasks")
+    parser.add_argument("--header", action="store_true", help="Show the opening line of main with --inputs")
     group.add_argument("--spacing", action="store_true", help="Use 16 text spacing tasks")
     parser.add_argument("--literal", action="store_true", help="Put spaces inside the quotes in --spacing")
     group.add_argument("--print", dest="printing", action="store_true", help="Use 24 output formatting tasks")
@@ -67,6 +72,12 @@ def main():
         parser.error("choose --rust or --context")
     context = b"" if args.rust else args.context.read_bytes()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
+    if args.inputs:
+        if args.rust or args.blind or args.fresh or args.paired or args.labels or args.mixed:
+            parser.error("--inputs uses its own Blasto tasks")
+        tasks = HERE / "header-writing.json"
+    if args.header and not args.inputs:
+        parser.error("--header requires --inputs")
     if args.spacing:
         if args.rust or args.blind or args.fresh or args.paired or args.labels:
             parser.error("--spacing uses its own Blasto tasks")
@@ -120,7 +131,7 @@ def main():
     suite = hashlib.sha256(data).hexdigest()
     for task in json.loads(data):
         prompt = (reading_prompt(task["source"], task["args"]) if args.read
-                  else writing_prompt(task, args.quote, literal=args.literal))
+                  else writing_prompt(task, args.quote, literal=args.literal, header=args.header))
         if args.bind:
             prompt = bound_prompt(task["source"], task["args"])
         if args.trace:

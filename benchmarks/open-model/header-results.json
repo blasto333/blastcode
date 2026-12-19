@@ -1,0 +1,223 @@
+{
+  "models": {
+    "smol": "smollm2-1.7b-instruct",
+    "qwen": "qwen2.5-coder-1.5b-instruct"
+  },
+  "runs": {
+    "smol-base": {
+      "suite_sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 16,
+      "compiled": 8,
+      "cases": 80,
+      "passed": 9,
+      "success": 1,
+      "signature_pass": 1,
+      "checked_pass": 1,
+      "prompt_tokens": 12052,
+      "completion_tokens": 1033,
+      "correct_ids": [
+        "lostscarf"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "lostscarf",
+        "laundry",
+        "podcast",
+        "rehearsal",
+        "dogwalk",
+        "reading",
+        "ribbons"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 5,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 1,
+        "helpers": 0,
+        "loops": 0,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 1
+    },
+    "smol-header": {
+      "suite_sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 16,
+      "compiled": 11,
+      "cases": 80,
+      "passed": 19,
+      "success": 2,
+      "signature_pass": 2,
+      "checked_pass": 2,
+      "prompt_tokens": 12437,
+      "completion_tokens": 826,
+      "correct_ids": [
+        "quilting",
+        "backstage"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "trailfile",
+        "greenhouse",
+        "bikehire",
+        "quilting",
+        "podcast",
+        "dogwalk",
+        "reading",
+        "backstage",
+        "ferry",
+        "ribbons"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 11,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "choices": 0,
+        "helpers": 1,
+        "loops": 1,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 2
+    },
+    "qwen-base": {
+      "suite_sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 16,
+      "compiled": 11,
+      "cases": 80,
+      "passed": 31,
+      "success": 6,
+      "signature_pass": 6,
+      "checked_pass": 6,
+      "prompt_tokens": 11069,
+      "completion_tokens": 951,
+      "correct_ids": [
+        "greenhouse",
+        "bikehire",
+        "lostscarf",
+        "laundry",
+        "rehearsal",
+        "ribbons"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "greenhouse",
+        "bikehire",
+        "lostscarf",
+        "laundry",
+        "podcast",
+        "rehearsal",
+        "dogwalk",
+        "reading",
+        "backstage",
+        "ribbons"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 10,
+      "inline_tests_present": 4,
+      "inline_tests_passed": 4,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 1,
+        "loops": 1,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 6
+    },
+    "qwen-header": {
+      "suite_sha256": "fc9d3df8452ad8087b48fc35cf5337d77ee921321254bbdeb13ab97a3465b0aa",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 16,
+      "compiled": 11,
+      "cases": 80,
+      "passed": 40,
+      "success": 8,
+      "signature_pass": 8,
+      "checked_pass": 8,
+      "prompt_tokens": 11409,
+      "completion_tokens": 906,
+      "correct_ids": [
+        "greenhouse",
+        "bikehire",
+        "lostscarf",
+        "laundry",
+        "podcast",
+        "rehearsal",
+        "reading",
+        "ribbons"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "greenhouse",
+        "bikehire",
+        "lostscarf",
+        "laundry",
+        "podcast",
+        "rehearsal",
+        "dogwalk",
+        "reading",
+        "backstage",
+        "ribbons"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 11,
+      "inline_tests_present": 3,
+      "inline_tests_passed": 3,
+      "correct_by_group": {
+        "choices": 4,
+        "helpers": 2,
+        "loops": 2,
+        "words": 0
+      },
+      "review_failures": {},
+      "complete": 8
+    }
+  },
+  "changes": {
+    "smol": {
+      "gained": [
+        "backstage",
+        "quilting"
+      ],
+      "lost": [
+        "lostscarf"
+      ],
+      "newly_compiled": [
+        "backstage",
+        "bikehire",
+        "ferry",
+        "greenhouse",
+        "quilting",
+        "trailfile"
+      ],
+      "stopped_compiling": [
+        "laundry",
+        "lostscarf",
+        "rehearsal"
+      ]
+    },
+    "qwen": {
+      "gained": [
+        "podcast",
+        "reading"
+      ],
+      "lost": [],
+      "newly_compiled": [],
+      "stopped_compiling": []
+    }
+  }
+}

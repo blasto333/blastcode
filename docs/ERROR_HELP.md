@@ -30,6 +30,27 @@ fn main() {
 5
 ```
 
+## Finish a helper
+
+If a helper ends with `return total;`, try writing just `total` on the last line. Blasto uses the final expression as the answer. Here a box holds six cups. Two boxes hold twelve.
+
+```blasto
+fn cups(boxes: u32) -> u32 {
+    let total = boxes * 6;
+    total
+}
+
+fn main() {
+    print(cups(2))
+}
+```
+
+```output
+12
+```
+
+The source preview can suggest this edit for a single name at the end of a plain helper. It skips early exits, routes, namespaced helpers and ambiguous uses of `return` as a name. Check your answer with a test. For example, adding six to two would also compile.
+
 ## Missing semicolon
 
 Look just before the reported position. End each `let`, assignment, `break` and `continue` with `;`. Put a semicolon between two `print` statements too. The last `print` in a block can omit it.

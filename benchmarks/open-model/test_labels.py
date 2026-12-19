@@ -97,6 +97,36 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mixed_summary.study(root, reviews, plain=True)
 
+    def test_typed_opening_line(self):
+        task = {"task": "Give main town (str) then people (u32).",
+                "names": ["town", "people"], "params": ["str", "u32"]}
+        self.assertEqual(generate.writing_prompt(task, header=True),
+                         generate.writing_prompt(task) + "\nStart main with this line:\nfn main(town: str, people: u32) {")
+        with self.assertRaises(ValueError):
+            generate.writing_prompt(dict(task, names=["town"]), header=True)
+
+    def test_input_study(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "trials"
+            records = HERE / "header-records.jsonl"
+            with records.open("rb") as stream:
+                labels_records.unpack(stream, root, inputs=True)
+            self.assertEqual(b"".join(labels_records.pack(root, inputs=True)), records.read_bytes())
+            reviews = json.loads((HERE / "header-review.json").read_bytes())
+            expected = json.loads((HERE / "header-results.json").read_bytes())
+            self.assertEqual(mixed_summary.input_study(root, reviews), expected)
+            self.assertEqual(mixed_summary.input_study(root, None), dict.fromkeys(reviews))
+            with self.assertRaises(ValueError):
+                mixed_summary.input_study(root, {})
+            path = root / "qwen-header" / "podcast.json"
+            reply = json.loads(path.read_bytes())
+            original = json.loads((root / "qwen-base" / path.name).read_bytes())
+            for changes in ({"prompt_sha256": original["prompt_sha256"]}, {"model": expected["models"]["smol"]},
+                            {"compiler_edits": []}):
+                path.write_bytes(labels_records.encode(dict(reply, **changes)))
+                with self.assertRaises(ValueError):
+                    mixed_summary.input_study(root, reviews)
+
     def test_mixed_manual_review(self):
         tasks = [{"id": "job", "group": "helpers", "helper": "pay"}]
         rows = [{"checked_pass": True, "finish": "stop", "reply_sha256": "abc"}]
@@ -146,12 +176,18 @@ class Labels(unittest.TestCase):
     def test_distinct_programs(self):
         seen = set()
         for filename in ("train", "text-train", "read-train", "labels-reading", "labels-writing",
-                         "spacing-writing", "mixed-reading", "mixed-writing"):
+                         "spacing-writing", "mixed-reading", "mixed-writing", "header-writing"):
             for row in json.loads((HERE / (filename + ".json")).read_bytes()):
                 key = row["source"].strip()
                 self.assertNotIn(key, seen, filename)
                 seen.add(key)
-                if filename in ("labels-writing", "spacing-writing", "mixed-writing"):
+                if filename == "header-writing":
+                    self.assertEqual(len(row["names"]), len(row["params"]))
+                    for name, ty in zip(row["names"], row["params"], strict=True):
+                        self.assertIn(f"{name} ({ty})", row["task"])
+                    line = generate.writing_prompt(row, header=True).splitlines()[-1]
+                    self.assertIn(line, row["source"].splitlines())
+                if filename in ("labels-writing", "spacing-writing", "mixed-writing", "header-writing"):
                     self.assertEqual(len(row["cases"]), 5)
                     self.assertEqual(len({tuple(args) for args, _ in row["cases"]}), 5)
 
