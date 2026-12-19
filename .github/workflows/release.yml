@@ -51,8 +51,9 @@ jobs:
         if: inputs.channel == 'all' || inputs.channel == 'github' || inputs.channel == 'windows'
         env:
           VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          status=$(curl -sS --retry 3 -o release.json -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION")
+          status=$(curl -sS --retry 3 -H "Authorization: Bearer $GH_TOKEN" -o release.json -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION")
           case "$status" in
             200)
               jq -e --arg tag "v$VERSION" '.tag_name == $tag and .draft == false' release.json

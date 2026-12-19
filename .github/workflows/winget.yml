@@ -50,6 +50,7 @@ jobs:
         name: Check public release and existing WinGet submissions
         env:
           PUBLISH: ${{ inputs.publish }}
+          WINGET_READ_TOKEN: ${{ github.token }}
         run: python3 packaging/windows/submit-winget.py check
 
   validate:

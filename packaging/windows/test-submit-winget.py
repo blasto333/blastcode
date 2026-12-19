@@ -16,6 +16,20 @@ VERSION = "0.4.0"
 PACKAGE_DIR = f"{winget.UPSTREAM}/contents/{winget.PREFIX}"
 
 
+class ReadOnlyTests(unittest.TestCase):
+    def test_check_token_cannot_submit(self):
+        with patch.dict(os.environ, {"WINGET_READ_TOKEN": "read-fixture"}, clear=True), \
+                patch.object(winget, "urlopen") as send:
+            send.return_value.__enter__.return_value = StringIO("{}")
+            self.assertEqual(winget.api("/repos/blasto333/blasto"), {})
+            request = send.call_args.args[0]
+            self.assertEqual(request.get_method(), "GET")
+            self.assertEqual(request.get_header("Authorization"), "Bearer read-fixture")
+            with self.assertRaisesRegex(SystemExit, "WINGET_TOKEN"):
+                winget.api(winget.FORK + "/git/refs", {"ref": "fixture"})
+            send.assert_called_once()
+
+
 class SubmissionTests(unittest.TestCase):
     def setUp(self):
         temp = Path(self.enterContext(TemporaryDirectory()))
