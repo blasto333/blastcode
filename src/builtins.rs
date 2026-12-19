@@ -136,6 +136,20 @@ const TABLE: &[Builtin] = &[
         result: Bool,
     },
     Builtin {
+        name: "text.strip_prefix",
+        example: "text.strip_prefix(\"Iced tea\", \"Iced \")",
+        description: "Remove one exact match from the start. Otherwise return the original text.",
+        inputs: &[Some(Str), Some(Str)],
+        result: Str,
+    },
+    Builtin {
+        name: "text.strip_suffix",
+        example: "text.strip_suffix(\"Iced tea\", \" tea\")",
+        description: "Remove one exact match from the end. Otherwise return the original text.",
+        inputs: &[Some(Str), Some(Str)],
+        result: Str,
+    },
+    Builtin {
         name: "math.abs",
         example: "math.abs(-3)",
         description: "Return the absolute value. The smallest i64 causes overflow.",

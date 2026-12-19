@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Remove one prefix or suffix
+
+In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` use Rust’s matching string methods. They remove one exact match at the requested end. An empty search or a missing match leaves the text unchanged.
+
+All 16 [text cases](tests/text_edges.blasto) and all 24 [catalog examples](tests/functions.mjs) passed on native Linux and WASI. The cases cover accents, repeated matches, empty strings and matches at the wrong end. Run `cargo test --locked --test text_edges -- --include-ignored` with Node.js 22+ and the `wasm32-wasip1` target to check both builds. The syntax checks and 52 documented programs passed. The live site and packages are unchanged.
+
 ## Keep one way to write a text operation
 
 The source preview accepts `let count: u32 = 3;` and infers a type when you leave it off. Existing programs and [core syntax v1](verification/syntax/) keep their meaning. The optional type checks a value without converting it. It works for integers, text and booleans. The list rules stay the same.

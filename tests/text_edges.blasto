@@ -1,0 +1,20 @@
+test text.strip_prefix("Café au lait", "Café ") == "au lait"
+test text.strip_suffix("Un café", " café") == "Un"
+test text.strip_prefix("ééclair", "é") == "éclair"
+test text.strip_suffix("menu.txt.txt", ".txt") == "menu.txt"
+
+test text.strip_prefix("Iced tea", "tea") == "Iced tea"
+test text.strip_suffix("Iced tea", "Iced") == "Iced tea"
+test text.strip_prefix("Tea", "tea") == "Tea"
+test text.strip_suffix("Café", "e") == "Café"
+
+test text.strip_prefix("Tea", "Tea") == ""
+test text.strip_suffix("Tea", "Tea") == ""
+test text.strip_prefix("Café", "") == "Café"
+test text.strip_suffix("Café", "") == "Café"
+test text.strip_prefix("", "tea") == ""
+test text.strip_suffix("", "tea") == ""
+test text.strip_prefix("", "") == ""
+test text.strip_suffix("", "") == ""
+
+fn main() {}
