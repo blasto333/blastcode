@@ -1,0 +1,677 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "references": {
+    "programs": 64,
+    "inputs": 192
+  },
+  "writing_compiler_edits": 0,
+  "excluded_after_selection": [],
+  "read": {
+    "n": 32,
+    "families": {
+      "scale": 2,
+      "format": 5,
+      "product": 1,
+      "composition": 6,
+      "predicate": 3,
+      "normalize": 4,
+      "choice": 1,
+      "perimeter": 2,
+      "comparison": 2,
+      "division": 2,
+      "indexing": 2,
+      "difference": 2
+    },
+    "paired": {
+      "gains": [
+        "cards/nickname",
+        "cards/concert"
+      ],
+      "losses": [
+        "cards/relay",
+        "focus/window",
+        "fresh/doorbell"
+      ],
+      "net": -1,
+      "both": 11,
+      "neither": 16
+    },
+    "suffix": {
+      "success": 14,
+      "wilson95": [
+        0.2817,
+        0.6067
+      ],
+      "prompt": 4179,
+      "completion": 164,
+      "tokens_per_success": 310.21,
+      "failures": [
+        "mixed/shelves",
+        "mixed/picnic",
+        "mixed/outing",
+        "mixed/rental",
+        "cards/garden",
+        "cards/nickname",
+        "cards/shelves",
+        "cards/concert",
+        "cards/podium",
+        "focus/flight",
+        "focus/bakery",
+        "focus/race",
+        "fresh/daynumber",
+        "fresh/thermometer",
+        "fresh/mittens",
+        "fresh/inkpens",
+        "fresh/wakealarm",
+        "fresh/filecopy"
+      ]
+    },
+    "prefix": {
+      "success": 13,
+      "wilson95": [
+        0.2552,
+        0.5774
+      ],
+      "prompt": 4142,
+      "completion": 165,
+      "tokens_per_success": 331.31,
+      "failures": [
+        "mixed/shelves",
+        "mixed/picnic",
+        "mixed/outing",
+        "mixed/rental",
+        "cards/garden",
+        "cards/shelves",
+        "cards/relay",
+        "cards/podium",
+        "focus/window",
+        "focus/flight",
+        "focus/bakery",
+        "focus/race",
+        "fresh/doorbell",
+        "fresh/daynumber",
+        "fresh/thermometer",
+        "fresh/mittens",
+        "fresh/inkpens",
+        "fresh/wakealarm",
+        "fresh/filecopy"
+      ]
+    },
+    "u32": {
+      "n": 13,
+      "families": {
+        "scale": 1,
+        "product": 1,
+        "composition": 5,
+        "perimeter": 2,
+        "comparison": 1,
+        "division": 2,
+        "difference": 1
+      },
+      "paired": {
+        "gains": [],
+        "losses": [
+          "focus/window"
+        ],
+        "net": -1,
+        "both": 4,
+        "neither": 8
+      },
+      "suffix": {
+        "success": 5,
+        "wilson95": [
+          0.1771,
+          0.6448
+        ],
+        "prompt": 1780,
+        "completion": 65,
+        "tokens_per_success": 369.0,
+        "failures": [
+          "mixed/picnic",
+          "mixed/outing",
+          "cards/garden",
+          "cards/shelves",
+          "focus/bakery",
+          "fresh/daynumber",
+          "fresh/mittens",
+          "fresh/wakealarm"
+        ]
+      },
+      "prefix": {
+        "success": 4,
+        "wilson95": [
+          0.1268,
+          0.5763
+        ],
+        "prompt": 1763,
+        "completion": 65,
+        "tokens_per_success": 457.0,
+        "failures": [
+          "mixed/picnic",
+          "mixed/outing",
+          "cards/garden",
+          "cards/shelves",
+          "focus/window",
+          "focus/bakery",
+          "fresh/daynumber",
+          "fresh/mittens",
+          "fresh/wakealarm"
+        ]
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "skill": "read",
+      "id": "mixed/bikes",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 106,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/bikes",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 105,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/shelves",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 133,
+      "completion": 7
+    },
+    {
+      "skill": "read",
+      "id": "mixed/shelves",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 134,
+      "completion": 7
+    },
+    {
+      "skill": "read",
+      "id": "mixed/choir",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 160,
+      "completion": 13
+    },
+    {
+      "skill": "read",
+      "id": "mixed/choir",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 159,
+      "completion": 13
+    },
+    {
+      "skill": "read",
+      "id": "mixed/picnic",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 165,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/picnic",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 167,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/library",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 136,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "mixed/library",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 135,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "mixed/palette",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 117,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "mixed/palette",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 118,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "mixed/outing",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 150,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/outing",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 148,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "mixed/rental",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 137,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "mixed/rental",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 138,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "cards/garden",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 137,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/garden",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 136,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/nickname",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 106,
+      "completion": 5
+    },
+    {
+      "skill": "read",
+      "id": "cards/nickname",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 107,
+      "completion": 5
+    },
+    {
+      "skill": "read",
+      "id": "cards/race",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 138,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/race",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 137,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/shelves",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 132,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/shelves",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 134,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "cards/relay",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 128,
+      "completion": 10
+    },
+    {
+      "skill": "read",
+      "id": "cards/relay",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 127,
+      "completion": 10
+    },
+    {
+      "skill": "read",
+      "id": "cards/packing",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 147,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "cards/packing",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 148,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "cards/concert",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 116,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "cards/concert",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 115,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "cards/podium",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 152,
+      "completion": 8
+    },
+    {
+      "skill": "read",
+      "id": "cards/podium",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 153,
+      "completion": 8
+    },
+    {
+      "skill": "read",
+      "id": "focus/window",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 127,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "focus/window",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 126,
+      "completion": 3
+    },
+    {
+      "skill": "read",
+      "id": "focus/medal",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 102,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "focus/medal",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 103,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "focus/tide",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 125,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "focus/tide",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 124,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "focus/flight",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 125,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "focus/flight",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 126,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "focus/bridge",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 126,
+      "completion": 5
+    },
+    {
+      "skill": "read",
+      "id": "focus/bridge",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 125,
+      "completion": 5
+    },
+    {
+      "skill": "read",
+      "id": "focus/dimmer",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 118,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "focus/dimmer",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 119,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "focus/bakery",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 124,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "focus/bakery",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 123,
+      "completion": 6
+    },
+    {
+      "skill": "read",
+      "id": "focus/race",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 123,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "focus/race",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 124,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/doorbell",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 112,
+      "completion": 9
+    },
+    {
+      "skill": "read",
+      "id": "fresh/doorbell",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 111,
+      "completion": 10
+    },
+    {
+      "skill": "read",
+      "id": "fresh/daynumber",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 119,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "fresh/daynumber",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 120,
+      "completion": 2
+    },
+    {
+      "skill": "read",
+      "id": "fresh/thermometer",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 149,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/thermometer",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 148,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/snowday",
+      "arm": "prefix",
+      "success": true,
+      "prompt": 139,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/snowday",
+      "arm": "suffix",
+      "success": true,
+      "prompt": 141,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/mittens",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 134,
+      "completion": 8
+    },
+    {
+      "skill": "read",
+      "id": "fresh/mittens",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 133,
+      "completion": 8
+    },
+    {
+      "skill": "read",
+      "id": "fresh/inkpens",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 129,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/inkpens",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 130,
+      "completion": 4
+    },
+    {
+      "skill": "read",
+      "id": "fresh/wakealarm",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 135,
+      "completion": 9
+    },
+    {
+      "skill": "read",
+      "id": "fresh/wakealarm",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 133,
+      "completion": 9
+    },
+    {
+      "skill": "read",
+      "id": "fresh/filecopy",
+      "arm": "prefix",
+      "success": false,
+      "prompt": 113,
+      "completion": 5
+    },
+    {
+      "skill": "read",
+      "id": "fresh/filecopy",
+      "arm": "suffix",
+      "success": false,
+      "prompt": 114,
+      "completion": 5
+    }
+  ]
+}
