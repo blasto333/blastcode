@@ -6,7 +6,7 @@ Build fast apps and check AI suggestions before you keep them. Blasto is a progr
 
 ## Install with Cargo
 
-Install [Rust](https://rustup.rs/) 1.88 or later and your [system build tools](https://github.com/blasto333/blasto#choose-your-development-tools). Keep them installed to compile your programs.
+Install [Rust](https://rustup.rs/) 1.88 or later and your [system build tools](https://github.com/blasto333/blasto#choose-your-development-tools), including a C11 compiler. Cargo downloads the locked dependencies during installation. Keep Rust and the linker installed to compile your programs.
 
 ```sh
 cargo install blasto --locked

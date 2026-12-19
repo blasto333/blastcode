@@ -69,6 +69,7 @@ pub struct Translation {
     pub routes: Vec<Route>,
     pub has_loops: bool,
     pub has_mutation: bool,
+    owned_text: bool,
 }
 
 impl Translation {
@@ -191,6 +192,7 @@ pub(crate) fn check_calls(code: &mut Translation, calls: &[String]) -> Parsed<()
     code.emit(1, "fn blasto_check_inputs() {");
     for call in calls {
         let mut parser = Parser::new(call, Mode::Program);
+        parser.owned = code.owned_text;
         let value = parser.expression(0)?;
         if !parser.rest.is_empty() {
             return parser.error("expected one call");
@@ -220,8 +222,22 @@ fn generate(
     probe: Option<FixProbe>,
     doc_tests: bool,
 ) -> Parsed<Translation> {
+    generate_with_text(source, mode, probe, doc_tests, false)
+}
+
+fn generate_with_text(
+    source: &str,
+    mode: Mode,
+    probe: Option<FixProbe>,
+    doc_tests: bool,
+    owned: bool,
+) -> Parsed<Translation> {
     let mut parser = Parser::new(source, mode);
-    let mut output = Translation::default();
+    parser.owned = owned;
+    let mut output = Translation {
+        owned_text: owned,
+        ..Translation::default()
+    };
     output.emit(1, "#![forbid(unsafe_code)]");
     output.emit(
         1,
@@ -266,7 +282,7 @@ fn generate(
                     let parsed = output
                         .functions
                         .get(index)
-                        .and_then(|helper| doc_example(example.trim(), &helper.name, line));
+                        .and_then(|helper| doc_example(example.trim(), &helper.name, line, owned));
                     let (case, check) = parsed.ok_or_else(|| Diagnostic {
                         line,
                         hint: Hint::None,
@@ -281,6 +297,17 @@ fn generate(
     }
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
+    }
+    // Ordinary programs keep borrowing their strings. Once a library call
+    // can make new text, emit owned values throughout the file, including
+    // callers that came before the first use. Comments never trigger this.
+    if parser.builtins {
+        if parser.needs_text && !owned {
+            return generate_with_text(source, mode, probe, doc_tests, true);
+        }
+        for line in include_str!("builtins.rs.template").lines() {
+            output.emit(1, line);
+        }
     }
     if parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
@@ -372,11 +399,17 @@ fn doc_directive(comment: &str) -> Option<&str> {
 
 // Parse each directive in isolation. Only the ordinary emitter's translation
 // of a direct literal call and answer can reach the generated test harness.
-fn doc_example(text: &str, name: &str, line: usize) -> Option<(TestCase, (String, String))> {
+fn doc_example(
+    text: &str,
+    name: &str,
+    line: usize,
+    owned: bool,
+) -> Option<(TestCase, (String, String))> {
     if !safe_line(text) {
         return None;
     }
     let mut parser = Parser::new(text, Mode::Program);
+    parser.owned = owned;
     let got = parser.atom(0).ok()?;
     let expr = &text[..parser.token_end];
     if !crate::generation::direct_call(expr, name) {
@@ -401,8 +434,10 @@ fn doc_example(text: &str, name: &str, line: usize) -> Option<(TestCase, (String
 
 pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
-fn rust_type(ty: &str) -> &str {
-    if ty == "str" {
+fn rust_type(ty: &str, owned: bool) -> &str {
+    if owned && ty == "str" {
+        "String"
+    } else if ty == "str" {
         "&'s str"
     } else {
         ty
@@ -416,6 +451,10 @@ fn conversion(name: &str) -> Option<&str> {
 
 fn ident_char(c: char) -> bool {
     c == '_' || c.is_ascii_alphanumeric()
+}
+
+pub(crate) fn reserved(name: &str) -> bool {
+    keyword(name) || conversion(name).is_some()
 }
 
 fn ident_start(c: char) -> bool {
@@ -438,6 +477,9 @@ struct Parser<'a> {
     terms: usize,
     list_items: usize,
     list_ops: bool,
+    builtins: bool,
+    owned: bool,
+    needs_text: bool,
     saw_main: bool,
     calls: Vec<String>,
 }
@@ -453,6 +495,9 @@ impl<'a> Parser<'a> {
             terms: 0,
             list_items: 0,
             list_ops: false,
+            builtins: false,
+            owned: false,
+            needs_text: false,
             saw_main: false,
             calls: Vec::new(),
         };
@@ -558,7 +603,7 @@ impl<'a> Parser<'a> {
     fn name(&mut self) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        if keyword(name) || conversion(name).is_some() {
+        if reserved(name) {
             self.rest = start;
             return self.error(format!("reserved name `{name}`"));
         }
@@ -713,7 +758,7 @@ impl<'a> Parser<'a> {
                     output.emit(origin, &format!(
                         r#"    let v_{param} = blasto_args.next().and_then(|s| s.into_string().ok()){parse}.unwrap_or_else(|| {{ eprintln!("expected argument {param}: {ty}"); std::process::exit(2) }});"#
                     ));
-                    if ty == "str" {
+                    if ty == "str" && !self.owned {
                         output.emit(origin, &format!("    let v_{param} = v_{param}.as_str();"));
                     }
                 }
@@ -729,18 +774,21 @@ impl<'a> Parser<'a> {
             }
             let args = params
                 .iter()
-                .map(|(param, ty, _)| format!("v_{param}: {}", rust_type(ty)))
+                .map(|(param, ty, _)| format!("v_{param}: {}", rust_type(ty, self.owned)))
                 .collect::<Vec<_>>()
                 .join(", ");
             // Returned strings borrow at most as long as the shortest-lived input.
-            let lifetime = if ty == "str" || params.iter().any(|p| p.1 == "str") {
+            let lifetime = if !self.owned && (ty == "str" || params.iter().any(|p| p.1 == "str")) {
                 "<'s>"
             } else {
                 ""
             };
             output.emit(
                 line,
-                &format!("fn f_{name}{lifetime}({args}) -> {} {{", rust_type(ty)),
+                &format!(
+                    "fn f_{name}{lifetime}({args}) -> {} {{",
+                    rust_type(ty, self.owned)
+                ),
             );
             if matches!(self.mode, Mode::Tests { coverage: true }) {
                 // Indices match helper declaration order, including forward calls.
@@ -1011,7 +1059,12 @@ impl<'a> Parser<'a> {
             return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
         }
         if self.rest.starts_with('"') {
-            return self.string();
+            let literal = self.string()?;
+            return Ok(if self.owned {
+                format!("String::from({literal})")
+            } else {
+                literal
+            });
         }
         if self.rest.starts_with(|c: char| c.is_ascii_digit()) {
             return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
@@ -1058,15 +1111,34 @@ impl<'a> Parser<'a> {
             self.rest = start;
             return self.error(format!("`{name}` cannot be used in an expression"));
         }
-        if !self.take("(") {
-            return Ok(format!("v_{name}"));
-        }
+        // Only registered functions may use dotted names. The double
+        // dot still belongs to a range such as a..b.
+        let builtin = if !self.rest.starts_with("..") && self.take(".") {
+            let method = self.ident()?;
+            let qualified = format!("{name}.{method}");
+            let Some(entry) = crate::builtins::find(&qualified) else {
+                self.rest = start;
+                return self.error(format!("unknown library function `{qualified}`"));
+            };
+            self.expect("(")?;
+            self.builtins = true;
+            self.needs_text |= name != "math";
+            Some(entry)
+        } else if self.take("(") {
+            None
+        } else {
+            return Ok(if self.owned {
+                format!("Clone::clone(&v_{name})")
+            } else {
+                format!("v_{name}")
+            });
+        };
         if self.mode == Mode::Replacement {
             self.rest = start;
             return self.error("only integer conversions can be called in a replacement");
         }
-        self.list_ops |= name == "len";
-        if self.mode == Mode::Documentation {
+        self.list_ops |= builtin.is_none() && name == "len";
+        if self.mode == Mode::Documentation && builtin.is_none() {
             self.calls.push(name.to_owned());
         }
         let mut args = Vec::new();
@@ -1079,10 +1151,37 @@ impl<'a> Parser<'a> {
                 self.expect(",")?;
             }
         }
+        if let Some(entry) = builtin {
+            if entry.inputs.len() != args.len() {
+                self.rest = start;
+                return self.error(format!(
+                    "{} expects {} arguments",
+                    entry.name,
+                    entry.inputs.len()
+                ));
+            }
+            return Ok(format!(
+                "blasto_{}({})",
+                entry.name.replace('.', "_"),
+                args.join(", ")
+            ));
+        }
         Ok(format!("f_{name}({})", args.join(", ")))
     }
 
     fn string(&mut self) -> Parsed<String> {
+        // Block strings are inert data. One escaped Rust literal keeps Blasto
+        // line mappings intact even when a template spans hundreds of lines.
+        if self.mode != Mode::Replacement {
+            if let Some(after) = self.rest.strip_prefix("\"\"\"") {
+                let Some((body, rest)) = after.split_once("\"\"\"") else {
+                    return self.error("unterminated block string");
+                };
+                self.rest = rest;
+                self.skip();
+                return Ok(format!("{:?}", body.replace("\r\n", "\n")));
+            }
+        }
         self.rest = &self.rest[1..];
         let mut value = String::new();
         while let Some(ch) = self.rest.chars().next() {

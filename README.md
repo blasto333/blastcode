@@ -115,6 +115,19 @@ target/release/blasto test examples/order.blasto --doc --coverage
 
 The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
 
+## Build a page with Blasto
+
+[The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.
+
+**Development checkout after 0.4.0.** [Build from source](#install-from-source) and check that `target/release/blasto --help` includes `import php` with `--list`. Try the following commands in the repository.
+
+```sh
+target/release/blasto test website/home.blasto
+target/release/blasto website/home.blasto
+```
+
+The tests check links and special characters. The second command prints the page. Start with a [small heading](docs/language/syntax.md#build-a-web-page) to try it yourself.
+
 ## Build and inspect
 
 Use the same `main.blasto` with any installed compiler. Check for errors, build an optimized executable, or inspect the generated assembly.
@@ -129,7 +142,7 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-**This checkout includes work after 0.4.0.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+**This checkout includes work after 0.4.0.** Install the [development tools](#choose-your-development-tools) including a C compiler. Cargo downloads the locked dependencies for Tree-sitter and its PHP grammar on the first build. Installed programs run without Tree-sitter or PHP. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
@@ -159,6 +172,8 @@ target/release/blasto import php examples/migration/add.php
 ```
 
 The command prints editable Blasto code. The [comparison](examples/migration/) checks that PHP, native Blasto and WebAssembly agree on 606 prices. Importing a whole PHP application is outside this preview.
+
+The [development importer](docs/language/migration.md#choose-a-function-in-the-development-checkout) can also translate related functions together. Run `target/release/blasto import php examples/migration/tickets.php --list` to see which ones it recognizes. Use `--function admission` in place of `--list` to translate the ticket rule and its seat counter. Blasto leaves the PHP file unchanged.
 
 ## From a crash to a draft PR
 

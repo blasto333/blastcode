@@ -9,8 +9,12 @@ license = "MIT"
 readme = "packaging/crates/README.md"
 keywords = ["compiler", "language", "cli", "webassembly"]
 categories = ["compilers", "command-line-utilities"]
-include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/examples/generation/**", "/examples/migration/typed.php", "/examples/migration/add.php", "/examples/migration/cart.blasto", "/examples/migration/cart.php", "/tests/cli.rs", "/tests/repair.mjs", "/tests/explore.mjs", "/tests/serve.mjs", "/tests/generate.mjs", "/tests/fix.mjs", "/tests/model.mjs", "/tests/suggest.mjs", "/tests/isolated.mjs", "/tests/hidden.mjs", "/tests/remote.mjs", "/tests/draft.py", "/tests/wasi.mjs", "/Cargo.lock", "/LICENSE", "/packaging/crates/README.md"]
+include = ["/src/**", "/docs/language/*.md", "/examples/*.blasto", "/examples/repair/**", "/examples/generation/**", "/examples/migration/tickets.php", "/examples/migration/compare.py", "/examples/migration/discount.php", "/examples/migration/typed.php", "/examples/migration/add.php", "/examples/migration/cart.blasto", "/examples/migration/cart.php", "/tests/cli.rs", "/tests/repair.mjs", "/tests/explore.mjs", "/tests/import-php.py", "/tests/serve.mjs", "/tests/generate.mjs", "/tests/fix.mjs", "/tests/model.mjs", "/tests/suggest.mjs", "/tests/isolated.mjs", "/tests/hidden.mjs", "/tests/remote.mjs", "/tests/draft.py", "/tests/wasi.mjs", "/Cargo.lock", "/LICENSE", "/THIRD_PARTY_NOTICES.txt", "/packaging/crates/README.md"]
 publish = ["crates-io"]
+
+[dependencies]
+tree-sitter = "0.26.13"
+tree-sitter-php = "0.25.2"
 
 [features]
 bundled-sdk = []

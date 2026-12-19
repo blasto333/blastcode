@@ -16,10 +16,11 @@ For Windows-only publication use the [`windows` channel](../release/README.md) o
 
 ## Test locally
 
-Use 64-bit PowerShell 7 on Windows x64 with a .NET SDK, Rust 1.88 and the MSVC linker. Run from the repository root.
+Use 64-bit PowerShell 7 on Windows x64 with a .NET SDK, Rust 1.88, MSVC C++ build tools and the Windows SDK. Run from the repository root.
 
 ```powershell
-cargo build --release --locked
+cargo fetch --locked
+cargo build --release --locked --offline
 dotnet tool install wix --version 5.0.2 --tool-path .wix
 ./packaging/windows/build.ps1
 ```

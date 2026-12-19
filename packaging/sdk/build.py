@@ -50,15 +50,18 @@ def build(work):
         CARGO_TARGET_DIR=str(work / "target"),
         CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="rust-lld",
     )
-    cargo = ["cargo", "build", "--locked", "--release", "--target", TARGET]
-    subprocess.run([*cargo, "--features", "bundled-sdk"], cwd=ROOT, env=env, check=True)
-    files = {"bin/blasto": work / f"target/{TARGET}/release/blasto"}
+    env.setdefault("CC_x86_64_unknown_linux_musl", "musl-gcc")
 
     # Build the same dependency graph used by the ordinary server backend.
     (work / "src").mkdir()
     (work / "src/main.rs").write_text("fn main() {}\n")
     for ext in ("toml", "lock"):
         shutil.copyfile(ROOT / f"src/http.{ext}.template", work / f"Cargo.{ext}")
+    for directory in (ROOT, work):
+        subprocess.run(["cargo", "fetch", "--locked"], cwd=directory, env=env, check=True)
+    cargo = ["cargo", "build", "--locked", "--offline", "--release", "--target", TARGET]
+    subprocess.run([*cargo, "--features", "bundled-sdk"], cwd=ROOT, env=env, check=True)
+    files = {"bin/blasto": work / f"target/{TARGET}/release/blasto"}
     files["lib/http/Cargo.lock"] = work / "Cargo.lock"
     messages = subprocess.check_output(
         [*cargo, "--message-format=json-render-diagnostics"], cwd=work, env=env, text=True

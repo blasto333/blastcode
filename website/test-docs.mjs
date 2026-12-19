@@ -71,6 +71,12 @@ const cwd = mkdtempSync(join(tmpdir(), "blasto-docs-"));
 const options = { cwd, encoding: "utf8", timeout: 60000 };
 const blasto = (...args) => execFileSync(compiler, args, options).replaceAll("\r\n", "\n");
 try {
+  const home = join(root, "website/home.blasto");
+  blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
+  const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);
+  assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
+  assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
+  assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   const programs = [...full.matchAll(/^```blasto\n([\s\S]*?\n)```\n\n```output\n([\s\S]*?\n)```$/gm)];
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");

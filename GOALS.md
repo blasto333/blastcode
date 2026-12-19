@@ -60,7 +60,11 @@ Keep a working checkout system. Move one calculation into Blasto, compare the an
 
 ## What can realistically be converted?
 
-The preview [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. An entire application also depends on databases, libraries and user sessions. Future import tools should explain what still needs the original language.
+Blasto 0.4.0 [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`json.encode`](docs/language/syntax.md#built-in-functions) for supported values.
+
+## Can Blasto build a real website?
+
+Our [homepage](website/home.blasto) is the first example. A Blasto function creates each section. The build combines the sections and checks that native code and WebAssembly produce the same page. Cloudflare serves the finished HTML. We still use CSS for layout and JavaScript for the interactive parts. Our next test is how easy it is to change a page without repeating the same markup.
 
 ## Ideas we're borrowing from other languages
 

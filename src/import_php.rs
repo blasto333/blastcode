@@ -1,232 +1,269 @@
-//! Translate one integer function without starting PHP or running source code.
-use std::collections::HashSet;
+//! Convert a conservative subset of PHP 8. Only declarations can enter the module.
+//! Index signatures before lowering bodies, so callers may precede their callees.
+use crate::import::{Definition, Function};
+use std::collections::{HashMap, HashSet};
+use std::fmt::Display;
+use tree_sitter::Node;
 
-type Parsed<T> = Result<T, String>;
+pub(crate) use crate::builtins::Ty;
 
-pub fn convert(source: &str) -> Result<String, String> {
-    let source = source.replace("\r\n", "\n").replace('\r', "\n");
-    // A PHP closing tag ends even a // comment and can start literal output.
-    if let Some((before, _)) = source.split_once("?>") {
-        let line = before.matches('\n').count() + 1;
-        return Err(format!("PHP line {line}: closing tags are unsupported"));
+pub(crate) struct Expr {
+    pub text: String,
+    pub ty: Ty,
+}
+
+pub(crate) struct Signature {
+    pub params: Vec<(String, Ty)>,
+    pub result: Ty,
+}
+
+pub(crate) struct Context<'a> {
+    pub source: &'a str,
+    pub vars: HashMap<String, Ty>,
+    pub signatures: &'a HashMap<String, Signature>,
+    pub calls: Vec<String>,
+    pub terms: usize,
+}
+
+impl<'a> Context<'a> {
+    pub fn text(&self, node: Node<'_>) -> &'a str {
+        &self.source[node.byte_range()]
     }
-    let mut parser = Parser {
-        rest: &source,
-        params: HashSet::new(),
-        terms: 0,
-    };
-    parser.function().map_err(|message| {
-        let line = source[..source.len() - parser.rest.len()]
-            .matches('\n')
-            .count()
-            + 1;
-        format!("PHP line {line}: {message}")
+}
+
+pub(crate) fn error(node: Node<'_>, message: impl Display) -> String {
+    format!("PHP line {}: {message}", node.start_position().row + 1)
+}
+
+pub(crate) fn field<'tree>(node: Node<'tree>, name: &str) -> Result<Node<'tree>, String> {
+    node.child_by_field_name(name)
+        .ok_or_else(|| error(node, format!("expected an explicit {name}")))
+}
+
+pub(crate) fn children(node: Node<'_>) -> Vec<Node<'_>> {
+    let mut cursor = node.walk();
+    node.named_children(&mut cursor)
+        .filter(|c| c.kind() != "comment")
+        .collect()
+}
+
+fn identifier(node: Node<'_>, name: &str) -> Result<(), String> {
+    if name.len() > 128
+        || !name.starts_with(|c: char| c == '_' || c.is_ascii_alphabetic())
+        || !name.bytes().all(|c| c == b'_' || c.is_ascii_alphanumeric())
+    {
+        return Err(error(
+            node,
+            "use a simple ASCII name of at most 128 characters",
+        ));
+    }
+    if crate::frontend::reserved(name) {
+        return Err(error(node, format!("rename `{name}`, reserved by Blasto")));
+    }
+    Ok(())
+}
+
+fn variable_name(source: &str, node: Node<'_>) -> Result<String, String> {
+    if node.kind() != "variable_name" {
+        return Err(error(node, "use a simple local variable"));
+    }
+    let name = source[node.byte_range()]
+        .strip_prefix('$')
+        .ok_or_else(|| error(node, "expected a variable"))?;
+    identifier(node, name)?;
+    if matches!(
+        name,
+        "this"
+            | "GLOBALS"
+            | "_GET"
+            | "_POST"
+            | "_COOKIE"
+            | "_FILES"
+            | "_SESSION"
+            | "_REQUEST"
+            | "_SERVER"
+            | "_ENV"
+    ) {
+        return Err(error(node, "special PHP variables are unsupported"));
+    }
+    Ok(name.to_owned())
+}
+
+pub(crate) fn variable(ctx: &Context<'_>, node: Node<'_>) -> Result<String, String> {
+    variable_name(ctx.source, node)
+}
+
+fn ty(source: &str, node: Node<'_>) -> Result<Ty, String> {
+    match &source[node.byte_range()] {
+        "int" => Ok(Ty::Int),
+        "bool" => Ok(Ty::Bool),
+        "string" => Ok(Ty::Str),
+        _ => Err(error(node, "use int, bool or string")),
+    }
+}
+
+fn signature(source: &str, node: Node<'_>, name: &str) -> Result<Signature, String> {
+    identifier(node, name)?;
+    if crate::import_expr::builtin(&name.to_ascii_lowercase()).is_some()
+        || matches!(
+            name.to_ascii_lowercase().as_str(),
+            "intdiv"
+                | "__halt_compiler"
+                | "die"
+                | "empty"
+                | "eval"
+                | "exit"
+                | "isset"
+                | "list"
+                | "unset"
+                | "array"
+                | "__class__"
+                | "__dir__"
+                | "__file__"
+                | "__function__"
+                | "__line__"
+                | "__method__"
+                | "__namespace__"
+                | "__trait__"
+        )
+    {
+        return Err(error(node, "reserved PHP function name"));
+    }
+    if children(node).len() != 4 {
+        return Err(error(
+            node,
+            "use a plain function with typed inputs and an explicit return type",
+        ));
+    }
+    let mut params = Vec::new();
+    let mut seen = HashSet::new();
+    for parameter in children(field(node, "parameters")?) {
+        if parameter.kind() != "simple_parameter" || children(parameter).len() != 2 {
+            return Err(error(
+                parameter,
+                "use a typed parameter passed by value without a default",
+            ));
+        }
+        let ty = ty(source, field(parameter, "type")?)?;
+        let var = variable_name(source, field(parameter, "name")?)?;
+        if !seen.insert(var.clone()) {
+            return Err(error(parameter, "duplicate parameter"));
+        }
+        if params.len() >= 32 {
+            return Err(error(parameter, "at most 32 parameters per function"));
+        }
+        params.push((var, ty));
+    }
+    Ok(Signature {
+        params,
+        result: ty(source, field(node, "return_type")?)?,
     })
 }
 
-struct Parser<'a> {
-    rest: &'a str,
-    params: HashSet<&'a str>,
-    terms: usize,
+fn definition(
+    source: &str,
+    signatures: &HashMap<String, Signature>,
+    node: Node<'_>,
+    name: &str,
+) -> Result<Definition, String> {
+    let sig = &signatures[name];
+    let mut ctx = Context {
+        source,
+        vars: sig.params.iter().cloned().collect(),
+        signatures,
+        calls: Vec::new(),
+        terms: 0,
+    };
+    let body = crate::import_stmt::body(&mut ctx, field(node, "body")?, sig.result)?;
+    let params = sig
+        .params
+        .iter()
+        .map(|(n, t)| format!("{n}: {t}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let body = body
+        .lines()
+        .map(|line| format!("    {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    Ok(Definition {
+        source: format!("fn {name}({params}) -> {} !pure {{\n{body}\n}}", sig.result),
+        calls: ctx.calls,
+    })
 }
 
-fn name_char(c: char) -> bool {
-    c == '_' || c.is_ascii_alphanumeric()
-}
-
-impl<'a> Parser<'a> {
-    fn skip(&mut self) {
-        loop {
-            self.rest = self.rest.trim_start_matches([' ', '\t', '\n']);
-            if !self.rest.starts_with("//") {
-                break;
-            }
-            self.rest = self.rest.trim_start_matches(|c| c != '\n');
-        }
+pub(crate) fn lower(source: &str, root: Node<'_>) -> Result<Vec<Function>, String> {
+    if let Some((before, _)) = source.split_once("?>") {
+        return Err(format!(
+            "PHP line {}: closing tags are unsupported",
+            before.matches('\n').count() + 1
+        ));
     }
-
-    fn take(&mut self, token: &str) -> bool {
-        self.skip();
-        let Some(tail) = self.rest.strip_prefix(token) else {
-            return false;
-        };
-        if token.ends_with(name_char) && tail.starts_with(name_char) {
-            return false;
-        }
-        self.rest = tail;
-        true
-    }
-
-    fn expect(&mut self, token: &str) -> Parsed<()> {
-        if self.take(token) {
-            Ok(())
-        } else {
-            Err(format!("unsupported syntax, expected `{token}`"))
-        }
-    }
-
-    // Read immediately after '$' so whitespace cannot splice a variable name.
-    fn name(&mut self) -> Parsed<&'a str> {
-        if !self
-            .rest
-            .starts_with(|c: char| c == '_' || c.is_ascii_alphabetic())
-        {
-            return Err("expected a simple ASCII identifier".into());
-        }
-        let tail = self.rest.trim_start_matches(name_char);
-        let name = &self.rest[..self.rest.len() - tail.len()];
-        let ty = name.strip_prefix("checked_").unwrap_or(name);
-        if matches!(
-            name,
-            "fn" | "let" | "str" | "print" | "main" | "bool" | "if" | "else" | "true" | "false"
-        ) || matches!(
-            ty,
-            "i8" | "i16" | "i32" | "i64" | "u8" | "u16" | "u32" | "u64"
-        ) {
-            return Err(format!("rename `{name}`, reserved by Blasto"));
-        }
-        self.rest = tail;
-        Ok(name)
-    }
-
-    fn function(&mut self) -> Parsed<String> {
-        if let Some(tail) = self.rest.strip_prefix("<?php") {
-            if !tail.starts_with([' ', '\n', '\t']) {
-                return Err("expected whitespace after `<?php`".into());
-            }
-            self.rest = tail;
-        }
-        if self.take("declare") {
-            for token in ["(", "strict_types", "=", "1", ")", ";"] {
-                self.expect(token)?;
-            }
-        }
-        self.expect("function")?;
-        self.skip();
-        let name = self.name()?;
-        self.expect("(")?;
-        let mut args = Vec::new();
-        if !self.take(")") {
-            loop {
-                self.expect("int")?;
-                self.expect("$")?;
-                let arg = self.name()?;
-                if matches!(
-                    arg,
-                    "this"
-                        | "GLOBALS"
-                        | "_GET"
-                        | "_POST"
-                        | "_COOKIE"
-                        | "_FILES"
-                        | "_SESSION"
-                        | "_REQUEST"
-                        | "_SERVER"
-                        | "_ENV"
-                ) {
-                    return Err(format!("special PHP variable `${arg}` is unsupported"));
+    let mut seen = HashSet::new();
+    let mut declarations = Vec::new();
+    let mut signatures = HashMap::new();
+    let mut strict = false;
+    for node in children(root) {
+        match node.kind() {
+            "php_tag"
+                if node.start_byte() == 0
+                    && &source[node.byte_range()] == "<?php"
+                    && source[node.end_byte()..].starts_with([' ', '\t', '\n']) => {}
+            "declare_statement" if !strict && declarations.is_empty() => {
+                let text = source[node.byte_range()]
+                    .split_ascii_whitespace()
+                    .collect::<String>();
+                if text != "declare(strict_types=1);" {
+                    return Err(error(node, "only declare(strict_types=1) is supported"));
                 }
-                if !self.params.insert(arg) {
-                    return Err(format!("duplicate parameter `${arg}`"));
+                strict = true;
+            }
+            "function_definition" => {
+                if declarations.len() >= 128 {
+                    return Err(error(node, "import at most 128 functions at a time"));
                 }
-                args.push(format!("{arg}: i64"));
-                if self.take(")") {
-                    break;
+                let name = source[field(node, "name")?.byte_range()].to_owned();
+                if !seen.insert(name.to_ascii_lowercase()) {
+                    return Err(error(node, "duplicate PHP function name, ignoring case"));
                 }
-                self.expect(",")?;
+                let problem = match signature(source, node, &name) {
+                    Ok(sig) => {
+                        signatures.insert(name.clone(), sig);
+                        None
+                    }
+                    Err(e) => Some(e),
+                };
+                declarations.push((name, node, problem));
+            }
+            _ => {
+                return Err(error(
+                    node,
+                    format!("expected named functions only, found {}", node.kind()),
+                ))
             }
         }
-        for token in [":", "int", "{", "return"] {
-            self.expect(token)?;
-        }
-        let body = self.expression(0)?;
-        self.expect(";")?;
-        self.expect("}")?;
-        self.skip();
-        if !self.rest.is_empty() {
-            return Err("unexpected content after the function, import one function only".into());
-        }
-        let args = args.join(", ");
-        Ok(format!(
-            "fn {name}({args}) -> i64 !pure {{\n    {body}\n}}\n\nfn main() {{}}\n"
-        ))
     }
-
-    // Both languages give * higher precedence than + and -. Keep their order
-    // and explicit parentheses, and group each lowered intdiv call as one atom.
-    fn expression(&mut self, depth: usize) -> Parsed<String> {
-        let mut text = self.atom(depth)?;
-        loop {
-            self.skip();
-            if self.rest.starts_with('/') {
-                return Err("PHP / can produce a float, use intdiv for integer division".into());
-            }
-            let Some(op @ ('+' | '-' | '*')) = self.rest.chars().next() else {
-                return Ok(text);
+    if declarations.is_empty() {
+        return Err(error(root, "no PHP functions found"));
+    }
+    Ok(declarations
+        .into_iter()
+        .map(|(name, node, problem)| {
+            let converted = match problem {
+                Some(e) => Err(e),
+                None => definition(source, &signatures, node, &name),
             };
-            self.rest = &self.rest[1..];
-            if self.rest.starts_with(op) {
-                return Err(format!("unsupported PHP operator `{op}{op}`"));
+            Function {
+                name,
+                line: node.start_position().row + 1,
+                converted,
             }
-            text.push_str(&format!(" {op} {}", self.atom(depth)?));
-        }
-    }
-
-    fn atom(&mut self, depth: usize) -> Parsed<String> {
-        self.skip();
-        self.terms += 1;
-        if depth > 64 || self.terms > 256 {
-            return Err("expression exceeds Blasto nesting or size limits".into());
-        }
-        if self.take("$") {
-            let name = self.name()?;
-            if !self.params.contains(name) {
-                return Err(format!("undeclared parameter `${name}`"));
-            }
-            return Ok(name.into());
-        }
-        if self.rest.starts_with(|c: char| c.is_ascii_digit()) {
-            let tail = self.rest.trim_start_matches(|c: char| c.is_ascii_digit());
-            let digits = &self.rest[..self.rest.len() - tail.len()];
-            if digits.len() > 1 && digits.starts_with('0') {
-                return Err("leading zeros can denote octal, use decimal integers".into());
-            }
-            if digits.parse::<i64>().is_err() {
-                return Err("integer literal exceeds signed 64-bit range".into());
-            }
-            self.rest = tail;
-            return Ok(digits.into());
-        }
-        if self.take("(") {
-            let inner = self.expression(depth + 1)?;
-            self.expect(")")?;
-            return Ok(format!("({inner})"));
-        }
-        if self.rest.starts_with("--") || self.rest.starts_with("++") {
-            return Err("increment and decrement are unsupported".into());
-        }
-        if self.take("-") {
-            return Ok(format!("-{}", self.atom(depth + 1)?));
-        }
-        if self.take("+") {
-            return self.atom(depth + 1);
-        }
-        if self.take("intdiv") {
-            self.expect("(")?;
-            self.terms += 2; // Account for the generated argument parentheses.
-            let left = self.expression(depth + 2)?;
-            self.expect(",")?;
-            let right = self.expression(depth + 2)?;
-            self.expect(")")?;
-            return Ok(format!("(({left}) / ({right}))"));
-        }
-        Err("expected a parameter, decimal integer, parentheses or intdiv".into())
-    }
+        })
+        .collect())
 }
-
 #[cfg(test)]
 mod tests {
-    use super::convert;
+    use crate::import::convert_php as convert;
 
     #[test]
     fn translates_the_isolated_pricing_function() {
@@ -278,13 +315,17 @@ mod tests {
     fn consumes_the_whole_file() {
         for php in [
             "function main():int{return 1;}",
+            "function Eval(int $a):int{return 1;}",
+            "function x(int $cost):int{return $cost\u{a0}+1;}",
+            "function x(int $cost):int{return $cost\u{200b}+1;}",
+            "function x():int{return 1;} // ??><b>hello</b>",
+            "function f():int{return 1;} function F():int{return 2;}",
+            "function f():int{return g();} function g():int{return f();}",
             "function f(int $bool):int{return $bool;}",
             "function f(int $_GET):int{return $_GET;}",
             "function f(int $x,int $x):int{return $x;}",
             "function f(int $ x):int{return $x;}",
             "function f(float $x):int{return 1;}",
-            "function f():int{$x=1;return $x;}",
-            "function f():int{return 1;} function g():int{return 2;}",
             "function f():int{return 1;} echo 2;",
             "declare(strict_types=0);function f():int{return 1;}",
             "functionf():int{return 1;}",

@@ -20,6 +20,10 @@ cd blasto-sdk-0.4.0-linux-x64
 ./bin/blasto doctor
 ```
 
+## Build the kit from source
+
+Maintainers building the kit locally need Python 3.11+, Rust 1.88.0 on x64 GNU/Linux, the `x86_64-unknown-linux-musl` and `wasm32-wasip1` targets, and `musl-gcc` (Ubuntu package `musl-tools`). Run `python3 packaging/sdk/build.py` from the repository root without credentials. The script fetches the locked compiler and HTTP dependencies before building both offline. The extracted kit needs no Cargo cache.
+
 ## Try a build offline
 
 Try a group of three guests with four seats left. The program prints `Alex`. Change the group size to five and it prints `Waitlist`. Then check the web example and build the local server.

@@ -20,7 +20,8 @@ def git(*args):
 
 
 def candidate(version, commit):
-    package = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]
+    manifest = tomllib.loads((ROOT / "Cargo.toml").read_text())
+    package = manifest["package"]
     if not re.fullmatch(VERSION, version) or version != package["version"]:
         raise SystemExit("Expected the numeric release version from Cargo.toml.")
     if commit != git("rev-parse", "HEAD"):
@@ -43,7 +44,7 @@ def candidate(version, commit):
     if version == previous:
         # A docs-only change or the formula commit itself must not republish a version.
         if git("diff", "--name-only", pinned, commit, "--", "Cargo.toml", "Cargo.lock",
-               "src", ":(glob)examples/*.blasto", "build.rs", ".cargo", "LICENSE"):
+               "src", ":(glob)examples/*.blasto", "build.rs", ".cargo", "LICENSE", "THIRD_PARTY_NOTICES.txt"):
             raise SystemExit("The pinned compiler differs. Bump the release version first.")
         commit = pinned
 
@@ -58,6 +59,13 @@ def candidate(version, commit):
         if digest != old_digest:
             raise SystemExit("Existing Homebrew archive SHA-256 mismatch.")
         return formula
+    # Keep existing pins immutable. New releases can build from an empty Cargo cache.
+    fetch = '    system "cargo", "fetch", "--locked"'
+    install = '    system "cargo", "install", *std_cargo_args, "--offline"'
+    if manifest.get("dependencies") and fetch not in formula:
+        if formula.count(install) != 1:
+            raise SystemExit("Expected one offline Cargo install in the source formula.")
+        formula = formula.replace(install, f"{fetch}\n{install}")
     # A formula revision only applies to the previous upstream version.
     formula = re.sub(r"^  revision [0-9]+\n", "", formula, flags=re.MULTILINE)
     return (formula.replace(f'  version "{previous}"', f'  version "{version}"')

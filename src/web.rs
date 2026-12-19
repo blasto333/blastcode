@@ -109,7 +109,7 @@ impl Route {
             .collect::<Vec<_>>()
             .join(",");
         let encode = if self.result == "str" {
-            "crate::quoted(value)"
+            "crate::quoted(&value)"
         } else {
             "value.to_string()"
         };

@@ -61,6 +61,7 @@ jobs:
         name: Build the compiler with native and WASI support
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo fetch --locked
           cargo build --release --locked --offline
       - id: tests
         name: Run both targets without a model

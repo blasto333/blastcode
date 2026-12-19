@@ -3,7 +3,7 @@
 Soup costs $4 and the menu has three prices. Run the [menu example](lists.blasto) from a checkout with the fixed-list preview. It needs Rust 1.88 or newer and a native linker.
 
 ```sh
-cargo build --release --locked --offline
+cargo build --release --locked
 target/release/blasto examples/lists.blasto
 ```
 

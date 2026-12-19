@@ -26,6 +26,16 @@ target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-repl
 
 Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggested multiplying the price and quantity. Blasto checks its saved answer on both targets. The original stays unchanged.
 
+## PHP imports and the homepage after 0.4.0
+
+[The PHP adapter](src/import_php.rs) uses the maintained Tree-sitter PHP grammar. The [shared import driver](src/import.rs) handles the input limit, syntax errors, function selection, dependencies, cycles and final compiler check. `--list` gives an estimate. Only a successful conversion produces checked source. We do not execute PHP during either operation.
+
+- [PHP comparison tests](tests/import-php.py) use a pinned 64-bit PHP 8.4 image without network access. They compare results with generated native and WASI programs. These cover tickets, branches, local values, helper calls and JSON escaping including emoji, slashes and control characters. They also check that unknown calls, flags, mixed arrays, coercions and unsupported dependencies cannot produce a partial file.
+- The checked-in [library names](src/builtins.rs) map to [small Rust implementations](src/builtins.rs.template). No arbitrary crate may be selected by name. Ordinary programs can still borrow text. A program using the new text functions uses owned strings. This makes returning generated text safe, but copying large strings can cost time and memory. Join, JSON and HTML output have a 1 MiB limit per operation. This does not prevent all memory exhaustion. Measure it before recommending these functions for large inputs.
+- [The homepage](website/home.blasto) renders to static HTML at build time. CI compares it byte for byte with a WASI render. The demo worker, scripts and styles stay separate. Keep the contact and documentation pages static for now. New HTML requires reviewed markup, escaped text and fixed link destinations.
+- The first compiler build needs a C compiler and downloads locked dependencies. Future Cargo releases verify the package without credentials, compare the rebuilt archive checksum and avoid executing dependency build scripts in the upload step. The [notices check](packaging/notices.py) covers the compiler lockfile. Use `blasto --licenses` to read the notices. SDK, Homebrew, Docker and CI fetch dependencies before their offline compilation step. The shipped 0.4.0 formula stays pinned.
+- Check the release binary’s help for `--list`. The installed 0.4.0 CLI still accepts only one integer function. There is no package release for this development work.
+
 ## Language work after 0.4.0
 
 Run [the lunch example](examples/order.blasto) from a current checkout. The prices add up to 9. The example in the comment runs only when explicitly selected with `test --doc`. Static analysis also finds the ordinary test and the call from `main`. The development binary still reports 0.4.0. Check for `explore` in the help before using these features.

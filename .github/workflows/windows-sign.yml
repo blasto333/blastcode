@@ -68,7 +68,7 @@ jobs:
             tag="$GITHUB_SHA"
           fi
           git merge-base --is-ancestor "$tag" HEAD
-          git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock LICENSE src examples packaging/windows/Blasto.wxs
+          git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock LICENSE THIRD_PARTY_NOTICES.txt src examples packaging/windows/Blasto.wxs
           git worktree add --detach release-source "$tag"
           echo "Building $tag at $(git -C release-source rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$TEST_ONLY" == true ]]; then
@@ -76,8 +76,9 @@ jobs:
           fi
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cd release-source
-          cargo test --locked
-          cargo build --release --locked
+          cargo fetch --locked
+          cargo test --locked --offline
+          cargo build --release --locked --offline
       - name: Check the compiler before signing
         id: check
         run: |

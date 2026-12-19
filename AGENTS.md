@@ -34,6 +34,7 @@ Record implementation choices, verification and remaining work in [REVIEW.md](RE
 
 - Keep the goals short and accessible. Put technical decisions, remaining work and acceptance tests in the plan.
 - Distinguish released features from source-only previews and proposals. Check each registry separately before changing installation commands or version labels. Label performance goals separately from measurements.
+- Edit `website/home.blasto` for homepage changes. Run `node website/build-docs.mjs` to regenerate `website/public/index.html`. Keep untrusted content out of raw markup and use `html.escape` for plain text.
 - Keep CLI help, examples, website copy buttons and generated demos consistent. Run the documented examples, check links, and test changed pages on mobile and desktop. Follow `website/README.md` to regenerate and verify the WebAssembly demos.
 - Edit `docs/language/` for new syntax, flags, diagnostics or agent behavior. Keep `///` descriptions and tests with the functions they describe. Pair every fenced Blasto program with exact output. Rebuild and test the reference and the agent files with `node website/build-docs.mjs` and `node website/test-docs.mjs` after building the release CLI and installing the WASI target. Never hand-edit generated docs.
 - When changing `@GET` routes, run `node tests/serve.mjs target/release/blasto`. When changing the SDK, run the [SDK build and extraction checks](.github/workflows/sdk.yml). Keep the host CLI and the optional offline kit distinct.

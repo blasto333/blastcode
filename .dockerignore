@@ -8,3 +8,4 @@
 !src/*.template
 !examples/hello.blasto
 !LICENSE
+!THIRD_PARTY_NOTICES.txt

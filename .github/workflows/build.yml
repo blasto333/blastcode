@@ -44,11 +44,14 @@ jobs:
       - name: Check and build
         run: |
           cargo fmt --all -- --check
-          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template
-          cargo clippy --all-targets --locked -- -D warnings
-          cargo test --locked
+          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template src/builtins.rs.template
+          cargo fetch --locked
+          python packaging/notices.py
+          python packaging/homebrew/test-source.py
+          cargo clippy --all-targets --locked --offline -- -D warnings
+          cargo test --locked --offline
           cargo package --locked --offline
-          cargo build --release --locked
+          cargo build --release --locked --offline
       - name: Verify native CLI and offline npm installation
         run: |
           "$CLI" run examples/hello.blasto | tr -d '\r' | grep -Fx 'Hello, Blasto!'
@@ -65,7 +68,9 @@ jobs:
         run: python3 .github/scripts/repair-example.py ci examples
       - name: Compare PHP, native Blasto and WebAssembly pricing results
         if: runner.os == 'Linux'
-        run: python3 examples/migration/compare.py --docker-php --blasto "$CLI"
+        run: |
+          python3 examples/migration/compare.py --docker-php --blasto "$CLI"
+          python3 tests/import-php.py --docker-php --blasto "$CLI"
       - name: Check coverage, small inputs and a saved repair on native and WASI builds
         if: runner.os == 'Linux'
         run: |
