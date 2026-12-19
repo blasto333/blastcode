@@ -63,6 +63,21 @@ fn main() {
 
 ## Text functions
 
+**Source preview after 0.4.0.** Count the letters in `"Café"` and you get four. Storing that word takes five bytes in UTF-8. Use `text.chars` to count Unicode scalar values and `text.bytes` to count bytes.
+
+```blasto
+fn main() {
+    let word = "Café";
+    print(text.chars(word));
+    print(text.bytes(word))
+}
+```
+
+```output
+4
+5
+```
+
 To turn `"Jo"` into `"JO"`, use `text.upper(name)`. For `"jo"`, use `text.lower(name)`. These functions change the letters A through Z and leave accented letters alone. Use `text.trim(name)` to remove spaces at either end.
 
 A call such as `name.upper()` looks for a separate function in a namespace. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.

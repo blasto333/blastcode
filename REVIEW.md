@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Preview character counts, byte counts and repeated text
+
+Source preview after 0.4.0. A model used `note.chars().count()` for a postcard and `stripe.repeat(3)` for a flyer. Blasto now [suggests the library calls](docs/language/cli.md#preview-a-compiler-suggestion) on a copy. It also recognizes `note.bytes().count()`. The two counts differ for accented text. A receiver must be a plain name. Repetition needs a decimal literal. No edits to tests, declared helpers, comments or string contents. The entire copy must still pass checking.
+
+These were known mistakes in an exploratory run with a four-example guide. Keep all original scores. Both corrected programs passed five inputs apiece on Linux and WASI. Five separate checks per target covered empty text, accented letters, an emoji and spaces. A suggestion can still produce the wrong behavior. The developer chooses whether to use it.
+
 ## Test everyday programs with one guide per skill
 
 We froze the compiler and guides for [32 reading and 32 writing tasks](benchmarks/open-model/MIXED.md). Reading went from 13 exact answers to 17 with named inputs and the reading guide. The short writing guide took complete first replies from 10 to 18 and used about 74% fewer input tokens. One compiler pass brought that to 19. LoRA got 19 reading questions and 15 writing requests right. Keep it optional. Both skills are below the goal of 26 per set.
