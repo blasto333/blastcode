@@ -1,0 +1,112 @@
+// Offline end-to-end checks. Only the test harness runs, never the application's main.
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
+
+const cli = resolve(process.argv[2])
+const command = promisify(execFile)
+const cwd = mkdtempSync(join(tmpdir(), 'blasto explore-'))
+const main = 'fn main(input: u8) { print(input) }'
+const rule = 'fn check(n: u8) -> bool !pure { n < 3 }\ntest check(2) == true\n' + main
+const left = 'fn check(a:u8,b:u8)->u8 !pure { a + b }\ntest check(2, 0) == 2\n' + main
+const right = 'fn check(kids: u8, // comment\n staff: u8) -> u8 !pure { kids }\n' + main + ' // EOF'
+const preview = ['first.blasto', '--function', 'check']
+const compare = ['--against', 'second.blasto']
+const targets = ['native', 'wasm32-wasip1']
+
+async function run({ a = rule, b, extra = [], args = preview, failure, issue, text = false, shim = false } = {}) {
+  const first = join(cwd, 'first.blasto'), second = join(cwd, 'second.blasto')
+  writeFileSync(first, a)
+  writeFileSync(second, b ?? '')
+  const env = { ...process.env }
+  if (shim) env.PATH = cwd + ':' + env.PATH
+  const flags = ['explore', ...args, ...(b === undefined ? [] : compare), ...extra]
+  if (!text) flags.push('--json')
+  const out = await command(cli, flags, { cwd, env, timeout: 30000 }).catch(e => e)
+  assert.equal(out.code ?? 0, failure || issue ? 1 : 0, out.stderr + out.stdout)
+  assert.equal(out.stderr, '')
+  assert.equal(readFileSync(first, 'utf8'), failure === 'stale' ? a + '// edited' : a)
+  assert.equal(readFileSync(second, 'utf8'), b ?? '')
+  if (text) return out.stdout
+  const data = JSON.parse(out.stdout)
+  assert.equal(data.ok, !failure && !issue, out.stdout)
+  if (failure) {
+    assert.equal(data.code, failure, out.stdout)
+    assert.equal(data.example, undefined)
+  } else if (issue) assert.equal(data.status, issue, out.stdout)
+  return data
+}
+
+try {
+  const found = await run({ issue: 'counterexample' })
+  assert.deepEqual(found, {
+    schema: 1, ok: false, status: 'counterexample', function: 'check', max: 5,
+    cases: 6, tests: 1, against_tests: null, targets,
+    example: { inputs: [3], call: 'check(3)', result: 'false', against_result: null, test: 'test check(3) == true' }
+  })
+  const pass = await run({ extra: ['--max', '2'] })
+  assert.equal(pass.status, 'no_counterexample')
+  assert.equal(pass.example, null)
+  assert.equal(pass.cases, 3)
+  assert.match(await run({ extra: ['--max', '0'], text: true }), /does not prove correctness/)
+
+  const different = { a: left, b: right, issue: 'disagreement' }
+  assert.deepEqual(await run(different), {
+    schema: 1, ok: false, status: 'disagreement', function: 'check', max: 5,
+    cases: 36, tests: 1, against_tests: 0, targets,
+    example: { inputs: [0, 1], call: 'check(0, 1)', result: '1', against_result: '0', test: 'test check(0, 1) == ?' }
+  })
+  const question = await run({ ...different, text: true })
+  assert.match(question, /Which answer is right\?\r?\ntest check\(0, 1\) == \?/)
+  assert.match(question, /first file passed 1 existing test/)
+  assert.match(question, /second file has 0 existing tests/)
+  const same = await run({ a: left, b: left.replace('a + b', 'b + a'), extra: ['--max', '15'] })
+  assert.equal(same.status, 'no_difference')
+  assert.equal(same.cases, 256)
+  assert.equal(same.example, null)
+
+  // The smallest sum beats lexicographic order. Equal sums choose the smaller first input.
+  const pair = body => 'fn check(x:u8,y:u8)->bool !pure { ' + body + ' }\n' + main
+  assert.deepEqual((await run({ a: pair('x == y'), issue: 'counterexample' })).example.inputs, [0, 1])
+  assert.deepEqual((await run({ a: pair('if x == 0 { y < 2 } else { false }'), b: pair('true'),
+    issue: 'disagreement' })).example.inputs, [1, 0])
+  const large = 'fn check(n:u64)->u64 !pure { 18446744073709551615 } ' + main
+  assert.equal((await run({ a: large, b: large.replace('18446744073709551615', 'n'), issue: 'disagreement' }))
+    .example.result, '18446744073709551615')
+  const signed = 'fn check(n:u8)->i8 !pure { -1 } ' + main
+  assert.equal((await run({ a: signed, b: signed.replace('-1', '0'), issue: 'disagreement' })).example.result, '-1')
+
+  for (const extra of [['--max', '16'], ['--max', '-1'], ['--max', '+1'], ['--max', '1', '--max', '2'],
+    ['--against', 'file.php'], ['--model', 'demo'], ['--apply'], ['--configured']]) {
+    await run({ extra, failure: 'usage' })
+  }
+  for (const args of [['first.blasto'], ['--function', 'check']]) await run({ args, failure: 'usage' })
+  for (const a of [left, rule.replace('!pure', ''), rule.replace('u8', 'i8'), rule.replace('n: u8', ''),
+    rule.replace('n: u8', 'n:u8,b:u8,c:u8'), rule + ' fn check(n:u8)->bool !pure {true}']) {
+    await run({ a, failure: 'scope' })
+  }
+  await run({ args: ['first.blasto', '--function', 'check(0) == true'], failure: 'scope' })
+  await run({ a: left, b: right.replace('staff: u8', 'staff: u32'), failure: 'signature' })
+  await run({ a: left, b: right.replace('-> u8', '-> i8'), failure: 'signature' })
+  await run({ a: left.replace('== 2', '== 3'), b: right, failure: 'existing_tests' })
+  assert.equal((await run({ a: left, b: right + '\ntest check(1, 1) == 2', failure: 'existing_tests' }))
+    .file, 'second.blasto')
+  // A later crash invalidates an earlier counterexample.
+  await run({ a: rule.replace('n < 3', 'if n == 0 { false } else { 1 / (5 - n) == 0 }'), failure: 'runtime' })
+  assert.deepEqual(readdirSync(cwd).sort(), ['first.blasto', 'second.blasto'])
+  if (process.platform !== 'win32') {
+    // With --max 0, the real native value is true. Simulate a conflicting WASI result.
+    writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "0\\tfalse\\tfalse\\ttrue\\n"\n', { mode: 0o700 })
+    const one = { a: 'fn check(n:u8)->bool !pure {true} ' + main, extra: ['--max', '0'], shim: true }
+    await run({ ...one, failure: 'target_mismatch' })
+    // Simulate an external edit during the WASI run. Even matching results are stale.
+    writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "// edited" >> "${0%/*}/first.blasto"\nprintf "0\\ttrue\\ttrue\\ttrue\\n"\n')
+    await run({ ...one, failure: 'stale' })
+  }
+  console.log('Bounded search, disagreement ordering, unchanged files and error checks passed.')
+} finally {
+  rmSync(cwd, { recursive: true, force: true })
+}

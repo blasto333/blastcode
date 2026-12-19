@@ -1,0 +1,44 @@
+# Fix a compiler error
+
+Run `blasto check main.blasto` to check your file without running the program. Start with the first error, make one change and check again.
+
+The source preview after 0.4.0 adds a short hint and a link when Blasto recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
+
+## File extension
+
+Save the program as plain text with the lowercase extension `.blasto`. If your editor adds `.txt`, rename `main.blasto.txt` to `main.blasto`. Run `blasto check main.blasto` from the same folder.
+
+## Missing semicolon
+
+Look just before the reported position. A `let` statement always ends with `;`. Put a semicolon between two `print` statements too. The last `print` in `main` can omit it.
+
+```blasto
+fn main() {
+    let seats = 4;
+    print(seats)
+}
+```
+
+```output
+4
+```
+
+## Test equality
+
+Use one equals sign in `let seats = 4;` and two in `test 3 + 1 == 4`. Write tests outside functions. Run `blasto test main.blasto` to check the answers.
+
+## Missing expression
+
+`?body` marks unfinished code. Replace it with a value or calculation. For example, if a function needs to count every guest and guide, use `guests + guides` when both parameters have the same integer type.
+
+## Unknown name
+
+Check spelling and capitalization. The compiler can show `v_seats` for the value `seats` and `f_total` for the function `total`. Use the original names in your program. Declare a local value before using it. A helper function can appear anywhere in the file.
+
+## Type mismatch
+
+Compare the expected type with the one the compiler found. If a function expects a `u32` and you have a `u8` called `count`, pass `u32(count)`. A conversion fails if the value is outside the new type's range. See [checked conversions](language/syntax.md#checked-conversions).
+
+## Reading JSON
+
+Use `blasto check main.blasto --json`. A successful check still prints `{"ok":true}`. A recognized error adds two optional strings, `hint` and `docs`. Both come from a fixed list. Existing fields such as `file` and `message` can still include local paths and names. Use the exit status and `code` to decide how to handle errors. Hints may be absent, including when the underlying compiler uses different wording.

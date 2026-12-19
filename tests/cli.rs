@@ -159,6 +159,134 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
 }
 
 #[test]
+fn boolean_operators_short_circuit_and_preserve_test_boundaries() {
+    let work = Work::new();
+    let file = "logic.blasto";
+    let source = r#"fn enough(n: u8) -> bool !pure { 12 / n >= 3 }
+fn admit(n: u8, closed: bool) -> bool !pure {
+    if !closed && n != 0 && enough(n) { true } else { false }
+}
+test admit(0, false) == false
+test admit(3, false) == true
+test admit(3, true) == false
+test true || enough(0) == true
+test false && enough(0) == false
+test true || false && false == !false
+test (true || false) && false == false
+test !!true && 2 + 1 > 1 == false || (1 == 1)
+fn main() {
+    let allowed = 1 == 2 || 2 == 2 && true;
+    print(allowed);
+    print(!admit(0, false))
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&["run", file]), "true\ntrue\n");
+    assert_eq!(work.ok(&["test", file]), "8 passed, 0 failed\n");
+    let report = work.ok(&["test", file, "--release", "--coverage", "--json"]);
+    assert!(report.contains(r#""enough":1"#), "{report}");
+}
+
+#[test]
+fn logical_operators_require_booleans_even_on_skipped_branches() {
+    let work = Work::new();
+    let file = "logic.blasto";
+    for expr in ["!42", "!u8(1)", "1 && true", "true || 1", "false && \"x\""] {
+        fs::write(
+            work.0.join(file),
+            format!("fn main() {{\n    print({expr})\n}}"),
+        )
+        .unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        let message = String::from_utf8(result.stdout).unwrap();
+        assert!(!result.status.success(), "{expr}");
+        assert!(
+            message.contains(r#""code":"compile""#)
+                && message.contains(r#""line":2"#)
+                && message.contains("bool"),
+            "{expr}: {message}"
+        );
+    }
+}
+
+#[test]
+fn ranges_snapshot_their_endpoints_and_scope_each_iteration() {
+    let work = Work::new();
+    let file = "steps.blasto";
+    fs::write(work.0.join(file), include_str!("../examples/steps.blasto")).unwrap();
+    assert_eq!(work.ok(&[file, "--release"]), "6\n");
+    assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
+    let source = r#"fn main() {
+        let i = 8;
+        let mut end = 3;
+        let mut total = 0;
+        for i in 0..end {
+            end = 0;
+            let next = i + 1;
+            for j in 0..next {
+                total = total + j;
+            }
+            print(i)
+        }
+        for k in 3..3 { print(99) }
+        for k in 3..0 { print(99) }
+        print(total);
+        print(i)
+    }"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&[file]), "0\n1\n2\n4\n8\n");
+}
+
+#[test]
+fn range_type_and_binding_errors_point_to_the_statement() {
+    let work = Work::new();
+    for (statement, line) in [
+        ("for i in true..false {}", 2),
+        ("for i in \"a\"..\"b\" {}", 2),
+        ("for i in u8(1)..u16(2) {}", 2),
+        ("let n = 1;\nn = 2;", 3),
+        ("let mut n = 1;\nn = false;", 3),
+        ("let mut items = [1, 2];", 2),
+        ("let items = [1, 2];\nlet mut alias = items;", 3),
+        ("let mut items = if true { [1] } else { [2] };", 2),
+        ("count = 2;", 2),
+        ("missing = 2;", 2),
+        ("for i in 0..count {\ni = 2;\n}", 3),
+        ("for i in 0..count {}\nprint(i)", 3),
+        ("for i in 0..count {let n = i;}\nprint(n)", 3),
+        ("let mut x = 0;\nfor i in 0..count {let x = 0;\nx = i;}", 4),
+    ] {
+        let program = format!("fn main(count:u8) {{\n{statement}\n}}");
+        fs::write(work.0.join("bad.blasto"), program).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(!result.status.success(), "{statement}");
+        assert!(json.contains(r#""code":"compile""#), "{statement}: {json}");
+        assert!(
+            json.contains(&format!(r#""line":{line},"#)),
+            "{statement}: {json}"
+        );
+    }
+}
+
+#[test]
+fn mutable_values_can_hold_scalar_list_items() {
+    let work = Work::new();
+    let source = r#"fn main() {
+        let labels = ["first", "last"];
+        let mut name = labels[0];
+        let mut found = false;
+        for i in 0..len(labels) {
+            name = labels[i];
+            found = name == "last";
+        }
+        print(name);
+        print(found)
+    }"#;
+    fs::write(work.0.join("labels.blasto"), source).unwrap();
+    assert_eq!(work.ok(&["labels.blasto"]), "last\ntrue\n");
+}
+
+#[test]
 fn test_coverage_counts_calls_in_selected_branches_and_skips_main() {
     let work = Work::new();
     let file = "calls.blasto";
@@ -255,6 +383,266 @@ fn reports_source_lines_in_json() {
 }
 
 #[test]
+fn diff_checks_the_exact_repair_scope_without_showing_private_values() {
+    let work = Work::new();
+    let before = concat!(
+        "// π\r\n",
+        "fn seats(n: u8) -> u8 !pure { let staff = 1; n }\r\n",
+        "fn main() { print(\"secret-output\") }\r\n",
+        "test seats(3) == 4\r\n"
+    );
+    let after = before.replace("; n }", "; n + staff }");
+    let args = [
+        "diff",
+        "a.blasto",
+        "b.blasto",
+        "--only-body",
+        "seats",
+        "--json",
+    ];
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), &after).unwrap();
+    let json = work.ok(&args);
+    assert!(json.contains(r#""ok":true,"schema":"blasto.diff.v1","only_body":"seats""#));
+    assert!(json.contains(r#""source_changed":true,"api_changed":false"#));
+    assert!(json.contains(r#""name":"seats","kind":"changed","signature_changed":false,"get_changed":false,"body_changed":true"#));
+    assert!(
+        !json.contains("secret-output") && !json.contains("staff") && !json.contains("seats(3)")
+    );
+    for candidate in [
+        before.to_owned(),
+        after.replace("staff = 1", "staff = 2"),
+        after.replace("== 4", "== 3"),
+        after.replace("secret-output", "other"),
+        after.replace("fn seats", "@GET \"/seats\" fn seats"),
+        after.replace("!pure", ""),
+        after.replace("π", "x"),
+        after.replace("\r\n", "\n"),
+        after.replace("n + staff", "n + staff // comment\n"),
+    ] {
+        fs::write(work.0.join("b.blasto"), &candidate).unwrap();
+        let result = work.output(&args);
+        assert!(!result.status.success() && result.stderr.is_empty());
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(json.contains(r#""code":"scope""#), "{json}");
+        assert_eq!(
+            fs::read_to_string(work.0.join("b.blasto")).unwrap(),
+            candidate
+        );
+    }
+    assert_eq!(fs::read_to_string(work.0.join("a.blasto")).unwrap(), before);
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 2);
+}
+
+#[test]
+fn diff_reports_public_routes_limits_main_helpers_and_tests() {
+    let work = Work::new();
+    let before = concat!(
+        "@GET \"/seats\" (n <= 3) -> count\n",
+        "fn seats(n: u8) -> u8 !pure { let m = n; m }\n",
+        "@GET \"/old\" fn old() -> u8 !pure { 1 }\n",
+        "fn label(x: u8) -> u8 !pure { x }\n",
+        "fn main() { print(1) }\n",
+        "test seats(2) == 2\n"
+    );
+    let after = before
+        .replace("n <= 3", "n <= 5")
+        .replace("m = n", "m = n + 1")
+        .replace("/old", "/new")
+        .replace("fn old", "fn added")
+        .replace("label(x: u8) -> u8 !pure", "label(x: u16) -> u16")
+        .replace("print(1)", "print(2)")
+        .replace("== 2", "== 3");
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), &after).unwrap();
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    let json = work.ok(&args);
+    for expected in [
+        r#""api_changed":true,"get_added":["/new"],"get_removed":["/old"]"#,
+        r#""tests_changed":true,"tests_before":1,"tests_after":1"#,
+        r#""name":"seats","kind":"changed","signature_changed":false,"get_changed":true,"body_changed":true"#,
+        r#""name":"n","max":3"#,
+        r#""name":"n","max":5"#,
+        r#""name":"main","kind":"changed","signature_changed":false,"get_changed":false,"body_changed":true"#,
+        r#""signature":"fn label(x: u8) -> u8 !pure","pure":true"#,
+        r#""signature":"fn label(x: u16) -> u16","pure":false"#,
+    ] {
+        assert!(json.contains(expected), "{json}");
+    }
+    let text = work.ok(&args[..3]);
+    assert!(text.contains("Added GET /new") && text.contains("Removed GET /old"));
+    fs::write(work.0.join("b.blasto"), format!("// notes\n{before}")).unwrap();
+    let json = work.ok(&args);
+    assert!(json.contains(r#""source_changed":true,"api_changed":false"#));
+    assert!(json.contains(r#""tests_changed":false"#) && json.contains(r#""functions":[]"#));
+}
+
+#[test]
+fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
+    let work = Work::new();
+    let before = "/// test seats(3) == 4\nfn seats(n: u8) -> u8 { n + 1 }\nfn main() {}";
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    for (after, changed, count) in [
+        (format!("/// New explanation\n{before}"), false, 1),
+        (before.replace("== 4", "== 5"), true, 1),
+        (before.replace("/// test", "///test"), true, 0),
+        (before.replace("\nfn seats", "\n\nfn seats"), true, 0),
+    ] {
+        fs::write(work.0.join("b.blasto"), after).unwrap();
+        let json = work.ok(&args);
+        assert!(json.contains(r#""tests_changed":false"#));
+        assert!(
+            json.contains(&format!(
+                r#""doc_tests_changed":{changed},"doc_tests_before":1,"doc_tests_after":{count}"#
+            )),
+            "{json}"
+        );
+        assert!(!json.contains("seats(3)"));
+    }
+    assert!(work
+        .ok(&args[..3])
+        .contains("Documentation tests changed (1 before, 0 after)."));
+}
+
+#[test]
+fn diff_only_body_respects_the_file_limits_used_for_repairs() {
+    let work = Work::new();
+    for statements in ["let mut total = 0;", "let total = 0; for i in 0..2 {}"] {
+        let source = format!("fn lunch() -> u32 !pure {{ {statements} total }}\nfn main() {{}}");
+        fs::write(work.0.join("a.blasto"), &source).unwrap();
+        fs::write(
+            work.0.join("b.blasto"),
+            source.replace("total }", "total + 1 }"),
+        )
+        .unwrap();
+        let args = [
+            "diff",
+            "a.blasto",
+            "b.blasto",
+            "--only-body",
+            "lunch",
+            "--json",
+        ];
+        assert!(work.ok(&args[..3]).contains("Body changed"));
+        let result = work.output(&args);
+        assert!(!result.status.success());
+        assert!(String::from_utf8(result.stdout)
+            .unwrap()
+            .contains(r#""code":"scope""#));
+    }
+}
+
+#[test]
+fn diff_rejects_bad_options_and_reports_the_invalid_file() {
+    let work = Work::new();
+    fs::write(work.0.join("ok.blasto"), "fn main() {}").unwrap();
+    fs::write(work.0.join("bad.blasto"), "fn main() { print(missing) }").unwrap();
+    for args in [
+        vec!["ok.blasto"],
+        vec!["ok.blasto", "bad.txt"],
+        vec!["ok.blasto", "ok.blasto", "--apply"],
+        vec!["ok.blasto", "ok.blasto", "--only-body"],
+        vec!["ok.blasto", "ok.blasto", "--json"],
+    ] {
+        let out = work.output(&[&["diff", "--json"][..], &args].concat());
+        assert!(
+            !out.status.success()
+                && String::from_utf8_lossy(&out.stdout).contains(r#""code":"usage""#)
+        );
+    }
+    for pair in [["ok.blasto", "bad.blasto"], ["bad.blasto", "ok.blasto"]] {
+        let out = work.output(&["diff", pair[0], pair[1], "--json"]);
+        assert!(!out.status.success() && out.stderr.is_empty());
+        assert!(String::from_utf8_lossy(&out.stdout)
+            .contains(r#""code":"compile","file":"bad.blasto","line":1"#));
+    }
+}
+
+#[test]
+fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
+    let work = Work::new();
+    for (file, source, section) in [
+        ("secret.txt", "fn main() {}", "file-extension"),
+        (
+            "a.blasto",
+            "fn main(){let secret=1 print(secret)}",
+            "missing-semicolon",
+        ),
+        (
+            "a.blasto",
+            "fn main(){print(1) print(2)}",
+            "missing-semicolon",
+        ),
+        ("a.blasto", "test 1 = 1 fn main(){}", "test-equality"),
+        (
+            "a.blasto",
+            "fn f()->u8{let n=2\n n} fn main(){}",
+            "missing-semicolon",
+        ),
+        ("a.blasto", "fn main(){print(?body)}", "missing-expression"),
+        ("a.blasto", "fn main(){print(secret)}", "unknown-name"),
+        ("a.blasto", "fn main(){print(secret())}", "unknown-name"),
+        (
+            "a.blasto",
+            "fn secret()->u32{true} fn main(){}",
+            "type-mismatch",
+        ),
+    ] {
+        fs::write(work.0.join(file), source).unwrap();
+        let terminal = work.output(&["check", file]);
+        assert_eq!(terminal.status.code(), Some(1));
+        assert!(terminal.stdout.is_empty());
+        let text = String::from_utf8(terminal.stderr)
+            .unwrap()
+            .replace("\r\n", "\n");
+        let (_, help) = text.trim_end().split_once("\nHint: ").unwrap();
+        let (hint, docs) = help.split_once("\nDocs: ").unwrap();
+        assert!(!hint.is_empty() && !help.contains("secret"));
+        assert_eq!(
+            docs,
+            format!("https://github.com/blasto333/blasto/blob/main/docs/ERROR_HELP.md#{section}")
+        );
+        let machine = work.output(&["check", file, "--json"]);
+        assert_eq!(machine.status.code(), Some(1));
+        assert!(machine.stderr.is_empty());
+        let json = String::from_utf8(machine.stdout).unwrap();
+        assert!(
+            json.trim_end()
+                .ends_with(&format!(r#","hint":"{hint}","docs":"{docs}"}}"#)),
+            "{json}"
+        );
+        assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    }
+    let file = work.output(&["secret.txt"]);
+    assert!(String::from_utf8_lossy(&file.stderr).contains("#file-extension"));
+    fs::write(work.0.join("a.blasto"), "fn main(){}").unwrap();
+    assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
+}
+
+#[test]
+fn unrelated_errors_do_not_get_recovery_hints() {
+    let work = Work::new();
+    for source in [
+        "test 1 => 2 fn main(){}",
+        "test 1 fn main(){}",
+        "fn main(){let a=3.14;}",
+        "fn main(){print(1) printer(2)}",
+        "fn main(){print(?body_extra)}",
+        "fn main(){print(256)} fn f()->u8 {256}",
+    ] {
+        fs::write(work.0.join("bad.blasto"), source).unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        assert!(!result.status.success());
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(
+            !json.contains("\"hint\"") && !json.contains("\"docs\""),
+            "{json}"
+        );
+    }
+}
+
+#[test]
 fn emits_source_and_assembly_without_overwriting_input() {
     let work = Work::new();
     let program = include_str!("../examples/discount.blasto");
@@ -293,6 +681,66 @@ fn overflow_and_narrowing_fail_even_in_release() {
 }
 
 #[test]
+fn fixed_lists_support_checked_lookup_and_length() {
+    let work = Work::new();
+    let file = "lists.blasto";
+    let path = work.0.join(file);
+    fs::write(&path, include_str!("../examples/lists.blasto")).unwrap();
+    assert_eq!(work.ok(&[file]), "Soup\n4\n3\n");
+    assert_eq!(
+        work.ok(&["test", file, "--release"]),
+        "3 passed, 0 failed\n"
+    );
+
+    let source = r#"fn main(i: u32) {
+        let values = [4, 5, 6];
+        let alias = values;
+        print(-alias[i] + values[len(values) - 1]);
+        print([true, false][i + 1])
+    }"#;
+    fs::write(&path, source).unwrap();
+    assert_eq!(work.ok(&["run", file, "--", "0"]), "2\nfalse\n");
+    let failure = work.output(&["run", file, "--release", "--", "3"]);
+    assert!(!failure.status.success() && failure.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("list index out of bounds"));
+
+    // Existing helpers can still use this name.
+    fs::write(
+        &path,
+        "fn main() {print(len([7][0]))} fn len(n:u8)->u8 { n + 1 }",
+    )
+    .unwrap();
+    assert_eq!(work.ok(&[file]), "8\n");
+}
+
+#[test]
+fn fixed_lists_require_scalar_elements_and_u32_indices() {
+    let work = Work::new();
+    for statement in [
+        "let a = [true, 2];",
+        "let a = [u8(1), u32(1)];",
+        "let a = [1]; let b = [a, a];",
+        "print([1, 2][-1])",
+        "print([1, 2][u8(1)])",
+        "print(1[0])",
+        "print(len(1))",
+    ] {
+        fs::write(
+            work.0.join("bad.blasto"),
+            format!("fn main() {{\n{statement}\n}}"),
+        )
+        .unwrap();
+        let result = work.output(&["check", "bad.blasto", "--json"]);
+        let json = String::from_utf8(result.stdout).unwrap();
+        assert!(
+            !result.status.success() && json.contains(r#""code":"compile""#),
+            "{statement}: {json}"
+        );
+        assert!(json.contains(r#""line":2"#), "{json}");
+    }
+}
+
+#[test]
 fn discount_agrees_with_independent_integer_reference() {
     let work = Work::new();
     let source = include_str!("../examples/discount.blasto");
@@ -322,6 +770,105 @@ fn doctor_reports_a_missing_rust_compiler() {
         .unwrap();
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("rustc"));
+}
+
+#[test]
+fn worker_doctor_requires_a_target_and_explicit_source() {
+    let work = Work::new();
+    let target = "--target=cloudflare-workers";
+    for args in [
+        vec![target],
+        vec!["hello.blasto"],
+        vec![target, "hello.php"],
+        vec![target, "hello.blasto", "--release"],
+        vec![target, "hello.blasto", target],
+        vec!["--target=unknown", "hello.blasto"],
+        vec![target, "hello.blasto", "--json"],
+    ] {
+        let result = work.output(&[&["doctor", "--json"][..], &args].concat());
+        assert!(!result.status.success() && result.stderr.is_empty());
+        assert!(
+            String::from_utf8_lossy(&result.stdout).starts_with(r#"{"ok":false,"code":"usage""#)
+        );
+    }
+}
+
+#[test]
+fn worker_doctor_reports_source_and_toolchain_problems_without_a_build() {
+    let work = Work::new();
+    let check = |source: &str, code: &str, hint: &str| {
+        fs::write(work.0.join("app.blasto"), source).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .env("PATH", &work.0)
+            .args([
+                "doctor",
+                "--target=cloudflare-workers",
+                "app.blasto",
+                "--json",
+            ])
+            .output()
+            .unwrap();
+        let out = String::from_utf8_lossy(&result.stdout);
+        assert!(!result.status.success() && result.stderr.is_empty());
+        assert!(
+            out.starts_with(&format!(
+                r#"{{"ok":false,"code":"{code}","file":"app.blasto""#
+            )),
+            "{out}"
+        );
+        assert!(out.contains(hint), "{out}");
+        assert_eq!(
+            fs::read_to_string(work.0.join("app.blasto")).unwrap(),
+            source
+        );
+        assert!(!work.0.join("target").exists());
+    };
+    check("fn main() {}", "route", "no @GET routes");
+    check("import curl\nfn main() {}", "parse", "no package imports");
+    check(
+        r#"@POST "/" fn hello() -> str !pure { "hi" } fn main() {}"#,
+        "parse",
+        "@GET",
+    );
+    check(
+        r#"@GET "/" fn a(n: str) -> str !pure { n } fn main() {}"#,
+        "parse",
+        "query parameters",
+    );
+    check(
+        r#"@GET "/" fn a() -> bool !pure { true } fn main() {}"#,
+        "parse",
+        "handlers must return",
+    );
+    check(
+        r#"@GET "/" fn a() -> u8 { 1 } fn main() {}"#,
+        "parse",
+        "!pure",
+    );
+    let app = include_str!("../examples/web.blasto");
+    check(app, "toolchain", "rustc");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let compiler = work.0.join("rustc");
+        // Keep these checks deterministic on hosts with and without WASI.
+        for (version, hint) in [
+            ("1.87.0", "require Rust 1.88+"),
+            ("1.88.0", "rustup target add wasm32-wasip1"),
+        ] {
+            let mock = format!(
+                r#"#!/bin/sh
+[ "$RUSTUP_AUTO_INSTALL" = "0" ] || exit 1
+[ "$1" = "--version" ] || exit 1
+echo "rustc {version}"
+"#
+            );
+            fs::write(&compiler, mock).unwrap();
+            fs::set_permissions(&compiler, fs::Permissions::from_mode(0o700)).unwrap();
+            check(app, "toolchain", hint);
+        }
+    }
 }
 
 #[test]
@@ -387,6 +934,65 @@ fn doc_reads_the_default_file_without_running_the_program_or_tests() {
 }
 
 #[test]
+fn doc_examples_run_only_on_request_and_point_to_their_comments() {
+    let work = Work::new();
+    let file = "examples.blasto";
+    let source = r#"/// Each guest needs a seat.
+/// test seats(3, 1) == 4
+  /// test seats(1, 0) == 7
+fn seats(guests: u8, staff: u8) -> u8 { guests + staff }
+/// test greeting() == "Hello"
+@GET "/"
+fn greeting() -> str !pure { "Hello" }
+test seats(2, 1) == 3
+fn main() { print("main") }
+"#
+    .replace('\n', "\r\n");
+    fs::write(work.0.join(file), &source).unwrap();
+    assert_eq!(work.ok(&["run", file]), "main\n");
+    assert_eq!(work.ok(&["test", file]), "1 passed, 0 failed\n");
+    assert!(work.ok(&["doc", file]).contains("test seats(1, 0) == 7"));
+    let failed = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!failed.status.success() && failed.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(failed.stdout).unwrap().trim(),
+        r#"{"schema":1,"ok":false,"tests":3,"failures":[{"line":3,"expr":"seats(1, 0)","got":"1","want":"7"}]}"#
+    );
+    fs::write(work.0.join(file), source.replace("== 7", "== 1")).unwrap();
+    assert_eq!(work.ok(&["test", file, "--doc"]), "3 passed, 0 failed\n");
+    fs::write(work.0.join(file), source.replace("== 7", "== true")).unwrap();
+    let bad = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stdout)
+        .contains(r#""code":"compile","file":"examples.blasto","line":3"#));
+}
+
+#[test]
+fn doc_tests_require_explicit_local_opt_in() {
+    let work = Work::new();
+    let file = "sample.blasto";
+    fs::write(
+        work.0.join(file),
+        "/// test f() == 1\n\nfn f()->u8 {1}\nfn main(){} test f() == 1",
+    )
+    .unwrap();
+    let missing = work.output(&["test", file, "--doc", "--json"]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stdout).contains(r#""code":"no_tests""#));
+    for args in [
+        vec!["test", file, "--doc", "--doc"],
+        vec!["test", file, "--doc", "--isolate"],
+        vec!["fix", file, "--doc", "--configured"],
+        vec!["run", file, "--doc"],
+        vec!["doc", file, "--doc"],
+    ] {
+        let invalid = work.output(&args);
+        assert!(!invalid.status.success());
+        assert!(String::from_utf8_lossy(&invalid.stderr).contains("--doc"));
+    }
+}
+
+#[test]
 fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
     let work = Work::new();
     for snippet in [
@@ -405,6 +1011,142 @@ fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
     let bad_flag = work.output(&["doc", "--release", "--json"]);
     assert!(!bad_flag.status.success() && bad_flag.stderr.is_empty());
     assert!(String::from_utf8_lossy(&bad_flag.stdout).contains(r#""code":"usage""#));
+}
+
+#[test]
+fn openapi_checks_the_program_without_running_it_or_exporting_private_functions() {
+    let work = Work::new();
+    let src = work.0.join("src");
+    fs::create_dir(&src).unwrap();
+    fs::write(
+        src.join("main.blasto"),
+        concat!(
+            "/// Private details\nfn private()->u8 { 1 }\n",
+            "@GET \"/seats\" (extra <= 0)\nfn seats(extra:u8)->u8 !pure { extra }\n",
+            "test seats(0) == 1\nfn main() { print(\"private output\") }"
+        ),
+    )
+    .unwrap();
+    let spec = work.ok(&["doc", "--openapi"]);
+    assert!(spec.starts_with(r#"{"openapi":"3.1.0""#));
+    assert!(spec.contains(r#""operationId":"seats""#));
+    assert!(spec.contains(r#""maximum":0}"#) && spec.contains(r#""maximum":255}"#));
+    assert!(!spec.to_lowercase().contains("private") && !spec.contains("main"));
+    assert!(!work.0.join("target").exists());
+}
+
+#[test]
+fn openapi_refuses_unsupported_handlers_and_conflicting_options() {
+    let work = Work::new();
+    for (source, expected) in [
+        ("", "no @GET routes"),
+        (r#"@POST "/" fn hello()->u8 !pure { 1 }"#, "@GET"),
+        (
+            r#"@GET "/" fn f(n:u64)->u8 !pure { 1 }"#,
+            "GET query parameters",
+        ),
+        (
+            r#"@GET "/" fn f()->u64 !pure { 1 }"#,
+            "GET handlers must return",
+        ),
+        (r#"@GET "/" fn f()->u8 !pure { "bad" }"#, "mismatched types"),
+    ] {
+        fs::write(
+            work.0.join("web.blasto"),
+            format!("{source}\nfn main() {{}}"),
+        )
+        .unwrap();
+        let out = work.output(&["doc", "web.blasto", "--openapi"]);
+        assert!(!out.status.success() && out.stdout.is_empty());
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains(expected), "{error}");
+    }
+    for flags in [
+        &["doc", "--json", "--openapi"][..],
+        &["doc", "--openapi", "--json"],
+        &["doc", "--openapi", "--openapi"],
+        &["check", "--openapi"],
+    ] {
+        assert!(!work.output(flags).status.success());
+    }
+}
+
+#[test]
+fn affected_traces_both_test_sides_nested_calls_and_cycles_in_file_order() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("calls.blasto"),
+        concat!(
+            "test 0 == show(1)\n",
+            "fn show(n:u8)->u8 { let v = u8(count(n)); v }\n",
+            "fn other(seats:u8)->u8 { seats } // seats(1)\n",
+            "test other(2) == 2\n",
+            "fn seats(n:u8)->u8 { if n == 0 { 0 } else { count(n-1) } }\n",
+            "fn count(n:u8)->u8 { if n == 0 { 0 } else { seats(n-1) } }\n",
+            "fn main() { print(show(3)); print(show(4)) }\n",
+            "test seats(3) == count(1); test 1 == seats(0)\n",
+            "test if false { show(9) } else { 1 } == 1\n",
+            "test \"seats(1)\" == \"seats(1)\"\n",
+        ),
+    )
+    .unwrap();
+    let json = work.ok(&["doc", "calls.blasto", "--affected", "seats", "--json"]);
+    assert_eq!(
+        json.trim(),
+        concat!(
+            r#"{"ok":true,"schema":"blasto.affected.v1","function":"seats","line":5,"callers":["#,
+            r#"{"name":"show","line":2},{"name":"count","line":6},{"name":"main","line":7}],"tests":["#,
+            r#"{"number":1,"line":1},{"number":3,"line":8},{"number":4,"line":8},{"number":5,"line":9}]}"#,
+        )
+    );
+    let plain = work.ok(&["doc", "calls.blasto", "--affected", "seats"]);
+    assert!(plain.contains("Function show (line 2)") && plain.contains("Test 5 (line 9)"));
+    assert!(!plain.contains("other") && !plain.contains("Test 2"));
+}
+
+#[test]
+fn affected_distinguishes_unused_functions_from_invalid_input() {
+    let work = Work::new();
+    fs::create_dir(work.0.join("src")).unwrap();
+    let file = work.0.join("src/main.blasto");
+    fs::write(
+        &file,
+        r#"fn unused()->u8 { 2 } fn main() { print("unused()") }"#,
+    )
+    .unwrap();
+    let report = work.ok(&["doc", "--json", "--affected", "unused"]);
+    assert!(report.contains(r#""callers":[],"tests":[]"#));
+    for (args, code) in [
+        (&["doc", "--affected", "missing", "--json"][..], "function"),
+        (&["doc", "--affected", "--json"], "usage"),
+        (
+            &[
+                "doc",
+                "--affected",
+                "unused",
+                "--affected",
+                "main",
+                "--json",
+            ],
+            "usage",
+        ),
+        (
+            &["doc", "--affected", "unused", "--openapi", "--json"],
+            "usage",
+        ),
+    ] {
+        let out = work.output(args);
+        assert!(!out.status.success() && out.stderr.is_empty());
+        assert!(String::from_utf8_lossy(&out.stdout).contains(&format!(r#""code":"{code}""#)));
+    }
+    assert!(!work
+        .output(&["doc", "--openapi", "--affected", "unused"])
+        .status
+        .success());
+    fs::write(file, "fn unused()->u8 { true } fn main() {}").unwrap();
+    let invalid = work.output(&["doc", "--affected", "unused", "--json"]);
+    assert!(!invalid.status.success());
+    assert_eq!(invalid.stdout, work.output(&["check", "--json"]).stdout);
 }
 
 #[test]

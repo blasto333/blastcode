@@ -104,6 +104,17 @@ In a Linux or macOS shell, run the [hello program](#run-a-single-file) from the 
 docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:latest main.blasto
 ```
 
+## Add up a lunch order
+
+**Development checkout after 0.4.0.** The [lunch example](examples/order.blasto) adds a $4 sandwich, a $3 drink and a $2 cookie. It prints `9`. Build from [source](#install-from-source) and make sure `target/release/blasto --help` lists `explore`.
+
+```sh
+target/release/blasto examples/order.blasto
+target/release/blasto test examples/order.blasto --doc --coverage
+```
+
+The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list-of-prices). The second checks the example written above the function. You can also [find a small case where two fixes disagree](docs/EXPLORE.md), [see which tests use a function](docs/language/documentation.md) or [check what changed](docs/CHANGE_REVIEW.md). These checks work without AI.
+
 ## Build and inspect
 
 Use the same `main.blasto` with any installed compiler. Check for errors, build an optimized executable, or inspect the generated assembly.
@@ -118,14 +129,14 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-**The examples below use a 0.4.0 checkout.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+**This checkout includes work after 0.4.0.** Install the [development tools](#choose-your-development-tools) first. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
 target/release/blasto --version
 ```
 
-Expect `blasto 0.4.0`. On Windows use `target/release/blasto.exe`.
+The development build still reports `blasto 0.4.0`. For newer commands, check `target/release/blasto --help` too. On Windows use `target/release/blasto.exe`.
 
 ### Choose your development tools
 

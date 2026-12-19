@@ -188,6 +188,15 @@ try {
   assert.equal(readFileSync(path, 'utf8'), cart)
   assert.equal(readFileSync(join(cwd, 'quote.blasto'), 'utf8'), quote)
   const hosted = [...fix, ...remote('openai')]
+  // Loops and mutation need a different repair contract. Stop before a call,
+  // even when an unsupported statement occurs in another function.
+  for (const body of ['for i in 0..2 {}', 'let mut n = 1; n = n + 1;']) {
+    writeFileSync(path, cart.replace('price + quantity', body + ' price + quantity'))
+    run(hosted, { failure: 'scope' })
+    writeFileSync(join(cwd, 'quote.blasto'), quote + '\nfn extra()->u8 {' + body + ' 0 }')
+    run([...generate, ...remote('anthropic')], { failure: 'scope' })
+  }
+  writeFileSync(join(cwd, 'quote.blasto'), quote)
   checkArithmetic(path, hosted)
   writeFileSync(path, cart)
   run(hosted, { missing: 'OPENAI_API_KEY', failure: 'model' })

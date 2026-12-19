@@ -1,0 +1,28 @@
+// Check inferred types so aliases obey the same restrictions as literals.
+#[diagnostic::on_unimplemented(
+    message = "list items and mutable values must be integers, bool or str"
+)]
+trait BlastoItem: Copy {}
+impl BlastoItem for u8 {}
+impl BlastoItem for u16 {}
+impl BlastoItem for u32 {}
+impl BlastoItem for u64 {}
+impl BlastoItem for i8 {}
+impl BlastoItem for i16 {}
+impl BlastoItem for i32 {}
+impl BlastoItem for i64 {}
+impl BlastoItem for bool {}
+impl BlastoItem for &str {}
+
+fn blasto_mutable<T: BlastoItem>(value: T) -> T {
+    value
+}
+
+fn blasto_list<T: BlastoItem, const N: usize>(items: [T; N]) -> [T; N] {
+    items
+}
+
+fn blasto_at<T: BlastoItem, const N: usize>(items: &[T; N], index: u32) -> T {
+    let index = usize::try_from(index).expect("list index out of bounds");
+    *items.get(index).expect("list index out of bounds")
+}

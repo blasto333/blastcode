@@ -40,6 +40,13 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 
 **Current measurement.** The [benchmark](benchmarks/) compares one small calculation with handwritten Rust. It checks results and measures build time, program startup and repeated calculations separately. See the [review](REVIEW.md) for a first run. The larger search workload below remains a goal.
 
+## In development after 0.4.0
+
+- [Add three prices](examples/order.blasto) with a local list, a bounded integer range and an explicit mutable total. Conditions now support short-circuit boolean logic. These features work in native and WASI tests. Keep the current repair and generation restrictions on loops and mutable bindings.
+- [Run examples written above a function](docs/EXAMPLE_TESTS.md), [trace related tests and emit OpenAPI](docs/language/documentation.md), and [check Worker compatibility](docs/language/worker.md#check-before-building) before building. Related tests show possible paths. Coverage counts actual calls.
+- [Explore small inputs](docs/EXPLORE.md) for a false rule or two different answers. Keep the expected answer under human control. [Compare changes](docs/CHANGE_REVIEW.md) before opening a draft. The strict check permits one result expression.
+- [Explain common compiler errors](docs/ERROR_HELP.md) with a local hint and reference link. [Rehearse one incident](examples/alerts/README.md#follow-a-crash-to-a-draft) using an invented empty cart, a private queue and simulated GitHub responses. Keep the original app running throughout.
+
 ## The performance demonstration
 
 Give a coding agent one million product records and a fixed workload of search queries. Ask it to optimize the search function for offline use on a named laptop. Check the top ten results against a reference implementation, including ties, missing products and Unicode text. Keep the test corpus and benchmarks outside the model’s edit permissions.
@@ -81,7 +88,7 @@ Keep direct LLVM emission, a public package registry and additional language imp
 
 Give each common task one obvious spelling. Keep the same syntax in hand-written and AI-generated programs. Require explicit conversions between text and numbers, a real boolean for conditions and a clear boundary around changes to state. Avoid aliases, hidden variables, automatic truthiness and multiple ways to call the same function. A single file needs no namespace, trait or project setup.
 
-**Proposed order after 0.4.0.** These are design goals. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
+**Working order after 0.4.0.** The first step and parts of the agent interface are in development. Check the [syntax guide](docs/language/syntax.md) for what the compiler accepts today.
 
 1. Count a few orders with a range loop, a running total and a small list. Check empty ranges, bounds and overflow on native and WebAssembly. Add short-circuit boolean operations with familiar precedence.
 2. Group related functions under explicit namespaces. A cart total and an invoice total can share a name. Resolve each name at compile time. Reject ambiguous imports. Start without wildcard imports.

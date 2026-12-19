@@ -1,4 +1,5 @@
 //! Invoke rustc directly, without a shell, Cargo project or dependency downloads.
+use crate::error_help::Hint;
 use crate::frontend::{Diagnostic, Translation};
 use crate::Options;
 use std::fs;
@@ -50,6 +51,7 @@ pub struct Failure {
     line: Option<usize>,
     column: Option<usize>,
     message: String,
+    hint: Hint,
 }
 
 impl From<Diagnostic> for Failure {
@@ -59,6 +61,7 @@ impl From<Diagnostic> for Failure {
             line: Some(d.line),
             column: Some(d.column),
             message: d.message,
+            hint: d.hint,
         }
     }
 }
@@ -78,6 +81,7 @@ impl Failure {
             line: None,
             column: None,
             message: message.into(),
+            hint: Hint::None,
         }
     }
     pub fn io(message: &str) -> Self {
@@ -86,12 +90,13 @@ impl Failure {
     pub fn json(&self, path: &Path) -> String {
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(
-            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}}}"#,
+            r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}}}"#,
             self.code,
             quoted(&path.to_string_lossy()),
             num(self.line),
             num(self.column),
-            quoted(&self.message)
+            quoted(&self.message),
+            self.hint.suffix(true)
         )
     }
     pub fn display(&self, path: &Path) -> String {
@@ -102,7 +107,12 @@ impl Failure {
         if let Some(col) = self.column {
             location.push_str(&format!(":{col}"))
         }
-        format!("{location}: {}: {}", self.code, self.message)
+        format!(
+            "{location}: {}: {}{}",
+            self.code,
+            self.message,
+            self.hint.suffix(false)
+        )
     }
     fn compiler(stderr: &str, code: &Translation) -> Self {
         // rustc --error-format=short uses input.rs:LINE:COLUMN: error[...].
@@ -124,6 +134,7 @@ impl Failure {
                             .and_then(|i| code.lines.get(i).copied()),
                         column: None,
                         message: message.to_owned(),
+                        hint: Hint::compiler(message),
                     };
                 }
             }
@@ -133,6 +144,7 @@ impl Failure {
             line: None,
             column: None,
             message: stderr.trim().to_owned(),
+            hint: Hint::None,
         }
     }
 }
@@ -142,6 +154,7 @@ fn rustc_error(e: io::Error) -> Failure {
         code: "toolchain",
         line: None,
         column: None,
+        hint: Hint::None,
         message: format!(
             "cannot start rustc: {e}. Install Rust 1.88+ from https://rustup.rs and check PATH."
         ),
@@ -194,6 +207,10 @@ pub fn compile(
         return Ok(input);
     }
     let mut cmd = rustc_command()?;
+    if matches!(opt.emit, Emit::Worker) {
+        // Do not let a rustup proxy fetch a missing toolchain during a Worker check.
+        cmd.env("RUSTUP_AUTO_INSTALL", "0");
+    }
     let (emit, file) = match (&opt.emit, check) {
         (_, true) => ("metadata", "output.rmeta"),
         (Emit::Asm, _) => ("asm", "output.s"),
@@ -254,6 +271,47 @@ pub fn compile(
         ));
     }
     Ok(scratch.0.join(file))
+}
+
+// Probe the actual WASI target and linker with a built-in program. A listed
+// target alone does not tell us whether its libraries and linker are present.
+pub fn worker_tools(scratch: &Scratch, opt: &Options) -> Result<(), Failure> {
+    let result = rustc_command()?
+        .current_dir(&scratch.0)
+        .env("RUSTUP_AUTO_INSTALL", "0")
+        .arg("--version")
+        .output()
+        .map_err(rustc_error)?;
+    let version = String::from_utf8_lossy(&result.stdout);
+    let release = version.strip_prefix("rustc ").and_then(|s| {
+        let mut parts = s.split('.');
+        Some((
+            parts.next()?.parse::<u32>().ok()?,
+            parts.next()?.parse::<u32>().ok()?,
+        ))
+    });
+    if !result.status.success() || release.is_none_or(|v| v < (1, 88)) {
+        return Err(Failure::new(
+            "toolchain",
+            "Workers require Rust 1.88+. Check rustc --version and your active Rust toolchain.",
+        ));
+    }
+    let hello = crate::frontend::translate(crate::HELLO)?;
+    compile(scratch, &hello, opt, false).map_err(|error| {
+        let fix = if cfg!(feature = "bundled-sdk") {
+            "Reinstall the complete offline SDK."
+        } else {
+            "Run rustup target add wasm32-wasip1 for the active toolchain and check rust-lld."
+        };
+        Failure::new(
+            "toolchain",
+            format!(
+                "Cannot link a wasm32-wasip1 example. {fix} {}",
+                error.message
+            ),
+        )
+    })?;
+    Ok(())
 }
 
 pub fn doctor() -> Result<(), String> {

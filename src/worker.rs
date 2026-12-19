@@ -51,6 +51,44 @@ fn dispatch(code: &mut Translation, routes: &[Route]) {
     code.emit(1, "}");
 }
 
+fn routes_json(routes: &[Route]) -> String {
+    format!(
+        "[{}]",
+        routes.iter().map(Route::json).collect::<Vec<_>>().join(",")
+    )
+}
+
+pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
+    let source = fs::read_to_string(&opt.source)?;
+    let mut code = crate::frontend::translate_server(&source)?;
+    let routes = std::mem::take(&mut code.routes);
+    if routes.is_empty() {
+        return Err(Failure::new(
+            "route",
+            r#"no @GET routes found. Add @GET "/" above a helper marked !pure."#,
+        ));
+    }
+    dispatch(&mut code, &routes);
+    let scratch = Scratch::new(&std::env::temp_dir())?;
+    backend::worker_tools(&scratch, opt)?;
+    // Type-check the same dispatch as a real build. Never execute input code.
+    backend::compile(&scratch, &code, opt, true)?;
+    if opt.json {
+        println!(
+            r#"{{"ok":true,"schema":"blasto.doctor.v1","target":"cloudflare-workers","rust_target":"wasm32-wasip1","file":{},"routes":{}}}"#,
+            backend::quoted(&opt.source.to_string_lossy()),
+            routes_json(&routes)
+        );
+    } else {
+        println!("Cloudflare Workers check passed. Rust and wasm32-wasip1 are ready.");
+        for route in routes {
+            println!("GET {} calls {}", route.path, route.helper);
+        }
+        println!("Use blasto build with --emit=worker --release to build the Worker.");
+    }
+    Ok(std::process::ExitCode::SUCCESS)
+}
+
 pub fn compile(
     scratch: &Scratch,
     mut code: Translation,
@@ -59,10 +97,7 @@ pub fn compile(
     let routes = std::mem::take(&mut code.routes);
     dispatch(&mut code, &routes);
     let program = backend::compile(scratch, &code, opt, false)?;
-    let metadata = format!(
-        "[{}]",
-        routes.iter().map(Route::json).collect::<Vec<_>>().join(",")
-    );
+    let metadata = routes_json(&routes);
     let directory = scratch.0.join("worker");
     fs::create_dir(&directory)?;
     fs::rename(program, directory.join("program.wasm"))?;

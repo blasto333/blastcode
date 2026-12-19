@@ -44,6 +44,7 @@ jobs:
       - name: Check and build
         run: |
           cargo fmt --all -- --check
+          rustfmt --edition 2021 --check src/lists.rs.template src/ranges.rs.template
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
           cargo package --locked --offline
@@ -65,9 +66,11 @@ jobs:
       - name: Compare PHP, native Blasto and WebAssembly pricing results
         if: runner.os == 'Linux'
         run: python3 examples/migration/compare.py --docker-php --blasto "$CLI"
-      - name: Check helper coverage and replay a saved repair on native and WASI builds
+      - name: Check coverage, small inputs and a saved repair on native and WASI builds
         if: runner.os == 'Linux'
-        run: node tests/repair.mjs "$CLI"
+        run: |
+          node tests/repair.mjs "$CLI"
+          node tests/explore.mjs "$CLI"
       - name: Verify local and hosted adapters with simulated responses
         if: runner.os == 'Linux'
         run: |
@@ -108,6 +111,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           python3 examples/alerts/test-intake.py "$CLI"
+          # Isolated rehearsal with fake GitHub, loopback replies and cached HTTP crates.
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN" \
+            RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
+            python3 -I examples/alerts/test-pipeline.py "$CLI"
           python3 examples/browser-repair/test-browser-repair.py "$CLI"
       - name: Build and test website demos and language documentation
         if: runner.os == 'Linux'

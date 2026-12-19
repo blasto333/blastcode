@@ -19,15 +19,51 @@ fn main() {
 
 `fn` defines a function. The two inputs and the result after `->` are `u32`, a type for whole numbers starting at zero. `let` gives the result a name. `main` runs first.
 
-Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/docs/quickstart.md) for functions with typed arguments and tests. The examples here are checked against 0.4.0.
+Save each example separately. Use [Blasto 0.3.0 or later](https://blasto.dev/docs/quickstart.md) for functions with typed arguments and tests. Sections marked **after 0.4.0** need the latest [source checkout](https://github.com/blasto333/blasto). Build with `cargo build --release --locked` and use `target/release/blasto run main.blasto`.
 
 ## Declarations and statements
 
 - Write one `main` function per UTF-8 `.blasto` file. Use `fn main()` when it takes no inputs. Omit the result type and `!pure` on `main`.
 - `let count = 3;` sets a value the compiler can type automatically. End each `let` with a semicolon. You can reuse the name with a new `let`.
 - `print(count)` writes one value and a newline. Only `main` can print. Separate consecutive statements with semicolons. The final `print` can omit its semicolon.
-- Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. Empty lists are valid. Omit trailing commas.
+- Declare helper functions in any order. Give each parameter a unique name and a type. Supply arguments in order. A function can take no arguments. Omit trailing commas.
 - A helper can use `let` and must end with one result expression. Omit `return` and the final semicolon. Helpers cannot call `main`. The optional `!pure` marker follows the result type. Arithmetic can still fail in a marked helper.
+
+## Add up a list of prices
+
+**Source experiment after 0.4.0.** Three items cost $4, $5 and $6. Add each price to a running total. The result is $15.
+
+```blasto
+fn main() {
+    let prices = [4, 5, 6];
+    let mut total = 0;
+    for i in 0..len(prices) {
+        total = total + prices[i];
+    }
+    print(total)
+}
+```
+
+```output
+15
+```
+
+- `prices[0]` is the first price, 4. `len(prices)` is the number of prices, 3.
+- `0..3` visits positions 0, 1 and 2. It stops before 3.
+- `let mut` lets the total change. It goes from 0 to 4, then 9, then 15. Add another price inside the brackets and the same loop picks it up.
+
+### Fixed lists
+
+Each list holds 1 to 64 values of the same type. Use integers of the same type, strings or booleans. A file can use up to 1,024 items across all list literals. Lists stay local. Use `let` for them. Only individual numbers, strings and booleans can use `let mut`. You can read an item, but cannot assign to an item, nest lists or use a list as a function input or result.
+
+Positions and lengths use `u32`. Check `i < len(prices)` before using a position from outside the program. An invalid position stops the calculation even with `--release`. A helper named `len` overrides the built-in. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
+
+### Ranges and assignments
+
+- Both ends of a range must have the same integer type. Blasto reads them once, left to right. Equal or reversed ends give an empty range.
+- End assignments with `;` and keep the same type. Plain `let` names, parameters and the loop index are read-only. Names declared inside a loop stay inside it. A `!pure` helper can update its own locals.
+- A program run, individual test or web request has a shared limit of 1,000,000 iterations across all loops and helper calls. Loops can nest 16 levels deep. If a range would exceed the remaining limit, the calculation stops before that loop starts. A web handler returns HTTP 500. These limits apply only to loops.
+- Files with loops or mutable locals support tests and coverage. The current `fix`, `replay`, `generate` and live hotfix commands reject them.
 
 ## Names and strings
 
@@ -46,7 +82,7 @@ Shelf 2
 
 Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Literal line breaks inside quotes are invalid. Braces print as written.
 
-Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names.
+Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in` and `mut` have special meanings in loop and variable declarations.
 
 Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
@@ -134,7 +170,33 @@ Waitlist
 
 Use `==`, `!=`, `<`, `<=`, `>` or `>=` to compare values of the same type. Arithmetic comes first. Compare two values at a time. Strings compare in dictionary order by their UTF-8 bytes. For booleans, `false` comes before `true`. Printing a boolean uses lowercase text.
 
-Use `if n != 0` to test a number. Boolean arithmetic, `!`, `&&` and `||` are unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
+Use `if n != 0` to test a number. Boolean arithmetic is unavailable. `u8(fits)` gives 1 for true or 0 for false. A [web handler](https://blasto.dev/docs/web.md) can use booleans internally while keeping its route inputs and result within the supported types.
+
+## Combine conditions
+
+**Source experiment after 0.4.0.** We go to the park on a day off if it is dry. Change `raining` to `true` and the program prints `Home`.
+
+```blasto
+fn main() {
+    let raining = false;
+    let weekend = true;
+    let holiday = false;
+    let go_out = !raining && (weekend || holiday);
+    print(if go_out { "Park" } else { "Home" })
+}
+```
+
+```output
+Park
+```
+
+- `!raining` reverses the answer. It is true when the weather is dry.
+- `weekend || holiday` is true when either or both are true.
+- `&&` requires both dry weather and a day off.
+
+These operators require `bool` values. Blasto checks the left side first. A false left side skips the right side of `&&`. A true left side skips the right side of `||`. Both sides must still pass type checking.
+
+Use parentheses to group conditions. A list lookup comes first. Then come `!` and unary minus, arithmetic, comparisons, `&&` and finally `||`. To reverse a comparison, write `!(guests > seats)`.
 
 ## Tests in 0.4.0
 
@@ -163,25 +225,35 @@ Write `test left == right` outside functions. The semicolon is optional. Both va
 
 ## Compact grammar
 
-This grammar describes the source preview. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition.
+This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition.
 
 ```text
 file    = { main | helper | test }
-main    = "fn" "main" "(" [ param { "," param } ] ")" "{" { binding | print ";" } [ print ] "}"
+main    = "fn" "main" "(" [ param { "," param } ] ")" block
 route   = "@GET" path [ "(" name "<=" decimal ")" ] [ "->" identifier ]
 helper  = [ route ] "fn" name "(" [ param { "," param } ] ")" "->" type [ "!" "pure" ]
-          "{" { binding } expr "}"
+          "{" { statement } expr "}"
 param   = name ":" type
 type    = integer_type | "str" | "bool"
-binding = "let" name "=" expr ";"
+block   = "{" { binding | assign | range block | print ";" } [ print ] "}"
+statement = binding | assign | range "{" { statement } "}"
+range   = "for" name "in" expr ".." expr
+assign  = name "=" expr ";"
+binding = "let" [ "mut" ] name "=" expr ";"
 print   = "print" "(" expr ")"
 test    = "test" side "==" side [ ";" ]
-side    = sum [ other sum ]
-expr    = sum [ ("==" | other) sum ]
+side    = side_and { "||" side_and }
+side_and = side_cmp { "&&" side_cmp }
+side_cmp = sum [ other sum ]
+expr    = and { "||" and }
+and     = compare { "&&" compare }
+compare = sum [ ("==" | other) sum ]
 other   = "!=" | "<=" | ">=" | "<" | ">"
 sum     = product { ("+" | "-") product }
 product = atom { ("*" | "/" | "%") atom }
-atom    = decimal | string | "true" | "false" | name | "-" atom | "(" expr ")"
+atom    = ("-" | "!") atom | primary [ "[" expr "]" ]
+list    = "[" expr { "," expr } "]"
+primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | "if" expr "{" expr "}" "else" "{" expr "}"
         | name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
@@ -190,4 +262,4 @@ atom    = decimal | string | "true" | "false" | name | "-" atom | "(" expr ")"
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For `parse` errors inspect the one-based line and column. A `compile` error can point to the start of a statement or declaration, with a null column. Generated Rust names prefix helpers with `f_` and locals with `v_`.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as`, `println!` and string interpolation. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, loops, arrays, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `let`. Avoid `let x: u32`, `as`, `println!` and string interpolation. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, `while` loops, resizable lists, import statements or package calls.

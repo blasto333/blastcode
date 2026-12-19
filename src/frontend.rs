@@ -2,6 +2,7 @@
 //! Only identifiers and unsigned decimal digits are copied from the input.
 //! Helper functions cannot call main or print. Rust checks names and types.
 
+use crate::error_help::Hint;
 use crate::web::Route;
 
 #[derive(Debug)]
@@ -9,6 +10,7 @@ pub struct Diagnostic {
     pub line: usize,
     pub column: usize,
     pub message: String,
+    pub hint: Hint,
 }
 
 type Parsed<T> = Result<T, Diagnostic>;
@@ -20,13 +22,15 @@ pub struct TestCase {
     pub expr: String,
     /// Original expectation kept separate from the generated Rust expression.
     pub want: String,
+    /// Helper calls on either side of this test, collected for documentation.
+    pub calls: Vec<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Function {
     pub name: String,
     pub signature: String,
-    /// Byte range of the final expression, excluding let bindings and surrounding comments.
+    /// Byte range of the final expression, excluding statements and surrounding comments.
     pub body: std::ops::Range<usize>,
     /// One-based generated Rust line for the final expression only.
     pub rust_line: usize,
@@ -39,9 +43,16 @@ pub struct Function {
 pub struct Declaration {
     pub name: String,
     pub signature: String,
+    pub parameter_types: Vec<String>,
+    pub result_type: Option<String>,
     pub line: usize,
+    /// Full source span including braces, let bindings and comments.
+    pub body: std::ops::Range<usize>,
     pub description: String,
+    /// Attached directives, kept as inert text until test --doc is requested.
+    pub doc_examples: Vec<String>,
     pub route: Option<Route>,
+    pub calls: Vec<String>,
     pub pure: bool,
 }
 
@@ -56,6 +67,8 @@ pub struct Translation {
     /// All functions, including main, when generating documentation.
     pub declarations: Vec<Declaration>,
     pub routes: Vec<Route>,
+    pub has_loops: bool,
+    pub has_mutation: bool,
 }
 
 impl Translation {
@@ -79,6 +92,11 @@ pub fn translate_coverage(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Tests { coverage: true })
 }
 
+// Only test --doc opts in. Repair, generation and ordinary tests never do.
+pub fn translate_doc_tests(source: &str, coverage: bool) -> Result<Translation, Diagnostic> {
+    generate(source, Mode::Tests { coverage }, None, true)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum FixProbe {
     Detect,
@@ -87,7 +105,7 @@ pub enum FixProbe {
 
 /// Only fix may probe a checked panic or skip one confirmed crashing call.
 pub fn translate_fix(source: &str, probe: FixProbe) -> Result<Translation, Diagnostic> {
-    generate(source, Mode::Tests { coverage: false }, Some(probe))
+    generate(source, Mode::Tests { coverage: false }, Some(probe), false)
 }
 
 pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
@@ -193,10 +211,15 @@ enum Mode {
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
-    generate(source, mode, None)
+    generate(source, mode, None, false)
 }
 
-fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Translation> {
+fn generate(
+    source: &str,
+    mode: Mode,
+    probe: Option<FixProbe>,
+    doc_tests: bool,
+) -> Parsed<Translation> {
     let mut parser = Parser::new(source, mode);
     let mut output = Translation::default();
     output.emit(1, "#![forbid(unsafe_code)]");
@@ -211,25 +234,65 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
             let start = parser.offset();
             // At test scope the only bare == separates the actual and expected
             // expressions. Inside parentheses, calls and branches it compares.
-            let got = parser.comparison(0, false)?;
+            let got = parser.logical(0, false)?;
             let expr = source[start..parser.token_end].to_owned();
             parser.expect("==")?;
             let expected_start = parser.offset();
-            let want = parser.comparison(0, false)?;
+            let want = parser.logical(0, false)?;
             let expected = source[expected_start..parser.token_end].to_owned();
             parser.take(";");
+            if doc_tests {
+                continue;
+            }
             output.tests.push(TestCase {
                 line,
                 expr,
                 want: expected,
+                calls: std::mem::take(&mut parser.calls),
             });
             comparisons.push((got, want));
         } else {
+            let start = parser.offset();
+            let index = output.functions.len();
             parser.function(&mut output)?;
+            if doc_tests {
+                let comments = parser.doc_lines(start, line);
+                let first = line - comments.len();
+                for (i, comment) in comments.into_iter().enumerate() {
+                    let Some(example) = doc_directive(comment) else {
+                        continue;
+                    };
+                    let line = first + i;
+                    let parsed = output
+                        .functions
+                        .get(index)
+                        .and_then(|helper| doc_example(example.trim(), &helper.name, line));
+                    let (case, check) = parsed.ok_or_else(|| Diagnostic {
+                        line,
+                        hint: Hint::None,
+                        column: comment.chars().take_while(|c| c.is_whitespace()).count() + 1,
+                        message: "use /// test with a direct call to the helper below and literal inputs and answer".into(),
+                    })?;
+                    output.tests.push(case);
+                    comparisons.push(check);
+                }
+            }
         }
     }
     if !parser.saw_main {
         return parser.error("missing entry point: fn main() { ... }");
+    }
+    if parser.list_items > 0 || parser.list_ops || output.has_mutation {
+        for line in include_str!("lists.rs.template").lines() {
+            output.emit(1, line);
+        }
+        // Keep a user-defined len (including forward calls) working as before.
+        if !output.functions.iter().any(|f| f.name == "len") {
+            output.emit(
+                1,
+                "fn f_len<T, const N: usize>(_: &[T; N]) -> u32 { N as u32 }",
+            );
+        }
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
@@ -264,6 +327,9 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
         }
         for (index, (got, want)) in comparisons.into_iter().enumerate() {
             let line = output.tests[index].line;
+            if run_tests && output.has_loops {
+                output.emit(line, "    BLASTO_REMAINING.set(BLASTO_LIMIT);");
+            }
             if probe == Some(FixProbe::Detect) {
                 output.emit(
                     line,
@@ -292,10 +358,48 @@ fn generate(source: &str, mode: Mode, probe: Option<FixProbe>) -> Parsed<Transla
         }
         output.emit(1, "}");
     }
+    if output.has_loops {
+        for line in include_str!("ranges.rs.template").lines() {
+            output.emit(1, line);
+        }
+    }
     Ok(output)
 }
 
-const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
+fn doc_directive(comment: &str) -> Option<&str> {
+    comment.trim_start().strip_prefix("/// test ")
+}
+
+// Parse each directive in isolation. Only the ordinary emitter's translation
+// of a direct literal call and answer can reach the generated test harness.
+fn doc_example(text: &str, name: &str, line: usize) -> Option<(TestCase, (String, String))> {
+    if !safe_line(text) {
+        return None;
+    }
+    let mut parser = Parser::new(text, Mode::Program);
+    let got = parser.atom(0).ok()?;
+    let expr = &text[..parser.token_end];
+    if !crate::generation::direct_call(expr, name) {
+        return None;
+    }
+    parser.expect("==").ok()?;
+    let expected = parser.rest;
+    let want = parser.atom(0).ok()?;
+    if !parser.rest.is_empty() || crate::generation::after_literal(expected) != Some("") {
+        return None;
+    }
+    Some((
+        TestCase {
+            line,
+            expr: expr.into(),
+            want: expected.into(),
+            calls: Vec::new(),
+        },
+        (got, want),
+    ))
+}
+
+pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
 fn rust_type(ty: &str) -> &str {
     if ty == "str" {
@@ -314,6 +418,10 @@ fn ident_char(c: char) -> bool {
     c == '_' || c.is_ascii_alphanumeric()
 }
 
+fn ident_start(c: char) -> bool {
+    c == '_' || c.is_ascii_alphabetic()
+}
+
 fn keyword(name: &str) -> bool {
     matches!(
         name,
@@ -328,7 +436,10 @@ struct Parser<'a> {
     token_end: usize,
     newlines: Vec<usize>,
     terms: usize,
+    list_items: usize,
+    list_ops: bool,
     saw_main: bool,
+    calls: Vec<String>,
 }
 
 impl<'a> Parser<'a> {
@@ -340,7 +451,10 @@ impl<'a> Parser<'a> {
             token_end: 0,
             newlines: source.match_indices('\n').map(|(pos, _)| pos).collect(),
             terms: 0,
+            list_items: 0,
+            list_ops: false,
             saw_main: false,
+            calls: Vec::new(),
         };
         parser.skip();
         parser
@@ -356,6 +470,10 @@ impl<'a> Parser<'a> {
     }
 
     fn error<T>(&self, message: impl Into<String>) -> Parsed<T> {
+        self.error_with_hint(message, Hint::None)
+    }
+
+    fn error_with_hint<T>(&self, message: impl Into<String>, hint: Hint) -> Parsed<T> {
         let line = self.line();
         let offset = self.offset();
         let start = if line == 1 {
@@ -367,6 +485,7 @@ impl<'a> Parser<'a> {
             line,
             column: self.source[start..offset].chars().count() + 1,
             message: message.into(),
+            hint,
         })
     }
 
@@ -391,11 +510,33 @@ impl<'a> Parser<'a> {
         true
     }
 
+    fn next_statement(&self) -> bool {
+        ["let", "print"].iter().any(|word| {
+            self.rest
+                .strip_prefix(word)
+                .is_some_and(|rest| !rest.starts_with(ident_char))
+        })
+    }
+
     fn expect(&mut self, token: &str) -> Parsed<()> {
         if self.take(token) {
             Ok(())
         } else {
-            self.error(format!("expected `{token}`"))
+            let hint = match token {
+                ";" if self.rest.is_empty()
+                    || self.rest.starts_with('}')
+                    || self.next_statement()
+                    || (self.rest.starts_with(ident_char)
+                        && self.source[self.token_end..self.offset()].contains('\n')) =>
+                {
+                    Hint::Semicolon
+                }
+                "==" if self.rest.starts_with('=') && !self.rest.starts_with("=>") => {
+                    Hint::TestEquality
+                }
+                _ => Hint::None,
+            };
+            self.error_with_hint(format!("expected `{token}`"), hint)
         }
     }
 
@@ -408,10 +549,7 @@ impl<'a> Parser<'a> {
     }
 
     fn ident(&mut self) -> Parsed<&'a str> {
-        if !self
-            .rest
-            .starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-        {
+        if !self.rest.starts_with(ident_start) {
             return self.error("expected an identifier");
         }
         Ok(self.consume_while(ident_char))
@@ -438,25 +576,25 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn description(&self, start: usize, line: usize) -> String {
+    fn doc_lines(&self, start: usize, line: usize) -> Vec<&'a str> {
         if line == 1 {
-            return String::new();
+            return Vec::new();
         }
         let line_start = self.newlines[line - 2] + 1;
         // A second declaration on the same line must not inherit the first one's docs.
         if !self.source[line_start..start].trim().is_empty() {
-            return String::new();
+            return Vec::new();
         }
         let mut comments: Vec<_> = self.source[..line_start]
             .lines()
             .rev()
             .map_while(|text| {
                 let comment = text.trim_start().strip_prefix("///")?;
-                (!comment.starts_with('/')).then(|| comment.trim())
+                (!comment.starts_with('/')).then_some(text)
             })
             .collect();
         comments.reverse();
-        comments.join("\n")
+        comments
     }
 
     fn get_route(&mut self) -> Parsed<Route> {
@@ -487,8 +625,28 @@ impl<'a> Parser<'a> {
     }
 
     fn function(&mut self, output: &mut Translation) -> Parsed<()> {
-        let description = (self.mode == Mode::Documentation)
-            .then(|| self.description(self.offset(), self.line()));
+        if self.mode == Mode::Server
+            && matches!(
+                self.rest.split(|c| !ident_char(c)).next(),
+                Some("import" | "use" | "extern")
+            )
+        {
+            return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
+        }
+        let documentation = (self.mode == Mode::Documentation).then(|| {
+            let comments = self.doc_lines(self.offset(), self.line());
+            let examples = comments
+                .iter()
+                .filter_map(|text| doc_directive(text))
+                .map(|text| text.trim().to_owned())
+                .collect();
+            let description = comments
+                .into_iter()
+                .map(|text| text.trim_start()[3..].trim())
+                .collect::<Vec<_>>()
+                .join("\n");
+            (description, examples)
+        });
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
             if output.routes.iter().any(|other| other.path == route.path) {
@@ -600,7 +758,27 @@ impl<'a> Parser<'a> {
             }
             output.routes.push(route.clone());
         }
-        if let Some(description) = description {
+        let signature = &self.source[start..self.token_end];
+        let body_start = self.offset();
+        self.expect("{")?;
+        self.statements(output, main, 0)?;
+        if result.is_some() {
+            let start = self.offset();
+            let line = self.line();
+            let value = self.expression(0)?;
+            output.functions.push(Function {
+                name: name.to_owned(),
+                signature: signature.to_owned(),
+                body: start..self.token_end,
+                rust_line: output.lines.len() + 1,
+                line,
+                pure,
+            });
+            output.emit(line, &format!("    {value}"));
+        }
+        output.emit(self.line(), "}");
+        self.expect("}")?;
+        if let Some((description, doc_examples)) = documentation {
             let doc_args = params
                 .iter()
                 .map(|(param, ty, _)| format!("{param}: {ty}"))
@@ -617,66 +795,126 @@ impl<'a> Parser<'a> {
             output.declarations.push(Declaration {
                 name: name.to_owned(),
                 signature,
+                parameter_types: params.iter().map(|(_, ty, _)| (*ty).to_owned()).collect(),
+                result_type: result.map(str::to_owned),
                 line,
+                body: body_start..self.token_end,
                 description,
+                doc_examples,
                 route,
+                calls: std::mem::take(&mut self.calls),
                 pure,
             });
         }
-        let signature = &self.source[start..self.token_end];
-        self.expect("{")?;
+        Ok(())
+    }
+
+    fn statements(&mut self, output: &mut Translation, main: bool, depth: usize) -> Parsed<()> {
+        let indent = "    ".repeat(depth + 1);
         loop {
             let line = self.line();
             if self.take("let") {
-                let var = self.name()?;
+                // Contextual keywords keep existing names like "let mut = 1" valid.
+                let mut var = self.name()?;
+                let mutable = var == "mut" && self.rest.starts_with(ident_start);
+                if mutable {
+                    var = self.name()?;
+                    output.has_mutation = true;
+                }
                 self.expect("=")?;
                 let value = self.expression(0)?;
                 self.expect(";")?;
-                output.emit(line, &format!("    let v_{var} = {value};"));
-            } else if result.is_some() {
-                let start = self.offset();
-                let value = self.expression(0)?;
-                output.functions.push(Function {
-                    name: name.to_owned(),
-                    signature: signature.to_owned(),
-                    body: start..self.token_end,
-                    rust_line: output.lines.len() + 1,
-                    line,
-                    pure,
-                });
-                output.emit(line, &format!("    {value}"));
-                break;
-            } else {
-                if self.rest.starts_with('}') {
-                    break;
-                }
-                self.expect("print")?;
+                let (modifier, value) = if mutable {
+                    ("mut ", format!("blasto_mutable({value})"))
+                } else {
+                    ("", value)
+                };
+                output.emit(line, &format!("{indent}let {modifier}v_{var} = {value};"));
+            } else if main && self.take("print") {
                 self.expect("(")?;
                 let value = self.expression(0)?;
                 self.expect(")")?;
-                output.emit(line, &format!("    println!(\"{{}}\", {value});"));
+                output.emit(line, &format!("{indent}println!(\"{{}}\", {value});"));
                 if !self.take(";") {
+                    if self.next_statement() {
+                        return self.error_with_hint("expected `}`", Hint::Semicolon);
+                    }
                     break;
                 }
+            } else if self.rest.starts_with(ident_start) {
+                // A helper's result can begin with a name too. Consume only
+                // assignment or loop heads. In particular, preserve ==.
+                let saved = (self.rest, self.token_end);
+                let head = self.ident()?;
+                if head == "for" && self.rest.starts_with(ident_start) {
+                    if depth >= 16 {
+                        return self.error("loops may nest at most 16 levels");
+                    }
+                    output.has_loops = true;
+                    let index = self.name()?;
+                    self.expect("in")?;
+                    let start = self.expression(0)?;
+                    self.expect("..")?;
+                    let end = self.expression(0)?;
+                    self.expect("{")?;
+                    output.emit(
+                        line,
+                        &format!("{indent}for v_{index} in blasto_range({start}, {end}) {{"),
+                    );
+                    self.statements(output, main, depth + 1)?;
+                    output.emit(self.line(), &format!("{indent}}}"));
+                    self.expect("}")?;
+                } else if !keyword(head)
+                    && conversion(head).is_none()
+                    && !self.rest.starts_with("==")
+                    && self.take("=")
+                {
+                    output.has_mutation = true;
+                    let value = self.expression(0)?;
+                    self.expect(";")?;
+                    output.emit(line, &format!("{indent}v_{head} = {value};"));
+                } else {
+                    (self.rest, self.token_end) = saved;
+                    break;
+                }
+            } else {
+                break;
             }
         }
-        output.emit(self.line(), "}");
-        self.expect("}")?;
         Ok(())
     }
 
     fn expression(&mut self, depth: usize) -> Parsed<String> {
-        self.comparison(depth, true)
+        self.logical(depth, true)
     }
 
-    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
+    fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
         if depth == 0 {
             self.terms = 0;
         }
-        let left = self.arithmetic(depth)?;
         if self.mode == Mode::Replacement {
-            return Ok(left);
+            return self.arithmetic(depth);
         }
+        // Emit Rust's short-circuit operators directly. Both languages group
+        // && before ||. Every operand respects the same outer test separator.
+        let mut result = self.comparison(depth, allow_equality)?;
+        loop {
+            let op = if self.take("&&") {
+                " && "
+            } else if self.take("||") {
+                " || "
+            } else if self.rest.starts_with(['&', '|']) {
+                return self.error("use `&&` for boolean AND or `||` for boolean OR");
+            } else {
+                return Ok(result);
+            };
+            result.push_str(op);
+            result.push_str(&self.comparison(depth, allow_equality)?);
+        }
+    }
+
+    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
+        let left = self.arithmetic(depth)?;
         // Match <= and >= before their one-character prefixes. Comparisons
         // bind less tightly than arithmetic and cannot be chained.
         for op in ["==", "!=", "<=", ">=", "<", ">"] {
@@ -702,11 +940,49 @@ impl<'a> Parser<'a> {
         Ok(result)
     }
 
+    fn list(&mut self, depth: usize) -> Parsed<String> {
+        if self.rest.starts_with(']') {
+            return self.error("a list needs at least one item");
+        }
+        // Bound the storage for literals even across many let bindings. List
+        // values borrow fixed arrays, so copying a name only copies a reference.
+        let mut values = Vec::new();
+        loop {
+            if values.len() == 64 {
+                return self.error("a list supports at most 64 items");
+            }
+            if self.list_items == 1024 {
+                return self.error("a program supports at most 1024 list items");
+            }
+            self.list_items += 1;
+            values.push(self.expression(depth + 1)?);
+            if self.take("]") {
+                break;
+            }
+            self.expect(",")?;
+        }
+        Ok(format!("&blasto_list([{}])", values.join(", ")))
+    }
+
     fn atom(&mut self, depth: usize) -> Parsed<String> {
         // Bound both parser recursion and the depth of a left-associative Rust expression.
         self.terms += 1;
         if depth > 64 || self.terms > 256 {
             return self.error("expression too complex; split it into let bindings");
+        }
+        let value = self.primary(depth)?;
+        if self.mode != Mode::Replacement && self.take("[") {
+            self.list_ops = true;
+            let index = self.expression(depth + 1)?;
+            self.expect("]")?;
+            return Ok(format!("blasto_at({value}, {index})"));
+        }
+        Ok(value)
+    }
+
+    fn primary(&mut self, depth: usize) -> Parsed<String> {
+        if self.mode != Mode::Replacement && self.take("[") {
+            return self.list(depth);
         }
         if self.take("(") {
             let inner = self.expression(depth + 1)?;
@@ -715,6 +991,13 @@ impl<'a> Parser<'a> {
         }
         if self.take("-") {
             return Ok(format!("- {}", self.atom(depth + 1)?));
+        }
+        if self.mode != Mode::Replacement && self.take("!") {
+            // A bare Rust ! would also accept integers as a bitwise complement.
+            return Ok(format!(
+                "<bool as std::ops::Not>::not({})",
+                self.atom(depth + 1)?
+            ));
         }
         if self.mode != Mode::Replacement && self.take("if") {
             let condition = self.expression(depth + 1)?;
@@ -734,7 +1017,21 @@ impl<'a> Parser<'a> {
             return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
         }
         if self.rest.starts_with('?') {
+            if self
+                .rest
+                .strip_prefix("?body")
+                .is_some_and(|s| !s.starts_with(ident_char))
+            {
+                return self.error_with_hint("unresolved expression hole", Hint::Body);
+            }
             return self.error("unresolved expression hole");
+        }
+        if self.rest.is_empty()
+            || self
+                .rest
+                .starts_with([')', '}', '{', ';', ',', '&', '|', '='])
+        {
+            return self.error("expected an expression");
         }
         let start = self.rest;
         let name = self.ident()?;
@@ -767,6 +1064,10 @@ impl<'a> Parser<'a> {
         if self.mode == Mode::Replacement {
             self.rest = start;
             return self.error("only integer conversions can be called in a replacement");
+        }
+        self.list_ops |= name == "len";
+        if self.mode == Mode::Documentation {
+            self.calls.push(name.to_owned());
         }
         let mut args = Vec::new();
         if !self.take(")") {
@@ -818,6 +1119,68 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn loops_are_statements_and_keep_the_final_expression_separate() {
+        let source = concat!(
+            "fn sum(n:u32) -> u32 !pure {\n",
+            "    let mut s = 0;\n",
+            "    for i in 0..n {\n",
+            "        s = s + i;\n",
+            "    }\n",
+            "    s // answer\n}\nfn main() {}",
+        );
+        let code = translate(source).unwrap();
+        let helper = &code.functions[0];
+        assert!(code.has_loops && code.has_mutation && helper.pure);
+        assert_eq!(&source[helper.body.clone()], "s");
+        assert_eq!(helper.line, 6);
+        assert_eq!(code.lines[helper.rust_line - 1], 6);
+        assert_eq!(&code.lines[2..9], [1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        for edit in [
+            "for i in 0..1 {}",
+            "let mut s = 0; s",
+            "s = 1",
+            "s; s = 1; s",
+        ] {
+            assert!(validate_replacement(edit).is_err(), "{edit}");
+        }
+    }
+
+    #[test]
+    fn reject_malformed_or_excessively_nested_loops() {
+        for body in [
+            "for i in 0.. {}",
+            "for i in ..5 {}",
+            "for i in 1..=3 {}",
+            "for i in 1..2..3 {}",
+            "for i in 1..2 { i }",
+            "for i in 1..2 { print(i) }",
+            "for i in 1..2 { let n=2 }",
+            "let mut n = 1; n = 2",
+            "let mut n = 1; n += 2;",
+        ] {
+            let source = format!("fn f()->u32 {{ {body} 1 }} fn main(){{}}");
+            assert!(translate(&source).is_err(), "{body}");
+        }
+        for levels in [16, 17] {
+            let source = format!(
+                "fn main(){{{}{}}}",
+                "for i in 0..1 {".repeat(levels),
+                "}".repeat(levels)
+            );
+            assert_eq!(translate(&source).is_ok(), levels == 16);
+        }
+    }
+
+    #[test]
+    fn loop_words_are_contextual_and_ordinary_programs_have_no_budget() {
+        let source = "fn for(in:u32)->bool { let mut = 2; in == mut } fn main(){print(for(2))}";
+        let code = translate(source).unwrap();
+        assert!(!code.has_loops && !code.has_mutation);
+        assert!(!code.rust.contains("BLASTO_REMAINING"));
+    }
 
     #[test]
     fn coverage_instruments_only_requested_test_builds() {
@@ -886,6 +1249,45 @@ mod tests {
     }
 
     #[test]
+    fn only_exact_attached_doc_examples_can_call_their_helper() {
+        let source = r#"/// test detached() == 1
+// A break
+///test wrong() == 0
+///  test wrong() == 0
+/// See test other() == 1
+/// test echo("== //", -2, true) == "== //"
+fn echo(text:str,n:i8,flag:bool)->str {text}
+fn main(){}"#;
+        let code = translate_doc_tests(source, false).unwrap();
+        assert_eq!(code.tests.len(), 1);
+        assert_eq!(code.tests[0].line, 6);
+        assert_eq!(code.tests[0].expr, r#"echo("== //", -2, true)"#);
+        assert!(translate_tests(source).unwrap().tests.is_empty());
+        assert!(translate_fix(source, FixProbe::Detect)
+            .unwrap()
+            .tests
+            .is_empty());
+        for bad in [
+            "other(1) == 1",
+            "f(other(1)) == 1",
+            "f(1) == f(1)",
+            "f(1) == 1 + 1",
+            "f(1 + 0) == 1",
+            "f(1) == 1; test f(2) == 2",
+            "f(1) == 1 // tail",
+            "f(1) == 1; fn injected() -> u8 { 2 }",
+            "f(\"\u{202e}\") == 1",
+            "f(1)",
+        ] {
+            let src = format!("// title\n  /// test {bad}\nfn f(n:u8)->u8{{n}} fn main(){{}}");
+            let err = translate_doc_tests(&src, false).unwrap_err();
+            assert_eq!((err.line, err.column), (2, 3), "{bad}");
+            assert!(translate(&src).is_ok());
+        }
+        assert!(translate_doc_tests("/// test main() == 1\nfn main(){}", false).is_err());
+    }
+
+    #[test]
     fn test_separator_does_not_consume_nested_comparisons() {
         let source = concat!(
             "test 2 + 3 * 4 < 20 == true\n",
@@ -920,8 +1322,13 @@ mod tests {
             "if true {} else { 2 }",
             "if false { 1; } else { 2 }",
             "if true { 1 } else 2",
-            "!false",
-            "true && false",
+            "!",
+            "false &&",
+            "true ||",
+            "true & false",
+            "true | false",
+            "true &&& false",
+            "true || || false",
         ] {
             assert!(
                 translate(&format!("fn main(){{print({expr})}}")).is_err(),
@@ -980,6 +1387,35 @@ mod tests {
     }
 
     #[test]
+    fn list_syntax_and_storage_are_bounded() {
+        let program = |expr: &str| translate(&format!("fn main() {{ let items = {expr}; }}"));
+        for expr in [
+            "[]",
+            "[1,]",
+            "[1; 10]",
+            "[1, 2][]",
+            "[1, 2][0..1]",
+            "[0][0] = 5",
+        ] {
+            assert!(program(expr).is_err(), "{expr}");
+        }
+        let full = ["0"; 64].join(",");
+        assert!(program(&format!("[{full},0]"))
+            .unwrap_err()
+            .message
+            .contains("64"));
+        let batch = format!("let values = [{full}];").repeat(16);
+        let code = translate(&format!("fn main() {{ {batch} }}")).unwrap();
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        let extra = format!("fn main() {{ {batch} let extra = [0]; }}");
+        assert!(translate(&extra).unwrap_err().message.contains("1024"));
+        assert!(!translate("fn main() {}")
+            .unwrap()
+            .rust
+            .contains("blasto_list"));
+    }
+
+    #[test]
     fn replacements_are_single_expressions_without_calls_or_comments() {
         for expr in [
             " checked_u32(u64(cents) * (100 - u64(pct)) / 100) ",
@@ -996,6 +1432,10 @@ mod tests {
             "\"\u{202e}abc\"",
             "x y",
             "x == y",
+            "!x",
+            "x && y",
+            "x || y",
+            "u8(!x)",
             "true",
             "false",
             "u8(x <= y)",
@@ -1005,6 +1445,9 @@ mod tests {
             "a // x\n+ b",
             "print(1)",
             "helper()",
+            "[1, 2]",
+            "items[0]",
+            "len(items)",
             "u8(f(3))",
             "let x = 2; x",
             "x } fn main() {",
@@ -1050,7 +1493,11 @@ mod tests {
     fn rejects_deep_and_long_expressions() {
         for expr in [
             "(".repeat(10000),
+            "[".repeat(10000),
+            "items[".repeat(10000),
             "-".repeat(10000),
+            "!".repeat(10000),
+            "true||".repeat(10000),
             "0+".repeat(10000),
             "if true {".repeat(10000),
         ] {

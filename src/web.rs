@@ -40,13 +40,21 @@ impl Route {
         }
     }
 
+    fn integer_max(ty: &str) -> Option<u32> {
+        match ty {
+            "u8" => Some(u8::MAX as u32),
+            "u16" => Some(u16::MAX as u32),
+            "u32" => Some(u32::MAX),
+            _ => None,
+        }
+    }
+
+    pub fn result_max(&self) -> Option<u32> {
+        Self::integer_max(&self.result)
+    }
+
     pub fn add_param(&mut self, name: &str, ty: &str) -> Result<(), &'static str> {
-        let max = match ty {
-            "u8" => u8::MAX as u32,
-            "u16" => u16::MAX as u32,
-            "u32" => u32::MAX,
-            _ => return Err("GET query parameters must be u8, u16 or u32"),
-        };
+        let max = Self::integer_max(ty).ok_or("GET query parameters must be u8, u16 or u32")?;
         if self.params.iter().any(|(param, _)| param == name) {
             return Err("duplicate GET query parameter");
         }
@@ -55,7 +63,7 @@ impl Route {
     }
 
     pub fn finish(&mut self, name: &str, result: &str, line: usize) -> Result<(), &'static str> {
-        if !matches!(result, "u8" | "u16" | "u32" | "str") {
+        if result != "str" && Self::integer_max(result).is_none() {
             return Err("GET handlers must return u8, u16, u32 or str");
         }
         if let Some((key, limit)) = &self.bound {
@@ -112,9 +120,18 @@ impl Route {
 }
 
 fn dispatch(program: &mut Translation, signature: &str) {
+    // Each handler runs synchronously on one thread. A new request starts
+    // with a full budget even after the previous handler panicked.
+    let reset = if program.has_loops {
+        "BLASTO_REMAINING.set(BLASTO_LIMIT); "
+    } else {
+        ""
+    };
     program.emit(
         1,
-        &format!("{signature}(path: &str, query: &str) -> Result<String, u16> {{ match path {{"),
+        &format!(
+            "{signature}(path: &str, query: &str) -> Result<String, u16> {{ {reset}match path {{"
+        ),
     );
     for route in std::mem::take(&mut program.routes) {
         program.emit(route.line, &route.handler());

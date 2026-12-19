@@ -71,6 +71,7 @@ fn inspect(source: &str, name: &str) -> Result<Hole, Failure> {
     let mut masked = source.to_owned();
     masked.replace_range(span.clone(), "_hole");
     let docs = frontend::translate_docs(&masked)?;
+    crate::replay::require_expression_scope(&docs)?;
     let mut names = HashSet::new();
     if docs.functions.iter().any(|f| !names.insert(&f.name)) {
         return Err(Failure::new("scope", "duplicate helper name"));

@@ -1,0 +1,15 @@
+/// Build a staircase with one block on the first step, two on the next, and so on.
+fn blocks(steps: u32) -> u32 !pure {
+    let mut total = 0;
+    for i in 0..steps {
+        total = total + (i + 1);
+    }
+    total
+}
+
+test blocks(0) == 0
+test blocks(3) == 6
+
+fn main() {
+    print(blocks(3))
+}

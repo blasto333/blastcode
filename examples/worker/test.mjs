@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { registerHooks } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
@@ -32,8 +34,32 @@ const worker = local ? null : await loadWorker()
 const routes = JSON.parse(readFileSync(new URL('./build/routes.json', import.meta.url), 'utf8'))
 assert.deepEqual(routes.map(route => route.path), ['/', '/price'])
 
-// Direct module invocations must also reject missing, extra and out-of-range arguments.
+// The preflight must describe exactly the routes the real build emitted.
 if (!local) {
+  const cli = fileURLToPath(new URL('../../target/release/blasto' + (process.platform === 'win32' ? '.exe' : ''), import.meta.url))
+  const file = fileURLToPath(new URL('../web.blasto', import.meta.url))
+  const check = spawnSync(cli, ['doctor', '--target=cloudflare-workers', file, '--json'], { encoding: 'utf8' })
+  assert.equal(check.status, 0, check.stderr || check.stdout)
+  assert.deepEqual(JSON.parse(check.stdout), {
+    ok: true, schema: 'blasto.doctor.v1', target: 'cloudflare-workers',
+    rust_target: 'wasm32-wasip1', file, routes,
+  })
+
+  const cwd = mkdtempSync(join(tmpdir(), 'blasto-doctor-'))
+  try {
+    // A route with valid syntax still needs a real WASI type check.
+    writeFileSync(join(cwd, 'bad.blasto'), '@GET "/"\nfn seats() -> u8 !pure { "hello" }\nfn main() {}')
+    const bad = spawnSync(cli, ['doctor', '--target=cloudflare-workers', 'bad.blasto', '--json'], { cwd, encoding: 'utf8' })
+    assert.equal(bad.status, 1, bad.stderr || bad.stdout)
+    const diagnostic = JSON.parse(bad.stdout)
+    assert.equal(diagnostic.code, 'compile')
+    assert.equal(diagnostic.line, 2)
+    assert.deepEqual(readdirSync(cwd), ['bad.blasto'])
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+
+  // Direct module invocations must reject missing, extra and out-of-range arguments.
   const runner = fileURLToPath(new URL('../../tests/wasi.mjs', import.meta.url))
   const program = fileURLToPath(new URL('./build/program.wasm', import.meta.url))
   for (const args of [[], ['2'], ['0', 'extra'], ['1', '20'], ['1', '3', '101'], ['1', '4294967296', '0']]) {

@@ -187,6 +187,18 @@ pub(crate) fn proposal(
     Ok((rev.to_owned(), edit.to_owned()))
 }
 
+// The model contract describes a final expression only. A loop or mutable
+// local may affect that expression through another function in the file.
+pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure> {
+    if code.has_loops || code.has_mutation {
+        return Err(Failure::new(
+            "scope",
+            "expression edits do not support files with loops or mutable locals",
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn candidate(
     source: &str,
     function: &Function,
@@ -219,7 +231,9 @@ pub(crate) fn verify_results(
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let code = if opt.coverage {
+    let code = if opt.doc_tests {
+        frontend::translate_doc_tests(&source, opt.coverage)?
+    } else if opt.coverage {
         frontend::translate_coverage(&source)?
     } else {
         frontend::translate_tests(&source)?
@@ -227,6 +241,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let Some(name) = opt.function.as_deref() else {
         return run_tests(opt, &code);
     };
+    require_expression_scope(&code)?;
     let function = code
         .functions
         .iter()

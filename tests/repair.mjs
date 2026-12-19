@@ -1,6 +1,6 @@
 // Offline integration test for the recorded reply. Run after installing wasm32-wasip1.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,11 +13,12 @@ const patch = JSON.parse(recorded)
 const revision = text => createHash('sha256').update(text).digest('hex')
 const cwd = mkdtempSync(join(tmpdir(), 'blasto repair-'))
 
-function run(command, text, { reply, target, fails = false, coverage = false } = {}) {
+function run(command, text, { reply, target, fails = false, coverage = false, doc = false } = {}) {
   const args = [command, 'price.blasto', '--json']
   if (command === 'replay') args.push('--function', 'due')
   if (target) args.push('--target', target)
   if (coverage) args.push('--coverage', '--release')
+  if (doc) args.push('--doc')
   const inputs = { 'price.blasto': text }
   if (reply !== undefined) {
     args.push('--reply', 'reply.json')
@@ -59,9 +60,15 @@ try {
   assert.deepEqual(request.failure, baseline.failures[0])
   assert.equal(run('replay', source, { reply: recorded }).tests, baseline.tests)
 
+  // A documentation example changes the file revision but never the repair evidence.
+  const documented = source.replace(/^\/\/ This example.*$/m, '/// test due(1234, 0) == 0')
+  assert.deepEqual(run('replay', documented), { ...request, rev: revision(documented) })
+
   // A changed comment also invalidates a previously valid proposal.
   const stale = run('replay', source + '// edited\n', { reply: recorded, fails: true })
   assert.equal(stale.code, 'stale')
+  const withLoop = source + '\nfn other(n:u32)->u32 { for i in 0..n {} n }\n'
+  assert.equal(run('replay', withLoop, { fails: true }).code, 'scope')
   assert.equal(run('replay', source, { reply: '{', fails: true }).code, 'reply')
   const duplicate = recorded.replace('{', '{"id":"other.body",')
   assert.equal(run('replay', source, { reply: duplicate, fails: true }).code, 'reply')
@@ -72,6 +79,7 @@ try {
     ['scope', { id: 'main.body' }],
     ['reply', { tests: [] }],
     ['expression', { replace: 'let extra = 0; ' + patch.replace }],
+    ['expression', { replace: 'for i in 0..cents {} ' + patch.replace }],
     ['expression', { replace: patch.replace + ' } test 1 == 1 fn extra() -> u32 { 0' }],
     ['expression', { replace: patch.replace + ' 0' }],
     ['expression', { replace: 'due(cents, pct)' }],
@@ -96,7 +104,54 @@ try {
   }
   const extended = source.replace(/^test .*$/gm, '') + '\n' + cases.join('\n') + '\n'
   const reply = JSON.stringify({ ...patch, rev: revision(extended) })
+  // The static graph includes calls in skipped branches. Runtime coverage
+  // must count only the two prices that were actually checked.
+  const cart = [
+    'fn positive(n:u32)->bool { n > 0 }',
+    'fn missing(i:u32)->u32 { [0][i] }',
+    '/// test subtotal() == 8',
+    'fn subtotal()->u32 !pure {',
+    '    let cart = [2, 4, 6];',
+    '    let flags = [false, true, false];',
+    '    let mut total = 0;',
+    '    for i in 0..len(cart) {',
+    '        let keep = !flags[i] && positive(cart[i]);',
+    '        total = total + if keep { cart[i] } else { missing(0) };',
+    '    }',
+    '    total',
+    '}',
+    'fn display()->u32 { subtotal() }',
+    'fn main() { print(display()) }',
+    'test 8 == display()',
+    'test false && missing(1) > 0 == false',
+  ].join('\n')
+  writeFileSync(join(cwd, 'cart.blasto'), cart)
+  const affected = name => JSON.parse(execFileSync(cli,
+    ['doc', 'cart.blasto', '--affected', name, '--json'], { cwd }))
+  assert.deepEqual(affected('positive').callers, [
+    { name: 'subtotal', line: 4 }, { name: 'display', line: 14 }, { name: 'main', line: 15 },
+  ])
+  assert.deepEqual(affected('positive').tests, [{ number: 1, line: 16 }])
+  assert.deepEqual(affected('missing').tests, [{ number: 1, line: 16 }, { number: 2, line: 17 }])
   for (const target of [undefined, 'wasm32-wasip1']) {
+    const basket = run('test', cart, { target, coverage: true })
+    assert.deepEqual(basket.coverage.calls, { positive: 2, missing: 1, subtotal: 1, display: 1 })
+    assert.equal(run('test', cart, { target, doc: true }).tests, 1)
+    const invalid = cart.replace('false && missing(1)', 'true && missing(1)')
+    assert.equal(run('test', invalid, { target, fails: true }).code, 'runtime')
+    const docs = [
+      '/// Count seats.',
+      '/// test seats(3, 1) == 4',
+      'fn seats(a: u8, b: u8) -> u8 { a + b }',
+      'test seats(1, 1) == 7',
+      'fn main() { print(99) }'
+    ].join('\n')
+    const examples = run('test', docs, { target, coverage: true, doc: true })
+    assert.equal(examples.tests, 1)
+    assert.deepEqual(examples.coverage.calls, { seats: 1 })
+    const mismatch = run('test', docs.replace('== 4', '== 5'), { target, doc: true, fails: true })
+    assert.deepEqual(mismatch.failures, [{ line: 2, expr: 'seats(3, 1)', got: '4', want: '5' }])
+
     const result = run('test', fixed, { target })
     assert.equal(result.tests, baseline.tests)
     assert.deepEqual(result.failures, [])
@@ -119,6 +174,35 @@ try {
     })
     const passed = run('test', program.replace('"Wrong"', '"OK"'), { target, coverage: true })
     assert.deepEqual(passed.coverage, failed.coverage)
+
+    const loops = [
+      'fn bound(n:i32)->i32 { n }',
+      'fn add(a:i32,b:i32)->i32 { a + b }',
+      'fn sum(a:i32,b:i32)->i32 !pure { let mut s = 0;',
+      '    for i in bound(a)..bound(b) { s = add(s, i); } s }',
+      'test sum(-2, 2) == -2',
+      'test sum(5, 2) == 0',
+      'test sum(0, 0) == 0',
+      'fn main() {}'
+    ].join('\n')
+    assert.deepEqual(run('test', loops, { target, coverage: true }).coverage.calls,
+      { bound: 6, add: 4, sum: 3 })
+
+    const limit = [
+      'fn work(n:u64)->u64 { for i in 0..n {} n }',
+      'fn outer(n:u64)->u64 { for j in 0..2 { let x = work(n); } n }',
+      'test work(1000000) == 1000000',
+      'test outer(499999) == 499999',
+      'fn main() {}'
+    ].join('\n')
+    assert.equal(run('test', limit, { target, coverage: true }).tests, 2)
+    for (const test of ['outer(500000)', 'work(18446744073709551615)']) {
+      const over = run('test', limit + '\ntest ' + test + ' == 0', { target, coverage: true, fails: true })
+      assert.equal(over.code, 'runtime')
+      assert.match(over.message, /loop limit exceeded/)
+    }
+    const overflow = 'fn count(n:u8)->u8 { let mut x=n; for i in 0..2 { x=x+1; } x } test count(254)==0 fn main(){}'
+    assert.equal(run('test', overflow, { target, coverage: true, fails: true }).code, 'runtime')
   }
   // Replay always verifies both targets.
   assert.equal(run('replay', extended, { reply }).tests, 606)

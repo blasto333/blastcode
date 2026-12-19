@@ -65,6 +65,7 @@ try {
     ['reply', { tests: [] }],
     ['expression', { replace: 'quote(quantity, price)' }],
     ['expression', { replace: 'let x = 0; ' + patch.replace }],
+    ['expression', { replace: 'for i in 0..quantity {} ' + patch.replace }],
     ['expression', { replace: patch.replace + ' } test 1 == 1 fn extra() -> u64 { 0' }],
     ['compile', { replace: 'u64(quantity)' }],
     ['regression', { replace: '10' }],

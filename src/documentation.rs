@@ -1,6 +1,7 @@
 //! Render the declarations from a successfully type-checked program.
-use crate::backend::quoted;
-use crate::frontend::Declaration;
+use crate::backend::{quoted, Failure};
+use crate::frontend::{Declaration, Translation};
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 pub fn print(functions: &[Declaration], json: bool) {
@@ -9,6 +10,73 @@ pub fn print(functions: &[Declaration], json: bool) {
     } else {
         print!("{}", markdown(functions));
     }
+}
+
+pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failure> {
+    let target = code
+        .declarations
+        .iter()
+        .find(|f| f.name == name)
+        .ok_or_else(|| Failure::new("function", format!("unknown function {name:?}")))?;
+
+    // Walk backwards from the selected function. Visit each name once even
+    // when mutually recursive functions call each other.
+    let mut callers: HashMap<&str, Vec<&str>> = HashMap::new();
+    for f in &code.declarations {
+        for call in &f.calls {
+            callers.entry(call).or_default().push(&f.name);
+        }
+    }
+    let mut affected = HashSet::from([name]);
+    let mut pending = vec![name];
+    while let Some(callee) = pending.pop() {
+        if let Some(parents) = callers.get(callee) {
+            for &caller in parents {
+                if affected.insert(caller) {
+                    pending.push(caller);
+                }
+            }
+        }
+    }
+
+    // Report locations in file order without disclosing test inputs or answers.
+    let functions = code
+        .declarations
+        .iter()
+        .filter(|f| f.name != name && affected.contains(f.name.as_str()));
+    let tests = code
+        .tests
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| t.calls.iter().any(|call| affected.contains(call.as_str())));
+    if json {
+        let functions = functions
+            .map(|f| format!(r#"{{"name":{},"line":{}}}"#, quoted(&f.name), f.line))
+            .collect::<Vec<_>>()
+            .join(",");
+        let tests = tests
+            .map(|(i, t)| format!(r#"{{"number":{},"line":{}}}"#, i + 1, t.line))
+            .collect::<Vec<_>>()
+            .join(",");
+        println!(
+            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},"line":{},"callers":[{functions}],"tests":[{tests}]}}"#,
+            quoted(name),
+            target.line
+        );
+    } else {
+        println!("Possible effects of changing {name} (line {})", target.line);
+        if functions.clone().next().is_none() && tests.clone().next().is_none() {
+            println!("No callers or related tests found in this file.");
+        }
+        for f in functions {
+            println!("- Function {} (line {})", f.name, f.line);
+        }
+        for (i, t) in tests {
+            println!("- Test {} (line {})", i + 1, t.line);
+        }
+        println!("No tests ran. Use blasto test to run the full suite.");
+    }
+    Ok(())
 }
 
 fn as_json(functions: &[Declaration]) -> String {
@@ -37,6 +105,107 @@ fn as_json(functions: &[Declaration]) -> String {
     out
 }
 
+fn integer(max: u32) -> String {
+    format!(r#"{{"type":"integer","minimum":0,"maximum":{max}}}"#)
+}
+
+// Every response is a JSON object with exactly one named field.
+fn response(description: &str, field: &str, schema: &str) -> String {
+    let field = quoted(field);
+    let mut out = format!(
+        r#"{{"description":{},"content":{{"application/json":{{"schema":{{"#,
+        quoted(description)
+    );
+    write!(
+        out,
+        r#""type":"object","additionalProperties":false,"required":[{field}],"properties":{{{field}:{schema}}}"#
+    ).unwrap();
+    out.push_str("}}}}");
+    out
+}
+
+pub fn openapi(functions: &[Declaration]) -> String {
+    // 404 and 405 describe requests outside the documented GET operations.
+    let mut out = String::from(concat!(
+        r#"{"openapi":"3.1.0","info":{"title":"Blasto API","version":"unversioned","#,
+        r#""description":"Send each listed query field once as decimal digits with no extra fields, escapes or request body. "#,
+        r#"Unknown paths return 404. Other methods return 405."},"paths":{"#
+    ));
+    let invalid = response(
+        "Invalid request",
+        "error",
+        r#"{"type":"string","const":"invalid_request"}"#,
+    );
+    let failed = response(
+        "Calculation failed",
+        "error",
+        r#"{"type":"string","const":"calculation_failed"}"#,
+    );
+    for (i, (route, description)) in functions
+        .iter()
+        .filter_map(|f| Some((f.route.as_ref()?, &f.description)))
+        .enumerate()
+    {
+        if i != 0 {
+            out.push(',');
+        }
+        write!(
+            out,
+            r#"{}:{{"get":{{"operationId":{}"#,
+            quoted(&route.path),
+            quoted(&route.helper)
+        )
+        .unwrap();
+        if !description.is_empty() {
+            write!(out, r#","description":{}"#, quoted(&literal(description))).unwrap();
+        }
+        out.push_str(r#","parameters":["#);
+        for (j, (name, max)) in route.params.iter().enumerate() {
+            if j != 0 {
+                out.push(',');
+            }
+            write!(
+                out,
+                r#"{{"name":{},"in":"query","required":true,"schema":{}}}"#,
+                quoted(name),
+                integer(*max)
+            )
+            .unwrap();
+        }
+        let result = route
+            .result_max()
+            .map(integer)
+            .unwrap_or_else(|| r#"{"type":"string"}"#.into());
+        let ok = response("Success", &route.field, &result);
+        write!(
+            out,
+            r#"],"responses":{{"200":{ok},"400":{invalid},"500":{failed}"#
+        )
+        .unwrap();
+        out.push_str("}}}");
+    }
+    out.push_str("}}");
+    out
+}
+
+// Both Markdown and OpenAPI descriptions use CommonMark. Indented code
+// keeps links, HTML and fences in source comments literal.
+fn literal(description: &str) -> String {
+    let mut out = String::new();
+    for line in description.split('\n') {
+        out.push_str("    ");
+        for ch in line.chars() {
+            if ch.is_control() {
+                out.extend(ch.escape_default());
+            } else {
+                out.push(ch);
+            }
+        }
+        out.push('\n');
+    }
+    out
+}
+
 fn markdown(functions: &[Declaration]) -> String {
     let mut out = String::from("# Blasto API\n");
     for f in functions {
@@ -58,19 +227,8 @@ fn markdown(functions: &[Declaration]) -> String {
             }
         }
         if !f.description.is_empty() {
-            // Indented code treats even fences, links and raw HTML as literal text.
             out.push('\n');
-            for line in f.description.split('\n') {
-                out.push_str("    ");
-                for ch in line.chars() {
-                    if ch.is_control() {
-                        out.extend(ch.escape_default());
-                    } else {
-                        out.push(ch);
-                    }
-                }
-                out.push('\n');
-            }
+            out.push_str(&literal(&f.description));
         }
     }
     out

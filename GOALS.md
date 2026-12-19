@@ -12,6 +12,8 @@ Imagine a cashier searching for a blue mug while the store’s internet connecti
 - **Windows x64 · 0.4.0.** [Get the signed Windows download or check WinGet](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
 - **Test coverage in 0.4.0.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
 
+**After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You get a small example you can use to choose the right answer.
+
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.

@@ -34,9 +34,19 @@ assert.ok(asset("docs/fix.md").includes("## Use a hosted model\n"));
 assert.ok(asset("index.html").includes('href="/docs/#find-a-missing-test"'));
 assert.ok(asset("docs/fix.md").includes("## Find a missing test\n"));
 assert.ok(asset("llms.txt").includes("suggest-tests"));
+for (const flag of ["--against", "--affected", "--openapi", "--only-body", "--doc", "--target=cloudflare-workers"]) {
+  assert.ok(asset("llms.txt").includes(flag), flag);
+  assert.ok(asset("docs/cli.md").includes(flag), flag);
+}
+for (const guide of ["change-review", "error-help", "example-tests"]) {
+  assert.doesNotMatch(asset("docs/" + guide + ".md"), /\]\(language\//);
+}
 assert.ok(asset("index.html").includes('href="/docs/#connect-ai-and-open-a-draft-pr"'));
 assert.ok(asset("docs/connect.md").includes("# Connect AI and open a draft PR\n"));
 assert.ok(asset("docs/connect.md").includes("--auto-pr OWNER/REPO"));
+assert.ok(asset("index.html").includes('href="/docs/#find-a-small-example-to-review"'));
+assert.ok(asset("docs/explore.md").startsWith("# Find a small example to review\n"));
+assert.ok(asset("docs/syntax.md").includes("## Add up a list of prices\n"));
 assert.ok(asset("llms.txt").includes("--configured"));
 assert.ok(asset("index.html").includes('href="/docs/#run-example-tests-on-github"'));
 assert.ok(asset("docs/fix.md").includes("## Run example tests on GitHub\n"));
@@ -65,6 +75,8 @@ try {
   assert.ok(programs.length > 0);
   assert.equal(programs.length, full.match(/^```blasto$/gm).length, "Every example needs an output block");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");
+  assert.ok(programs.some(([, code]) => code.includes("0..len(prices)") && code.includes("prices[i]")));
+  assert.ok(programs.some(([, code]) => code.includes("/// test seats(")));
   const greeting = JSON.parse(asset("docs/routes.json")).functions.find(f => f.name === "hello").route;
   assert.ok(programs.some(([, code]) => code.includes('@GET "/"')), "Include a working greeting route");
   for (const [i, [, code, expected]] of programs.entries()) {
@@ -80,6 +92,14 @@ try {
       assert.deepEqual(functions.find(f => f.name === "hello").route, greeting);
     }
     if (/^test /m.test(code)) assert.equal(JSON.parse(blasto("test", file, "--json")).ok, true);
+    const examples = code.match(/^\s*\/\/\/ test /gm);
+    if (examples) {
+      for (const target of [[], ["--target", "wasm32-wasip1"]]) {
+        const result = JSON.parse(blasto("test", file, "--doc", "--json", ...target));
+        assert.equal(result.tests, examples.length);
+        assert.equal(result.ok, true);
+      }
+    }
   }
 
   const api = JSON.parse(asset("docs/tickets.json"));
@@ -91,6 +111,23 @@ try {
   }
   const snippets = [...full.matchAll(/^```json\n([\s\S]*?\n)```$/gm)].map(([, text]) => JSON.parse(text));
   writeFileSync(join(cwd, "tickets.blasto"), read("examples/tickets.blasto"));
+  const affected = JSON.parse(blasto("doc", "tickets.blasto", "--affected", "seats", "--json"));
+  assert.deepEqual(affected.callers.map(c => c.name), ["main"]);
+  assert.deepEqual(affected.tests.map(t => t.number), [1, 2]);
+  const web = join(root, "examples/web.blasto");
+  const openapi = JSON.parse(blasto("doc", web, "--openapi"));
+  const worker = JSON.parse(blasto("doctor", "--target=cloudflare-workers", web, "--json"));
+  assert.equal(openapi.openapi, "3.1.0");
+  assert.deepEqual(worker.routes.map(r => r.path).sort(), Object.keys(openapi.paths).sort());
+  assert.deepEqual(Object.keys(openapi.paths).sort(), ["/", "/price"]);
+  const before = read("examples/repair/seats.blasto");
+  const replacement = JSON.parse(read("examples/repair/seats-reply.json")).replace;
+  writeFileSync(join(cwd, "before.blasto"), before);
+  writeFileSync(join(cwd, "after.blasto"), before.replace("    guests\n", "    " + replacement + "\n"));
+  const diff = JSON.parse(blasto("diff", "before.blasto", "after.blasto", "--only-body", "seats", "--json"));
+  assert.equal(diff.only_body, "seats");
+  assert.equal(diff.tests_changed, false);
+  assert.equal(diff.api_changed, false);
   assert.deepEqual(snippets.find(obj => obj.coverage),
     JSON.parse(blasto("test", "tickets.blasto", "--coverage", "--json")));
   const reply = snippets.find(obj => obj.id === "seats.inputs");
@@ -111,6 +148,13 @@ try {
   const bad = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(bad.status, 1);
   assert.deepEqual(snippets.find(obj => obj.code === "parse"), JSON.parse(bad.stdout));
+  writeFileSync(join(cwd, "bad.blasto"), "fn main() { let seats = 4 print(seats) }\n");
+  const missing = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
+  assert.equal(missing.status, 1);
+  const { hint, docs } = JSON.parse(missing.stdout);
+  assert.ok(hint.includes(";"));
+  assert.ok(docs.endsWith("/docs/ERROR_HELP.md#missing-semicolon"));
+  assert.ok(asset("docs/error-help.md").includes("## Missing semicolon\n"));
   for (const [command, file, name, reply] of [
     ["replay", "cart.blasto", "total", "repair/cart-reply.json"],
     ["generate", "generation/quote.blasto", "quote", "generation/reply.json"],
