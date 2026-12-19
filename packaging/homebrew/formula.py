@@ -29,6 +29,7 @@ def main():
   desc "Compiler and command-line tools for Blasto"
   homepage "{repo}"
   version "{version}"
+  license "MIT"
 
 {platform("macos", "darwin-arm64", "arm64")}
 

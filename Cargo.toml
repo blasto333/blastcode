@@ -5,7 +5,12 @@ edition = "2021"
 rust-version = "1.88"
 description = "Compiler and command-line tools for Blasto"
 repository = "https://github.com/blasto333/blasto"
-publish = false
+license = "MIT"
+readme = "README.md"
+keywords = ["compiler", "language", "cli", "webassembly"]
+categories = ["compilers", "command-line-utilities"]
+include = ["/src/**", "/examples/*.blast", "/tests/cli.rs", "/Cargo.lock", "/LICENSE", "/README.md"]
+publish = ["crates-io"]
 
 [profile.release]
 strip = true

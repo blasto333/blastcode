@@ -4,7 +4,7 @@ The [source formula](../../Formula/blasto.rb) installs the `blasto` command from
 
 ## Install from this repository
 
-Once the formula is on the default branch, register this repository as the tap. The explicit URL is needed because the repository is named `blasto`.
+Register this repository as the tap. The explicit URL is needed because the repository is named `blasto`.
 
 ```sh
 brew tap blasto333/tap https://github.com/blasto333/blasto.git

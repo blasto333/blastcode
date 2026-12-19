@@ -16,15 +16,37 @@ The version comes from Cargo. Version 0.1.0 produces `target/windows/Blasto-0.1.
 
 ## Release and WinGet
 
-1. Sign and timestamp the release executable using the project's trusted Authenticode identity. Rebuild the MSI with the signed executable. Sign and timestamp the resulting MSI with the same certificate.
-2. On an isolated Windows release machine with WinGet and elevation, run the following with the actual release certificate thumbprint and approved license identifier.
+The [WinGet community repository](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md) accepts unattended MSI installers. Microsoft does not list a blanket Authenticode requirement for MSI submissions. It checks installer integrity, URL reputation, security scans and installation behavior. **Blasto requires signing by default** and allows an explicit exception for the unsigned 0.1.0 preview. No script here signs artifacts or submits packages.
+
+Use an isolated Windows x64 machine with elevation, PowerShell 7, Cargo, and a WinGet client supporting schema 1.28.0. Use the exact MSI approved for the GitHub release. Rebuilding changes its hash and product code. Obtain the expected SHA-256 independently from the approved release record. Computing the expected hash from the candidate file itself provides no integrity check.
+
+### Generate the three manifests
+
+For a signed release, sign and timestamp the executable before building the MSI. Sign and timestamp the MSI with the same trusted certificate. Set `$path` to the final MSI path, `$sha` to the approved SHA-256 and `$thumbprint` to the release certificate thumbprint.
+
+```powershell
+./packaging/windows/winget.ps1 -MsiPath $path -ExpectedSha256 $sha -SignerThumbprint $thumbprint
+```
+
+For the **unsigned 0.1.0 preview only**, use the following command instead. It accepts unsigned files and rejects invalid signatures. A matching hash identifies the expected bytes but does not establish the publisher's identity.
+
+```powershell
+./packaging/windows/winget.ps1 -MsiPath $path -ExpectedSha256 $sha -AllowUnsignedPreview
+```
+
+Both paths verify the pinned digest before administrative extraction, check the embedded compiler's version, read the MSI product code and generate manifests under `target/windows/winget/<version>/`. Omit `-MsiPath` to use the MSI from the local build directory. On CI hosts without WinGet, `-GenerateOnly` skips only the final WinGet validation. Validate the output on Windows before submission.
+
+### Test and submit
+
+1. Confirm that the tag's MIT license and the exact MSI at `https://github.com/blasto333/blasto/releases/download/v0.1.0/Blasto-0.1.0-x64.msi` are publicly accessible and the downloaded SHA-256 matches the manifest.
+2. In a disposable Windows environment, follow the [first-time contributor checklist](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md). Enable local manifests in an elevated shell if needed.
 
    ```powershell
-   ./packaging/windows/winget.ps1 -SignerThumbprint $thumbprint -License $license
+   winget settings --enable LocalManifestFiles
+   $dir = './target/windows/winget/0.1.0'
+   winget validate --manifest $dir
+   winget install --manifest $dir
    ```
 
-   This checks both signatures, performs an administrative extraction, checks the installed payload version, reads the MSI product code, hashes the final MSI and runs `winget validate` against three manifest files in `target/windows/winget/<version>/`. Only continue after validation succeeds.
-3. Test a clean install, upgrade from the prior version, repair and uninstall on Windows. Keep the WiX upgrade code stable. Verify that unrelated PATH entries survive and that project files stay intact.
-4. After release approval, attach the exact signed MSI to the GitHub release tagged `v<version>`. Check the public URL and SHA-256 before submitting the manifests to `microsoft/winget-pkgs` under `manifests/b/Blasto333/Blasto/<version>/`. The proposed package ID is subject to registry review.
-
-These scripts do not issue certificates, publish releases or submit WinGet packages. Installing through WinGet depends on a signed public release and a successful submission.
+3. Check the installed command from a new shell, then test repair and uninstall. Verify that unrelated PATH entries and project files stay intact. Keep the WiX upgrade code stable and test upgrades once a prior version exists.
+4. Check for existing submissions, then submit just the three manifest files under `manifests/b/Blasto333/Blasto/0.1.0/` in one pull request to `microsoft/winget-pkgs`. Monitor validation and follow any contributor agreement instructions personally. The proposed ID `Blasto333.Blasto` remains subject to registry review.

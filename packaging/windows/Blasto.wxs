@@ -7,6 +7,7 @@
       <Directory Id="INSTALLFOLDER" Name="Blasto">
         <Component Id="Compiler" Guid="1682061C-58CF-44AF-A069-6934D2788F00">
           <File Id="Blasto" Source="$(var.Compiler)" KeyPath="yes" />
+          <File Id="BlastoLicense" Name="LICENSE.txt" Source="$(var.ProjectLicense)" />
           <Environment Id="CompilerPath" Name="PATH" Value="[INSTALLFOLDER]"
                        Action="set" Part="last" System="yes" Permanent="no" />
         </Component>

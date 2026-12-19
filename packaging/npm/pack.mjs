@@ -27,11 +27,13 @@ function archive(output, metadata, files) {
   try {
     const manifest = {
       version,
-      files: Object.keys(files),
+      license: 'MIT',
+      files: [...Object.keys(files), 'LICENSE'],
       repository: { type: 'git', url: 'git+https://github.com/blasto333/blasto.git' },
       ...metadata,
     }
     writeFileSync(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
+    copyFileSync(new URL('../../LICENSE', import.meta.url), join(stage, 'LICENSE'))
     for (const [file, source] of Object.entries(files)) {
       mkdirSync(dirname(join(stage, file)), { recursive: true })
       copyFileSync(source, join(stage, file))

@@ -44,6 +44,7 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked
+          cargo package --locked --offline
           cargo build --release --locked
       - name: Verify native CLI and offline npm installation
         run: |
@@ -84,6 +85,21 @@ jobs:
           dotnet tool install wix --version 5.0.2 --tool-path .wix
           ./packaging/windows/build.ps1
           ./packaging/windows/smoke.ps1
+      - name: Prepare WinGet manifests for the 0.1.0 preview
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = 'target/windows/Blasto-0.1.0-x64.msi'
+          if (Test-Path $msi) {
+            $sha = (Get-FileHash $msi -Algorithm SHA256).Hash
+            ./packaging/windows/winget.ps1 -MsiPath $msi -ExpectedSha256 $sha -AllowUnsignedPreview -GenerateOnly
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: runner.os == 'Windows'
+        with:
+          name: winget-manifests
+          path: target/windows/winget/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Windows'
         with:

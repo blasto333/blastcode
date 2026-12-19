@@ -475,17 +475,18 @@ blasto build
 blasto run
 ```
 
-The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Public registry releases are pending. Initial public searches found no exact matches for the proposed names on Homebrew, WinGet, npm or crates.io. Recheck availability and publisher access before release. Searches do not reserve names.
+The last command prints `Hello, Blasto!`. The [packaging tools](packaging/) prepare local test artifacts. Version 0.1.0 is [on npm](https://www.npmjs.com/package/blasto). The [Homebrew tap](packaging/homebrew/) is available from this repository. Other public registries require separate submissions.
 
 ### Distribution priorities
 
 | Priority | Channel | Next step |
 | --- | --- | --- |
-| 1 | [Homebrew](packaging/homebrew/) | Use `brew tap blasto333/tap https://github.com/blasto333/blasto.git` after the source formula is on the default branch, then `brew install blasto333/tap/blasto`. This repository hosts the formula with a pinned source archive. Build with Cargo's lockfile. Switch to checksum-verified native archives once each platform passes release tests. |
+| 1 | [Homebrew](packaging/homebrew/) | Use `brew tap blasto333/tap https://github.com/blasto333/blasto.git` to add the project tap, then `brew install blasto333/tap/blasto`. This repository hosts the formula with a pinned source archive. Build with Cargo's lockfile. Switch to checksum-verified native archives once each platform passes release tests. |
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
-| 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Test the tarball offline and publish the working CLI from an authorized npm account. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
+| 2 | [npm](packaging/npm/) | Start with one `blasto` package containing all three binaries. Install the published CLI with `npm install --global blasto`. Verify the tarball offline before each release. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
+| 2 | [crates.io](https://crates.io/) | Verify the locked source package, publish it using the owner’s account and test a fresh install before advertising it. |
 | 2 | [Direct MSI and WinGet](packaging/windows/) | Sign the Windows executable, build and sign the x64 MSI, and publish it for direct download. Validate the manifests against that exact MSI before submitting `Blasto333.Blasto` to WinGet. |
-| 3 | Docker and additional registries | Ship a versioned compiler image with Rust and the linker for CI. Test Linux amd64 and arm64 separately. Keep [application images](#native-deployment-details) minimal. Consider crates.io and Linux distribution packages as demand grows. |
+| 3 | Docker and additional registries | Ship a versioned compiler image with Rust and the linker for CI. Test Linux amd64 and arm64 separately. Keep [application images](#native-deployment-details) minimal. Consider Linux distribution packages as demand grows. |
 
 ### Release checks
 

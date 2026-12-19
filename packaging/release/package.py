@@ -29,21 +29,24 @@ def archive(host, binary, output):
     data = binary.read_bytes()
     if not data:
         raise ValueError(f"Empty executable: {binary}")
+    files = [(binary.name, data, 0o755), ("LICENSE", (ROOT / "LICENSE").read_bytes(), 0o644)]
     if host == "win32-x64":
         path = output / (name + ".zip")
         with zipfile.ZipFile(path, "w") as zf:
-            info = zipfile.ZipInfo(binary.name)
-            info.create_system = 3
-            info.external_attr = 0o100755 << 16
-            zf.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+            for filename, contents, mode in files:
+                info = zipfile.ZipInfo(filename)
+                info.create_system = 3
+                info.external_attr = (0o100000 | mode) << 16
+                zf.writestr(info, contents, compress_type=zipfile.ZIP_DEFLATED)
     else:
         path = output / (name + ".tar.gz")
         with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as gz:
             with tarfile.open(mode="w", fileobj=gz) as tar:
-                info = tarfile.TarInfo(binary.name)
-                info.size = len(data)
-                info.mode = 0o755
-                tar.addfile(info, io.BytesIO(data))
+                for filename, contents, mode in files:
+                    info = tarfile.TarInfo(filename)
+                    info.size = len(contents)
+                    info.mode = mode
+                    tar.addfile(info, io.BytesIO(contents))
     return path
 
 

@@ -1,6 +1,6 @@
 # Blasto for npm
 
-The proposed unscoped package `blasto` exposes the **blasto** command. These scripts build local archives and never publish them. Verify npm ownership before any release.
+The [public blasto package](https://www.npmjs.com/package/blasto) exposes the **blasto** command. Install it with `npm install --global blasto`. Version 0.1.0 uses the standalone format. These scripts build local archives and never publish them.
 
 Use Node.js 22 or newer. Supported hosts are Linux x64 (glibc), macOS ARM64 and Windows x64. The launcher needs no install scripts or runtime downloads. Building Blasto programs still requires a working Rust toolchain and system linker.
 

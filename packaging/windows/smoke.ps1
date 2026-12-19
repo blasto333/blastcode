@@ -11,6 +11,7 @@ function Test-PathEntry {
 if ((Test-Path $installDir) -or (Test-PathEntry)) { throw 'Refusing to modify an existing install.' }
 Invoke-Installer /i
 try {
+    if (-not (Test-Path (Join-Path $installDir 'LICENSE.txt'))) { throw 'License file missing.' }
     if (-not (Test-PathEntry)) { throw 'Installation did not add the compiler to PATH.' }
     if ((& $installed --version) -ne "blasto $version" -or $LASTEXITCODE) {
         throw 'Installed CLI version check failed.'

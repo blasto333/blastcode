@@ -14,6 +14,23 @@ fn main() {
 
 This prints `50`. The [full example](examples/discount.blast) also tests a price large enough to overflow a 32-bit multiplication.
 
+## Install with npm or Homebrew
+
+Blasto [0.1.0 is on npm](https://www.npmjs.com/package/blasto). Use Node.js 22+ on Linux x64 with glibc, macOS Apple Silicon or Windows x64. Install Rust and the linker described below to build programs.
+
+```sh
+npm install --global blasto
+blasto doctor
+```
+
+On macOS or Linux, the project's [Homebrew tap](packaging/homebrew/) builds from a checksum-verified source archive and depends on Rust.
+
+```sh
+brew tap blasto333/tap https://github.com/blasto333/blasto.git
+brew install blasto333/tap/blasto
+blasto doctor
+```
+
 ## Install from source
 
 Install [Rust](https://rustup.rs/) 1.88 or newer with Cargo and a host linker. On Linux use the distribution's C build tools, on macOS use Xcode Command Line Tools, and on Windows use the MSVC C++ build tools and Windows SDK. Run these commands in a checkout of this repository.
@@ -68,12 +85,12 @@ The [blasto.dev site](website/) runs three Blasto examples in the browser and sh
 
 ## Installers and testing
 
-The repository contains staging tools for the following channels. No public package-manager release is available from this project yet.
+Release tools and current installation options are listed below.
 
 | Channel | Development status |
 | --- | --- |
 | [Native builds](packaging/release/) | Versioned archives and SHA-256 checksums for Linux x64 glibc, Apple Silicon and Windows x64 |
-| [npm](packaging/npm/) | Install a standalone tarball containing all three hosts or use platform packages |
+| [npm](packaging/npm/) | Install the public standalone package with `npm install -g blasto` |
 | [Homebrew](packaging/homebrew/) | Install from the pinned source formula in this repository |
 | [MSI and WinGet](packaging/windows/) | WiX installer and smoke test, plus a manifest generator for signed release files |
 
@@ -88,3 +105,7 @@ node packaging/npm/smoke.mjs target/release/blasto
 ```
 
 Tests include 606 discount calculations checked against an independent integer formula. The [build workflow](.github/workflows/build.yml) prepares artifacts for review. Only a matching version tag can trigger a draft release.
+
+## License
+
+Blasto is available under the [MIT License](LICENSE). The website fonts retain their bundled licenses.
