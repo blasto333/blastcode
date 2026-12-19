@@ -11,9 +11,9 @@ pub struct Route {
     pub field: String,
     pub params: Vec<(String, u32)>,
     pub bound: Option<(String, u32)>,
-    helper: String,
+    pub(crate) helper: String,
     result: String,
-    line: usize,
+    pub(crate) line: usize,
 }
 
 pub fn valid_path(path: &str) -> bool {

@@ -12,7 +12,7 @@ const assets = [
   "docs/language.md", "docs/quickstart.md", "docs/syntax.md", "docs/cli.md", "docs/repair.md",
   "docs/fix.md", "docs/generation.md", "docs/migration.md", "docs/worker.md",
   "docs/documentation.md", "docs/web.md", "docs/sdk.md", "docs/routes.json", "docs/tickets.md", "docs/tickets.json",
-  "demos/hello.wasm", "demos/gate.wasm", "demos/rgb.wasm", "404.html"
+  "demos/hello.wasm", "demos/gate.wasm", "demos/cart.wasm", "404.html"
 ];
 async function verify(file) {
   const path = file === "404.html" ? "missing-page" : file.replace(/index\.html$/, "");

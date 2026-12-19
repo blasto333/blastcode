@@ -1,14 +1,17 @@
-import routes from './build/routes.mjs'
+import program from './program.wasm'
 
-// Implement only the Preview 1 imports used by this trusted example. Give each
+const routes = __BLASTO_ROUTES__
+
+// Implement the WASI Preview 1 imports used by generated programs. Give each
 // invocation fresh memory, argv and stdout. Never compile code from a request.
-function invoke(module, values) {
-  const args = ['blasto', ...values].map(s => new TextEncoder().encode(s + '\0'))
-  const decoder = new TextDecoder('utf-8', { fatal: true })
+function invoke(index, values) {
+  const encoder = new TextEncoder()
+  const args = ['blasto', String(index), ...values].map(s => encoder.encode(s + '\0'))
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
   let output = ''
   const exit = new Error('normal exit')
   const memory = () => new DataView(instance.exports.memory.buffer)
-  const instance = new WebAssembly.Instance(module, {
+  const instance = new WebAssembly.Instance(program, {
     wasi_snapshot_preview1: {
       args_sizes_get(count, size) {
         memory().setUint32(count, args.length, true)
@@ -84,7 +87,7 @@ function json(status, value) {
   return Response.json(value, { status, headers })
 }
 
-export function handle(request, modules) {
+export function handle(request) {
   if (request.method !== 'GET') return json(405, { error: 'method_not_allowed' })
   const { pathname, search } = new URL(request.url)
   if (request.body || !/^\/(?:[\w-]+(?:\/[\w-]+)*)?$/.test(pathname)) {
@@ -96,10 +99,12 @@ export function handle(request, modules) {
   const args = argumentsFor(search.slice(1), params)
   if (!args) return json(400, { error: 'invalid_request' })
   try {
-    const value = invoke(modules[index], args)
+    const value = invoke(index, args)
     if (result !== 'str' && !/^[0-9]+$/.test(value)) throw new Error('Invalid result')
     return json(200, { [field]: result === 'str' ? value : Number(value) })
   } catch {
     return json(500, { error: 'calculation_failed' })
   }
 }
+
+export default { fetch: handle }

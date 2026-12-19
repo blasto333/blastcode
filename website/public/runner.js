@@ -1,6 +1,6 @@
 // Minimal WASI Preview 1 host for the three precompiled, trusted examples.
 export async function runDemo(slug, args = []) {
-  if (!["hello", "gate", "rgb"].includes(slug)) throw new Error("Unknown demo");
+  if (!["hello", "gate", "cart"].includes(slug)) throw new Error("Unknown demo");
   if (args.some(arg => arg.includes("\0"))) throw new Error("Invalid argument");
 
   const response = await fetch(new URL(`./demos/${slug}.wasm`, import.meta.url));

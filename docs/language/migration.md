@@ -50,6 +50,10 @@ target/release/blasto run add.blasto
 
 The first command checks the expected sum. The second prints `5`.
 
+## Use an imported function on the web
+
+The [shopping cart](https://github.com/blasto333/blasto/tree/main/examples/migration) starts with a PHP function that multiplies a price by a quantity. A Blasto function handles the web request and calls the imported calculation. [Try the same file on your computer and in a local Worker](https://blasto.dev/docs/worker.md).
+
 ## Import as JSON
 
 ```sh

@@ -415,3 +415,36 @@ fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
         assert!(!work.output(&args).status.success(), "{args:?}");
     }
 }
+
+#[test]
+fn worker_build_rejects_invalid_inputs_without_overwriting_files() {
+    let work = Work::new();
+    fs::write(work.0.join("empty.blasto"), "fn main() {}").unwrap();
+    let out = work.output(&["build", "empty.blasto", "--emit=worker", "-o", "bundle"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("no @GET routes"));
+    assert!(!work.0.join("bundle").exists());
+    fs::write(
+        work.0.join("service.blasto"),
+        include_str!("../examples/web.blasto"),
+    )
+    .unwrap();
+    fs::create_dir(work.0.join("bundle")).unwrap();
+    fs::write(work.0.join("bundle/worker.mjs"), "keep me").unwrap();
+    let out = work.output(&["build", "service.blasto", "--emit=worker", "-o", "bundle"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("new directory"));
+    assert_eq!(
+        fs::read_to_string(work.0.join("bundle/worker.mjs")).unwrap(),
+        "keep me"
+    );
+    let out = work.output(&[
+        "build",
+        "service.blasto",
+        "--emit=worker",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+    ]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("wasm32-wasip1"));
+}

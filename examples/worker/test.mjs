@@ -1,15 +1,53 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { handle } from './adapter.mjs'
-import routes from './build/routes.mjs'
+import { registerHooks } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
+
+// Node normally tries to link the WASI imports itself. Model Wrangler's static
+// .wasm import just for this file, then run the compiler-generated Worker as-is.
+async function loadWorker() {
+  const wasm = new URL('./build/program.wasm', import.meta.url).href
+  const hooks = registerHooks({
+    load(url, context, next) {
+      if (url !== wasm) return next(url, context)
+      return {
+        format: 'module', shortCircuit: true,
+        source: `import { readFileSync } from 'node:fs'
+          export default new WebAssembly.Module(readFileSync(new URL(import.meta.url)))`,
+      }
+    },
+  })
+  try {
+    const worker = await import('./build/worker.mjs')
+    assert.equal(worker.default.fetch, worker.handle)
+    return worker.default
+  } finally {
+    hooks.deregister()
+  }
+}
 
 const local = process.argv[2] === '--local'
-const modules = routes.map((_, i) =>
-  new WebAssembly.Module(readFileSync(new URL('./build/' + i + '.wasm', import.meta.url))))
+const worker = local ? null : await loadWorker()
+const routes = JSON.parse(readFileSync(new URL('./build/routes.json', import.meta.url), 'utf8'))
+assert.deepEqual(routes.map(route => route.path), ['/', '/price'])
+
+// Direct module invocations must also reject missing, extra and out-of-range arguments.
+if (!local) {
+  const runner = fileURLToPath(new URL('../../tests/wasi.mjs', import.meta.url))
+  const program = fileURLToPath(new URL('./build/program.wasm', import.meta.url))
+  for (const args of [[], ['2'], ['0', 'extra'], ['1', '20'], ['1', '3', '101'], ['1', '4294967296', '0']]) {
+    const result = spawnSync(process.execPath, ['--no-warnings', runner, program, ...args], {
+      encoding: 'utf8', timeout: 10000,
+    })
+    assert.equal(result.status, 2, result.stderr)
+    assert.equal(result.stdout, '')
+  }
+}
 
 async function check(path, status, body, method = 'GET') {
   const request = new Request('http://127.0.0.1:8844' + path, { method, redirect: 'error' })
-  const response = local ? await fetch(request, { signal: AbortSignal.timeout(5000) }) : handle(request, modules)
+  const response = local ? await fetch(request, { signal: AbortSignal.timeout(5000) }) : await worker.fetch(request)
   assert.equal(response.status, status, path)
   assert.match(response.headers.get('content-type'), /^application\/json/)
   if (status === 405) assert.equal(response.headers.get('allow'), 'GET')
@@ -18,12 +56,14 @@ async function check(path, status, body, method = 'GET') {
 
 await check('/', 200, { message: 'Hello, Blasto!' })
 await check('/price?pct=50&cents=101', 200, { cents: 50 })
+await check('/price?cents=0005&pct=0', 200, { cents: 5 })
 await check('/missing', 404, { error: 'not_found' })
 await check('/', 405, { error: 'method_not_allowed' }, 'POST')
 for (const path of [
-  '/?extra=1', '/price', '/price/', '/price?cents=101', '/price?cents=1&pct=',
+  '/?extra=1', '/%70rice', '//price', '/price', '/price/', '/price?cents=101', '/price?cents=1&pct=',
   '/price?cents=0&cents=1&pct=0', '/price?cents=1&pct=1&more=1',
   '/price?cents=4294967296&pct=5', '/price?cents=100&pct=101',
+  '/price?cents=0&pct=50&pct=10', '/price?cents=2&pct=0&', '/price?cents=3.5&pct=20',
   '/price?cents=1e2&pct=50', '/price?cents=%31&pct=50', '/price?cents=1&pct=-1',
 ]) await check(path, 400, { error: 'invalid_request' })
 

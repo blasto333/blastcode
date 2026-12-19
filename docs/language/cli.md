@@ -35,6 +35,7 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
 - [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
 - [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
+- [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
 - [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
 
@@ -64,7 +65,7 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 ```
 
 - `--emit=bin` is the default. Use `--emit=asm` for assembly or `--emit=rust` for Rust source. Rust emission skips backend type checking. Use `check` separately.
-- `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing destination.
+- `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker builds require a new directory.
 - Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. A browser needs a WASI host. The preview's `--emit=server` builds only for the current machine.
 
 ## Read diagnostics

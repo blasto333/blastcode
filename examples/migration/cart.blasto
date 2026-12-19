@@ -1,0 +1,17 @@
+fn total(price: i64, quantity: i64) -> i64 !pure {
+    price * quantity
+}
+
+/// Return the total for a cart of identical items.
+@GET "/cart" -> total
+fn checkout(price: u16, quantity: u16) -> u32 !pure {
+    checked_u32(total(i64(price), i64(quantity)))
+}
+
+test checkout(5, 3) == 15
+test checkout(5, 0) == 0
+
+/// Pass the price of one item, then the number of items.
+fn main(price: u16, quantity: u16) {
+    print(checkout(price, quantity))
+}

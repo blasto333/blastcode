@@ -21,7 +21,7 @@ EXAMPLES = (
     "eligibility.blasto", "discount.blasto", "cart.blasto",
     "repair/cart-reply.json", "repair/price.blasto", "repair/reply.json",
     "generation/quote.blasto", "generation/reply.json",
-    "migration/add.php", "migration/typed.php",
+    "migration/add.php", "migration/typed.php", "migration/cart.php", "migration/cart.blasto",
 )
 
 

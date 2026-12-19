@@ -7,12 +7,12 @@ let view = "source";
 const run = el("run");
 const result = el("result");
 const status = el("status");
-const gate = el("gate-inputs");
+const inputs = { gate: el("gate-inputs"), cart: el("cart-inputs") };
 let revision = 0;
 
 function showSource() {
   const code = el("code");
-  const tokens = /(\/\/.*|"(?:\\.|[^"\\])*"|\b(?:fn|let|print|println|pure|if|else|str|test|u\d+|i\d+)\b|\b\d+\b)/g;
+  const tokens = /(\/\/.*|"(?:\\.|[^"\\])*"|@GET\b|\b(?:fn|let|print|println|pure|if|else|str|test|checked_u32|u\d+|i\d+)\b|\b\d+\b)/g;
   code.replaceChildren();
   for (const line of programs[selected][view].trimEnd().split("\n")) {
     const row = document.createElement("span");
@@ -48,10 +48,12 @@ function resetOutput() {
   status.textContent = "WASM";
   result.className = "";
 }
-gate.addEventListener("input", resetOutput);
+el("demo").addEventListener("input", resetOutput);
 select("file", slug => {
   selected = slug;
-  gate.hidden = gate.disabled = slug !== "gate";
+  for (const [name, fields] of Object.entries(inputs)) {
+    fields.hidden = fields.disabled = name !== slug;
+  }
   resetOutput();
 });
 select("view", language => { view = language; });
@@ -61,9 +63,9 @@ el("demo").addEventListener("submit", async event => {
   if (!programs || run.disabled) return;
   const slug = selected;
   const started = revision;
-  const args = slug === "gate" ? [
-    el("gate-name").value, String(el("gate-seats").valueAsNumber), String(el("gate-group").valueAsNumber)
-  ] : [];
+  const args = Array.from(inputs[slug]?.elements ?? [], field =>
+    field.type === "number" ? String(field.valueAsNumber) : field.value
+  );
   const defaults = programs[slug].args;
   run.disabled = true;
   status.textContent = "Running";
@@ -75,7 +77,7 @@ el("demo").addEventListener("submit", async event => {
     result.textContent = output;
     result.className = "done";
     status.textContent = "WASM";
-    if (args.every((arg, i) => arg === defaults[i])) {
+    if (args.length === defaults.length && args.every((arg, i) => arg === defaults[i])) {
       status.textContent = output === programs[slug].output ? "✓ Matches native" : "Output differs";
     }
   } catch {
@@ -114,7 +116,9 @@ try {
   const response = await fetch("/demos/index.json");
   if (!response.ok) throw new Error("Missing examples");
   programs = await response.json();
-  programs.gate.args.forEach((arg, i) => { gate.elements[i].value = arg; });
+  for (const [slug, fields] of Object.entries(inputs)) {
+    programs[slug].args.forEach((arg, i) => { fields.elements[i].value = arg; });
+  }
   showSource();
   run.disabled = false;
 } catch {

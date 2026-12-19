@@ -41,6 +41,8 @@ Build a WebAssembly command and a [local web server](https://blasto.dev/docs/web
 
 The WebAssembly command runs `main` in a WASI runtime. The native server listens at `http://127.0.0.1:3000/`. Stop it with Ctrl+C.
 
+Build a [Worker](https://blasto.dev/docs/worker.md) into a new folder with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Creating these files works offline. Running the local web preview requires Wrangler.
+
 ## Offline checks for agents
 
 Read `AGENTS.md` and the chapters in `docs/language/`. Check the web example before starting the server.

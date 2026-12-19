@@ -6,9 +6,9 @@ Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts
 
 The install panel opens with Cargo. Each option lists its own release and has a separate copy button. Verify each channel against the [installation guide](../README.md#install-with-cargo) before updating the commands. The short form `blasto main.blasto` requires 0.2.1 or newer. Older versions use `blasto run main.blasto`.
 
-The [local HTTP guide](../docs/language/web.md) covers the Rust server and generated route descriptions. The website serves static documentation and demos. It does not expose the local endpoints.
+The [runnable cart](../examples/migration/cart.blasto) uses the correct `total` function imported from [PHP](../examples/migration/cart.php). The browser runs the compiled WebAssembly on your device. The CLI command `target/release/blasto run examples/migration/cart.blasto -- 5 3` prints the same total of `15`. The [local HTTP guide](../docs/language/web.md) covers the native server. With `--emit=worker`, Blasto builds a [local Cloudflare Worker](../docs/language/worker.md) from the same route functions. The website serves static documentation and demos without exposing these local endpoints.
 
-The [cart example](../examples/repair/) shows three $5 items. Switch between the $8 mistake and the $15 fix. This panel illustrates a saved AI suggestion. Run `blasto fix` from the checkout to test the change on native and WebAssembly builds. The [walkthrough](../docs/language/fix.md) explains when a local model is called and how to opt in to saving the change.
+The repair panel uses a [separate cart with a bug](../examples/cart.blasto). Switch between the $8 mistake and the $15 fix. The panel illustrates a saved AI suggestion. Run the displayed command from the checkout to check that suggestion offline on native and WebAssembly builds. The [walkthrough](../docs/language/fix.md) explains how to ask a local model for a fresh fix and how to opt in to saving it.
 
 ## Language reference and agent files
 
@@ -47,7 +47,9 @@ To test the site with Cloudflare’s local asset server, run the following comma
 npx --yes wrangler@4.176.0 dev --local --config website/wrangler.jsonc
 ```
 
-Open the local URL printed by Wrangler. Visit `/docs/` and `/contact/` on desktop and mobile. Check the Contact links on the homepage, docs and 404 page. In the gate demo, try a group larger than the available seats and check for `Waitlist`. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example and compare its output to the corresponding `output` in `/demos/index.json`. On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation through `'wasm-unsafe-eval'` and block inline scripts and styles.
+Open the local URL printed by Wrangler. Visit `/docs/` and `/contact/` on desktop and mobile. Check the Contact links on the homepage, docs and 404 page. Test section links, copy buttons, `/llms.txt` and `/llms-full.txt`. Run each example with its defaults and compare the result to `output` in `/demos/index.json`. In the gate demo, try a group larger than the available seats and check for `Waitlist`. In the cart demo, change the quantity to `0` and press Enter. The total should change from `15` to `0`. Only the default inputs should show “Matches native”.
+
+On desktop and mobile, expand all four installation options in turn and check that each copy button copies only the visible commands. Check that `/missing-page` returns HTTP 404 with a link home. The [security headers](public/_headers) allow WebAssembly compilation through `'wasm-unsafe-eval'` and block inline scripts and styles.
 
 CI builds and tests the examples on Linux and archives the complete static site as `blasto-dev`. The checked-in Inter and Space Grotesk Latin variable fonts are distributed with their SIL Open Font Licenses in [public/fonts/](public/fonts/). The source for each example and matching native output are visible in the generated index.
 

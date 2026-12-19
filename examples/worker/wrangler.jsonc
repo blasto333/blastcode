@@ -1,8 +1,0 @@
-{
-  "name": "blasto-local-example",
-  "main": "worker.mjs",
-  "compatibility_date": "2025-09-01",
-  "workers_dev": false,
-  "preview_urls": false,
-  "dev": { "ip": "127.0.0.1", "port": 8844 }
-}

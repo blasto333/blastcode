@@ -1,28 +1,54 @@
 # Say hello with a local Worker
 
-Open a page in your browser that says “Hello, Blasto!” using the [Worker example](https://github.com/blasto333/blasto/tree/main/examples/worker). A Worker handles web requests. This one runs on your computer without a Cloudflare account.
+Turn a Blasto function into a web page that replies “Hello, Blasto!” A Cloudflare Worker handles the browser request. You can try it locally without a Cloudflare account.
 
-## Start the example
+## Build and start a Worker
 
-Use the Blasto source checkout, Rust 1.88+ with Cargo and rustup, a native linker and Node.js 22.19+. Run these commands from the project folder. The last command starts Wrangler, Cloudflare’s local development server. The first run may download tools.
+Use the [source preview](https://github.com/blasto333/blasto) with Rust 1.88+, Cargo, rustup and a native linker. Install Node.js 22.19+ with npm to run Wrangler, Cloudflare’s development server. From the project folder, run these commands.
 
 ```sh
 cargo build --release --locked
 rustup target add wasm32-wasip1
-node examples/worker/build.mjs
-npx --yes wrangler@4.176.0 dev --local --config examples/worker/wrangler.jsonc
+target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker
+npx --yes wrangler@4.176.0 dev --local --config target/hello-worker/wrangler.jsonc
 ```
 
-Open `http://127.0.0.1:8844/` in your browser. You should see this reply.
+Open `http://127.0.0.1:8844/`. You should see this response.
 
 ```json
 {"message":"Hello, Blasto!"}
 ```
 
-Press Ctrl+C in the terminal to stop the server.
+Press Ctrl+C to stop the server. The build creates a new folder. Choose a different output name if it already exists. Only the last command starts Wrangler. It may download tools on the first run.
 
-## How it works
+## Use a shopping cart instead
 
-The greeting comes from the same `hello()` function in `examples/web.blasto` as the [native HTTP example](https://blasto.dev/docs/web.md). The build script compiles it to WebAssembly. Each request runs a fresh copy, then the Worker puts the greeting in a JSON response.
+[The cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) uses a function imported from PHP. Three $5 items cost $15. Run it on your computer first.
 
-This source preview supports the trusted sample. It has only been tested locally. The [example guide](https://github.com/blasto333/blasto/tree/main/examples/worker) includes optional checks and implementation details.
+```sh
+target/release/blasto run examples/migration/cart.blasto -- 5 3
+```
+
+```output
+15
+```
+
+Build the same file as a Worker.
+
+```sh
+target/release/blasto build examples/migration/cart.blasto --emit=worker --release -o target/cart-worker
+npx --yes wrangler@4.176.0 dev --local --config target/cart-worker/wrangler.jsonc
+```
+
+Open `http://127.0.0.1:8844/cart?price=5&quantity=3` to get `{"total":15}`. Change `quantity` to `0` for an empty cart. The total should be zero. You can also [serve the same file natively](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/migration/cart.blasto` on port 3000.
+
+## What Blasto builds
+
+The compiler uses your `@GET` declarations and checks the entire file, including `main`. The Worker calls the route handler for each request. It does not run your command-line entry point.
+
+- `program.wasm` contains the compiled handlers in a single WebAssembly module.
+- `worker.mjs` accepts requests, checks inputs, calls the module and returns JSON.
+- `routes.json` lists each path, response field and input limit for agents.
+- `wrangler.jsonc` configures local development on `127.0.0.1:8844`.
+
+The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. Cloudflare hosting, production limits and performance need separate verification.
