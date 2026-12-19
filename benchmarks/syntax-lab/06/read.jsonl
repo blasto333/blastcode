@@ -1,0 +1,48 @@
+{"arm":"current","completion":3,"finish":"stop","id":"blind-reading/mural","prompt":271,"request_sha256":"b6ed0de7854960e45eee0056e6edc2b84e706433a2679d54181de3a1feab9e14","skill":"read","text":"10"}
+{"arm":"plus","completion":3,"finish":"stop","id":"blind-reading/mural","prompt":267,"request_sha256":"0cc3960762d219b90f84297a167c13d092766981d3724ec02ed26fbd17c2ebb9","skill":"read","text":"10"}
+{"arm":"plus","completion":6,"finish":"stop","id":"blind-reading/coffee","prompt":280,"request_sha256":"d573e20951cfa5a4828c8b03117e5220862597a90c1dd895e6cb36b2522d0334","skill":"read","text":"11\n14"}
+{"arm":"current","completion":6,"finish":"stop","id":"blind-reading/coffee","prompt":284,"request_sha256":"3f33000a7da4fbc85f887657c47a47716a506fbae9b9228b6c4db719b5060dce","skill":"read","text":"11\n14"}
+{"arm":"current","completion":4,"finish":"stop","id":"blind-reading/museum","prompt":288,"request_sha256":"2c343ea4f6f0cfe55a669ac1e5209fb58c3683889bb85f92198fe9f7bf04291d","skill":"read","text":"4\n5"}
+{"arm":"plus","completion":4,"finish":"stop","id":"blind-reading/museum","prompt":284,"request_sha256":"714d2f1ded80ba59145c8f09eadd29d06b841e0b91325469b9ecf1a7b58eda68","skill":"read","text":"4\n5"}
+{"arm":"plus","completion":3,"finish":"stop","id":"blind-reading/bowling","prompt":275,"request_sha256":"b7b0830917d807c87420c95541092b56106d72584fe6d545469150d85fa0ec22","skill":"read","text":"12"}
+{"arm":"current","completion":3,"finish":"stop","id":"blind-reading/bowling","prompt":279,"request_sha256":"421ab7308a077e3569cd9d8fb3d527345dc70c14e4bc0f37f2dd292fd5928e64","skill":"read","text":"12"}
+{"arm":"current","completion":4,"finish":"stop","id":"cards-reading/savings","prompt":274,"request_sha256":"cab7b30b7137811f4052cd08d68315aa3de000c95ec7916bc5ad515b0290211f","skill":"read","text":"10 coins"}
+{"arm":"plus","completion":4,"finish":"stop","id":"cards-reading/savings","prompt":270,"request_sha256":"a4b184f5953d634d09472624805f6aa496e90b2d3b5ba7bb2f79221f870710c1","skill":"read","text":"10 coins"}
+{"arm":"plus","completion":2,"finish":"stop","id":"cards-reading/bus","prompt":286,"request_sha256":"87e4c346e73b21093b7a6053b5294c2a7a4e268666721c97edf4a773f81db49a","skill":"read","text":"6"}
+{"arm":"current","completion":2,"finish":"stop","id":"cards-reading/bus","prompt":290,"request_sha256":"d50b5c9bc66efb36e1f7b1f72b13bb9ee0e4641aa98fc7c29a98970b4c0924dd","skill":"read","text":"6"}
+{"arm":"current","completion":3,"finish":"stop","id":"cards-reading/kites","prompt":286,"request_sha256":"6838124be917e3dfa2e06898aedc28b2ea2c1956e93f62a47bdf62e083ffd1d6","skill":"read","text":"2 match"}
+{"arm":"plus","completion":3,"finish":"stop","id":"cards-reading/kites","prompt":282,"request_sha256":"4445fa1501701168c88d4c4e51ccb67e8f50380eb8c451cfe88c0ac782355490","skill":"read","text":"2 match"}
+{"arm":"plus","completion":7,"finish":"stop","id":"cards-reading/market","prompt":309,"request_sha256":"1c45caec6647d3982117a5ad0ca6c46b2da1fa3b115f6db5ab947f57c4517823","skill":"read","text":"3 items\n14 spent"}
+{"arm":"current","completion":7,"finish":"stop","id":"cards-reading/market","prompt":315,"request_sha256":"87dafc9f7b013c4e21112a2046b8237bb75224ecd6da6e5629c7727fda795a07","skill":"read","text":"2 items\n14 spent"}
+{"arm":"current","completion":4,"finish":"stop","id":"cards-reading/steps","prompt":309,"request_sha256":"aafc8c0b6c98f1d0da1bcc5e84fb6373173838f04a35b74ef88f4a6dda2ce7a6","skill":"read","text":"3\n1"}
+{"arm":"plus","completion":4,"finish":"stop","id":"cards-reading/steps","prompt":305,"request_sha256":"d4f318f91c4de1f13421e1f092c5f0265b8f39fc0bb09552af0b523bdaab4152","skill":"read","text":"3\n1"}
+{"arm":"plus","completion":3,"finish":"stop","id":"focus-reading/trail","prompt":275,"request_sha256":"34aa7c786fb197eff91a1f676dddebea6ec2095fab38165076678af75187aa73","skill":"read","text":"4 km"}
+{"arm":"current","completion":3,"finish":"stop","id":"focus-reading/trail","prompt":279,"request_sha256":"000080a6b9729c0760b02f3b5e5c6266af4f3327b5ccbec90751ca995c526542","skill":"read","text":"4 km"}
+{"arm":"current","completion":4,"finish":"stop","id":"focus-reading/overtime","prompt":288,"request_sha256":"b62b33b5e1cb628d20682da89a76866f02de5ff73910a9974f4ec599772105ed","skill":"read","text":"1\n2"}
+{"arm":"plus","completion":2,"finish":"stop","id":"focus-reading/overtime","prompt":284,"request_sha256":"210b7fb0f955a515a9e52e7634b58463d06564600431bb997c4dbbfdaae73cd1","skill":"read","text":"1"}
+{"arm":"plus","completion":3,"finish":"stop","id":"focus-reading/tower","prompt":271,"request_sha256":"d932339fdff76acec69ae400fd3407ca92d65b2baddddf286912545303f59cc3","skill":"read","text":"12"}
+{"arm":"current","completion":3,"finish":"stop","id":"focus-reading/tower","prompt":275,"request_sha256":"623a2086fea94d90cc3fb263f57448f73e42c4b08c94dada1fde25b5a428763a","skill":"read","text":"12"}
+{"arm":"current","completion":5,"finish":"stop","id":"fresh-reading-v2/reading/winstreak","prompt":297,"request_sha256":"5cd7a1f15880047a58d33574b77be4168ae77de738dbb16a63b68185ef8da9d7","skill":"read","text":"1 in a row"}
+{"arm":"plus","completion":5,"finish":"stop","id":"fresh-reading-v2/reading/winstreak","prompt":293,"request_sha256":"1574d261a9881bc4aeed310140a7718f7e9c62d0fb16c787094d6db82f43dcff","skill":"read","text":"1 in a row"}
+{"arm":"plus","completion":2,"finish":"stop","id":"fresh-reading/relay","prompt":267,"request_sha256":"7dc24c047799114eee01b757ad50de3181ad25f0cbc0c000e29c2fae90eba5b5","skill":"read","text":"9"}
+{"arm":"current","completion":2,"finish":"stop","id":"fresh-reading/relay","prompt":271,"request_sha256":"5c62b93c464eaa3832aa82dfa7e0369fbaf7ce7f9809174f3f80923ab53664b7","skill":"read","text":"9"}
+{"arm":"current","completion":3,"finish":"stop","id":"fresh-reading/steps","prompt":278,"request_sha256":"4a0a41cb89d4de409b09326fa4631c5942e96d6a9c7c1033932fc19cfb312f0f","skill":"read","text":"10"}
+{"arm":"plus","completion":3,"finish":"stop","id":"fresh-reading/steps","prompt":274,"request_sha256":"32b0ffe06e6d3de562a2c349c63a64df278da27e4f8501bfbbbc5fbc684e6f72","skill":"read","text":"10"}
+{"arm":"plus","completion":2,"finish":"stop","id":"mixed-reading/tips","prompt":271,"request_sha256":"b8811db1a63a8d194665fc73b8f895462b4334139b089e5048a1c44774cfbb2d","skill":"read","text":"5"}
+{"arm":"current","completion":2,"finish":"stop","id":"mixed-reading/tips","prompt":275,"request_sha256":"a45ba758d08f866f4cb4c7e00630ed9de86e4d7b585204b6f3a272b28aa993b2","skill":"read","text":"5"}
+{"arm":"current","completion":3,"finish":"stop","id":"mixed-reading/plants","prompt":280,"request_sha256":"36370e155b29199d6e5b972ca553f756f8c4a69ef8275ec9085f6732392672a2","skill":"read","text":"6 cm"}
+{"arm":"plus","completion":3,"finish":"stop","id":"mixed-reading/plants","prompt":276,"request_sha256":"de127e0c079977f041129cf1e15772b39e3b885905f3406a3b68eebb56d5a32d","skill":"read","text":"6 cm"}
+{"arm":"plus","completion":4,"finish":"stop","id":"mixed-reading/walking","prompt":313,"request_sha256":"b18b41a0cab26d2bf51f2590b86ec7a017490fc724d6cae44823fee7014d5bd2","skill":"read","text":"2 long walks"}
+{"arm":"current","completion":4,"finish":"stop","id":"mixed-reading/walking","prompt":317,"request_sha256":"2648f376a6f9967a7bbe03008b737800d3895dfa1eefe7a86bf9d1932d59799b","skill":"read","text":"2 long walks"}
+{"arm":"current","completion":2,"finish":"stop","id":"paired-reading/thaw","prompt":261,"request_sha256":"c24b1dd2b5fafce229fc58983ef8f0854b05e25e4c727c534e971ea617d1f4b2","skill":"read","text":"7"}
+{"arm":"plus","completion":3,"finish":"stop","id":"paired-reading/thaw","prompt":257,"request_sha256":"813d031c0d9bf9ebf94afd3ba358455b0972590a7d882beb0d6e749282025672","skill":"read","text":"-7"}
+{"arm":"plus","completion":6,"finish":"stop","id":"paired-reading/stamps","prompt":267,"request_sha256":"2670e4006a10a378ad83c0c4ffd02d08244fecbbd5283caa9c1d27ddfbae0fd7","skill":"read","text":"16\n23"}
+{"arm":"current","completion":6,"finish":"stop","id":"paired-reading/stamps","prompt":271,"request_sha256":"1cb41863fadadcb16c535e740fa5879c56aca29604f6d47569905b09b54128c3","skill":"read","text":"16\n23"}
+{"arm":"current","completion":3,"finish":"stop","id":"paired-reading/cupcakes","prompt":274,"request_sha256":"c8841afbd12665140f10931ca5d68b1e24250f6b3eb7882763d31d763e3b49b7","skill":"read","text":"12"}
+{"arm":"plus","completion":3,"finish":"stop","id":"paired-reading/cupcakes","prompt":270,"request_sha256":"b89c8f76dc13e021ef324ab24cd14b271b3320d7fc749420885589009a6ee587","skill":"read","text":"12"}
+{"arm":"plus","completion":4,"finish":"stop","id":"reading/lake","prompt":268,"request_sha256":"b163a45a1ed19256eaed1f767cbdc7adcca683108ae51dc3693fdc74d4cc17b2","skill":"read","text":"5\n3"}
+{"arm":"current","completion":4,"finish":"stop","id":"reading/lake","prompt":272,"request_sha256":"f607a3f324adc616edf28aaac53135ddd5c2fed8f296f05413eb46d75535c69b","skill":"read","text":"5\n3"}
+{"arm":"current","completion":2,"finish":"stop","id":"reading/garden","prompt":287,"request_sha256":"7b1867ee7b28661e45edf78366094125fb76008747c1a6d07dc75cfbf0ebafa1","skill":"read","text":"6"}
+{"arm":"plus","completion":2,"finish":"stop","id":"reading/garden","prompt":283,"request_sha256":"920c646992eb58a5422b0a7f4231c90e4742834c47351e15a23c84b5b78cf747","skill":"read","text":"6"}
+{"arm":"plus","completion":3,"finish":"stop","id":"reading/drums","prompt":276,"request_sha256":"6e5ee95004c3f21c062689c5260206d2f824ad070901205bb27761a279fe6530","skill":"read","text":"14"}
+{"arm":"current","completion":3,"finish":"stop","id":"reading/drums","prompt":280,"request_sha256":"f08b13b4eaebe2a866f4ef0aa90adfa79355e18c9bb674968fb272c8a35779d5","skill":"read","text":"14"}
