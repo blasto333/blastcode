@@ -1,0 +1,1355 @@
+{
+  "session": 4,
+  "protocol": "56f31debff0de19be12265c1f33cfac3e9c2ea23:benchmarks/syntax-lab/README.md",
+  "compiler_and_data": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "branch": "codex/syntax-04 from main at compiler_and_data",
+  "arms": {
+    "short": "str and bool",
+    "long": "string and boolean"
+  },
+  "scope": "Only explicit type spellings and corresponding instructions change. Reject the opposite spelling, mixed annotations and ambiguous bare use. Require byte identity after lowering every alternative reference to short. No numeric, range, literal, control flow, fallback, test or production changes.",
+  "local": {
+    "model": "qwen2.5-coder-1.5b-instruct",
+    "gguf_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "llama.cpp": "b8076, 4096 context, 1 slot, 4 CPU threads, no GPU, no adapter, loopback only",
+    "seed": 42,
+    "temperature": 0,
+    "answer_limits": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 384
+    },
+    "order": "Listed pairs, alternating short-first and long-first within skill. Independent fresh chat, one answer, no model retries."
+  },
+  "sampling": [
+    "Use study.select against public open-model evaluation suites. Exclude absent source or exposure, exact trimmed training source/request overlaps, and divergent request/source type sets. Rank within each exposure by SHA-256 of UTF-8 relative file:id. Take the first 12 text, 12 boolean, 8 dual. Leave all others unused.",
+    "Use the same reading IDs on damaged copies for repair. Count these as 32 related tasks per skill, never 64 independent programs. Broad family precedence is for-loop, multiple functions, branching or logical combination, text operation, remainder.",
+    "Report disjoint text-only, boolean-only and dual groups. Dual changes both spellings and cannot isolate one contribution. Also group repair by the removed type. Never pool skills."
+  ],
+  "prompts": [
+    "Rebuild exact messages with study.request. Hash raw UTF-8 source, and canonical JSON for row, expected inputs/outputs and each entire request (sorted keys, no ASCII escaping or extra spaces). The pinned row fixes all cases, tests and constraints. Keep answers and tests outside messages.",
+    "Reading uses contexts/reading.txt and generate.bound_prompt with the same named inputs. Writing uses contexts/focus-write.txt and generate.writing_prompt with task only. Replace only standalone type words in the audited instructions and examples.",
+    "Repair uses the existing type sentence from contexts/short-v3.txt. Replace the first occurrence of the selected type by TYPE, alternating text then boolean on dual rows. Supply its intended meaning and ask for the entire program, with only that token changed. No diagnostics, args or outputs."
+  ],
+  "scoring": [
+    "Keep every pair. Missing, interrupted, truncated, unsafe or otherwise failed answers cannot pass. Inspect all source before compilation. Use isolated disposable offline runs with no secrets, resource and time limits. Verify reference outputs on both Linux and WASI. Any unresolved harness failure blocks interpretation.",
+    "Reading requires stop and exact saved stdout with zero or one final LF. No trimming or fence removal.",
+    "For code remove at most one full outer Markdown fence as in open-model/score.py. Count mixed when an answer contains any short and any long type annotations, including cross-type, ignoring comments and literals. Report opposite-only separately. Reading is output, not code.",
+    "Writing first answer must build on both targets, have main input types in order, use requested signatures, helpers, purity and loops, pass inline tests and every saved case on both targets with exit 0, empty stderr and exact output plus LF. Check actual helper calls and loop logic by review. Record builds and cases separately. Variable names are local except explicit naming requirements.",
+    "Report one optional compiler-only check --suggest pass separately on failed checks, only on accepted spelling, on copies. Review changes independently before re-scoring. Carry other answers forward unchanged. No tests or protected code may be edited.",
+    "Repair requires the intended type at the single damaged slot. Protect all other bytes, allowing presentation only (one outer fence, one optional final LF). Reject collateral whitespace, tests or code changes. Compare raw exact restoration separately. Verify the accepted copy by byte identity to its dual-target verified reference after presentation normalization. No live edits.",
+    "Report both correct, gains and losses (long relative to short), regressions by ID, prompt and completion totals and combined tokens per success including failures. Use exact two-sided paired sign tests on discordances descriptively. Tasks are public and related, so no population inference."
+  ],
+  "decision": [
+    "Compare reading, first complete writing and safe repair separately. Keep short for no net gain on any skill or a clear setback (at least three net losses on any). Defer for smaller conflicting or inconclusive effects. Report the 26/32 reading and writing target separately, including one compiler pass for writing.",
+    "If at least one primary skill gains three or more with none declining, no drop after compiler help and no safety issue, repeat once using the pinned local SmolLM2 from open-model/SMOL.md, same pairs and settings except model identity. This checks model sensitivity only. Advance for independent confirmation only if the same skill again improves and no other skill declines. Otherwise defer. No unseen-family claim, no compiler recommendation from a single sample."
+  ],
+  "sample": {
+    "pool": {
+      "reading": {
+        "excluded": {
+          "no_relevant_type": 103
+        },
+        "eligible": {
+          "text": 123,
+          "boolean": 22,
+          "dual": 16
+        }
+      },
+      "writing": {
+        "excluded": {
+          "no_relevant_type": 78,
+          "no_reference_source": 40,
+          "request_source_mismatch": 1
+        },
+        "eligible": {
+          "boolean": 13,
+          "text": 219,
+          "dual": 9
+        }
+      }
+    },
+    "pairs": [
+      {
+        "skill": "reading",
+        "key": "cards-reading.json:track",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "dde234de9faebe5d25d3c0ca9d8ae5f2aa88905679e13d6eaf90b10f8b0e1c92",
+        "row_sha256": "5d5ccd890e532d54fc7019a9d27ec12c356e50fc693e7f55a5114df102a192fb",
+        "expected_sha256": "1fe7614c03b2a1bd11d90815b45c25a074e47101aa4f0fab5e7f4b705f9a6b07",
+        "request_sha256": {
+          "short": "88617607c25b75d72ad5016dee0664f882c4a23193f5856b9438f484ac700087",
+          "long": "d8bfe225c955698c066f1be787b74a3441edb68fbf99a733343a830043e077c5"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "compose-reading.json:cabletags",
+        "group": "text",
+        "family": "loop",
+        "source_sha256": "a1599011e2f50a41dd76505ba59ff015cceb2a69933560a9ccd20ceac3992f8f",
+        "row_sha256": "8d85b4704714b55216554bd16ae70ce2c02e65452a911feb562228db55259ea9",
+        "expected_sha256": "d00f0f2c1b3119969cf560ce42dcb0c33b74f276c449cdc41df83557938ba466",
+        "request_sha256": {
+          "long": "68b69b435528c116a98d0890ee90a59f8f56432f3be0a4874f515e12cd5ee7ec",
+          "short": "3ae9f4c718399200ed3f0125d7854298f2327287be1bdbca74bc18b34315466b"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "labels-reading.json:paint",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "59b9c8ad845e14f329f071ef7796cf78a92e9c3e1f02a8a09c69027fcb06208a",
+        "row_sha256": "5fe53dedb9535dcdc5f12816b4869486676377916b285e05327c66b6ac4c66b0",
+        "expected_sha256": "9607da702605dda51417641ee1e32f6f373dd091d10d3b1ee0a60fbdaff87cd2",
+        "request_sha256": {
+          "short": "0de4a61616b5e4636fa23f067e35fac15798b76999ff08fe6e1e9fa7f173f640",
+          "long": "e38b5db0b7000b5dd65677257a69d1c398c5b93cee7daf44aa9a36d6ec542782"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "labels-reading.json:room",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "769a3bafb0fb2a363074547b979c49de41258c1869dbc5b76f6fc3faead80a44",
+        "row_sha256": "75a3ec0ad1efef2f3b5284e7708887f207c587366e97208c752b6ce712c775b2",
+        "expected_sha256": "c6b029bc65c69b7a21d06f36a70d018c4a362c2431d0cb7bd811088dfec74eaf",
+        "request_sha256": {
+          "long": "aa57fc54e6fc68c4eae4202a97929021fc24d34060ff4b308c858ffee92cff21",
+          "short": "0e24645337296175b39bf16f03f886a5f0b470bc21f5b8694fdf439545043866"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:spice",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "e4caad8a8b13b8f9cbd5695ebd974b988535d98f39dbba26fef78f822bffe083",
+        "row_sha256": "f4553c2faccbd18e8f0e2950bd4436b8e9632434db426ee750801591c2604c75",
+        "expected_sha256": "c3071584dda4deb25dcbc7923d257a0b84b9c5ba5a54543c26bac02bdbe90150",
+        "request_sha256": {
+          "short": "5b3e0f744d88ef26c49cfe146ea9fa2e182910057ecbde926a95a4f5a0812158",
+          "long": "29e6417125c5384acfefad44b99e2ea95776143537c08248f37ff90e38db1043"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:roster",
+        "group": "text",
+        "family": "other",
+        "source_sha256": "dedc55505d238f43a39b2bc40d1ad7f77392c281a88cb3c9cfd563f311176c4f",
+        "row_sha256": "b0275ad83e59a049485d5c6092f587fd9ccd712ee66fc30095c613645588a9af",
+        "expected_sha256": "2ea993ccc17594f92b4345fe4b0428b85878a290f76dbe05125a88df8e6c70d6",
+        "request_sha256": {
+          "long": "709aa1c0f764dca8b8b710aee5019fcf8efadabc618b196f69b8a1ac7203a2df",
+          "short": "83507bba3e0d7931c89d5e9bc3c072342be0390dadaa64a74dfc26ab083baa66"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "cards-reading.json:podium",
+        "group": "text",
+        "family": "helper",
+        "source_sha256": "5f611a6a0e7147b8acb32b4760504a28367d655b651f781b756fcd10d0a4224c",
+        "row_sha256": "7da17da223eb8a44844595791421891f3a92a2320c6491db54303049a237a24a",
+        "expected_sha256": "9aa1d0ce78655bccfa50ef76ff124c554c2151c15444a37345651688eee10cf7",
+        "request_sha256": {
+          "short": "2fe5bc9806cd358edb740dbf6dcd9ca78abb27ff2efcba3d45f9effd560978db",
+          "long": "194c26f02ae14665db2e7183f0d3d27807c8a33a67865528b37206ea979bf64a"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:find",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "eb7097677fc153a4fdc0b4c4e9de0c9e19fdb485e8ec98ea7bd9852f9a8ccf15",
+        "row_sha256": "3fa3bd6a219f20704edbea407c1f33bfb2ccfb1e86d9296cefad4a45f7426055",
+        "expected_sha256": "fcc3531fd472b6d9da29a7fb69b4b61c99a97082e05cbacfdbdeb70be79da67f",
+        "request_sha256": {
+          "long": "87c13a6cfd97de95234dad8adb7a052c276f49e7080bce7e402758c43be754b2",
+          "short": "e52e5a0f63d2641c7be2ed233e665bd05074827562256753ea280c8c2c487fa8"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "cards-reading.json:mail",
+        "group": "text",
+        "family": "loop",
+        "source_sha256": "7aab17c94c12b5240ade6b887444e2d6b50d0d09da1a2f1408aec0cf520f9269",
+        "row_sha256": "ab74682a5611f5641907742c0b1528d145a5704c8fdfcdee39c0e58f9f3a1ef8",
+        "expected_sha256": "99cf41b9746a5e19de746ca7c6972fc96cddc63938e37d8fc11b389bd211bb42",
+        "request_sha256": {
+          "short": "dddb1bead7034a809764a0dcb9d9111f04a344bbff5124c77c8b5a1d31424927",
+          "long": "381ae6ef7842ff98a01c58006e5d7aae680e0d337515500a325ec9fb457e12c4"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:airport",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "73946d0557dcfee82cdc1e60047994c256bf562cced4986ff5c677b700720ad8",
+        "row_sha256": "e4fb58c4c65c62adb178b0d108de1faed4eb8e9cc40697d6dcebd466e81aa397",
+        "expected_sha256": "e5e499028e378e29de313f939e86c491afcfb0ce5ebf82df2f3e7007cb10dd07",
+        "request_sha256": {
+          "long": "d085291a8e10016f5af9336deeadad39203354fede76a815830053e79ea32630",
+          "short": "89de450137d837b8de24cf223b47b8090d7d39e0eb3ab4d75f317d1827c5aeb6"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "fresh-reading.json:paint",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "96da5901b2d865bb6a0810a79e90ebf7d1ae2b24aea3b8f4a623b9be518c896b",
+        "row_sha256": "13acb52446ff083f2f1b278963cd5bb2c19e8516476ee2902da1a02d5173b033",
+        "expected_sha256": "2ad5692106bf5dbc002196ebc802800d287ecf6c743fdbddbeacbeec4ca9bb1a",
+        "request_sha256": {
+          "short": "04bf10f82a832a12566264aad64edb65cb82baa12e60850dd5e04cf62e2c50b4",
+          "long": "a061af4f4e105961dead7b13a1431fa6feba5bac66efe3ccbbffb9d686f68e3b"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "labels-reading.json:rhyme",
+        "group": "text",
+        "family": "branch",
+        "source_sha256": "329ee3f25e60a35e522e2fec949323229f5128fdd8555dac04c10536b132a6a9",
+        "row_sha256": "815b9f85b701de82e0847941ae99fe9d93b7c100cb2cc47740136935d2a47f9b",
+        "expected_sha256": "96bc025a437e9f94a61901a845713504c58b1a8c4ec83d8446ab6b7e9b07d275",
+        "request_sha256": {
+          "long": "1cd4698821a3e6a571fed31c2faf07911a0dd245e45e08ae17d52eecbff249b7",
+          "short": "8635803bcb9d3defda5973f61e3320f252dade973e6a9f2f2e1b751127c13ccc"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "compose-reading.json:movienight",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "36dc12bfdfd02578b0929ce99e6f8b71a89696456b399e0d7e9cfbbc3c2e6b77",
+        "row_sha256": "27ed606fdb8621fdcf9263bb9d9beec54d4251272484595c9df35c231a1ac5ad",
+        "expected_sha256": "97ec656a84440085ea06501d6d5e188647d5a4edaaca0de3210342106e3273f4",
+        "request_sha256": {
+          "short": "b7a9b9b363cb8ee0c8e3b6aac9c4db66c020d6489659f3c21c8ac6b81478bf2f",
+          "long": "db900b07445279c16cf1aa316f2ee21195805223d76ade8977715aea517c9e2c"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "focus-reading.json:picnic",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "4e18cbc2bca7ad211b82af6ef20b47127e6494f549c7b323beba015b2d4aeae6",
+        "row_sha256": "32a52350642c18479fca9ba81f53bf28719ead7fcabf34bcadb4167410417ef1",
+        "expected_sha256": "c7b9e8e72887bbad2ca5b8ceb102c7ca2f3d5ab1e632a633d33c876accb3088f",
+        "request_sha256": {
+          "long": "b7b69458398cf7802d2e4ef5c05928c7cf851da401e66c1dcc6c8b72bb1b35f0",
+          "short": "b31f2d6cecab2e934270288ad09aeaa3a067682b858673763804744748d55550"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:laundry",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "aa5cc9b519f5f5dcbb882dbcbbf66b66baa653d6a3c168a1e519ed626db4dd71",
+        "row_sha256": "13925763e308a731e5f30be94a72f7c96bfc3a5e92f853c891951f8bb0438d13",
+        "expected_sha256": "8532562a5664b89c2fd806fa35997cd7dd623f239728eb8cad8900b26c262695",
+        "request_sha256": {
+          "short": "16d4ad80a9637662faabc5321e586fa5fb885efbe5aadbb62be358da54ee8db8",
+          "long": "4c978c178bc2943528d30be7a0df9129e8c6a1fcff1837fd84621b94ee94d422"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "fresh-reading-v2/reading.json:winstreak",
+        "group": "boolean",
+        "family": "loop",
+        "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+        "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+        "expected_sha256": "f4673c47a5715efeafcaf6172b205584f71feb42415f00017e2c8ff539c0ef30",
+        "request_sha256": {
+          "long": "cfff4358e8b98cbee83bea368d0eea21bd0949e4929e04a0d280f8449a1aab39",
+          "short": "bb6709992848870332b861f5759e825c5d5d8211e07239f5f1980e9d56ced138"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:radio",
+        "group": "boolean",
+        "family": "other",
+        "source_sha256": "c151e41dc42c51110edf06a52da335a7f3a0e1c75ecea2543b623b060de80da0",
+        "row_sha256": "ec1d3f80fc35573a34348b0746567722eea1b5638aa1da66f09e28b5a17942bf",
+        "expected_sha256": "483080b8b2db088af8e598cbe705ef66d41257fb2ab51c39ea9f1518cc1b9c5f",
+        "request_sha256": {
+          "short": "125789b5a4675292a033dad0dd745db75c8487bdc0449f30d34b941648c4663d",
+          "long": "f560ebaa8d2b10f7a777acd89db2898ea99c7ad07a813379ba6c6e5f5651a954"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "focus-reading.json:lease",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "e04c48fc9f592d5bdbadc8fc1d85426cb7a844493320635f1908629c5016ff18",
+        "row_sha256": "44cd59a90d8b8cf6d577a77e7a910a23331c0c20a6c7f4c4201790534880f892",
+        "expected_sha256": "96d18b53bb1058a101f34267597461465ab3f2569ceba12d1ac36b60c6228290",
+        "request_sha256": {
+          "long": "630a2ea8af90323aa3476ff8abd93d3d546f507f564c29877101a69e9139aae3",
+          "short": "127e05363bd4b6b328484bd78fd9086a43defb0b468aadcfdc728c6cc99362a8"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:switches",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "caf36d80278cb5710d80a7e77bd97f78a066477261f8a61d1315166c92f22056",
+        "row_sha256": "1e98164000d54ff9c6b329a019065a340ad02ad11322616d02a3474fa0f85dd2",
+        "expected_sha256": "87b2e36bf4280fecbae4c0e3bd94fea33c7d59726c540d043d0da56dac29416f",
+        "request_sha256": {
+          "short": "ca35385604603895f6b09c406894c312be2831a8bb00daee6945c20e4911668d",
+          "long": "82eae54b12b2d56b046cfc35f98ed880711e9f9c8c45d2db20b7cc143a13e50b"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:cupcakes",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "c0f95305aad7149b2d4c102a1c317a80f80ed66dade169de7c37bd4a1244acb2",
+        "row_sha256": "502f7674126fdf89ece86f8c96926bdfb968e32f79f3f32b218ce1073ab5ba52",
+        "expected_sha256": "571b9e54a3554799c88a0c30230b8a5e884e3d9fd45ad7f3f8f274c8901a1956",
+        "request_sha256": {
+          "long": "07a000453a795bd455c960e387a39f52b13ab78c1b424ef4e614e9b22fc9bdee",
+          "short": "69a6396f29d037b4e71a3cd397b2f0bc6c76ad5338cb102035b843a9040deea6"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "fresh-reading.json:park",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "4d2d1cdd5ee89719fca2af8587b664c47620ded11db92c27cbb8cd1165325272",
+        "row_sha256": "9042515bde58fb03f76d832675f66555fb34fa22474f8aa26fbd4092c8dc0ef9",
+        "expected_sha256": "f2adc1d711c1286d30018230fa68f302b048188ca3cac33d1d03ef56bafc2ea8",
+        "request_sha256": {
+          "short": "2cb18f36bb7fab75974dac71e4682aab82682cd3acae0ec142f67b86e7e8c317",
+          "long": "a05e34822df03364cf55f19b1192e4273bb66de30698befbb86055afe3cce33d"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "cards-reading.json:concert",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "bd31972d17e2617b206e1f72aa4b836caca5b22c4fc3aeb9606e559e4d99e895",
+        "row_sha256": "b01dbe9dd8640d7686090bfc584f9388167857e3a6ed4bcaf72658e78428866f",
+        "expected_sha256": "86eae3b7d63801d3be761b7eb596b63c2a5ee95b3251d8688bcc95142964dcc9",
+        "request_sha256": {
+          "long": "2aa3b777987fbcca25693549b91ec50b321e4baa676cf2b8761ba49c806fa5ef",
+          "short": "6bb1488c45a3e57ac2999aa1be8dfc53f6b3487e5f58487ab3a310a7bd595a41"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:picnic",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "06428b152d41e6f26e288cddd1df030fe4aab2e760c7955edc94a63bb9a63ac1",
+        "row_sha256": "d984a2fc98d0412dd18ed267a90445a72a5b202de73507484339f1a7eed7cd79",
+        "expected_sha256": "a20d54f5ff28b7db4a0d4bd588b3be08921e776ac8c00d2f309e4af344052bcb",
+        "request_sha256": {
+          "short": "f9788fa6ea9755563bab7755de2cb8121f4cd941d1f4500d8626253475584912",
+          "long": "448b719eee1a9af646492accc5ef4fdca647c866eb768321ca135400007b0e72"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:picnic",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+        "row_sha256": "18e7a6680d6b581f184ee4654147bb713d9163e95f1ffad7ffd67120de7173cb",
+        "expected_sha256": "6829a665501fce074dd48e06935901e6ce0ec7a66e80d6feffcdf144fe71e848",
+        "request_sha256": {
+          "long": "c4b1cdd3a2ba983cd3be554ee519e11d6109ab781bd0f800629c2711ae359843",
+          "short": "bd8572f1b89c5d973c5856973c6280681c269f144e0bb718ed1be1b329d9a45f"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:parcel",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "b5e25a31b56fbbd784f368185e3e2b8d6c61f5637d1d24e594e7b48ffc887d1c",
+        "row_sha256": "00a1f3c7fee7f705f8a89b36de1f0cd29cd14a7ee9aa166fda0cdea2b72b2ad9",
+        "expected_sha256": "46225601c9441d3c3c371852f26cc845bd45a7bc7ca9d20e28dbafc20939bac8",
+        "request_sha256": {
+          "short": "af0c76fa739ac3b31c0149c1f049fea6e1f71f142a4634fe46eebdb3245a6446",
+          "long": "156601709619967c2a1c9a77fac667deaadb459d500fcd37debd551471fd9183"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:trail",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "778553d14491eed5142eaa57eb4af4e1e813c517c48999f45522da59725f8001",
+        "row_sha256": "06b0173a8edbce9d652465d46062afea3e79f506db87cf295a893b262b1d2f5d",
+        "expected_sha256": "d0bf2566a34c565d8b20d0fac35af28eeff15269047a72618f7bc91a4b42b2e0",
+        "request_sha256": {
+          "long": "bd3f816662ec8ed8ca69ae742a19d67532ee24f086a6ac611db27e48ad88245a",
+          "short": "87f7d912d444bd157c1298b3717da7f331bb19a665a0a50881e763a061e32721"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "fresh-reading-v2/reading.json:crosswalk",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "254f4645791c635e3ce87b4324f2f62acced08d26043c3fc76471345377f8536",
+        "row_sha256": "00a0e6ca3b356a9ce069a8add50a28d6cab68a20f35225c52835e8f5edb5c3ce",
+        "expected_sha256": "7770e944cd033b0ceffb3df7c66fcfd9cc33e5e657e36e6ed3ef974bd3d78d72",
+        "request_sha256": {
+          "short": "65e08ab49d46f14e69461e80f183a9f70ae108b688b7a52bd73a14cee99779ef",
+          "long": "df530da1fa05ee6ccf897d4e1d3700b31cbf10171332b367a49ec04d9bca726e"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "fresh-reading-v2/reading.json:inkpens",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+        "row_sha256": "fb5cfb3fda77f3a507486025d0eea7cec561e7f0466b799b4adcd9c6df638018",
+        "expected_sha256": "7875115809adefd313fc9cccbf4085dc04bfa41341514933a7fe68165b08d690",
+        "request_sha256": {
+          "long": "052bbadf2e3f77b206fff584d49f22826049cab38fe32124c31c5d8554dca59b",
+          "short": "319f28763160101692a1c07c8dce46e7aa6b264fa6440f28330d7f84380b8345"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "compose-reading.json:refill",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "536d70dfeaa10d3376af87dd6a5e75e1cf230469b9d9b6bba326556233947db0",
+        "row_sha256": "60c769d74947cff3a8de3d7a2e0f63de1d881693b7652d15d8022b8e6593963e",
+        "expected_sha256": "8eb8c78a08cc18c9427d2a58661ffda75dc45b02311fdcd54145aef2f54f8ccc",
+        "request_sha256": {
+          "short": "8a65b575402ec43cb1b97979c36192915b57f5154eaa876dd4f8c7c78e7452da",
+          "long": "37773819d6d3739b08c74a634682c010b676cf9401ce3e8dccade1434c636235"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "paired-reading.json:ferry",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "e89eabde0d5f91df7534e6526b3609db0a898b27db0a5f8d41f2e906df44ea02",
+        "row_sha256": "26b48abb6b79461b2920f828b41b1a133901df7b73f6bc75ae3a7e36af1b9340",
+        "expected_sha256": "80ce0ee83e21db6f83de31bc05e07de17522802308779c29e2fa006ccea3d097",
+        "request_sha256": {
+          "long": "89dff5f95e88d1c6ea3523d1c8980f16699fa0970eb507a06bc1ab0f67c1089e",
+          "short": "7d1e9c7d1c1b5e07d5bf517d2d6cd1e791e98f21ff42b9b7636551dd78821c7e"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "mixed-reading.json:library",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "aee957d60b282987f208adca91d0ddbad4d8e21efa951f401826a062d3b53af9",
+        "row_sha256": "de4b5244f6f35e17cdf3d41e55d3c12dc8ab32a528e7ae949e8916a1953a3376",
+        "expected_sha256": "cb4b5916c96b24032c4130dbfa0fa94ac4d35bd0a53b4f32281566f2472096d8",
+        "request_sha256": {
+          "short": "d77fb3059ca01c6b17229f2ff197fcae0843763a128829e929ccd692ec6c549f",
+          "long": "966eb7871412ec162e1942a7e4ea58a1e231eadb08098c582fbe08dfa947ea60"
+        }
+      },
+      {
+        "skill": "reading",
+        "key": "blind-reading.json:theater",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "7f472228034ba2bd5f88f9995d7897c4812e7cbb5ea0dd682a5bc5e32d15e6c4",
+        "row_sha256": "c27e40045e5cd13b48b072dacdb11ae71086740800eaac001b9727aaa6d8f492",
+        "expected_sha256": "0f2d2e76b0e0578f5964b3c7aa84146923f5f553a1985ff97b0c6eac471f6f31",
+        "request_sha256": {
+          "long": "b14e117163d190d95344f5550f4d9afe9a3db20c4285a3c95584f6ca25578780",
+          "short": "e93d46986057c78e1c7796b1df0eb6629e2e99353a0ee943d24163bec648af39"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "text-transfer.json:audit",
+        "group": "text",
+        "family": "branch",
+        "source_sha256": "03451dfe89421421581ebb541cfe7194bfff054a02dcdd1223d8dab12b295290",
+        "row_sha256": "0e6cd3a357dad29351b9833fcd6438245442e161bc425f54d0bd3ee054a059d3",
+        "expected_sha256": "bd00a060bf7743595b585051cf1007498ae31e062721effa0478c50c5a05f2c8",
+        "request_sha256": {
+          "short": "77ab3a53be2c3c2d255f8d9e6b0791170db64bd331831ee9d7dcf4143425266d",
+          "long": "d8c12a4ad3a93aae3659faf69244e14bc0832d9b93b7e08e8d8affc77fdb10e8"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "cards-writing.json:boarding",
+        "group": "text",
+        "family": "other",
+        "source_sha256": "ec7f9a884a77689a1cd8ca99fcdafbb82ac47c641a821956cad64f90e6cc5a14",
+        "row_sha256": "90fc4cd23900049f38d7a89fe9d3ddfd831b77cbe4020411c6dd5a3e1c0aee7e",
+        "expected_sha256": "8994cf4dd5c01ec522bad6a09017392feec63ac039505ebcc2997b27c4464899",
+        "request_sha256": {
+          "long": "56a0023ab85d40172429d2c4b3b075dd856ac45ca26f00817b4b680bf02c2b0d",
+          "short": "0a87a22b3e1d6d469451b49f07f61aec469d6a2c1a5678fd040fabf4a711de26"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "spacing-writing.json:attic",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "b3c4ceba72441da722ac29be333119168937a25c5d18ab83db8cd73fbb0acea0",
+        "row_sha256": "32ee563ab0e959473bdbaba21a72e88334d8206375e726a1b1742da714ff0337",
+        "expected_sha256": "5a1190ef457eebc250b14db3976ba49eb864e4d7f7a1abd8debc2fbef9ab4ea0",
+        "request_sha256": {
+          "short": "7296cdbe79a27d5ca859286a817b8d384b906ae3a0fae33a71f0694a44025146",
+          "long": "5c8ff423754cc897219046f15cd56a182a403d21a9c5a10d9217d3574bc11d29"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "spacing-writing.json:campsite",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "0c13b13db6a61acf202e1b5857569bba2d76d0a9278140882a229d08a05c28ba",
+        "row_sha256": "ac0af6b1053d7d2cb1bc8b78d1e8813c4ba597263e3ad74ad922dc32745325ac",
+        "expected_sha256": "a6389a97f45e9bc5671e6de1fda554d553cf7322910aad9e700913db7ac94c9a",
+        "request_sha256": {
+          "long": "ab59da7fcd4f591d12fb0e41ccebf74a7f96d46d42583d7b271fb6d70c5b9780",
+          "short": "d195e7c453f11ced0e223ced4f6e48cb95e28678ad472d0e19324f75b10f5c4d"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "paired-writing.json:huddle",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "c299de0db3476db6adc116da6703a4ce82c123fa938e67dfd47abfd3d6f89541",
+        "row_sha256": "7a78857abd69440797b761bc5cc662504a059233a4e0e99732b58e5880e3ef5c",
+        "expected_sha256": "839a8ea8f9cdf297fdb22d1992d77e2136f038f1792a84d9d35bbb96fea3d3c8",
+        "request_sha256": {
+          "short": "f0c80feba4ab33cfa3568ab95ea1819ffed8a2dd0a2610135f23236ce3cf2134",
+          "long": "ba35aac06b0d542aceeb73f59488fc63c67d42e5807e96f31fe0499f6c9d0a92"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "focus-writing.json:airway",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "5e4d6b8fb535aa53953076e3109fd8bf6cf125c2ec8755a7dd3b66d5922a80d6",
+        "row_sha256": "55243b55cdb715fdbfae8f876afd94eb72625565dfebbef146ca07ee39f58f5b",
+        "expected_sha256": "90ebf3190a60c316f9ad46b2eaf1c7a085499db0a71562daa2cd401de70f2a6a",
+        "request_sha256": {
+          "long": "fbd33262d6968614b81cbc0fde8d08c2e00386eb8f9f8e243350431bf9915d55",
+          "short": "f5b4f6ccdb40b899c0aa3c8acdc012589d1d03056b26bd66b72b9a1ba4af972f"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "focus-writing.json:catalog",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "055025cfdd94e5306a84614fbaf00ce9c40808cc3d7c75700b9480d46f6111fe",
+        "row_sha256": "11f70a782de3aceaa19215d20edb3e2d65db284bb8de404453271e1238af0b32",
+        "expected_sha256": "35a204979980992a0447a51657c438a4c47fb054a579c0afbc43cba10a6f17a1",
+        "request_sha256": {
+          "short": "e71218c70500009f0ec108cf14b93c17ead03a50c09f830085eae8569b1d1a94",
+          "long": "f2dd46c96d925d82cab4a48cb5ac2462112af9372ea4a5cdbe4431a460eca52e"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "focus-writing.json:wardrobe",
+        "group": "text",
+        "family": "other",
+        "source_sha256": "bfab9dd6a7d2e26867c271fa4a590c41c4de8118c06e09dda9a1e351ef03869d",
+        "row_sha256": "1af3a9b40650e0d05cfaec881f42f7904e28b1833aa39df8e323a6829b663144",
+        "expected_sha256": "eaea9e5bf41b88920cc3011dd5f355ebff9b1e80116bbfd5037a84547c34a32c",
+        "request_sha256": {
+          "long": "ac41b591732a80f3170dedab525f56feb7051d7f847a95a891836e778cac712f",
+          "short": "a39f2ed4551bc1e5175a812a6e9db08e10fd3119c7e1d2c0aaafb1a97a24ad10"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "compose-writing.json:radiocall",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "0f8dece38b9862b59a5b763c852946e7f3edb9c515b0510b6677a65eb1e63522",
+        "row_sha256": "55c9438a4225f6723efe77dd1d49b28b453219d17b2e1103f70b549a1a352232",
+        "expected_sha256": "89f5e512dc44412426ebf2a6676a6b314be1d800ce2ffdf4813e0dd2c43bac41",
+        "request_sha256": {
+          "short": "aa7d506885aece7fe8c214e26d2449e4264f5e696f578283f04eaada4622d6e7",
+          "long": "a7bf9e63a752ff2d0f9a1262f91a15e5e1ac1c59169c39cd79cfe59e25c27408"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "text-writing.json:payload",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "92ce640b4dd55f1573578f3038ae56c975e1ca4079eaa4ba7286c1664674a6e3",
+        "row_sha256": "ef0e091bd29c4160ec9b5a331caf09c814c8a191af4fe2091b7d38140daac675",
+        "expected_sha256": "4446e9db7e4e8239e14993391f202bd0f1349b11bd81a42094e4834a8b4c2507",
+        "request_sha256": {
+          "long": "83edb14cc11f98b05428f5c4b5adf2c5d02020c2413beeb1f266d1cb59857e50",
+          "short": "6ae1b519dfa54b6bd9678b9e3fff43b9c03ca23e2faf3a47b8b71469fce37e68"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "text-transfer.json:weight",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "5424205b136b229ed4d61b25e61d874ee66d79337d2e92e13641b858c2488edb",
+        "row_sha256": "74ee1c293af341127b67f76a84fca3e1be9d4e7887d57dcf4717bdca8b3ecdc0",
+        "expected_sha256": "efead18415324d5eaa09d79aacceb980977f5f16955b39d5cc3eac5f3c9ee603",
+        "request_sha256": {
+          "short": "65ce047c5c61b3fa4c34a7d9501ac45effb6e8a80d28ac050e6aa09a1f6cd6f2",
+          "long": "f5ad6023b835719f06c33b33fd8a90cd42650ce493bfcf4d4db7ea678913c4f2"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "print-writing.json:jukebox",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "5ea8e1fd66f53dad2ab57c531e9f926be24df8274db8938c1601374e2b466d32",
+        "row_sha256": "cd4a24deaa3e60753f983362cc8b2b8d3d41f8652a49c780ff2cd86afba8856b",
+        "expected_sha256": "0219c1d857e7fab2e5de0a165b6f4784932af0bf9e78aa2a62c01b998e9c43e3",
+        "request_sha256": {
+          "long": "8f05a3004031ebf4fc893cd22cfad038e0ec48844a591642dda30698cb87b8cb",
+          "short": "6c7b509f0d0aa7e1b8beb7a3dfb367e92bab563f6722865c7b393e17c36bd3d9"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "focus-writing.json:studio",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "a114ae9ef0c10d2af35230278bfc631e4dae3710043cf3aa2d4620e1b2135654",
+        "row_sha256": "eb482e90f4057826ed88caa9f7e8943a02403e08c646fb224099077d590fa4ff",
+        "expected_sha256": "8bb6bed2c57b64ced84d3f5be48f24436a25763249845f63600fd5dd3207cd6e",
+        "request_sha256": {
+          "short": "3d68d0239abbf16247db3d08d30b005fb70da7c8da094cbd2bd09889f524d980",
+          "long": "67fde77090c8f67c97661c67839ebbf72c2d04a585c884689f0d4e56793e393f"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:donations",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "1cdf166d308e24a2270ef6b7927e8870beb44b29840a220f108c6e775a6a2bfc",
+        "row_sha256": "75978e5fea8f16e23ad62bab59c2f828d1b8c9f7c15276b3ae2d9f860882f0af",
+        "expected_sha256": "163fd30d9d25de04bef6a640c9e0e92a9e525d538518c40539d99ce4335a62f3",
+        "request_sha256": {
+          "long": "180fc6e62f8246e8167059e8574147e2ca1caeb99714653840b4484a491051a0",
+          "short": "c4298457117adf2fbc08e8645124acc2d0f833d44f5954dba65228e6d965691e"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "blind-writing.json:patio",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "5be855bb9a0ef4d25ba48fc53cb845135fa62ec576caafe8e9c0487f451f779b",
+        "row_sha256": "3c4d32a3860630b49205ced15876adb18fa32746bd03b77a8bed66c11f28b93f",
+        "expected_sha256": "a89ee7a179aa1e6f7e8d237b8b4376c8819d506efb86284d2ef7042f9104af65",
+        "request_sha256": {
+          "short": "0c9a44fbaba4c86b1046cf803c920cfb6070707e944ceafc7db33b4dc55144d3",
+          "long": "76714cfb07ac905b40673182107cfd89ea93e7421ce26d200f706318b7ec5449"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "header-writing.json:bikehire",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "5d06019fad9077a937055b681f77e0f09e7d8373e1bc896260172ede0704dfdd",
+        "row_sha256": "01bc202b3df852985018ef43c9b394f55663fcd67c7e77498feae569c1cabad2",
+        "expected_sha256": "94d66f63d1b798640c255d79d35daab0a3b09ecd07ef1d91a2f3e32756833646",
+        "request_sha256": {
+          "long": "6fd86576b4095b69e5ab2f901aa3cd7b6a68965f71f6a2ff6ad8f270763c3f34",
+          "short": "bc23e0c878c784fccd6150906c9bb92411a4b453c302984da49c01ddc7fb8699"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "mixed-writing.json:fare",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "98eb03e36eebc8f885d8114826efaa74c27da57939600b84d54b876e726976d6",
+        "row_sha256": "df26b862c3c1f9f86812ca6d06997dc666cb48e1903d7c0b8567fa4ad1444cbb",
+        "expected_sha256": "8597855a8e8c875d2715e08ec7838335e1db4572695ab430b5f888650d96c906",
+        "request_sha256": {
+          "short": "9fe338e06a0d06bb11fa81cad983c55eb916077af478cf0178c1ed37b5906e59",
+          "long": "1508d80b943fe23d9f57d6b287c99fa52eb6a1f5977591595fa378d27b4f4c6b"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:freethrows",
+        "group": "boolean",
+        "family": "loop",
+        "source_sha256": "4448bd3bb8a832060dfb8243cc5cccbe834e46c625f17f9c80a17c33b1a0404c",
+        "row_sha256": "17090ad8dc1fbcf3faf83a1a55b990c4a368f838fd0e4be08b0dfbde9200b2e7",
+        "expected_sha256": "65bbcb69ef5d97ca5e32d5429cf50d651348f6266d5487fb37c3e320754736c4",
+        "request_sha256": {
+          "long": "68b22b9e2c056a124169b4293007cb8b0a1cca59dbe96c0a353cc1421ab0c1f3",
+          "short": "8831a5998899a0ccbdfba766f0d5df499c06f1e2b9357de7bf9cf791877edede"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "blind-writing.json:postage",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "9e50004108f5a56cf5b38129a08db0c6cc57a1e03b437fbc83ac4b59171b625c",
+        "row_sha256": "e2523d609b0788f060013d9bb834b9c4ba04b5890d2d2e8e02ed8ca44d6fcfe6",
+        "expected_sha256": "5e541a00eb2e0f3c23fc1f23452c2f68fad8da63c4f678c6228078879dbcb720",
+        "request_sha256": {
+          "short": "05a295dfffa6126fccaf4fd667f336d66e7982fd28e48742a657d163535b1b7e",
+          "long": "da9570b6d53295f30807d591a90b6a37b4718a4a64f3badf73fc23ecce0bea19"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "mixed-writing.json:delivery",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "5721587a2f291ea113f48863c08a8911feccb692da18987d8a4729ae7302bd20",
+        "row_sha256": "dc1bef8b88ecf6c0ef8a461bd2061464126050367c522246183574c06592d2c2",
+        "expected_sha256": "fdfd457006a1f1c956815cb5aead8a0b8ab3a6c6fa20443b37b29ad358f1d23b",
+        "request_sha256": {
+          "long": "2d59fa79213408d7b92cbbfcf8a3e8d91d0db9b35f3fb611fdb34fd8e59376ec",
+          "short": "8e8027e25bf8863a1421dc070af5f296cc739c96cd28dcc3747a61e8cd81dda5"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "mixed-writing.json:pencilcase",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "68f86a83ac7d97f0427476ff743b489ba23c981a6e15ffd46edc8575a4c4523b",
+        "row_sha256": "455605201ece491281c22b3c3b68bdebf2a2d741a96d56a1e8e7e0c1cde4bb91",
+        "expected_sha256": "3a6bb307c7a752a0f93d1af9780615614c744a7ac4631bab58be662a5d0fd718",
+        "request_sha256": {
+          "short": "57943ea14ceee5c4e2e7273fdaac8e725ffde1fad67e59cad876c1f15e53bc08",
+          "long": "eaedd8a570c7e04e0e5aca57c67ce6bc3a0f9cf41ec8edb80270cb05978ff57d"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "focus-writing.json:hiking",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "7c0328839122d53a72083ee47b749d2b293d7f152539cb55b0d85626093175a0",
+        "row_sha256": "0e1693839e7b911efb4cec0c1e2737d40ee23285ecd2960a3fbbaf7f5870bceb",
+        "expected_sha256": "da807ead37f22d0e4fd3a7c5e50b296c60d4ab77b1cf7d6b764e6832012b6adc",
+        "request_sha256": {
+          "long": "cf593327c97aa7f394c48546f010e19b102deefcb75f9a0990f85fd1b1aecc74",
+          "short": "e94c6a8677b166d632b460d0cdc3d818bffee8d9ad51fbc925dddfef2c06812b"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "blind-writing.json:admission",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "3c497cd007dc9c066269cd1dc5462dd658f750164c50e89b29b573cc7d3d06d0",
+        "row_sha256": "1bf55b0b70c0a124d79e0b0a2225fa0a7f8682e80589b70721be9e4f5d6b3180",
+        "expected_sha256": "6b0701c6b14d5af6b20a6c5f314b61b9ca8cfeab48b47b7dfecc9b37201bfeff",
+        "request_sha256": {
+          "short": "35b41da48489887dcb29cb467bc982a7d6b16bdff81ab7ae63d61f27045c2a29",
+          "long": "3488195fb0f3c18b7791875f32c4010cda25fb8f659a1cbe7120b329deb14128"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:woodshop",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "c2bc9c0ee985cdb7d8dc085af2f5bf768d4b21211f91c4c99a388f7bb85d69b3",
+        "row_sha256": "9f889570cefcf15888a6394c988abd43e48482e1972df5e108852025f4343659",
+        "expected_sha256": "db93edde7ed46ef1f04f5827eeddb2e0c8645a3b9696fdef5aaecd25312b9bab",
+        "request_sha256": {
+          "long": "b9fa327a99fb12f6ad88d2adeb0d15df1e9871014c01ea2b4319ec3c8d034375",
+          "short": "5f0fa716cd53c098ec4d8beb1799a37c2e16ef362218728200c9ba5a1d8868d3"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "mixed-writing.json:laundry",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "dccac7d4cc806252884da740a969d4ae03531cf01559f5ccf4e33c5fc93c20af",
+        "row_sha256": "91b3b4f705c50c5ac772a37e7aceffad89486f2ab363a9b1e0f7b02981c9cca9",
+        "expected_sha256": "7f946daeefd2560358199ab5a5df2d8376a574461c6368d0953fd8720d6ada3c",
+        "request_sha256": {
+          "short": "39c7c3f6cdbf62d28c73119e8ceeb5a2bc9713ce83b5087398a81bf0fd629e18",
+          "long": "5246bfd2b48e8cc1ffbc8b7fcefc56398f95df1e9126096cffc1e1544263d2d7"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:crossing",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "37aae1e9d954dc145edf74d001556ab9c06e6ece368cc3b936d52d2c0793dd99",
+        "row_sha256": "f4856bda7e453483120180a08ff1546852a17e429acbcaf5a50ba2f4bcafac41",
+        "expected_sha256": "48311064ac8ef2a7f312b9ac883c735029f71c6b358cf3e85bf71f40e763435f",
+        "request_sha256": {
+          "long": "5fd344947dfd6bf5b170fe1a88191d2d3eba2d1f2f2df77ce8e9157d45b70b72",
+          "short": "1e6b5bd807b5667c9970845389887c7110b13b9bc40a8a49f38e5ca3a44674cd"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:lampswitch",
+        "group": "dual",
+        "family": "other",
+        "source_sha256": "7c77c7d37a04549d9c7fdcc2b4e318d4dbecbf490a8e008694d28af9dd3cc793",
+        "row_sha256": "f4d4dbc6ea336659ae9e73a6b8d520d3b52d4266359d39ae5507224c7be86d5b",
+        "expected_sha256": "0c2d5f27896671e9eedb83f188098baf294ec1f4cbb55f88bcfc02fad20a4b2b",
+        "request_sha256": {
+          "short": "5815524c4809eed8646f20a206d76582784a45e77a4705fa28b3a95b0402d72e",
+          "long": "c6e2a78255276dd72e7b5c6631e21cdda4a1aeb689de5496b8636c6c0915363d"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:coinflip",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "d61b641b22c280c5ee97ce92a36c2a4ce4c0e40e416962b1f067ad10198f5984",
+        "row_sha256": "4add9cd2f863ee6bad6ba248119e287b03691a8a29d08dfd1823dd462513ee14",
+        "expected_sha256": "235fd8106ef7a7178272735b54e894cbb554d9bffe088f2dd24ff68413d5743c",
+        "request_sha256": {
+          "long": "f4aeeb3e554a2ff865690fb835d928e27428966f58e75f7fcf8fdc06917c7587",
+          "short": "c2b9d7107880b32dfc7b506da606cf45e51cca9f9514fd2a9f1477585b29b9f0"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "fresh-writing-v2/tasks.json:windowseat",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "04ef020fbb210dfe48f127197f08a9ce21d95e0c72c6cccce2379619094aa644",
+        "row_sha256": "3f3da692fa157a35374b4e963049b179ecb67d0dde7ceafa2ac4678237167035",
+        "expected_sha256": "f7be802ab846ee0680a0135e3475989ecea23f82f55cf9cf934d1cd5a2d17d68",
+        "request_sha256": {
+          "short": "a9ebee6936b9e06be52e5777bf66e9415c5f6eb273d56827956676bfa654a7b2",
+          "long": "6222b41abfde859b021a88f7f0efd390fdf717ff14ee8416d31bff38f11641cb"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "mixed-writing.json:watering",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "101c30753390ca96631c7719c1d3e6757c35afc8543ba4b29f4085f9c61782e3",
+        "row_sha256": "4564a443f3f0cbbdb04fea6fa0ebda952c5bb7a52b1e4aacdd730a87ba5aecb8",
+        "expected_sha256": "889563742be883ba09f244470a8c202e32c27a85f88b380bc7f7133d4a4c9daf",
+        "request_sha256": {
+          "long": "46c3435f24310b305b2f2598b2eb745798dbb7992c27edcc069afc60ec61b8ed",
+          "short": "f18c7b5b14143edc1d96f634c546bfee79395eacdcbddf5c2e3e7fe299ca56b9"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "header-writing.json:dogwalk",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "53b72ff63fc902f122a1e979cca1ee9394a302e58f81bc75f09bc2e0fa4b9a3f",
+        "row_sha256": "178b05df49e1815560dd32f05f4faedbb8cc8ac6d9fb5aa18d883879c855b5f6",
+        "expected_sha256": "ced8383c922e1696a4dbfce3f8dbbb3c2a140980faa81ffc6cacff747efd16db",
+        "request_sha256": {
+          "short": "e3665d268b39e9e3c0b648c49bb546c8d12d4c19a6f7254a2a1712075bf00208",
+          "long": "255e504ebb991718662113d9360c00c1b0e0be5444b2f1c34404179c5231de0f"
+        }
+      },
+      {
+        "skill": "writing",
+        "key": "header-writing.json:laundry",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "f163c603bdd4031f2460f8a788537ea7018980fd5a7b47a99e113b98043cb62c",
+        "row_sha256": "dea6ac74a7ce116e2fd9f099217c3c11ee341779803eedf735b3a3bf5b7afd4d",
+        "expected_sha256": "67cd0809b62f285182a0ecf0ff2f1d7f25e6ee2e8b73a3b2835911fc824e9c92",
+        "request_sha256": {
+          "long": "6750c2f0edd73568f957a41479b7d375799eba51c27dfdf2906fdac10bf21929",
+          "short": "08993afd96a9d2e141f5ee9438b9e4ada9bc61eb21949da6b3b6d9ea059dad8b"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "cards-reading.json:track",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "dde234de9faebe5d25d3c0ca9d8ae5f2aa88905679e13d6eaf90b10f8b0e1c92",
+        "row_sha256": "5d5ccd890e532d54fc7019a9d27ec12c356e50fc693e7f55a5114df102a192fb",
+        "expected_sha256": "1fe7614c03b2a1bd11d90815b45c25a074e47101aa4f0fab5e7f4b705f9a6b07",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "d931b3ae9c8ae125c14e7db963c0f31964f3e9511bd39ddff72d162df6826786",
+          "long": "f748f0b658bce89a158589058197af497fc28c46a932a90fb9bb5442b7973552"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "compose-reading.json:cabletags",
+        "group": "text",
+        "family": "loop",
+        "source_sha256": "a1599011e2f50a41dd76505ba59ff015cceb2a69933560a9ccd20ceac3992f8f",
+        "row_sha256": "8d85b4704714b55216554bd16ae70ce2c02e65452a911feb562228db55259ea9",
+        "expected_sha256": "d00f0f2c1b3119969cf560ce42dcb0c33b74f276c449cdc41df83557938ba466",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "4f020fb838beb89c6052245ea218f372e7fa87d72b77168c5ddddafc4326e3e9",
+          "short": "b910aad0701cdc666e42537701c6b02a3b2e41f5ba6fea3bc7605e41a057ad60"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "labels-reading.json:paint",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "59b9c8ad845e14f329f071ef7796cf78a92e9c3e1f02a8a09c69027fcb06208a",
+        "row_sha256": "5fe53dedb9535dcdc5f12816b4869486676377916b285e05327c66b6ac4c66b0",
+        "expected_sha256": "9607da702605dda51417641ee1e32f6f373dd091d10d3b1ee0a60fbdaff87cd2",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "b728cf1a56b2fac1288ce73ffa996fdc23bda501aebd64504a38c76a8c3bef09",
+          "long": "12f753cabc9378f9a5b440f1f235d5a74763ea9bc9a3acbcdf76b136a9f2178e"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "labels-reading.json:room",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "769a3bafb0fb2a363074547b979c49de41258c1869dbc5b76f6fc3faead80a44",
+        "row_sha256": "75a3ec0ad1efef2f3b5284e7708887f207c587366e97208c752b6ce712c775b2",
+        "expected_sha256": "c6b029bc65c69b7a21d06f36a70d018c4a362c2431d0cb7bd811088dfec74eaf",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "369605bf4a7508b1d3a52fc4220effccc7ffead9c3840a7f2773f2615aea7172",
+          "short": "a0dbd776cce91c4992733551916f09c412176598137e54ffa279171e50299900"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:spice",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "e4caad8a8b13b8f9cbd5695ebd974b988535d98f39dbba26fef78f822bffe083",
+        "row_sha256": "f4553c2faccbd18e8f0e2950bd4436b8e9632434db426ee750801591c2604c75",
+        "expected_sha256": "c3071584dda4deb25dcbc7923d257a0b84b9c5ba5a54543c26bac02bdbe90150",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "46b7ac252242fde7d6f6eca706cacd813cd67e44416bd7dbfeb28d8733cd98d5",
+          "long": "232e0e740fecfc50115f230b3cc2f817ec6aee80aa3699ae1a0e5ee7ab8964f8"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:roster",
+        "group": "text",
+        "family": "other",
+        "source_sha256": "dedc55505d238f43a39b2bc40d1ad7f77392c281a88cb3c9cfd563f311176c4f",
+        "row_sha256": "b0275ad83e59a049485d5c6092f587fd9ccd712ee66fc30095c613645588a9af",
+        "expected_sha256": "2ea993ccc17594f92b4345fe4b0428b85878a290f76dbe05125a88df8e6c70d6",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "2ccbfa45420cb19610a03a8012d4a3882751b08514a5a90074aaf63c0b71ab7e",
+          "short": "59532c75bdefa37c9f1f15d2e536f256f37ee87a732ab4df402b3cb21cd14bf3"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "cards-reading.json:podium",
+        "group": "text",
+        "family": "helper",
+        "source_sha256": "5f611a6a0e7147b8acb32b4760504a28367d655b651f781b756fcd10d0a4224c",
+        "row_sha256": "7da17da223eb8a44844595791421891f3a92a2320c6491db54303049a237a24a",
+        "expected_sha256": "9aa1d0ce78655bccfa50ef76ff124c554c2151c15444a37345651688eee10cf7",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "9d22544e5bba322f3e69f85d5f9e3d44012e943c40ac045d9cb43273a50771a4",
+          "long": "3c736124cb811dc7c8643369e26f5c3c8cff6e6029cec6c8cab6e0d7b96f955c"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:find",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "eb7097677fc153a4fdc0b4c4e9de0c9e19fdb485e8ec98ea7bd9852f9a8ccf15",
+        "row_sha256": "3fa3bd6a219f20704edbea407c1f33bfb2ccfb1e86d9296cefad4a45f7426055",
+        "expected_sha256": "fcc3531fd472b6d9da29a7fb69b4b61c99a97082e05cbacfdbdeb70be79da67f",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "db9c4caac6684415cec4e42909eea6c4dfb61e615bb6f693abde01c7326de72e",
+          "short": "79944c6ea305da1e4c4acfdc5ed18e7b727289266f155ddc15c9105c9613ffca"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "cards-reading.json:mail",
+        "group": "text",
+        "family": "loop",
+        "source_sha256": "7aab17c94c12b5240ade6b887444e2d6b50d0d09da1a2f1408aec0cf520f9269",
+        "row_sha256": "ab74682a5611f5641907742c0b1528d145a5704c8fdfcdee39c0e58f9f3a1ef8",
+        "expected_sha256": "99cf41b9746a5e19de746ca7c6972fc96cddc63938e37d8fc11b389bd211bb42",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "5fa27764a29d41567f66ddf3d468b1b77f84443f56bd2252c8a090e22db53ba4",
+          "long": "54b834517314e4ebdfc3c217d7ed48ad100a9a541573c41a55f89a062e797f9c"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:airport",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "73946d0557dcfee82cdc1e60047994c256bf562cced4986ff5c677b700720ad8",
+        "row_sha256": "e4fb58c4c65c62adb178b0d108de1faed4eb8e9cc40697d6dcebd466e81aa397",
+        "expected_sha256": "e5e499028e378e29de313f939e86c491afcfb0ce5ebf82df2f3e7007cb10dd07",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "bb987ffe97e1193de2fd0a62d7e3d6ee2639ad7c20543799a1f206fc6d90f5e7",
+          "short": "26ef8c9493e6db1023ae1c7461e8a6e4df7df570756e9afaf7ab96800395f361"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "fresh-reading.json:paint",
+        "group": "text",
+        "family": "text-operation",
+        "source_sha256": "96da5901b2d865bb6a0810a79e90ebf7d1ae2b24aea3b8f4a623b9be518c896b",
+        "row_sha256": "13acb52446ff083f2f1b278963cd5bb2c19e8516476ee2902da1a02d5173b033",
+        "expected_sha256": "2ad5692106bf5dbc002196ebc802800d287ecf6c743fdbddbeacbeec4ca9bb1a",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "de9c4b24221829d51d1f021a5717ab2e411ddefc9f1674f81aeabee7499f1295",
+          "long": "f958bc85a3d4eae4689b5f42b64bdc5c64b6e82ba1ce7696efab8a39ca5a5992"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "labels-reading.json:rhyme",
+        "group": "text",
+        "family": "branch",
+        "source_sha256": "329ee3f25e60a35e522e2fec949323229f5128fdd8555dac04c10536b132a6a9",
+        "row_sha256": "815b9f85b701de82e0847941ae99fe9d93b7c100cb2cc47740136935d2a47f9b",
+        "expected_sha256": "96bc025a437e9f94a61901a845713504c58b1a8c4ec83d8446ab6b7e9b07d275",
+        "repair_type": "text",
+        "request_sha256": {
+          "long": "3ac94d98d38519e2fceb8d4846a9bef3820ac0e1e502db956845b335356c2a08",
+          "short": "208d7f70a4263a3fd1330e70bc8d234fac842e12da1f59b3568d750e8c3aef93"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "compose-reading.json:movienight",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "36dc12bfdfd02578b0929ce99e6f8b71a89696456b399e0d7e9cfbbc3c2e6b77",
+        "row_sha256": "27ed606fdb8621fdcf9263bb9d9beec54d4251272484595c9df35c231a1ac5ad",
+        "expected_sha256": "97ec656a84440085ea06501d6d5e188647d5a4edaaca0de3210342106e3273f4",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "6926844cdef9744b52e2d8a935b0396f4658601cd731c563fdabb803f8ea4663",
+          "long": "c21ed8175f349b998c55c60c3337c6553482082152f3d30232d64abe17b082e3"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "focus-reading.json:picnic",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "4e18cbc2bca7ad211b82af6ef20b47127e6494f549c7b323beba015b2d4aeae6",
+        "row_sha256": "32a52350642c18479fca9ba81f53bf28719ead7fcabf34bcadb4167410417ef1",
+        "expected_sha256": "c7b9e8e72887bbad2ca5b8ceb102c7ca2f3d5ab1e632a633d33c876accb3088f",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "06b101773f077c70116f8780368b1622937f674f27f6ccaf1316294da65cbd09",
+          "short": "bb68761ed539553d84a080d528f36290c1b9ebfd32253e81efcd6908b4e05843"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:laundry",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "aa5cc9b519f5f5dcbb882dbcbbf66b66baa653d6a3c168a1e519ed626db4dd71",
+        "row_sha256": "13925763e308a731e5f30be94a72f7c96bfc3a5e92f853c891951f8bb0438d13",
+        "expected_sha256": "8532562a5664b89c2fd806fa35997cd7dd623f239728eb8cad8900b26c262695",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "4ab5cdae3eb80248fc09c4e9e9576c639ec8ca223885434fdd276ca5456f9272",
+          "long": "c0054b7e3521a08cfe3d0eaed26e153241e70f3fd2862972057ef091346f1857"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "fresh-reading-v2/reading.json:winstreak",
+        "group": "boolean",
+        "family": "loop",
+        "source_sha256": "03ef45d30b0244357d3d711cdd7a382415a53ce6544903d59fec537f8d4aa12b",
+        "row_sha256": "84e2e41a9d908c63aaf3eda3dbdb431cff065e60bc963c490130ea29080c3998",
+        "expected_sha256": "f4673c47a5715efeafcaf6172b205584f71feb42415f00017e2c8ff539c0ef30",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "bb651bbf7e225071196b633c7d8352e9e7fe553c123cc2de061d7d7b18080167",
+          "short": "1ef521e81b2d221e6e3e15be14145c8ff9f28f6a4215f9a18f2d9aa989019a50"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:radio",
+        "group": "boolean",
+        "family": "other",
+        "source_sha256": "c151e41dc42c51110edf06a52da335a7f3a0e1c75ecea2543b623b060de80da0",
+        "row_sha256": "ec1d3f80fc35573a34348b0746567722eea1b5638aa1da66f09e28b5a17942bf",
+        "expected_sha256": "483080b8b2db088af8e598cbe705ef66d41257fb2ab51c39ea9f1518cc1b9c5f",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "39701e3ea5e04819d1c1cf44f894e98d01f6acb9976db45742ebc80a263a569b",
+          "long": "4074f0da67768fe63c42264c7d36d6cdcf228ec104cc08ae3f7e69223cc46bc0"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "focus-reading.json:lease",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "e04c48fc9f592d5bdbadc8fc1d85426cb7a844493320635f1908629c5016ff18",
+        "row_sha256": "44cd59a90d8b8cf6d577a77e7a910a23331c0c20a6c7f4c4201790534880f892",
+        "expected_sha256": "96d18b53bb1058a101f34267597461465ab3f2569ceba12d1ac36b60c6228290",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "6003768d7dcdbb01a223ca4329c010a2adc90c3fd7c533e78ab20b3b0bcf0d12",
+          "short": "35007bc575b7986b82cfc585ce98ace348b75ae5c2af1c299702f13a34a71046"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:switches",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "caf36d80278cb5710d80a7e77bd97f78a066477261f8a61d1315166c92f22056",
+        "row_sha256": "1e98164000d54ff9c6b329a019065a340ad02ad11322616d02a3474fa0f85dd2",
+        "expected_sha256": "87b2e36bf4280fecbae4c0e3bd94fea33c7d59726c540d043d0da56dac29416f",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "cd32592577453014dc022c5ed5b88dcce88497aace1b46eb434332dff3a542f9",
+          "long": "4ac1a28538f34328a472054c563b45c741fa93f13e475955e9efad43f2cb1e2b"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:cupcakes",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "c0f95305aad7149b2d4c102a1c317a80f80ed66dade169de7c37bd4a1244acb2",
+        "row_sha256": "502f7674126fdf89ece86f8c96926bdfb968e32f79f3f32b218ce1073ab5ba52",
+        "expected_sha256": "571b9e54a3554799c88a0c30230b8a5e884e3d9fd45ad7f3f8f274c8901a1956",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "a955f79d6065a0c0a23619a5e5fb20be9dd64d687447c406c070994fec242f1f",
+          "short": "bbd8a8febb4cc7a48cdc710a3ac85d9e77713f7450578a5c16c802b011849a24"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "fresh-reading.json:park",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "4d2d1cdd5ee89719fca2af8587b664c47620ded11db92c27cbb8cd1165325272",
+        "row_sha256": "9042515bde58fb03f76d832675f66555fb34fa22474f8aa26fbd4092c8dc0ef9",
+        "expected_sha256": "f2adc1d711c1286d30018230fa68f302b048188ca3cac33d1d03ef56bafc2ea8",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "f9b8bb54c7735e5e125e1140a7027c670d8115b442b0acc67e870cb747fb44d6",
+          "long": "92bcda4c6da045301733d4707f943cb6c11f6b1eed0596f1854f90242d51df90"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "cards-reading.json:concert",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "bd31972d17e2617b206e1f72aa4b836caca5b22c4fc3aeb9606e559e4d99e895",
+        "row_sha256": "b01dbe9dd8640d7686090bfc584f9388167857e3a6ed4bcaf72658e78428866f",
+        "expected_sha256": "86eae3b7d63801d3be761b7eb596b63c2a5ee95b3251d8688bcc95142964dcc9",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "a62f3796404c6c3e800ffeb1c12428a41ecbaecb271ca6088ac70c283969ce1e",
+          "short": "79be49b293767612735e3c5f6a4882818646dca94664a096cc62e5229451fc38"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:picnic",
+        "group": "boolean",
+        "family": "branch",
+        "source_sha256": "06428b152d41e6f26e288cddd1df030fe4aab2e760c7955edc94a63bb9a63ac1",
+        "row_sha256": "d984a2fc98d0412dd18ed267a90445a72a5b202de73507484339f1a7eed7cd79",
+        "expected_sha256": "a20d54f5ff28b7db4a0d4bd588b3be08921e776ac8c00d2f309e4af344052bcb",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "short": "a483f498b07875c6bacc4107a738f108b3c0e7bc0c99877bf48f0422d032c49a",
+          "long": "e1d1c6f3dc67f80b8f345af470337e6ac7de83d1bcee12eaaa76b8f05deb073a"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:picnic",
+        "group": "boolean",
+        "family": "helper",
+        "source_sha256": "439a2dbb8a255ac6bd2ed65b96f61831d0664acf3507aa78d77077c96c0b9980",
+        "row_sha256": "18e7a6680d6b581f184ee4654147bb713d9163e95f1ffad7ffd67120de7173cb",
+        "expected_sha256": "6829a665501fce074dd48e06935901e6ce0ec7a66e80d6feffcdf144fe71e848",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "57a85b56cee057541528cd28db9f5b877043c9520a23db526847d0c01d18d43b",
+          "short": "0c199391ef7d9058f0601a2710bb8cf91c4705f49f2f14147b63b590abfa292a"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:parcel",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "b5e25a31b56fbbd784f368185e3e2b8d6c61f5637d1d24e594e7b48ffc887d1c",
+        "row_sha256": "00a1f3c7fee7f705f8a89b36de1f0cd29cd14a7ee9aa166fda0cdea2b72b2ad9",
+        "expected_sha256": "46225601c9441d3c3c371852f26cc845bd45a7bc7ca9d20e28dbafc20939bac8",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "123ee0d7c6fdbd99f3ed222d16f77208edbfaf9f7d2cef190a37cde8795d9f7b",
+          "long": "a113017ff9ea5707070639df203f650c99be0c7c2d6528b00130e91c98fa31f8"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:trail",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "778553d14491eed5142eaa57eb4af4e1e813c517c48999f45522da59725f8001",
+        "row_sha256": "06b0173a8edbce9d652465d46062afea3e79f506db87cf295a893b262b1d2f5d",
+        "expected_sha256": "d0bf2566a34c565d8b20d0fac35af28eeff15269047a72618f7bc91a4b42b2e0",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "7f570cb225fd7b46571cc44bf2106f55748010aeddc9f71668bb02abb106174d",
+          "short": "c4704bcb975ede44601374297da77131f20d1064a9c9bac441425a1c0d4641bf"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "fresh-reading-v2/reading.json:crosswalk",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "254f4645791c635e3ce87b4324f2f62acced08d26043c3fc76471345377f8536",
+        "row_sha256": "00a0e6ca3b356a9ce069a8add50a28d6cab68a20f35225c52835e8f5edb5c3ce",
+        "expected_sha256": "7770e944cd033b0ceffb3df7c66fcfd9cc33e5e657e36e6ed3ef974bd3d78d72",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "613af3c942bd8e5b775511fd6ceb19397d06746f86e20d1369c8494eb24015bc",
+          "long": "19f2c91559ab261c9f1268de3ac1013817889605456487daa55ef13da50e89aa"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "fresh-reading-v2/reading.json:inkpens",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "a95113563fd5709778c10f462311ac6a36965ed8f17b977d38906b6268802d24",
+        "row_sha256": "fb5cfb3fda77f3a507486025d0eea7cec561e7f0466b799b4adcd9c6df638018",
+        "expected_sha256": "7875115809adefd313fc9cccbf4085dc04bfa41341514933a7fe68165b08d690",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "3cb1b0e64eed8d390d5ff49a6658c2cf5565534b937f9344f59ae33743858123",
+          "short": "beeeef4d9abb72f757f9b73adfd44500dba6611bc9dd1eba2fbf0e96b68c511f"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "compose-reading.json:refill",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "536d70dfeaa10d3376af87dd6a5e75e1cf230469b9d9b6bba326556233947db0",
+        "row_sha256": "60c769d74947cff3a8de3d7a2e0f63de1d881693b7652d15d8022b8e6593963e",
+        "expected_sha256": "8eb8c78a08cc18c9427d2a58661ffda75dc45b02311fdcd54145aef2f54f8ccc",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "7daa138510bba81b4bffe8f1ec77ce20fca14ccbbded8c6df900879f0183150e",
+          "long": "5b166b20f9fd15e5f6a9d6dd14e09143c40c2db0af7ab1b8047d66ba48ca8e99"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "paired-reading.json:ferry",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "e89eabde0d5f91df7534e6526b3609db0a898b27db0a5f8d41f2e906df44ea02",
+        "row_sha256": "26b48abb6b79461b2920f828b41b1a133901df7b73f6bc75ae3a7e36af1b9340",
+        "expected_sha256": "80ce0ee83e21db6f83de31bc05e07de17522802308779c29e2fa006ccea3d097",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "a54ece512a1e608eb0bdbe00baa3771b9dbe652c4d11dcdbb19c3a896e2aad88",
+          "short": "f7823673f57ecc364db81a55f739856ae2be85edc086ad87e3e46e4dd2620cf4"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "mixed-reading.json:library",
+        "group": "dual",
+        "family": "helper",
+        "source_sha256": "aee957d60b282987f208adca91d0ddbad4d8e21efa951f401826a062d3b53af9",
+        "row_sha256": "de4b5244f6f35e17cdf3d41e55d3c12dc8ab32a528e7ae949e8916a1953a3376",
+        "expected_sha256": "cb4b5916c96b24032c4130dbfa0fa94ac4d35bd0a53b4f32281566f2472096d8",
+        "repair_type": "text",
+        "request_sha256": {
+          "short": "fc4a1b87ae66e1759260b5deb5662f81d56e75ad5866e2bdb96c8844110d3211",
+          "long": "612bcd36e267ec2a5625031c860328fe298b12727341193214e4680e1ed45a4a"
+        }
+      },
+      {
+        "skill": "repair",
+        "key": "blind-reading.json:theater",
+        "group": "dual",
+        "family": "branch",
+        "source_sha256": "7f472228034ba2bd5f88f9995d7897c4812e7cbb5ea0dd682a5bc5e32d15e6c4",
+        "row_sha256": "c27e40045e5cd13b48b072dacdb11ae71086740800eaac001b9727aaa6d8f492",
+        "expected_sha256": "0f2d2e76b0e0578f5964b3c7aa84146923f5f553a1985ff97b0c6eac471f6f31",
+        "repair_type": "boolean",
+        "request_sha256": {
+          "long": "d9144f41ba06ee5771455c4b01a1afd09e1a8e58ed3455bf64aee4a5e25fd18b",
+          "short": "7a75bd8b9a1bec11a7a609f75f6645adf070f9ee651379a20f398ab76b05351b"
+        }
+      }
+    ]
+  }
+}
