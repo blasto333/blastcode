@@ -1,0 +1,51 @@
+# Write Blasto text programs
+
+Copy the style of these programs. Change the parameters and the printed expression to solve the request. Output one program. Each argument is already available by its name. Use the exact argument types in the request.
+
+```blasto
+fn main(city: str) {
+    print(text.upper(text.trim(city)))
+}
+```
+
+```blasto
+fn main(first: str, last: str) {
+    print(text.join([text.lower(first), " ", last]))
+}
+```
+
+```blasto
+fn main(title: str, word: str) {
+    print(text.contains(title, word))
+}
+```
+
+```blasto
+fn main(path: str) {
+    print(if text.starts_with(path, "/") { "Yes" } else { "No" })
+}
+```
+
+```blasto
+fn main(label: str, old: str, new: str) {
+    print(text.replace(label, old, new))
+}
+```
+
+```blasto
+fn main(sentence: str) {
+    let mut words: [str] = text.split(sentence, " ");
+    print(len(words))
+}
+```
+
+Every print writes one line. Functions return a value. Nest calls. Use only these text functions with ordinary arguments.
+
+text.trim(s) removes surrounding whitespace.
+text.upper(s) and text.lower(s) change ASCII case.
+text.join([s, "-", t]) combines strings.
+text.replace(s, a, b) replaces every occurrence of a with b.
+text.starts_with(s, t), text.ends_with(s, t) and text.contains(s, t) return true or false.
+text.chars(s) counts Unicode scalar values. text.bytes(s) counts UTF-8 bytes.
+text.repeat(s, count) repeats the text. text.slice(s, start, count) takes up to count characters starting at zero-based position start. Counts and positions take i64 values.
+Use == for equality. Use functions like text.lower(name). There are no object methods.

@@ -1,0 +1,50 @@
+{
+  "model": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M",
+  "suite_sha256": "c6db58095138eac297831a0675c10dde5682aeeaa15315f36bfd76128cf4f403",
+  "trials": {
+    "short-v2.txt": {
+      "context_sha256": "7975d60d64af73dfe9a215c6f3675816030741408105a1b73baabbd33c8d4c02",
+      "compiled": 2,
+      "cases": 80,
+      "passed": 6,
+      "success": 1,
+      "signature_pass": 1,
+      "checked_pass": 1,
+      "prompt_tokens": 10603,
+      "completion_tokens": 678,
+      "compiled_ids": [
+        "payload",
+        "padding"
+      ],
+      "correct_ids": [
+        "payload"
+      ]
+    },
+    "text.txt": {
+      "context_sha256": "00015bd1fd4fb80e7a917cf898771b539b333dce37bb378c9424293f3bd22618",
+      "compiled": 6,
+      "cases": 80,
+      "passed": 25,
+      "success": 5,
+      "signature_pass": 5,
+      "checked_pass": 5,
+      "prompt_tokens": 7595,
+      "completion_tokens": 551,
+      "compiled_ids": [
+        "payload",
+        "banner",
+        "padding",
+        "lookup",
+        "alias",
+        "overhead"
+      ],
+      "correct_ids": [
+        "payload",
+        "banner",
+        "padding",
+        "lookup",
+        "overhead"
+      ]
+    }
+  }
+}

@@ -1874,6 +1874,43 @@ fn agent_guide_is_embedded_and_works_outside_a_project() {
 }
 
 #[test]
+fn focused_guides_are_available_offline_in_both_formats() {
+    let work = Work::new();
+    for (option, expected) in [
+        (
+            "--agent=text",
+            include_str!("../benchmarks/open-model/contexts/text.txt"),
+        ),
+        (
+            "--agent=read",
+            include_str!("../benchmarks/open-model/contexts/reading.txt"),
+        ),
+    ] {
+        for json in [false, true] {
+            let mut cmd = Command::new(env!("CARGO_BIN_EXE_blasto"));
+            cmd.current_dir(&work.0)
+                .env("PATH", "")
+                .args(["doc", option]);
+            if json {
+                cmd.arg("--json");
+            }
+            let out = cmd.output().unwrap();
+            assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
+            if json {
+                let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+                assert_eq!(
+                    data,
+                    serde_json::json!({"ok": true, "schema": "blasto.agent.v1", "guide": expected})
+                );
+            } else {
+                assert_eq!(out.stdout, expected.as_bytes());
+            }
+        }
+    }
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 0);
+}
+
+#[test]
 fn agent_guide_rejects_project_and_catalog_options() {
     let work = Work::new();
     for args in [
@@ -1884,6 +1921,12 @@ fn agent_guide_rejects_project_and_catalog_options() {
         &["doc", "--agent", "--agent"],
         &["doc", "--agent", "--release"],
         &["check", "--agent"],
+        &["doc", "--agent=text", "--agent"],
+        &["doc", "--agent=read", "--agent=text"],
+        &["doc", "--agent=text", "--builtins"],
+        &["doc", "--agent=read", "main.blasto"],
+        &["doc", "--agent=unknown"],
+        &["check", "--agent=text", "main.blasto"],
     ] {
         let invalid = work.output(&[args, &["--json"]].concat());
         assert!(!invalid.status.success(), "{args:?}");

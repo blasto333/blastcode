@@ -92,19 +92,22 @@ def main():
     compiler.add_argument("--rust", action="store_true")
     parser.add_argument("--reviewed", required=True, type=Path, help="Directory of manually reviewed replies")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--text", action="store_true", help="Use 16 text writing tasks")
     group.add_argument("--probes", action="store_true", help="Use the four extra tasks")
     group.add_argument("--holdout", action="store_true", help="Use the eight fresh tasks")
     group.add_argument("--fresh", action="store_true", help="Use the second set of 16 writing tasks")
     group.add_argument("--blind", action="store_true", help="Use the 32 writing tasks")
     args = parser.parse_args()
-    if args.rust and (args.fresh or args.blind):
-        parser.error("--fresh and --blind need the Blasto compiler")
+    if args.rust and (args.fresh or args.blind or args.text):
+        parser.error("--fresh, --blind and --text need the Blasto compiler")
     digest = hashlib.sha256((args.reviewed / "llms.txt").read_bytes()).hexdigest()
     tasks = HERE / ("holdout.json" if args.holdout else "probes.json" if args.probes else "tasks.json")
     if args.fresh:
         tasks = HERE / "fresh-writing.json"
     if args.blind:
         tasks = HERE / "blind-writing.json"
+    if args.text:
+        tasks = HERE / "text-writing.json"
     reports = []
     data = tasks.read_bytes()
     suite = hashlib.sha256(data).hexdigest()
@@ -121,7 +124,7 @@ def main():
                 row = {"id": task["id"], "compiled": False, "error": "timeout",
                        "passed": 0, "cases": len(task["cases"])}
         row["success"] = row["compiled"] and row["passed"] == row["cases"] and row.get("tests", True)
-        if args.fresh or args.blind:
+        if args.fresh or args.blind or args.text:
             row["signature_pass"] = row["success"] and row["params_match"] and row.get("declares_helper", True)
             row["checked_pass"] = row["signature_pass"] and row.get("inline_tests", True)
             if task.get("loop") or task.get("helper"):

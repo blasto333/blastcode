@@ -120,6 +120,19 @@ The second command returns `blasto.agent.v1` with the same text in `guide`. The 
 
 To ask what a program prints, give the model the input names and values, such as `name = "Jo"`. Have it predict each line. For trusted code, run the program to check its answer. [See how well this worked](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md).
 
+## Pick a guide for a specific task
+
+**Source preview after 0.4.0.** If you want a program that cleans up names, give your coding assistant the [text guide](https://blasto.dev/llms-text.txt) and one request. Try “Take a name, remove spaces at both ends and print it in uppercase.” The first command below gives you the guide offline.
+
+```sh
+target/release/blasto doc --agent=text
+target/release/blasto doc --agent=read
+```
+
+Use the second command for the [reading guide](https://blasto.dev/llms-read.txt). Paste the guide, then your program. After the code, write each input on its own line, such as `name = "Jo"` and `count = 2`. End with `Output:`. The model predicts what will print. Check its answer by running trusted code.
+
+Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.
+
 ## Preview a compiler suggestion
 
 **Source preview after 0.4.0.** Suppose a coding assistant writes `count += 1;`. Blasto can suggest `count = count + 1;` without asking the model again. Save `fn main() { let mut count = 3; count += 1; print(count) }` as `guests.blasto`.

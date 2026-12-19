@@ -1,0 +1,678 @@
+[
+  {
+    "id": "payload",
+    "task": "Read one command-line argument of type str containing a message. Print the number of bytes in its UTF-8 representation.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "drift"
+        ],
+        "5"
+      ],
+      [
+        [
+          "cœur"
+        ],
+        "5"
+      ],
+      [
+        [
+          "京都"
+        ],
+        "6"
+      ],
+      [
+        [
+          "🛶!"
+        ],
+        "5"
+      ],
+      [
+        [
+          "a b 9"
+        ],
+        "5"
+      ]
+    ],
+    "source": "fn main(message: str) {\n    print(text.bytes(message))\n}\n"
+  },
+  {
+    "id": "caption",
+    "task": "Read one command-line argument of type str containing a caption. Print its length in Unicode scalar values, counting spaces and punctuation.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "orbit"
+        ],
+        "5"
+      ],
+      [
+        [
+          "a b!"
+        ],
+        "4"
+      ],
+      [
+        [
+          "朝の光"
+        ],
+        "3"
+      ],
+      [
+        [
+          "é"
+        ],
+        "2"
+      ],
+      [
+        [
+          "🦋9"
+        ],
+        "2"
+      ]
+    ],
+    "source": "fn main(caption: str) {\n    print(text.chars(caption))\n}\n"
+  },
+  {
+    "id": "banner",
+    "task": "Read one command-line argument of type str containing a banner. Print it with all ASCII letters capitalized. Leave every other character unchanged.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "north gate"
+        ],
+        "NORTH GATE"
+      ],
+      [
+        [
+          "B-12c"
+        ],
+        "B-12C"
+      ],
+      [
+        [
+          "déjà Vu"
+        ],
+        "DéJà VU"
+      ],
+      [
+        [
+          "LOUD!"
+        ],
+        "LOUD!"
+      ],
+      [
+        [
+          "ñoño"
+        ],
+        "ñOñO"
+      ]
+    ],
+    "source": "fn main(banner: str) {\n    print(text.upper(banner))\n}\n"
+  },
+  {
+    "id": "padding",
+    "task": "Read one command-line argument of type str containing a label. Print it without leading or trailing spaces and tabs, preserving all characters between the first and last nonblank characters. An entirely blank label produces an empty line.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "  Kite"
+        ],
+        "Kite"
+      ],
+      [
+        [
+          "Hill\t  "
+        ],
+        "Hill"
+      ],
+      [
+        [
+          "\t lake  view \t"
+        ],
+        "lake  view"
+      ],
+      [
+        [
+          "a\tb"
+        ],
+        "a\tb"
+      ],
+      [
+        [
+          "   "
+        ],
+        ""
+      ]
+    ],
+    "source": "fn main(label: str) {\n    print(text.trim(label))\n}\n"
+  },
+  {
+    "id": "ticker",
+    "task": "Read one command-line argument of type str containing a short ticker symbol. Print three consecutive copies of the symbol on one line with no separator.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "Q"
+        ],
+        "QQQ"
+      ],
+      [
+        [
+          "Ab"
+        ],
+        "AbAbAb"
+      ],
+      [
+        [
+          "71!"
+        ],
+        "71!71!71!"
+      ],
+      [
+        [
+          "→"
+        ],
+        "→→→"
+      ],
+      [
+        [
+          "x y"
+        ],
+        "x yx yx y"
+      ]
+    ],
+    "source": "fn main(symbol: str) {\n    print(text.repeat(symbol, 3))\n}\n"
+  },
+  {
+    "id": "preview",
+    "task": "Read one command-line argument of type str containing a title. Print the first four Unicode scalar values of the title, or the whole title if it is shorter.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "Windmill"
+        ],
+        "Wind"
+      ],
+      [
+        [
+          "Oz"
+        ],
+        "Oz"
+      ],
+      [
+        [
+          "bolt"
+        ],
+        "bolt"
+      ],
+      [
+        [
+          "💧池43zero"
+        ],
+        "💧池43"
+      ],
+      [
+        [
+          "a bc df"
+        ],
+        "a bc"
+      ]
+    ],
+    "source": "fn main(title: str) {\n    print(text.slice(title, 0, 4))\n}\n"
+  },
+  {
+    "id": "route",
+    "task": "Read two command-line arguments of type str in order, a route and a prefix. Print true if the route begins with that exact prefix and false otherwise. Matching is case-sensitive.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "west/bay",
+          "west"
+        ],
+        "true"
+      ],
+      [
+        [
+          "xwest",
+          "west"
+        ],
+        "false"
+      ],
+      [
+        [
+          "Bay",
+          "bay"
+        ],
+        "false"
+      ],
+      [
+        [
+          "east",
+          "east"
+        ],
+        "true"
+      ],
+      [
+        [
+          "hi",
+          "hill"
+        ],
+        "false"
+      ]
+    ],
+    "source": "fn main(route: str, prefix: str) {\n    print(text.starts_with(route, prefix))\n}\n"
+  },
+  {
+    "id": "lookup",
+    "task": "Read two command-line arguments of type str in order, a message and a nonempty search term. Print true if the term occurs anywhere in the message as a contiguous sequence and false otherwise. Matching is case-sensitive.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "birdsong",
+          "ird"
+        ],
+        "true"
+      ],
+      [
+        [
+          "frost",
+          "ost"
+        ],
+        "true"
+      ],
+      [
+        [
+          "stair",
+          "Sta"
+        ],
+        "false"
+      ],
+      [
+        [
+          "slate",
+          "sat"
+        ],
+        "false"
+      ],
+      [
+        [
+          "åβc",
+          "åβ"
+        ],
+        "true"
+      ]
+    ],
+    "source": "fn main(message: str, term: str) {\n    print(text.contains(message, term))\n}\n"
+  },
+  {
+    "id": "substitution",
+    "task": "Read three command-line arguments of type str in order, a phrase, a nonempty target and a replacement. Print the phrase after substituting the replacement for every non-overlapping occurrence of the target, working from left to right with exact case-sensitive matches.",
+    "params": [
+      "str",
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "pop pop",
+          "pop",
+          "go"
+        ],
+        "go go"
+      ],
+      [
+        [
+          "aaaaa",
+          "aa",
+          "Z"
+        ],
+        "ZZa"
+      ],
+      [
+        [
+          "Tree",
+          "tree",
+          "fern"
+        ],
+        "Tree"
+      ],
+      [
+        [
+          "abc",
+          "b",
+          "bb"
+        ],
+        "abbc"
+      ],
+      [
+        [
+          "no.on",
+          ".",
+          " / "
+        ],
+        "no / on"
+      ]
+    ],
+    "source": "fn main(phrase: str, target: str, replacement: str) {\n    print(text.replace(phrase, target, replacement))\n}\n"
+  },
+  {
+    "id": "directory",
+    "task": "Read two command-line arguments of type str in order, a given name and a family name. Print the family name followed by a comma, one space and the given name.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "Ada",
+          "Ng"
+        ],
+        "Ng, Ada"
+      ],
+      [
+        [
+          "Jean Luc",
+          "Roy"
+        ],
+        "Roy, Jean Luc"
+      ],
+      [
+        [
+          "Sofía",
+          "de Lara"
+        ],
+        "de Lara, Sofía"
+      ],
+      [
+        [
+          "Eli",
+          "O'Neil"
+        ],
+        "O'Neil, Eli"
+      ],
+      [
+        [
+          "Jo",
+          "Park-Jin"
+        ],
+        "Park-Jin, Jo"
+      ]
+    ],
+    "source": "fn main(given: str, family: str) {\n    print(text.join([family, \", \", given]))\n}\n"
+  },
+  {
+    "id": "archive",
+    "task": "Read one command-line argument of type str containing an ASCII filename. Print true if the filename ends in \".zip\" regardless of letter case and false otherwise.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "parts.zip"
+        ],
+        "true"
+      ],
+      [
+        [
+          "V1.ZiP"
+        ],
+        "true"
+      ],
+      [
+        [
+          "kit.zip.old"
+        ],
+        "false"
+      ],
+      [
+        [
+          "notzip"
+        ],
+        "false"
+      ],
+      [
+        [
+          "zip.ZIP "
+        ],
+        "false"
+      ]
+    ],
+    "source": "fn main(filename: str) {\n    print(text.ends_with(text.lower(filename), \".zip\"))\n}\n"
+  },
+  {
+    "id": "alias",
+    "task": "Read one command-line argument of type str containing an ASCII display name. Print a username with any surrounding spaces and tabs removed, all letters in lowercase and each remaining space converted to an underscore. Keep consecutive underscores.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          " Jean Roy "
+        ],
+        "jean_roy"
+      ],
+      [
+        [
+          "KL-19"
+        ],
+        "kl-19"
+      ],
+      [
+        [
+          "A  B C"
+        ],
+        "a__b_c"
+      ],
+      [
+        [
+          "\tSkY  Blue\t"
+        ],
+        "sky__blue"
+      ],
+      [
+        [
+          "a_b  X"
+        ],
+        "a_b__x"
+      ]
+    ],
+    "source": "fn main(name: str) {\n    print(text.replace(text.lower(text.trim(name)), \" \", \"_\"))\n}\n"
+  },
+  {
+    "id": "initials",
+    "task": "Read two command-line arguments of type str in order, a first name and a last name. Each consists of one or more ASCII letters. Print their two initials in uppercase in the same order without punctuation or spaces.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "sam",
+          "nash"
+        ],
+        "SN"
+      ],
+      [
+        [
+          "Wen",
+          "Chu"
+        ],
+        "WC"
+      ],
+      [
+        [
+          "a",
+          "Z"
+        ],
+        "AZ"
+      ],
+      [
+        [
+          "jules",
+          "Baker"
+        ],
+        "JB"
+      ],
+      [
+        [
+          "May",
+          "mont"
+        ],
+        "MM"
+      ]
+    ],
+    "source": "fn main(first: str, last: str) {\n    print(text.upper(text.join([text.slice(first, 0, 1), text.slice(last, 0, 1)])))\n}\n"
+  },
+  {
+    "id": "mask",
+    "task": "Read one command-line argument of type str containing a passphrase. Print one asterisk for each Unicode scalar value in the passphrase, including spaces.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "j"
+        ],
+        "*"
+      ],
+      [
+        [
+          "58!"
+        ],
+        "***"
+      ],
+      [
+        [
+          "ice tea"
+        ],
+        "*******"
+      ],
+      [
+        [
+          "🔒猫"
+        ],
+        "**"
+      ],
+      [
+        [
+          "x́É7"
+        ],
+        "****"
+      ]
+    ],
+    "source": "fn main(phrase: str) {\n    print(text.repeat(\"*\", text.chars(phrase)))\n}\n"
+  },
+  {
+    "id": "overhead",
+    "task": "Read one command-line argument of type str containing a note. Print how many more UTF-8 bytes the note occupies than the number of Unicode scalar values it contains.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "ascii only"
+        ],
+        "0"
+      ],
+      [
+        [
+          "é"
+        ],
+        "1"
+      ],
+      [
+        [
+          "狼🌙"
+        ],
+        "5"
+      ],
+      [
+        [
+          "münchen 東京"
+        ],
+        "5"
+      ],
+      [
+        [
+          "😺😺"
+        ],
+        "6"
+      ]
+    ],
+    "source": "fn main(note: str) {\n    print(text.bytes(note) - text.chars(note))\n}\n"
+  },
+  {
+    "id": "rotation",
+    "task": "Read one command-line argument of type str containing a nonempty code. Print the code with its first Unicode scalar value moved to the end, keeping the remaining characters in order.",
+    "params": [
+      "str"
+    ],
+    "cases": [
+      [
+        [
+          "amber"
+        ],
+        "mbera"
+      ],
+      [
+        [
+          "F"
+        ],
+        "F"
+      ],
+      [
+        [
+          "Δ45"
+        ],
+        "45Δ"
+      ],
+      [
+        [
+          "🍓πw"
+        ],
+        "πw🍓"
+      ],
+      [
+        [
+          "8*"
+        ],
+        "*8"
+      ]
+    ],
+    "source": "fn main(code: str) {\n    print(text.join([text.slice(code, 1, text.chars(code)), text.slice(code, 0, 1)]))\n}\n"
+  }
+]

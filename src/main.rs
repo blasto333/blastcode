@@ -41,6 +41,8 @@ use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
 const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v2.txt");
+const TEXT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/text.txt");
+const READING_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/reading.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
@@ -61,6 +63,8 @@ Usage:
   blasto check [file] --json --suggest     Show possible edits after checking a copy
   blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
+  blasto doc --agent=text [--json]         Show examples for working with text
+  blasto doc --agent=read [--json]         Show how to predict printed lines from named inputs
   blasto doc --builtins [--json]           List library functions and examples offline
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
@@ -159,7 +163,7 @@ struct Options {
     extra_tests: Option<PathBuf>,
     json: bool,
     openapi: bool,
-    agent: bool,
+    agent: Option<&'static str>,
     suggest: bool,
     builtins: bool,
     emit: Emit,
@@ -210,7 +214,9 @@ impl Options {
                     opt.emit = Emit::Worker;
                 }
                 ("check", "--suggest") if !opt.suggest => opt.suggest = true,
-                ("doc", "--agent") if !opt.agent => opt.agent = true,
+                ("doc", "--agent") if opt.agent.is_none() => opt.agent = Some(AGENT_GUIDE),
+                ("doc", "--agent=text") if opt.agent.is_none() => opt.agent = Some(TEXT_GUIDE),
+                ("doc", "--agent=read") if opt.agent.is_none() => opt.agent = Some(READING_GUIDE),
                 ("doc", "--builtins") if !opt.builtins => opt.builtins = true,
                 ("doc", "--openapi") if !opt.openapi => opt.openapi = true,
                 ("build" | "run" | "test" | "serve", "--release") => opt.release = true,
@@ -401,7 +407,8 @@ impl Options {
         if opt.suggest && !opt.json {
             return Err("use check --suggest with --json".into());
         }
-        if opt.agent && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
+        if opt.agent.is_some()
+            && (source.is_some() || opt.builtins || opt.openapi || opt.function.is_some())
         {
             return Err(
                 "use doc --agent without a file, --builtins, --openapi or --affected".into(),
@@ -719,14 +726,15 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
                     }
                     result.map(|()| ExitCode::SUCCESS)
                 }),
-            "doc" if opt.agent => {
+            "doc" if opt.agent.is_some() => {
+                let guide = opt.agent.expect("matched agent guide");
                 if opt.json {
                     println!(
                         r#"{{"ok":true,"schema":"blasto.agent.v1","guide":{}}}"#,
-                        json::quoted(AGENT_GUIDE)
+                        json::quoted(guide)
                     );
                 } else {
-                    print!("{AGENT_GUIDE}");
+                    print!("{guide}");
                 }
                 Ok(ExitCode::SUCCESS)
             }
