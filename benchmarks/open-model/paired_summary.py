@@ -34,7 +34,8 @@ def check_writing(row, task, reply, path):
     require((success, signature, checked) == (row["success"], row["signature_pass"], row["checked_pass"]), path)
 
 
-def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None, literal=False):
+def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None,
+              literal=False, reading_details=False):
     folder = root / name
     report = json.loads((root / f"{name}.json").read_bytes())
     reading = name.startswith("read-")
@@ -57,8 +58,9 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     else:
         rows = report
         metrics = ("compiled", "cases", "passed", "success", "signature_pass", "checked_pass")
-    edited = []
-    for task, row in zip(tasks, rows, strict=True):
+    edited, unfinished = [], []
+    before = json.loads((root / f"{original}.json").read_bytes()) if original else None
+    for index, (task, row) in enumerate(zip(tasks, rows, strict=True)):
         path = folder / (task["id"] + ".json")
         reply = json.loads(path.read_bytes())
         if reading:
@@ -71,6 +73,19 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)
         require(all(reply[k] == result[k] for k in ("suite_sha256", "context_sha256")), path)
         require(all(reply["usage"][k] == row[k] and type(row[k]) is int and row[k] >= 0 for k in TOKENS), path)
+        if study == "mixed":
+            require(reply["finish"] in ("stop", "length"), path)
+            require(row["completion_tokens"] <= (64 if reading else 384), path)
+            if not reading:
+                require(type(row["compiled"]) is bool and type(row["passed"]) is int, path)
+                if row["compiled"]:
+                    require(type(row.get("params_match")) is bool, path)
+                    require(type(row.get("case_status_disagreement")) is bool, path)
+                    require(type(row.get("inline_tests", True)) is bool, path)
+                    if task.get("helper"):
+                        require(type(row.get("declares_helper")) is bool, path)
+            if reply["finish"] != "stop":
+                unfinished.append(task["id"])
         if original:
             # Only the text and the exact byte edits may change. No second completion.
             first = json.loads((root / original / path.name).read_bytes())
@@ -81,6 +96,8 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
                 require(edits and fixed != code, path)
                 first.update(text=fixed, compiler_edits=edits)
                 edited.append(task["id"])
+            else:
+                require(row == before[index], path)
             require(first == reply, path)
         else:
             require("compiler_edits" not in reply, path)
@@ -90,6 +107,8 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         result["compiled_ids"] = [r["id"] for r in rows if r["compiled"]]
         result["edited_ids"] = edited
         result["target_disagreements"] = [r["id"] for r in rows if r.get("case_status_disagreement")]
+    if study == "mixed" and (not reading or reading_details):
+        result["unfinished_ids"] = unfinished
     return result
 
 

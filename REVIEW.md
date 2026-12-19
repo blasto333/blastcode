@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Check the guides with a second model
+
+[SmolLM2 on the same 64 tasks](benchmarks/open-model/SMOL.md) improved from 3 to 9 predictions and from 0 to 4 complete first programs. With compiler help it went from 2 to 5. The shorter guides lost one prediction and one working program after corrections. Reuse the tasks for comparison across models only. Keep them out of training. No SmolLM2 adapter was used.
+
+We reviewed all 64 generated programs and four changed copies before running them. Native and WASI agreed on which inputs passed. Both answers that needed a final source review used the right helper or loop. The offline checks reconstruct all 128 replies, reject a model mismatch and reject changes to scores on unedited copies. Keep the guides and syntax as they are while testing whether a typed first line helps.
+
 ## Preview character counts, byte counts and repeated text
 
 Source preview after 0.4.0. A model used `note.chars().count()` for a postcard and `stripe.repeat(3)` for a flyer. Blasto now [suggests the library calls](docs/language/cli.md#preview-a-compiler-suggestion) on a copy. It also recognizes `note.bytes().count()`. The two counts differ for accented text. A receiver must be a plain name. Repetition needs a decimal literal. No edits to tests, declared helpers, comments or string contents. The entire copy must still pass checking.
