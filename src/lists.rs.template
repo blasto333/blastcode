@@ -69,6 +69,17 @@ fn blasto_at<T: BlastoItem>(items: &[T], index: u32) -> T {
     items[blasto_index(items.len(), index)].clone()
 }
 
+const BLASTO_LIST_TEXT_LIMIT: usize = 1024 * 1024;
+
+// Report failures at the source operation only when it has no recovery branch.
+#[track_caller]
+fn blasto_require<T>(result: Result<T, &'static str>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(message) => panic!("{message}"),
+    }
+}
+
 // Only the original binding can update the list. A read borrows the current
 // items, so Rust prevents a write while another use still needs that view.
 struct BlastoList<T: BlastoItem> {
@@ -98,24 +109,32 @@ impl<T: BlastoItem> BlastoList<T> {
 
     // Count the UTF-8 contents of strings, including fields of each record.
     // Validate the proposed total before replacing or appending an item.
-    #[track_caller]
-    fn updated_bytes(&self, removed: usize, value: &T) -> usize {
+    fn updated_bytes(&self, removed: usize, value: &T) -> Result<usize, &'static str> {
         let total = (self.text_bytes - removed).saturating_add(value.blasto_bytes());
-        assert!(total <= 1024 * 1024, "list text limit exceeded (1 MiB)");
-        total
+        if total > BLASTO_LIST_TEXT_LIMIT {
+            return Err("list text limit exceeded (1 MiB)");
+        }
+        Ok(total)
+    }
+
+    fn try_push(&mut self, value: T) -> Result<(), &'static str> {
+        if self.items.len() >= 1024 {
+            return Err("list limit exceeded (1024 items)");
+        }
+        self.text_bytes = self.updated_bytes(0, &value)?;
+        self.items.push(value);
+        Ok(())
     }
 
     #[track_caller]
     fn blasto_push(&mut self, value: T) {
-        assert!(self.items.len() < 1024, "list limit exceeded (1024 items)");
-        self.text_bytes = self.updated_bytes(0, &value);
-        self.items.push(value);
+        blasto_require(self.try_push(value));
     }
 
     #[track_caller]
     fn blasto_set(&mut self, index: u32, value: T) {
         let i = blasto_index(self.items.len(), index);
-        self.text_bytes = self.updated_bytes(self.items[i].blasto_bytes(), &value);
+        self.text_bytes = blasto_require(self.updated_bytes(self.items[i].blasto_bytes(), &value));
         self.items[i] = value;
     }
 

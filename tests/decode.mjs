@@ -26,11 +26,26 @@ fn quantities(saved: str) -> str !pure {
     json.encode(counts)
 }
 
-fn reload(saved: str, numbers: bool) -> str !pure {
-    if numbers { quantities(saved) } else { buy(saved) }
+fn reload(saved: str, mode: str) -> str !pure {
+    if mode == "guard" {
+        if let counts: [u8] = json.decode(saved) { json.encode(counts) } else { "null" }
+    } else {
+        if mode == "numbers" { quantities(saved) } else { buy(saved) }
+    }
 }
 
-fn main(saved: str, numbers: bool) { print(reload(saved, numbers)) }`
+fn main(saved: str, mode: str) {
+    if mode == "append" {
+        if let mut cart: [Item] = json.decode(saved) {
+            cart.push(Item(name: "Milk", bought: false));
+            print(json.encode(cart))
+        } else {
+            fail("Check the list.");
+        }
+    } else {
+        print(reload(saved, mode))
+    }
+}`
 
 function build(output, ...options) {
   execFileSync(cli, ['build', 'cart.blasto', '--release', ...options, '-o', output], { cwd, timeout: 60000 })
@@ -44,18 +59,21 @@ try {
   const { Blasto } = await import(pathToFileURL(join(cwd, 'kit/blasto.mjs')).href)
   const cart = await Blasto.load(new WebAssembly.Module(readFileSync(join(cwd, 'kit/program.wasm'))))
 
-  function check(saved, expected, numbers = false) {
+  function check(saved, expected, mode = 'buy') {
     assert.ok(Buffer.byteLength(saved) <= 4096)
     const invalid = expected instanceof RegExp
     let json
-    if (invalid) {
-      assert.throws(() => cart.reload(saved, numbers))
+    if (mode === 'append') {
+      // This command uses main, which the browser bundle never calls.
+      if (!invalid) json = JSON.stringify(expected)
+    } else if (invalid) {
+      assert.throws(() => cart.reload(saved, mode))
     } else {
-      json = cart.reload(saved, numbers)
+      json = cart.reload(saved, mode)
       assert.deepEqual(JSON.parse(json), expected)
     }
     for (const [cmd, ...prefix] of [[native], [process.execPath, '--no-warnings', wasi, 'cart.wasm']]) {
-      const result = spawnSync(cmd, [...prefix, saved, String(numbers)], { cwd, encoding: 'utf8', timeout: 10000 })
+      const result = spawnSync(cmd, [...prefix, saved, mode], { cwd, encoding: 'utf8', timeout: 10000 })
       if (result.error) throw result.error
       if (invalid) {
         assert.ok(result.status > 0, result.stderr)
@@ -78,15 +96,23 @@ try {
     '[{"name":"private-cart","bought":true,}]', '[{"name":"Tea","bought":false},]',
     ...['\\ud800', '\\udc00', '\\ud800\\u0041', '\\q', '\n'].map(s => '[{"name":"' + s + '","bought":true}]'),
   ]) check(saved, invalid)
-  for (const saved of ['[-1]', '[256]', '[01]', '[1.0]', '[1e0]', '["1"]']) check(saved, invalid, true)
-  check(JSON.stringify(Array(1025).fill(1)), /list limit exceeded|invalid JSON list/, true)
+  for (const saved of ['[-1]', '[256]', '[01]', '[1.0]', '[1e0]', '["1"]']) check(saved, invalid, 'numbers')
+  const tooMany = JSON.stringify(Array(1025).fill(1))
+  check(tooMany, /list limit exceeded|invalid JSON list/, 'numbers')
+
+  // A guarded read distinguishes a damaged list from a valid empty one.
+  for (const saved of ['[1,2,', '[1,"2"]', tooMany]) check(saved, null, 'guard')
+  check('[]', [], 'guard')
+  check('[2,5]', [2, 5], 'guard')
+  check('[{"name":"private-cart"}]', /^Check the list\.\r?\n$/, 'append')
+  check('[]', [{ name: 'Milk', bought: false }], 'append')
 
   // After a trap, a fresh call must never see partial results from the last one.
   check('[]', [])
   check(' \n[{"bought":false,"\\u006eame":"Milk"}, {"name":"Milk","bought":false}]\t',
     [{ name: 'Milk', bought: false }, { name: 'Milk', bought: true }])
   check('[{"name":"Café \\"Tea\\"\\n\\ud83c\\udf75","bought":true}]', [{ name: 'Café "Tea"\n🍵', bought: true }])
-  check(JSON.stringify(Array(1024).fill(1)), Array(1024).fill(1), true)
+  check(JSON.stringify(Array(1024).fill(1)), Array(1024).fill(1), 'numbers')
   console.log('Saved lists, invalid input and recovery match on native, WASI and browser builds.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })

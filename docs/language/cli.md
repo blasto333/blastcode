@@ -81,6 +81,22 @@ The first command saves `["Milk","Bread"]` in `today.json`. Check that it succee
 - Pick an unused file name in an existing folder you control. An existing file, a symbolic link, a failed run or too much output stops the save. The file system must support hard links so two saves cannot replace each other.
 - Avoid `>` for a file you want to keep. A shell can clear the old file before your program runs. See [input limits](https://blasto.dev/docs/syntax.md).
 
+### Stop a save if the file is damaged
+
+The [check-list program](https://github.com/blasto333/blasto/blob/main/examples/check-list.blasto) copies a list of names only if every item is readable. A missing closing bracket should give you a clear message. Try this with a fresh output name.
+
+```sh
+printf '%s' '[' | target/release/blasto run examples/check-list.blasto --save-as checked.json
+```
+
+```output
+Check your list.
+```
+
+The command exits with an error. No `checked.json` is created. Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
+
+In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if let` in the [syntax guide](https://blasto.dev/docs/syntax.md).
+
 ## Check a change before sharing it
 
 **Source experiments after 0.4.0.** Build the latest checkout as shown above. Check `target/release/blasto --help` for `--affected`. These commands work locally without an AI model.

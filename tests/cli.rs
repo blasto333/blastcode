@@ -1113,6 +1113,107 @@ record Stock { change: i64, total: u64 }"#;
 }
 
 #[test]
+fn if_let_uses_the_whole_list_or_the_fallback() {
+    let work = Work::new();
+    let file = "count.blasto";
+    let source = r#"fn count(saved: str) -> u32 !pure {
+    if let items: [str] = json.decode(saved) { len(items) } else { 0 }
+}
+test count("""["Tea","Milk"]""") == 2
+test count("""["Tea",false]""") == 0
+fn main(saved: str) {
+    let items = "Check the list.";
+    if let items: [str] = json.decode(saved) {
+        print(len(items))
+    } else {
+        print(items)
+    }
+    print(count(saved))
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    work.ok(&["test", file]);
+    assert_eq!(work.ok(&[file, "--", "[]"]), "0\n0\n");
+    assert_eq!(
+        work.ok(&[file, "--", r#"["Tea",false]"#]),
+        "Check the list.\n0\n"
+    );
+}
+
+#[test]
+fn if_let_checks_both_branches_and_restricts_fail_to_main() {
+    let work = Work::new();
+    let file = "bad.blasto";
+    for statement in [
+        "if let cart = json.decode(s) {} else {}",
+        "if let cart: [str] = [] {} else {}",
+        "if let cart: [str] = json.decode(s) {}",
+        "if let cart: [str] = json.decode(s) {} else if false {}",
+        "if false {} else if let cart: [str] = json.decode(s) {} else if true {}",
+        r#"fail("");"#,
+        r#"fail("first\nsecond");"#,
+        "if let cart: [str] = json.decode(s) {} else { print(len(cart)) }",
+        "if let cart: [str] = json.decode(s) {} else {} print(len(cart))",
+        "if let cart: [str] = json.decode(s) { cart.push(s); } else {}",
+        "fail(s);",
+    ] {
+        let source = format!("fn main(s: str) {{ {statement} }}");
+        fs::write(work.0.join(file), source).unwrap();
+        assert!(
+            !work.output(&["check", file]).status.success(),
+            "{statement}"
+        );
+    }
+    let helper = r#"fn helper() -> u32 !pure { fail("No."); 0 } fn main() {}"#;
+    fs::write(work.0.join(file), helper).unwrap();
+    assert!(!work.output(&["check", file]).status.success());
+}
+
+#[test]
+fn fail_reports_only_the_message_and_cancels_save_as() {
+    let work = Work::new();
+    let source = r#"record Item { name: str }
+fn main(@stdin saved: str) {
+    if let mut cart: [Item] = json.decode(saved) {
+        cart.push(Item(name: "Milk"));
+        print(json.encode(cart))
+    } else {
+        print("unfinished");
+        fail("Check the list.");
+    }
+}"#;
+    fs::write(work.0.join("cart.blasto"), source).unwrap();
+    let input = work.0.join("original.json");
+    let save = || {
+        Command::new(env!("CARGO_BIN_EXE_blasto"))
+            .current_dir(&work.0)
+            .args(["run", "cart.blasto", "--save-as", "next.json"])
+            .stdin(fs::File::open(&input).unwrap())
+            .output()
+            .unwrap()
+    };
+    let damaged = r#"[{"name":"private-cart"},{}]"#;
+    fs::write(&input, damaged).unwrap();
+    let result = save();
+    assert!(
+        !result.status.success() && result.stdout.is_empty(),
+        "{result:?}"
+    );
+    assert_eq!(
+        String::from_utf8(result.stderr).unwrap().trim(),
+        "Check the list."
+    );
+    assert_eq!(fs::read_to_string(&input).unwrap(), damaged);
+    let next = work.0.join("next.json");
+    assert!(!next.exists());
+    fs::write(&input, "[]").unwrap();
+    assert!(save().status.success());
+    assert_eq!(
+        fs::read_to_string(next).unwrap().trim(),
+        r#"[{"name":"Milk"}]"#
+    );
+}
+
+#[test]
 fn json_decode_requires_a_typed_list_and_one_string() {
     let work = Work::new();
     for statement in [

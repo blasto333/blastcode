@@ -280,7 +280,43 @@ fn main() {
 
 Use `json.decode` only to start a typed, growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
 
-The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. Invalid data stops the call before it gives you a list. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let mut` declaration stops the call on invalid data. Use `if let` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+
+## Handle a damaged list
+
+**Source preview after 0.4.0.** An empty list is fine. A file with a missing closing bracket needs attention. Try the [first item example](https://github.com/blasto333/blasto/blob/main/examples/first-item.blasto) to see the difference.
+
+```blasto
+/// Show the first item, or explain why there is none.
+fn first_item(saved: str) -> str !pure {
+    if let items: [str] = json.decode(saved) {
+        if len(items) == 0 { "Your list is empty." } else { items[0] }
+    } else {
+        "Check your list."
+    }
+}
+
+test first_item("""["Milk","Bread"]""") == "Milk"
+test first_item("[]") == "Your list is empty."
+test first_item("[") == "Check your list."
+
+fn main() {
+    print(first_item("""["Milk","Bread"]"""));
+    print(first_item("[]"));
+    print(first_item("["))
+}
+```
+
+```output
+Milk
+Your list is empty.
+Check your list.
+```
+
+- `if let` makes `items` available in the first block only when Blasto can read the whole list. Use `if let mut items` to change the list there.
+- End the chain with an `else` block. It handles invalid JSON, wrong types and lists that exceed the decoder’s limits. No partial list reaches either block. You can use this form in a helper, including as its result.
+- This handles the read itself. A failure while preparing the text, an invalid index after reading, or an input rejected by the browser or `@stdin` happens outside that check.
+- In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let` or `fail` stay outside automatic expression repair.
 
 ## Names and strings
 
@@ -635,7 +671,7 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 
 ## Compact grammar
 
-This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print`, including in its nested blocks. Use `break` and `continue` only inside a loop.
+This grammar includes the source experiments after 0.4.0. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Only `main` can use `print` and `fail`, including in its nested blocks. Use `break` and `continue` only inside a loop.
 
 ```text
 file    = { record | main | helper | test }
@@ -657,11 +693,14 @@ pure_param = name ":" pure_type
 pure_type = type | record_name
 query   = name ":" query_type
 query_type = "u8" | "u16" | "u32"
-block   = "{" { statement | print ";" } [ print ] "}"
+block   = "{" { statement | print ";" } [ print | fail ] "}"
+fail    = "fail" "(" string ")" [ ";" ]
 statement = binding | assign | list_change | branch | loop | ("break" | "continue") ";"
 list_change = name "." ("push" | "remove") "(" expr ")" ";"
             | name "." "set" "(" expr "," expr ")" ";"
-branch  = "if" expr block { "else" "if" expr block } [ "else" block ]
+branch  = "if" expr block [ "else" (branch | block) ]
+        | "if" guarded_read block { "else" "if" (expr | guarded_read) block } "else" block
+guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" "json.decode" "(" expr ")"
 loop    = "for" name "in" expr [ ".." expr ] block | "while" expr block
 assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name "=" expr ";"
@@ -682,7 +721,7 @@ atom    = ("-" | "!") atom | primary [ "[" expr "]" ]
 list    = "[" expr { "," expr } "]"
 primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | create | name "." name
-        | "if" expr "{" expr "}" "else" "{" expr "}"
+        | "if" (expr | guarded_read) "{" expr "}" "else" "{" expr "}"
         | helper_name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
 

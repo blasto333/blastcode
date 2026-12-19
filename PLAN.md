@@ -110,7 +110,8 @@ In the [browser example](examples/shopping/), add milk and bread, mark the milk 
 2. [Check off the second carton of milk](examples/groceries.blasto). A list of records can start empty. The [same operations](tests/growable.mjs) run as native code, a WASI program and a browser function. Test repeated names, item positions, size limits and a clean call after a failure.
 3. [Read yesterday’s list](examples/reload.blasto) with `json.decode` and add bread. Compare the [same saved text](tests/decode.mjs) on native, WASI and browser builds. Reject damaged data before returning a list.
 4. [Read a real file](examples/pantry.blasto) through `@stdin` on `main`. The shell chooses the input and a separate output file. [Match native and WASI](tests/streams.mjs) on repeated items, malformed input, UTF-8, line endings and byte limits.
-5. Save a separate copy with `blasto run --save-as`. Reject existing names and incomplete or oversized output. Test that an interrupted save leaves the prior list readable. Next, handle recovery inside the program before considering replacement of an existing file. Browser and server storage need their own adapters and permission checks.
+5. Save a separate copy with `blasto run --save-as`. Reject existing names and incomplete or oversized output. Test that an interrupted save leaves the prior list readable.
+6. [Tell an empty list from a damaged one](examples/first-item.blasto) using `if let`. [Stop a bad save](examples/check-list.blasto) with `fail`. Check strict reads, both branches, item limits, error messages and successful reuse of the browser function after a bad input. Next, distinguish different errors and add recovery for operations beyond reading a list. Browser and server storage still need their own adapters and permission checks.
 
 ### Language influences
 

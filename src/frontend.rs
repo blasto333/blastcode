@@ -87,6 +87,7 @@ pub struct Translation {
     pub has_loops: bool,
     pub has_mutation: bool,
     pub reads_stdin: bool,
+    pub handles_failure: bool,
     pub(crate) owned_text: bool,
 }
 
@@ -366,6 +367,7 @@ fn generate_with_text(
             record.emit_decoder(&mut output);
         }
     }
+    output.handles_failure = parser.handles_failure;
     output.has_loops |= parser.template_loops;
     if owned || parser.list_items > 0 || parser.list_ops || output.has_mutation {
         for line in include_str!("lists.rs.template").lines() {
@@ -549,6 +551,7 @@ struct Parser<'a> {
     builtins: bool,
     encodes_json: bool,
     decodes_json: bool,
+    handles_failure: bool,
     template_loops: bool,
     record_types: &'a [Record],
     discovered_inputs: RecordInputs,
@@ -586,6 +589,7 @@ impl<'a> Parser<'a> {
             builtins: false,
             encodes_json: false,
             decodes_json: false,
+            handles_failure: false,
             template_loops: false,
             record_types: &[],
             discovered_inputs: HashMap::new(),
@@ -656,9 +660,11 @@ impl<'a> Parser<'a> {
     }
 
     fn next_statement(&self) -> bool {
-        ["let", "print", "if", "for", "while", "break", "continue"]
-            .iter()
-            .any(|word| self.at_word(word))
+        [
+            "let", "print", "fail", "if", "for", "while", "break", "continue",
+        ]
+        .iter()
+        .any(|word| self.at_word(word))
     }
 
     fn expect(&mut self, token: &str) -> Parsed<()> {
@@ -1040,6 +1046,33 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
+    // Keep existing helpers and variables named fail. Only this statement in
+    // main can end a command. A literal avoids printing a damaged input.
+    fn failure_statement(&mut self, output: &mut Translation, indent: &str) -> Parsed<bool> {
+        let mut probe = self.look_ahead();
+        if !probe.take("fail") || !probe.rest.starts_with('(') {
+            return Ok(false);
+        }
+        let line = self.line();
+        self.expect("fail")?;
+        self.expect("(")?;
+        if !self.rest.starts_with('"') {
+            return self.error("use a fixed message such as `fail(\"Check the list.\");`");
+        }
+        let message = self.string_value()?;
+        if message.trim().is_empty() || !safe_line(&message) {
+            return self.error("give fail one line of readable text");
+        }
+        self.expect(")")?;
+        self.take(";");
+        self.handles_failure = true;
+        output.emit(
+            line,
+            &format!(r#"{indent}eprintln!("{{}}", {message:?}); std::process::exit(1);"#),
+        );
+        Ok(true)
+    }
+
     fn statements(
         &mut self,
         output: &mut Translation,
@@ -1072,6 +1105,8 @@ impl<'a> Parser<'a> {
                     ("", value)
                 };
                 output.emit(line, &format!("{indent}let {modifier}v_{var} = {value};"));
+            } else if main && self.at_word("fail") && self.failure_statement(output, &indent)? {
+                break;
             } else if main && self.take("print") {
                 self.expect("(")?;
                 let value = self.expression(0)?;
@@ -1140,14 +1175,16 @@ impl<'a> Parser<'a> {
             None
         };
         let mut prefix = "";
+        let mut needs_else = false;
         loop {
             let line = self.line();
             let conditional = self.take("if");
+            needs_else |= conditional && self.at_word("let");
             let header = if conditional {
                 if depth >= MAX_BLOCK_DEPTH {
                     return self.error("control flow may nest at most 32 levels");
                 }
-                format!("{prefix}if {}", self.expression(0)?)
+                format!("{prefix}if {}", self.condition(0)?)
             } else {
                 "else".to_owned()
             };
@@ -1166,6 +1203,9 @@ impl<'a> Parser<'a> {
             output.emit(self.line(), &format!("{indent}}}"));
             self.expect("}")?;
             if !conditional || !self.take("else") {
+                if conditional && needs_else {
+                    return self.error("add a final `else` block for an unreadable list");
+                }
                 return Ok(true);
             }
             // Each else if adds a nested branch in the generated program.
@@ -1292,7 +1332,7 @@ impl<'a> Parser<'a> {
             ));
         }
         if self.mode != Mode::Replacement && self.take("if") {
-            let condition = self.expression(depth + 1)?;
+            let condition = self.condition(depth + 1)?;
             self.expect("{")?;
             let yes = self.expression(depth + 1)?;
             self.expect("}")?;
