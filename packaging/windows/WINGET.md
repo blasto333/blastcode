@@ -1,5 +1,7 @@
 # Submit a Blasto release to WinGet
 
+The [first submission for 0.3.0](https://github.com/microsoft/winget-pkgs/pull/511276) is under review. The contributor agreement passed. Wait for Microsoft's checks and review before treating the package as available. After the merge, verify with `winget show --id Blasto333.Blasto --exact --source winget`.
+
 Run the [WinGet workflow](../../.github/workflows/winget.yml) from `main` or select WinGet in the [release workflow](../../.github/workflows/release.yml). Enter the version from `Cargo.toml` without a leading `v`. A public GitHub release must already contain the signed `Blasto-<version>-x64.msi` and its entry in `SHA256SUMS`.
 
 ## Prepare the account

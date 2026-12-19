@@ -2,6 +2,10 @@
 
 **Blasto 0.4.0 is in the source checkout. The signed [Windows x64 download](README.md#get-blasto) is 0.3.0.** npm, crates.io, the Homebrew tap and Docker Hub remain on 0.2.1.
 
+## A short demo and Windows installation
+
+The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. Check the poster and playback at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+
 ## Try these first
 
 Build once from a checkout with Rust 1.88+, Cargo and a native linker.

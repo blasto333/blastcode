@@ -2,6 +2,8 @@
 
 [Download the signed 0.3.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.3.0/Blasto-0.3.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.3.0/blasto-0.3.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.3.0/SHA256SUMS).
 
+[Track WinGet review for `Blasto333.Blasto`](https://github.com/microsoft/winget-pkgs/pull/511276). Until Microsoft lists it, use the MSI above. To check availability, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
+
 The WiX package installs `blasto.exe` under Program Files for all users and adds its directory to the machine PATH. Open a fresh terminal after installing. The compiler currently needs a compatible Rust toolchain, MSVC build tools and the Windows SDK to build native applications. The MSI leaves those dependencies alone.
 
 For Windows-only publication use the [`windows` channel](../release/README.md) on reviewed `main`. Selecting **Publish** as the owner authorizes the public signed MSI, signed compiler ZIP, checksums and version tag. Check the publisher's certificate details before starting. WinGet submission is a separate step.

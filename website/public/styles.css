@@ -71,6 +71,8 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 #result{color:#bfc0ba;white-space:pre-wrap;overflow-wrap:anywhere}
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
 .split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
+.film video{display:block;width:100%;height:auto;border-radius:16px;background:#0b0b0f;box-shadow:0 12px 30px #22211114}
+.film summary{cursor:pointer;font-size:15px;font-weight:600}
 .hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
 p code{font:500 .88em var(--mono);color:var(--ink)}
 .textlink{font-weight:620;font-size:15px}

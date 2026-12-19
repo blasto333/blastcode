@@ -4,6 +4,8 @@ The README banner and 1200 × 630 social card use the site’s logo, type and pr
 
 Cloudflare Workers Static Assets serves only [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
 
+The [24-second video](https://blasto.dev/#film) shows the same example with original music and sound effects. It loads on demand, has no narration and includes a text description. Keep the poster, video and description in sync. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
+
 ## A fix in five steps
 
 The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about a missing seat. Visitors can step through the story without a GitHub account. This illustration cannot run user code, request a model, start Actions or change a repository. The final decision to release is separate from a merge. Keep the [README graphic](public/blasto-repair.png), the labels in [the workflow](../.github/workflows/repair.yml) and the illustrated draft consistent. Check the walkthrough at phone and desktop widths with the keyboard as well as a pointer.
