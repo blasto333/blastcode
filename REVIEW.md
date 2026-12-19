@@ -516,3 +516,7 @@ The [brainstorm](BRAINSTORM.md) separates 0.4.0 source behavior from experiments
 - Keep the [phase acceptance tests](PLAN.md#6-build-sequence-and-acceptance-criteria) for ownership, collections, safe concurrency, package imports and multi-architecture deployment open.
 
 [Engineering plan](PLAN.md) · [Language goals](GOALS.md) · [Site build and checks](website/README.md)
+
+## Coordinate parallel work
+
+[Project instructions](AGENTS.md#run-independent-work-in-parallel) now assign independent tasks to separate branches. When Cloud tasks cannot start, the owner gets a prompt for each open task. The coordinating session checks shared documentation and the combined result before handoff. These instructions leave the CLI, website and release process unchanged.
