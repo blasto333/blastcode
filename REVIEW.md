@@ -2,6 +2,10 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Test TypeScript-style Blasto separately
+
+The [opt-in frontend](experiments/typescript-blasto/) uses the TypeScript parser to translate a subset into checked Blasto. Only the experimental CLI accepts this spelling. The default language, website and packages are unchanged. The [study](experiments/typescript-blasto/study/) freezes six local models and 32 new tasks per skill. All 288 reference programs passed on native Linux and WASI. All 96 one-line defects compiled and failed at least one case. Compare more varied programs and unrestricted debugging before drawing conclusions about a language change.
+
 ## Find a function across Blasto files
 
 The [project map](docs/language/documentation.md#find-a-function-in-a-project) is an offline preview after 0.4.0. The shopping example finds `grocery` in `list.blasto`, its callers `item` and `main`, and tests on lines 13 and 14. Calls stay within the file. Only an explicit request for a single match returns its code or owner-maintained notes. The private cache stores declaration details. It never supplies paths to open. Each lookup reads local source bytes again and reuses unchanged entries. The map has no effect on model requests or `fix`.
