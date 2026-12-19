@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Give a model four examples](CARDS.md)**. Check 32 predictions and 32 programs with the public guide, shorter prompts, compiler help and LoRA. See what changed when we named the inputs.
+
 **[Put two pieces of text together](COMPOSE.md)**. Compare the public guide, two shorter guides and LoRA. Check whether the same adapter changes a model’s reading.
 
 **[Show the opening line](INPUTS.md)**. Can two small models follow a request more easily when they see how to start `main`?

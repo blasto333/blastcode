@@ -39,6 +39,7 @@ def verify(cli, task, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, required=True)
+    parser.add_argument("--cards", action="store_true", help="Run only the short examples and check all sets for overlap")
     args = parser.parse_args()
     seen = set()
     for file in ("reading.json", "fresh-reading.json", "blind-reading.json",
@@ -46,15 +47,18 @@ if __name__ == "__main__":
                  "paired-reading.json", "paired-writing.json", "print-writing.json",
                  "labels-reading.json", "labels-writing.json", "spacing-writing.json",
                  "mixed-reading.json", "mixed-writing.json", "header-writing.json",
-                 "compose-reading.json", "compose-writing.json",
+                 "compose-reading.json", "compose-writing.json", "cards-reading.json", "cards-writing.json",
                  "train.json", "read-train.json", "text-train.json"):
         tasks = rows(file)
+        selected = not args.cards or file.startswith("cards-")
         count = 0
         for task in tasks:
             key = task["source"].strip()
             if key in seen:
                 raise ValueError(f"Source reused in {file} at {task['id']}")
             seen.add(key)
-            with tempfile.TemporaryDirectory() as tmp:
-                count += verify(args.blasto.resolve(), task, Path(tmp))
-        print(file, len(tasks), "programs,", count, "cases per target", flush=True)
+            if selected:
+                with tempfile.TemporaryDirectory() as tmp:
+                    count += verify(args.blasto.resolve(), task, Path(tmp))
+        if selected:
+            print(file, len(tasks), "programs,", count, "cases per target", flush=True)

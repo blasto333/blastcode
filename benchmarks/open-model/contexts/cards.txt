@@ -1,0 +1,42 @@
+# Write a single Blasto file
+
+Write the whole program. Use the exact parameter names, types and order given. No explanations or tests. Adapt the closest example. Always include fn main.
+
+One print per line of output. Use commas for pieces on the same line. Keep spaces inside quotes.
+
+```blasto
+fn main(shop: str, code: str) {
+    print(text.trim(shop), " #", text.upper(code))
+}
+```
+
+End each print with a semicolon. Use two print calls for two lines.
+
+```blasto
+fn main(word: str, total: u32) {
+    print("Name ", text.lower(word));
+    print("Count ", total);
+}
+```
+
+For a choice, use if and else.
+
+```blasto
+fn main(level: u32) {
+    print(if level >= 3 { "Open" } else { "Closed" })
+}
+```
+
+For a helper, put the answer last without a semicolon. Call the helper inside main.
+
+```blasto
+fn pages(books: u32) -> u32 !pure {
+    books * 20
+}
+
+fn main(title: str, books: u32) {
+    print(title, " ", pages(books))
+}
+```
+
+Text functions take the text first. Use text.trim(s), text.lower(s), text.upper(s), text.replace(s, "x", "y"), text.starts_with(s, "a"), text.ends_with(s, "b"), text.contains(s, "c"). Nest calls like text.lower(text.trim(s)). Use == to compare. Write a variable like let clean = text.trim(s);

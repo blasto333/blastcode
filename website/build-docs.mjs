@@ -80,6 +80,8 @@ for (const [name, flag] of [["short", "--agent"], ["text", "--agent=text"], ["re
   publish("llms-" + name + ".txt", execFileSync(compiler, ["doc", flag],
     { cwd: root, encoding: "utf8" }).replaceAll("\r\n", "\n"));
 }
+// Keep the experimental guide byte-identical to the research snapshot.
+publish("llms-examples.txt", readFileSync(join(root, "benchmarks/open-model/contexts/cards.txt")));
 const markdown = reference.join("\n\n") + "\n";
 publish("llms-full.txt", markdown);
 publish("docs/language.md", markdown);
