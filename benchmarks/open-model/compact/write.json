@@ -1,0 +1,122 @@
+[
+  {
+    "id": "write_lane_badge",
+    "category": "text",
+    "task": "Give main two inputs in order, badge (str) and lane (u32). Remove spaces from both ends of the badge and change its English letters to uppercase. Print the result in square brackets, then one space and the lane number, all on one line.",
+    "names": ["badge", "lane"],
+    "params": ["str", "u32"],
+    "source": "fn main(badge: str, lane: u32) {\n    let label = text.upper(text.trim(badge));\n    print(\"[\", label, \"] \", lane)\n}\n",
+    "cases": [
+      [["  otter ", "4"], "[OTTER] 4"],
+      [["Blue  Jay", "12"], "[BLUE  JAY] 12"],
+      [["   ", "0"], "[] 0"],
+      [["A7", "1"], "[A7] 1"],
+      [[" red-fox", "9"], "[RED-FOX] 9"]
+    ]
+  },
+  {
+    "id": "write_album_tag",
+    "category": "text",
+    "task": "Give main one input, title (str). On the first line print the title with English letters in lowercase and each space replaced by an underscore. On the second line print the number of characters in the original title, including spaces.",
+    "names": ["title"],
+    "params": ["str"],
+    "source": "fn main(title: str) {\n    print(text.replace(text.lower(title), \" \", \"_\"));\n    print(text.chars(title))\n}\n",
+    "cases": [
+      [["Moon Rise"], "moon_rise\n9"],
+      [["B"], "b\n1"],
+      [["  "], "__\n2"],
+      [["Café 7"], "café_7\n6"],
+      [[" Mix  One "], "_mix__one_\n10"]
+    ]
+  },
+  {
+    "id": "write_kite_day",
+    "category": "choice",
+    "task": "Give main two inputs in order, wind (u32) and dry (bool). Print the word Fly on one line if it is dry and the wind is at least 6. Otherwise print the word Wait on one line.",
+    "names": ["wind", "dry"],
+    "params": ["u32", "bool"],
+    "source": "fn main(wind: u32, dry: bool) {\n    print(if dry && wind >= 6 { \"Fly\" } else { \"Wait\" })\n}\n",
+    "cases": [
+      [["5", "true"], "Wait"],
+      [["6", "true"], "Fly"],
+      [["6", "false"], "Wait"],
+      [["0", "false"], "Wait"],
+      [["11", "true"], "Fly"]
+    ]
+  },
+  {
+    "id": "write_reading_goal",
+    "category": "choice",
+    "task": "Give main two inputs in order, goal (u32) and pages (u32). The goal is the number of pages to read today and pages is how many you have read. Print just the number of pages still needed on one line. Print 0 if you have met or passed the goal.",
+    "names": ["goal", "pages"],
+    "params": ["u32", "u32"],
+    "source": "fn main(goal: u32, pages: u32) {\n    print(if pages < goal { goal - pages } else { 0 })\n}\n",
+    "cases": [
+      [["12", "5"], "7"],
+      [["8", "8"], "0"],
+      [["8", "9"], "0"],
+      [["1", "0"], "1"],
+      [["0", "3"], "0"]
+    ]
+  },
+  {
+    "id": "write_tree_stakes",
+    "category": "helper",
+    "task": "Give main two inputs in order, oaks (u32) and pines (u32). Each tree needs three stakes. Keep one extra stake for each kind of tree, even if there are none of that kind. Print the number of stakes for the oaks on the first line and for the pines on the second line. Print only the numbers.",
+    "names": ["oaks", "pines"],
+    "params": ["u32", "u32"],
+    "source": "fn stakes(trees: u32) -> u32 !pure {\n    trees * 3 + 1\n}\n\nfn main(oaks: u32, pines: u32) {\n    print(stakes(oaks));\n    print(stakes(pines))\n}\n",
+    "cases": [
+      [["2", "5"], "7\n16"],
+      [["0", "0"], "1\n1"],
+      [["1", "0"], "4\n1"],
+      [["0", "9"], "1\n28"],
+      [["7", "3"], "22\n10"]
+    ]
+  },
+  {
+    "id": "write_trip_time",
+    "category": "helper",
+    "task": "Give main two inputs in order, walk (u32) and ride (u32). Both are times in minutes. For the whole trip, including the walk and the ride, print the number of full hours on the first line and the remaining minutes on the second line. Print only the numbers.",
+    "names": ["walk", "ride"],
+    "params": ["u32", "u32"],
+    "source": "fn trip(walk: u32, ride: u32) -> u32 !pure {\n    walk + ride\n}\n\nfn main(walk: u32, ride: u32) {\n    let minutes = trip(walk, ride);\n    print(minutes / 60);\n    print(minutes % 60)\n}\n",
+    "cases": [
+      [["0", "0"], "0\n0"],
+      [["12", "47"], "0\n59"],
+      [["35", "25"], "1\n0"],
+      [["3", "58"], "1\n1"],
+      [["52", "83"], "2\n15"]
+    ]
+  },
+  {
+    "id": "write_lap_board",
+    "category": "loop",
+    "task": "Give main two inputs in order, runner (str) and laps (u32). Print one line for each lap from 1 through laps in order. Each line has the runner's name, one space and the lap number. At the end print Finish on its own line, even when there are no laps.",
+    "names": ["runner", "laps"],
+    "params": ["str", "u32"],
+    "source": "fn main(runner: str, laps: u32) {\n    for lap in 1..=laps {\n        print(runner, \" \", lap);\n    }\n    print(\"Finish\")\n}\n",
+    "cases": [
+      [["Rae", "0"], "Finish"],
+      [["Dan", "1"], "Dan 1\nFinish"],
+      [["Jo Lin", "2"], "Jo Lin 1\nJo Lin 2\nFinish"],
+      [["Mo", "3"], "Mo 1\nMo 2\nMo 3\nFinish"],
+      [["Al", "4"], "Al 1\nAl 2\nAl 3\nAl 4\nFinish"]
+    ]
+  },
+  {
+    "id": "write_coin_rounds",
+    "category": "loop",
+    "task": "Give main two inputs in order, coins (u32) and rounds (u32). Start with the given number of coins. Each round doubles the current number of coins and then adds one coin. Print only the final number of coins on one line.",
+    "names": ["coins", "rounds"],
+    "params": ["u32", "u32"],
+    "source": "fn main(coins: u32, rounds: u32) {\n    let mut total = coins;\n    for i in 0..rounds {\n        total = total * 2 + 1;\n    }\n    print(total)\n}\n",
+    "cases": [
+      [["7", "0"], "7"],
+      [["0", "1"], "1"],
+      [["2", "1"], "5"],
+      [["3", "2"], "15"],
+      [["1", "4"], "31"]
+    ]
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "read_team_banner",
+    "category": "text",
+    "source": "fn main(team: str) {\n    let words = text.replace(team, \"_\", \" \");\n    print(text.upper(words))\n}\n",
+    "args": ["red_foxes"],
+    "expected": "RED FOXES"
+  },
+  {
+    "id": "read_calendar",
+    "category": "text",
+    "source": "fn main(day: str) {\n    let short = text.slice(day, 0, 3);\n    print(short);\n    print(text.chars(day))\n}\n",
+    "args": ["Friday"],
+    "expected": "Fri\n6"
+  },
+  {
+    "id": "read_kite",
+    "category": "choice",
+    "source": "fn main(windy: bool, raining: bool) {\n    let ready = windy && !raining;\n    print(if ready { \"Fly\" } else { \"Wait\" })\n}\n",
+    "args": ["true", "true"],
+    "expected": "Wait"
+  },
+  {
+    "id": "read_page_goal",
+    "category": "choice",
+    "source": "fn main(morning: u32, evening: u32) {\n    let pages = morning + evening;\n    print(pages);\n    print(if pages >= 10 { \"Done\" } else { \"Keep reading\" })\n}\n",
+    "args": ["6", "4"],
+    "expected": "10\nDone"
+  },
+  {
+    "id": "read_wheels",
+    "category": "helper",
+    "source": "fn wheels(trikes: u32, bikes: u32) -> u32 !pure {\n    trikes * 3 + bikes * 2\n}\n\nfn main(bikes: u32) {\n    print(wheels(2, bikes))\n}\n",
+    "args": ["1"],
+    "expected": "8"
+  },
+  {
+    "id": "read_lamp",
+    "category": "helper",
+    "source": "fn lamp(on: bool) -> str !pure {\n    if on { \"Lit\" } else { \"Dark\" }\n}\n\nfn main(start: bool) {\n    print(lamp(start));\n    print(lamp(!start))\n}\n",
+    "args": ["false"],
+    "expected": "Dark\nLit"
+  },
+  {
+    "id": "read_double_points",
+    "category": "loop",
+    "source": "fn main(start: i32) {\n    let mut score = start;\n    for hit in [1, 3, 2] {\n        score = score + hit * 2;\n    }\n    print(score)\n}\n",
+    "args": ["5"],
+    "expected": "17"
+  },
+  {
+    "id": "read_coins",
+    "category": "loop",
+    "source": "fn main(coins: u32) {\n    let mut left = coins;\n    while left >= 2 {\n        left = left - 2;\n        print(left);\n    }\n}\n",
+    "args": ["5"],
+    "expected": "3\n1"
+  }
+]
