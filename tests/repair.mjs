@@ -1,6 +1,6 @@
 // Offline integration test for the recorded reply. Run after installing wasm32-wasip1.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -104,7 +104,41 @@ try {
   }
   const extended = source.replace(/^test .*$/gm, '') + '\n' + cases.join('\n') + '\n'
   const reply = JSON.stringify({ ...patch, rev: revision(extended) })
+  // The static graph includes calls in skipped branches. Runtime coverage
+  // must count only the two prices that were actually checked.
+  const cart = [
+    'fn positive(n:u32)->bool { n > 0 }',
+    'fn missing(i:u32)->u32 { [0][i] }',
+    '/// test subtotal() == 8',
+    'fn subtotal()->u32 !pure {',
+    '    let cart = [2, 4, 6];',
+    '    let flags = [false, true, false];',
+    '    let mut total = 0;',
+    '    for i in 0..len(cart) {',
+    '        let keep = !flags[i] && positive(cart[i]);',
+    '        total = total + if keep { cart[i] } else { missing(0) };',
+    '    }',
+    '    total',
+    '}',
+    'fn display()->u32 { subtotal() }',
+    'fn main() { print(display()) }',
+    'test 8 == display()',
+    'test false && missing(1) > 0 == false',
+  ].join('\n')
+  writeFileSync(join(cwd, 'cart.blasto'), cart)
+  const affected = name => JSON.parse(execFileSync(cli,
+    ['doc', 'cart.blasto', '--affected', name, '--json'], { cwd }))
+  assert.deepEqual(affected('positive').callers, [
+    { name: 'subtotal', line: 4 }, { name: 'display', line: 14 }, { name: 'main', line: 15 },
+  ])
+  assert.deepEqual(affected('positive').tests, [{ number: 1, line: 16 }])
+  assert.deepEqual(affected('missing').tests, [{ number: 1, line: 16 }, { number: 2, line: 17 }])
   for (const target of [undefined, 'wasm32-wasip1']) {
+    const basket = run('test', cart, { target, coverage: true })
+    assert.deepEqual(basket.coverage.calls, { positive: 2, missing: 1, subtotal: 1, display: 1 })
+    assert.equal(run('test', cart, { target, doc: true }).tests, 1)
+    const invalid = cart.replace('false && missing(1)', 'true && missing(1)')
+    assert.equal(run('test', invalid, { target, fails: true }).code, 'runtime')
     const docs = [
       '/// Count seats.',
       '/// test seats(3, 1) == 4',
