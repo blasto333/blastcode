@@ -1129,15 +1129,24 @@ impl<'a> Parser<'a> {
         self.expect("{")?;
         self.statements(output, main, 0, 0)?;
         if result.is_some() {
-            let start = self.offset();
+            let result_start = self.offset();
             let line = self.line();
             self.numeric_only = replacement == Some(name);
-            let value = self.expression(0)?;
+            let value = if self.collect_edits
+                && internal
+                && !name.contains('.')
+                && self.suggest_final_result(start)
+            {
+                // Recovery output is discarded. Only the rechecked copy can compile.
+                String::new()
+            } else {
+                self.expression(0)?
+            };
             self.numeric_only = false;
             output.functions.push(Function {
                 name: name.to_owned(),
                 signature: signature.to_owned(),
-                body: start..self.token_end,
+                body: result_start..self.token_end,
                 rust_line: output.lines.len() + 1,
                 line,
                 pure,

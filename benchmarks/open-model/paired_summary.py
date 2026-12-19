@@ -35,7 +35,7 @@ def check_writing(row, task, reply, path):
 
 
 def summarize(root, name, context, models, original=None, *, study="paired", quote=False, named=None,
-              literal=False, reading_details=False):
+              literal=False, reading_details=False, header=False):
     folder = root / name
     report = json.loads((root / f"{name}.json").read_bytes())
     reading = name.startswith("read-")
@@ -67,13 +67,13 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
             prompt = generate.bound_prompt if named else generate.reading_prompt
             question = prompt(task["source"], task["args"])
         else:
-            question = generate.writing_prompt(task, quote, literal=literal)
+            question = generate.writing_prompt(task, quote, literal=literal, header=header)
             check_writing(row, task, reply, path)
         models.add(reply["model"])
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)
         require(all(reply[k] == result[k] for k in ("suite_sha256", "context_sha256")), path)
         require(all(reply["usage"][k] == row[k] and type(row[k]) is int and row[k] >= 0 for k in TOKENS), path)
-        if study == "mixed":
+        if study in ("mixed", "header"):
             require(reply["finish"] in ("stop", "length"), path)
             require(row["completion_tokens"] <= (64 if reading else 384), path)
             if not reading:
@@ -107,7 +107,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         result["compiled_ids"] = [r["id"] for r in rows if r["compiled"]]
         result["edited_ids"] = edited
         result["target_disagreements"] = [r["id"] for r in rows if r.get("case_status_disagreement")]
-    if study == "mixed" and (not reading or reading_details):
+    if study in ("mixed", "header") and (not reading or reading_details):
         result["unfinished_ids"] = unfinished
     return result
 

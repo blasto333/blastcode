@@ -2,11 +2,19 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Show the opening line and check a helper’s answer
+
+[Sixteen new writing requests](benchmarks/open-model/INPUTS.md) tested whether a typed opening line helps a model follow input order. Complete answers went from 1 to 2 for SmolLM2 and 6 to 8 for Qwen. SmolLM2 lost one working program. Both used more total tokens. Neither solved a text task. Keep the opening line optional. All 80 reference cases passed on both targets. We reviewed the 64 replies and checked eight passing answers for the required helper or loop. The offline replay needs no model.
+
+Two Qwen programs used `return` in a helper. The [source preview](docs/ERROR_HELP.md#finish-a-helper) can suggest replacing a final `return total;` with `total` on a checked copy. The edit requires one space, a simple name, a semicolon and only whitespace before the closing brace. Skip namespaced helpers, routes, early exits and helpers that already mention `return` as a word. A helper named `return` anywhere also blocks the suggestion. Existing programs can still use that name.
+
+One copy passed five cases and its own test. The other passed one case and failed its own test. These were known failures, so the original scores stay unchanged. The compiler tests cover the unchanged syntax and cases where it must withhold the suggestion.
+
 ## Check the guides with a second model
 
 [SmolLM2 on the same 64 tasks](benchmarks/open-model/SMOL.md) improved from 3 to 9 predictions and from 0 to 4 complete first programs. With compiler help it went from 2 to 5. The shorter guides lost one prediction and one working program after corrections. Reuse the tasks for comparison across models only. Keep them out of training. No SmolLM2 adapter was used.
 
-We reviewed all 64 generated programs and four changed copies before running them. Native and WASI agreed on which inputs passed. Both answers that needed a final source review used the right helper or loop. The offline checks reconstruct all 128 replies, reject a model mismatch and reject changes to scores on unedited copies. Keep the guides and syntax as they are while testing whether a typed first line helps.
+We reviewed all 64 generated programs and four changed copies before running them. Native and WASI agreed on which inputs passed. Both answers that needed a final source review used the right helper or loop. The offline checks reconstruct all 128 replies, reject a model mismatch and reject changes to scores on unedited copies. We kept the guides and syntax unchanged for the opening line comparison.
 
 ## Preview character counts, byte counts and repeated text
 

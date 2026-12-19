@@ -1,0 +1,868 @@
+[
+  {
+    "id": "spicejar",
+    "group": "words",
+    "task": "Give main a spice (str) followed by a year (u32). For a jar label, remove spaces from both ends of the spice name and uppercase its ASCII letters. Print the cleaned name and the year on one line with a single space between them.",
+    "params": [
+      "str",
+      "u32"
+    ],
+    "names": [
+      "spice",
+      "year"
+    ],
+    "source": "fn main(spice: str, year: u32) {\n    print(text.upper(text.trim(spice)), \" \", year)\n}\n",
+    "cases": [
+      [
+        [
+          "  cumin ",
+          "2025"
+        ],
+        "CUMIN 2025"
+      ],
+      [
+        [
+          "Bay leaf",
+          "2027"
+        ],
+        "BAY LEAF 2027"
+      ],
+      [
+        [
+          "DILL   ",
+          "2024"
+        ],
+        "DILL 2024"
+      ],
+      [
+        [
+          "  poIvre  noir",
+          "2030"
+        ],
+        "POIVRE  NOIR 2030"
+      ],
+      [
+        [
+          "ají",
+          "2026"
+        ],
+        "AJí 2026"
+      ]
+    ]
+  },
+  {
+    "id": "postcard",
+    "group": "words",
+    "task": "For a postcard, have main take sender (str) first and city (str) second. Print \"Greetings from\" followed by one space, the city and an exclamation mark. Print the sender on the next line.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "sender",
+      "city"
+    ],
+    "source": "fn main(sender: str, city: str) {\n    print(\"Greetings from \", city, \"!\");\n    print(sender)\n}\n",
+    "cases": [
+      [
+        [
+          "Ivy",
+          "Lima"
+        ],
+        "Greetings from Lima!\nIvy"
+      ],
+      [
+        [
+          "Leo and Lin",
+          "Kyoto"
+        ],
+        "Greetings from Kyoto!\nLeo and Lin"
+      ],
+      [
+        [
+          "Jo",
+          "New York"
+        ],
+        "Greetings from New York!\nJo"
+      ],
+      [
+        [
+          "André",
+          "Porto"
+        ],
+        "Greetings from Porto!\nAndré"
+      ],
+      [
+        [
+          "R.",
+          "St. Louis"
+        ],
+        "Greetings from St. Louis!\nR."
+      ]
+    ]
+  },
+  {
+    "id": "trailfile",
+    "group": "words",
+    "task": "For a hiking photo filename, main receives day (u32), trail (str) and suffix (str), in that order. Replace each space in the trail name with a hyphen. Print the day, an underscore, the changed trail name, a dot and the suffix with no added spaces.",
+    "params": [
+      "u32",
+      "str",
+      "str"
+    ],
+    "names": [
+      "day",
+      "trail",
+      "suffix"
+    ],
+    "source": "fn main(day: u32, trail: str, suffix: str) {\n    print(day, \"_\", text.replace(trail, \" \", \"-\"), \".\", suffix)\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "Fox Hill",
+          "jpg"
+        ],
+        "3_Fox-Hill.jpg"
+      ],
+      [
+        [
+          "12",
+          "Ridge",
+          "PNG"
+        ],
+        "12_Ridge.PNG"
+      ],
+      [
+        [
+          "2",
+          "Bay to Bay",
+          "webp"
+        ],
+        "2_Bay-to-Bay.webp"
+      ],
+      [
+        [
+          "7",
+          "Dry  Creek",
+          "jpeg"
+        ],
+        "7_Dry--Creek.jpeg"
+      ],
+      [
+        [
+          "10",
+          "Pine-Needle Loop",
+          "tif"
+        ],
+        "10_Pine-Needle-Loop.tif"
+      ]
+    ]
+  },
+  {
+    "id": "bookplate",
+    "group": "words",
+    "task": "Set up main with title (str) then owner (str). Print the owner exactly as given on the first line. On the second line print just the character count of the title, including spaces. Count Unicode characters, so an accented letter stored as one character counts once.",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "title",
+      "owner"
+    ],
+    "source": "fn main(title: str, owner: str) {\n    print(owner);\n    print(text.chars(title))\n}\n",
+    "cases": [
+      [
+        [
+          "The Bay",
+          "Max"
+        ],
+        "Max\n7"
+      ],
+      [
+        [
+          "A",
+          "Sam Lee"
+        ],
+        "Sam Lee\n1"
+      ],
+      [
+        [
+          "Été",
+          "Emma"
+        ],
+        "Emma\n3"
+      ],
+      [
+        [
+          "雨の日",
+          "Aya"
+        ],
+        "Aya\n3"
+      ],
+      [
+        [
+          "Go, Go!",
+          "Dev"
+        ],
+        "Dev\n7"
+      ]
+    ]
+  },
+  {
+    "id": "greenhouse",
+    "group": "choices",
+    "task": "For a greenhouse thermostat, give main current (i32) and target (i32) in that order. Print \"heat\" when the current temperature is below target, \"vent\" when it is above target and \"hold\" when they match.",
+    "params": [
+      "i32",
+      "i32"
+    ],
+    "names": [
+      "current",
+      "target"
+    ],
+    "source": "fn main(current: i32, target: i32) {\n    if current < target {\n        print(\"heat\")\n    } else if current > target {\n        print(\"vent\")\n    } else {\n        print(\"hold\")\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "14",
+          "16"
+        ],
+        "heat"
+      ],
+      [
+        [
+          "17",
+          "16"
+        ],
+        "vent"
+      ],
+      [
+        [
+          "16",
+          "16"
+        ],
+        "hold"
+      ],
+      [
+        [
+          "-2",
+          "0"
+        ],
+        "heat"
+      ],
+      [
+        [
+          "0",
+          "-1"
+        ],
+        "vent"
+      ]
+    ]
+  },
+  {
+    "id": "bikehire",
+    "group": "choices",
+    "task": "Give main helmet (bool), age (u32) and waiver (bool) in that order. A rider needs a helmet and must either be at least 18 or have a waiver. Print \"ride\" if the rider qualifies and \"wait\" otherwise.",
+    "params": [
+      "bool",
+      "u32",
+      "bool"
+    ],
+    "names": [
+      "helmet",
+      "age",
+      "waiver"
+    ],
+    "source": "fn main(helmet: bool, age: u32, waiver: bool) {\n    print(if helmet && (age >= 18 || waiver) { \"ride\" } else { \"wait\" })\n}\n",
+    "cases": [
+      [
+        [
+          "true",
+          "18",
+          "false"
+        ],
+        "ride"
+      ],
+      [
+        [
+          "true",
+          "17",
+          "false"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "true",
+          "12",
+          "true"
+        ],
+        "ride"
+      ],
+      [
+        [
+          "false",
+          "42",
+          "true"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "false",
+          "16",
+          "true"
+        ],
+        "wait"
+      ]
+    ]
+  },
+  {
+    "id": "lostscarf",
+    "group": "choices",
+    "task": "At the lost and found, main gets claimed (str) followed by tag (str). Compare the two names exactly, including case and spaces. If they match, print the claimed name. Otherwise print \"check\".",
+    "params": [
+      "str",
+      "str"
+    ],
+    "names": [
+      "claimed",
+      "tag"
+    ],
+    "source": "fn main(claimed: str, tag: str) {\n    print(if claimed == tag { claimed } else { \"check\" })\n}\n",
+    "cases": [
+      [
+        [
+          "Wren",
+          "Wren"
+        ],
+        "Wren"
+      ],
+      [
+        [
+          "Felix",
+          "felix"
+        ],
+        "check"
+      ],
+      [
+        [
+          "Mei Wu",
+          "Mei Wu"
+        ],
+        "Mei Wu"
+      ],
+      [
+        [
+          "Iris ",
+          "Iris"
+        ],
+        "check"
+      ],
+      [
+        [
+          "Gus",
+          "Pat"
+        ],
+        "check"
+      ]
+    ]
+  },
+  {
+    "id": "laundry",
+    "group": "choices",
+    "task": "Have main accept minutes (u32), a load name called load (str), then paused (bool). A paused washer always prints \"paused\". If it is running, print the load name when zero minutes remain and \"washing\" otherwise.",
+    "params": [
+      "u32",
+      "str",
+      "bool"
+    ],
+    "names": [
+      "minutes",
+      "load",
+      "paused"
+    ],
+    "source": "fn main(minutes: u32, load: str, paused: bool) {\n    if paused {\n        print(\"paused\")\n    } else {\n        print(if minutes == 0 { load } else { \"washing\" })\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "Towels",
+          "false"
+        ],
+        "Towels"
+      ],
+      [
+        [
+          "15",
+          "Darks",
+          "false"
+        ],
+        "washing"
+      ],
+      [
+        [
+          "0",
+          "Socks",
+          "true"
+        ],
+        "paused"
+      ],
+      [
+        [
+          "6",
+          "Whites",
+          "true"
+        ],
+        "paused"
+      ],
+      [
+        [
+          "0",
+          "Bed sheets",
+          "false"
+        ],
+        "Bed sheets"
+      ]
+    ]
+  },
+  {
+    "id": "quilting",
+    "group": "helpers",
+    "task": "A quilter lays out squares in a rectangle and keeps extras in a drawer. Give main rows (u32), columns (u32) and extras (u32), in that order. Write a helper named squares that takes the three counts in the same order and returns the total number of squares including extras. Call it from main and print just the result.",
+    "params": [
+      "u32",
+      "u32",
+      "u32"
+    ],
+    "names": [
+      "rows",
+      "columns",
+      "extras"
+    ],
+    "source": "fn squares(rows: u32, columns: u32, extras: u32) -> u32 {\n    rows * columns + extras\n}\n\nfn main(rows: u32, columns: u32, extras: u32) {\n    print(squares(rows, columns, extras))\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "5",
+          "3"
+        ],
+        "23"
+      ],
+      [
+        [
+          "0",
+          "8",
+          "6"
+        ],
+        "6"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "0"
+        ],
+        "1"
+      ],
+      [
+        [
+          "7",
+          "3",
+          "1"
+        ],
+        "22"
+      ],
+      [
+        [
+          "12",
+          "12",
+          "8"
+        ],
+        "152"
+      ]
+    ],
+    "helper": "squares"
+  },
+  {
+    "id": "podcast",
+    "group": "helpers",
+    "task": "Have main take seconds (u32) then show (str). Define a helper called minutes that takes a duration in seconds and returns the number of complete minutes. Call it from main. Print the show name, one space and that whole number.",
+    "params": [
+      "u32",
+      "str"
+    ],
+    "names": [
+      "seconds",
+      "show"
+    ],
+    "source": "fn minutes(seconds: u32) -> u32 {\n    seconds / 60\n}\n\nfn main(seconds: u32, show: str) {\n    print(show, \" \", minutes(seconds))\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "Intro"
+        ],
+        "Intro 0"
+      ],
+      [
+        [
+          "59",
+          "Short Takes"
+        ],
+        "Short Takes 0"
+      ],
+      [
+        [
+          "60",
+          "Tidbits"
+        ],
+        "Tidbits 1"
+      ],
+      [
+        [
+          "121",
+          "Odd Hours"
+        ],
+        "Odd Hours 2"
+      ],
+      [
+        [
+          "3599",
+          "Sprint"
+        ],
+        "Sprint 59"
+      ]
+    ],
+    "helper": "minutes"
+  },
+  {
+    "id": "rehearsal",
+    "group": "helpers",
+    "task": "For a band rehearsal, main gets present (u32) then needed (u32). Write a helper named ready that takes those counts in order and returns a boolean indicating whether at least the needed number of players are present. Print the boolean returned by calling ready from main.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "names": [
+      "present",
+      "needed"
+    ],
+    "source": "fn ready(present: u32, needed: u32) -> bool {\n    present >= needed\n}\n\nfn main(present: u32, needed: u32) {\n    print(ready(present, needed))\n}\n",
+    "cases": [
+      [
+        [
+          "6",
+          "7"
+        ],
+        "false"
+      ],
+      [
+        [
+          "3",
+          "3"
+        ],
+        "true"
+      ],
+      [
+        [
+          "12",
+          "5"
+        ],
+        "true"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "false"
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        "true"
+      ]
+    ],
+    "helper": "ready"
+  },
+  {
+    "id": "dogwalk",
+    "group": "helpers",
+    "task": "Give main dog (str), rainy (bool) and route (str), in that order. Write a helper called destination that takes rainy then route and returns the word \"porch\" if it is raining or the supplied route otherwise. Call it from main and print the dog name and the returned text with one space between them.",
+    "params": [
+      "str",
+      "bool",
+      "str"
+    ],
+    "names": [
+      "dog",
+      "rainy",
+      "route"
+    ],
+    "source": "fn destination(rainy: bool, route: str) -> str {\n    if rainy { \"porch\" } else { route }\n}\n\nfn main(dog: str, rainy: bool, route: str) {\n    print(dog, \" \", destination(rainy, route))\n}\n",
+    "cases": [
+      [
+        [
+          "Dot",
+          "false",
+          "lake"
+        ],
+        "Dot lake"
+      ],
+      [
+        [
+          "Bear",
+          "true",
+          "field"
+        ],
+        "Bear porch"
+      ],
+      [
+        [
+          "Sir Rex",
+          "false",
+          "East Park"
+        ],
+        "Sir Rex East Park"
+      ],
+      [
+        [
+          "Juno",
+          "true",
+          "pier"
+        ],
+        "Juno porch"
+      ],
+      [
+        [
+          "Bax",
+          "false",
+          "woods"
+        ],
+        "Bax woods"
+      ]
+    ],
+    "helper": "destination"
+  },
+  {
+    "id": "reading",
+    "group": "loops",
+    "task": "For a reading log, pass main days (u32) then first (u32). The second input tells how many pages you read on day one. Each day after that you read one more page than the day before. Use a loop to add up the pages over the given number of days and print only the total. Zero days means zero pages.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "names": [
+      "days",
+      "first"
+    ],
+    "source": "fn main(days: u32, first: u32) {\n    let mut total = u32(0);\n    for day in 0..days {\n        total = total + first + day;\n    }\n    print(total)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "9"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1",
+          "7"
+        ],
+        "7"
+      ],
+      [
+        [
+          "3",
+          "5"
+        ],
+        "18"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "10"
+      ],
+      [
+        [
+          "7",
+          "10"
+        ],
+        "91"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "backstage",
+    "group": "loops",
+    "task": "A stage manager gives main cue (str) followed by seconds (u32). Use a loop to print the whole numbers from seconds down to one, each on its own line. Then print the cue on its own line. With zero seconds print just the cue.",
+    "params": [
+      "str",
+      "u32"
+    ],
+    "names": [
+      "cue",
+      "seconds"
+    ],
+    "source": "fn main(cue: str, seconds: u32) {\n    let mut left = seconds;\n    while left > 0 {\n        print(left);\n        left = left - 1;\n    }\n    print(cue)\n}\n",
+    "cases": [
+      [
+        [
+          "Curtain",
+          "0"
+        ],
+        "Curtain"
+      ],
+      [
+        [
+          "Lights",
+          "1"
+        ],
+        "1\nLights"
+      ],
+      [
+        [
+          "Music",
+          "2"
+        ],
+        "2\n1\nMusic"
+      ],
+      [
+        [
+          "Enter left",
+          "3"
+        ],
+        "3\n2\n1\nEnter left"
+      ],
+      [
+        [
+          "Fade",
+          "5"
+        ],
+        "5\n4\n3\n2\n1\nFade"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "ferry",
+    "group": "loops",
+    "task": "For a ferry schedule, main takes start (u32), port (str) and trips (u32), in that order. The first departure is at minute start and the others are ten minutes apart. Use a loop to print one line for each trip, in order. Each line should contain the port, one space and the departure minute. Keep counting minutes past 59.",
+    "params": [
+      "u32",
+      "str",
+      "u32"
+    ],
+    "names": [
+      "start",
+      "port",
+      "trips"
+    ],
+    "source": "fn main(start: u32, port: str, trips: u32) {\n    for trip in 0..trips {\n        print(port, \" \", start + trip * 10);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "Quay",
+          "1"
+        ],
+        "Quay 0"
+      ],
+      [
+        [
+          "45",
+          "North Pier",
+          "3"
+        ],
+        "North Pier 45\nNorth Pier 55\nNorth Pier 65"
+      ],
+      [
+        [
+          "12",
+          "Bay",
+          "2"
+        ],
+        "Bay 12\nBay 22"
+      ],
+      [
+        [
+          "60",
+          "Inlet",
+          "1"
+        ],
+        "Inlet 60"
+      ],
+      [
+        [
+          "7",
+          "Cove",
+          "4"
+        ],
+        "Cove 7\nCove 17\nCove 27\nCove 37"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "ribbons",
+    "group": "loops",
+    "task": "Have main take length (u32) followed by piece (u32), both in centimeters. Use a loop to cut pieces of the given size from a ribbon until the remaining length is too short. Print only the length left over. The piece size is always positive.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "names": [
+      "length",
+      "piece"
+    ],
+    "source": "fn main(length: u32, piece: u32) {\n    let mut remaining = length;\n    while remaining >= piece {\n        remaining = remaining - piece;\n    }\n    print(remaining)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "3"
+        ],
+        "0"
+      ],
+      [
+        [
+          "4",
+          "9"
+        ],
+        "4"
+      ],
+      [
+        [
+          "9",
+          "9"
+        ],
+        "0"
+      ],
+      [
+        [
+          "25",
+          "6"
+        ],
+        "1"
+      ],
+      [
+        [
+          "99",
+          "10"
+        ],
+        "9"
+      ]
+    ],
+    "loop": true
+  }
+]

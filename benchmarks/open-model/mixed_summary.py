@@ -4,7 +4,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 
-from labels_records import MIXED, MIXED_PLAIN
+from labels_records import INPUTS, MIXED, MIXED_PLAIN
 from paired_summary import compare, require, summarize, verify_prompts
 
 HERE = Path(__file__).resolve().parent
@@ -36,6 +36,32 @@ def reviewed_writing(tasks, rows, run, required, reviews):
     run.update(correct_ids=passed, review_failures=rejected, complete=len(passed))
 
 
+def writing_details(rows, run):
+    run["params_match"] = sum(row["compiled"] and row["params_match"] for row in rows)
+    run["inline_tests_present"] = sum("inline_tests" in row for row in rows)
+    run["inline_tests_passed"] = sum(row.get("inline_tests", False) for row in rows)
+
+
+def input_study(root, reviews):
+    tasks = json.loads((HERE / "header-writing.json").read_bytes())
+    expected = {"smol": "smollm2-1.7b-instruct", "qwen": "qwen2.5-coder-1.5b-instruct"}
+    runs, required = {}, {}
+    for name in INPUTS:
+        family, variant = name.split("-")
+        models = set()
+        run = summarize(root, name, "short-v3.txt", models, study="header", header=variant == "header")
+        require(models == {expected[family]}, name)
+        rows = json.loads((root / (name + ".json")).read_bytes())
+        writing_details(rows, run)
+        reviewed_writing(tasks, rows, run, required, reviews)
+        runs[name] = run
+    if reviews is None:
+        return dict(sorted(required.items()))
+    require(reviews.keys() == required.keys(), "input source reviews")
+    changes = {key: compare(runs[key + "-base"], runs[key + "-header"]) for key in expected}
+    return {"models": expected, "runs": runs, "changes": changes}
+
+
 def study(root, reviews, *, plain=False, model=None):
     guides = MIXED_PLAIN if plain else MIXED
     tasks = json.loads((HERE / "mixed-writing.json").read_bytes())
@@ -52,9 +78,7 @@ def study(root, reviews, *, plain=False, model=None):
             if not reading:
                 rows = json.loads((root / (name + ".json")).read_bytes())
                 if plain:
-                    run["params_match"] = sum(row["compiled"] and row["params_match"] for row in rows)
-                    run["inline_tests_present"] = sum("inline_tests" in row for row in rows)
-                    run["inline_tests_passed"] = sum(row.get("inline_tests", False) for row in rows)
+                    writing_details(rows, run)
                 reviewed_writing(tasks, rows, run, required, reviews)
             runs[name] = run
     if plain and model is None:
@@ -75,17 +99,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--blasto", type=Path, help="Verify the CLI reproduces all named reading prompts")
-    parser.add_argument("--plain", action="store_true", help="Compare two guides per skill without an adapter")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--inputs", action="store_true", help="Compare requests with and without a typed opening line")
+    suite.add_argument("--plain", action="store_true", help="Compare two guides per skill without an adapter")
     parser.add_argument("--model", help="Require this exact model ID (default for --plain is smollm2-1.7b-instruct)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--review", type=Path)
     mode.add_argument("--review-template", action="store_true",
                       help="For each listed task and reply hash, enter true or a reason it failed")
     args = parser.parse_args()
+    if args.inputs and (args.blasto or args.model):
+        parser.error("--inputs uses two fixed models and has no reading tasks")
     if args.blasto:
         verify_prompts(args.blasto.resolve(), study="mixed")
-    path = args.review or HERE / ("smol-review.json" if args.plain else "mixed-review.json")
+    prefix = "header" if args.inputs else "smol" if args.plain else "mixed"
+    path = args.review or HERE / (prefix + "-review.json")
     reviews = None if args.review_template else json.loads(path.read_bytes())
     if not args.review_template and not isinstance(reviews, dict):
         parser.error("Expected a JSON object of review decisions")
-    print(json.dumps(study(args.root, reviews, plain=args.plain, model=args.model), indent=2))
+    result = (input_study(args.root, reviews) if args.inputs else
+              study(args.root, reviews, plain=args.plain, model=args.model))
+    print(json.dumps(result, indent=2))

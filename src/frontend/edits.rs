@@ -46,6 +46,42 @@ pub(crate) fn suggest_edits(source: &str, check: impl FnOnce(&str) -> bool) -> O
 }
 
 impl Parser<'_> {
+    // Only called at the outer result position of an ordinary helper. A
+    // single space and a bare name keep comments and expressions out of the edit.
+    pub(super) fn suggest_final_result(&mut self, function_start: usize) -> bool {
+        let Some(rest) = self.rest.strip_prefix("return ") else {
+            return false;
+        };
+        let Some((name, tail)) = rest.split_once(';') else {
+            return false;
+        };
+        let start = self.offset();
+        if self.edits.len() >= LIMIT
+            || !name.starts_with(ident_start)
+            || !name.chars().all(ident_char)
+            || reserved(name)
+            || name == "return"
+            || !tail.trim_start().starts_with('}')
+            // Blasto permits return as a name. Be conservative even if the
+            // earlier occurrence was only in a comment or a string.
+            || self.source[function_start..start]
+                .split(|c| !ident_char(c))
+                .any(|word| word == "return")
+        {
+            return false;
+        }
+        self.rest = tail;
+        self.skip();
+        self.edits.push(Edit {
+            start,
+            end: self.token_end,
+            replace: name.to_owned(),
+            // The declaration filter also protects a later fn return(...).
+            call: Some("return".to_owned()),
+        });
+        true
+    }
+
     // Only expand a simple operand. Dropping parentheses around a more
     // complicated right hand side could change operator precedence.
     pub(super) fn suggest_assignment(&mut self, name: &str) -> bool {

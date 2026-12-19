@@ -38,7 +38,7 @@ The new setup gained seven answers and lost one. On `chores` it finally printed 
 - All inputs needed the right output and a successful exit on **both Linux and WASI**. Their pass/fail results agreed throughout. A complete program also needed the ordered input types, a finished answer, passing tests if included and the [requested helper or loop](smol-review.json). One short-guide program built with its own test. That test failed.
 - The short writing guide saved about 74% of the input tokens. The reading setup saved about 89%, while generating more answer tokens. Compare token counts within a model. The two models split text into tokens differently.
 
-**What to test next.** Show the model the opening line of `main` with the requested names and types. Measure whether that helps it use the right inputs and solve more tasks. Keep LoRA optional. The [Qwen adapter](MIXED.md#reading) improved reading here and hurt writing. We ran SmolLM2 without an adapter.
+**Follow-up.** [Showing the first line of `main`](INPUTS.md) helped both models use the requested input types on 16 more tasks. Keep LoRA optional. The [Qwen adapter](MIXED.md#reading) improved reading here and hurt writing. We ran SmolLM2 without an adapter.
 
 ## Check the evidence offline
 
