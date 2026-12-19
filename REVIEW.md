@@ -89,7 +89,16 @@ Run `target/release/blasto examples/menu.blasto` from the source preview after 0
 - Use `if let item = items[position]` for one lookup or `if let count = u8(value)` for one conversion. Each evaluates its input once. The result exists only on success. Keep a final `else` for the other case. Ordinary indexing and conversions still stop on failure.
 - The compiler uses the same checked operations for both forms. A missing item cannot silently become the first item. An oversized number cannot wrap to a smaller one. Grouping a large decimal literal in parentheses now preserves its range.
 - [Six requests](tests/menu-cases.mjs) check the standalone server, CGI and the prebuilt Worker module locally. A missing item gets the app's reply. A negative or oversized position gets HTTP 400 before the app runs. The next valid request works. [List tests](tests/growable.mjs) compare native, WASI and browser behavior. [CLI tests](tests/cli.rs) cover scope, types and release builds.
-- Each check covers one operation. A failing argument still stops before that check. List edits remain strict. Next, let programs handle an edit that cannot be applied without changing the list.
+- Each check covers one operation. A failing argument still stops before that check. Use the separate statement below to check an edit.
+
+## Keep the list after a failed edit
+
+In the source preview after 0.4.0, run `target/release/blasto examples/remove-item.blasto`. Trying to remove the second item leaves the milk in the cart. Change the position to zero to remove it.
+
+- `if try` handles one `push`, `set` or `remove`. A final `else` is required. Edits stay visible as statements. Calls and variables named `try` still work. A plain update still stops on a bad position or a full list.
+- Every form checks the position and applicable limits before changing the list. [Tests](tests/growable.mjs) compare native, WASI and browser results at 1,024 items and 1 MiB of text. A replacement one byte too long fails. Removing another item then frees room to add one. [Compiler checks](tests/cli.rs) reject writes through a view or during iteration.
+- The [Linux SDK check](packaging/sdk/test.py) runs the example and builds the pantry with an empty tool search path. The [save test](tests/cli.rs) fills a cart with 1,024 records. A rejected addition prints a friendly error, leaves the input alone and creates no new file.
+- This handles the update itself. A bad argument can still stop before the edit. Earlier edits stay in place. The failure branch gets no error details. Files with updates remain outside automatic expression repair.
 
 ## Tell an empty list from a damaged one
 

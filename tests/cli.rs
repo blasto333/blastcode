@@ -1255,8 +1255,11 @@ fn fail_reports_only_the_message_and_cancels_save_as() {
     let source = r#"record Item { name: str }
 fn main(@stdin saved: str) {
     if let mut cart: [Item] = json.decode(saved) {
-        cart.push(Item(name: "Milk"));
-        print(json.encode(cart))
+        if try cart.push(Item(name: "Milk")) {
+            print(json.encode(cart))
+        } else {
+            fail("The cart is full.");
+        }
     } else {
         print("unfinished");
         fail("Check the list.");
@@ -1286,6 +1289,18 @@ fn main(@stdin saved: str) {
     assert_eq!(fs::read_to_string(&input).unwrap(), damaged);
     let next = work.0.join("next.json");
     assert!(!next.exists());
+
+    let full = format!("[{}]", [r#"{"name":"private-cart"}"#; 1024].join(","));
+    fs::write(&input, &full).unwrap();
+    let result = save();
+    assert!(!result.status.success() && result.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8(result.stderr).unwrap().trim(),
+        "The cart is full."
+    );
+    assert_eq!(fs::read_to_string(&input).unwrap(), full);
+    assert!(!next.exists());
+
     fs::write(&input, "[]").unwrap();
     assert!(save().status.success());
     assert_eq!(
@@ -1355,6 +1370,12 @@ fn growable_lists_reject_invalid_writes_and_live_aliases() {
     let file = "bad.blasto";
     for statement in [
         "cart.push(false);",
+        "if try cart.push(false) {} else {}",
+        "if try cart.remove(u8(0)) {} else {}",
+        "let fixed = [1]; if try fixed.set(0, 2) {} else {}",
+        "let view = cart; if try view.remove(0) {} else {}",
+        "let view = cart; if try cart.set(0, 2) {} else {} print(view[0])",
+        "for item in cart { if try cart.push(item) {} else {} }",
         "cart.set(0, u32(2));",
         "cart.remove(u8(0));",
         "cart.set(0);",

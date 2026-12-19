@@ -48,6 +48,18 @@ Expect `{"message":"Hello, Blasto!"}`. Stop the local server with Ctrl+C.
 
 Build the [cart Worker](../../docs/language/worker.md) offline with `./bin/blasto build examples/migration/cart.blasto --emit=worker --release -o cart-worker`. Check `cart-worker/routes.json` for the `/cart` route. Use a separate installation of Wrangler to run it locally.
 
+## Try a shopping list
+
+In the latest development kit after 0.4.0, try removing a second item when you only have milk. The program tells you the second item is missing and shows the original list. Then build the pantry program and give it a list through a pipe.
+
+```sh
+./bin/blasto run examples/remove-item.blasto
+./bin/blasto build examples/pantry.blasto -o pantry
+printf '%s\n' '["Milk"]' | ./pantry Bread
+```
+
+The pantry prints `["Milk","Bread"]`. Both examples work offline.
+
 ## Check a saved fix without sharing a project folder
 
 Use local Docker on Linux x64 with cgroup v2. Download the pinned Node image once from the extracted SDK folder. The next command needs no network connection.

@@ -1,0 +1,11 @@
+fn main() {
+    let mut cart: [str] = [];
+    cart.push("Milk");
+
+    if try cart.remove(1) {
+        print("Removed.")
+    } else {
+        print("No second item.")
+    }
+    print(json.encode(cart))
+}

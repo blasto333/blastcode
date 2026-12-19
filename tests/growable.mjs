@@ -36,9 +36,28 @@ fn lookup(count: u32, position: i64, strict: bool) -> str !pure {
     }
 }
 
+fn update(name: str, count: u32, position: u32, remove: u32) -> str !pure {
+    let mut items: [str] = [];
+    for i in 0..count { items.push(name); }
+    let mut added = false;
+    let mut changed = false;
+    let mut removed = false;
+    if try items.push("Tea") { added = true; } else {}
+    if try items.set(position, text.join([name, "!"])) { changed = true; } else {}
+    if try items.remove(remove) {
+        removed = true;
+        items.push(name);
+    } else {}
+    let status = json.encode([added, changed, removed]);
+    text.join([status, " ", json.encode(len(items)), " ", items[0]])
+}
+
 fn shop(mode: str, name: str, count: u32, position: i64, remove: u32) -> str !pure {
     if mode == "edit" { edit(name, count, u32(position), remove) }
-    else { lookup(count, position, mode == "strict") }
+    else {
+        if mode == "update" { update(name, count, u32(position), remove) }
+        else { lookup(count, position, mode == "strict") }
+    }
 }
 
 fn main(mode: str, name: str, count: u32, position: i64, remove: u32) {
@@ -94,6 +113,19 @@ try {
     [2, 1n, '1'],
   ]) {
     const args = ['guard', '', count, position, 0]
+    assert.equal(cart.shop(...args), expected)
+    checkCommands(args, expected)
+  }
+
+  // Each result reports push, set, remove, the final count and the first item.
+  // A successful removal immediately reuses the freed slot and text budget.
+  const large = 'é'.repeat(1024) // 512 copies take exactly 1 MiB.
+  for (const [args, expected] of [
+    [['update', 'Milk', 1, 0n, 1], '[true,true,true] 2 Milk!'],
+    [['update', 'Milk', 1, 2n, 4294967295], '[true,false,false] 2 Milk'],
+    [['update', 'Milk', 1024, 0n, 1], '[false,true,true] 1024 Milk!'],
+    [['update', large, 512, 0n, 1], '[false,false,true] 512 ' + large],
+  ]) {
     assert.equal(cart.shop(...args), expected)
     checkCommands(args, expected)
   }
