@@ -84,7 +84,7 @@ impl Parser<'_> {
         }
         let line = self.line();
         self.expect(path)?;
-        let arguments = self.update_arguments(method)?;
+        let arguments = self.update_arguments(name, method)?;
         self.expect(";")?;
         output.has_mutation = true;
         output.emit(
@@ -109,18 +109,33 @@ impl Parser<'_> {
         if !matches!(method, "push" | "set" | "remove") {
             return self.error("use `if try` with a list's push, set or remove operation");
         }
-        let arguments = self.update_arguments(method)?;
+        let arguments = self.update_arguments(name, method)?;
         self.handles_failure = true;
         Ok(format!("v_{name}.try_{method}({arguments}).is_ok()"))
     }
 
-    fn update_arguments(&mut self, method: &str) -> Parsed<String> {
+    fn update_arguments(&mut self, name: &str, method: &str) -> Parsed<String> {
+        let usage = || match method {
+            "push" => format!("use `{name}.push(value)` to add one item"),
+            "set" => format!("use `{name}.set(index, value)` to replace one item"),
+            "remove" => format!("use `{name}.remove(index)` to remove one item"),
+            _ => unreachable!(),
+        };
         self.expect("(")?;
+        // Only diagnose argument boundaries here. Keep errors inside expressions intact.
+        if self.rest.starts_with([',', ')']) {
+            return self.error(usage());
+        }
         let mut arguments = self.expression(0)?;
         if method == "set" {
-            self.expect(",")?;
+            if !self.take(",") || self.rest.starts_with([',', ')']) {
+                return self.error(usage());
+            }
             arguments.push_str(", ");
             arguments.push_str(&self.expression(0)?);
+        }
+        if self.rest.starts_with(',') {
+            return self.error(usage());
         }
         self.expect(")")?;
         Ok(arguments)
