@@ -11,24 +11,14 @@ Each file has 12 writing requests in the format of [text-train.json](../../text-
 
 On Linux, all 48 programs passed `blasto check`. The compiler reported `main` as a direct caller of all 56 helpers. All 144 cases passed on native Linux and all 144 passed on WASI.
 
-To repeat the execution checks, build the source CLI with `cargo build --release --locked`. Use Node.js 22 or later and install the Rust `wasm32-wasip1` target. From the repository root, call the [verifier](../../verify_data.py) on these files only. Its full command also reads evaluation data.
+Use Rust 1.88 or later, a native linker, Python 3.9 or later and Node.js 22 or later. Review any changes to the programs before running them. Run these commands from the repository root.
 
 ```sh
-python3 -I - <<'PY'
-from pathlib import Path
-from runpy import run_path
-from tempfile import TemporaryDirectory
-
-base = Path("benchmarks/open-model").resolve()
-tools = run_path(str(base / "verify_data.py"))
-cli = Path("target/release/blasto").resolve()
-for path in sorted((base / "training-v2/helpers").glob("*.json")):
-    cases = 0
-    for task in tools["rows"](path):
-        with TemporaryDirectory() as folder:
-            cases += tools["verify"](cli, task, Path(folder))
-    print(path.name, cases, "cases per target")
-PY
+rustup target add wasm32-wasip1
+cargo build --release --locked
+python3 -I benchmarks/open-model/training-v2/helpers/verify.py
 ```
+
+The [offline verifier](verify.py) reads only the four training files. It checks that each program defines a helper, that each helper is `!pure` and named in the request, and that `blasto doc --affected` lists `main` as a direct caller. It then uses the [common execution checks](../../verify_data.py) to compare exact output on both targets. To use an existing compiler, pass `--blasto path/to/blasto` to the verifier.
 
 These files are training inputs only. Training, checking for overlap with evaluation data and measuring model performance remain separate work.
