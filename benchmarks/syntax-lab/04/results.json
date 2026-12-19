@@ -1,0 +1,123 @@
+{
+  "reading": {
+    "all": {
+      "n": 32,
+      "families": {
+        "text-operation": 7,
+        "loop": 3,
+        "other": 2,
+        "helper": 7,
+        "branch": 13
+      },
+      "short": {
+        "success": 19,
+        "prompt_tokens": 8854,
+        "completion_tokens": 142,
+        "unfinished": 0,
+        "tokens_per_success": 473.5
+      },
+      "long": {
+        "success": 21,
+        "prompt_tokens": 8854,
+        "completion_tokens": 143,
+        "unfinished": 0,
+        "tokens_per_success": 428.4
+      },
+      "both": 19,
+      "neither": 11,
+      "gains": [
+        "paired-reading.json:radio",
+        "mixed-reading.json:parcel"
+      ],
+      "losses": [],
+      "sign_p": 0.5
+    },
+    "text": {
+      "n": 12,
+      "families": {
+        "text-operation": 7,
+        "loop": 2,
+        "other": 1,
+        "helper": 1,
+        "branch": 1
+      },
+      "short": {
+        "success": 7,
+        "prompt_tokens": 3249,
+        "completion_tokens": 65,
+        "unfinished": 0,
+        "tokens_per_success": 473.4
+      },
+      "long": {
+        "success": 7,
+        "prompt_tokens": 3249,
+        "completion_tokens": 65,
+        "unfinished": 0,
+        "tokens_per_success": 473.4
+      },
+      "both": 7,
+      "neither": 5,
+      "gains": [],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "boolean": {
+      "n": 12,
+      "families": {
+        "branch": 8,
+        "loop": 1,
+        "other": 1,
+        "helper": 2
+      },
+      "short": {
+        "success": 7,
+        "prompt_tokens": 3318,
+        "completion_tokens": 40,
+        "unfinished": 0,
+        "tokens_per_success": 479.7
+      },
+      "long": {
+        "success": 8,
+        "prompt_tokens": 3318,
+        "completion_tokens": 40,
+        "unfinished": 0,
+        "tokens_per_success": 419.8
+      },
+      "both": 7,
+      "neither": 4,
+      "gains": [
+        "paired-reading.json:radio"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    },
+    "dual": {
+      "n": 8,
+      "families": {
+        "branch": 4,
+        "helper": 4
+      },
+      "short": {
+        "success": 5,
+        "prompt_tokens": 2287,
+        "completion_tokens": 37,
+        "unfinished": 0,
+        "tokens_per_success": 464.8
+      },
+      "long": {
+        "success": 6,
+        "prompt_tokens": 2287,
+        "completion_tokens": 38,
+        "unfinished": 0,
+        "tokens_per_success": 387.5
+      },
+      "both": 5,
+      "neither": 2,
+      "gains": [
+        "mixed-reading.json:parcel"
+      ],
+      "losses": [],
+      "sign_p": 1.0
+    }
+  }
+}
