@@ -32,6 +32,8 @@ def check_tasks(tasks):
         prompts.add(prompt)
         if bool(task.get("helper")) != (task["group"] == "helpers"):
             raise ValueError(f"{name}: unexpected or missing helper name")
+        if task.get("loop", False) is not (task["group"] == "loops"):
+            raise ValueError(f"{name}: unexpected or missing loop requirement")
         cases = task["cases"]
         if len(cases) != 5 or len({tuple(args) for args, _ in cases}) != 5:
             raise ValueError(f"{name}: expected five distinct inputs")

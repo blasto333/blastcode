@@ -24,6 +24,10 @@ Two Qwen programs used `return` in a helper. The [source preview](docs/ERROR_HEL
 
 One copy passed five cases and its own test. The other passed one case and failed its own test. These were known failures, so the original scores stay unchanged. The compiler tests cover the unchanged syntax and cases where it must withhold the suggestion.
 
+## Check fresh writing tasks on both targets
+
+Each of the [32 new requests](benchmarks/open-model/fresh-writing-v2/) has five different inputs. All 160 reference cases passed on both native Linux and WASI. The verifier checks which tasks require a loop or helper. Use the prompts for evaluation only. Next, score first answers and compiler suggestions separately, then inspect the passing programs for required calls and loop behavior.
+
 ## Check the guides with a second model
 
 [SmolLM2 on the same 64 tasks](benchmarks/open-model/SMOL.md) improved from 3 to 9 predictions and from 0 to 4 complete first programs. With compiler help it went from 2 to 5. The shorter guides lost one prediction and one working program after corrections. Reuse the tasks for comparison across models only. Keep them out of training. No SmolLM2 adapter was used.

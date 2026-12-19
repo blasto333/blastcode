@@ -11,7 +11,7 @@ A rain barrel starts with 1 liter. Add 4 liters at a time until it has at least 
 | `loops` | Repeat steps, search a list or stop once a goal is met. |
 | `helpers` | Write a pure function and call it from `main`. |
 
-Use these tasks for evaluation only. Keep them out of training. Give the writer only the `task` field from each row. As in [cards-writing.json](../cards-writing.json), `source` is a reference answer, `params` lists the input types in order and each case pairs argument strings with the expected output before the final newline. The `helper` field names the required function.
+Use these tasks for evaluation only. Keep them out of training. Give the writer only the `task` field from each row. As in [cards-writing.json](../cards-writing.json), `source` is a reference answer, `params` lists the input types in order and each case pairs argument strings with the expected output before the final newline. The `helper` field names the required function. A `loop` value of `true` marks requests that need a loop. Both trigger a check of the generated source during scoring.
 
 ## Check the answers locally
 

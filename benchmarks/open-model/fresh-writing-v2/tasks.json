@@ -730,6 +730,7 @@
   {
     "id": "chant",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking call (str) then reply (str) then rounds (u32). Use a loop for 0 to 5 rounds. In each round print call on one line and reply on the next, both unchanged. After all rounds print \"Bravo!\" on its own line, even for zero rounds.",
     "source": "fn main(call: str, reply: str, rounds: u32) {\n    for turn in 0..rounds {\n        print(call);\n        print(reply);\n    }\n    print(\"Bravo!\")\n}\n",
     "params": [
@@ -783,6 +784,7 @@
   {
     "id": "clap",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking beats (u32). Use a loop to count from 1 through beats, which is between 1 and 12. Print one line per beat. For each multiple of 3 print \"Clap\" in place of the number. For every other beat print just the number.",
     "source": "fn main(beats: u32) {\n    for beat in 1..=beats {\n        if beat % 3 == 0 {\n            print(\"Clap\");\n        } else {\n            print(beat);\n        }\n    }\n}\n",
     "params": [
@@ -824,6 +826,7 @@
   {
     "id": "folds",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking folds (u32). Start with one layer of paper. Each fold doubles the number of layers. Use a loop to make the given number of folds, from 0 to 8. Print only the final number of layers on one line.",
     "source": "fn main(folds: u32) {\n    let mut layers = 1;\n    for fold in 0..folds {\n        layers = layers * 2;\n    }\n    print(layers)\n}\n",
     "params": [
@@ -865,6 +868,7 @@
   {
     "id": "watercan",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking start (u32) then size (u32). A rain barrel holds start liters of water (0 to 15). Use a while loop to add one full can of size liters (1 to 5) at a time until the barrel has at least 10 liters. Print only the final number of liters on one line.",
     "source": "fn main(start: u32, size: u32) {\n    let mut liters = start;\n    while liters < 10 {\n        liters = liters + size;\n    }\n    print(liters)\n}\n",
     "params": [
@@ -912,6 +916,7 @@
   {
     "id": "hatrow",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking color (str). Five hats are lined up in order, \"tan\", \"red\", \"tan\", \"blue\", \"pink\". Use a loop to find the first hat that matches color exactly, including letter case. Print just its position on one line, counting from 1. Print 0 if none match.",
     "source": "fn main(color: str) {\n    let hats = [\"tan\", \"red\", \"tan\", \"blue\", \"pink\"];\n    let mut position = u32(0);\n    for i in 0..len(hats) {\n        if hats[i] == color {\n            position = i + 1;\n            break;\n        }\n    }\n    print(position)\n}\n",
     "params": [
@@ -953,6 +958,7 @@
   {
     "id": "hillwalk",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking first (i32) then second (i32) then third (i32). Each input gives the change in height in meters on one part of a walk, from -50 to 50. Use a loop over the three changes to add only the uphill gains (positive numbers). Print only this total on one line.",
     "source": "fn main(first: i32, second: i32, third: i32) {\n    let mut gain = 0;\n    for change in [first, second, third] {\n        if change > 0 {\n            gain = gain + change;\n        }\n    }\n    print(gain)\n}\n",
     "params": [
@@ -1006,6 +1012,7 @@
   {
     "id": "freethrows",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking first (bool) then second (bool) then third (bool). Each input tells whether a basketball shot went in. Use a loop to count how many shots went in before the first miss. If all three went in, count all three. Print just the count on one line.",
     "source": "fn main(first: bool, second: bool, third: bool) {\n    let mut count = 0;\n    for hit in [first, second, third] {\n        if !hit {\n            break;\n        }\n        count = count + 1;\n    }\n    print(count)\n}\n",
     "params": [
@@ -1059,6 +1066,7 @@
   {
     "id": "seedtrays",
     "group": "loops",
+    "loop": true,
     "task": "Write a Blasto program with main taking rows (u32) then pots (u32). A tray has the given number of rows, each with the same number of pots. Both inputs are from 1 to 4. Use nested loops to print one line per pot, going across each row before starting the next. Number rows and pots from 1. Print the row number, a hyphen and the pot number within that row, with no spaces.",
     "source": "fn main(rows: u32, pots: u32) {\n    for row in 1..=rows {\n        for pot in 1..=pots {\n            print(row, \"-\", pot);\n        }\n    }\n}\n",
     "params": [
