@@ -245,10 +245,39 @@ true
 ### Growable list limits
 
 - Use one item type per list. Choose an integer type, `str`, `bool` or a record. Both fixed and growable lists stay inside a function. You cannot nest lists or use a list as a function input or result.
-- Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. Exceeding a limit stops the calculation.
+- Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. A plain update stops the calculation when it exceeds either limit.
 - Read `len(cart)` for the current count. Use `if let item = cart[i]` when an item might be missing. It also works on a read-only view. A plain `cart[i]`, `set` or `remove` stops the calculation if the position is missing.
 - Use `for` or `json.encode` with either kind of list. A list of strings also works with `text.join` and template loops.
 - `let view = cart;` gives you a read-only view. Finish using it before changing `cart`. Finish a loop over the list before changing its contents.
+
+## Keep the list after a failed edit
+
+**Source preview after 0.4.0.** You have one item in your cart. Someone tries to remove the second item. [This program](https://github.com/blasto333/blasto/blob/main/examples/remove-item.blasto) explains what happened and shows that the milk is still there.
+
+```blasto
+fn main() {
+    let mut cart: [str] = [];
+    cart.push("Milk");
+
+    if try cart.remove(1) {
+        print("Removed.")
+    } else {
+        print("No second item.")
+    }
+    print(json.encode(cart))
+}
+```
+
+```output
+No second item.
+["Milk"]
+```
+
+Change `1` to `0` to remove the first item. Now you see `Removed.` and an empty list, `[]`.
+
+- `if try` attempts one edit. The first block runs after success. The final `else` block handles failure with the list unchanged.
+- Use `push` when the list might be full, `set` when a replacement might be too large or the item might be missing, and `remove` when the position might be missing.
+- Write the edit as a statement on the original mutable list. You cannot put it inside a calculation or change the list during a loop over it. Check the inputs separately. If calculating the position fails, the edit never starts.
 
 ## Reopen a saved list
 
@@ -317,7 +346,7 @@ Check your list.
 - The inner `if let` looks for the first item. It returns `Milk` when the list starts with milk. An empty list takes the inner `else`.
 - Each name exists only in its success block. End every `if let` chain with `else`. You can use it as a helper’s result or to choose which statements to run. Only a decoded list can use `if let mut`.
 - Each `if let` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
-- In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let` or `fail` stay outside automatic expression repair.
+- In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let`, `if try` or `fail` stay outside automatic expression repair.
 
 ## Names and strings
 
@@ -336,7 +365,7 @@ Shelf 2
 
 Use double quotes for `str`. The supported escapes are `\n`, `\r`, `\t`, `\"` and `\\`. Write Unicode directly. Ordinary strings cannot contain literal line breaks. The development checkout adds block strings in the section on building a web page below. Braces print as written outside `html.template`.
 
-Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in`, `while`, `break`, `continue` and `mut` have special meanings in statements.
+Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Reserve `fn`, `main`, `let`, `print`, `str`, integer type names and their `checked_` forms. The preview also reserves `bool`, `true`, `false`, `if` and `else`. Keywords match whole words. `pure` after `!` and `test` at file scope have special meanings. Both can be local names. The words `for`, `in`, `while`, `break`, `continue`, `mut` and `try` have special meanings in statements. A helper or variable can still be called `try`.
 
 Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
@@ -723,10 +752,12 @@ query_type = "u8" | "u16" | "u32"
 block   = "{" { statement | print ";" } [ print | fail ] "}"
 fail    = "fail" "(" string ")" [ ";" ]
 statement = binding | assign | list_change | branch | loop | ("break" | "continue") ";"
-list_change = name "." ("push" | "remove") "(" expr ")" ";"
-            | name "." "set" "(" expr "," expr ")" ";"
+list_change = update ";"
+update  = name "." ("push" | "remove") "(" expr ")"
+        | name "." "set" "(" expr "," expr ")"
 branch  = "if" expr block [ "else" (branch | block) ]
-        | "if" guarded_read block { "else" "if" (expr | guarded_read) block } "else" block
+        | "if" guard block { "else" "if" (expr | guard) block } "else" block
+guard   = guarded_read | "try" update
 guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" "json.decode" "(" expr ")"
              | "let" name "=" (name "[" expr "]" | conversion "(" expr ")")
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"

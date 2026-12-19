@@ -19,6 +19,12 @@ def verify_examples(examples, work, run, options):
     assert output.strip() == "Waitlist"
     assert run("run", examples / "eligibility.blasto") == "true\nAdmit"
 
+    assert run("run", examples / "remove-item.blasto") == 'No second item.\n["Milk"]'
+    run("build", examples / "pantry.blasto", "-o", "pantry")
+    saved = subprocess.check_output([work / "pantry", "Bread"], input='["Milk"]\n',
+                                    timeout=10, **options)
+    assert saved.strip() == '["Milk","Bread"]'
+
     # Check the translated helper, without invoking PHP or modifying the fixture.
     for name, case in (("add", "add(2, 3) == 5"), ("typed", "due(101, 50) == 50")):
         php = examples / "migration" / f"{name}.php"

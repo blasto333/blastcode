@@ -29,6 +29,18 @@ Hello, Blasto!
 4
 ```
 
+## Edit a list offline
+
+In the latest development kit after 0.4.0, [try to remove a missing item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.
+
+```sh
+./bin/blasto run examples/remove-item.blasto
+./bin/blasto build examples/pantry.blasto -o pantry
+printf '%s\n' '["Milk"]' | ./pantry Bread
+```
+
+The first example leaves the milk in place. The last command prints `["Milk","Bread"]`. [Save the result to a new file](https://blasto.dev/docs/#read-a-grocery-list-from-a-file) with `./bin/blasto run` and `--save-as`.
+
 ## Choose the output
 
 Build a WebAssembly command and a [local web server](https://blasto.dev/docs/web.md) from the same file.

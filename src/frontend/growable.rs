@@ -1,5 +1,5 @@
 //! Typed local lists. Only the owner has access to the three update statements.
-use super::{rust_type, Parsed, Parser, Translation};
+use super::{ident_start, rust_type, Parsed, Parser, Translation};
 
 impl Parser<'_> {
     // The caller has consumed let mut NAME and a colon. List types are local
@@ -67,6 +67,37 @@ impl Parser<'_> {
         }
         let line = self.line();
         self.expect(path)?;
+        let arguments = self.update_arguments(method)?;
+        self.expect(";")?;
+        output.has_mutation = true;
+        output.emit(
+            line,
+            &format!("{indent}v_{name}.blasto_{method}({arguments});"),
+        );
+        Ok(true)
+    }
+
+    // Limit writes to statements. An ordinary variable or helper named
+    // try remains valid, including in an if condition.
+    pub(super) fn starts_guarded_update(&self) -> bool {
+        let mut probe = self.look_ahead();
+        probe.take("try") && probe.rest.starts_with(ident_start)
+    }
+
+    pub(super) fn guarded_update(&mut self) -> Parsed<String> {
+        self.expect("try")?;
+        let name = self.name()?;
+        let path = self.qualified_helper(name)?;
+        let method = &path[name.len() + 1..];
+        if !matches!(method, "push" | "set" | "remove") {
+            return self.error("use `if try` with a list's push, set or remove operation");
+        }
+        let arguments = self.update_arguments(method)?;
+        self.handles_failure = true;
+        Ok(format!("v_{name}.try_{method}({arguments}).is_ok()"))
+    }
+
+    fn update_arguments(&mut self, method: &str) -> Parsed<String> {
         self.expect("(")?;
         let mut arguments = self.expression(0)?;
         if method == "set" {
@@ -75,13 +106,7 @@ impl Parser<'_> {
             arguments.push_str(&self.expression(0)?);
         }
         self.expect(")")?;
-        self.expect(";")?;
-        output.has_mutation = true;
-        output.emit(
-            line,
-            &format!("{indent}v_{name}.blasto_{method}({arguments});"),
-        );
-        Ok(true)
+        Ok(arguments)
     }
 }
 
@@ -91,6 +116,44 @@ mod reader_limits {
     // Direct calls avoid OS-specific command line limits on large arguments.
     include!("../lists.rs.template");
     include!("../decode.rs.template");
+
+    #[test]
+    fn rejected_updates_preserve_items_and_utf8_budget() {
+        let mut list = BlastoList::new();
+        list.try_push("é".repeat(BLASTO_LIST_TEXT_LIMIT / 2 - 1))
+            .unwrap();
+        list.try_push("ab".to_owned()).unwrap();
+        assert_eq!(list.text_bytes, BLASTO_LIST_TEXT_LIMIT);
+
+        assert!(list.try_set(1, "茶".to_owned()).is_err());
+        assert!(list.try_set(2, String::new()).is_err());
+        assert!(list.try_remove(u32::MAX).is_err());
+        assert!(list.try_push("x".to_owned()).is_err());
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[1], "ab");
+        assert_eq!(list.text_bytes, BLASTO_LIST_TEXT_LIMIT);
+
+        list.try_set(1, "x".to_owned()).unwrap();
+        list.try_push("y".to_owned()).unwrap();
+        list.try_remove(0).unwrap();
+        assert_eq!(list.blasto_read(), ["x", "y"]);
+        assert_eq!(list.text_bytes, 2);
+    }
+
+    #[test]
+    fn removal_frees_one_item_at_capacity() {
+        let mut list = BlastoList::new();
+        for i in 0..1024 {
+            list.try_push(i).unwrap();
+        }
+        assert!(list.try_push(1024).is_err());
+        assert!(list.try_remove(1024).is_err());
+        assert_eq!(list.len(), 1024);
+        list.try_remove(0).unwrap();
+        list.try_push(1024).unwrap();
+        assert_eq!(list[0], 1);
+        assert_eq!(list[1023], 1024);
+    }
 
     #[test]
     fn input_limit_counts_all_utf8_bytes() {
@@ -136,6 +199,43 @@ fn main() { print(basket()) }"#,
         assert!(program.has_mutation);
         assert_eq!(program.declarations[2].calls, ["shop.add", "shop.push"]);
         assert_eq!(program.lines.len(), program.rust.lines().count());
+    }
+
+    #[test]
+    fn guarded_updates_track_arguments_and_leave_try_available_as_a_name() {
+        let program = translate_docs(
+            r#"fn try() -> bool !pure { true }
+fn shop.set() -> u32 !pure { 0 }
+fn main() {
+    let mut shop: [u32] = [];
+    let try = true;
+    if try { shop.push(1); }
+    if try() {} else if try shop.set(shop.set(), shop[0]) {} else {}
+}"#,
+        )
+        .unwrap();
+        assert!(program.has_mutation && program.handles_failure);
+        assert!(crate::replay::require_expression_scope(&program).is_err());
+        assert_eq!(program.declarations[2].calls, ["try", "shop.set"]);
+        assert_eq!(program.lines.len(), program.rust.lines().count());
+        assert_eq!(program.rust.matches("v_shop.try_set(").count(), 1);
+    }
+
+    #[test]
+    fn guarded_updates_require_a_failure_branch_and_cannot_hide_in_values() {
+        for statement in [
+            "if try cart.pop(0) {} else {}",
+            "if try cart.set(0) {} else {}",
+            "if try cart.remove(0) {}",
+            "if false {} else if try cart.push(1) {} else if true {}",
+            "if try cart.push(1); {} else {}",
+        ] {
+            let source = format!("fn main() {{ let mut cart: [u8] = []; {statement} }}");
+            assert!(translate(&source).is_err(), "{statement}");
+        }
+        let error = translate("fn main() { let result = if try cart.remove(0) { 1 } else { 0 }; }")
+            .unwrap_err();
+        assert!(error.message.contains("statement"));
     }
 
     #[test]

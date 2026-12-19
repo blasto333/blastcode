@@ -19,6 +19,7 @@ OUT = ROOT / "dist/sdk"
 EXAMPLES = (
     "hello.blasto", "tickets.blasto", "web.blasto", "gate.blasto",
     "eligibility.blasto", "discount.blasto", "cart.blasto",
+    "remove-item.blasto", "pantry.blasto",
     "repair/cart-reply.json", "repair/cart.tests", "repair/price.blasto", "repair/reply.json",
     "generation/quote.blasto", "generation/quote.tests", "generation/reply.json",
     "migration/add.php", "migration/typed.php", "migration/cart.php", "migration/cart.blasto",

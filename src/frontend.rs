@@ -1176,16 +1176,25 @@ impl<'a> Parser<'a> {
             None
         };
         let mut prefix = "";
-        let mut needs_else = false;
+        let mut needs_else = None;
         loop {
             let line = self.line();
             let conditional = self.take("if");
-            needs_else |= conditional && self.at_word("let");
             let header = if conditional {
                 if depth >= MAX_BLOCK_DEPTH {
                     return self.error("control flow may nest at most 32 levels");
                 }
-                format!("{prefix}if {}", self.condition(0)?)
+                let condition = if self.starts_guarded_update() {
+                    output.has_mutation = true;
+                    needs_else = Some("if try");
+                    self.guarded_update()?
+                } else {
+                    if self.at_word("let") {
+                        needs_else = Some("if let");
+                    }
+                    self.condition(0)?
+                };
+                format!("{prefix}if {condition}")
             } else {
                 "else".to_owned()
             };
@@ -1204,9 +1213,10 @@ impl<'a> Parser<'a> {
             output.emit(self.line(), &format!("{indent}}}"));
             self.expect("}")?;
             if !conditional || !self.take("else") {
-                if conditional && needs_else {
-                    return self
-                        .error("add a final `else` block to handle an unsuccessful `if let`");
+                if let (true, Some(guard)) = (conditional, needs_else) {
+                    return self.error(format!(
+                        "add a final `else` block to handle an unsuccessful `{guard}`"
+                    ));
                 }
                 return Ok(true);
             }
@@ -1358,6 +1368,9 @@ impl<'a> Parser<'a> {
             ));
         }
         if self.mode != Mode::Replacement && self.take("if") {
+            if self.starts_guarded_update() {
+                return self.error("write `if try` as a separate statement before using the list");
+            }
             let condition = self.condition(depth + 1)?;
             self.expect("{")?;
             let yes = self.expression(depth + 1)?;

@@ -199,7 +199,7 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
     if code.handles_failure {
         return Err(Failure::new(
             "scope",
-            "expression edits do not support files with if let or fail statements",
+            "expression edits do not support files with if let, if try or fail statements",
         ));
     }
     if code.reads_stdin {

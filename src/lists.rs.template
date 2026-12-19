@@ -57,11 +57,13 @@ fn blasto_list<T: BlastoItem, const N: usize>(items: [T; N]) -> [T; N] {
     items
 }
 
-#[track_caller]
-fn blasto_index(len: usize, index: u32) -> usize {
-    let index = usize::try_from(index).expect("list index out of bounds");
-    assert!(index < len, "list index out of bounds");
-    index
+const BLASTO_INDEX_ERROR: &str = "list index out of bounds";
+
+fn blasto_index(len: usize, index: u32) -> Result<usize, &'static str> {
+    usize::try_from(index)
+        .ok()
+        .filter(|&i| i < len)
+        .ok_or(BLASTO_INDEX_ERROR)
 }
 
 fn blasto_try_at<T: BlastoItem>(items: &[T], index: u32) -> Option<T> {
@@ -70,7 +72,7 @@ fn blasto_try_at<T: BlastoItem>(items: &[T], index: u32) -> Option<T> {
 
 #[track_caller]
 fn blasto_at<T: BlastoItem>(items: &[T], index: u32) -> T {
-    blasto_try_at(items, index).expect("list index out of bounds")
+    blasto_try_at(items, index).expect(BLASTO_INDEX_ERROR)
 }
 
 const BLASTO_LIST_TEXT_LIMIT: usize = 1024 * 1024;
@@ -135,16 +137,26 @@ impl<T: BlastoItem> BlastoList<T> {
         blasto_require(self.try_push(value));
     }
 
+    fn try_set(&mut self, index: u32, value: T) -> Result<(), &'static str> {
+        let i = blasto_index(self.items.len(), index)?;
+        self.text_bytes = self.updated_bytes(self.items[i].blasto_bytes(), &value)?;
+        self.items[i] = value;
+        Ok(())
+    }
+
     #[track_caller]
     fn blasto_set(&mut self, index: u32, value: T) {
-        let i = blasto_index(self.items.len(), index);
-        self.text_bytes = blasto_require(self.updated_bytes(self.items[i].blasto_bytes(), &value));
-        self.items[i] = value;
+        blasto_require(self.try_set(index, value));
+    }
+
+    fn try_remove(&mut self, index: u32) -> Result<(), &'static str> {
+        let i = blasto_index(self.items.len(), index)?;
+        self.text_bytes -= self.items.remove(i).blasto_bytes();
+        Ok(())
     }
 
     #[track_caller]
     fn blasto_remove(&mut self, index: u32) {
-        let i = blasto_index(self.items.len(), index);
-        self.text_bytes -= self.items.remove(i).blasto_bytes();
+        blasto_require(self.try_remove(index));
     }
 }

@@ -68,6 +68,12 @@ for (const reply of ["", " --reply examples/repair/cart-reply.json"]) {
 for (const [, file] of (asset("llms.txt") + full).matchAll(/\]\(https:\/\/blasto\.dev\/([^)]+)\)/g)) {
   if (file.startsWith("#")) {
     assert.ok(asset("index.html").includes('id="' + file.slice(1) + '"'), file);
+  } else if (file.startsWith("docs/#")) {
+    // Section links point into the rendered guide, not to files on disk.
+    const headings = full.matchAll(/^#{1,4} (.+)$/gm);
+    assert.ok(Array.from(headings, ([, label]) =>
+      label.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-")
+    ).includes(file.slice("docs/#".length)), file);
   } else {
     assert.ok(asset(file.endsWith("/") ? file + "index.html" : file).length > 0, file);
   }
@@ -148,6 +154,7 @@ try {
   assert.ok(programs.some(([, code]) => code === read("examples/reload.blasto")), "Keep the JSON reader example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/menu.blasto")), "Keep the menu guide in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/first-item.blasto")), "Keep the damaged list example in sync");
+  assert.ok(programs.some(([, code]) => code === read("examples/remove-item.blasto")), "Keep the failed edit example in sync");
   const checkList = ["run", join(root, "examples/check-list.blasto"), "--save-as", "checked.json"];
   const broken = spawnSync(compiler, checkList, { ...options, input: "[" });
   assert.equal(broken.status, 1);

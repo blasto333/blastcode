@@ -88,6 +88,8 @@ With the latest source after 0.4.0, [two menu items](https://github.com/blasto33
 
 **Latest source after 0.4.0 only.** Run `target/release/blasto examples/groceries.blasto`. [Handle a damaged list](https://github.com/blasto333/blasto/blob/main/examples/first-item.blasto) with `if let`. The same check lets a [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) handle a missing item. [Reopen a saved list](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) with `json.decode`, [read a file](https://blasto.dev/docs/cli.md) with `@stdin` or start an empty [shopping list](https://github.com/blasto333/blasto/blob/main/examples/groceries.blasto). Add two cartons of milk, check off the second and remove the first. The program prints `true` because the remaining carton is checked off.
 
+In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [Try to remove a second item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit) when there is only one. The program explains why it couldn’t do that and shows the unchanged list.
+
 ## Before generating code
 
 - Check `blasto --version`. Version 0.3.0 or later supports `test`, `doc`, `@GET`, `serve`, `import php`, `generate`, `replay` and `fix`.
