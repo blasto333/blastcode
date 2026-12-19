@@ -1,0 +1,870 @@
+{
+  "model": "qwen2.5-coder-1.5b-instruct",
+  "runs": {
+    "read-public": {
+      "suite_sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 1,
+        "loops": 3,
+        "words": 1
+      },
+      "success": 7,
+      "prompt_tokens": 84354,
+      "completion_tokens": 154,
+      "correct_ids": [
+        "berries",
+        "pool",
+        "scorecard",
+        "race",
+        "savings",
+        "kites",
+        "photos"
+      ],
+      "unfinished_ids": []
+    },
+    "read-guide": {
+      "suite_sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 2,
+        "helpers": 0,
+        "loops": 2,
+        "words": 2
+      },
+      "success": 6,
+      "prompt_tokens": 9858,
+      "completion_tokens": 174,
+      "correct_ids": [
+        "postcard",
+        "berries",
+        "pool",
+        "scorecard",
+        "savings",
+        "kites"
+      ],
+      "unfinished_ids": []
+    },
+    "read-named": {
+      "suite_sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 3,
+        "helpers": 3,
+        "loops": 3,
+        "words": 2
+      },
+      "success": 11,
+      "prompt_tokens": 9062,
+      "completion_tokens": 155,
+      "correct_ids": [
+        "postcard",
+        "berries",
+        "pool",
+        "cinema",
+        "scorecard",
+        "race",
+        "relay",
+        "concert",
+        "savings",
+        "kites",
+        "mail"
+      ],
+      "unfinished_ids": []
+    },
+    "read-adapter": {
+      "suite_sha256": "c205d36ee69027ed7c2cb7454bbb9c06cbc49baf1f94461ae531e1ac50c55e56",
+      "context_sha256": "578ff02fe3958307c95409c75265f977f99ef90011d1394f353b19199ac9472d",
+      "total": 32,
+      "correct_by_group": {
+        "choices": 3,
+        "helpers": 2,
+        "loops": 3,
+        "words": 2
+      },
+      "success": 10,
+      "prompt_tokens": 9062,
+      "completion_tokens": 160,
+      "correct_ids": [
+        "postcard",
+        "berries",
+        "pool",
+        "cinema",
+        "scorecard",
+        "race",
+        "relay",
+        "savings",
+        "kites",
+        "mail"
+      ],
+      "unfinished_ids": []
+    },
+    "write-public": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 13,
+      "cases": 160,
+      "passed": 60,
+      "success": 12,
+      "signature_pass": 12,
+      "checked_pass": 12,
+      "prompt_tokens": 84017,
+      "completion_tokens": 2766,
+      "correct_ids": [
+        "boarding",
+        "locker",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "receipt",
+        "bottles"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "boarding",
+        "locker",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "receipt",
+        "bottles"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "inventory",
+        "diet",
+        "notes"
+      ],
+      "params_match": 13,
+      "inline_tests_present": 4,
+      "inline_tests_passed": 4,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 4,
+        "labels": 0,
+        "lines": 2
+      },
+      "review_failures": {},
+      "complete": 12
+    },
+    "write-short": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 32,
+      "compiled": 17,
+      "cases": 160,
+      "passed": 75,
+      "success": 15,
+      "signature_pass": 15,
+      "checked_pass": 15,
+      "prompt_tokens": 21937,
+      "completion_tokens": 1810,
+      "correct_ids": [
+        "locker",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "boarding",
+        "locker",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 17,
+      "inline_tests_present": 6,
+      "inline_tests_passed": 6,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 6,
+        "labels": 0,
+        "lines": 3
+      },
+      "review_failures": {},
+      "complete": 15
+    },
+    "write-cards": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 19,
+      "cases": 160,
+      "passed": 80,
+      "success": 16,
+      "signature_pass": 16,
+      "checked_pass": 16,
+      "prompt_tokens": 13713,
+      "completion_tokens": 1493,
+      "correct_ids": [
+        "locker",
+        "timetable",
+        "inventory",
+        "nickname",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "compiled_ids": [
+        "jersey",
+        "postcard",
+        "boarding",
+        "locker",
+        "timetable",
+        "inventory",
+        "nickname",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 19,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 6,
+        "labels": 0,
+        "lines": 4
+      },
+      "review_failures": {},
+      "complete": 16
+    },
+    "write-adapter": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 10,
+      "cases": 160,
+      "passed": 40,
+      "success": 8,
+      "signature_pass": 8,
+      "checked_pass": 8,
+      "prompt_tokens": 13713,
+      "completion_tokens": 1285,
+      "correct_ids": [
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "bowling",
+        "tiles"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "proof",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "bowling",
+        "tiles"
+      ],
+      "edited_ids": [],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 10,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 5,
+        "helpers": 1,
+        "labels": 0,
+        "lines": 2
+      },
+      "review_failures": {},
+      "complete": 8
+    },
+    "write-public-after": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "b4696e9347f9c8fc986dd538cd27ae210d3f94bf05de9c7fe70c4e6e42e98bdf",
+      "total": 32,
+      "compiled": 19,
+      "cases": 160,
+      "passed": 75,
+      "success": 15,
+      "signature_pass": 15,
+      "checked_pass": 15,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "boarding",
+        "locker",
+        "proof",
+        "parcelnote",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "receipt",
+        "bottles"
+      ],
+      "compiled_ids": [
+        "parcel",
+        "track",
+        "postcard",
+        "folder",
+        "boarding",
+        "locker",
+        "proof",
+        "parcelnote",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "receipt",
+        "bottles"
+      ],
+      "edited_ids": [
+        "parcel",
+        "track",
+        "folder",
+        "proof",
+        "parcelnote",
+        "pictures"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [
+        "inventory",
+        "diet",
+        "notes"
+      ],
+      "params_match": 19,
+      "inline_tests_present": 4,
+      "inline_tests_passed": 4,
+      "correct_by_group": {
+        "decisions": 7,
+        "helpers": 4,
+        "labels": 0,
+        "lines": 4
+      },
+      "review_failures": {},
+      "complete": 15
+    },
+    "write-short-after": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "db86e97aa35c12d151af777ae125b5ca65784bea45fc71f93d00161fb8c47412",
+      "total": 32,
+      "compiled": 23,
+      "cases": 160,
+      "passed": 90,
+      "success": 18,
+      "signature_pass": 18,
+      "checked_pass": 18,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "locker",
+        "proof",
+        "parcelnote",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "compiled_ids": [
+        "parcel",
+        "track",
+        "postcard",
+        "folder",
+        "boarding",
+        "locker",
+        "proof",
+        "parcelnote",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "edited_ids": [
+        "parcel",
+        "track",
+        "folder",
+        "proof",
+        "parcelnote",
+        "pictures"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 23,
+      "inline_tests_present": 6,
+      "inline_tests_passed": 6,
+      "correct_by_group": {
+        "decisions": 7,
+        "helpers": 6,
+        "labels": 0,
+        "lines": 5
+      },
+      "review_failures": {},
+      "complete": 18
+    },
+    "write-cards-after": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 26,
+      "cases": 160,
+      "passed": 104,
+      "success": 20,
+      "signature_pass": 20,
+      "checked_pass": 20,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "track",
+        "folder",
+        "locker",
+        "proof",
+        "timetable",
+        "inventory",
+        "nickname",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "compiled_ids": [
+        "parcel",
+        "jersey",
+        "track",
+        "postcard",
+        "folder",
+        "boarding",
+        "locker",
+        "proof",
+        "parcelnote",
+        "timetable",
+        "inventory",
+        "nickname",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "coupons",
+        "bowling",
+        "diet",
+        "tiles",
+        "rides",
+        "bowls",
+        "receipt",
+        "bottles",
+        "rain"
+      ],
+      "edited_ids": [
+        "parcel",
+        "track",
+        "folder",
+        "proof",
+        "parcelnote",
+        "pictures",
+        "diet"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 26,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 7,
+        "helpers": 6,
+        "labels": 2,
+        "lines": 5
+      },
+      "review_failures": {},
+      "complete": 20
+    },
+    "write-adapter-after": {
+      "suite_sha256": "af1f439badfd52f1c63128da032cca9ab0791786d4ef41d639e2457c79456eea",
+      "context_sha256": "a2cad7ddec7c4f95fbb8fa3c3cd7f3ac06cde4b5359bb9643bb5ede0dc0ee36c",
+      "total": 32,
+      "compiled": 15,
+      "cases": 160,
+      "passed": 60,
+      "success": 12,
+      "signature_pass": 12,
+      "checked_pass": 12,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "correct_ids": [
+        "folder",
+        "supper",
+        "locker",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "bowling",
+        "tiles"
+      ],
+      "compiled_ids": [
+        "postcard",
+        "folder",
+        "boarding",
+        "supper",
+        "locker",
+        "proof",
+        "timetable",
+        "inventory",
+        "library",
+        "trail",
+        "laundry",
+        "cinema",
+        "pictures",
+        "bowling",
+        "tiles"
+      ],
+      "edited_ids": [
+        "folder",
+        "boarding",
+        "supper",
+        "locker",
+        "pictures"
+      ],
+      "target_disagreements": [],
+      "unfinished_ids": [],
+      "params_match": 15,
+      "inline_tests_present": 0,
+      "inline_tests_passed": 0,
+      "correct_by_group": {
+        "decisions": 6,
+        "helpers": 1,
+        "labels": 1,
+        "lines": 4
+      },
+      "review_failures": {},
+      "complete": 12
+    }
+  },
+  "changes": {
+    "read-public to read-guide": {
+      "gained": [
+        "postcard"
+      ],
+      "lost": [
+        "photos",
+        "race"
+      ]
+    },
+    "read-guide to read-named": {
+      "gained": [
+        "cinema",
+        "concert",
+        "mail",
+        "race",
+        "relay"
+      ],
+      "lost": []
+    },
+    "read-named to read-adapter": {
+      "gained": [],
+      "lost": [
+        "concert"
+      ]
+    },
+    "write-public to write-short": {
+      "gained": [
+        "bowls",
+        "inventory",
+        "rain",
+        "timetable"
+      ],
+      "lost": [
+        "boarding"
+      ],
+      "newly_compiled": [
+        "bowls",
+        "inventory",
+        "rain",
+        "timetable"
+      ],
+      "stopped_compiling": []
+    },
+    "write-short to write-cards": {
+      "gained": [
+        "nickname"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "jersey",
+        "nickname"
+      ],
+      "stopped_compiling": []
+    },
+    "write-cards to write-adapter": {
+      "gained": [],
+      "lost": [
+        "bottles",
+        "bowls",
+        "coupons",
+        "locker",
+        "nickname",
+        "rain",
+        "receipt",
+        "rides"
+      ],
+      "newly_compiled": [
+        "proof"
+      ],
+      "stopped_compiling": [
+        "boarding",
+        "bottles",
+        "bowls",
+        "coupons",
+        "jersey",
+        "locker",
+        "nickname",
+        "rain",
+        "receipt",
+        "rides"
+      ]
+    },
+    "write-public-after to write-short-after": {
+      "gained": [
+        "bowls",
+        "inventory",
+        "rain",
+        "timetable"
+      ],
+      "lost": [
+        "boarding"
+      ],
+      "newly_compiled": [
+        "bowls",
+        "inventory",
+        "rain",
+        "timetable"
+      ],
+      "stopped_compiling": []
+    },
+    "write-short-after to write-cards-after": {
+      "gained": [
+        "folder",
+        "nickname",
+        "track"
+      ],
+      "lost": [
+        "parcelnote"
+      ],
+      "newly_compiled": [
+        "diet",
+        "jersey",
+        "nickname"
+      ],
+      "stopped_compiling": []
+    },
+    "write-cards-after to write-adapter-after": {
+      "gained": [
+        "supper"
+      ],
+      "lost": [
+        "bottles",
+        "bowls",
+        "coupons",
+        "nickname",
+        "proof",
+        "rain",
+        "receipt",
+        "rides",
+        "track"
+      ],
+      "newly_compiled": [
+        "supper"
+      ],
+      "stopped_compiling": [
+        "bottles",
+        "bowls",
+        "coupons",
+        "diet",
+        "jersey",
+        "nickname",
+        "parcel",
+        "parcelnote",
+        "rain",
+        "receipt",
+        "rides",
+        "track"
+      ]
+    },
+    "write-public to write-public-after": {
+      "gained": [
+        "parcelnote",
+        "pictures",
+        "proof"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "folder",
+        "parcel",
+        "parcelnote",
+        "pictures",
+        "proof",
+        "track"
+      ],
+      "stopped_compiling": []
+    },
+    "write-short to write-short-after": {
+      "gained": [
+        "parcelnote",
+        "pictures",
+        "proof"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "folder",
+        "parcel",
+        "parcelnote",
+        "pictures",
+        "proof",
+        "track"
+      ],
+      "stopped_compiling": []
+    },
+    "write-cards to write-cards-after": {
+      "gained": [
+        "folder",
+        "pictures",
+        "proof",
+        "track"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "diet",
+        "folder",
+        "parcel",
+        "parcelnote",
+        "pictures",
+        "proof",
+        "track"
+      ],
+      "stopped_compiling": []
+    },
+    "write-adapter to write-adapter-after": {
+      "gained": [
+        "folder",
+        "locker",
+        "pictures",
+        "supper"
+      ],
+      "lost": [],
+      "newly_compiled": [
+        "boarding",
+        "folder",
+        "locker",
+        "pictures",
+        "supper"
+      ],
+      "stopped_compiling": []
+    }
+  }
+}

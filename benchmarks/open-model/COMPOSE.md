@@ -41,6 +41,8 @@ The reading guide with named inputs gained five predictions and lost none. That 
 
 Six replies put two `print` calls on separate lines without a semicolon. On these six, the [previous compiler](https://github.com/blasto333/blasto/tree/e6bd68ede37672dd75f16d9b66e050c8d1e3e4c9) gave no edits. The [development preview](../../docs/ERROR_HELP.md#missing-semicolon) suggested checked copies for five, including some that needed a text function too. Each passed all five cases on both targets. The remaining answer used an unsupported `to_lowercase` method. The compiler withheld that edit. These examples motivated the change. They do not count as new evidence that it generalizes.
 
+We then [checked the same compiler on new requests](CARDS.md). That study includes eight new programs that print two lines.
+
 ## Check the evidence offline
 
 The following commands rebuild the report using Python 3.12 from the repository root. They check the saved prompts and scores without calling a model or executing replies. The archive cannot independently prove the identity of the model or the execution results.

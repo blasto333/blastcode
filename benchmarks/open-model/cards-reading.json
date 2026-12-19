@@ -1,0 +1,306 @@
+[
+  {
+    "id": "banner",
+    "source": "fn main(team: str, wins: u32) {\n    let cheer = text.upper(team);\n    print(\"GO \", cheer, \" x\", wins, \"!\")\n}\n",
+    "args": [
+      "Falcons",
+      "3"
+    ],
+    "expected": "GO FALCONS x3!",
+    "group": "words"
+  },
+  {
+    "id": "tower",
+    "source": "fn main(word: str) {\n    let end = text.slice(word, 3, 4);\n    print(text.upper(end))\n}\n",
+    "args": [
+      "sunrise"
+    ],
+    "expected": "RISE",
+    "group": "words"
+  },
+  {
+    "id": "stickers",
+    "source": "fn main(label: str, color: str) {\n    print(text.replace(label, \"red\", color))\n}\n",
+    "args": [
+      "red fox red",
+      "blue"
+    ],
+    "expected": "blue fox blue",
+    "group": "words"
+  },
+  {
+    "id": "song",
+    "source": "fn main(sound: str) {\n    let beat = text.repeat(sound, 3);\n    print(beat, \"!\")\n}\n",
+    "args": [
+      "ha"
+    ],
+    "expected": "hahaha!",
+    "group": "words"
+  },
+  {
+    "id": "postcard",
+    "source": "fn main(sender: str, town: str) {\n    print(\"To \", town);\n    print(\"From \", sender)\n}\n",
+    "args": [
+      "Lena",
+      "Cedar Bay"
+    ],
+    "expected": "To Cedar Bay\nFrom Lena",
+    "group": "words"
+  },
+  {
+    "id": "berries",
+    "source": "fn main(fruit: str) {\n    let mut basket: [str] = text.split(fruit, \",\");\n    print(basket[1]);\n    print(len(basket))\n}\n",
+    "args": [
+      "plum,pear,kiwi"
+    ],
+    "expected": "pear\n3",
+    "group": "words"
+  },
+  {
+    "id": "track",
+    "source": "fn main(title: str) {\n    let file = text.replace(text.lower(title), \" \", \"_\");\n    print(file);\n    print(title)\n}\n",
+    "args": [
+      "Day Trip"
+    ],
+    "expected": "day_trip\nDay Trip",
+    "group": "words"
+  },
+  {
+    "id": "badge",
+    "source": "fn main(first: str, last: str) {\n    let tag = text.join([text.slice(first, 0, 2), text.slice(last, 0, 2)]);\n    print(tag);\n    print(text.chars(tag))\n}\n",
+    "args": [
+      "Milo",
+      "Moon"
+    ],
+    "expected": "MiMo\n4",
+    "group": "words"
+  },
+  {
+    "id": "pool",
+    "source": "fn main(height: u32, limit: u32) {\n    if height < limit {\n        print(\"Too short\")\n    } else {\n        print(\"Welcome\")\n    }\n}\n",
+    "args": [
+      "120",
+      "120"
+    ],
+    "expected": "Welcome",
+    "group": "choices"
+  },
+  {
+    "id": "laundry",
+    "source": "fn main(socks: u32) {\n    let paired = socks % 2 == 0;\n    print(if paired { \"All paired\" } else { \"One sock left\" })\n}\n",
+    "args": [
+      "13"
+    ],
+    "expected": "One sock left",
+    "group": "choices"
+  },
+  {
+    "id": "delivery",
+    "source": "fn main(ride: str, blocks: u32) {\n    if ride == \"bus\" {\n        print(\"Wait here\")\n    } else if ride == \"bike\" && blocks > 5 {\n        print(\"Ride\")\n    } else {\n        print(\"Walk\")\n    }\n}\n",
+    "args": [
+      "bike",
+      "5"
+    ],
+    "expected": "Walk",
+    "group": "choices"
+  },
+  {
+    "id": "trail",
+    "source": "fn main(stop: u32) {\n    let places = [\"Pond\", \"Hill\", \"Barn\", \"Mill\"];\n    if let place = places[stop] {\n        print(place)\n    } else {\n        print(\"End of trail\")\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "End of trail",
+    "group": "choices"
+  },
+  {
+    "id": "cinema",
+    "source": "fn main(age: u32, tickets: u32) {\n    let child = age < 12;\n    let price = if child { 4 } else { 7 };\n    print(if child { \"Child\" } else { \"Adult\" });\n    print(tickets * price)\n}\n",
+    "args": [
+      "11",
+      "2"
+    ],
+    "expected": "Child\n8",
+    "group": "choices"
+  },
+  {
+    "id": "closet",
+    "source": "fn main(item: str) {\n    let exact = text.contains(item, \"rain\");\n    print(exact);\n    if text.contains(text.lower(item), \"rain\") {\n        print(\"Wear it\")\n    } else {\n        print(\"Leave it\")\n    }\n}\n",
+    "args": [
+      "Raincoat"
+    ],
+    "expected": "false\nWear it",
+    "group": "choices"
+  },
+  {
+    "id": "jars",
+    "source": "fn main(jars: u32, lids: u32) {\n    if jars >= lids {\n        print(\"Enough jars\")\n    } else {\n        print(\"Need \", lids - jars, \" more\")\n    }\n    print(jars == lids)\n}\n",
+    "args": [
+      "6",
+      "9"
+    ],
+    "expected": "Need 3 more\nfalse",
+    "group": "choices"
+  },
+  {
+    "id": "scorecard",
+    "source": "fn main(score: str, bonus: u32) {\n    if let points = u32(score) {\n        print(points);\n        let total = points + bonus;\n        print(if total >= 10 { \"Goal met\" } else { \"Keep going\" })\n    } else {\n        print(\"Check score\")\n    }\n}\n",
+    "args": [
+      "008",
+      "2"
+    ],
+    "expected": "8\nGoal met",
+    "group": "choices"
+  },
+  {
+    "id": "garden",
+    "source": "fn border(width: u32, length: u32) -> u32 {\n    (width + length) * 2\n}\n\nfn main(width: u32, length: u32) {\n    let fence = border(width, length);\n    print(fence + 3)\n}\n",
+    "args": [
+      "3",
+      "5"
+    ],
+    "expected": "19",
+    "group": "helpers"
+  },
+  {
+    "id": "nickname",
+    "source": "fn nickname(name: str) -> str {\n    text.join([text.lower(name), \"my\"])\n}\n\nfn main(name: str) {\n    print(\"[\", nickname(name), \"]\")\n}\n",
+    "args": [
+      "Tom"
+    ],
+    "expected": "[tommy]",
+    "group": "helpers"
+  },
+  {
+    "id": "race",
+    "source": "fn gap(red: u32, blue: u32) -> u32 {\n    if red > blue { red - blue } else { blue - red }\n}\n\nfn main(red: u32, blue: u32) {\n    print(gap(red, blue), \" seconds\")\n}\n",
+    "args": [
+      "9",
+      "12"
+    ],
+    "expected": "3 seconds",
+    "group": "helpers"
+  },
+  {
+    "id": "shelves",
+    "source": "fn row(books: u32) -> u32 {\n    books + 1\n}\n\nfn shelf(books: u32) -> u32 {\n    row(books) * 4\n}\n\nfn main(books: u32) {\n    print(shelf(books))\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "24",
+    "group": "helpers"
+  },
+  {
+    "id": "relay",
+    "source": "fn order(first: str, next: str) -> str {\n    text.join([first, \" then \", next])\n}\n\nfn main(red: str, blue: str) {\n    print(order(blue, red));\n    print(order(red, blue))\n}\n",
+    "args": [
+      "Bea",
+      "Omar"
+    ],
+    "expected": "Omar then Bea\nBea then Omar",
+    "group": "helpers"
+  },
+  {
+    "id": "packing",
+    "source": "fn full(count: u32, size: u32) -> u32 {\n    count / size\n}\n\nfn main(toys: u32, size: u32) {\n    let boxes = full(toys, size);\n    print(boxes, \" boxes\");\n    print(toys - boxes * size, \" spare\")\n}\n",
+    "args": [
+      "17",
+      "5"
+    ],
+    "expected": "3 boxes\n2 spare",
+    "group": "helpers"
+  },
+  {
+    "id": "concert",
+    "source": "fn free(tickets: u32) -> bool {\n    tickets >= 5\n}\n\nfn main(tickets: u32) {\n    print(free(tickets));\n    print(free(tickets + 1))\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "false\ntrue",
+    "group": "helpers"
+  },
+  {
+    "id": "podium",
+    "source": "fn place(names: [str], rank: u32) -> str !pure {\n    names[rank - 1]\n}\n\nfn main(name: str, rank: u32) {\n    let runners = [\"Nia\", name, \"Paz\"];\n    print(\"1. \", place(runners, 1));\n    print(rank, \". \", place(runners, rank))\n}\n",
+    "args": [
+      "Ari",
+      "2"
+    ],
+    "expected": "1. Nia\n2. Ari",
+    "group": "helpers"
+  },
+  {
+    "id": "savings",
+    "source": "fn main(days: u32) {\n    let mut coins = 0;\n    for day in 1..=days {\n        coins = coins + day;\n    }\n    print(coins, \" coins\")\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "10 coins",
+    "group": "loops"
+  },
+  {
+    "id": "bus",
+    "source": "fn main(stop: u32) {\n    let mut riders = 2;\n    for group in [3, stop, 0, 5] {\n        if group == 0 {\n            break;\n        }\n        riders = riders + group;\n    }\n    print(riders)\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "9",
+    "group": "loops"
+  },
+  {
+    "id": "piles",
+    "source": "fn main(start: u32) {\n    let mut pile = start;\n    while pile < 10 {\n        pile = pile * 2;\n    }\n    print(pile)\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "12",
+    "group": "loops"
+  },
+  {
+    "id": "kites",
+    "source": "fn main(color: str) {\n    let mut count = 0;\n    for kite in [\"blue\", \"green\", \"Blue\", color] {\n        if kite == color {\n            count = count + 1;\n        }\n    }\n    print(count, \" match\")\n}\n",
+    "args": [
+      "blue"
+    ],
+    "expected": "2 match",
+    "group": "loops"
+  },
+  {
+    "id": "photos",
+    "source": "fn main(start: u32, end: u32) {\n    for number in start..end {\n        print(\"Photo \", number);\n    }\n}\n",
+    "args": [
+      "2",
+      "4"
+    ],
+    "expected": "Photo 2\nPhoto 3",
+    "group": "loops"
+  },
+  {
+    "id": "market",
+    "source": "fn main(limit: u32) {\n    let mut items = 0;\n    let mut spent = 0;\n    for price in [3, 8, 5, 6] {\n        if price > limit {\n            continue;\n        }\n        items = items + 1;\n        spent = spent + price;\n    }\n    print(items, \" items\");\n    print(spent, \" spent\")\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "2 items\n8 spent",
+    "group": "loops"
+  },
+  {
+    "id": "mail",
+    "source": "fn main(skip: str) {\n    let names = [\"Jo\", \"Kai\", \"Luz\"];\n    for i in 0..len(names) {\n        if names[i] != skip {\n            print(names[i])\n        }\n    }\n}\n",
+    "args": [
+      "Kai"
+    ],
+    "expected": "Jo\nLuz",
+    "group": "loops"
+  },
+  {
+    "id": "steps",
+    "source": "fn main(distance: u32, jump: u32) {\n    let mut left = distance;\n    let mut jumps = 0;\n    while left >= jump && jump > 0 {\n        left = left - jump;\n        jumps = jumps + 1;\n    }\n    print(jumps, \" jumps\");\n    print(left, \" steps left\")\n}\n",
+    "args": [
+      "8",
+      "3"
+    ],
+    "expected": "2 jumps\n2 steps left",
+    "group": "loops"
+  }
+]

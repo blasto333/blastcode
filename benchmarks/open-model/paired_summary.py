@@ -58,6 +58,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
     else:
         rows = report
         metrics = ("compiled", "cases", "passed", "success", "signature_pass", "checked_pass")
+    detailed = study in ("mixed", "header", "compose", "cards")
     edited, unfinished = [], []
     before = json.loads((root / f"{original}.json").read_bytes()) if original else None
     for index, (task, row) in enumerate(zip(tasks, rows, strict=True)):
@@ -73,7 +74,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         require(task["id"] == row["id"] == reply["id"] and reply["prompt_sha256"] == sha(question.encode()), path)
         require(all(reply[k] == result[k] for k in ("suite_sha256", "context_sha256")), path)
         require(all(reply["usage"][k] == row[k] and type(row[k]) is int and row[k] >= 0 for k in TOKENS), path)
-        if study in ("mixed", "header", "compose"):
+        if detailed:
             require(reply["finish"] in ("stop", "length"), path)
             require(row["completion_tokens"] <= (64 if reading else 384), path)
             if not reading:
@@ -86,12 +87,28 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
                         require(type(row.get("declares_helper")) is bool, path)
             if reply["finish"] != "stop":
                 unfinished.append(task["id"])
+        if study == "cards":
+            # The generator has one text-only turn. Copies may only add byte edits.
+            fields = {"id", "model", "prompt_sha256", "context_sha256", "suite_sha256", "usage", "finish", "text"}
+            require(reply.keys() - {"seconds", "compiler_edits"} == fields, path)
+            require(reply["usage"].get("total_tokens") == sum(row[k] for k in TOKENS), path)
+            if not reading:
+                require(all(type(row[k]) is bool for k in ("success", "signature_pass", "checked_pass")), path)
+                require(row.get("needs_source_review", False) is bool(task.get("helper") or task.get("loop")), path)
+                require(not row.get("case_status_disagreement") or row["passed"] < row["cases"], path)
+                require(row["compiled"] or "inline_tests" not in row, path)
         if original:
             # Only the text and the exact byte edits may change. No second completion.
             first = json.loads((root / original / path.name).read_bytes())
             if "compiler_edits" in reply:
                 edits = reply["compiler_edits"]
                 code = score.source(first["text"])
+                if study == "cards":
+                    require(isinstance(edits, list) and 1 <= len(edits) <= 8, path)
+                    for edit in edits:
+                        require(edit.keys() == {"start", "end", "replace"}
+                                and type(edit["start"]) is int and type(edit["end"]) is int
+                                and isinstance(edit["replace"], str), path)
                 fixed = correct.apply_edits(code, edits)
                 require(edits and fixed != code, path)
                 first.update(text=fixed, compiler_edits=edits)
@@ -107,7 +124,7 @@ def summarize(root, name, context, models, original=None, *, study="paired", quo
         result["compiled_ids"] = [r["id"] for r in rows if r["compiled"]]
         result["edited_ids"] = edited
         result["target_disagreements"] = [r["id"] for r in rows if r.get("case_status_disagreement")]
-    if study in ("mixed", "header", "compose") and (not reading or reading_details):
+    if detailed and (not reading or reading_details):
         result["unfinished_ids"] = unfinished
     return result
 

@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Check four writing examples and split the reading comparison
+
+We [checked 32 new programs and 32 new writing requests](benchmarks/open-model/CARDS.md). The public guide led to seven exact predictions. The shorter reading guide alone led to six. Naming the inputs as well raised that to eleven. Qwen often got the wrong number even when it chose the right words. Run trusted code to check predictions.
+
+The [experimental writing guide](https://blasto.dev/llms-examples.txt) gave 16 complete first answers and 20 after compiler suggestions. We checked all 128 original writing answers and 24 edited copies before execution. Linux and WASI agreed on all input pass or fail decisions. We also inspected [16 distinct passing helper answers](benchmarks/open-model/cards-review.json). Applying the frozen text adapter to the same prompts reduced the counts to ten predictions and twelve programs after suggestions. Keep the CLI defaults unchanged.
+
+The new semicolon suggestion helped two out of three new replies where it fired. One copy still repeated the pier number. In the [earlier text study](benchmarks/open-model/COMPOSE.md), replaying the whole compiler pass on known examples brought the public, short, text and adapted setups to 5, 11, 12 and 10 out of 16. Those totals include the examples that motivated the suggestion. Keep them separate from the new scores.
+
 ## Check writing and reading with the same text adapter
 
 We [tested 16 new text requests and 16 reading programs](benchmarks/open-model/COMPOSE.md). The text guide with LoRA solved seven writing tasks, up from five without it. One flower card lost a line break. Both setups got the same 11 reading answers right with the reading guide and named inputs. Keep LoRA optional. We checked all 96 reference inputs on Linux and WASI, reviewed the 64 writing answers before running them and replayed the full study from 112 saved replies.

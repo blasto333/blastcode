@@ -323,6 +323,17 @@ try {
   const readingExamples = [...asset("llms-read.txt").matchAll(/^Example:\n(fn main\([\s\S]*?\n}\n)([\s\S]*?)Output:\n([\s\S]*?\n)\n/gm)];
   assert.equal(readingExamples.length, 2);
   const checks = textExamples.map(([, code], i) => [code, ...textInputs[i]]);
+  const experimentalGuide = asset("llms-examples.txt");
+  assert.equal(experimentalGuide, read("benchmarks/open-model/contexts/cards.txt"));
+  const promptExamples = [...experimentalGuide.matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
+  assert.equal(promptExamples.length, 4);
+  for (const [index, args, expected] of [
+    [0, [" Cafe ", "ab"], "Cafe #AB\n"],
+    [1, ["MINT", "2"], "Name mint\nCount 2\n"],
+    [2, ["2"], "Closed\n"],
+    [2, ["3"], "Open\n"],
+    [3, ["Trees", "3"], "Trees 60\n"],
+  ]) checks.push([promptExamples[index][1], args, expected]);
   for (const [, code, inputs, expected] of readingExamples) {
     const args = inputs.trim().split("\n").map(line => String(JSON.parse(line.split(" = ")[1])));
     checks.push([code, args, expected]);

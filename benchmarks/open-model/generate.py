@@ -57,6 +57,7 @@ def main():
     group.add_argument("--read", action="store_true", help="Predict the output of the reading tasks")
     parser.add_argument("--bind", action="store_true", help="Label each argument with its parameter")
     parser.add_argument("--trace", action="store_true", help="Request a short execution table and output")
+    parser.add_argument("--cards", action="store_true", help="Use the short examples study")
     parser.add_argument("--compose", action="store_true", help="Use the recent two-input text and reading study")
     parser.add_argument("--mixed", action="store_true", help="Use the mixed reading or writing tasks")
     parser.add_argument("--labels", action="store_true", help="Use the label and decision tasks")
@@ -121,12 +122,13 @@ def main():
                 or args.paired or args.text or args.transfer or args.printing or args.spacing or args.labels):
             parser.error("--mixed uses its own Blasto tasks and direct prompts")
         tasks = HERE / ("mixed-reading.json" if args.read else "mixed-writing.json")
-    if args.compose:
+    if args.compose or args.cards:
+        study = "cards" if args.cards else "compose"
         if (args.rust or args.probes or args.holdout or args.blind or args.fresh or args.trace
                 or args.paired or args.text or args.transfer or args.printing or args.spacing
-                or args.labels or args.mixed or args.inputs):
-            parser.error("--compose uses its own Blasto tasks and direct prompts")
-        tasks = HERE / ("compose-reading.json" if args.read else "compose-writing.json")
+                or args.labels or args.mixed or args.inputs or (args.cards and args.compose)):
+            parser.error(f"--{study} uses its own Blasto tasks and direct prompts")
+        tasks = HERE / (study + ("-reading.json" if args.read else "-writing.json"))
     if args.quote and (not args.labels or args.read):
         parser.error("--quote requires --labels writing tasks")
     if args.bind and (not args.read or args.trace):

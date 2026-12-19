@@ -1,4 +1,4 @@
-"""Pack label, spacing or mixed trial evidence or restore it to a new directory. Never execute replies."""
+"""Pack trial evidence or restore it to a new directory. Never execute replies."""
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +8,9 @@ from correct import apply_edits
 from score import source
 
 HERE = Path(__file__).resolve().parent
+CARDS = {"read-public": "compose-public", "read-guide": "reading", "read-named": "reading",
+         "read-adapter": "reading", "write-public": "compose-public", "write-short": "short-v3",
+         "write-cards": "cards", "write-adapter": "cards"}
 COMPOSE = {"read-public": "compose-public", "read-named": "reading", "read-adapter": "reading",
            "write-public": "compose-public", "write-short": "short-v3",
            "write-text": "text-v2", "write-adapter": "text-v2"}
@@ -25,10 +28,12 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=False):
+def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=False, cards=False):
     mixed = mixed or mixed_plain
     study = "mixed" if mixed else "spacing" if spacing else "labels"
-    if compose:
+    if cards:
+        study, guides = "cards", CARDS
+    elif compose:
         study, guides = "compose", COMPOSE
     elif inputs:
         study, guides = "header", dict.fromkeys(INPUTS, "short-v3")
@@ -43,7 +48,7 @@ def runs(spacing=False, mixed=False, mixed_plain=False, inputs=False, compose=Fa
             raise ValueError("Invalid fixture ID")
         guide = (HERE / "contexts" / (context + ".txt")).read_bytes()
         versions = ["after", "preview"] if spacing else []
-        if mixed and run.startswith("write-"):
+        if (mixed or cards) and run.startswith("write-"):
             versions = ["after"]
         elif run in ("write-baseline", "write-guide", "write-quoted"):
             versions = ["before", "after"]
@@ -131,6 +136,7 @@ if __name__ == "__main__":
     parser.add_argument("src", type=Path)
     parser.add_argument("dest", type=Path)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--cards", action="store_true", help="Use the short examples study")
     group.add_argument("--compose", action="store_true", help="Use the two-input text and reading study")
     group.add_argument("--inputs", action="store_true", help="Use the multi-input study")
     group.add_argument("--mixed", action="store_true", help="Use the mixed study")
@@ -138,7 +144,7 @@ if __name__ == "__main__":
     group.add_argument("--spacing", action="store_true", help="Use the spacing study")
     args = parser.parse_args()
     options = dict(spacing=args.spacing, mixed=args.mixed, mixed_plain=args.mixed_plain,
-                   inputs=args.inputs, compose=args.compose)
+                   inputs=args.inputs, compose=args.compose, cards=args.cards)
     if args.action == "pack":
         data = b"".join(pack(args.src, **options))
         with args.dest.open("xb") as stream:
