@@ -15,8 +15,8 @@ TOKEN = re.compile(
 NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 OPERATORS = {"+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "&&", "||"}
 STATEMENTS = {"let", "assign", "print", "break", "continue"}
-HEADERS = {"main", "helper", "if", "else", "for", "while"}
-RESERVED = STATEMENTS | HEADERS | {"fn", "test", "return", "fail"}
+RESERVED = {"fn", "main", "if", "else", "for", "while", "let", "print", "break",
+            "continue", "test", "return", "fail"}
 
 
 class Line:
@@ -101,7 +101,7 @@ class Line:
             self.need(")")
         elif self.take("["):
             self.sequence("]", self.expr)
-        elif self.peek().isdigit() or self.peek().startswith('"'):
+        elif (self.peek().isascii() and self.peek().isdigit()) or self.peek().startswith('"'):
             self.i += 1
         else:
             self.name()
@@ -149,8 +149,17 @@ class Line:
             self.expr()
             self.need("{")
             return "while"
-        if self.peek() == "if" and self.tokens[-1][0] == "{":
-            self.i += 1
+        if self.take("if"):
+            # A complete inline choice can be the final value of a helper.
+            # A header followed by more code is visible to diagnostics only.
+            saved = self.i
+            if self.tokens[-1][0] != "{":
+                try:
+                    self.i -= 1
+                    self.expr()
+                    return "result"
+                except ValueError:
+                    self.i = saved
             self.condition()
             self.need("{")
             return "if"
@@ -196,6 +205,9 @@ def _forms(lines, strict):
             row = Line(text.removesuffix("\r"))
             while row.peek():
                 first = row.peek()
+                if not strict and row.take(";"):
+                    forms.append(Form(n, "unknown", first, 0, True))
+                    continue
                 kind = row.form()
                 end = row.tokens[row.i - 1].end()
                 semi = row.take(";")
@@ -270,7 +282,8 @@ def _convert(source, arm, target):
         want = required and target == "semicolon"
         if want != form.semi:
             text = lines[form.line]
-            lines[form.line] = text[:form.end - int(form.semi)] + (";" if want else "") + text[form.end:]
+            prefix = text[:form.end - int(form.semi)]
+            lines[form.line] = prefix + (";" if want else "") + text[form.end:]
     return "\n".join(lines)
 
 

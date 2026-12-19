@@ -1,0 +1,59 @@
+{
+  "protocol_sha256": "5515d2dcfc2f818fb8481f76d9d691718609c4fbc8fc3f7bc43cc55dc03da8f3",
+  "compiler_corrections": 0,
+  "reading": {
+    "pairs": 32,
+    "saved_inputs": 32,
+    "families": {
+      "binding": 8,
+      "choice": 7,
+      "loop": 8,
+      "helper": 8,
+      "consecutive prints": 1
+    },
+    "paired": {
+      "passed": {
+        "both": 8,
+        "neither": 24,
+        "gains": [],
+        "losses": [],
+        "net": 0,
+        "paired_p": 1
+      }
+    },
+    "semicolon": {
+      "passed": 8,
+      "unfinished": 0,
+      "prompt_tokens": 9094,
+      "completion_tokens": 178,
+      "tokens_per_success": 1159.0,
+      "successes": [
+        "relay",
+        "lease",
+        "ferry",
+        "race",
+        "meeting",
+        "choir",
+        "signups",
+        "walking"
+      ]
+    },
+    "newline": {
+      "passed": 8,
+      "unfinished": 0,
+      "prompt_tokens": 9094,
+      "completion_tokens": 178,
+      "tokens_per_success": 1159.0,
+      "successes": [
+        "relay",
+        "lease",
+        "ferry",
+        "race",
+        "meeting",
+        "choir",
+        "signups",
+        "walking"
+      ]
+    }
+  }
+}
