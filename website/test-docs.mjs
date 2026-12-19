@@ -158,6 +158,12 @@ try {
   const affected = JSON.parse(blasto("doc", "tickets.blasto", "--affected", "seats", "--json"));
   assert.deepEqual(affected.callers.map(c => c.name), ["main"]);
   assert.deepEqual(affected.tests.map(t => t.number), [1, 2]);
+  const cartFile = join(root, "examples/migration/cart.blasto");
+  const cartUses = ["doc", cartFile, "--affected", "total"];
+  assert.ok(asset("docs/documentation.md").includes("\n```output\n" + blasto(...cartUses) + "```"), "Keep the cart report in sync");
+  const cartInfo = JSON.parse(blasto(...cartUses, "--json"));
+  assert.deepEqual(cartInfo.direct_callers, ["checkout"]);
+  assert.deepEqual(cartInfo.routes, [{ method: "GET", path: "/cart", handler: "checkout", line: 7 }]);
   const web = join(root, "examples/web.blasto");
   const openapi = JSON.parse(blasto("doc", web, "--openapi"));
   const worker = JSON.parse(blasto("doctor", "--target=cloudflare-workers", web, "--json"));

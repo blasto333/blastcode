@@ -54,7 +54,7 @@ A good agent feature should also be useful to someone working without AI.
 | Question | What Blasto should return | Guardrail |
 | --- | --- | --- |
 | What can I change? | One function, its signature, revision and the exact expression open for editing. | Reject stale replies, changed tests, new permissions and edits outside the agreed area. |
-| Who uses it? | Direct callers, callers of callers, affected routes and tests by file and line. | Distinguish possible calls from calls observed during a test. Keep the full suite before merge. |
+| Who uses it? | [Find direct and indirect callers, routes and tests](docs/language/documentation.md) in one file. The source preview reports line numbers. | Distinguish possible calls from calls observed during a test. Keep the full suite before merge. |
 | What did we miss? | An uncovered helper or a few new inputs, such as two guests with no staff. | The owner supplies expected answers. The current implementation might be wrong. |
 | Can you show the bug? | The smallest failing input found in a stated search range, plus an example to keep. | Include the range and what was checked. A clean sample cannot prove every case. |
 | Which fix is right? | A small input where two passing candidates disagree. | Present both answers. Ask the owner when the business rule is unclear. |

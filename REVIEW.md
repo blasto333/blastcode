@@ -109,6 +109,12 @@ Choose a saved provider with `--configured`. Hosted calls can send code and cost
 
 The [cloud input examples](examples/alerts/CLOUD.md) read small filtered batches through provider tools. Direct vendor OAuth and a managed receiver remain future work. Verify account permissions, volume and costs before connecting any production source.
 
+## What uses the cart total?
+
+In the latest source after 0.4.0, run `target/release/blasto doc examples/migration/cart.blasto --affected total`. It finds the direct call from `checkout`, the indirect call from `main`, `GET /cart` and two tests. This is a list of possible uses in one file. Run the tests separately to measure calls.
+
+The [CLI checks](tests/cli.rs) cover cycles, duplicate calls, unrelated routes and a route on the selected function itself. The JSON keeps earlier caller and test entries and adds `direct_callers` and `routes`. A missing field in an older compiler means unknown.
+
 ## Finding missing tests
 
 Use Blasto 0.4.0 or later. [Coverage checks](tests/repair.mjs) counted direct and indirect calls on native and WASI builds, including a call on the expected side of a failed test. The skipped branch and `main` added no calls. The [CLI tests](tests/cli.rs) also check that plain tests keep their existing JSON format.

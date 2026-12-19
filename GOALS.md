@@ -30,6 +30,8 @@ What if a test in Chrome finds the mistake first? In the latest development chec
 
 ## How a fix can help the next developer
 
+Before you change the cart total, [find out what uses it](docs/language/documentation.md). The latest source shows which functions, web addresses and tests might be affected. This check works offline.
+
 When the owner explains that the guide needs a seat, keep that answer in a test and in the example people read. If a rule is unclear, show a small case where two possible fixes disagree. The [design notebook](BRAINSTORM.md) explains these ideas and how to keep private data out of repairs.
 
 ## How Blasto helps AI write faster code

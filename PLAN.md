@@ -46,7 +46,7 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 ## In development after 0.4.0
 
 - [Add three prices](examples/order.blasto) with a local list, a bounded integer range and an explicit mutable total. Conditions now support short-circuit boolean logic. These features work in native and WASI tests. Keep the current repair and generation restrictions on loops and mutable bindings.
-- [Run examples written above a function](docs/EXAMPLE_TESTS.md), [trace related tests and emit OpenAPI](docs/language/documentation.md), and [check Worker compatibility](docs/language/worker.md#check-before-building) before building. Related tests show possible paths. Coverage counts actual calls.
+- [Run examples written above a function](docs/EXAMPLE_TESTS.md), [find callers, web routes and tests or generate OpenAPI](docs/language/documentation.md), and [check Worker compatibility](docs/language/worker.md#check-before-building) before building. Related tests show possible paths. Coverage counts actual calls.
 - [Explore small inputs](docs/EXPLORE.md) for a false rule or two different answers. Keep the expected answer under human control. [Compare changes](docs/CHANGE_REVIEW.md) before opening a draft. The strict check permits one result expression.
 - [Explain common compiler errors](docs/ERROR_HELP.md) with a local hint and reference link. [Rehearse one incident](examples/alerts/README.md#follow-a-crash-to-a-draft) using an invented empty cart, a private queue and simulated GitHub responses. Keep the original app running throughout.
 
@@ -97,7 +97,7 @@ Give each common task one obvious spelling. Keep the same syntax in hand-written
 2. Group related functions under explicit namespaces. A cart total and an invoice total can share a name. Resolve each name at compile time. Reject ambiguous imports. Start without wildcard imports.
 3. Give a product record named fields for its name and price. Require all fields at construction. Add exact decimal money only with documented currency, rounding and overflow rules.
 4. Introduce traits only when two implementations need the same behavior. A delivery service might offer one operation to quote shipping. Prefer explicit implementations and compile-time selection. Reject missing or conflicting methods. Keep inheritance and implicit conversions out of the first version.
-5. Give agents a compact map of signatures, direct callers and related tests. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
+5. The development CLI shows signatures and can trace direct and indirect callers, routes and related tests in one file. Extend this map across modules when imports arrive. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
 
 Review every new feature against a small example. Keep it only if it solves a common problem without creating competing spellings or surprising behavior.
 

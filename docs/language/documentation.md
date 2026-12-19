@@ -47,9 +47,32 @@ target/release/blasto doc examples/tickets.blasto --affected seats
 target/release/blasto doc examples/tickets.blasto --affected seats --json
 ```
 
-Blasto follows calls through other functions in the file. It checks both sides of each test and both branches of each `if`. This makes the list conservative. A test can appear even when its input skips the call. Blasto runs no code from the file and contacts no model. Run `blasto test examples/tickets.blasto` for the full suite. The list never filters which tests run.
+**Latest source after 0.4.0.** A change to the [cart total](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) could change the price a customer sees. Find the web address and tests to check.
 
-For agents, `--affected seats --json` returns `blasto.affected.v1` with the selected function, its line, other `callers` and related ordinary `tests` in file order. It excludes examples in comments. Line and test numbers start at 1. Empty lists mean Blasto found no matches. An unknown function fails the command.
+```sh
+target/release/blasto doc examples/migration/cart.blasto --affected total
+```
+
+```output
+Possible effects of changing total (line 1)
+- Function checkout (line 7) calls total directly
+- Function main (line 15) calls total through another function
+- GET /cart uses checkout (line 7)
+- Test 1 (line 11)
+- Test 2 (line 12)
+No tests ran. Use blasto test to run the full suite.
+```
+
+Here, `main` calls `checkout`, which calls `total`. Blasto follows calls in this file, including both sides of each test and both branches of each `if`. A test can appear even when its input skips the call. Blasto runs no code from the file and contacts no model. Run `target/release/blasto test examples/migration/cart.blasto` for the full suite.
+
+For agents, add `--json`. The `blasto.affected.v1` report gives the selected `function`, its `line` and these lists in file order. Line and test numbers start at 1. An unknown function fails the command.
+
+- `callers` lists the other functions that could reach the selected one, with each name and line.
+- `direct_callers` lists the names of callers that call it themselves. The remaining callers reach it through another function.
+- `routes` gives the `method`, `path`, `handler` and handler declaration `line` for each affected route. This includes the selected function's own route.
+- `tests` gives the number and line of each related test. Examples in comments are excluded.
+
+An empty list means no matches. Older checkouts omit `direct_callers` and `routes`. Treat a missing field as unknown.
 
 ## Share your web routes
 

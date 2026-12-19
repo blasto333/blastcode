@@ -1096,12 +1096,52 @@ fn affected_traces_both_test_sides_nested_calls_and_cycles_in_file_order() {
         concat!(
             r#"{"ok":true,"schema":"blasto.affected.v1","function":"seats","line":5,"callers":["#,
             r#"{"name":"show","line":2},{"name":"count","line":6},{"name":"main","line":7}],"tests":["#,
-            r#"{"number":1,"line":1},{"number":3,"line":8},{"number":4,"line":8},{"number":5,"line":9}]}"#,
+            r#"{"number":1,"line":1},{"number":3,"line":8},{"number":4,"line":8},{"number":5,"line":9}],"#,
+            r#""direct_callers":["count"],"routes":[]}"#,
         )
     );
     let plain = work.ok(&["doc", "calls.blasto", "--affected", "seats"]);
-    assert!(plain.contains("Function show (line 2)") && plain.contains("Test 5 (line 9)"));
-    assert!(!plain.contains("other") && !plain.contains("Test 2"));
+    assert!(plain.contains("Function show (line 2) calls seats through another function"));
+    assert!(plain.contains("Function count (line 6) calls seats directly"));
+    assert!(plain.contains("Test 5 (line 9)"));
+    assert!(!plain.contains("Function other ") && !plain.contains("Test 2"));
+}
+
+#[test]
+fn affected_lists_each_reachable_route_once_including_the_selected_handler() {
+    let work = Work::new();
+    fs::write(
+        work.0.join("cart.blasto"),
+        concat!(
+            "@GET \"/cart\"\n",
+            "fn cart(n:u8)->u8 !pure { pair(n) }\n",
+            "fn pair(n:u8)->u8 { price(n) + price(n) }\n",
+            "@GET \"/sale\"\n",
+            "fn sale(n:u8)->u8 !pure { pair(n) + price(n) }\n",
+            "@GET \"/other\"\n",
+            "fn other(n:u8)->u8 !pure { n }\n",
+            "fn price(n:u8)->u8 { n }\n",
+            "test sale(123) == 234\n",
+            "fn main() { print(\"do not run\") }\n",
+        ),
+    )
+    .unwrap();
+    let json = work.ok(&["doc", "cart.blasto", "--affected", "price", "--json"]);
+    assert_eq!(
+        json.trim(),
+        concat!(
+            r#"{"ok":true,"schema":"blasto.affected.v1","function":"price","line":8,"callers":["#,
+            r#"{"name":"cart","line":2},{"name":"pair","line":3},{"name":"sale","line":5}],"#,
+            r#""tests":[{"number":1,"line":9}],"direct_callers":["pair","sale"],"routes":["#,
+            r#"{"method":"GET","path":"/cart","handler":"cart","line":2},"#,
+            r#"{"method":"GET","path":"/sale","handler":"sale","line":5}]}"#,
+        )
+    );
+    let handler = work.ok(&["doc", "cart.blasto", "--affected", "cart", "--json"]);
+    assert!(handler.contains(r#""callers":[],"tests":[],"direct_callers":[],"routes":[{"method":"GET","path":"/cart","handler":"cart","line":2}]"#));
+    let plain = work.ok(&["doc", "cart.blasto", "--affected", "cart"]);
+    assert!(plain.contains("GET /cart uses cart (line 2)"));
+    assert!(!plain.contains("No callers") && !plain.contains("do not run"));
 }
 
 #[test]
