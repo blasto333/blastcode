@@ -1,0 +1,803 @@
+{
+  "decision": "defer",
+  "protocol_sha256": "4c6fef51ba1f5ca129d3b6b39173c5f8b0077a2279362ad05ae7a2b5e3f0f900",
+  "records_sha256": "f6eb0d99200c3bc20e633973e42cbc7a681a5a342468253bf30767f1d44c484c",
+  "executions_sha256": "5dd84274fbf7bfb74907089060e5e9e0e983eecec1e5ec6da0c266ba3cb1fe35",
+  "model": {
+    "name": "qwen2.5-coder-1.5b-instruct",
+    "quantization": "Q4_K_M",
+    "gguf": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "adapter": null,
+    "server": "llama.cpp b8076",
+    "archive": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+    "context": 4096,
+    "slots": 1,
+    "cpu_threads": 4,
+    "seed": 42,
+    "temperature": 0,
+    "max_tokens": {
+      "reading": 64,
+      "writing": 384,
+      "repair": 96
+    },
+    "attempts": 1
+  },
+  "compiler_and_data": "900e0cbce6f309ec62406faf692cfc38e03b9f2a",
+  "environment": {
+    "blasto": "0.4.0 source",
+    "rust": "1.88.0",
+    "node": "24.22.3",
+    "python": "3.12.14",
+    "docker": "29.9.2",
+    "cpu": "AMD EPYC 9V74",
+    "targets": [
+      "Linux x86_64",
+      "wasm32-wasip1"
+    ]
+  },
+  "census": {
+    "reading": {
+      "rows": 264,
+      "excluded": {
+        "no_source": 0,
+        "no_range": 250,
+        "inclusive": 5
+      }
+    },
+    "writing": {
+      "rows": 360,
+      "excluded": {
+        "no_source": 40,
+        "no_range": 304,
+        "inclusive": 6
+      }
+    }
+  },
+  "families": 4,
+  "compiler_corrections": 0,
+  "model_retries": 0,
+  "skills": {
+    "reading": {
+      "dots": {
+        "n": 9,
+        "successes": 4,
+        "wilson95": [
+          0.1888,
+          0.7334
+        ],
+        "prompt_tokens": 2509,
+        "completion_tokens": 78,
+        "tokens_per_success": 646.75,
+        "off_by_one_ids": [
+          "photos"
+        ]
+      },
+      "range": {
+        "n": 9,
+        "successes": 4,
+        "wilson95": [
+          0.1888,
+          0.7334
+        ],
+        "prompt_tokens": 2533,
+        "completion_tokens": 78,
+        "tokens_per_success": 652.75,
+        "off_by_one_ids": [
+          "photos"
+        ]
+      },
+      "gains": [],
+      "losses": [],
+      "both": [
+        "cabletags",
+        "mail",
+        "pantry",
+        "signups"
+      ],
+      "neither": [
+        "mural",
+        "photos",
+        "proofread",
+        "rainchart",
+        "relay"
+      ],
+      "scores": [
+        {
+          "id": "mural",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "mural",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "photos",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "+1": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "photos",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "+1": [
+              0
+            ]
+          }
+        },
+        {
+          "id": "mail",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "mail",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "cabletags",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "cabletags",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "pantry",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "pantry",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "rainchart",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "rainchart",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "proofread",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "proofread",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "relay",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "relay",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {}
+        },
+        {
+          "id": "signups",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        },
+        {
+          "id": "signups",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {}
+        }
+      ]
+    },
+    "writing": {
+      "dots": {
+        "n": 10,
+        "successes": 3,
+        "wilson95": [
+          0.1078,
+          0.6032
+        ],
+        "prompt_tokens": 6936,
+        "completion_tokens": 497,
+        "tokens_per_success": 2477.67,
+        "off_by_one_ids": [
+          "reading"
+        ],
+        "built": 5,
+        "inputs_passed": 19,
+        "inclusive_ids": [
+          "checkpoints",
+          "stamps",
+          "squares",
+          "hatrow"
+        ]
+      },
+      "range": {
+        "n": 10,
+        "successes": 5,
+        "wilson95": [
+          0.2366,
+          0.7634
+        ],
+        "prompt_tokens": 6976,
+        "completion_tokens": 518,
+        "tokens_per_success": 1498.8,
+        "off_by_one_ids": [],
+        "built": 6,
+        "inputs_passed": 26,
+        "inclusive_ids": [
+          "payments"
+        ]
+      },
+      "gains": [
+        "checkpoints",
+        "squares",
+        "stamps"
+      ],
+      "losses": [
+        "payments"
+      ],
+      "both": [
+        "chant",
+        "stickers"
+      ],
+      "neither": [
+        "ferry",
+        "folds",
+        "hatrow",
+        "reading"
+      ],
+      "scores": [
+        {
+          "id": "checkpoints",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "checkpoints",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": true,
+          "reason": "expected .. in loop header"
+        },
+        {
+          "id": "stamps",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": true,
+          "reason": "expected .. in loop header"
+        },
+        {
+          "id": "stamps",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 6,
+          "inclusive": false
+        },
+        {
+          "id": "payments",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": true,
+          "reason": "expected range(start, stop)"
+        },
+        {
+          "id": "payments",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "squares",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": true,
+          "reason": "expected .. in loop header"
+        },
+        {
+          "id": "squares",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "chant",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "chant",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "folds",
+          "arm": "dots",
+          "passed": false,
+          "failure": "parse",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false
+        },
+        {
+          "id": "folds",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "expected range(start, stop)"
+        },
+        {
+          "id": "hatrow",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "expected ) in loop header"
+        },
+        {
+          "id": "hatrow",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": true,
+          "reason": "expected .. in loop header"
+        },
+        {
+          "id": "reading",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "+1": [
+              0
+            ]
+          },
+          "built": true,
+          "inputs_passed": 4,
+          "inclusive": false
+        },
+        {
+          "id": "reading",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "expected range(start, stop)"
+        },
+        {
+          "id": "ferry",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false
+        },
+        {
+          "id": "ferry",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false
+        },
+        {
+          "id": "stickers",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        },
+        {
+          "id": "stickers",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false
+        }
+      ]
+    },
+    "repair": {
+      "dots": {
+        "n": 10,
+        "successes": 1,
+        "wilson95": [
+          0.0179,
+          0.4042
+        ],
+        "prompt_tokens": 7175,
+        "completion_tokens": 109,
+        "tokens_per_success": 7284.0,
+        "off_by_one_ids": [
+          "stamps",
+          "squares",
+          "folds"
+        ],
+        "built": 6,
+        "inputs_passed": 6,
+        "inclusive_ids": [],
+        "exact": 1
+      },
+      "range": {
+        "n": 10,
+        "successes": 1,
+        "wilson95": [
+          0.0179,
+          0.4042
+        ],
+        "prompt_tokens": 7225,
+        "completion_tokens": 151,
+        "tokens_per_success": 7376.0,
+        "off_by_one_ids": [],
+        "built": 4,
+        "inputs_passed": 7,
+        "inclusive_ids": [],
+        "exact": 1
+      },
+      "gains": [],
+      "losses": [],
+      "both": [
+        "reading"
+      ],
+      "neither": [
+        "chant",
+        "checkpoints",
+        "ferry",
+        "folds",
+        "hatrow",
+        "payments",
+        "squares",
+        "stamps",
+        "stickers"
+      ],
+      "scores": [
+        {
+          "id": "checkpoints",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "checkpoints",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "stamps",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "+1": [
+              5
+            ]
+          },
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "stamps",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "payments",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "payments",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "squares",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "-1": [
+              4
+            ]
+          },
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "squares",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "chant",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 1,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "chant",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 1,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "folds",
+          "arm": "dots",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {
+            "+1": [
+              4
+            ]
+          },
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "folds",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 1,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "hatrow",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "hatrow",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "reading",
+          "arm": "dots",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false,
+          "exact": true
+        },
+        {
+          "id": "reading",
+          "arm": "range",
+          "passed": true,
+          "failure": null,
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 5,
+          "inclusive": false,
+          "exact": true
+        },
+        {
+          "id": "ferry",
+          "arm": "range",
+          "passed": false,
+          "failure": "output",
+          "off_by_one": {},
+          "built": true,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "exact": false
+        },
+        {
+          "id": "ferry",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "expected { in loop header"
+        },
+        {
+          "id": "stickers",
+          "arm": "dots",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        },
+        {
+          "id": "stickers",
+          "arm": "range",
+          "passed": false,
+          "failure": "rejected",
+          "off_by_one": {},
+          "built": false,
+          "inputs_passed": 0,
+          "inclusive": false,
+          "reason": "protected header or reply format"
+        }
+      ]
+    }
+  }
+}
