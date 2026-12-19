@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**Follow-up.** [Reading, shorter guides and LoRA](EXPERIMENTS.md) compares exact predictions and checked programs on additional tasks. The sections below preserve the first experiment.
+
 **Give it one example that runs.** We asked Qwen to write eight new programs after freezing two versions of `llms.txt`. With the original guide, none compiled. With the revised guide, five compiled and four gave the right answers on every input. For comparison, it got four Rust programs right. One model and eight tasks leave a lot of uncertainty.
 
 For example, a shop needs a total price. Qwen tried to read command-line text with `u32::from` in Rust. Rust rejected that conversion. With the revised guide, Qwen wrote this Blasto program. Given `4 3` it prints `12`.

@@ -329,6 +329,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 ## Learn Blasto
 
+**Working with a small model?** Try the [short writing guide](https://blasto.dev/llms-short.txt). In the development checkout after 0.4.0, `target/release/blasto doc --agent` prints the same guide offline. [See what the model got right and wrong](benchmarks/open-model/EXPERIMENTS.md).
+
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
 
 Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples/roblox/). Catch a runaway beetle, fix the roller coaster and ride it with friends. The [seat puzzle](examples/roblox/seats.blasto) runs in Blasto. The game uses Roblox’s Luau.

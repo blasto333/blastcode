@@ -64,6 +64,8 @@ The walkthrough links to two examples for the latest development checkout. [Brow
 
 ## Language reference and agent files
 
+The development command `blasto doc --agent` supplies [the short guide](https://blasto.dev/llms-short.txt). Tests compare the public copy with the compiler’s text and JSON. Keep [the benchmark inputs](../benchmarks/open-model/contexts/) fixed so measured runs can be reproduced. Version a changed guide separately.
+
 The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. The [web example](../examples/web.blasto) supplies route metadata for `/docs/routes.json`. The [SDK chapter](../docs/language/sdk.md) describes the optional offline toolchain. The [agent examples](../docs/language/agent-card.md) are embedded in `/llms.txt`. The syntax guide supplies `/docs/blasto.ebnf`. [Compatibility tests](../verification/syntax/v1.json) supply `/docs/syntax-v1.json`. The CLI supplies `/docs/builtins.json`. Generated files are ignored by Git.
 
 Each chapter uses one top-level title, subheadings, paragraphs, simple lists, inline code and absolute HTTPS links. Pair each fenced `blasto` program with a fenced `output` block after a blank line. Write the exact lines printed by the program. [test-docs.mjs](test-docs.mjs) checks the examples on native and WASI, runs their declared tests, and compares diagnostic, route, import, repair and generation JSON with the CLI. Review the examples as executable code.

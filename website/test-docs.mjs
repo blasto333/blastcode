@@ -284,6 +284,16 @@ try {
     }
   }
 
+  const shortPrograms = [...asset("llms-short.txt").matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
+  assert.equal(shortPrograms.length, 2);
+  for (const [i, args, expected] of [[0, ["Jo", "2"], "Hello Jo\n6\n"], [1, ["6"], "8\n"]]) {
+    writeFileSync(join(cwd, "agent.blasto"), shortPrograms[i][1]);
+    assert.equal(blasto("run", "agent.blasto", "--", ...args), expected);
+    blasto("build", "agent.blasto", "--target", "wasm32-wasip1", "-o", "agent.wasm");
+    assert.equal(execFileSync(process.execPath,
+      ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
+  }
+
   const api = JSON.parse(asset("docs/tickets.json"));
   assert.equal(api.ok, true);
   assert.equal(api.schema, "blasto.doc.v1");

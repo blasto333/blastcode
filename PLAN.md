@@ -47,10 +47,16 @@ Blasto 0.4.0 is available on npm, crates.io, the Homebrew tap and Docker Hub. [D
 
 ## Development priorities
 
-Spend roughly **70% of development effort on syntax, functions and libraries backed by Rust**. The priority is working applications. Use the rest for verification, AI tooling and deployment. Keep the working Rust compiler available while developing a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md). Track acceptance from source bytes to executable behavior for the whole specified language on each target.
+**First priority for this round is helping small open models read and write Blasto.** Start with [the measured baseline](benchmarks/open-model/) and [the reading and adapter trials](benchmarks/open-model/EXPERIMENTS.md). Compare the same model and tasks, changing one factor when possible. Keep the original guide frozen. Record model versions, token counts and exact prompts. Every training example needs a verified answer. Keep separate evaluation programs out of training and prompt design.
+
+- **Reading**. Predict the exact printed lines on unseen programs. Test parameter names, lists, branches, functions and changing values separately. Report predictions without tool access separately from real compiler output.
+- **Writing**. Check compilation, required argument types, helpers, loops, every expected output and the model’s own tests. Record the first answer and the result after one compiler hint separately. Reject training regressions before considering a new adapter for general use.
+- **Acceptance**. Require repeatable gains on new examples before recommending a change. Compare reading and writing independently. Aim for 80% on at least 30 new tasks in each category, with at most one compiler correction for writing. This is a proposed target. Current results are well below it.
+
+For language work, focus roughly **70% of development effort on syntax, functions and libraries backed by Rust**, starting with failures seen in agent-written applications. Keep the working Rust compiler available while developing a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md). Track acceptance from source bytes to executable behavior for the whole specified language on each target.
 
 1. Keep [core syntax v1](verification/syntax/) compatible and the [EBNF grammar](docs/language/syntax.md#compact-grammar) current. Require old examples to keep working unchanged on native and WASI. Label additions as previews. Add a versioned migration before changing established forms.
-2. Start with errors seen in [small-model Rust and Blasto programs](benchmarks/open-model/). Prefer typed inputs, safe conversions from text, clear mutation rules, read-only list parameters and checked indexing. Explain errors at the point of use. Keep library names and examples discoverable offline. Measure accepted programs, actual correct answers and tokens. Retest on fresh tasks before deciding on LoRA.
+2. Start with errors seen in [small-model Rust and Blasto programs](benchmarks/open-model/). Prefer typed inputs, safe conversions from text, clear mutation rules, read-only list parameters and checked indexing. Explain errors at the point of use. Keep library names and examples discoverable offline. Measure accepted programs, actual correct answers and tokens. Compare any future LoRA adapter with the best untuned prompt on new tasks.
 3. Build a file-processing tool and a small web app with the same helpers. Add local modules for reuse, then traits when there are two implementations to test. Keep the open-model adapters independent of normal compilation.
 
 ## In development after 0.4.0

@@ -1,0 +1,91 @@
+# Help a small model read and write Blasto
+
+**Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** We tried two small LoRA adapters. Neither beat the best untuned setup on its primary evaluation. Both stay experimental.
+
+Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [writing guide](contexts/short.txt) offline. [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+
+## Writing
+
+We asked the same Qwen2.5-Coder-1.5B-Instruct model for one complete program per task. These [16 new tasks](fresh-writing.json) have 73 input cases. We froze the two writing guides before measuring this set.
+
+| First answer | Compiled | All outputs right | Also passed generated tests | Prompt tokens |
+| --- | ---: | ---: | ---: | ---: |
+| [Previous llms.txt](contexts/updated.txt) | 5/16 | 2/16 | 2/16 | 36,742 |
+| [Short guide](contexts/short.txt) | 8/16 | 6/16 | 5/16 | 10,694 |
+
+The short guide used 71% fewer input tokens in this run. It passed 32 of 73 individual cases, compared with 10. Each input counts once and must pass on both targets. The model got one film calculation right but wrote a failing test for it. An agent should flag that disagreement before changing either the code or the test.
+
+We checked the order and types of `main` arguments using `doc --json`. We also inspected every output-passing program for required helper signatures, calls and loops. Both required helpers were present and called. No loop task passed all outputs. The scorer checks declared helper names. A reviewer still needs to check actual use and loop requirements.
+
+On the [earlier eight tasks](holdout.json) the short guide and the previous guide each got four outputs right. The shorter version also used the requested temperature type. With our mixed LoRA on the previous guide only two compiled. Only the temperature task passed all outputs, and it still used the wrong type. All four [harder tasks](probes.json) failed with and without that adapter.
+
+## One chance to correct a compile error
+
+We took the eight short-guide programs that failed compilation. We sent each first error, its position and any compiler hint to the original untuned model. We used the [new diagnostics](https://github.com/blasto333/blasto/commit/00697ed35c797174676ed30cfb94547d46087317). The model saw no expected outputs. With the rejected answer in its history, it repeated all eight replies exactly. In a separate trial without the failed answer it changed six. **Neither approach rescued a program.** Each trial starts from the same eight failures. Programs that compiled on the first attempt are carried forward untouched.
+
+The first retry used 6,470 extra prompt tokens and 564 answer tokens. Starting fresh used 5,866 and 512. Next, try a compiler-supplied suggested edit for known mistakes and a much smaller model task. Keep tests fixed. Never apply an unverified change.
+
+## Reading
+
+We gave the model a complete program and its arguments. It predicted the printed lines without executing the source. We scored exact text, allowing one optional final newline. A code fence, changed line break or truncated answer fails. The expected output was checked independently on Linux and WASI.
+
+| Setup | [First 16](reading.json) | [Next 24](fresh-reading.json) | [Blind 32](blind-reading.json) |
+| --- | ---: | ---: | ---: |
+| Previous guide with positional inputs | 6 | 2 | 4 |
+| Short writing guide with positional inputs | 5 | 1 | Unmeasured |
+| [Reading guide](contexts/reading.txt) with named inputs | 7 | 8 | 8 |
+| Reading guide, named inputs and reading LoRA | 6 | 7 | 7 |
+
+The first 16 and next 24 helped us explore prompts. A separate author then wrote 32 unseen programs. We fixed the reading prompt and training settings before scoring this last set. The reading guide and the input format changed together. We cannot isolate which change helped. Even the best setup missed three out of four on the blind set.
+
+For a text argument, show `name = "Jo"` beside the program. For an integer, show `count = 3`. Each print writes one line. This takes less space than the previous guide. On the blind set it used 8,961 input tokens instead of 73,331.
+
+An untuned model with no guide and one with the original link index each got 5/16 on the first set. The mixed adapter got 6/16 with the previous guide and 6/16 without it. Asking for an execution table and a final `OUTPUT` section with the short writing guide got 4/16 and used 1,559 output tokens. Predicting the lines directly used 64 output tokens in total.
+
+## How we tested LoRA
+
+LoRA trains a small set of extra weights with the base weights held fixed. We trained locally on CPU, without external inference or automatic uploads. Both runs changed 311,296 parameters in the last eight attention layers. Both used rank 8, alpha 16, query and value projections, batch size four, seed 42 and loss only on the model answer. No guide was included in training. Each run started from the same untouched base model.
+
+| Trial | Verified training data | Steps | Learning rate |
+| --- | --- | ---: | ---: |
+| Mixed | [30 writing and 18 reading tasks](train.json), two passes | 24 | 0.0005 |
+| Reading | [96 reading tasks](read-train.json) from 32 patterns, one pass | 24 | 0.0002 |
+
+A separate author wrote the training examples without access to the evaluation sets. [Check the data](verify_data.py) rejects duplicate source across those files and the reading sets, then compiles each example and compares exact output. Familiar concepts can still overlap. These small trials do not settle whether a larger training set or another model would help.
+
+## Repeat the measurements
+
+Use Linux, Python 3.12, the [pinned compiler and local server](README.md#how-to-repeat-the-run) and the same model file. Use the scripts from the current checkout. No model runs in CI. Set `cli` to the executable built at `e932b5d`. Run from the repository root.
+
+```sh
+bench=benchmarks/open-model
+out=$(mktemp -d)
+model=qwen2.5-coder-1.5b-instruct
+python3 -I "$bench/verify_data.py" --blasto "$cli"
+python3 -I "$bench/generate.py" --model "$model" --read --blind --bind --context "$bench/contexts/reading.txt" --out "$out/reading"
+python3 -I "$bench/read_score.py" --blind "$out/reading"
+python3 -I "$bench/generate.py" --model "$model" --fresh --context "$bench/contexts/short.txt" --out "$out/writing"
+```
+
+Use `--fresh` instead of `--blind` for the second reading set. Omit both for the first. For the positional baseline, leave off `--bind` and use `contexts/updated.txt`. The direct reading budget is 64 answer tokens. Generation and execution tables have a limit of 384. Each question is independent. Temperature is zero and the seed is 42.
+
+**Review each reply before compiling or running it.** Use an isolated, disposable machine with no network access, personal files or credentials. The scorer runs native programs and requires Node for WASI. Skip unsafe replies and record them separately as failures. The reading scorer treats predictions as text.
+
+```sh
+python3 -I "$bench/score.py" --blasto "$cli" --fresh --reviewed "$out/writing"
+```
+
+To repeat one correction, set `new_cli` to a build of `00697ed`. Keep the first writing replies unchanged. The checker invokes a compiler on the reviewed first answers. The new answers still need separate manual review before scoring. Use `--restart` with a different destination to repeat the second trial.
+
+```sh
+python3 -B "$bench/correct.py" --blasto "$new_cli" --reviewed "$out/writing" --out "$out/retry"
+```
+
+For a training run, use a separate environment with PyTorch 2.8.0 CPU, Transformers 4.57.3, PEFT 0.17.1, Accelerate 1.11.0 and gguf 0.17.1. Download the [pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/tree/2e1fd397ee46e1388853d2af2c993145b0f1098a) into `base`. Include `config.json`, `tokenizer.json`, `tokenizer_config.json`, the license and `model.safetensors`. The weights have SHA-256 `c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8`. Use a CPU with bfloat16 support and enough memory for the full checkpoint and training activations.
+
+```sh
+HF_HUB_OFFLINE=1 python3 -B "$bench/train.py" --reading base "$out/adapter"
+python3 -B "$bench/export.py" "$out/adapter" "$out/reader.gguf"
+```
+
+Omit `--reading` for the mixed experiment. Restart the same llama.cpp server with `--lora "$out/reader.gguf"` added to the command. Repeat generation and scoring into fresh directories. The adapter is optional and stays outside Blasto. The compiler has no Python or model dependency for `doc --agent`.
