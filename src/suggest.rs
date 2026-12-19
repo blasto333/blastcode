@@ -62,7 +62,15 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let name = opt.function.as_deref().expect("checked by the CLI");
     let mut matches = program.declarations.iter().filter(|d| d.name == name);
     let signature = match (matches.next(), matches.next()) {
-        (Some(d), None) if d.pure && !d.signature.contains("()") => &d.signature,
+        (Some(d), None) if d.pure && !d.parameter_types.is_empty() => {
+            if !d.has_scalar_signature() {
+                return Err(Failure::new(
+                    "scope",
+                    "choose a helper with only integer, bool or str inputs and result",
+                ));
+            }
+            &d.signature
+        }
         _ => {
             return Err(Failure::new(
                 "scope",

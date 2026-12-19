@@ -76,7 +76,7 @@ impl Parser<'_> {
                 return self.error(format!("duplicate field `{field}` in `{name}`"));
             }
             self.expect(":")?;
-            let ty = self.ty()?;
+            let ty = self.ty(false)?;
             output.emit(
                 field_line,
                 &format!("    field_{field}: {},", rust_type(ty, true)),

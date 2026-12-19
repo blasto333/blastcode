@@ -1,9 +1,13 @@
 record Item { name: str, bought: bool }
 
 /// Keep the name and the check mark together.
+fn grocery(name: str, bought: bool) -> Item !pure {
+    Item(name: text.trim(name), bought: bought)
+}
+
+/// Give the browser a copy it can read.
 fn item(name: str, bought: bool) -> str !pure {
-    let entry = Item(name: text.trim(name), bought: bought);
-    json.encode(entry)
+    json.encode(grocery(name, bought))
 }
 
 test item("  Bread  ", false) == """{"name":"Bread","bought":false}"""

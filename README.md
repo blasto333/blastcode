@@ -119,7 +119,7 @@ Want to see which menu items cost $5 or less? In the latest source, run `target/
 
 [Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
 
-The [lunch menu](examples/products.blasto) keeps each item’s name and price together in a record. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`.
+The [lunch menu](examples/products.blasto) keeps each item’s name and price together in a record. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.
 
 ## Keep two totals separate
 

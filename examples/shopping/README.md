@@ -22,7 +22,7 @@ Local file storage varies by browser. For a consistent address, you can serve th
 ## Where the code runs
 
 - [page.blasto](page.blasto) prints the initial page with a Blasto template. At build time, [build.py](build.py) places the styles, WebAssembly and scripts between the two parts of the page. Both files use the same code.
-- [list.blasto](list.blasto) creates an `Item` record with a name and a check mark. It cleans up the name and returns the item as JSON. This runs in WebAssembly on your device.
+- [list.blasto](list.blasto) creates an `Item` record with a name and a check mark. The `grocery` helper trims the name and returns the whole record. The `item` helper turns it into JSON for JavaScript. This runs in WebAssembly on your device.
 - [app.mjs](app.mjs) calls `shop.item(name, bought)`. JavaScript updates the screen, handles undo and saves up to 100 items in browser storage. Reloading an empty list keeps it empty.
 
 Use the same browser profile and address to reopen the list. The standalone file and local server have separate storage. Clearing browser data can remove your list. The footer warns if changes only last until you close the page. This example uses no accounts, AI service or database.

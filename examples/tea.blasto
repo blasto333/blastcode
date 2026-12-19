@@ -1,0 +1,19 @@
+record Product { name: str, price: u32 }
+
+/// Make one menu item.
+fn tea() -> Product !pure {
+    Product(name: "Tea", price: 4)
+}
+
+/// Read the price of any menu item.
+fn price(item: Product) -> u32 !pure {
+    item.price
+}
+
+test price(tea()) == 4
+
+fn main() {
+    let drink = tea();
+    print(drink.name);
+    print(price(drink))
+}

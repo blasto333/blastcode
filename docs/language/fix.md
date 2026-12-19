@@ -98,7 +98,7 @@ target/release/blasto test examples/tickets.blasto --coverage --json
 target/release/blasto suggest-tests examples/tickets.blasto --function seats --json
 ```
 
-The tests called `seats` twice. The last command prints a request. Neither command contacts a model. If your request has the same `id` and `rev` as the reply below, save this reply as `inputs.json`. A different revision means the file has different contents. Check the file and prepare a fresh reply for that version.
+The tests called `seats` twice. In the source preview with records, choose a helper that uses only integers, strings or booleans for inputs and output. The last command prints a request. Neither command contacts a model. If your request has the same `id` and `rev` as the reply below, save this reply as `inputs.json`. A different revision means the file has different contents. Check the file and prepare a fresh reply for that version.
 
 ```json
 {"id":"seats.inputs","rev":"d442ae29109af1db5d73ce9daa969ae7aebfd44b33c4baa477ed94ed8d8760fc","inputs":["2, 0"]}

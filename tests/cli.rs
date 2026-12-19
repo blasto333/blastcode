@@ -790,7 +790,81 @@ record Product { name: str, price: u32 }"#;
 }
 
 #[test]
-fn records_require_complete_typed_fields_and_stay_local_and_immutable() {
+fn pure_helpers_pass_records_by_value_and_report_calls() {
+    let work = Work::new();
+    let file = "menu.blasto";
+    let source = r#"fn menu.sale(item: Product) -> Product !pure {
+    Product(name: item.name, price: 3)
+}
+@GET "/tea"
+fn tea(price: u8) -> u8 !pure {
+    let offer = menu.sale(Product(name: "Tea", price: price));
+    offer.price
+}
+test tea(4) == 3
+fn main(name: str) {
+    let original = Product(name: name, price: 4);
+    print(json.encode(menu.sale(original)));
+    print(original.name);
+    print(original.price);
+    print(name)
+}
+record Product { name: str, price: u8 }"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(
+        work.ok(&[file, "--", "Tea"]),
+        "{\"name\":\"Tea\",\"price\":3}\nTea\n4\nTea\n"
+    );
+    let docs = work.ok(&["doc", file, "--json"]);
+    assert!(docs.contains("fn menu.sale(item: Product) -> Product !pure"));
+    let coverage = work.ok(&["test", file, "--coverage", "--json"]);
+    assert!(coverage.contains(r#""calls":{"menu.sale":1,"tea":1}"#));
+    let impact = work.ok(&["doc", file, "--affected", "menu.sale", "--json"]);
+    assert!(impact.contains(r#""direct_callers":["tea","main"]"#));
+    assert!(impact.contains(r#""tests":[{"number":1,"#));
+    assert!(impact.contains(r#""path":"/tea","handler":"tea""#));
+}
+
+#[test]
+fn record_signatures_stay_inside_the_program() {
+    let work = Work::new();
+    let file = "items.blasto";
+    let source = r#"record Item { price: u8 }
+fn make(price: u8) -> Item !pure { Item(price: price) }
+fn cost(item: Item) -> u8 !pure { item.price }
+fn main() { print(cost(make(4))) }"#;
+    fs::write(work.0.join(file), source).unwrap();
+    work.ok(&["check", file]);
+    for helper in ["make", "cost"] {
+        let browser = work.output(&[
+            "build",
+            file,
+            "--emit=browser",
+            "--function",
+            helper,
+            "-o",
+            "kit",
+        ]);
+        assert!(!browser.status.success());
+        assert!(String::from_utf8_lossy(&browser.stderr).contains(": browser:"));
+        assert!(!work.0.join("kit").exists());
+        // Reject the signature before opening a reply or asking a provider.
+        let suggestions = work.output(&[
+            "suggest-tests",
+            file,
+            "--function",
+            helper,
+            "--reply",
+            "missing.json",
+            "--json",
+        ]);
+        assert!(!suggestions.status.success());
+        assert!(String::from_utf8_lossy(&suggestions.stdout).contains(r#""code":"scope""#));
+    }
+}
+
+#[test]
+fn records_require_complete_typed_fields_and_stay_immutable() {
     let work = Work::new();
     let file = "bad.blasto";
     let reject = |source: &str| {
@@ -802,6 +876,17 @@ fn records_require_complete_typed_fields_and_stay_local_and_immutable() {
             "{source}: {result:?}"
         );
     };
+    // A missing declaration must fail in Blasto even if Rust knows the type.
+    for helper in [
+        "fn price(item: String) -> u8 !pure { 4 }",
+        "fn tea() -> String !pure { \"Tea\" }",
+    ] {
+        fs::write(work.0.join(file), format!("{helper}\nfn main() {{}}")).unwrap();
+        let result = work.output(&["check", file, "--json"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"parse""#));
+    }
+    reject("record Item { price: u8 } fn main(item: Item) {}");
     let declaration = "record Product { price: u32, sale: bool }";
     for extra in [
         "record item { price: u32 }",
@@ -811,6 +896,10 @@ fn records_require_complete_typed_fields_and_stay_local_and_immutable() {
         "record Cart { item: Product }",
         "fn price(item: Product) -> u32 { item.price }",
         "fn tea() -> Product { Product(price: 4, sale: true) }",
+        "fn price(item: Product) -> u32 !pure { item.price = 3; item.price }",
+        "record Other { price: u32, sale: bool } fn copy(item: Other) -> Product !pure { item }",
+        r#"@GET "/price" fn price(item: Product) -> u32 !pure { item.price }"#,
+        r#"@GET "/tea" fn tea(n: u32) -> Product !pure { Product(price: n, sale: true) }"#,
     ] {
         reject(&format!("{declaration}\n{extra}\nfn main() {{}}"));
     }

@@ -88,7 +88,9 @@ Run `target/release/blasto examples/products.blasto` from the latest checkout af
 
 - A record has 1 to 16 scalar fields. A file can declare 32 types. The compiler checks all fields, including when the type appears below the code that uses it. Reading a field leaves the record available for another use. A record can live in a fixed list.
 - `json.encode` writes fields in declaration order. Tests cover strings, booleans, numbers, escaping and the shared 1 MiB output cap. The compiler uses owned text in files with records. Copying large records may cost time and memory.
-- Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes record parameters, results, parsing external data and storage.
+- Ordinary `diff` shows which record definitions changed. Expression-only edits, including live trials, reject files declaring records. Keep extra tests limited to tests. Future work includes growing a list, parsing external data and saving changes.
+
+In the [tea example](examples/tea.blasto), `tea()` gives the entire product to `price`. Both helpers are marked `!pure`. Passing a record leaves the caller’s copy intact. Tests check that two different record types cannot be swapped even if all fields match. The compiler keeps the existing inputs and results for `main`, web routes and JavaScript. Test suggestions still need individual values.
 
 The [shopping list](examples/shopping/) uses a Blasto template at build time, then creates each item as a Blasto record in WebAssembly. JavaScript updates the page and stores the list locally. A single build joins the page sections with the trusted assets. The offline file and server index are identical. In Chromium, adding, checking, removing and undoing worked offline. Reopening the page in the same browser profile kept the changes. A separate check covered unavailable storage and a damaged saved list. Browser storage can be cleared. No server receives the list.
 
