@@ -12,3 +12,7 @@ verification/rattle/*.antt text eol=lf
 benchmarks/open-model/contexts/*.txt text eol=lf
 benchmarks/open-model/*.json text eol=lf
 benchmarks/open-model/*.jsonl text eol=lf
+benchmarks/open-model/fresh-reading-v2/reading.json text eol=lf
+benchmarks/open-model/fresh-writing-v2/tasks.json text eol=lf
+benchmarks/syntax-lab/return/*.jsonl text eol=lf
+benchmarks/syntax-lab/return/results.json text eol=lf

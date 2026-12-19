@@ -1,0 +1,176 @@
+{
+  "qwen2.5-coder-1.5b-instruct": {
+    "reading": {
+      "tail": {
+        "completion_tokens": 70,
+        "prompt_tokens": 1691,
+        "total_tokens": 1761,
+        "attempts": 16,
+        "unfinished": 0,
+        "passed": 5,
+        "tokens_per_success": 352.2
+      },
+      "return": {
+        "completion_tokens": 69,
+        "prompt_tokens": 1709,
+        "total_tokens": 1778,
+        "attempts": 16,
+        "unfinished": 0,
+        "passed": 5,
+        "tokens_per_success": 355.6
+      },
+      "gained": [],
+      "lost": []
+    },
+    "writing": {
+      "tail": {
+        "completion_tokens": 868,
+        "prompt_tokens": 7309,
+        "total_tokens": 8177,
+        "attempts": 16,
+        "unfinished": 0,
+        "main_with_arrow": 2,
+        "built": 4,
+        "inputs_passed": 20,
+        "types_matched": 4,
+        "passed": 4,
+        "tokens_per_success": 2044.25
+      },
+      "return": {
+        "completion_tokens": 910,
+        "prompt_tokens": 7373,
+        "total_tokens": 8283,
+        "attempts": 16,
+        "unfinished": 0,
+        "main_with_arrow": 1,
+        "built": 4,
+        "inputs_passed": 20,
+        "types_matched": 4,
+        "passed": 4,
+        "tokens_per_success": 2070.75
+      },
+      "gained": [
+        "focus-writing.json-fence",
+        "focus-writing.json-hiking",
+        "fresh-writing-v2-woodshop"
+      ],
+      "lost": [
+        "focus-writing.json-sail",
+        "fresh-writing-v2-daychange",
+        "fresh-writing-v2-league"
+      ]
+    },
+    "repair": {
+      "tail": {
+        "completion_tokens": 863,
+        "prompt_tokens": 1825,
+        "total_tokens": 2688,
+        "attempts": 16,
+        "unfinished": 0,
+        "raw_exact": 0,
+        "code_exact": 15,
+        "optional_newline": 15,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "return": {
+        "completion_tokens": 874,
+        "prompt_tokens": 1841,
+        "total_tokens": 2715,
+        "attempts": 16,
+        "unfinished": 0,
+        "raw_exact": 0,
+        "code_exact": 13,
+        "optional_newline": 14,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "gained": [],
+      "lost": []
+    }
+  },
+  "smollm2-1.7b-instruct": {
+    "reading": {
+      "tail": {
+        "completion_tokens": 66,
+        "prompt_tokens": 1920,
+        "total_tokens": 1986,
+        "attempts": 16,
+        "unfinished": 0,
+        "passed": 1,
+        "tokens_per_success": 1986.0
+      },
+      "return": {
+        "completion_tokens": 58,
+        "prompt_tokens": 1951,
+        "total_tokens": 2009,
+        "attempts": 16,
+        "unfinished": 0,
+        "passed": 2,
+        "tokens_per_success": 1004.5
+      },
+      "gained": [
+        "daynumber"
+      ],
+      "lost": []
+    },
+    "writing": {
+      "tail": {
+        "completion_tokens": 1256,
+        "prompt_tokens": 8361,
+        "total_tokens": 9617,
+        "attempts": 16,
+        "unfinished": 1,
+        "main_with_arrow": 9,
+        "built": 1,
+        "inputs_passed": 1,
+        "types_matched": 1,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "return": {
+        "completion_tokens": 974,
+        "prompt_tokens": 8441,
+        "total_tokens": 9415,
+        "attempts": 16,
+        "unfinished": 0,
+        "main_with_arrow": 10,
+        "built": 0,
+        "inputs_passed": 0,
+        "types_matched": 0,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "gained": [],
+      "lost": []
+    },
+    "repair": {
+      "tail": {
+        "completion_tokens": 886,
+        "prompt_tokens": 2089,
+        "total_tokens": 2975,
+        "attempts": 16,
+        "unfinished": 0,
+        "raw_exact": 0,
+        "code_exact": 0,
+        "optional_newline": 3,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "return": {
+        "completion_tokens": 987,
+        "prompt_tokens": 2119,
+        "total_tokens": 3106,
+        "attempts": 16,
+        "unfinished": 0,
+        "raw_exact": 0,
+        "code_exact": 0,
+        "optional_newline": 2,
+        "passed": 0,
+        "tokens_per_success": null
+      },
+      "gained": [],
+      "lost": []
+    }
+  }
+}
