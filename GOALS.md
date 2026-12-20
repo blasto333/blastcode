@@ -2,7 +2,7 @@
 
 **Could you hand your app to a different AI a year from now and still trust it to keep the promises you made today?**
 
-[See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
+[Read the one-page PDF](website/public/blasto-vision.pdf) · [See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
 You can start with a conversation. You can also start with a codebase that took years to build. Either way, the real investment is everything you’ve learned about the people who use it. We want those decisions to outlast the chat, the model and even the code itself.
 

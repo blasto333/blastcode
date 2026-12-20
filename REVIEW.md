@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Share a one-page vision outside the workspace
+
+The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The waiting list illustrates the goal. The last paragraph distinguishes the working experiment from a full rebuild. Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and five HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
+
+The site build checks the links and PDF file markers. The [public comparison](website/check-updates-live.mjs) checks the PDF content type and exact bytes in addition to the daily pages and RSS.
+
 ## Show the vision and publish daily updates
 
 The homepage leads with what should survive an AI rewrite. A hypothetical pottery waiting list connects the assistant, Spec and language. The page links to the narrower seat counter exercise and labels Blasto Vibe as planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.

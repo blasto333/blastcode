@@ -22,6 +22,12 @@ for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-
   assert.equal(png.readUInt32BE(16), width);
   assert.equal(png.readUInt32BE(20), height);
 }
+const handout = "blasto-vision.pdf";
+assert.ok(asset("index.html").includes('href="/' + handout + '"'));
+for (const page of ["README.md", "GOALS.md"]) assert.ok(read(page).includes("website/public/" + handout));
+const pdf = readFileSync(join(root, "website/public", handout));
+assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+assert.ok(pdf.subarray(-32).toString().trimEnd().endsWith("%%EOF"));
 assert.equal(asset("docs/language.md"), full);
 assert.equal(asset("index.html").match(/<video\b/g)?.length, 1);
 assert.ok(asset("index.html").includes('preload="none" controls playsinline'));
