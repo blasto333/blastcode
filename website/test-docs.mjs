@@ -160,6 +160,14 @@ try {
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   const readme = read("README.md");
+  const story = rendered.match(/<section [^>]*id="story"[\s\S]*?<\/section>/)[0];
+  const profile = "https://github.com/serhii-antifieiev";
+  assert.ok(story.includes('href="' + profile + '"'));
+  for (const doc of [readme, read("GOALS.md"), asset("docs/quickstart.md")]) {
+    assert.ok(doc.includes("[Serhii Antifieiev](" + profile + ")"));
+  }
+  assert.ok(readme.includes("GOALS.md#how-blasto-started") && read("GOALS.md").includes("## How Blasto started"));
+  assert.ok(asset("docs/quickstart.md").includes("https://blasto.dev/#story"));
   const film = rendered.match(/<figure [^>]*id="film"[\s\S]*?<\/figure>/)[0];
   assert.ok(film.includes('src="/blasto.mp4"') && film.includes('poster="/blasto-film.jpg"'));
   assert.ok(film.includes("32 sec") && readme.includes("32 seconds"));

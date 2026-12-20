@@ -13,6 +13,7 @@ function main(): void {
     console.log(site_header(false));
     console.log("  <main>");
     console.log(hero());
+    console.log(story());
     console.log(projects());
     console.log(walkthrough());
     console.log(examples());
@@ -92,6 +93,23 @@ function hero(): string {
         <figcaption><span>Our vision · 32 sec</span><a href="#projects">Explore the vision <span aria-hidden="true">↓</span></a></figcaption>
         <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
       </figure>
+    </section>`;
+}
+
+function story(): string {
+    return `    <section class="wrap block" id="story" aria-labelledby="story-title">
+      <div>
+        <div class="eyebrow"><i></i> The story behind Blasto</div>
+        <h2 id="story-title">It started over <em>dinner.</em></h2>
+        <p class="byline">Chris Muench, creator of Blasto</p>
+      </div>
+      <div>
+        <p>I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.</p>
+        <p>So I did. I called it Blasto.</p>
+        <p>At first, I kept asking myself how to make code easier for AI to write. A few Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> changed the question. How do you know the AI built what you actually meant?</p>
+        <p>You can spend an hour deciding who gets the last seat in a class. AI can write the code in seconds. <strong>What happens to that hour of thinking when someone rewrites the app?</strong></p>
+        <p>That’s where Blasto grew beyond a language. I want Blasto AI to ask the questions we missed and Blasto Spec to turn our answers into tests. We could replace every line of code and still check that the right person got the seat.</p>
+      </div>
     </section>`;
 }
 
@@ -547,6 +565,7 @@ function footer(): string {
         `  <footer class="wrap">
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="https://github.com/blasto333/blasto/blob/main/website/home.blasto">Built with Blasto</a>
+    <a href="#story">Our story</a>
     <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Our goals</a>
     <a href="/updates/">Daily updates</a>
     <a href="#repair">Repair</a>

@@ -34,6 +34,8 @@ The [one-page vision](public/blasto-vision.pdf) is a standalone, public PDF. Kee
 
 The README uses the site’s logo and a preview of the film. The separate banner and 1200 × 630 social card are also available for sharing. Keep the image descriptions and site metadata current. The deploy check compares both PNGs with the tested files.
 
+The [origin story](https://blasto.dev/#story) lives in `story()` in [home.blasto](home.blasto). The [project goals](../GOALS.md#how-blasto-started) give the longer version with the model experiment. The [quick start](../docs/language/README.md#how-blasto-started) connects it to the ticket example.
+
 ## Daily updates
 
 Review [the homepage](home.blasto), [goals](../GOALS.md), [plan](../PLAN.md) and README together each day. Check what the project actually shipped, what someone can test from source and what remains planned. Keep the waiting list hypothetical. Vibe is a planned self-hosted workspace. Prioritize easy installation in the owner’s own Cloudflare account or on a Docker host. The [rebuild experiment](../ai/README.md#rebuild-and-test-a-seat-counter) handles one rule for a seat counter. Only revise the vision when something changed.

@@ -8,6 +8,8 @@ Two people have arrived. The app says three seats left. You can already check th
 
 ### Current checkpoint
 
+The [origin story](../../GOALS.md#how-blasto-started) links the dinner idea and Serhii’s influence to the [six-model experiment](../../benchmarks/open-model/typescript/). Keep the story on the [homepage](https://blasto.dev/#story), in the docs and in the one-page PDF aligned. The seven extra programs compiled after two language changes but still failed their tests. This was a replay of the same model replies.
+
 The [homepage](../../website/home.blasto) explains why a waiting list rule should outlast a rewrite. Keep that example aspirational, describe Vibe as a planned self-hosted workspace for a user’s own Cloudflare account or Docker host and check the status of all three projects. The [daily updates guide](../../website/README.md#daily-updates) explains how [one public source](../../website/updates.json) produces HTML and RSS. Run the [website checks](../../website/README.md#build-the-demos-and-documentation) on the latest source compiler. Check all five menus, the date links and both outputs at phone and desktop sizes. Keep private status mail separate.
 
 On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
