@@ -1,6 +1,7 @@
 // Node 24. All files are data. No program, provider or model runs here.
 import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
+import { describeChanges } from "./changes.mjs";
 
 const u32 = 4294967295;
 const id = /^[a-z][a-z0-9_-]{0,47}$/;
@@ -56,8 +57,13 @@ function number(value, { min, max }, label) {
     label + " needs a whole number from " + min + " to " + max + ".");
 }
 
-function bound(range) {
-  exact(range, ["min", "max"], "range");
+function bound(range, version) {
+  if (version === 2) {
+    exact(range, ["min", "max", "unit"], "range");
+    requireThat(typeof range.unit === "string" && id.test(range.unit), "Check unit ID.");
+  } else {
+    exact(range, ["min", "max"], "range");
+  }
   number(range.min, { min: 0, max: u32 }, "Minimum");
   number(range.max, { min: range.min, max: u32 }, "Maximum");
 }
@@ -70,16 +76,16 @@ function inputs(spec, values) {
 
 function validate(spec) {
   exact(spec, [...header, "purpose", "inputs", "output", "examples"], "spec");
-  requireThat(spec.version === 1 && typeof spec.operation === "string" &&
-    /^[a-z][a-z0-9_.-]{0,63}$/.test(spec.operation), "Check version 1 and operation ID.");
+  requireThat([1, 2].includes(spec.version) && typeof spec.operation === "string" &&
+    /^[a-z][a-z0-9_.-]{0,63}$/.test(spec.operation), "Check spec version and operation ID.");
   number(spec.revision, { min: 1, max: u32 }, "Revision");
   requireThat(line(spec.purpose), "Provide a short purpose.");
   requireThat(record(spec.inputs) && Object.keys(spec.inputs).length <= 16, "Use up to 16 named inputs.");
   for (const [name, range] of Object.entries(spec.inputs)) {
     requireThat(id.test(name), "Check input name.");
-    bound(range);
+    bound(range, spec.version);
   }
-  bound(spec.output);
+  bound(spec.output, spec.version);
   requireThat(Array.isArray(spec.examples) && spec.examples.length >= 1 &&
     spec.examples.length <= 64, "Provide 1 to 64 examples.");
   const seen = new Map();
@@ -97,27 +103,22 @@ function validate(spec) {
   return seen;
 }
 
-function compare(base, spec, cases) {
-  const before = validate(base);
-  const changes = [];
-  for (const key of ["operation", "revision", "purpose", "inputs", "output"]) {
-    if (!isDeepStrictEqual(base[key], spec[key])) changes.push("Changed " + key);
-  }
-  for (const [key, row] of before) {
-    if (!cases.has(key)) changes.push("Removed " + key);
-    else if (!isDeepStrictEqual(row, cases.get(key))) changes.push("Changed example " + key);
-  }
-  for (const key of cases.keys()) if (!before.has(key)) changes.push("Added " + key);
-  return changes;
+// A runner only needs the public interface and arguments, never the answers.
+function plan({ operation, revision, inputs, output, examples }) {
+  return {
+    version: 2, operation, revision, inputs, output,
+    cases: examples.map(({ id, inputs }) => ({ id, inputs })),
+  };
 }
 
-function matchHeader(spec, other) {
-  requireThat(header.every(key => other[key] === spec[key]), "Version, operation and revision must match the spec.");
+function matchHeader(spec, other, version) {
+  requireThat(other.version === version && other.operation === spec.operation && other.revision === spec.revision,
+    "Check the file version, operation and revision.");
 }
 
 function proposal(spec, draft) {
   exact(draft, [...header, "scenario", "inputs", "question"], "proposal");
-  matchHeader(spec, draft);
+  matchHeader(spec, draft, spec.version);
   requireThat(typeof draft.scenario === "string" && id.test(draft.scenario) &&
     line(draft.question), "Check proposal ID and question.");
   inputs(spec, draft.inputs);
@@ -127,33 +128,59 @@ function proposal(spec, draft) {
   }
 }
 
-function replay(spec, cases, report) {
-  exact(report, [...header, "results"], "report");
-  matchHeader(spec, report);
+function replay(spec, cases, report, target) {
+  // Pin the expected target independently. Never fall back to ID-only reports
+  // when checking a measured target or a spec with units.
+  if (target) {
+    exact(report, [...header, "target", "inputs", "output", "results"], "target report");
+    matchHeader(spec, report, 2);
+    requireThat(report.target === target, "Wrong measurement target.");
+    requireThat(isDeepStrictEqual(report.inputs, spec.inputs) && isDeepStrictEqual(report.output, spec.output),
+      "The reported names, limits or units differ from the spec.");
+  } else {
+    requireThat(spec.version === 1 && report?.version === 1, "Select a target with --target for version 2.");
+    exact(report, [...header, "results"], "report");
+    matchHeader(spec, report, 1);
+    console.error("Version 1 checks answers by ID only. Use --target with a version 2 report to verify inputs.");
+  }
   requireThat(Array.isArray(report.results) && report.results.length === cases.size,
     "Provide exactly one result per example.");
   const remaining = new Set(cases.keys());
   const failed = [];
   for (const row of report.results) {
-    exact(row, ["id", "actual"], "result");
+    exact(row, target ? ["id", "inputs", "actual"] : ["id", "actual"], "result");
     requireThat(remaining.delete(row.id), "Unknown or repeated result ID.");
+    const example = cases.get(row.id);
+    if (target) {
+      requireThat(isDeepStrictEqual(row.inputs, example.inputs), "Different inputs for example " + row.id + ".");
+    }
     number(row.actual, spec.output, row.id);
-    if (row.actual !== cases.get(row.id).expected) failed.push(row.id);
+    if (row.actual !== example.expected) failed.push(row.id);
   }
-  return failed;
+  const result = target ? { target } : {};
+  return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]
+    : [0, { state: "examples-match", ...result, examples: cases.size }];
 }
 
 function run([file, ...args]) {
-  const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--results REPORT | --proposal DRAFT]";
+  const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT]";
   requireThat(file && !file.startsWith("--"), usage);
   const options = new Map();
   while (args.length) {
-    const [flag, path] = args.splice(0, 2);
-    requireThat(["--against", "--results", "--proposal"].includes(flag) &&
-      path && !path.startsWith("--") && !options.has(flag), usage);
-    options.set(flag, path);
+    const flag = args.shift();
+    requireThat(!options.has(flag), usage);
+    if (flag === "--plan") {
+      options.set(flag, true);
+      continue;
+    }
+    const value = args.shift();
+    requireThat(["--against", "--results", "--proposal", "--target"].includes(flag) &&
+      value && !value.startsWith("--"), usage);
+    options.set(flag, value);
   }
-  requireThat(!(options.has("--results") && options.has("--proposal")), usage);
+  const target = options.get("--target");
+  requireThat(!target || (id.test(target) && options.has("--results")), usage);
+  requireThat(["--proposal", "--results", "--plan"].filter(flag => options.has(flag)).length <= 1, usage);
   const candidate = {};
   const spec = load(file, candidate);
   const cases = validate(spec);
@@ -162,17 +189,22 @@ function run([file, ...args]) {
     const original = {};
     const baseline = load(options.get("--against"), original);
     requireThat(original.file !== candidate.file, "Read the baseline from an independent file.");
-    changes = compare(baseline, spec, cases);
+    validate(baseline);
+    changes = describeChanges(baseline, spec);
   }
+  // Keep the reviewer's old and new answers out of runner and proposal output.
   if (options.has("--proposal")) {
     const draft = load(options.get("--proposal"));
     proposal(spec, draft);
-    return [3, { state: "review-needed", scenario: draft.scenario, changes }];
+    return [3, { state: "review-needed", scenario: draft.scenario,
+      changes: changes.length ? ["Review the baseline changes separately."] : [] }];
+  }
+  if (options.has("--plan")) {
+    return changes.length ? [3, { state: "review-needed" }] : [0, plan(spec)];
   }
   if (changes.length) return [3, { state: "review-needed", changes }];
   if (!options.has("--results")) return [0, { state: "valid", examples: cases.size }];
-  const failed = replay(spec, cases, load(options.get("--results")));
-  return failed.length ? [4, { state: "mismatch", failed }] : [0, { state: "examples-match", examples: cases.size }];
+  return replay(spec, cases, load(options.get("--results")), target);
 }
 
 try {

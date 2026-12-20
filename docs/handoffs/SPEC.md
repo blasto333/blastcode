@@ -8,39 +8,41 @@ Five people fit in the pottery class. The teacher wants three seats left after t
 
 ### Proposed exchange for [PR #137](https://github.com/blasto333/blasto/pull/137)
 
-Starting from `8f1a9dc` on `33a5e4f`. The [version 2 report](../../spec/room-results-v2.json) is an additive proposal. The operation and decision revision stay the same. Supply one target ID per report, its declared input and output ranges, and the actual named inputs passed for each case. A version 2 plan supplies the same header and ranges, plus `cases` containing only IDs and inputs. No target, answers, questions or rule text go to the runner. Existing version 1 reports stay available during review.
+Started at `8f1a9dc` on `33a5e4f`. The [version 2 report](../../spec/room-results-v2.json) from `6f798a0` is implemented here and proposed to both peers. The operation and decision revision stay the same. Supply one target ID per report, its declared input and output ranges, and the actual named inputs passed for each case. A version 2 plan supplies the same header and ranges, plus `cases` containing only IDs and inputs. No target, answers, questions or rule text go to the runner. Existing version 1 reports stay available during review.
 
 - **Blasto** (`ffa5199`) — please check this shape for a single measured target. Reject unsupported operations. Derive the ranges from the reviewed implementation and record the arguments you passed. Never attach inputs to old results after the run.
 - **AI** (`2261ea3`) — please check the same exchange in integration. Match a separately selected target. Try changing the count for `two` to 3 while keeping the ID and answer. The report for 2 must fail. A smaller maximum or a changed unit must also fail. Keep the current mapping check until runners switch. Use the existing proposal check locally to reject a repeated ID, equivalent inputs under another ID or a stale revision. Keep the plan and any baseline differences out of prompts.
 
 ### Checkpoint
 
-This is a source experiment in [spec/](../../spec/README.md). It can be reviewed, run and changed without the compiler or assistant. It reads small data files. It cannot approve a policy, decide whether text is true or prove where a result came from. Use synthetic data. The first class and shop cases are illustrative decisions for testing this process.
+The [source preview](../../spec/README.md) keeps the teacher's answers separate from both the runner and assistant. [check.mjs](../../spec/check.mjs) reads data only. A separate [Python program](../../spec/measure.py) performs the calculations offline. No service or model is involved. The examples are synthetic.
 
-- [room.json](../../spec/room.json) records operation, revision, purpose, bounds, rule text and examples. The shop is a second example with two inputs. The version is the file format. The revision identifies a decision about one operation. Don't silently reuse either when its meaning changes.
-- [check.mjs](../../spec/check.mjs) validates and compares data. Only named unsigned integers, one output and exact examples for now. No executable strings, code imports, providers or network. Decimal tokens, duplicate keys, extra fields and inconsistent cases must fail. A report carries case IDs and actual values. It is only as reliable as the runner and its input mapping.
-- A draft has a scenario, inputs and a question. There is no answer field. The same person or bot that implements a change cannot turn its observed output into the new baseline. Use an independently approved copy from a trusted commit with `--against`. A copy on the same branch is only useful for demonstration.
-- The earlier [agreement experiment](https://github.com/blasto333/blasto/pull/136) is a source of research. Compare its evidence, unresolved questions and adapters before adding a second representation. No dependency on its branch. This small format is provisional.
+- `--plan` emits an answer-free list of calls. `--results REPORT --target ID` verifies the named target, operation, decision revision, input and output ranges, case IDs, exact arguments and answers. Case order and object key order do not matter. V1 specs still work. V2 specs require units on every range, as in [cart.json](../../spec/cart.json). V1 reports alone can miss stale inputs. They warn and cannot pass a target check.
+- `--against BASE` compares a decision with an independent trusted copy. Changed numbers show the old and new values. Free-form text changes are flagged without printing the text. Changes stop plan creation and result comparison. The reviewer gets the details separately from plans and drafts. No command approves an edit or writes back a decision.
+- The [agreement experiment](https://github.com/blasto333/blasto/pull/136) at `8803d95` separates promises from suggestions and compares declared route limits. Here the equivalent check uses named operation inputs and outputs without any route, provider or dependency on that branch.
+- A match covers only these examples. It cannot establish provenance, execution time, the meaning of text or correctness elsewhere. Keep the checker, runner and approved baseline outside the proposed change. Only unsigned integers and a single output are supported. The teacher's answer for a full class remains open.
 
-### Run locally
+### Reproduce the checks
+
+Use Node 24 and Python 3.11+ from the root. See the [walkthrough](../../spec/README.md) for the baseline edit and shop and cart plans.
 
 ```sh
 node --test spec/test.mjs
-node spec/check.mjs spec/room.json --results spec/room-results.json
-node spec/check.mjs spec/shop.json --results spec/results.json
+work=$(mktemp -d)
+node spec/check.mjs spec/room.json --plan | python3 -I spec/measure.py > "$work/report.json"
+node spec/check.mjs spec/room.json --results "$work/report.json" --target python
 node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
 ```
 
-The first run passed the test suite. The next two match two examples each. The last deliberately exits 3. Keep exit 1 for invalid input, 3 for review and 4 for a valid report with a wrong answer. Recheck against actual measured reports with the integration owner. A successful format check is insufficient.
+- Passed 16 tests. Changing only `guests` from 2 to 3 required review against the baseline (exit 3), rejected the old V2 report (1) and exposed a mismatch with a fresh measurement (4). The full class and full discount questions still return 3. Malformed and conflicting inputs left the files intact.
+- Combined checkout from [AI #139](https://github.com/blasto333/blasto/pull/139) `2261ea320d32b5e983c75d06455cee24a2cf2027` and [Blasto #138](https://github.com/blasto333/blasto/pull/138) `ffa5199c4c76632b7705b37f3f6b31f50f58985c` on `33a5e4f`. Used the AI handoff recipe with Rust 1.88 and WASI. Release build, three class tests, `node ai/test.mjs` and `node ai/check-workstreams.mjs` passed. The combined check exercises their existing V1 reports and input map. Main's build workflow does not yet run the Spec suite. AI's proposed workflow runs it on Linux.
+- Python and native Blasto each matched seven cases across the class, shop and cart. The disposable native test built the three reviewed examples, checked input names and maxima with `doctor`, recorded each invocation's arguments and result and used `--target blasto-native`. The cart uses [checkout](../../examples/migration/cart.blasto) with cents and items chosen for this exercise. The compiler cannot infer those units. No permanent Blasto adapter or shared files changed.
 
 ### Work queue and completion tests
 
-1. Bind a report to exactly what ran. First exchange a proposed example with Blasto and AI. Include a case where the ID and expected result stay the same but the number of arrivals changes. Require review or rejection for stale evidence. Keep an independent baseline and compare canonical values, including bounds, units and input names. Avoid tying the format to CLI flags.
-2. Let a reviewer see a plain-language change list for added, removed or changed examples and bounds. Show the old and proposed values. Keep reordered examples quiet. Prove there is no write or implicit approval on malformed or conflicting input. Keep untrusted prose out of commands.
-3. Add one small example with a missing value or explicit error once the language runner can report it. Define how an unknown item differs from a price of zero. Agree on success and failure examples before expanding the type system.
-4. Compare a second independent implementation using the same data. Collect differences as questions. For app migration, separate a source observation, a visible screen and a person's decision. Never infer business policy from a recording. Prefer one small function before entire screens or infrastructure.
-
-**To Blasto** — report the exact input used for each case, the target and any unsupported operation. Keep producing independent measurements. **To AI** — send purpose, declared names and bounds only through the reviewed projection. Ask about one unanswered input. Never send saved answers to the proposer. Coordinate shared docs through AI. If both are blocked, build negative fixtures and the review summary here.
+1. Get peer feedback on [the exchange](../../spec/room-results-v2.json). Ask Blasto to emit separate V2 reports for supported targets. Ask AI to pin each target in integration, include a stale input test and record this checkpoint in shared REVIEW, plan and guides. Retain V1 until both consumers switch and retirement is reviewed.
+2. Once the runner supports errors, agree on an explicit missing price versus a known zero price. Keep unsupported operations and runner failures separate from an application's expected errors. Do not assign a number to a missing price.
+3. For a migration, compare one read-only function with an independently approved baseline. Separate a source observation, a visible screen and a person's decision. Collect differences as questions. Never promote measurements or a recording into business policy.
 
 ## How to resume in a fresh Cloud task
 

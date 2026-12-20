@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import "./changes.test.mjs";
 
 const here = fileURLToPath(new URL("./", import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), "spec check-"));
@@ -51,7 +52,7 @@ test("the full class stays an open question until a person records a new example
   const candidate = write({ ...room, revision: 2, examples: [...room.examples, full] }, "candidate.json");
   const next = write({ ...actual, revision: 2, results: [...actual.results, { id: "full", actual: 0 }] });
   const changes = run(3, candidate, "--against", "room.json", "--results", next).changes;
-  assert.ok(changes.includes("Added full"));
+  assert.ok(changes.includes("Added full (guests=5 → 0)."));
   assert.deepEqual(run(0, candidate, "--results", next), { state: "examples-match", examples: 3 });
   run(1, candidate, "--results", "room-results.json");
   run(1, candidate, "--proposal", "room-proposal.json");
@@ -144,4 +145,130 @@ test("proposals cannot provide answers, change examples or count as results", ()
   run(1, "shop.json", "--proposal", "proposal.json", "--results", "results.json");
   assert.deepEqual(read("shop.json"), spec);
   assert.deepEqual(read("proposal.json"), proposal);
+});
+
+function measure(plan, status = 0) {
+  const result = spawnSync("python3", ["-I", "measure.py"], {
+    cwd: here, encoding: "utf8", timeout: 5000,
+    input: typeof plan === "string" ? plan : JSON.stringify(plan),
+  });
+  if (result.error) throw result.error;
+  assert.equal(result.status, status, result.stderr + result.stdout);
+  if (status) assert.equal(result.stdout, "");
+  else return JSON.parse(result.stdout);
+}
+
+const target = ["--target", "python"];
+const measured = read("room-results-v2.json");
+
+test("an independent program can measure all three plans without receiving answers or prose", () => {
+  for (const file of ["room.json", "shop.json", "cart.json"]) {
+    const { operation, revision, inputs, output, examples } = read(file);
+    const plan = run(0, file, "--plan");
+    assert.deepEqual(plan, {
+      version: 2, operation, revision, inputs, output,
+      cases: examples.map(({ id, inputs }) => ({ id, inputs })),
+    });
+    const report = measure(plan);
+    if (file === "room.json") assert.deepEqual(report, measured);
+    assert.deepEqual(run(0, file, ...target, "--results", write(report)),
+      { state: "examples-match", target: "python", examples: examples.length });
+  }
+});
+
+test("a changed count with the same ID and answer invalidates the old measurement", () => {
+  const room = read("room.json");
+  room.examples[1].inputs.guests = 3;
+  const file = write(room, "changed.json");
+  const args = [file, "--results", "room-results-v2.json", ...target];
+  assert.match(run(1, ...args).message, /inputs for example two/);
+  assert.deepEqual(run(3, ...args, "--against", "room.json").changes,
+    ["Changed example two from (guests=2 → 3) to (guests=3 → 3)."]);
+  // A new measurement for 3 guests is valid evidence, but disagrees with 3 seats.
+  const fresh = measure(run(0, file, "--plan"));
+  assert.deepEqual(run(4, file, "--results", write(fresh), ...target),
+    { state: "mismatch", target: "python", failed: ["two"] });
+});
+
+test("pin the target and require the complete interface and exact arguments", () => {
+  const [start, two] = measured.results;
+  const args = ["room.json", ...target, "--results"];
+  for (const change of [
+    { version: 1 }, { operation: "other" }, { revision: 2 }, { target: "native" }, { target: undefined },
+    { inputs: { guests: { min: 0, max: 4 } } }, { output: { min: 0, max: 6 } },
+    { results: [two, two] }, { results: [start] }, { results: [start, { ...two, inputs: { count: 2 } }] },
+    { results: [start, { ...two, inputs: { guests: 2, extra: 0 } }] },
+    { results: [start, { ...two, inputs: undefined }] }, { results: [start, { ...two, actual: 6 }] },
+    { results: [start, { ...two, expected: 3 }] }, { command: "invalid" },
+  ]) run(1, ...args, write({ ...measured, ...change }));
+  run(1, ...args, "room-results.json");
+  run(1, "room.json", "--results", "room-results-v2.json");
+  run(1, ...args, "room-results-v2.json", ...target);
+  run(1, ...args, "room-results-v2.json", "--plan");
+  run(1, "room.json", ...target);
+  run(1, "room.json", "--plan", "--proposal", "room-proposal.json");
+  run(1, "room.json", "--plan", "--plan");
+});
+
+test("unit changes need review even when the same numbers come back in a different order", () => {
+  const cart = read("cart.json");
+  const report = measure(run(0, "cart.json", "--plan"));
+  report.results.reverse();
+  report.results[0].inputs = { quantity: 3, price: 0 };
+  report.inputs = { quantity: report.inputs.quantity, price: report.inputs.price };
+  const args = ["--results", write(report, "cart-results.json"), ...target];
+  run(0, "cart.json", ...args);
+  run(1, "cart.json", "--results", write({
+    ...report, version: 1, target: undefined, inputs: undefined, output: undefined,
+    results: report.results.map(({ id, actual }) => ({ id, actual })),
+  }));
+  for (const unit of [undefined, "", "two words", 1, ["cents"]]) {
+    cart.output.unit = unit;
+    run(1, write(cart));
+  }
+  cart.output.unit = "dollars";
+  cart.inputs.price.unit = "dollars";
+  const candidate = write(cart);
+  run(1, candidate, ...args);
+  const review = run(3, candidate, "--against", "cart.json", ...args);
+  assert.deepEqual(review.changes, [
+    "Changed input price from 0 through 65535 cents to 0 through 65535 dollars.",
+    "Changed output from 0 through 4294967295 cents to 0 through 4294967295 dollars.",
+  ]);
+});
+
+test("a baseline conflict exposes no answers in plans or drafts and never edits files", () => {
+  const room = read("room.json");
+  room.examples[1].expected = 4;
+  const candidate = write(room, "candidate.json");
+  const baseline = write(read("room.json"), "baseline.json");
+  const draft = write(read("room-proposal.json"), "draft.json");
+  const broken = write("{", "broken.json");
+  const files = [candidate, baseline, draft, broken];
+  const snapshot = () => files.map(file => readFileSync(file, "utf8"));
+  const before = snapshot();
+  const args = [candidate, "--against", baseline];
+  assert.deepEqual(run(3, ...args, "--plan"), { state: "review-needed" });
+  assert.deepEqual(run(3, ...args, "--proposal", draft),
+    { state: "review-needed", scenario: "full", changes: ["Review the baseline changes separately."] });
+  assert.deepEqual(run(3, ...args, "--results", broken, ...target).changes,
+    ["Changed example two from (guests=2 → 3) to (guests=2 → 4)."]);
+  run(1, candidate, "--against", broken, "--plan");
+  run(1, ...args, "--proposal", broken);
+  run(1, candidate, "--results", broken, ...target);
+  assert.deepEqual(snapshot(), before);
+});
+
+test("the Python example fails closed on unsupported operations and malformed plans", () => {
+  const plan = run(0, "room.json", "--plan");
+  const [start, two] = plan.cases;
+  for (const change of [
+    { operation: "other" }, { expected: 3 }, { output: { min: 0, max: 6 } },
+    { cases: [start, start] }, { cases: [start, { ...two, inputs: start.inputs }] },
+    { cases: [{ ...two, expected: 3 }] },
+    { cases: [{ ...two, inputs: { guests: 6 } }] }, { cases: [{ ...two, inputs: { guests: true } }] },
+  ]) measure({ ...plan, ...change }, 1);
+  for (const raw of ["2.0", "2e0", '-0,"guests":2', '1,"guests":2']) {
+    measure(JSON.stringify(plan).replace('"guests":2', '"guests":' + raw), 1);
+  }
 });

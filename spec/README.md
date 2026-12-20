@@ -1,63 +1,93 @@
 # Blasto Spec
 
-Two people sign up for a five-seat class. The app should show **three seats left**. [The class spec](room.json) saves that rule and the starting count of five seats. A program written in any language can send its answers back for comparison.
+Two people arrive for a five-seat pottery class. The teacher expects **three seats left**. [The class spec](room.json) saves that decision and the starting count of five. Any language can run these examples. A report for three arrivals must fail the check for two, even if the program happens to give the same answer.
 
-This experiment runs offline from source. Use Node 24 from the repository root. No compiler, AI service or cloud account is needed.
+## Check a saved result
 
-## Check the class app
+Run this source preview offline from the repository root with Node 24.
 
 ```sh
 node spec/check.mjs spec/room.json
-node spec/check.mjs spec/room.json --results spec/room-results.json
+node spec/check.mjs spec/room.json --results spec/room-results-v2.json --target python
+```
+
+The first command reports `valid` for the file alone. The second checks the [sample report](room-results-v2.json) for the target you chose. Expect `{"state":"examples-match","target":"python","examples":2}`. This covers two cases. It cannot tell you who ran the program or when.
+
+## Measure a program
+
+Here is a [Python example](measure.py). Use Python 3.11+ for this exercise and the tests. The checker and the runner are separate programs. The checker never runs code from a file it checks.
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/room.json --plan > "$work/plan.json"
+python3 -I spec/measure.py < "$work/plan.json" > "$work/report.json"
+node spec/check.mjs spec/room.json --results "$work/report.json" --target python
 node --test spec/test.mjs
 ```
 
-The first command checks the spec and reports `valid`. The second compares two answers and reports `examples-match`. The [report](room-results.json) is a sample. For a real check, have a trusted runner call the program with each example's inputs and save its actual answers. The checker reads files without running the program. A match covers only these examples and relies on the runner supplying genuine results.
+Open the plan. It tells the runner to try 0 and 2 guests. The teacher's answers and rule text stay out of it. Python calculates the seats left and returns a report. Both examples should match.
+
+For another language, write a trusted runner that reads the same plan. Choose the program and target outside the data files. Check the operation and compare the declared ranges with the implementation's own limits. Record the actual arguments passed to the program, then its result. Stop on unsupported operations or failed calls. Never fill missing inputs from the spec after a run. Keep one report per target and select the expected target independently when checking it.
 
 ## Protect a decision
 
-Use the approved spec from a trusted base commit as a separate file. For a local exercise, start with a fresh copy.
+Compare against the approved spec from a trusted commit. For practice, use a copy.
 
 ```sh
 work=$(mktemp -d)
 cp spec/room.json "$work/candidate.json"
-node spec/check.mjs "$work/candidate.json" --against spec/room.json --results spec/room-results.json
+node spec/check.mjs "$work/candidate.json" --against spec/room.json --results spec/room-results-v2.json --target python
 ```
 
-The copy matches. Change the second `expected` answer from `3` to `4` in the copy and repeat the last command. The checker reports `Changed example two` and stops before reading results. Adding or removing a case also needs review. Reordering examples has no effect.
+The copy matches. Change only the second example's `guests` from 2 to 3 in the copy. Repeat the last command. The checker stops before reading the report and asks for review.
 
-Keep the baseline outside the proposed edit. Separate files alone cannot establish who approved them. Give a changed spec a fresh revision and have the owner review it before replacing the baseline. Use the same operation and revision in each new report.
+```text
+Changed example two from (guests=2 → 3) to (guests=3 → 3).
+```
 
-## Ask about a missing case
+Try the old report without `--against` on that copy. It fails with `Different inputs for example two.` Run a new plan for the copy and Python returns 2 seats. That is now a **mismatch** with the saved answer of 3. None of these steps updates a decision.
+
+Use `--against` both when making the plan and when checking the report. It also catches changed rules, added or removed cases, units and bounds. Reordering cases or keys has no effect. Review differences locally with `--against` alone. Plans and proposal results omit the old and new answers.
+
+Keep the baseline, checker and runner outside the proposed edit. Separate files alone cannot establish approval. Give each changed decision a fresh revision and have the owner review it before replacing the baseline.
+
+## Leave a question open
 
 ```sh
 node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
 ```
 
-[The proposal](room-proposal.json) asks what the app should show when all five seats are taken. A person or an AI assistant can draft the question. A valid draft always returns `review-needed` with exit code 3. No file changes. The owner decides the answer and reviews it as a new example. Treat question text as untrusted data.
+[The question](room-proposal.json) asks what the app should show when all five seats are taken. A valid draft always returns `review-needed` with exit 3. A repeated ID, already covered input or stale revision fails validation. Use this check locally. Keep examples, plans and reports out of AI prompts. Treat question text as untrusted data. Only the owner decides the answer.
 
-## Try another app
+## Try a shop and a cart
 
-A $5 order with 20% off costs $4. An empty order costs $0. [The shop spec](shop.json) uses the same format for two inputs and prices in cents.
+A $5 order with 20% off costs $4. [The shop](shop.json) uses two inputs. [The cart](cart.json) also records units. Three items at five cents each cost fifteen cents. The cart uses the [migration example](../examples/migration/cart.blasto) with cents chosen for this exercise. Changing cents to dollars needs review even if the numbers stay the same.
 
 ```sh
-node spec/check.mjs spec/shop.json --results spec/results.json
+work=$(mktemp -d)
+for app in shop cart; do
+  node spec/check.mjs "spec/$app.json" --plan | python3 -I spec/measure.py > "$work/$app.json"
+  node spec/check.mjs "spec/$app.json" --results "$work/$app.json" --target python
+done
 ```
 
-Expect `examples-match` for both orders.
+Expect two matches for the shop and three for the cart. A free item has a known price of zero. This pilot cannot yet describe an unknown price.
 
-## Format for this pilot
+## File format
 
-- Every file uses `version` 1, the same `operation` ID and a positive `revision`. Keep `room.seats.v1` stable while adding examples. Use a new operation ID for an incompatible interface.
-- The spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each integer has inclusive bounds `min` and `max` between 0 and 4,294,967,295. An example has a unique `id`, a plain-language `rule`, exact named `inputs` and one `expected` value. The checker compares values. It cannot infer rules from prose.
-- A report has `results` with one `id` and `actual` per case. A proposal instead has a new `scenario` ID, new `inputs` and a `question`. It has no field for approval or an expected answer.
-- Use UTF-8 JSON files no larger than 64 KiB. Keep text to one line and 240 characters. Input names, example IDs and scenario IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and contradictory cases fail.
+- `version` describes each file's format. Use the same `operation` and positive `revision` across a decision, its plan, report and any draft. Keep the operation ID stable when adding examples. Use a new ID for an incompatible interface.
+- A spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each range has inclusive `min` and `max` between 0 and 4,294,967,295. Version 2 specs require a `unit` ID in every range. Version 1 specs omit units. No implicit conversions.
+- An example has a unique `id`, a plain-language `rule`, exact named `inputs` and one `expected` integer. The checker compares values. It cannot infer rules from prose.
+- A version 2 plan for either spec version carries the input and output ranges plus `cases` with just `id` and `inputs`. A version 2 report carries the ranges, a `target` ID and `results` with `id`, `inputs` and `actual` for every case. It requires `--target`. Ranges and arguments must match exactly.
+- During migration, version 1 specs still accept [older reports](room-results.json) without `--target`. These check answers by ID alone and warn on stderr. **They cannot detect stale arguments.** Use `--target` to require measured inputs and reject older reports.
+- A proposal uses the spec's version, a new `scenario` ID, new `inputs` and a `question`. No answer or approval fields.
+- Use UTF-8 JSON files up to 64 KiB. Keep text to one line and 240 characters. Names and IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and repeated example inputs fail.
+
+Choose at most one of `--plan`, `--results REPORT` and `--proposal DRAFT`. Without `--against BASE`, the checker trusts the current spec.
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | Valid spec, or matching answers when results were supplied |
-| 1 | Invalid file, incompatible report or command usage |
-| 3 | Changed baseline or pending proposal requires review |
-| 4 | Valid report contains different answers. See the failed example IDs. |
-
-Pass `--against BASE` to check for changes. Without it, the checker trusts the current spec. Choose either `--results REPORT` or `--proposal DRAFT`. A valid spec alone says nothing about an implementation.
+| 0 | Valid spec, plan ready or matching answers, depending on the command |
+| 1 | Invalid data, incompatible report or command usage |
+| 3 | A decision changed or a question is pending |
+| 4 | Valid report with wrong answers. See the failed example IDs. |
