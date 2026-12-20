@@ -49,7 +49,7 @@ impl Drop for Scratch {
 
 #[derive(Debug)]
 pub struct Failure {
-    file: Option<PathBuf>,
+    file: Option<Box<Path>>,
     code: &'static str,
     line: Option<usize>,
     column: Option<usize>,
@@ -90,7 +90,7 @@ impl Failure {
         }
     }
     pub(crate) fn at_file(mut self, path: &Path) -> Self {
-        self.file = Some(path.to_owned());
+        self.file = Some(path.into());
         self
     }
     pub(crate) fn file(&self) -> Option<&Path> {
@@ -200,7 +200,7 @@ impl Failure {
                     let (file, line) = match line {
                         Some(line) => {
                             let (file, line) = code.source_location(line);
-                            (file.map(Path::to_owned), Some(line))
+                            (file.map(Box::from), Some(line))
                         }
                         None => (None, None),
                     };

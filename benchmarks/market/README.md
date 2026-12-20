@@ -14,7 +14,7 @@ The [runner](run.py) works offline with the installed tools. Pass `--blasto PATH
 
 ## One local run
 
-Every target returned 125, 250, 375, 500, 625 and 750 cents for one through six bags. This run used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. The preview compiler's SHA-256 began with `738d78743286`. Other jobs shared the host.
+Every target returned 125, 250, 375, 500, 625 and 750 cents for one through six bags. This run used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. The preview compiler at `85265c7` had a SHA-256 digest that began with `738d78743286`. Other jobs shared the host.
 
 | Entry point | Build (ms) | Fresh process (ms) | Loaded call (ms) | Peak RSS (KiB) | Output (bytes) |
 | --- | ---: | ---: | ---: | ---: | ---: |
