@@ -1343,7 +1343,7 @@ function main(saved: string): void {
 fn json_limit_binding_shadows_only_in_the_failure_block() {
     let work = Work::new();
     let file = "size.blasto";
-    let source = r#"function main(saved: string): void {
+    let source = r#"function main(saved: string, first: string): void {
     const full = true;
     if (const items: u8[] = JSON.parse(saved)) {
         console.log(full);
@@ -1355,17 +1355,31 @@ fn json_limit_binding_shadows_only_in_the_failure_block() {
     } else if (full) {
         console.log("fallback");
     } else { console.log("unexpected"); }
-    if (const Ok: u8[] = JSON.parse("[]")) {
+    if (const Ok: u8[] = JSON.parse(first)) {
         console.log(Ok.length);
     } else if (let Err: u8[] = JSON.parse(saved)) {
         console.log(Err.length);
     } else (const Ok) { console.log(Ok); }
 }"#;
     fs::write(work.0.join(file), source).unwrap();
-    assert_eq!(work.ok(&[file, "--", "[]"]), "true\n0\n0\n");
-    assert_eq!(work.ok(&[file, "--", "[256]"]), "false\nfallback\n0\n");
+    assert_eq!(work.ok(&[file, "--", "[]", "[]"]), "true\n0\n0\n");
+    assert_eq!(
+        work.ok(&[file, "--", "[256]", "[]"]),
+        "false\nfallback\n0\n"
+    );
     let over = format!("[{}0]", "0,".repeat(1024));
-    assert_eq!(work.ok(&[file, "--", &over]), "true\nfallback\n0\n");
+    assert_eq!(work.ok(&[file, "--", &over, "[]"]), "true\nfallback\n0\n");
+
+    // Fail the first guard so every path through the second one runs.
+    assert_eq!(work.ok(&[file, "--", "[3]", "bad"]), "true\n1\n1\n");
+    assert_eq!(
+        work.ok(&[file, "--", "[256]", "bad"]),
+        "false\nfallback\nfalse\n"
+    );
+    assert_eq!(
+        work.ok(&[file, "--", &over, "bad"]),
+        "true\nfallback\ntrue\n"
+    );
 }
 
 #[test]
