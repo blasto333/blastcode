@@ -129,7 +129,20 @@ These version 4 examples use revision 1. Pick `python` or `javascript` for eithe
 - The local file holds the operation, version, revision, up to 64 covered IDs with their inputs and up to 64 deferred inputs. Keep these lists separate from the prompt. A covered ID is reserved. Covered and deferred inputs stay hidden under any name, even if the fields are reordered.
 - For the class, prefer a full room, then an empty room. For a positive order, prefer a full discount, then a fraction of a cent, then no discount. For the catalog, consider any uncovered item. Ignore other suggestions. Break ties by scenario ID in ascending order. The result is always an empty list or one draft.
 
-Run `node ai/evaluate.mjs` for 12 synthetic class and shop tasks. Taking the first valid suggestion matched 4. Local review matched 11, including five cases where it stayed quiet. It missed the last-seat reminder. Three invalid replies are checked separately. These tasks helped us improve rounding questions. They cannot predict performance on new examples or tell us whether the questions help real people.
+### When should the assistant stay quiet?
+
+Two teachers see the same four arrivals. One wants a reminder about the last seat. The other wants to keep checking people in. The assistant stays quiet for both. Only one teacher gets what they want.
+
+Run `node ai/evaluate.mjs` to compare taking the first valid suggestion with reviewing all the saved replies. A match means asking about the requested inputs or staying quiet when no question was wanted. The [exercise](evaluate.mjs) scores two sets of handwritten tasks separately.
+
+| Synthetic tasks | First valid | Local review | Wanted questions shown | Correct silences |
+| --- | ---: | ---: | ---: | ---: |
+| Class and shop examples used to develop the priorities | 4/12 | 11/12 | 6/7 | 5/5 |
+| Separate class, shop and catalog examples | 1/12 | 10/12 | 4/6 | 6/6 |
+
+In the second set, review avoided five repeats, three deferred questions and one unwanted interruption. It missed the reminder and put a full discount ahead of a rounding question the shop owner wanted first. These preferences are hypothetical. The exercise measures selection on saved replies. It cannot tell us how a model or real users would respond.
+
+Malformed JSON, a stale revision and an approval field are separate failures. None counts as silence. The exercise also measures each complete prompt in UTF-8 bytes, including the final newline, with a 512-byte test budget. Only the reviewed context goes to the prompt command.
 
 ## Where AI fits
 

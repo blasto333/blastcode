@@ -30,6 +30,8 @@ The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the
 
 ## Which question should the teacher see?
 
+In the [separate offline evaluation](ai/README.md#when-should-the-assistant-stay-quiet) on 12 new synthetic tasks, the first valid suggestion matched one expectation. Local review matched ten, including all six cases where staying quiet was best. It missed one last-seat reminder and asked about a full discount before rounding once. The three prompts took 463 to 509 UTF-8 bytes. These results measure local selection of saved replies. They cannot establish how well a live model would perform.
+
 The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview requires the exact class, shop or catalog purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review.
 
 On [12 synthetic tasks](ai/evaluate.mjs), taking the first valid suggestion matched 4. Reviewing the suggestions matched 10 before we added questions about fractions of a cent and 11 afterward. The assistant asked six requested questions and stayed quiet on five tasks. It missed a [last-seat reminder](ai/QUESTIONS.md). Three invalid replies were rejected separately. These examples guided development. We still need independent tasks and feedback from people.
