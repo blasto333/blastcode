@@ -8,11 +8,13 @@ The [offline review](ai/README.md) selects at most one question from saved repli
 
 The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. Both check the same saved decisions. The fifth arrival remains open even though the app already says **Class full**.
 
-The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The Blasto reports still need their own input mapping checked separately.
+The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The same checks passed for all 11 supported combinations of Blasto app and target. The version 1 reports still need a separate input mapping check.
 
-The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its `--public-get` browser tests passed in the combined checkout. This flag is only in the compiler preview.
+The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
 
-Offline AI tests and 16 Spec tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. Next, compare usefulness on independent examples and bind each Blasto report to the exact inputs run. These fixtures give no evidence about live model quality. No models, packages or live services changed.
+A separate [candidate specification](https://github.com/blasto333/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json) adds a case for one guest. In that exercise the assistant skipped the new case and still asked about a full room. The Blasto runner refused the unapproved revision.
+
+Offline AI tests, 18 Spec tests and 15 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide added one more program. Next, compare question usefulness on independent examples. These fixtures give no evidence about live model quality. No models, packages or live services changed.
 
 ## First three-project exercise
 

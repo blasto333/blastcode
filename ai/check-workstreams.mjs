@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile } from "../tests/contract/targets.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const work = mkdtempSync(join(tmpdir(), "blasto-streams-"));
-const read = path => JSON.parse(readFileSync(join(root, path), "utf8"));
+const read = path => JSON.parse(readFileSync(resolve(root, path), "utf8"));
 function save(name, value) {
   const path = join(work, name);
   writeFileSync(path, JSON.stringify(value), { flag: "wx" });
@@ -30,29 +30,86 @@ const exercised = {
   shop: { discount: { cents: 500, pct: 20 }, empty: { cents: 0, pct: 20 } },
 };
 
-// Pin the target here, independently of the returned report. This plan is
-// for the runner only. Neither the cases nor the report enter the AI prompt.
-function measure(spec) {
+// The plan is for runners only. Never use these cases or reports in prompts.
+function calls(spec) {
   const { operation, revision, inputs, output, examples } = read(spec);
   const plan = run(0, "spec/check.mjs", spec, "--plan");
   assert.deepEqual(plan, {
     version: 2, operation, revision, inputs, output,
     cases: examples.map(({ id, inputs }) => ({ id, inputs })),
   });
-  const report = JSON.parse(execFileSync("python3", ["-I", "spec/measure.py"], {
-    cwd: root, input: JSON.stringify(plan), encoding: "utf8", timeout: 10000,
-  }));
-  const file = save(operation + "-python.json", report);
-  assert.deepEqual(run(0, "spec/check.mjs", spec, "--results", file, "--target", "python"),
-    { state: "examples-match", target: "python", examples: examples.length });
-  assert.equal(run(1, "spec/check.mjs", spec, "--results", file, "--target", "blasto-native").state, "invalid");
-  return { file, cases: plan.cases, results: report.results };
+  return plan;
 }
 
-function rejectStale(spec, changed, report) {
-  const edit = save(changed.operation + "-stale.json", changed);
+// Choose the app and target here, independently of the plan and returned data.
+function measure(name, target, plan) {
+  const [bin, ...args] = target === "python"
+    ? ["python3", "-I", "spec/measure.py"]
+    : [process.execPath, "tests/contract/measure.mjs", name, target];
+  return JSON.parse(execFileSync(bin, args, {
+    cwd: root, input: JSON.stringify(plan), encoding: "utf8", timeout: 180000,
+  }));
+}
+
+function verifyTargets(name, spec, plan) {
+  const targets = ["python", "blasto-native", "blasto-wasi", "blasto-worker"];
+  if (name !== "cart") targets.push("blasto-browser"); // The cart has no browser export.
+  const reports = new Map();
+  for (const target of targets) {
+    const report = measure(name, target, plan);
+    const file = save(name + "-" + target + ".json", report);
+    assert.deepEqual(run(0, "spec/check.mjs", spec, "--results", file, "--target", target),
+      { state: "examples-match", target, examples: plan.cases.length });
+    const other = target === "python" ? "blasto-native" : "python";
+    assert.equal(run(1, "spec/check.mjs", spec, "--results", file, "--target", other).state, "invalid");
+    reports.set(target, file);
+  }
+  console.log(name + " matched on " + targets.join(", ") + ".");
+  return reports;
+}
+
+function rejectStale(spec, edit, reports) {
   assert.deepEqual(run(3, "spec/check.mjs", edit, "--against", spec, "--plan"), { state: "review-needed" });
-  assert.equal(run(1, "spec/check.mjs", edit, "--results", report, "--target", "python").state, "invalid");
+  for (const [target, file] of reports) {
+    assert.equal(run(1, "spec/check.mjs", edit, "--results", file, "--target", target).state, "invalid");
+  }
+}
+
+// Exercise a separate, unapproved revision in temporary files. Only a human
+// can decide to replace the baseline. Never relabel an old reply or result.
+function checkCandidate() {
+  const spec = "spec/room-candidate.json";
+  assert.deepEqual(run(3, "spec/check.mjs", spec, "--against", "spec/room.json", "--plan"),
+    { state: "review-needed" });
+  const plan = calls(spec);
+  const context = { ...read("ai/room-context.json"), revision: 2 };
+  const { examples, ...brief } = read(spec);
+  assert.deepEqual(brief, context);
+  assert.deepEqual(examples.find(row => row.id === "one")?.inputs, { guests: 1 });
+  const file = save("candidate-context.json", context);
+  const header = { version: 1, operation: "room.seats.v1", revision: 2 };
+  const local = save("candidate-review.json", { ...header, covered: plan.cases, deferred: [] });
+  const review = ["ai/propose.mjs", file, "--review", local];
+  const first = save("first.json", { ...header, scenario: "first", inputs: { guests: 1 } });
+  const full = save("full.json", { ...header, scenario: "full", inputs: { guests: 5 } });
+  assert.deepEqual(run(0, ...review, first), []);
+  const repeat = save("repeat.json", run(0, "ai/propose.mjs", file, "--reply", first));
+  assert.equal(run(1, "spec/check.mjs", spec, "--proposal", repeat).state, "invalid");
+  const selected = run(0, ...review, first, full);
+  assert.deepEqual(selected, [{ ...read("spec/room-proposal.json"), revision: 2 }]);
+  const draft = save("candidate-question.json", selected[0]);
+  assert.equal(run(3, "spec/check.mjs", spec, "--proposal", draft).scenario, "full");
+
+  // A stale reply or unsupported decision revision must leave no output.
+  for (const [args, input] of [
+    [[...review, "ai/room-reply.json"], ""],
+    [["tests/contract/measure.mjs", "room", "blasto-native"], JSON.stringify(plan)],
+  ]) {
+    const result = spawnSync(process.execPath, args, { cwd: root, input, timeout: 10000, encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+  }
+  console.log("Revision 2 still needs review. The full class question remains open.");
 }
 
 // A fixed negative control, never a suggested edit. Keep the tests and Spec
@@ -86,9 +143,9 @@ try {
     const context = "ai/" + aiPrefix + "context.json";
     const local = "ai/" + aiPrefix + "review.json";
     const reply = "ai/" + aiPrefix + "reply.json";
-    const python = measure(spec);
+    const plan = calls(spec);
     const { examples, ...brief } = read(spec);
-    assert.deepEqual(Object.fromEntries(python.cases.map(({ id, inputs }) => [id, inputs])),
+    assert.deepEqual(Object.fromEntries(plan.cases.map(({ id, inputs }) => [id, inputs])),
       exercised[name], "The runner must exercise the exact inputs saved in the spec");
     assert.deepEqual(read(context), brief, "AI needs the same bounds and revision, without the answers");
     const { version, operation, revision } = brief;
@@ -96,19 +153,25 @@ try {
     const byId = (a, b) => a.id.localeCompare(b.id);
     assert.deepEqual({ ...localReview, covered: localReview.covered.toSorted(byId) }, {
       version, operation, revision,
-      covered: python.cases.toSorted(byId),
+      covered: plan.cases.toSorted(byId),
       deferred: [],
     }, "Review only the known case IDs and inputs, without rules or answers");
+    const reports = verifyTargets(name, spec, plan);
     if (name === "room") {
       const stale = read(spec);
       stale.examples.find(row => row.id === "two").inputs.guests = 3;
-      rejectStale(spec, stale, python.file);
+      const edit = save("three-guests.json", stale);
+      rejectStale(spec, edit, reports);
+      // In this synthetic copy, a fresh run for three guests now disagrees
+      // with the unchanged answer. The trusted two-guest case stays intact.
+      const fresh = save("fresh.json", measure(name, "blasto-native", calls(edit)));
+      assert.deepEqual(run(4, "spec/check.mjs", edit, "--results", fresh, "--target", "blasto-native"),
+        { state: "mismatch", target: "blasto-native", failed: ["two"] });
       checkWrongCount(spec);
     }
+    // Keep the original version 1 comparison while both runners are under review.
     const results = run(0, script);
     assert.deepEqual(results, read("spec/" + fixturePrefix + "results.json"));
-    const answers = rows => Object.fromEntries(rows.map(({ id, actual }) => [id, actual]));
-    assert.deepEqual(answers(results.results), answers(python.results));
     const report = save(name + "-results.json", results);
     assert.deepEqual(run(0, "spec/check.mjs", spec, "--results", report),
       { state: "examples-match", examples: examples.length });
@@ -133,14 +196,15 @@ try {
     changed.inputs[name === "room" ? "guests" : "pct"].max--;
     const edit = save(name + "-changed.json", changed);
     assert.equal(run(3, "spec/check.mjs", edit, "--against", spec, "--results", report).state, "review-needed");
-    assert.equal(run(1, "spec/check.mjs", edit, "--results", python.file, "--target", "python").state, "invalid");
+    rejectStale(spec, edit, reports);
     console.log(brief.operation + " matched. The new question and the narrower limit both need review.");
   }
   const cart = read("spec/cart.json");
-  const measured = measure("spec/cart.json");
+  const reports = verifyTargets("cart", "spec/cart.json", calls("spec/cart.json"));
   cart.inputs.price.unit = "dollars";
-  rejectStale("spec/cart.json", cart, measured.file);
-  console.log("Python measurements matched. Changed inputs, limits, units and wrong targets were rejected.");
+  rejectStale("spec/cart.json", save("changed-unit.json", cart), reports);
+  console.log("Changed inputs, limits, units and wrong targets were rejected.");
+  checkCandidate();
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
