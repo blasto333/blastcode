@@ -83,6 +83,18 @@ class Scoring(unittest.TestCase):
         original = (scoring.HERE / "fixtures/small/main.blasto").read_text()
         self.assertEqual(self.run.call_args.args[2], original.replace("minutes > 90", "minutes >= 90"))
 
+    def test_simple_messages_allow_either_matching_quote(self):
+        single = FIX.replace('"', "'")
+        result = scoring.score("small", "repair", "main.blasto", single, "stop", COMMAND)
+        self.assertTrue(result["correct"])
+        original = (scoring.HERE / "fixtures/small/main.blasto").read_text()
+        self.assertEqual(self.run.call_args.args[2], original.replace(FIX.replace(">=", ">"), single))
+        self.run.reset_mock()
+        for broken in (single.replace("'", '"', 1), single.replace("'", "", 1)):
+            result = scoring.score("small", "repair", "main.blasto", broken, "stop", COMMAND)
+            self.assertFalse(result["correct"])
+        self.run.assert_not_called()
+
     def test_rejects_changes_outside_expression(self):
         for proposal in (FIX.replace("minutes", "n"), FIX.replace(": string", ""), FIX.replace("u32", "u16"),
                          FIX.replace("intermission", "other"), FIX + "\nfunction extra(): void {}",
