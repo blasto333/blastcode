@@ -55,6 +55,57 @@ For [ordered actions](ai/README.md#check-each-step), start each scenario fresh. 
 
 The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.
 
+## Blasto Vibe
+
+**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private control plane for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Vibe dashboard, installer and images are planned.
+
+**One project, two ways to work.** A teacher using the [five-seat class app](examples/check-in/) could ask, “Let people join a waiting list.” The assistant should ask what happens when a seat opens. Save the teacher’s answer as a checked example only after approval. Show a private preview and a plain-language summary of what changed and what still needs a decision.
+
+A developer could open that same change in a code editor, inspect the project map, edit the branch, run the tests and review a pull request. Both views should show the same revision and which rules passed, failed or went unchecked. Keep the live class running throughout.
+
+### Opinionated defaults and your own tools
+
+**Starting fresh.** Offer one recommended workflow. Blasto AI uses the project map to find the relevant code and asks about missing decisions. Blasto Spec records approved answers as examples. Blasto builds and tests a private preview. If a check fails, try a narrow repair on a copy and show the difference for review. Keep AI optional.
+
+**Bringing an existing app.** Let teams keep their language, repository, editor, coding assistant, test runner and deployment pipeline. Connect tools one at a time through documented interfaces for source revisions, check reports and release status. A team could start by checking one rule with Spec while its existing pipeline still builds and deploys the app.
+
+**Prove the tools work together.** Check the same class rule in Blasto and Python. Compare measurements for the exact inputs and revision. Repeat after editing outside Vibe. Reject stale reports and show missing checks as unchecked. A connected tool cannot grant itself access, change the approved rule or turn a passing test into deployment permission.
+
+### Bring your own AI
+
+Blasto AI would guide the work. Each owner chooses the model behind it. Connect a local model through an owner-controlled runner or use your own provider account, such as OpenAI, Anthropic or Google. Let each project set its own model, allowed data and spending limit. Show the proposed context before the first request or a provider change. Never silently fall back to another provider. Keep provider credentials outside project code and previews.
+
+Store approved decisions, specs, tests and change history with the project so a new model or teammate can pick up the work without the original chat. Verify that switching models leaves those records intact. Disconnect all models and confirm that editing, building and checking still work.
+
+### Where to run Blasto Vibe
+
+Where the workspace runs and where each app runs are separate choices. One installation should manage two Workers in different Cloudflare accounts and a third project on a private server. Switching projects must also switch the repository, model context, permissions, previews and release history.
+
+| Option | What we want to offer | First successful check |
+| --- | --- | --- |
+| Cloudflare first | A [Deploy to Cloudflare button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) on GitHub and blasto.dev for a self-contained public starter. Cloudflare copies it into the user’s Git account and deploys the dashboard as a Worker in their Cloudflare account. | Start locked. Only the verified owner can finish setup. A fresh install has no connected apps, model keys or production rights. |
+| Docker | Versioned Linux amd64 and arm64 images for the dashboard and API, isolated build runner and optional AI service. Include the compiler and Spec checker in the runner. Provide a Compose file with persistent storage and backup instructions. | Start the same workspace on both architectures. Recreate the containers and reopen the projects. The [existing compiler image](#docker-multi-architecture-builds) alone does not provide the workspace. |
+| AWS | Test a guided install in the owner’s account using Amazon ECS on Fargate. | Replace the dashboard task and recover project settings from persistent storage. |
+| Microsoft Azure | Test a deployment template for Azure Container Apps. | Roll back a dashboard revision without changing any connected app. |
+| Google Cloud | Test a Cloud Run deployment with project records stored separately. | Restart the service and verify that project permissions still apply. |
+| Blasto Cloud | Explore an optional hosted edition of Vibe. Blasto would operate the dashboard and handle upgrades. Customers would still choose their models, repositories and app hosts. | Verify isolation between customers, document where data goes and test moving to a self-hosted install before inviting users. |
+
+Start with Cloudflare and Docker. Treat the other installs as candidates. Check costs, access rules and recovery on each platform before recommending it. Keep build jobs separate even when Blasto hosts the dashboard.
+
+### Where to deploy the apps
+
+Start with Cloudflare Workers and Docker hosts. Then test connectors for private servers, AWS, Azure and Google Cloud. Use the same project view for each, with a list of supported actions such as preview, deploy and rollback. Show unsupported actions explicitly. Verify each target separately before offering it.
+
+Create a project or connect one existing repository and environment at a time. Start read-only and show the selected account, project, preview or production target, permissions and costs before enabling writes. Disconnecting a project must revoke access and leave the app running.
+
+### Build and verify in stages
+
+1. **Rehearse locally.** Use two sample projects and saved AI suggestions. Edit a disposable copy. Have an independent runner measure the class before and after a change. Catch a broken count and confirm two arrivals leave three seats on the repaired version. A passing count leaves the waiting list decision open.
+2. **Protect the workspace.** Check identity and project access on every request, including logs and preview links. Test two owners, revoked access and a copied link. A private preview must run on a separate origin without editor cookies. Use sample data. Keep secrets out of the browser, model prompts, logs and builds. Show what a model will receive and require opt-in before sending it.
+3. **Isolate execution.** The dashboard sends builds and previews to separate, disposable jobs on an owner-controlled runner. Never compile or run project code inside the dashboard Worker. Block network access by default. Give jobs no production data, deployment keys or access to the host Docker socket. Limit time, CPU, memory, output and spending. Cancel a runaway job and check the next project starts clean. Disable execution until a runner can enforce these limits. The current [Worker adapter](docs/language/worker.md#what-blasto-builds) assumes trusted code. Keep public demos prebuilt.
+4. **Review and release.** Reject edits to protected tests, approved rules or permissions from a proposed fix. Show the exact revision, target and check results. Require separate approval to change a rule or publish a build. Reject stale approvals. Record who released each version and rehearse restoring the previous one.
+5. **Update without disrupting apps.** Offer a guided update with release notes, checks for new permissions, a backup and a health check. Verify the release before installation. Keep each project’s compiler version pinned. Test a failed upgrade and restore the previous workspace, including projects, decisions and access settings. Verify that no live app was redeployed. Let owners export their work and continue with the CLI.
+
 ## Source preview after 0.5.0
 
 [Search a list](docs/language/syntax.md#check-some-or-all-prices) with `some`, `every` or `find`. Each callback must answer true or false. The first decisive answer stops the search. The full list length still counts toward the loop limit. Require an explicit fallback or an `else` branch for `find`. Guard only the last lookup in a chain. Use `.toString()` for explicit conversion of integers, booleans or strings.
