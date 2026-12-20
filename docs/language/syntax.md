@@ -1,6 +1,6 @@
 # Blasto syntax
 
-Three bags hold two apples each. Save the example as `main.blasto`. Use the [development compiler](https://blasto.dev/docs/quickstart.md) from the repository root and run `target/release/blasto main.blasto`.
+Three bags hold two apples each. Save the example as `main.blasto`. Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) from the repository root and run `target/release/blasto main.blasto`.
 
 ```blasto
 function apples(bags: u32, per_bag: u32): u32 {
@@ -19,7 +19,7 @@ function main(): void {
 
 `function` defines a function. The two inputs and the result after `):` are `u32`, a type for whole numbers starting at zero. `const` gives the result a name. `main` runs first.
 
-**Source preview.** All examples use TypeScript-style Blasto. Save each example separately. Released 0.4.0 packages use an earlier language. This compiler accepts only the new syntax. It checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
+Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax. The 0.4.0 compiler uses earlier syntax and cannot run these examples. Blasto checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
 
 ## Declarations and statements
 
@@ -489,7 +489,7 @@ Check your list.
 
 ### Check the list size
 
-**Source preview.** A list of names should contain text. If someone enters a number, ask them to check the names. If the list is too long, ask for a shorter one.
+A list of names should contain text. If someone enters a number, ask them to check the names. If the list is too long, ask for a shorter one.
 
 ```blasto
 /// Check the names before saving a new list.
@@ -543,7 +543,7 @@ Use single or double quotes for short strings. Write Unicode directly. Use backt
 
 Names are case-sensitive. Start with an ASCII letter or underscore, then use letters, digits or underscores. Avoid built-in types and keywords such as `function`, `const`, `let`, `return`, `if` and `else` when choosing names.
 
-Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. In the preview, `///` above a function adds [documentation](https://blasto.dev/docs/documentation.md).
+Whitespace separates tokens. Newlines do not end statements. Outside strings, `//` starts a comment through the end of the line. A `///` comment above a function adds [documentation](https://blasto.dev/docs/documentation.md).
 
 ## Typed arguments
 

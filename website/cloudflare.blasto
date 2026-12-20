@@ -109,7 +109,7 @@ test(greet(9) === "Good morning");
         html.template(`      <summary>See the Blasto code behind this greeting</summary>
       <p>Cloudflare supplies the hour in UTC. This function picks the words. Try the same function at 9 in the morning with the test below.</p>
       <pre><code>{{ program }}</code></pre>
-      <p><strong>Show the greeting on a page.</strong> Blasto fills in the message between the tags. Try this template with the development source after 0.4.0.</p>
+      <p><strong>Show the greeting on a page.</strong> Blasto fills in the message between the tags. Try this template with Blasto 0.5.0.</p>
       <pre><code>{{ example }}</code></pre>
       <p>Blasto prints <code>{{ result }}</code>.</p>
 `),
@@ -134,7 +134,7 @@ shop.seating(5); // 'Two rows'`;
         html.template(`        <summary>Call a Blasto function from JavaScript</summary>
         <p>Five guests need two rows. The browser works that out on your device. The server calculates the ticket price only when you ask for it.</p>
         <pre><code>{{ example }}</code></pre>
-        <p><strong>Source preview after 0.4.0.</strong> Build a trusted Blasto function with <code>--emit=browser --function seating</code>. Blasto creates the WebAssembly file and the JavaScript loader used above.</p>
+        <p><strong>Blasto 0.5.0.</strong> Build a trusted Blasto function with <code>--emit=browser --function seating</code>. Blasto creates the WebAssembly file and the JavaScript loader used above.</p>
 `),
         `        <a href="https://github.com/blasto333/blasto/tree/main/examples/browser">Try the seating example on your computer</a>
       </details>
@@ -169,7 +169,7 @@ function guide(): string {
         <summary>Can I run this on my own hosting?</summary>
         <p><strong>Shared hosting.</strong> Ask if your host allows native CGI programs. If it does, <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/cgi">build the ticket example with <code>--emit=cgi</code></a>. Your host starts the program for each price request.</p>
         <p><strong>Your own server.</strong> Build with <code>--emit=server</code> and keep the ticket program running. <a href="https://github.com/blasto333/blasto/tree/main/examples/browser/proxy">Set up Apache or Nginx</a> to serve the page and send price requests to that program.</p>
-        <p>The browser example and CGI support need the development source after 0.4.0.</p>
+        <p>The browser example and CGI support need Blasto 0.5.0.</p>
       </details>
       <a class="button outline" href="https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md">Read the full guide on GitHub</a>
     </section>`

@@ -1,6 +1,6 @@
 # Fill a missing expression
 
-Use `blasto generate` in the source preview to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
+Use `blasto generate` to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
 
 ## Describe the result
 
@@ -20,7 +20,7 @@ function main(): void { console.log(quote(2, 5)); }
 
 Use one marker per file, as the entire final expression of a helper that returns a value. Keep the marker out of comments and strings. Include at least one direct test with literal arguments. Every test in the file needs a literal expected value, so changing the helper cannot also change its expected answer.
 
-In the source preview after 0.4.0, a [test range](https://blasto.dev/docs/#test-a-rule-across-several-prices) also supplies examples. Each public case for the selected helper goes into the request. Keep private rules in `--hidden-tests`. A model request larger than 64 KiB is rejected before it is sent.
+A [test range](https://blasto.dev/docs/#test-a-rule-across-several-prices) also supplies examples. Each public case for the selected helper goes into the request. Keep private rules in `--hidden-tests`. A model request larger than 64 KiB is rejected before it is sent.
 
 ## Request an answer
 
@@ -69,7 +69,7 @@ target/release/blasto generate examples/generation/quote.blasto --function quote
 
 Blasto checks every original test on native and WASI builds. Success adds `ok: true`, `replace`, `tests: 3`, `targets: ["native", "wasm32-wasip1"]` and `applied: false` to the request. Review the expression before inserting it. The completed program prints `10`.
 
-To try a local model in the preview, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
+To try a local model, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
 
 You can also use [your saved model](https://blasto.dev/docs/connect.md) with `--configured`. A hosted model may incur charges.
 

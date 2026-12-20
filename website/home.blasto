@@ -304,7 +304,7 @@ function compare_rattle(): string {
         compare_row("Where it runs", "Its verified compiler targets x86-64 Linux", "Native apps on Linux, macOS and Windows, plus WebAssembly"),
         `        </tbody>
       </table>
-      <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. In the source preview after 0.4.0, Blasto checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
+      <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. Blasto 0.5.0 checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
       <p>Does a $5 mug still cost $5 after Blasto turns your code into Rust? We use Rattle to <a href="/docs/#check-the-cart-with-rattle">check that the math agrees</a>. We also run the cart on Linux and WebAssembly. Even with the largest price and quantity, the program must flag a total that is too big. See the results in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>. Our long-term goal is a <a href="https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md">fully verified Blasto compiler in Rattle</a>.</p>
       <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
     </section>`
@@ -477,7 +477,7 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>Want the TypeScript-style syntax shown here?</strong> <a href="/docs/#run-your-first-file">Build Blasto from source</a>. The released 0.4.0 packages use earlier syntax.</p>
+        <p><strong>These examples use TypeScript-style syntax in Blasto 0.5.0.</strong> <a href="/docs/#run-your-first-file">Build Blasto from source</a>. Blasto 0.4.0 packages use earlier syntax.</p>
 `,
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>

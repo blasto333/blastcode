@@ -4,7 +4,7 @@ Open the ticket desk and select five tickets. The browser shows **Two rows**. Cl
 
 Apache or Nginx serves the page. It sends just the price request to a Blasto program running on the same computer. This is called a *reverse proxy*. The program stays running between requests. No special Blasto module is required.
 
-**Development checkout after 0.4.0.** These are local Linux examples. They listen on `127.0.0.1` and use their own configuration files. Use an ordinary user account. Leave the system web server settings alone.
+These Blasto 0.5.0 examples run locally on Linux. They listen on `127.0.0.1` and use their own configuration files. Use an ordinary user account. Leave the system web server settings alone.
 
 ## Start Blasto
 

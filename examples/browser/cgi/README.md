@@ -2,17 +2,17 @@
 
 Select five tickets. Your browser shows **Two rows**. Click **Ask for a price** and the server replies **$20**. With CGI (Common Gateway Interface), your host starts the Blasto program only when you ask for a price. It sends back the answer and exits. You don't need to run your own server.
 
-**Source preview after 0.4.0.** Tested with Apache on Linux. Hosting plans vary, including plans that use cPanel. Check with your host before you upload anything.
+This Blasto 0.5.0 example was tested with Apache on Linux. Hosting plans vary, including plans that use cPanel. Check with your host before you upload anything.
 
 ## Ask the host first
 
 > Can I run my own compiled CGI executable in cgi-bin? Will a request to /cgi-bin/tickets.cgi/quote pass /quote through PATH_INFO? What operating system, processor, system libraries and file permissions should I build for?
 
-A host that supports only PHP or FastCGI may not allow this. Build on a compatible machine. For example, a macOS executable won't run on a Linux host. This preview builds for the computer running the compiler.
+A host that supports only PHP or FastCGI may not allow this. Build on a compatible machine. For example, a macOS executable won't run on a Linux host. Blasto builds the CGI program for the computer running the compiler.
 
 ## Make the upload folder
 
-From the [repository](https://github.com/blasto333/blasto) root, use Rust 1.88+, Cargo, a native linker, rustup and Python 3.9+. Check that the development CLI lists `cgi` and `--emit=browser`.
+From the [repository](https://github.com/blasto333/blasto) root, use Rust 1.88+, Cargo, a native linker, rustup and Python 3.9+. Check that the CLI lists `cgi` and `--emit=browser`.
 
 ```sh
 cargo build --release --locked

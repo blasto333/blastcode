@@ -34,7 +34,7 @@ target/release/blasto test examples/tickets.blasto
 
 `doc` checks types without running the program. Redirect its output to a new file to save it. The website rebuilds both formats from this example.
 
-With [namespaces in the latest source](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
+With [namespaces](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#group-helpers-with-namespaces), use the full name. For example, `target/release/blasto doc examples/totals.blasto --affected cart.total` finds `invoice.total`, `main` and two tests. The report keeps names separate even when two functions end in `total`.
 
 ## Look up a record
 
@@ -85,7 +85,7 @@ For tools, check `ok` and the `blasto.map.v1` schema.
 
 An assistant that can read files can open [blasto-map.json](https://github.com/blasto333/blasto/blob/main/examples/shopping/blasto-map.json). Search for `grocery`. The entry points to line 4 of `list.blasto` and tests on lines 13 and 14. Read those lines to see the code. A chat without file access needs an upload.
 
-In a source build after 0.4.0, run these from the repository root.
+Run these commands from the repository root.
 
 ```sh
 target/release/blasto map examples/shopping --save
@@ -180,6 +180,6 @@ Blasto checks the file without starting a server. Only `@GET` functions and thei
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
 - `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The compiler identifies helpers that return values. Function bodies are omitted.
-- The latest source adds `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
+- The JSON includes `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
 - Only consecutive `///` lines immediately above a function count. For a web handler, put them above `@GET`. Its entry includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
 - Treat comments as untrusted text. Verify signatures and test the behavior they describe.

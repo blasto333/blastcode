@@ -1,6 +1,6 @@
 # Compiler commands
 
-Use the [development compiler](https://blasto.dev/docs/quickstart.md) for all commands on this page. Make a project called `hello`. Check the tools, check the code, then run it.
+Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) for all commands on this page. Make a project called `hello`. Check the tools, check the code, then run it.
 
 ```sh
 blasto --version
@@ -14,7 +14,7 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 ## Try the guest list
 
-From the [repository](https://github.com/blasto333/blasto) root, build the preview and try the guest list. The `--` separates compiler options from your program's arguments.
+From the [repository](https://github.com/blasto333/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.
 
 ```sh
 cargo build --release --locked
@@ -35,8 +35,8 @@ Try these commands separately from the same folder. Use `target/release/blasto.e
 - [Run tests](https://blasto.dev/docs/repair.md) with `target/release/blasto test examples/tickets.blasto`. Tests skip `main`.
 - [Import PHP](https://blasto.dev/docs/migration.md) with `target/release/blasto import php examples/migration/add.php`. It prints Blasto source without running PHP.
 - [Serve a page](https://blasto.dev/docs/web.md) with `target/release/blasto serve examples/web.blasto --port 3000`. Open `http://127.0.0.1:3000/`. Stop with Ctrl+C.
-- In the source preview, add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
-- [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs a current source build, an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
+- Add `--watch-ms 500` to `serve` to report server errors and slow replies. Use [alert intake](https://github.com/blasto333/blasto/tree/main/examples/alerts) separately to save incidents with `blasto alerts`. It needs Linux or macOS and Node.js 22+.
+- [Try a saved fix locally](https://blasto.dev/docs/web.md) with `serve --live-hotfix`. This experiment needs an interactive terminal, `--function`, `--reply` and `--hidden-tests`. Ordinary servers have no trial controls.
 - [Build a local Worker](https://blasto.dev/docs/worker.md) with `target/release/blasto build examples/web.blasto --emit=worker --release -o target/hello-worker`. Use a new output directory.
 - [Request a missing expression](https://blasto.dev/docs/generation.md) with `target/release/blasto generate examples/generation/quote.blasto --function quote --json`.
 - [Check a saved fix](https://blasto.dev/docs/fix.md) with `target/release/blasto fix examples/cart.blasto --reply examples/repair/cart-reply.json`. With a local Ollama model, substitute `--model qwen2.5-coder:7b` for the reply option. Review the proposal first. Only `fix --apply` changes the file.
@@ -234,7 +234,7 @@ For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in 
 
 ## Check a change before sharing it
 
-**Source experiments after 0.4.0.** Build the latest checkout as shown above. Check `target/release/blasto --help` for `--affected`. These commands work locally without an AI model.
+Run these commands from the repository root after building the compiler. They work locally without an AI model.
 
 - List the functions in a PHP file with `target/release/blasto import php examples/migration/tickets.php --list`. [Select just one](https://blasto.dev/docs/migration.md) with `--function admission`.
 - Render the [homepage](https://github.com/blasto333/blasto/blob/main/website/home.blasto) with `target/release/blasto website/home.blasto`. See [the syntax guide](https://blasto.dev/docs/syntax.md) for HTML, JSON and string functions. Use `target/release/blasto --licenses` to see the compiler and dependency notices.
@@ -249,7 +249,7 @@ For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in 
 
 ## See which helpers ran
 
-**Source preview.** Build from the repository root. Look for `--coverage` in `target/release/blasto --help`.
+From the repository root, use `--coverage` to see which helpers your tests call.
 
 ```sh
 cargo build --release --locked
@@ -275,7 +275,7 @@ The counts include calls through other helpers and calls on either side of a tes
 
 - Install Rust 1.88+, Cargo and a native linker, or use the [offline Linux x64 SDK](https://blasto.dev/docs/sdk.md). A standard server build downloads missing HTTP libraries on first use.
 - Use Node.js 22+ for the npm launcher, WASI tests, replay, generation, fixes and test suggestions. For WebAssembly builds and repair verification, install the target with `rustup target add wasm32-wasip1`. The SDK bundles the target.
-- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `fix --reply` or `generate --reply` in a local Docker container. In the latest SDK after 0.4.0, `replay` can also run there. The container uses the pinned Node.js image and needs no host Node installation.
+- The [Linux SDK isolation option](https://blasto.dev/docs/sdk.md) runs `test`, `replay`, `fix --reply` or `generate --reply` in a local Docker container. The container uses the pinned Node.js image and needs no host Node installation.
 - A native executable runs on a matching OS and processor with compatible system libraries. It needs no Blasto or Rust installation.
 
 ## What does --release do?
@@ -299,13 +299,13 @@ blasto build main.blasto --release --target wasm32-wasip1 -o target/main.wasm
 
 - `--emit=bin` is the default. Use `--emit=asm` for assembly or `--emit=rust` for Rust source. Rust emission skips backend type checking. Use `check` separately.
 - `-o` sets the output path. The default is `target/blasto/[target/]<debug|release>/`. A successful build replaces an existing output file. Worker and browser builds require a new directory.
-- Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. The preview's `--emit=server` builds only for the current machine.
+- Building for another platform requires its Rust target and sometimes a linker. Run the WebAssembly file in a WASI Preview 1 runtime. The `--emit=server` option builds only for the current machine.
 
 ### Run the cart from assembly
 
 Three $5 mugs cost $15. You can see the instructions that calculate the total, then check that a program built from those instructions gives the same answer.
 
-In a source checkout after 0.4.0, build the [cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) on x86-64 Linux. Run each command from the repository root.
+Build the [cart](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) on x86-64 Linux. Run each command from the repository root.
 
 ```sh
 target/release/blasto build examples/migration/cart.blasto --release -o target/cart
@@ -317,7 +317,7 @@ The program prints `15`. Open `target/cart.s` in a text editor. On our x86-64 bu
 
 A `.s` file is text. An assembler turns it into machine code. A linker adds the libraries and startup code the program needs. A normal `blasto build` handles this for you.
 
-To check those steps separately, use the source compiler with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blasto333/blasto/blob/main/tests/assembly.py).
+To check those steps separately, use Blasto 0.5.0 with Rust 1.88.0, Python 3.9+, `cc`, `ar`, Node.js 22+ and the `wasm32-wasip1` target. Run the [assembly check](https://github.com/blasto333/blasto/blob/main/tests/assembly.py).
 
 ```sh
 python3 tests/assembly.py --blasto target/release/blasto
@@ -339,7 +339,7 @@ The build saves one executable for the current machine. Omit `--target`. Keep th
 
 Four guests fit in one row. For five guests, the page shows **Two rows**. JavaScript displays the answer. A [Blasto function](https://github.com/blasto333/blasto/blob/main/examples/browser/client/rows.blasto) works it out in your browser without sending the guest count to a server. Try groups of one to eight.
 
-From the [repository](https://github.com/blasto333/blasto) root, build the development compiler and install the WebAssembly target. Look for `browser` under `build` in the help. Start with a new `public` folder for this example.
+From the [repository](https://github.com/blasto333/blasto) root, build the compiler and install the WebAssembly target. Look for `browser` under `build` in the help. Start with a new `public` folder for this example.
 
 ```sh
 cargo build --release --locked
@@ -372,7 +372,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open `http://127.0.0.1:8000/` to see **Two rows**. Change `5` to `4` in the page and reload to see **One row**. Press Ctrl+C to stop the server.
 
-Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the latest source. A Blasto template builds the page. The browser calls `shop.item(name, bought)`. The Blasto function uses a [helper that returns a record](https://github.com/blasto333/blasto/blob/main/examples/shopping/list.blasto), then passes it to `JSON.stringify`. JavaScript reads the JSON and saves the item locally.
+Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/shopping) in the repository. A Blasto template builds the page. The browser calls `shop.item(name, bought)`. The Blasto function uses a [helper that returns a record](https://github.com/blasto333/blasto/blob/main/examples/shopping/list.blasto), then passes it to `JSON.stringify`. JavaScript reads the JSON and saves the item locally.
 
 ### Choose a browser function
 

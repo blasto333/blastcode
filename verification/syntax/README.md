@@ -1,6 +1,6 @@
 # Core syntax v2
 
-The [programs in v2](v2.json) describe the one syntax supported by the development compiler. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
+The [programs in v2](v2.json) show the TypeScript-style syntax that Blasto 0.5.0 accepts. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
 
 ## What the examples protect
 
@@ -8,7 +8,7 @@ Each accepted program must print the same answer on native Linux and WebAssembly
 
 ## Update existing code
 
-The development compiler makes a clean break from 0.4.0. Keep the `.blasto` extension. Write `function`, spell out `string` and `boolean`, put the result after a colon, and use `return` for values. Use `const` for fixed bindings and `let` for changing values. Print with `console.log`. Use an interface to describe an object. Read the [syntax guide](../../docs/language/syntax.md) for complete examples. The old forms are rejection cases. A file has no switch to opt into an earlier grammar.
+Blasto 0.5.0 rejects the 0.4.0 grammar. Keep the `.blasto` extension. Write `function`, spell out `string` and `boolean`, put the result after a colon, and use `return` for values. Use `const` for fixed bindings and `let` for changing values. Print with `console.log`. Use an interface to describe an object. Read the [syntax guide](../../docs/language/syntax.md) for complete examples. The old forms are rejection cases. A file has no switch to opt into an earlier grammar.
 
 The [JSON size check](../../docs/language/syntax.md#check-the-list-size) adds an optional `else (const tooBig)` after a guarded `JSON.parse`. A plain `else` still covers either failure. The [decoder checks](../../tests/decode.mjs) run on native, WASI and browser builds.
 

@@ -6,9 +6,9 @@ compare 40 answers from PHP with the same calls in native Blasto and WASI.
 
 ## Run from the repository root
 
-Use the [development checkout after 0.4.0](../../README.md#install-from-source),
-Python 3, PHP 8 CLI and Node.js 22 or later. The released 0.4.0 importer only
-handles a smaller set of functions.
+Use the [Blasto 0.5.0 checkout](../../README.md#install-from-source),
+Python 3, PHP 8 CLI and Node.js 22 or later. The 0.4.0 importer supports
+fewer functions and uses the earlier syntax.
 
 ```sh
 rustup target add wasm32-wasip1

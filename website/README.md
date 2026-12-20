@@ -6,7 +6,7 @@ The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick
 
 ## The homepage is a Blasto program
 
-Edit [home.blasto](home.blasto) using the development checkout after 0.4.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
+Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
 
@@ -50,7 +50,7 @@ The worker accepts a fixed 4 MiB linear memory import and a small WASI interface
 
 The build uses Blasto's Rust output and the same checked release settings as ordinary WASI builds. Two browser-only linker flags import memory and cap its size. Tests compare all three programs with native results, reject an incorrect hash and oversized data, and check recovery after a stalled worker.
 
-The links to lists, loops and comparing answers describe the development checkout after 0.4.0. Run the examples as part of the generated documentation checks. The interactive browser still accepts only the three bundled demos.
+The links to lists, loops and comparing answers describe Blasto 0.5.0. Run the examples as part of the generated documentation checks. The interactive browser still accepts only the three bundled demos.
 
 ## CLI examples on the page
 

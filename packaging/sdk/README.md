@@ -1,10 +1,10 @@
 # Blasto offline SDK for Linux x64
 
-For TypeScript-style Blasto, build the kit from this checkout and keep the bundled examples with it. Older 0.4.0 artifacts use earlier syntax. Check the commit before downloading.
+**Blasto 0.5.0** uses TypeScript-style syntax. The 0.4.0 compiler cannot run these examples. Check the commit before downloading a kit or [build one from this checkout](#build-the-kit-from-source). Keep the bundled examples with the compiler.
 
 This optional SDK runs on x86-64 GNU/Linux with glibc. The manual GitHub Actions workflow packages the SDK as a build artifact. The standard package registries distribute the thin CLI, which uses the host's Rust compiler.
 
-For the Windows x64 CLI, [download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) while [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). After the catalog lists Blasto, you can use `winget install --id Blasto333.Blasto --exact --source winget`. See the [Windows guide](../windows/README.md) for build tools.
+For the Windows x64 CLI, see the [Windows guide](https://github.com/blasto333/blasto/tree/main/packaging/windows) for downloads and build tools.
 
 The SDK bundles Blasto, a pinned Rust 1.88 compiler for the GNU/Linux x64 host, the Linux x64 musl and `wasm32-wasip1` target libraries, a linker and precompiled HTTP dependencies. Once extracted, it can build native programs, standalone HTTP servers and WASI modules offline without a prior installation of Rust, Cargo, Node.js or a C compiler. Keep the directory together. The archive includes an `AGENTS.md` guide and the language reference under `docs/language/` so coding agents can work offline. The toolchain is for Blasto builds and does not install a general Rust development environment.
 
@@ -12,12 +12,12 @@ The SDK bundles Blasto, a pinned Rust 1.88 compiler for the GNU/Linux x64 host, 
 
 Open [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) in GitHub Actions. Choose a successful run on `main` for the commit you want. Maintainers can start a build manually with **Run workflow** on `main`. This workflow does not publish a registry release.
 
-Download the `blasto-sdk-linux-x64` artifact. Unzip the GitHub Actions download first. In the directory containing the archive and `SHA256SUMS`, check the checksum before extracting. These example filenames assume a build from a 0.4.0 checkout. Use the version in your archive.
+Download the `blasto-sdk-linux-x64` artifact. Unzip the GitHub Actions download first. In the directory containing the archive and `SHA256SUMS`, check the checksum before extracting. These example filenames assume a build from a 0.5.0 checkout. Use the version in your archive.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xJf blasto-sdk-0.4.0-linux-x64.tar.xz
-cd blasto-sdk-0.4.0-linux-x64
+tar -xJf blasto-sdk-0.5.0-linux-x64.tar.xz
+cd blasto-sdk-0.5.0-linux-x64
 ./bin/blasto --version
 ./bin/blasto doctor
 ```
@@ -52,7 +52,7 @@ Build the [cart Worker](../../docs/language/worker.md) offline with `./bin/blast
 
 ## Try a shopping list
 
-In the latest development kit after 0.4.0, try removing a second item when you only have milk. The program tells you the second item is missing and shows the original list. Then build the pantry program and give it a list through a pipe.
+Try removing a second item when you only have milk. The program tells you the second item is missing and shows the original list. Then build the pantry program and give it a list through a pipe.
 
 ```sh
 ./bin/blasto run examples/remove-item.blasto
@@ -73,7 +73,7 @@ docker pull "$(cat isolate-image.txt)"
 
 The container receives one source file, the saved suggestion and any `--hidden-tests` file after verifying the resource limits. The same option works with `generate --reply`. It mounts only the SDK binary and toolchain as read-only. Expect three passing tests on both targets and `applied: false`. See [isolation limits](../../docs/language/sdk.md#isolation-limits) for requirements. Missing controls stop the command.
 
-Recent kits also let you inspect the failure first. If `./bin/blasto --help` lists `--isolate` on the `replay` line, try these commands with the same pinned image.
+To inspect the failure first, try these commands with the same pinned image.
 
 ```sh
 ./bin/blasto replay examples/cart.blasto --function total --isolate --json

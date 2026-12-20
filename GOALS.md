@@ -18,7 +18,7 @@ function main(price: u32, quantity: u32): void {
 }
 ```
 
-[Build the compiler from this checkout](README.md#install-from-source) with `cargo build --release --locked`. Run `target/release/blasto run main.blasto -- 5 3`. It prints `15`. The published 0.4.0 packages use the earlier grammar. This compiler accepts only the new syntax.
+[Build the compiler from this checkout](README.md#install-from-source) with `cargo build --release --locked`. Run `target/release/blasto run main.blasto -- 5 3`. It prints `15`. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
 
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 
@@ -52,7 +52,7 @@ We want developers to see exactly what each check guarantees. Our [cart experime
 
 The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. When you’re ready, [ask a local model for one suggestion](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). A fresh container checks the answer without external network access.
 
-Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. In the source preview, [50 small bugs](benchmarks/README.md#check-50-repairs-offline) let us check how often extra tests catch a shortcut. We still need to measure how well real models fix them.
+Tests can miss mistakes. A model might return `15` for every cart. A test for an empty cart catches that shortcut. The preview can also check [a fourth cart](examples/repair/cart.tests) without telling the model about it. In this checkout, [50 small bugs](benchmarks/README.md#check-50-repairs-offline) let us check how often extra tests catch a shortcut. We still need to measure how well real models fix them.
 
 Every pull request runs five Blasto examples on native code and WebAssembly. If a calculation Blasto can repair fails on `main`, the report links to the [owner’s repair action](docs/GITHUB_ACTIONS.md#from-ci-to-a-reviewed-fix). When the owner requests a fix, the model can propose a calculation. The original tests stay in place. When the owner chooses **Try a fix**, a verified correction to a real failure goes to a draft pull request by default. Blasto double-checks the fix without calling the model again. The original failure stays visible. [Try a saved fix on a local server](docs/language/web.md#try-a-fix-on-your-computer) with a separate opt-in. You choose when to test it with a few requests, use it for every request to that route or switch back. The experiment is limited to your computer. Changes to payments, login and permissions need human approval.
 
@@ -113,7 +113,7 @@ Keep a working checkout system. Move one calculation into Blasto, compare the an
 
 ## What can realistically be converted?
 
-Blasto [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. In the source preview you can [check the fix against PHP in a browser](docs/language/migration.md#check-the-repaired-cart-in-a-browser) and [keep the last working cart open while you edit](docs/language/migration.md#keep-the-cart-open-while-you-edit). An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`JSON.stringify`](docs/language/syntax.md#built-in-functions) for supported values.
+Blasto [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. In this checkout you can [check the fix against PHP in a browser](docs/language/migration.md#check-the-repaired-cart-in-a-browser) and [keep the last working cart open while you edit](docs/language/migration.md#keep-the-cart-open-while-you-edit). An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`JSON.stringify`](docs/language/syntax.md#built-in-functions) for supported values.
 
 ## Can Blasto build a real website?
 

@@ -13,9 +13,9 @@ function main(): void { console.log(twice(6)); }
 12
 ```
 
-Save this as `twice.blasto`. From the [source preview](https://blasto.dev/docs/quickstart.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
+Save this as `twice.blasto`. With [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md), run `target/release/blasto test twice.blasto` to check both answers. The test runner skips `main`. Use `run` to print the result instead. Both commands check that the values being compared have the same type.
 
-In the source preview, a program can [read a number from text](https://blasto.dev/docs/#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
+A program can [read a number from text](https://blasto.dev/docs/#read-a-number-from-text). A suggested replacement can only convert numbers. Keep text parsing outside the expression you ask the model to fix.
 
 ## Check a saved suggestion
 
@@ -28,13 +28,13 @@ target/release/blasto replay examples/cart.blasto --function total --reply examp
 
 Replay needs Node.js 22+ and the Rust target installed by `rustup target add wasm32-wasip1`. All three tests should pass on both native and WebAssembly builds with the proposed change. To automate the model request or save the result, see [Fix a bug with a local model](https://blasto.dev/docs/fix.md).
 
-With the Linux x64 SDK preview after 0.4.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
+With the Linux x64 SDK for Blasto 0.5.0, [reproduce the bug and check the fix in Docker](https://blasto.dev/docs/sdk.md). Add `--isolate` to either replay command. The container gets the selected file and optional saved answer. Neither step calls a model.
 
 ## Catch a shortcut
 
 Three $7 items cost $21. A program that always answers `21` passes that test. Try two $4 items and the mistake shows up. The right answer is $8.
 
-In the latest source after 0.4.0, [try five bugs](https://github.com/blasto333/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
+[Try five bugs](https://github.com/blasto333/blasto/blob/main/benchmarks/README.md#check-50-repairs-offline) without a model. Use Python 3.9+, Node.js 22+ and a source build with the WASI target installed. From the repository root, run this command.
 
 ```sh
 python3 benchmarks/repairs.py --quick
@@ -82,7 +82,7 @@ Require exit status 0, `"ok":true`, `"tests":3` and `"applied":false` for this e
 
 Keep a saved reply small. Put only the replacement expression in `replace`. For a direct model call, Blasto can also extract the expression from an exact copy of the function signature followed by one `return` statement. A different signature, extra statements or added tests are rejected. The original tests still decide whether the suggestion passes.
 
-Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper that returns a value. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.
+Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper that returns a value. Choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.
 
 ```sh
 target/release/blasto replay examples/cart.blasto --function total --json

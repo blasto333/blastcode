@@ -25,7 +25,7 @@ Open the [live example](https://blasto.dev/cloudflare/) and select **Run on Clou
 
 **`home.blasto` → `index.html` → Cloudflare → your browser**
 
-Suppose you want a heading that says **Tea & Cake**. The development compiler can fill in the name and handle the ampersand.
+Suppose you want a heading that says **Tea & Cake**. Blasto 0.5.0 can fill in the name and escape the ampersand.
 
 ```blasto
 function main(): void {
@@ -58,13 +58,13 @@ document.getElementById("rows").textContent = shop.seating(5);
 
 [The ticket page](../examples/browser/page.blasto) uses `html.template` for the two headings and the price address. The build picks `/quote` for a Worker or proxy and `/cgi-bin/tickets.cgi/quote` for CGI. Both pages load the same JavaScript file.
 
-The [development compiler after 0.4.0](language/cli.md#call-blasto-from-javascript) makes both files. `blasto.mjs` loads `program.wasm` from the same folder. WebAssembly calculates the answer on the visitor’s device. JavaScript puts the words on the page.
+The [browser build](language/cli.md#call-blasto-from-javascript) makes both files. `blasto.mjs` loads `program.wasm` from the same folder. WebAssembly calculates the answer on the visitor’s device. JavaScript puts the words on the page.
 
 Change the ticket count after the page loads and the seats update offline. Click **Ask for a price** and JavaScript sends the count to a separate Worker. Keep the price rules and any secrets on the server. Anyone can inspect the files the browser downloads.
 
 ## Can I run the ticket desk on my own host?
 
-Yes. The same [price rule](../examples/browser/server/quote.blasto) works with a [standalone server behind Apache or Nginx](../examples/browser/proxy/) or a [CGI program](../examples/browser/cgi/). The development checkout after 0.4.0 includes both examples. Choose CGI if your host supports native programs and can pass the route to them. The server starts a new program for each price request. The seating calculation still runs in the browser.
+Yes. The same [price rule](../examples/browser/server/quote.blasto) works with a [standalone server behind Apache or Nginx](../examples/browser/proxy/) or a [CGI program](../examples/browser/cgi/). Choose CGI if your host supports native programs and can pass the route to them. The server starts a new program for each price request. The seating calculation still runs in the browser.
 
 ## Is WebAssembly running in my browser?
 
@@ -114,7 +114,7 @@ The [same cart file](../examples/migration/cart.blasto) can run in three places.
 
 ## See the page build for yourself
 
-**HTML templates require the source checkout after 0.4.0.** Follow the [build setup](../README.md#install-from-source), then run these commands from the repository root.
+Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the Blasto 0.5.0 checkout.
 
 ```sh
 cargo build --release --locked

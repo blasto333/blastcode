@@ -6,7 +6,7 @@ Three guests and one staff member need four seats. The page shows three. Save th
 {"function":"seats","inputs":[3,1],"expected":4,"actual":3}
 ```
 
-Use a trusted local program and a build of the **latest development checkout** with Node.js 22+ and the Rust `wasm32-wasip1` target. Run these commands from this example directory. Build the CLI first with `cargo build --release --locked` at the repository root.
+Use a trusted local program with Blasto 0.5.0, Python 3, Node.js 22+ and the Rust `wasm32-wasip1` target. Build the CLI with `cargo build --release --locked` at the repository root, then run these commands from this example directory.
 
 ```sh
 BLASTO=../../target/release/blasto

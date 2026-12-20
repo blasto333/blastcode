@@ -1,6 +1,6 @@
 # Look up a menu price
 
-Soup costs $4 and the menu has three prices. Run the [menu example](lists.blasto) from the latest source after 0.4.0. It needs Rust 1.88 or newer and a native linker.
+Soup costs $4 and the menu has three prices. Run the [menu example](lists.blasto) from the root of the Blasto 0.5.0 checkout with Rust 1.88 or newer and a native linker.
 
 ```sh
 cargo build --release --locked
@@ -31,6 +31,6 @@ With Node.js 22+ and Rust's `wasm32-wasip1` target installed, add `--target wasm
 
 ## Limits
 
-- Give each list 1 to 64 items of the same type. Use integers of one width and sign, booleans, strings or [records of one type](products.blasto) in the latest source. You can use expressions such as `[price, price + 1]`.
+- Give each fixed list 1 to 64 items of the same type. Use integers of one width and sign, booleans, strings or [objects with the same interface](products.blasto). You can use expressions such as `[price, price + 1]`.
 - Use `const` for a fixed list. To add or remove items, start with a [growable list](groceries.blasto) such as `let menu: string[] = [];`. Both kinds of list stay inside a function. A helper can take a read-only list, as in `function total(prices: u32[]): u32`.
 - A program can contain up to 1,024 items across its list literals. Giving an existing list another name shares the same fixed array.

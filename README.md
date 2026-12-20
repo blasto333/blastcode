@@ -15,9 +15,9 @@
 
 When a test fails, ask AI for a fix. Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
 
-**Source preview** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
+**Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
 
-The new compiler accepts only TypeScript-style `.blasto` files. Published 0.4.0 packages use the previous syntax and cannot run the examples in this checkout.
+**Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
 <p align="center">
   <a href="https://blasto.dev/#film">
@@ -46,7 +46,7 @@ The new compiler accepts only TypeScript-style `.blasto` files. Published 0.4.0 
 | What a pass means | A proven rule holds under its stated assumptions | The fix passed the tests you ran. Other inputs may still fail. |
 | Where it runs | Its verified compiler targets x86-64 Linux | Native apps on Linux, macOS and Windows, plus WebAssembly |
 
-**An empty cart should always cost $0.** Rattle inspired us to put rules like this right next to the code. In the [Blasto source preview](docs/language/syntax.md#test-a-rule-across-several-prices) after 0.4.0, one line checks every whole-dollar price from $0 through $15. If any price fails, Blasto blocks the fix before it opens a draft PR.
+**An empty cart should always cost $0.** Rattle inspired us to put rules like this right next to the code. In [Blasto 0.5.0](docs/language/syntax.md#test-a-rule-across-several-prices), one line checks every whole-dollar price from $0 through $15. If any price fails, Blasto blocks the fix before it opens a draft PR.
 
 ```text
 test.each(0, 16, price => total(price, 0) === 0);
@@ -58,7 +58,7 @@ test.each(0, 16, price => total(price, 0) === 0);
 
 ## Get Blasto
 
-For this checkout, [build from source](#install-from-source). The downloads below are for the earlier 0.4.0 release. Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with those packages.
+For 0.5.0, [build from source](#install-from-source) until your package manager offers it. The downloads below are for the earlier 0.4.0 release. Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with those packages.
 
 | Choose your setup | Where to start |
 | --- | --- |
@@ -67,7 +67,7 @@ For this checkout, [build from source](#install-from-source). The downloads belo
 | Package managers · 0.4.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
 | More downloads · 0.4.0 | [Linux x64](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 
-Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. In 0.4.0, try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
+Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. Try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
 
 ## Run a single file
 
@@ -149,7 +149,7 @@ docker run --rm --network none -v "$PWD:/work:ro" blasto-local run main.blasto -
 
 ## Build a program with lists and functions
 
-**Development checkout after 0.4.0.** [Build from source](#install-from-source) to try it. [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
+[Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
 
 ```sh
 printf '%s\n' 'Sam, Lee, Jo' | target/release/blasto examples/guests.blasto
@@ -164,7 +164,7 @@ Look up a function with `target/release/blasto doc --builtins`. Use `--json` for
 
 ## Add up a lunch order
 
-**Development checkout after 0.4.0.** The [lunch example](examples/order.blasto) adds a $4 sandwich, a $3 drink and a $2 cookie. It prints `9`. Build from [source](#install-from-source) and make sure `target/release/blasto --help` lists `explore`.
+The [lunch example](examples/order.blasto) adds a $4 sandwich, a $3 drink and a $2 cookie. It prints `9`. Build from [source](#install-from-source) and make sure `target/release/blasto --help` lists `explore`.
 
 ```sh
 target/release/blasto examples/order.blasto
@@ -181,19 +181,19 @@ In the latest checkout, run `target/release/blasto examples/groceries.blasto`. T
 
 See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). If the list is too big, [ask for a shorter one](docs/language/syntax.md#check-the-list-size). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
 
-[Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
+[Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device.
 
 The [lunch menu](examples/products.blasto) keeps each item’s name and price together in an object with a typed interface. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.
 
 ## Keep two totals separate
 
-In the latest source after 0.4.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).
+In Blasto 0.5.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).
 
 ## Build a page with Blasto
 
 [The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.
 
-**Development checkout after 0.4.0.** [Build from source](#install-from-source) and try these commands in the repository.
+[Build from source](#install-from-source) and try these commands in the repository.
 
 ```sh
 target/release/blasto test website/home.blasto
@@ -215,11 +215,11 @@ const shop = await Blasto.load();
 const rows = shop.seating(5); // "Two rows"
 ```
 
-**Development checkout after 0.4.0.** [Build the two files](docs/language/cli.md#call-blasto-from-javascript) with `--emit=browser --function seating`. JavaScript loads `program.wasm` once and calls the Blasto function on your device.
+[Build the two files](docs/language/cli.md#call-blasto-from-javascript) with `--emit=browser --function seating`. JavaScript loads `program.wasm` once and calls the Blasto function on your device.
 
 ### Put the ticket desk on your own site
 
-**Development checkout after 0.4.0.** On a shared host that allows native CGI, [build a small upload folder](examples/browser/cgi/) with the page and a compiled price program. The host starts the program when a customer asks for a price. On your own server, [use Apache or Nginx](examples/browser/proxy/) to send price requests to a running Blasto program. Both use the same [price code](examples/browser/server/quote.blasto).
+On a shared host that allows native CGI, [build a small upload folder](examples/browser/cgi/) with the page and a compiled price program. The host starts the program when a customer asks for a price. On your own server, [use Apache or Nginx](examples/browser/proxy/) to send price requests to a running Blasto program. Both use the same [price code](examples/browser/server/quote.blasto).
 
 ## Build and inspect
 
@@ -235,14 +235,14 @@ The Blasto compiler generates Rust and uses the Rust toolchain to build your pro
 
 ## Install from source
 
-**This checkout includes work after 0.4.0.** Install the [development tools](#choose-your-development-tools) including a C compiler. Cargo downloads the locked dependencies for Tree-sitter and its PHP grammar on the first build. Installed programs run without Tree-sitter or PHP. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
+Install the [development tools](#choose-your-development-tools) including a C compiler. Cargo downloads the locked dependencies for Tree-sitter and its PHP grammar on the first build. Installed programs run without Tree-sitter or PHP. Download or clone [the repository](https://github.com/blasto333/blasto), then run these commands from its top directory. This keeps your installed version separate.
 
 ```sh
 cargo build --release --locked
 target/release/blasto --version
 ```
 
-The development build still reports `blasto 0.4.0`. For newer commands, check `target/release/blasto --help` too. On Windows use `target/release/blasto.exe`.
+The version should read `blasto 0.5.0`. Run `target/release/blasto --help` to list the commands. On Windows use `target/release/blasto.exe`.
 
 ### Choose your development tools
 
@@ -351,7 +351,7 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 ## Learn Blasto
 
-**Looking for one function?** In the source preview after 0.4.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
+**Looking for one function?** With Blasto 0.5.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
 
 **Working with a small model?** Use `target/release/blasto doc --agent=examples` for [four examples](src/agent/cards.txt) or `target/release/blasto doc --agent` for the [short guide](src/agent/short.txt). Use `doc --builtins --json` for exact calls. The [reading guide](src/agent/reading.txt) shows how to follow a program by hand. These guides work offline.
 

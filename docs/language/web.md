@@ -22,7 +22,7 @@ Running the program calls `main` and prints the greeting. Serving it calls `hell
 
 ## Start the server
 
-Use the Blasto source preview with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
+Use Blasto 0.5.0 with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked
@@ -100,7 +100,7 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 
 ## Use Apache or Nginx
 
-**Ticket desk example in the development checkout after 0.4.0.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blasto333/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
+**Ticket desk example.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blasto333/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
 
 Stop the greeting server with Ctrl+C to free port 3000. From the repository root, build and start the price server.
 
@@ -147,7 +147,7 @@ Use a positive whole number of milliseconds. The same flag works when starting a
 
 ## Try a fix on your computer
 
-**Local experiment in the source preview.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
+**Local experiment.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
 
 Three guests and one staff member need four seats. The [example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the guests. A saved reply suggests `guests + staff`. Start the experiment from the repository root.
 

@@ -10,7 +10,7 @@
 
 The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.
 
-## What works in the source preview
+## What works in Blasto 0.5.0
 
 [Build from this checkout](#11-installation-and-package-manager-rollout) with `cargo build --release --locked`. Use `target/release/blasto` wherever an example says `blasto`. The public 0.4.0 packages and images use the former syntax. See [the language guide](docs/language/), [package status](README.md#get-blasto) and [decisions to review](REVIEW.md).
 
@@ -83,7 +83,7 @@ Use [the GitHub Actions recipes](benchmarks/open-model/RECIPES.md) to compare sh
 
 **Earlier guide and training studies.** These used the previous language. [Four examples](benchmarks/open-model/FOCUS.md) reached 22 complete programs in 32 attempts in one study, but [an independent repeat](benchmarks/open-model/REPEAT.md) found no first-answer advantage over the longer guide. A [six-model trial](benchmarks/open-model/compact/) also found no overall writing gain. The [text adapter](benchmarks/open-model/EXPERIMENTS.md#text-adapter) helped some writing tasks and hurt reading. Treat these as leads to retest. Keep the [earlier syntax trials](benchmarks/open-model/compact/SYNTAX.md) as research history.
 
-## In development after 0.4.0
+## What changed in 0.5.0
 
 - [Read expenses](examples/expenses.blasto) with checked decimal conversion. Exercise all eight integer types and both text representations on native and WASI. Keep AI edits limited to numeric conversions. Explain common assignment and text errors with examples from [compiler help](docs/ERROR_HELP.md). Next, measure whether one hint fixes a failed first answer.
 
@@ -140,7 +140,7 @@ Give each common task one obvious spelling. Keep the same syntax in hand-written
 
 1. Count a few orders with a counted loop, a running total and a small array. Check empty arrays, bounds, overflow and short-circuit evaluation on native and WebAssembly builds.
 2. [Group functions in one file](examples/totals.blasto) with one prefix. `cart.total` and `invoice.total` are distinct at compile time, including in tests, docs and coverage. The built-in namespaces stay reserved. Keep web entry points and repair targets unqualified. Later, specify which names a file can export and reject ambiguous imports. Start without wildcard imports.
-3. The latest checkout [keeps a name and price in one record](examples/products.blasto), checks each required field and can encode arrays of records as JSON. In the source preview, [a helper can accept and return a record](examples/tea.blasto) described by an `interface`. Fields stay read-only. Keep web and command-line inputs simple. In a [growable list](examples/groceries.blasto), change an item by position even when names repeat. The limits are 1,024 items and 1 MiB of UTF-8 text per list. The preview can now handle missing items, damaged input and rejected list edits. A program can distinguish a size limit from bad data without showing private input. Add exact decimal money only with documented currency, rounding and overflow rules.
+3. The latest checkout [keeps a name and price in one record](examples/products.blasto), checks each required field and can encode arrays of records as JSON. In 0.5.0, [a helper can accept and return a record](examples/tea.blasto) described by an `interface`. Fields stay read-only. Keep web and command-line inputs simple. In a [growable list](examples/groceries.blasto), change an item by position even when names repeat. The limits are 1,024 items and 1 MiB of UTF-8 text per list. The preview can now handle missing items, damaged input and rejected list edits. A program can distinguish a size limit from bad data without showing private input. Add exact decimal money only with documented currency, rounding and overflow rules.
 4. Introduce traits only when two implementations need the same behavior. A delivery service might offer one operation to quote shipping. Prefer explicit implementations and compile-time selection. Reject missing or conflicting methods. Keep inheritance and implicit conversions out of the first version.
 5. The development CLI shows signatures and can trace direct and indirect callers, routes and related tests in one file. Extend this map across modules when imports arrive. Label static references separately from measured coverage. Bind edits to the source revision, name the permitted function and reject changes to tests, permissions and unrelated code. Measure the cost and success rate of repairs against examples the model never sees.
 
@@ -201,7 +201,7 @@ Future versions should include the types of local variables, ownership constrain
 
 ### Check a rule before accepting a fix
 
-The source preview after 0.4.0 expands [one empty-cart rule](examples/empty-cart.blasto) into 16 ordinary tests. A call for each price keeps the same reporting, coverage and review path as a handwritten example. This checks every value in a small range. A proof for every allowed input, like those explored in [Rattle](https://github.com/anthropics/rattle#overview), is a separate research question.
+Blasto 0.5.0 expands [one empty-cart rule](examples/empty-cart.blasto) into 16 ordinary tests. A call for each price keeps the same reporting, coverage and review path as a handwritten example. This checks every value in a small range. A proof for every allowed input, like those explored in [Rattle](https://github.com/anthropics/rattle#overview), is a separate research question.
 
 - Require one direct call with an independent expected answer. Reject empty ranges, more than 256 generated cases across the program and any hidden tests, and values outside the declared input type.
 - [Compare native and WASI](tests/repair.mjs) on the first and last prices, including a shortcut that fails only on the last one. Attribute each failure to the original line. Keep private cases out of model requests.
@@ -510,7 +510,7 @@ Add security controls at each phase. Define the trust model and build isolation 
 
 **Available in this checkout.** The [web example](examples/web.blasto) implements two local GET routes. `blasto serve` builds and starts a host executable. `blasto build --emit=server` saves it separately. The compiler parses the declared query types and an optional maximum. It generates calls to the same helpers used in native and WASI tests. [HTTP tests](tests/serve.mjs) exercise 606 prices, invalid queries, concurrent requests and arithmetic failure recovery.
 
-**Shared hosting preview after 0.4.0.** Build a [CGI program](examples/browser/cgi/) with `--emit=cgi`. It reads the request method, path and query from the web server and exits after one JSON response. It uses the same typed route checks as the standalone server. Test on a real shared hosting plan before claiming cPanel compatibility. Record which hosts allow native programs, which forward path information and which operating systems and libraries the upload must match.
+**Shared hosting in 0.5.0.** Build a [CGI program](examples/browser/cgi/) with `--emit=cgi`. It reads the request method, path and query from the web server and exits after one JSON response. It uses the same typed route checks as the standalone server. Test on a real shared hosting plan before claiming cPanel compatibility. Record which hosts allow native programs, which forward path information and which operating systems and libraries the upload must match.
 
 The [Worker compiler](src/worker.rs) reads the same parsed routes as the native server. It emits a WASI module with all handlers, JSON route metadata, an ES module and local Wrangler configuration. It accepts a typed `main` anywhere in the file and routes each request to the chosen helper. The greeting, 606 prices and invalid requests passed with Node and local Wrangler. Five [sample carts](examples/migration/) agreed across PHP, native CLI, WASI CLI, native HTTP and local Wrangler. Hosted deployment, production limits and performance measurements remain open.
 
@@ -583,7 +583,7 @@ blasto build --target=browser
 
 ### Check assembly for three Linux targets
 
-The [assembly check](tests/assembly.py) in the source preview after 0.4.0 uses the regular source compiler. On x86-64 Linux with Rust 1.88.0, [run the cart from assembly](docs/language/cli.md#run-the-cart-from-assembly). To also check the output for two other processors, use these commands.
+The [assembly check](tests/assembly.py) for 0.5.0 uses the regular source compiler. On x86-64 Linux with Rust 1.88.0, [run the cart from assembly](docs/language/cli.md#run-the-cart-from-assembly). To also check the output for two other processors, use these commands.
 
 ```sh
 rustup target add wasm32-wasip1 aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu
@@ -636,7 +636,7 @@ In phase 0 define a target capability matrix. In phase 1 emit native assembly an
 
 ## 11. Installation and package manager rollout
 
-**Use the source build for this grammar.** Start from the root of this checkout with Rust 1.88 or newer, Cargo and a [host linker](README.md#install-from-source). The following commands keep the compiler in this checkout.
+**Use Blasto 0.5.0 for this grammar.** Start from the root of this checkout with Rust 1.88 or newer, Cargo and a [host linker](README.md#install-from-source). The following commands keep the compiler in this checkout.
 
 ```sh
 cargo build --release --locked
@@ -648,7 +648,7 @@ cd hello
 ../target/release/blasto run
 ```
 
-The last command prints `Hello, Blasto!`. The filename still ends in `.blasto`. Published version 0.4.0 predates this syntax change. Before a future release, test new programs with clean installs on every platform. See [the packaging tools](packaging/) and [the download guide](README.md#get-blasto).
+The last command prints `Hello, Blasto!`. The filename still ends in `.blasto`. Published version 0.4.0 predates this syntax change. Rehearse 0.5.0 on a reviewed commit. Verify signed downloads, registry installs and the Homebrew formula independently. Check WinGet separately after Microsoft reviews the first submission. See [the packaging tools](packaging/) and [the download guide](README.md#get-blasto).
 
 **Single-file execution since 0.2.1.** `blasto main.blasto` is shorthand for `blasto run main.blasto`. Both accept `--release` and use the same diagnostics and exit codes. Keep `blasto run` for projects with a default `src/main.blasto`.
 
