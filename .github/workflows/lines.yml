@@ -1,0 +1,111 @@
+name: Check Blasto reading and file choices
+on:
+  pull_request:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Local CPU comparison after checking the reference programs
+        type: choice
+        default: controls
+        options: [controls, qwen05, qwen15, smol036, smol17, llama1, llama3, local-six]
+
+      seed:
+        description: Extra writing inputs. Use 0 for the original checks, or 1 to 999999 for a reproducible second set.
+        default: '0'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && github.actor == 'blasto333' &&
+       github.actor_id == '2765230' && github.triggering_actor == 'blasto333' && github.run_attempt == 1)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      models: ${{ steps.plan.outputs.models }}
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+    steps:
+      - &source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the map CLI
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo build --release --locked
+      - name: Verify the map, saved answers and training split without a model
+        env:
+          BLASTO: target/release/blasto
+        run: python3 -IB -m unittest discover -s benchmarks/open-model/lines -p 'test_*.py'
+      - name: Check the handwritten programs in isolated native and WASI builds
+        if: github.event_name != 'pull_request'
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          python3 -IB benchmarks/open-model/lines/check.py --docker --blasto target/release/blasto > controls.jsonl
+          cmp controls.jsonl benchmarks/open-model/lines/controls.jsonl
+          echo 'All 24 predictions and 60 writing inputs matched on both targets.' >> "$GITHUB_STEP_SUMMARY"
+          seed="$INPUT_SEED"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            seed=$((1 + GITHUB_RUN_NUMBER % 999999))
+          fi
+          if [[ "$seed" != 0 ]]; then
+            [[ "$seed" =~ ^[1-9][0-9]{0,5}$ ]]
+            python3 -IB benchmarks/open-model/lines/check.py --docker --blasto target/release/blasto --seed "$seed" > extra.jsonl
+            echo "60 more writing inputs matched on both targets using seed $seed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - id: plan
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CHOICE: ${{ inputs.model }}
+        run: |
+          case "$CHOICE" in
+            controls) echo 'models=[]' ;;
+            local-six) echo 'models=["qwen05","qwen15","smol036","smol17","llama1","llama3"]' ;;
+            qwen05|qwen15|smol036|smol17|llama1|llama3) echo "models=[\"$CHOICE\"]" ;;
+            *) exit 1 ;;
+          esac >> "$GITHUB_OUTPUT"
+
+  collect:
+    needs: check
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.model != 'controls' &&
+      github.run_attempt == 1 && github.triggering_actor == 'blasto333'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      max-parallel: 3
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.check.outputs.models) }}
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - *source
+      - name: Compare three reading prompts and four file menus on a local model
+        run: |
+          dir=benchmarks/open-model/lines
+          mkdir answers
+          python3 -IB "$dir/study.py" "$MODEL" "answers/$MODEL.jsonl"
+          python3 -IB "$dir/results.py" answers --model "$MODEL" > answers/summary.md
+          cat answers/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: lines-${{ matrix.model }}
+          path: answers/
+          if-no-files-found: error
+          retention-days: 14

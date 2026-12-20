@@ -1,0 +1,213 @@
+[
+  {
+    "id": "locker-note",
+    "source": "fn main(owner: str, locker: u32) {\n    print(\"Locker \", locker);\n    print(owner)\n}\n",
+    "args": [
+      "Tia",
+      "16"
+    ],
+    "expected": "Locker 16\nTia"
+  },
+  {
+    "id": "wood-shop",
+    "source": "fn legs(stools: u32) -> u32 {\n    stools * 3\n}\n\nfn main(stools: u32, shelves: u32) {\n    print(\"Legs \", legs(stools));\n    print(\"Shelves \", shelves);\n    print(\"Seats \", stools)\n}\n",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "Legs 12\nShelves 3\nSeats 4"
+  },
+  {
+    "id": "band-poster",
+    "source": "fn main(band: str, night: str) {\n    print(text.upper(band));\n    print(\"Live on \", night)\n}\n",
+    "args": [
+      "opal",
+      "Friday"
+    ],
+    "expected": "OPAL\nLive on Friday"
+  },
+  {
+    "id": "hot-mug",
+    "source": "fn direction(minutes: u32, wait: u32) -> str {\n    if minutes >= wait { \"Pour\" } else { \"Wait\" }\n}\n\nfn main(wait: u32, elapsed: u32) {\n    print(elapsed, \" min\");\n    print(direction(elapsed, wait))\n}\n",
+    "args": [
+      "5",
+      "5"
+    ],
+    "expected": "5 min\nPour"
+  },
+  {
+    "id": "stitch-card",
+    "source": "fn main(count: i64, stitch: str) {\n    let line = text.repeat(stitch, count);\n    print(\"[\", line, \"]\");\n    print(\"Width \", count)\n}\n",
+    "args": [
+      "3",
+      "x"
+    ],
+    "expected": "[xxx]\nWidth 3"
+  },
+  {
+    "id": "side-door",
+    "source": "fn main(bell: bool, locked: bool) {\n    print(\"Locked \", locked);\n    print(if bell && !locked { \"Enter\" } else { \"Knock\" })\n}\n",
+    "args": [
+      "true",
+      "false"
+    ],
+    "expected": "Locked false\nEnter"
+  },
+  {
+    "id": "morning-mail",
+    "source": "fn main(letters: u32, sent: u32, new_mail: u32) {\n    let mut pile = letters;\n    pile = pile - sent;\n    print(pile);\n    pile = pile + new_mail;\n    print(pile)\n}\n",
+    "args": [
+      "8",
+      "2",
+      "3"
+    ],
+    "expected": "6\n9"
+  },
+  {
+    "id": "framed-art",
+    "source": "fn main(title: str) {\n    let label = text.trim(title);\n    print(\"<\", label, \">\");\n    print(text.chars(label), \" letters and spaces\")\n}\n",
+    "args": [
+      "  Wild Iris  "
+    ],
+    "expected": "<Wild Iris>\n9 letters and spaces"
+  },
+  {
+    "id": "pottery-box",
+    "source": "fn main(mugs: u32, slots: u32) {\n    let boxes = mugs / slots;\n    print(boxes, \" full boxes\");\n    print(mugs % slots, \" loose\")\n}\n",
+    "args": [
+      "11",
+      "4"
+    ],
+    "expected": "2 full boxes\n3 loose"
+  },
+  {
+    "id": "lake-path",
+    "source": "fn main(start: str, middle: str, end: str) {\n    let route = [start, \" to \", middle, \" to \", end];\n    print(text.join(route));\n    print(\"Meet at \", route[0])\n}\n",
+    "args": [
+      "Fern",
+      "Lake",
+      "Bay"
+    ],
+    "expected": "Fern to Lake to Bay\nMeet at Fern"
+  },
+  {
+    "id": "knitting-label",
+    "source": "fn color(tag: str) -> str {\n    text.replace(tag, \"_\", \" \")\n}\n\nfn main(tag: str) {\n    print(\"Tag \", tag);\n    print(\"Shade \", color(tag))\n}\n",
+    "args": [
+      "Soft_Green"
+    ],
+    "expected": "Tag Soft_Green\nShade Soft Green"
+  },
+  {
+    "id": "book-spine",
+    "source": "fn main(author: str, volume: u32) {\n    let code = text.slice(author, 0, 2);\n    print(author);\n    print(text.upper(code), \"-\", volume)\n}\n",
+    "args": [
+      "Moss",
+      "12"
+    ],
+    "expected": "Moss\nMO-12"
+  },
+  {
+    "id": "choir-rooms",
+    "source": "fn main(parts: str) {\n    let mut groups: [str] = text.split(parts, \"|\");\n    print(\"Room B \", groups[1]);\n    print(\"Rooms \", len(groups))\n}\n",
+    "args": [
+      "alto|tenor|bass"
+    ],
+    "expected": "Room B tenor\nRooms 3"
+  },
+  {
+    "id": "read-a-thon",
+    "source": "fn main(goal: u32) {\n    let pages = [3, 6, 5, 2];\n    let mut days = 0;\n    for count in pages {\n        if count >= goal {\n            days = days + 1;\n        }\n    }\n    print(\"Days \", len(pages));\n    print(\"Goal met \", days)\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "Days 4\nGoal met 2"
+  },
+  {
+    "id": "seed-trays",
+    "source": "fn main(trays: u32, seeds: u32) {\n    let mut planted = 0;\n    for tray in 0..trays {\n        planted = planted + seeds;\n    }\n    print(\"Trays \", trays);\n    print(\"Seeds \", planted)\n}\n",
+    "args": [
+      "3",
+      "4"
+    ],
+    "expected": "Trays 3\nSeeds 12"
+  },
+  {
+    "id": "courtyard-lights",
+    "source": "fn main(lamps: u32, step: u32) {\n    let mut lit = lamps;\n    print(\"Start \", lit);\n    while step > 0 && lit > step {\n        lit = lit - step;\n    }\n    print(\"Still on \", lit)\n}\n",
+    "args": [
+      "9",
+      "3"
+    ],
+    "expected": "Start 9\nStill on 3"
+  },
+  {
+    "id": "kit-drawer",
+    "source": "fn main(slot: u32) {\n    let tools = [\"tape\", \"glue\", \"chalk\"];\n    let item = if let tool = tools[slot] { tool } else { \"empty\" };\n    print(\"Slot \", slot);\n    print(item)\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "Slot 3\nempty"
+  },
+  {
+    "id": "paint-rounds",
+    "source": "fn coats(rounds: u32) -> u32 {\n    let mut total = 0;\n    for round in 1..=rounds {\n        total = total + round;\n    }\n    total\n}\n\nfn main(rounds: u32) {\n    print(rounds, \" rounds\");\n    print(coats(rounds), \" coats\")\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "3 rounds\n6 coats"
+  },
+  {
+    "id": "return-bin",
+    "source": "fn main(label: str, damaged: bool) {\n    print(\"Copy \", text.strip_prefix(label, \"BOOK-\"));\n    print(if damaged { \"Repair\" } else { \"Shelve\" })\n}\n",
+    "args": [
+      "BOOK-28",
+      "true"
+    ],
+    "expected": "Copy 28\nRepair"
+  },
+  {
+    "id": "file-cabinet",
+    "source": "fn main(file: str) {\n    print(\"PDF \", text.ends_with(file, \".pdf\"));\n    print(\"Folder \", text.strip_suffix(file, \".pdf\"))\n}\n",
+    "args": [
+      "June.pdf"
+    ],
+    "expected": "PDF true\nFolder June"
+  },
+  {
+    "id": "dairy-check",
+    "source": "fn main(item: str, word: str) {\n    print(item);\n    print(text.contains(item, word));\n    print(text.contains(text.lower(item), word))\n}\n",
+    "args": [
+      "OAT Milk",
+      "oat"
+    ],
+    "expected": "OAT Milk\nfalse\ntrue"
+  },
+  {
+    "id": "kite-line",
+    "source": "fn longer(a: u32, b: u32) -> u32 {\n    if a > b { a } else { b }\n}\n\nfn main(red: u32, blue: u32) {\n    let longest = longer(red, blue);\n    print(\"Longest \", longest);\n    print(\"Extra for blue \", longest - blue)\n}\n",
+    "args": [
+      "14",
+      "9"
+    ],
+    "expected": "Longest 14\nExtra for blue 5"
+  },
+  {
+    "id": "plant-log",
+    "source": "fn main(plant: str, day: u32) {\n    let dates = [1, 4, 7, 10];\n    let mut next = 0;\n    for date in dates {\n        if date > day {\n            next = date;\n            break;\n        }\n    }\n    print(plant);\n    print(\"Today \", day);\n    print(\"Water on day \", next)\n}\n",
+    "args": [
+      "mint",
+      "4"
+    ],
+    "expected": "mint\nToday 4\nWater on day 7"
+  },
+  {
+    "id": "frozen-pond",
+    "source": "fn main(morning: i32, drop: i32) {\n    let evening = morning - drop;\n    print(\"Evening \", evening);\n    print(if evening < 0 { \"Frost\" } else { \"Clear\" })\n}\n",
+    "args": [
+      "2",
+      "5"
+    ],
+    "expected": "Evening -3\nFrost"
+  }
+]

@@ -2,6 +2,10 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Reading and writing several lines of output
+
+The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.
+
 ## TypeScript-style Blasto is the only source language
 
 Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
@@ -42,6 +46,16 @@ All 17 original programs, three read outputs, three build references and three i
 ### Earlier development notes
 
 The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
+
+## Earlier multiline answers and adapter checks
+
+[Six models](benchmarks/open-model/lines/evidence/) made 1,008 predictions and file choices on the same 24 programs. Reading rose from 13/144 with the frozen public guide to 14/144 with short instructions and named inputs. Adding one worked example gained 32 answers and lost five, reaching 41/144. The example hurt two models. Restricting the output to four listed filenames took map-assisted lookup from 56 to 76/144. Filenames alone with that same restriction reached 75. Check a real repair next.
+
+A [Qwen 0.5B adapter](benchmarks/open-model/lines/FIT.md#earlier-run) trained on 177 separate practice programs. Exact predictions rose from 1 to 4 of 24 with the public guide and 0 to 6 with the short guide. No complete writing answers passed with either guide, with or without training. Reviewing 14 compiler suggestions doubled the total that compiled from 14 to 28 of 48. Training lost two first-try builds with the public guide and gained two with the four examples. Keep the adapter optional and repeat on fresh problems.
+
+A [follow-up with untuned Qwen 1.5B](benchmarks/open-model/lines/evidence/#does-giving-a-larger-model-the-first-line-help) produced six automatic passes out of 12 with each guide after seven reviewed edits across 36 replies. Three edits fixed a task. Checking the required helper calls left five complete programs with the public guide and four with each short version. Seed 42 confirmed those results. Supplying the first line led to one more build and no net gain in complete solutions.
+
+[The recipes](benchmarks/open-model/RECIPES.md) separate test creation, manual model runs and review. We rebuilt 84 fixed inputs plus 60 each for seeds 40 and 42 on native Linux and WASI. We checked all 48 writing replies and their suggested copies on the fixed cases and seed 42. Saved reports rebuild offline. The new manual and scheduled workflows still need a run on GitHub after merge. Never use a public PR to start a model.
 
 ## Six local models and a manual benchmark
 

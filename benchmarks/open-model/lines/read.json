@@ -1,0 +1,213 @@
+[
+  {
+    "id": "locker-note",
+    "source": "function main(owner: string, locker: u32): void {\n    console.log(\"Locker \", locker);\n    console.log(owner);\n}\n",
+    "args": [
+      "Tia",
+      "16"
+    ],
+    "expected": "Locker 16\nTia"
+  },
+  {
+    "id": "wood-shop",
+    "source": "function legs(stools: u32): u32 {\n    return stools * 3;\n}\n\nfunction main(stools: u32, shelves: u32): void {\n    console.log(\"Legs \", legs(stools));\n    console.log(\"Shelves \", shelves);\n    console.log(\"Seats \", stools);\n}\n",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "Legs 12\nShelves 3\nSeats 4"
+  },
+  {
+    "id": "band-poster",
+    "source": "function main(band: string, night: string): void {\n    console.log(band.toUpperCase());\n    console.log(\"Live on \", night);\n}\n",
+    "args": [
+      "opal",
+      "Friday"
+    ],
+    "expected": "OPAL\nLive on Friday"
+  },
+  {
+    "id": "hot-mug",
+    "source": "function direction(minutes: u32, wait: u32): string {\n    return minutes >= wait ? \"Pour\" : \"Wait\";\n}\n\nfunction main(wait: u32, elapsed: u32): void {\n    console.log(elapsed, \" min\");\n    console.log(direction(elapsed, wait));\n}\n",
+    "args": [
+      "5",
+      "5"
+    ],
+    "expected": "5 min\nPour"
+  },
+  {
+    "id": "stitch-card",
+    "source": "function main(count: i64, stitch: string): void {\n    const line = stitch.repeat(count);\n    console.log(\"[\", line, \"]\");\n    console.log(\"Width \", count);\n}\n",
+    "args": [
+      "3",
+      "x"
+    ],
+    "expected": "[xxx]\nWidth 3"
+  },
+  {
+    "id": "side-door",
+    "source": "function main(bell: boolean, locked: boolean): void {\n    console.log(\"Locked \", locked);\n    console.log(bell && !locked ? \"Enter\" : \"Knock\");\n}\n",
+    "args": [
+      "true",
+      "false"
+    ],
+    "expected": "Locked false\nEnter"
+  },
+  {
+    "id": "morning-mail",
+    "source": "function main(letters: u32, sent: u32, new_mail: u32): void {\n    let pile = letters;\n    pile = pile - sent;\n    console.log(pile);\n    pile = pile + new_mail;\n    console.log(pile);\n}\n",
+    "args": [
+      "8",
+      "2",
+      "3"
+    ],
+    "expected": "6\n9"
+  },
+  {
+    "id": "framed-art",
+    "source": "function main(title: string): void {\n    const label = title.trim();\n    console.log(\"<\", label, \">\");\n    console.log(label.chars(), \" letters and spaces\");\n}\n",
+    "args": [
+      "  Wild Iris  "
+    ],
+    "expected": "<Wild Iris>\n9 letters and spaces"
+  },
+  {
+    "id": "pottery-box",
+    "source": "function main(mugs: u32, slots: u32): void {\n    const boxes = mugs / slots;\n    console.log(boxes, \" full boxes\");\n    console.log(mugs % slots, \" loose\");\n}\n",
+    "args": [
+      "11",
+      "4"
+    ],
+    "expected": "2 full boxes\n3 loose"
+  },
+  {
+    "id": "lake-path",
+    "source": "function main(start: string, middle: string, end: string): void {\n    const route = [start, \" to \", middle, \" to \", end];\n    console.log(route.join(\"\"));\n    console.log(\"Meet at \", route[0]);\n}\n",
+    "args": [
+      "Fern",
+      "Lake",
+      "Bay"
+    ],
+    "expected": "Fern to Lake to Bay\nMeet at Fern"
+  },
+  {
+    "id": "knitting-label",
+    "source": "function color(tag: string): string {\n    return tag.replaceAll(\"_\", \" \");\n}\n\nfunction main(tag: string): void {\n    console.log(\"Tag \", tag);\n    console.log(\"Shade \", color(tag));\n}\n",
+    "args": [
+      "Soft_Green"
+    ],
+    "expected": "Tag Soft_Green\nShade Soft Green"
+  },
+  {
+    "id": "book-spine",
+    "source": "function main(author: string, volume: u32): void {\n    const code = author.slice(0, 2);\n    console.log(author);\n    console.log(code.toUpperCase(), \"-\", volume);\n}\n",
+    "args": [
+      "Moss",
+      "12"
+    ],
+    "expected": "Moss\nMO-12"
+  },
+  {
+    "id": "choir-rooms",
+    "source": "function main(parts: string): void {\n    const groups: string[] = parts.split(\"|\");\n    console.log(\"Room B \", groups[1]);\n    console.log(\"Rooms \", groups.length);\n}\n",
+    "args": [
+      "alto|tenor|bass"
+    ],
+    "expected": "Room B tenor\nRooms 3"
+  },
+  {
+    "id": "read-a-thon",
+    "source": "function main(goal: u32): void {\n    const pages = [3, 6, 5, 2];\n    let days = 0;\n    for (const count of pages) {\n        if (count >= goal) {\n            days = days + 1;\n        }\n    }\n    console.log(\"Days \", pages.length);\n    console.log(\"Goal met \", days);\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "Days 4\nGoal met 2"
+  },
+  {
+    "id": "seed-trays",
+    "source": "function main(trays: u32, seeds: u32): void {\n    let planted = 0;\n    for (let tray = 0; tray < trays; tray++) {\n        planted = planted + seeds;\n    }\n    console.log(\"Trays \", trays);\n    console.log(\"Seeds \", planted);\n}\n",
+    "args": [
+      "3",
+      "4"
+    ],
+    "expected": "Trays 3\nSeeds 12"
+  },
+  {
+    "id": "courtyard-lights",
+    "source": "function main(lamps: u32, step: u32): void {\n    let lit = lamps;\n    console.log(\"Start \", lit);\n    while (step > 0 && lit > step) {\n        lit = lit - step;\n    }\n    console.log(\"Still on \", lit);\n}\n",
+    "args": [
+      "9",
+      "3"
+    ],
+    "expected": "Start 9\nStill on 3"
+  },
+  {
+    "id": "kit-drawer",
+    "source": "function main(slot: u32): void {\n    const tools = [\"tape\", \"glue\", \"chalk\"];\n    const item = tools[slot] ?? \"empty\";\n    console.log(\"Slot \", slot);\n    console.log(item);\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "Slot 3\nempty"
+  },
+  {
+    "id": "paint-rounds",
+    "source": "function coats(rounds: u32): u32 {\n    let total = 0;\n    for (let round = 1; round <= rounds; round++) {\n        total = total + round;\n    }\n    return total;\n}\n\nfunction main(rounds: u32): void {\n    console.log(rounds, \" rounds\");\n    console.log(coats(rounds), \" coats\");\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "3 rounds\n6 coats"
+  },
+  {
+    "id": "return-bin",
+    "source": "function main(label: string, damaged: boolean): void {\n    console.log(\"Copy \", label.stripPrefix(\"BOOK-\"));\n    console.log(damaged ? \"Repair\" : \"Shelve\");\n}\n",
+    "args": [
+      "BOOK-28",
+      "true"
+    ],
+    "expected": "Copy 28\nRepair"
+  },
+  {
+    "id": "file-cabinet",
+    "source": "function main(file: string): void {\n    console.log(\"PDF \", file.endsWith(\".pdf\"));\n    console.log(\"Folder \", file.stripSuffix(\".pdf\"));\n}\n",
+    "args": [
+      "June.pdf"
+    ],
+    "expected": "PDF true\nFolder June"
+  },
+  {
+    "id": "dairy-check",
+    "source": "function main(item: string, word: string): void {\n    console.log(item);\n    console.log(item.includes(word));\n    console.log(item.toLowerCase().includes(word));\n}\n",
+    "args": [
+      "OAT Milk",
+      "oat"
+    ],
+    "expected": "OAT Milk\nfalse\ntrue"
+  },
+  {
+    "id": "kite-line",
+    "source": "function longer(a: u32, b: u32): u32 {\n    return a > b ? a : b;\n}\n\nfunction main(red: u32, blue: u32): void {\n    const longest = longer(red, blue);\n    console.log(\"Longest \", longest);\n    console.log(\"Extra for blue \", longest - blue);\n}\n",
+    "args": [
+      "14",
+      "9"
+    ],
+    "expected": "Longest 14\nExtra for blue 5"
+  },
+  {
+    "id": "plant-log",
+    "source": "function main(plant: string, day: u32): void {\n    const dates = [1, 4, 7, 10];\n    let next = 0;\n    for (const date of dates) {\n        if (date > day) {\n            next = date;\n            break;\n        }\n    }\n    console.log(plant);\n    console.log(\"Today \", day);\n    console.log(\"Water on day \", next);\n}\n",
+    "args": [
+      "mint",
+      "4"
+    ],
+    "expected": "mint\nToday 4\nWater on day 7"
+  },
+  {
+    "id": "frozen-pond",
+    "source": "function main(morning: i32, drop: i32): void {\n    const evening = morning - drop;\n    console.log(\"Evening \", evening);\n    console.log(evening < 0 ? \"Frost\" : \"Clear\");\n}\n",
+    "args": [
+      "2",
+      "5"
+    ],
+    "expected": "Evening -3\nFrost"
+  }
+]

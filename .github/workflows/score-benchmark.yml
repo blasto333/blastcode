@@ -1,21 +1,31 @@
 name: Score reviewed Blasto programs
-run-name: Score Blasto · ${{ inputs.model }} · run ${{ inputs.run_id }}
+run-name: Score Blasto · ${{ inputs.model }} · ${{ inputs.source }} · run ${{ inputs.run_id }}
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Completed benchmark run ID from the Actions URL
+        description: Completed benchmark or adapter training run ID from the Actions URL
         required: true
         type: string
+      source:
+        description: Use benchmark for ordinary runs. Choose base or adapter for the qwen05 training comparison.
+        required: true
+        type: choice
+        default: benchmark
+        options: [benchmark, base, adapter]
       model:
         description: Choose the single model artifact you reviewed
         required: true
         type: choice
         options: [qwen15, qwen05, smol036, smol17, llama1, llama3, openai, anthropic, gemini]
       reviewed:
-        description: SHA-256 of answers.json after inspecting every writing reply
+        description: SHA-256 of the selected answers.json, base.json or adapter.json after reviewing every writing reply
         required: true
         type: string
+      seed:
+        description: For lines only, use 1 to 999999 to replace the five writing inputs. Use 0 for fixed tests.
+        type: string
+        default: '0'
       edits:
         description: Optional SHA-256 of suggestions.json after inspecting every compiler edit
         type: string
@@ -38,35 +48,59 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: 1.88.0
       LABEL: ${{ inputs.model }}
+      SOURCE: ${{ inputs.source }}
+      SOURCE_RUN: ${{ inputs.run_id }}
       REVIEWED: ${{ inputs.reviewed }}
+      TEST_SEED: ${{ inputs.seed }}
       EDIT_DIGEST: ${{ inputs.edits }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
       - name: Verify original owner, workflow, run and revision
+        id: origin
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ inputs.run_id }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
           [[ "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
           [[ -z "$EDIT_DIGEST" || "$EDIT_DIGEST" =~ ^[a-f0-9]{64}$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e '
-            .path == ".github/workflows/benchmark.yml" and .event == "workflow_dispatch" and
+          [[ "$TEST_SEED" =~ ^(0|[1-9][0-9]{0,5})$ ]]
+          case "$SOURCE" in
+            benchmark)
+              [[ "$LABEL" =~ ^(qwen15|qwen05|smol036|smol17|llama1|llama3|openai|anthropic|gemini)$ ]]
+              workflow=benchmark.yml
+              job="Collect $LABEL"
+              echo "input=benchmark-$LABEL" >> "$GITHUB_OUTPUT"
+              echo "output=scores-$LABEL" >> "$GITHUB_OUTPUT"
+              ;;
+            base|adapter)
+              [[ "$LABEL" == qwen05 ]]
+              workflow=lines-adapter.yml
+              job=train
+              echo "input=reading-adapter-qwen05" >> "$GITHUB_OUTPUT"
+              echo "output=scores-qwen05-$SOURCE" >> "$GITHUB_OUTPUT"
+              ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg workflow "$workflow" '
+            .path == (".github/workflows/" + $workflow) and .event == "workflow_dispatch" and
             .repository.id == 1502668050 and .head_repository.id == 1502668050 and
             .head_branch == "main" and .head_sha == env.GITHUB_SHA and
             .actor.id == 2765230 and .triggering_actor.id == 2765230 and
-            .run_attempt == 1 and (.conclusion == "success" or .conclusion == "failure")'
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/attempts/1/jobs?per_page=100" | jq -e '
-            any(.jobs[]; .name == ("Collect " + env.LABEL) and .conclusion == "success")'
+            .run_attempt == 1 and (.conclusion == "success" or
+            (env.SOURCE == "benchmark" and .conclusion == "failure"))'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/attempts/1/jobs?per_page=100" |
+            jq -e --arg job "$job" 'any(.jobs[]; .name == $job and .conclusion == "success")'
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.run_id }}
-          name: benchmark-${{ inputs.model }}
-          path: review-input
+          name: ${{ steps.origin.outputs.input }}
+          path: score-source
+      - name: Select only the reviewed answers and verify their exact bytes
+        run: python3 -IB benchmarks/open-model/lines/validate_pair.py
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 22
@@ -76,10 +110,12 @@ jobs:
           cargo fetch --locked
           cargo build --release --locked --offline
       - name: Check trusted references then run reviewed answers in isolated containers
-        run: python3 -IB benchmarks/open-model/compact/bench.py score
+        run: |
+          python3 -IB benchmarks/open-model/compact/bench.py score
+          python3 -IB benchmarks/open-model/lines/validate_pair.py bind
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: scores-${{ inputs.model }}
+          name: ${{ steps.origin.outputs.output }}
           path: benchmark-output/
           if-no-files-found: error
           retention-days: 14

@@ -28,6 +28,8 @@ Here `u32` means a whole number from 0 through 4,294,967,295. If the total is to
 
 ## Help small models get the right answer
 
+An assistant should find the right file, explain what happens and fix a mistake without breaking another feature. [Try each step separately](benchmarks/open-model/RECIPES.md) to see where it needs help.
+
 A coding assistant should recognize familiar names, get a short [language guide](docs/language/) and ask the compiler for exact types. Keep [one grammar](verification/syntax/) for people and models. Use `const` for fixed names and `let` when a value changes. [Write a type](docs/language/syntax.md#give-a-local-value-a-type) when the compiler needs help.
 
 In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.

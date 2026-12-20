@@ -1,0 +1,332 @@
+{
+  "0": {
+    "public": {
+      "requests": 12,
+      "unfinished": 1,
+      "blocked": 0,
+      "prompt_tokens": 33037,
+      "completion_tokens": 1025,
+      "total_tokens": 34062,
+      "elapsed_ms": 72235,
+      "median_ms": 3395.5,
+      "p95_ms": 21644,
+      "tokens_per_second": 14.19,
+      "edits": 1,
+      "fixed": 1,
+      "first": {
+        "built": 5,
+        "types": 5,
+        "names": 5,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "pet-sitting"
+        ]
+      },
+      "after": {
+        "built": 6,
+        "types": 6,
+        "names": 6,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "pet-sitting",
+          "score-slip"
+        ]
+      }
+    },
+    "compact": {
+      "requests": 12,
+      "unfinished": 0,
+      "blocked": 0,
+      "prompt_tokens": 5233,
+      "completion_tokens": 644,
+      "total_tokens": 5877,
+      "elapsed_ms": 34779,
+      "median_ms": 2823.0,
+      "p95_ms": 4232,
+      "tokens_per_second": 18.52,
+      "edits": 3,
+      "fixed": 1,
+      "first": {
+        "built": 5,
+        "types": 5,
+        "names": 5,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain"
+        ]
+      },
+      "after": {
+        "built": 8,
+        "types": 8,
+        "names": 8,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "vs_public": {
+          "paired": 12,
+          "gained": 1,
+          "lost": 1
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "lift-status",
+          "paper-chain"
+        ]
+      }
+    },
+    "header": {
+      "requests": 12,
+      "unfinished": 0,
+      "blocked": 0,
+      "prompt_tokens": 5460,
+      "completion_tokens": 647,
+      "total_tokens": 6107,
+      "elapsed_ms": 36443,
+      "median_ms": 2988.5,
+      "p95_ms": 4530,
+      "tokens_per_second": 17.75,
+      "edits": 3,
+      "fixed": 1,
+      "first": {
+        "built": 6,
+        "types": 6,
+        "names": 6,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain"
+        ],
+        "vs_compact": {
+          "gained": [],
+          "lost": []
+        }
+      },
+      "after": {
+        "built": 9,
+        "types": 9,
+        "names": 9,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "score-slip"
+        ],
+        "vs_compact": {
+          "gained": [
+            "score-slip"
+          ],
+          "lost": [
+            "lift-status"
+          ]
+        }
+      }
+    }
+  },
+  "42": {
+    "public": {
+      "requests": 12,
+      "unfinished": 1,
+      "blocked": 0,
+      "prompt_tokens": 33037,
+      "completion_tokens": 1025,
+      "total_tokens": 34062,
+      "elapsed_ms": 72235,
+      "median_ms": 3395.5,
+      "p95_ms": 21644,
+      "tokens_per_second": 14.19,
+      "edits": 1,
+      "fixed": 1,
+      "first": {
+        "built": 5,
+        "types": 5,
+        "names": 5,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "pet-sitting"
+        ]
+      },
+      "after": {
+        "built": 6,
+        "types": 6,
+        "names": 6,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "pet-sitting",
+          "score-slip"
+        ]
+      }
+    },
+    "compact": {
+      "requests": 12,
+      "unfinished": 0,
+      "blocked": 0,
+      "prompt_tokens": 5233,
+      "completion_tokens": 644,
+      "total_tokens": 5877,
+      "elapsed_ms": 34779,
+      "median_ms": 2823.0,
+      "p95_ms": 4232,
+      "tokens_per_second": 18.52,
+      "edits": 3,
+      "fixed": 1,
+      "first": {
+        "built": 5,
+        "types": 5,
+        "names": 5,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain"
+        ]
+      },
+      "after": {
+        "built": 8,
+        "types": 8,
+        "names": 8,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "vs_public": {
+          "paired": 12,
+          "gained": 1,
+          "lost": 1
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "lift-status",
+          "paper-chain"
+        ]
+      }
+    },
+    "header": {
+      "requests": 12,
+      "unfinished": 0,
+      "blocked": 0,
+      "prompt_tokens": 5460,
+      "completion_tokens": 647,
+      "total_tokens": 6107,
+      "elapsed_ms": 36443,
+      "median_ms": 2988.5,
+      "p95_ms": 4530,
+      "tokens_per_second": 17.75,
+      "edits": 3,
+      "fixed": 1,
+      "first": {
+        "built": 6,
+        "types": 6,
+        "names": 6,
+        "passed_cases": 25,
+        "total_cases": 60,
+        "behavior": 5,
+        "checks": 5,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain"
+        ],
+        "vs_compact": {
+          "gained": [],
+          "lost": []
+        }
+      },
+      "after": {
+        "built": 9,
+        "types": 9,
+        "names": 9,
+        "passed_cases": 30,
+        "total_cases": 60,
+        "behavior": 6,
+        "checks": 6,
+        "vs_public": {
+          "paired": 12,
+          "gained": 0,
+          "lost": 0
+        },
+        "complete": [
+          "balloon-count",
+          "beach-flag",
+          "paper-chain",
+          "score-slip"
+        ],
+        "vs_compact": {
+          "gained": [
+            "score-slip"
+          ],
+          "lost": [
+            "lift-status"
+          ]
+        }
+      }
+    }
+  }
+}

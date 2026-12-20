@@ -72,6 +72,8 @@ Use [the comparison with TypeScript](benchmarks/open-model/typescript/). Freeze 
 - **Cost.** Record generation time, build speed, run time and prompt and output tokens separately. Count retries. Report model-by-model gains and losses, including regressions on previous tasks.
 - **Acceptance.** Aim for 80% on at least 30 new tasks per skill, with at most one compiler correction for writing. This is a target. Keep LoRA optional and compare each adapter with the best untuned guide.
 
+Use [the GitHub Actions recipes](benchmarks/open-model/RECIPES.md) to compare short programs and projects. For [several printed lines](benchmarks/open-model/lines/), recheck the references weekly. Count correct file choices and exact output separately. Repeat with a new set of at least 32 programs per skill, then try the same file choices inside a complete repair. Compare the adapter against a single worked example before changing any defaults.
+
 ### What the evidence says
 
 **Historical comparison.** [PR #117](https://github.com/blasto333/blasto/blob/203c9df3f12365b463ad1925835cf2310002d1b6/experiments/typescript-blasto/FOUR-WAY.md) compared six models on 192 attempts per skill. The earlier language yielded 2 complete programs, the TypeScript-style experiment 6 and its expanded version 11. Exact reading went from 16 to 18. No Blasto repair passed the behavior tests. Of 94 statically valid TypeScript writing answers, 31 had the requested signature. Some accepted repairs silently removed output. The Rust parser now handles early returns, template strings and calls to helpers returning `void`. Replaying the familiar-API replies through this compiler kept the 11 working programs. Three more answers compiled but had the wrong signature.

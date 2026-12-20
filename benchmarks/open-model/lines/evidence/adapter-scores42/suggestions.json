@@ -1,0 +1,51 @@
+[
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "score-slip",
+    "repeat": 1,
+    "code": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"));\n    print(points);\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "code": "fn main(n: u32) {\n    let mut count = 0;\n    for i in 0..5 {\n        if n > i {\n            count = count + 1;\n        }\n    }\n    print(count);\n    print(5 - count);\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "piano-streak",
+    "repeat": 1,
+    "code": "fn main(days: u32) {\n    let mut minutes = 0;\n    for _ in 0..days {\n        minutes = minutes + 2;\n    }\n    print(\"Days \");\n    print(days);\n    print(\"\\nMinutes \");\n    print(minutes);\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "honey-stall",
+    "repeat": 1,
+    "code": "fn main(flavor: str, jars: u32) {\n    let clean = text.trim(flavor);\n    let total_weight = jars * 8;\n    print(clean, \" #\", total_weight);\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "score-slip",
+    "repeat": 1,
+    "code": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"), \"[\", points)\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "code": "fn main(reading: u32, limit: u32) {\n    let mut count = 0;\n    for reading in 2..=reading {\n        if reading > limit {\n            count = count + 1;\n        }\n    }\n    print(count, \" #\", reading);\n}"
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "piano-streak",
+    "repeat": 1,
+    "code": "fn main(days: u32) {\n    let mut total = 0;\n    for _ in 0..days {\n        total = total + 2;\n    }\n    print(\"Days \", days);\n    print(\"Minutes \", total);\n}"
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "score-slip",
+    "repeat": 1,
+    "code": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"));\n    print(\"[\", points, \"]\");\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "lift-status",
+    "repeat": 1,
+    "code": "fn main(floor: i32, change: i32) {\n    let mut current_floor = floor;\n    current_floor = current_floor + change;\n    print(current_floor);\n    if current_floor < 0 {\n        print(\"Basement\");\n    } else {\n        print(\"Lobby or higher\");\n    }\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "score-slip",
+    "repeat": 1,
+    "code": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"), \" [\", points, \"]\");\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "code": "fn main(limit: u32) {\n    let mut count = 0;\n    let mut remaining = 0;\n    for reading in [2, 0, 8, 3, 8] {\n        if reading > limit {\n            count = count + 1;\n        } else {\n            remaining = remaining + 1;\n        }\n    }\n    print(count, \" \", remaining);\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "lift-status",
+    "repeat": 1,
+    "code": "fn main(floor: i32, change: i32) {\n    let mut current_floor = floor;\n    current_floor = current_floor + change;\n    if current_floor < 0 {\n        print(\"Basement\");\n    } else {\n        print(\"Lobby or higher\");\n    }\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "score-slip",
+    "repeat": 1,
+    "code": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"));\n    print(\"[\", points, \"]\");\n}"
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "code": "fn main(limit: u32) {\n    let mut count = 0;\n    let mut remaining = 0;\n    for reading in [2, 0, 8, 3, 8] {\n        if reading > limit {\n            count = count + 1;\n        } else {\n            remaining = remaining + 1;\n        }\n    }\n    print(count, \" \", remaining);\n}"
+  }
+]
