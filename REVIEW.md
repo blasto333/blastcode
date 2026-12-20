@@ -10,6 +10,10 @@ On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional W
 
 The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
 
+## Check two website rules together
+
+The [grouping experiment](spec/README.md#check-both-website-rules-together) uses the native checker for the cart and greeting. Both synthetic reports matched all eight cases. Omitting one report left its four cases skipped. Two wrong answers remained visible together. An invalid report earned no passes. The 41 native-backed tests and 37 reference tests passed. This is a repository helper for fixed rules. General grouping in the CLI remains open.
+
 ## One rule is enough to start
 
 The homepage and README now lead from the three projects to trying or installing Blasto. Removed the side-by-side comparison, its navigation links and table styles. The [technical guide](docs/language/fix.md#check-the-cart-with-rattle) retains the proof example. The site tests check homepage links, compare native and WASI output and keep checking that the guide links to the verification workflow.

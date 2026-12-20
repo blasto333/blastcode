@@ -7,6 +7,8 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import "./changes.test.mjs";
 
+if (process.env.BLASTO_SPEC_TEST_CLI) await import("./website.test.mjs");
+
 const here = fileURLToPath(new URL("./", import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), "spec check-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
