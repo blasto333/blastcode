@@ -27,6 +27,35 @@ node ai/propose.mjs ai/catalog-context.json --review ai/catalog-review.json ai/c
 
 The shop asks how to round half a cent on a 101-cent order. The catalog returns `[]`. All three item IDs are covered, even the one with no known price. A failed lookup is still an [open question](QUESTIONS.md).
 
+## Inspect an existing app
+
+**Check the counts first.** In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), choose a trusted specification, a target and a saved report for the same revision. Use synthetic or authorized, sanitized data only.
+
+```sh
+node ai/inspect.mjs spec/room.json --target python spec/room-results-v2.json --review ai/room-review.json ai/room-reply.json
+```
+
+The two observations match. The report shows five seats at the start and three after two arrivals. The only question is about five arrivals. Try the following changes on separate copies.
+
+| Change | What to expect |
+| --- | --- |
+| Set the second result’s `actual` to 4 | The explanation shows 3 expected and 4 reported. The question waits. Exit 4. |
+| Change the second result’s `guests` to 3 or remove a covered ID | The files no longer describe the same cases. No output. Exit 1. |
+| Put `{"guests":5}` in the review file’s `deferred` list | Both observations still match. The question stays hidden. Exit 0. |
+
+**Try the discount next.** Python needs only the calls and limits. The assistant checks the report locally with Spec, then checks that the review file covers exactly the same IDs and inputs. The question selector receives no measurements or answers.
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/shop.json --plan > "$work/plan.json" &&
+python3 -I spec/measure.py < "$work/plan.json" > "$work/shop.json" &&
+node ai/inspect.mjs spec/shop.json --target python "$work/shop.json" --review ai/review.json ai/rounding-reply.json
+```
+
+Both saved examples pass. The price of a 101-cent order with 50% off remains open. The [sample addition](shop-addition.json) uses 100 cents with the same discount. Its result divides evenly. It cannot settle how the shop should round.
+
+Keep the entire output local. It includes the owner’s expected numbers. A report describes only the cases that ran. Neither a saved result nor a question can become a rule on its own.
+
 ## Draft a specification from decisions
 
 The teacher supplies two numbers. Start with five seats. After two arrivals, show three seats left. Turn [those decisions](room-decisions.json) into a draft with one sentence and one checkable example per decision.
@@ -47,6 +76,8 @@ node spec/check.mjs "$work/candidate.json" --against spec/room.json --plan
 
 Expect `review-needed` and exit 3. The candidate keeps the original examples, adds one guest and increments the revision. The command checks temporary copies with Spec before printing. A different purpose, bounds or revision, repeated inputs or IDs, or more than 64 examples stops the draft. Baselines and formatted drafts can be up to 64 KiB. Contexts and decision files can be up to 8 KiB each.
 
+To rehearse the shop addition, run `node ai/define.mjs ai/context.json ai/shop-addition.json --extend spec/shop.json`. Expect a separate revision 2 with a 50-cent total. The [shop exercise](check-shop.mjs) measures the draft with Python and simulates a 51-cent result in a copy. The one-cent overcharge must fail. Even a match against the candidate still needs review against the original.
+
 Keep decisions outside prompts. Reports, model replies and approvals fail the format check. Anyone can type a number into a file. Verify who supplied the decisions and which baseline they reviewed. This command cannot approve a change or update the app.
 
 ## Explain what the app did
@@ -66,6 +97,8 @@ After 2 arrivals, the rule calls for 3 seats left. First report showed 4 seats l
 The command uses fixed wording and checks both reports with Spec before showing either. It reads version 2 measurements for the class and discount, and version 3 for the catalog. Choose `python`, `blasto-native`, `blasto-wasi`, `blasto-worker` or `blasto-browser` independently. A stale input or wrong target stops the comparison with exit 1. Exit 4 means the last report has a mismatch. Exit 0 means it matched the saved examples.
 
 Keep the explanation local. It contains decisions and observations. A report cannot prove which code ran, when it ran or whether anyone approved the change. Unmeasured cases stay open.
+
+For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
 ## How the assistant chooses
 

@@ -14,7 +14,7 @@ Blasto is a **general-purpose programming language** for building fast apps. You
 
 **What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two examples so far cover an empty room and two arrivals.
 
-Our goal is to help you build a new app or improve one you already use. The assistant can [draft a specification from numbers](ai/README.md#draft-a-specification-from-decisions) for two sample apps. With Spec, it can [explain what changed](ai/README.md#explain-what-the-app-did) in two reports. For example, counting pairs by mistake leaves four seats instead of three. Next, with your permission, it should help you find examples in an existing app and point out [decisions you still need to make](ai/QUESTIONS.md). [See the plan](PLAN.md#three-independent-projects).
+Our goal is to help you build a new app or improve one you already use. Start with a [report from the app](ai/README.md#inspect-an-existing-app). If a count is wrong, the assistant points it out first. When the examples pass, it can ask about a missing case. For the class and shop, it can [draft a specification](ai/README.md#draft-a-specification-from-decisions) from your answers. Compare the next version with the same rules. Keep [undecided questions](ai/QUESTIONS.md) open. [See the plan](PLAN.md#three-independent-projects).
 
 ## What you can try today
 

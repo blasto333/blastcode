@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { compile } from "../tests/contract/targets.mjs";
 import { checkCatalog } from "./check-catalog.mjs";
+import { checkShop } from "./check-shop.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const work = mkdtempSync(join(tmpdir(), "blasto-streams-"));
@@ -162,6 +163,12 @@ function checkCandidate() {
   assert.equal(run(1, "spec/check.mjs", spec, "--proposal", repeat).state, "invalid");
   const selected = run(0, ...review, first, full);
   assert.deepEqual(selected, [{ ...read("spec/room-proposal.json"), revision: 2 }]);
+  // An isolated measurement of the unapproved candidate can only help review.
+  const measured = save("candidate-python.json", measure("room", "python", plan));
+  assert.deepEqual(run(0, "ai/inspect.mjs", spec, "--target", "python", measured, "--review", local, first, full).questions,
+    selected);
+  assert.equal(run(3, "spec/check.mjs", spec, "--against", "spec/room.json",
+    "--results", measured, "--target", "python").state, "review-needed");
   const draft = save("candidate-question.json", selected[0]);
   assert.equal(run(3, "spec/check.mjs", spec, "--proposal", draft).scenario, "full");
 
@@ -196,6 +203,10 @@ function checkWrongCount(spec, reports) {
     });
     assert.deepEqual(run(4, "spec/check.mjs", spec, "--results", wrong, "--target", target),
       { state: "mismatch", target, failed: ["two"] });
+    const view = run(4, "ai/inspect.mjs", spec, "--target", target, wrong,
+      "--review", "ai/room-review.json", "ai/room-reply.json");
+    assert.deepEqual(view.questions, []);
+    assert.ok(view.observations.some(line => /2 arrivals.*4 seats left.*Mismatch/.test(line)));
     const explain = ["ai/explain.mjs", spec, "--target", target];
     const correct = reports.get(target);
     const summary = execFileSync(process.execPath, [...explain, wrong, correct],
@@ -254,6 +265,12 @@ try {
       { state: "examples-match", examples: examples.length });
     const selected = run(0, "ai/propose.mjs", context, "--review", local, reply);
     assert.deepEqual(selected, [read("spec/" + fixturePrefix + "proposal.json")]);
+    for (const [target, file] of reports) {
+      const result = run(0, "ai/inspect.mjs", spec, "--target", target, file, "--review", local, reply);
+      assert.equal(result.state, "examples-match");
+      assert.equal(result.observations.length, examples.length);
+      assert.deepEqual(result.questions, selected);
+    }
     const [proposal] = selected;
     const deferred = save(name + "-later.json", { ...read(local), deferred: [proposal.inputs] });
     assert.deepEqual(run(0, "ai/propose.mjs", context, "--review", deferred, reply), []);
@@ -283,6 +300,7 @@ try {
   console.log("Changed inputs, limits, units and wrong targets were rejected.");
   checkCandidate();
   checkShopDraft();
+  checkShop();
   const catalog = "spec/catalog.json";
   const plan = calls(catalog, 3);
   checkCatalog(plan, verifyTargets("catalog", catalog, plan));

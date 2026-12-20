@@ -84,6 +84,7 @@ jobs:
           if [[ -d spec ]]; then
             node --test spec/test.mjs
             node ai/test-explain.mjs
+            node ai/test-inspect.mjs
           fi
           if [[ -d examples/check-in && -d spec ]]; then
             node ai/check-workstreams.mjs

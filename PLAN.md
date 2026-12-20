@@ -31,6 +31,10 @@ The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) di
 
 The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
+The [inspection command](ai/README.md#inspect-an-existing-app) joins a checked report with the local review. Require exact agreement on covered IDs and inputs regardless of order. If a known example fails, explain it and withhold the next question. Try the class and shop candidates separately. A 50-cent charge for half of 100 cents leaves the 101-cent rounding rule open.
+
+For a migration, compare the latest price in Spec’s read-only SQLite example with Python and each Blasto target. Pin the source and destination separately. Spec’s `--compare` must flag an old price of 200 cents when the current price is zero, even when only the source is wrong. Ask separately what an existing receipt should show.
+
 ### Next steps for the assistant
 
 1. **Understand one task.** For a new app, ask who needs it and what they should see. For an existing app, start with one example the owner permits us to inspect. Remove private details first. Record what the app did separately from what the owner wants.

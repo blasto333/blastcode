@@ -41,7 +41,25 @@ export function checkCatalog(plan, reports) {
     assert.deepEqual({ ...plan, cases: sorted(plan.cases) },
       { ...header, inputs: brief.inputs, output: brief.output, cases });
 
+    // Compare a read-only lookup over synthetic price history with each
+    // target. A source observation can also be wrong.
+    const history = JSON.parse(run(0, ["python3", "-I", "spec/measure.py", "--sqlite"], plan));
+    const source = save(history);
+    const inspect = ["ai/inspect.mjs", spec, "--target", "sqlite"];
+    const reviewFile = ["--review", local, "ai/catalog-reply.json"];
+    const view = node(0, ...inspect, source, ...reviewFile);
+    assert.deepEqual(view.questions, []);
+    assert.equal(view.state, "examples-match");
+    history.results.find(row => row.inputs.item === 2).actual = 200;
+    const oldPrice = save(history);
+    assert.deepEqual(node(4, ...inspect, oldPrice, ...reviewFile).questions, []);
     for (const [target, path] of reports) {
+      const compare = (status, from) => node(status, checker, spec, "--compare", "sqlite", from, target, path);
+      assert.deepEqual(compare(0, source),
+        { state: "examples-match", sourceTarget: "sqlite", candidateTarget: target, examples: 3 });
+      assert.deepEqual(compare(4, oldPrice).mismatches, [
+        { id: "item-2", inputs: { item: 2 }, expected: 0, source: 200, candidate: 0 },
+      ]);
       const report = JSON.parse(readFileSync(path, "utf8"));
       const replay = status => node(status, checker, spec, "--results", save(report), "--target", target);
       const [, free, absent] = sorted(report.results);
@@ -79,7 +97,7 @@ export function checkCatalog(plan, reports) {
     const partial = save({ ...brief, examples: withoutThird(examples) });
     assert.equal(node(3, checker, partial, "--proposal", proposal).state, "review-needed");
     assert.equal(node(1, checker, spec, "--proposal", proposal).state, "invalid");
-    console.log("All catalog targets distinguished free and missing prices. All three covered items stayed quiet.");
+    console.log("SQLite matched Python and all four Blasto targets. All three covered items stayed quiet.");
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

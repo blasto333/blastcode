@@ -6,6 +6,7 @@ These are questions to bring to the people who use the app. All examples here ar
 
 - **Teacher · [Five arrivals](room-reply.json).** What should the counter say? Is “Class full” enough, or should someone be able to join a waiting list? Ask about the number first. Check the wording separately. A waiting list would need decisions about consent, access and when to delete names. The demo collects none.
 - **Teacher · Four arrivals.** Would a reminder about the last seat help, or would it interrupt check-in? One [practice task](evaluate.mjs) asks for this reminder. The assistant currently stays quiet. Try both choices with teachers before changing the default.
+- **Teacher · Undo and starting over.** After two check-ins and one undo, what should a new session remember? Check the sequence and the restart separately. The current examples cover individual counts only.
 
 The [one-arrival example](room-addition.json) is a draft for reviewing a change. Only the empty class and two arrivals are in the baseline.
 
@@ -14,5 +15,6 @@ The [one-arrival example](room-addition.json) is a draft for reviewing a change.
 - **Pricing owner · [Full discount](reply.json).** How much should a 500-cent order cost with 100% off? Confirm the amount before adding a pricing rule.
 - **Pricing owner · [Half a cent](rounding-reply.json).** How should the shop round 50% off 101 cents? Decide whether to round the discount or the final amount, and how to handle a tie. Check that example alongside an amount that divides evenly.
 - **Shop owner · Catalog unavailable.** What should a shopper see when the lookup fails? The [catalog example](catalog-review.json) already covers a paid item, a free item and a successful lookup with no price. A failed lookup must stop measurement. It cannot settle this question.
+- **Shop owner · Earlier purchases.** When a price changes, should an old receipt still show what the customer paid? The SQLite exercise checks a fresh lookup only. Check an earlier receipt and a new order separately before adopting a rule.
 
 After a decision, draft a separate candidate and compare it with the trusted baseline. Review the decision before changing the app. A successful test cannot grant approval.
