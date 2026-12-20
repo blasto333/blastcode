@@ -164,6 +164,25 @@ Exit 4 points to the first wrong action. Here is the entry in `mismatches`.
 
 Step 0 is the starting output. Steps 1 onward follow the order in the plan. A missing step, different starting values or different calls make the report invalid. Even a matching final state cannot excuse a mismatch along the way. Use `--against` as above to check for changes to the decisions themselves.
 
+## Check the offline pottery page
+
+You can also measure what the buttons do. This optional test needs the [Blasto source preview at `ce2ce47`](https://github.com/blasto333/blasto/tree/ce2ce4723374ddc901a6ae152bb9ef42868cf797/examples/check-in) in a separate checkout. Use its local release build with Rust 1.88 and the WASI target. The released 0.5.0 CLI lacks the required exports. The Spec checkout needs Node 24, Playwright and Chromium for this test only. If using system Chromium, set `CHROMIUM_PATH` to its executable.
+
+From the Spec checkout, set `BLASTO_DIR` to the absolute path of the trusted preview checkout. Use a freshly built file. **Only run a build whose source you trust.** This test executes the page's JavaScript and WebAssembly.
+
+```sh
+work=$(mktemp -d)
+(cd "$BLASTO_DIR" && cargo build --release --locked && node examples/check-in/offline.mjs "$work/class.html")
+node spec/check.mjs spec/class-flow.json --plan > "$work/plan.json"
+python3 -I spec/measure.py < "$work/plan.json" > "$work/python.json"
+node spec/measure-class-page.mjs "$work/plan.json" "$work/class.html" > "$work/page.json"
+node spec/check.mjs spec/class-flow.json --compare python "$work/python.json" class-page "$work/page.json"
+```
+
+Expect two matching scenarios. [The page runner](measure-class-page.mjs) supplies the built document in memory to a fresh offline browser context per scenario. It clicks **Check in one** to set up the starting count. It reads the visible attendance and seats left, clicks the buttons and reloads for reset. It does not call the calculation directly or use a running web server.
+
+This exercise checks numeric displays. An unavailable button, failed load or nonnumeric message stops measurement without a report. In particular the runner cannot decide what a full room should display. It does not measure persistence, layout or accessibility.
+
 ## File format
 
 ### Single calls (versions 1 to 3)
