@@ -22,9 +22,9 @@ Today you can use the language independently and [test a proposed repair](docs/l
 
 Imagine opening a browser and picking up any app you’ve built, even a year after the last chat. If you’re vibe coding, describe a change and try it in a private preview. If you’re a developer, open the same project, edit the source, run the tests and review the pull request. Switch between the two whenever you like.
 
-Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Your next change could build on everything you’ve already decided, even if you switch AI models or bring in a developer. You decide what goes live.
+**Opinionated defaults, your choice of tools.** Start a new project and Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Already have a project? Keep your language, editor, AI assistant and deployment pipeline. Start with one rule you want to protect. That rule stays with the project even when you change models or bring in a developer.
 
-Run Vibe in your own account, starting with Cloudflare or Docker and later AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts, choose your own AI for each project and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone.
+We plan to start with Cloudflare and Docker, then explore AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone. You decide what goes live.
 
 ### How much of the app needs a spec?
 

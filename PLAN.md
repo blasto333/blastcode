@@ -63,6 +63,14 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 A developer could open that same change in a code editor, inspect the project map, edit the branch, run the tests and review a pull request. Both views should show the same revision and which rules passed, failed or went unchecked. Keep the live class running throughout.
 
+### Opinionated defaults and your own tools
+
+**Starting fresh.** Offer one recommended workflow. Blasto AI uses the project map to find the relevant code and asks about missing decisions. Blasto Spec records approved answers as examples. Blasto builds and tests a private preview. If a check fails, try a narrow repair on a copy and show the difference for review. Keep AI optional.
+
+**Bringing an existing app.** Let teams keep their language, repository, editor, coding assistant, test runner and deployment pipeline. Connect tools one at a time through documented interfaces for source revisions, check reports and release status. A team could start by checking one rule with Spec while its existing pipeline still builds and deploys the app.
+
+**Prove the tools work together.** Check the same class rule in Blasto and Python. Compare measurements for the exact inputs and revision. Repeat after editing outside Vibe. Reject stale reports and show missing checks as unchecked. A connected tool cannot grant itself access, change the approved rule or turn a passing test into deployment permission.
+
 ### Bring your own AI
 
 Blasto AI would guide the work. Each owner chooses the model behind it. Connect a local model through an owner-controlled runner or use your own provider account, such as OpenAI, Anthropic or Google. Let each project set its own model, allowed data and spending limit. Show the proposed context before the first request or a provider change. Never silently fall back to another provider. Keep provider credentials outside project code and previews.
