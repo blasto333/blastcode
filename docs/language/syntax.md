@@ -48,6 +48,7 @@ function main(): void { console.log(remaining(2)); }
 ```
 
 - Put `export` before `function` and after any `@GET` annotation. A route alone makes an HTTP endpoint. Add `export` only when people may inspect the calculation on their device.
+- To [limit a GET input](https://blasto.dev/docs/#limit-a-get-input), use `@GET("/price", "price", item >= 1 && item <= 3)`. The route and browser entry accept 1 through 3. Calls within Blasto still use the parameter type alone.
 - A public helper can use built-ins and other public helpers. Mark each one, including `capacity` above. If it uses a record, mark the type with `export interface` too. This includes objects whose type Blasto infers. The compiler checks these rules even on the command line.
 - Keep `main`, printing and other `void` functions private. Keep permission checks and sensitive data on the server. Review all public code and strings before sharing.
 - [Choose one browser entry](https://blasto.dev/docs/#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records. These declarations share one file. There are no imports.
@@ -1268,7 +1269,10 @@ field   = name [ ":" expr ]
 object  = "{" field { "," field } [ "," ] "}"
 main    = "function" "main" "(" [ input { "," input } ] ")" ":" "void" block
 input   = name ":" scalar | "@stdin" name ":" "string"
-route   = "@GET" "(" string [ "," string [ "," name "<=" decimal ] ] ")"
+route   = "@GET" "(" string [ "," string [ "," limits ] ] ")"
+limits  = lower [ "&&" upper ] | upper [ "&&" lower ]
+lower   = name ">=" decimal
+upper   = name "<=" decimal
 helper  = [ route ] [ "export" ] "function" helper_name "(" [ param { "," param } ] ")" ":" (item | "void") block
 helper_name = name [ "." name ]
 param   = name ":" item [ "[" "]" ]
@@ -1335,7 +1339,7 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString` and `export`. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

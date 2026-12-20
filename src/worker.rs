@@ -28,9 +28,10 @@ fn dispatch(code: &mut Translation, routes: &[Route]) {
         let line = route.line;
         code.emit(line, &format!(r#"Some("{index}") => {{"#));
         let mut args = Vec::new();
-        for (i, (_, max)) in route.params.iter().enumerate() {
+        for (i, param) in route.params.iter().enumerate() {
             code.emit(line, &format!(
-                "let p{i} = args.next().and_then(|s| s.parse::<u32>().ok()).filter(|v| *v <= {max}).unwrap_or_else(|| std::process::exit(2));"
+                "let p{i} = args.next().and_then(|s| s.parse::<u32>().ok()).filter(|v| ({}..={}).contains(v)).unwrap_or_else(|| std::process::exit(2));",
+                param.min, param.max
             ));
             // Route::add_param ensures the checked bound fits the helper's argument type.
             args.push(format!("p{i}.try_into().unwrap()"));
@@ -122,7 +123,7 @@ mod tests {
             function main(n: u16): void { console.log(n); }
             @GET("/hi", "message")
             function greeting(): string { return "Hello"; }
-            @GET("/items", "items", count <= 5)
+            @GET("/items", "items", count >= 1 && count <= 5)
             function items(count: u8): u8 { return count; }
         "#;
         let mut code = crate::frontend::translate_server(source).unwrap();
@@ -133,7 +134,7 @@ mod tests {
         let entry = code.rust.split_once("fn main()").unwrap().1;
         assert!(entry.contains("f_greeting()"));
         assert!(entry.contains("f_items(p0.try_into().unwrap())"));
-        assert!(entry.contains("*v <= 5"));
+        assert!(entry.contains("(1..=5).contains(v)"));
         assert_eq!(code.rust.lines().count(), code.lines.len());
     }
 }

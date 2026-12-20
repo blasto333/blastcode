@@ -184,6 +184,11 @@ function main(): void { console.log(fail(0)); }`)
       const wider = await build('remaining', shared.replace('guests <= 5', 'guests <= 6'))
       assert.equal(wider.api.remaining(9, 6), 3)
       await assert.rejects(wider.Blasto.load(room.program), /signature/)
+      const reserved = await build('remaining', shared.replace('guests <= 5', 'guests <= 5 && guests >= 1'))
+      assert.throws(() => reserved.api.remaining(9, 0), /argument 2 is below 1/)
+      assert.equal(reserved.api.remaining(9, 1), 8)
+      await assert.rejects(reserved.Blasto.load(room.program), /signature/)
+      await assert.rejects(room.Blasto.load(reserved.program), /signature/)
     }
     for (const artifact of [room.bytes, readFileSync(join(room.dir, 'blasto.mjs'))]) {
       for (const marker of ['/class-seats', 'chairsLeft', '/staff-only', 'staffNote', 'staff-message',

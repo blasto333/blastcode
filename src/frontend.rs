@@ -1046,12 +1046,42 @@ impl<'a> Parser<'a> {
         }
         if self.take(",") {
             let name = self.name()?;
-            self.expect("<=")?;
-            let digits = self.consume_while(|c| c.is_ascii_digit());
-            let Ok(limit) = digits.parse::<u32>() else {
-                return self.error("expected an unsigned upper bound");
-            };
-            route.bound = Some((name.to_owned(), limit));
+            let (mut min, mut max) = (None, None);
+            loop {
+                let operator = self.rest;
+                let slot = if self.take(">=") {
+                    &mut min
+                } else if self.take("<=") {
+                    &mut max
+                } else {
+                    return self.error("use >= or <= for a GET bound");
+                };
+                if slot.is_some() {
+                    self.rest = operator;
+                    return self
+                        .error("use at most one minimum and one maximum for a GET parameter");
+                }
+                let start = self.rest;
+                let digits = self.consume_while(|c| c.is_ascii_digit());
+                let Ok(limit) = digits.parse::<u32>() else {
+                    self.rest = start;
+                    return self.error("expected an unsigned GET bound");
+                };
+                *slot = Some(limit);
+                if !self.take("&&") {
+                    break;
+                }
+                let start = self.rest;
+                if self.name()? != name {
+                    self.rest = start;
+                    return self.error("both GET bounds must name the same parameter");
+                }
+            }
+            route.bound = Some(crate::web::Bound {
+                name: name.into(),
+                min: min.unwrap_or(0),
+                max,
+            });
         }
         self.expect(")")?;
         Ok(route)
@@ -1080,6 +1110,7 @@ impl<'a> Parser<'a> {
                 .join("\n");
             (description, examples)
         });
+        let annotation = self.rest;
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
             if output.routes.iter().any(|other| other.path == route.path) {
@@ -1289,6 +1320,7 @@ impl<'a> Parser<'a> {
                 return self.error("@GET needs a function that returns a value");
             }
             if let Err(message) = route.finish(name, result.expect("pure helper"), line) {
+                self.rest = annotation;
                 return self.error(message);
             }
             output.routes.push(route.clone());

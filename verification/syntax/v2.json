@@ -471,6 +471,25 @@
       ],
       "stdout": "3\n0\n5\nJay\n",
       "tests": 0
+    },
+    {
+      "name": "get-input-limits",
+      "source": [
+        "@GET(\"/price\", \"price\", item >= 1 && item <= 3)",
+        "export function price(item: u32): u32 { return item * 5; }",
+        "@GET(\"/double\", \"total\", count <= 10 && count >= 1)",
+        "function double(count: u16): u16 { return count * 2; }",
+        "@GET(\"/shelf\", \"label\", number >= 1)",
+        "function shelf(number: u8): string { return `Shelf ${number}`; }",
+        "test(price(0) === 0);",
+        "function main(): void {",
+        "    console.log(price(3));",
+        "    console.log(double(1));",
+        "    console.log(shelf(255));",
+        "}"
+      ],
+      "stdout": "15\n2\nShelf 255\n",
+      "tests": 1
     }
   ],
   "reject": [
@@ -927,6 +946,42 @@
       ],
       "code": "compile",
       "line": 3
+    },
+    {
+      "name": "reject-get-mixed-parameters",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 1 && size <= 3) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-duplicate-min",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 1 && count >= 2) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-inverted-range",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 4 && count <= 3) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-min-too-large",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 256) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
     }
   ]
 }

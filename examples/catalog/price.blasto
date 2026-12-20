@@ -2,7 +2,7 @@
 export interface Price { item: u32; cents: u32; }
 
 /// Read the latest price. A free item still has a price.
-@GET("/price", "price", item <= 3)
+@GET("/price", "price", item >= 1 && item <= 3)
 export function lookup(item: u32): string {
     if (item === 0 || item > 3) {
         return "invalid";

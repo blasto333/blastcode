@@ -34,6 +34,8 @@ The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-
 
 **Source preview.** In [a price history](examples/catalog/), `findLast` reads the newest change first. The four local builds agreed on 500 cents, a free item and an unknown item. A backward search uses one iterator and reserves the same loop budget as a full scan. Native and WASI tests cover a malformed record, empty lists, a skipped division by zero, a failing predicate and a fallback that would fail if evaluated. A bare search gets a local hint. The author chooses how to handle absence.
 
+A route maximum by itself allowed item zero through. The [new range check](docs/language/web.md#limit-a-get-input) rejects it before running the lookup. The Worker, local server and CGI return HTTP 400 for 0 and 4. The browser throws a range error. Both WebAssembly modules also rejected invalid IDs without JavaScript. Ordinary Blasto calls use the declared types. OpenAPI, route metadata and the browser build use the same limits.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.

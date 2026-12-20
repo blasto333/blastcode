@@ -46,4 +46,4 @@ For source builds after 0.5.0 use `const car: Car = JSON.parse(text);` for one o
 In source builds after 0.5.0, pass a helper by name, as in guests.map(cleanName).filter(hasName) or prices.reduce(add, 0).
 
 In the source preview, `values.findLast(n => n < 6) ?? 1` picks the last match, including zero. Use ?? or an if binding with else.
-Source preview: share a public @GET calculation with the browser using export function. Export every helper and interface it uses. Keep private data out.
+In the source preview, put export function after `@GET("/price", "price", item >= 1 && item <= 3)` to share a public calculation with the browser. Export every helper and interface it uses. Keep private data out.

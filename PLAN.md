@@ -59,7 +59,7 @@ Next, compare full and selected context across three model families with two siz
 
 ## Development priorities
 
-**Shared calculations (source preview).** Build [one seat counter](examples/check-in/) for the command line, WASI, a Worker and the browser. Check every count, the route limit and recovery after bad input. Export only reviewed functions and interfaces. Check both browser artifacts for private text in debug and release builds. Test the same four builds on [a price history](examples/catalog/). Check that `findLast` keeps zero separate from a missing value, stops on the latest matching entry and handles malformed input explicitly. Next, explore checked local imports between files.
+**Shared calculations (source preview).** Build [one seat counter](examples/check-in/) for the command line, WASI, a Worker and the browser. Check every count, the route limit and recovery after bad input. Export only reviewed functions and interfaces. Check both browser artifacts for private text in debug and release builds. Test the same four builds on [a price history](examples/catalog/). Check that `findLast` keeps zero separate from a missing value, stops on the latest matching entry and handles malformed input explicitly. Reject out-of-range item numbers before calling the lookup and check that OpenAPI describes both ends. Next, explore checked local imports between files.
 
 **First priority.** Help small open models read, write and repair complete programs. The first milestone is a reliable TypeScript-style language on Linux and WebAssembly. Make the compiler, tests, guides, web examples, importers, packaging and AI tools agree on exactly what the language accepts.
 

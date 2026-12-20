@@ -41,8 +41,10 @@ function argument(value, index) {
     return String(value)
   }
   const number = integer(type, value, label)
-  if (signature.bound?.index === index && number > signature.bound.max) {
-    throw new RangeError(`${label} exceeds ${signature.bound.max}`)
+  if (signature.bound?.index === index) {
+    const { min = 0, max } = signature.bound
+    if (number < min) throw new RangeError(`${label} is below ${min}`)
+    if (number > max) throw new RangeError(`${label} exceeds ${max}`)
   }
   return String(number)
 }

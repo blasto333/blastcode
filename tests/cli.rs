@@ -684,6 +684,36 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
 }
 
 #[test]
+fn route_minimum_is_part_of_the_checked_api() {
+    let work = Work::new();
+    let old = r#"@GET("/catalog", "id", n <= 5)
+function item(n: u8): u8 { return n; }
+function main(): void {}"#;
+    let new = old.replace("n <= 5", "n >= 1 && n <= 5");
+    fs::write(work.0.join("a.blasto"), old).unwrap();
+    fs::write(work.0.join("b.blasto"), &new).unwrap();
+    assert!(work
+        .ok(&["doc", "b.blasto"])
+        .contains("`n` accepts 1 through 5."));
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    let report = work.ok(&args);
+    assert!(report.contains(r#""api_changed":true"#), "{report}");
+    assert!(report.contains(r#""get_changed":true,"body_changed":false"#));
+    assert!(report.contains(r#""name":"n","min":1,"max":5"#));
+    assert!(work.ok(&args[..3]).contains("n >= 1 && n <= 5"));
+
+    // Reordering the same endpoints changes the source alone.
+    fs::write(
+        work.0.join("a.blasto"),
+        old.replace("n <= 5", "n <= 5 && n >= 1"),
+    )
+    .unwrap();
+    assert!(work
+        .ok(&args)
+        .contains(r#""source_changed":true,"api_changed":false"#));
+}
+
+#[test]
 fn diff_reports_changed_record_names_without_disclosing_fields() {
     let work = Work::new();
     let before = "interface Product { private_cost: u16; }\ninterface Shop { city: string; }\nfunction main(): void {}";

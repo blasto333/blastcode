@@ -397,6 +397,8 @@ target/release/blasto build examples/check-in/room.blasto --emit=worker --releas
 
 Load `target/room-page/blasto.mjs` as above. The page calls `room.remaining(2)` and gets `3`. The Worker answers `GET /seats?guests=2` with `{"left":3}`. Both check the declared maximum of five before calling the selected handler. An ordinary call inside Blasto uses the parameter type alone. Check any extra limits in `main` yourself.
 
+For a [range of item numbers](https://blasto.dev/docs/#limit-a-get-input), the browser checks both ends. Rebuild the adapter and WebAssembly together when changing either limit.
+
 With `--public-get`, the selected function must have an `@GET` route. For a file without exports or interfaces, this flag alone can share a self-contained handler. It can use built-ins but cannot call other helpers or itself. Review its whole body, including strings.
 
 In a file with any `export`, select only an [exported function](https://blasto.dev/docs/#share-a-public-calculation). The flag cannot expose a private handler. An exported helper also works without the flag. Blasto checks the whole file, then builds the page module from that function, the public helpers and interfaces it uses, and the runtime. Private helpers, other exports, tests and HTTP routes stay out. JavaScript gets one method. In a file with neither routes nor exports you can still select any eligible helper. Treat that whole file as public.

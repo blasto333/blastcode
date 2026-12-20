@@ -2,7 +2,7 @@
 
 Item 2 used to cost 200 cents. Now it is free. Item 3 has no price yet. The shop needs to tell those apart.
 
-**Source preview.** Build from this branch using Rust 1.88. The released 0.5.0 compiler lacks `findLast` and `export`. From the repository root, try item 2.
+**Source preview.** Build from this branch using Rust 1.88. The released 0.5.0 compiler lacks `findLast`, `export` and two-sided route limits. From the repository root, try item 2.
 
 ```sh
 cargo build --release --locked
@@ -30,4 +30,6 @@ node examples/catalog/check.mjs
 
 [The check](check.mjs) runs the five tests in the source and calls the same `lookup` function in native and WASI commands, a local Worker and the browser WebAssembly module. For example, `GET /price?item=2` and `lookup(2)` both give the latest price. The prices are made up. No deployment or AI service is involved.
 
-The terminal rejects numbers outside 1 through 3. The Worker and browser check the upper limit of 3 before calling `lookup`. Zero is a valid unsigned number, so the helper checks it separately. The browser returns `"invalid"` and the Worker returns HTTP 200 with `{"price":"invalid"}`. A missing or duplicate query parameter gives HTTP 400.
+The route allows item numbers 1 through 3. Try 0 or 4 and the Worker returns HTTP 400 while the browser throws a `RangeError`. The check also calls both WebAssembly modules directly to verify the limits still apply without their JavaScript adapters.
+
+An ordinary Blasto call skips the route. That’s why `lookup` also checks the item number itself. For 0 or 4 it returns `"invalid"`, and the terminal command fails with a message.

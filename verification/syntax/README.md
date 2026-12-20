@@ -4,7 +4,7 @@ The [programs in v2](v2.json) show Blasto’s TypeScript-style syntax. The first
 
 Use a current source build for the full suite. Source previews after 0.5.0 include [checking prices](../../docs/language/syntax.md#check-some-or-all-prices) with `some` and `every`, [picking a snack](../../examples/pick-snack.blasto) with `find` and [turning a number into text](../../docs/language/syntax.md#turn-a-number-into-text) with `toString`.
 
-Use the source build below for [sharing a public calculation](../../docs/language/syntax.md#share-a-public-calculation) and [finding the latest price](../../docs/language/syntax.md#find-the-latest-price). Released 0.5.0 lacks `export` and `findLast`.
+Use the source build below for [sharing a public calculation](../../docs/language/syntax.md#share-a-public-calculation), [finding the latest price](../../docs/language/syntax.md#find-the-latest-price) and [limiting a GET input](../../docs/language/web.md#limit-a-get-input). Released 0.5.0 lacks `export`, `findLast` and lower limits on GET inputs.
 
 ## What the examples protect
 
@@ -15,6 +15,8 @@ The search cases cover empty lists, the first matching item and what happens whe
 The [guest list](../../examples/guest-names.blasto) in the source preview after 0.5.0 passes helpers by name. The cases check an empty list with a starting total and reject a local value, a library method, an immediate call and an anonymous function declaration in the callback position.
 
 The `findLast` cases distinguish zero from a missing price. One search stops before dividing by zero and skips an out-of-bounds fallback. The compiler rejects a missing fallback, a fallback of the wrong type and a check that returns a number.
+
+The GET cases check minimum and maximum syntax in either order. A call inside Blasto can still pass zero to a helper whose route requires at least one. The [catalog checks](../../examples/catalog/check.mjs) exercise requests and browser calls.
 
 ## Update existing code
 

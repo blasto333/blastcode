@@ -70,7 +70,7 @@ The compiler uses your `@GET` declarations and checks the entire file, including
 
 - `program.wasm` contains the compiled handlers in a single WebAssembly module.
 - `worker.mjs` accepts requests, checks inputs, calls the module and returns JSON.
-- `routes.json` lists each path, response field and input limit for agents.
+- `routes.json` lists each path, response field and input limit for agents. In the [source preview](https://blasto.dev/docs/#limit-a-get-input), a parameter can also include a positive `min`. If omitted, the minimum is zero.
 - `wrangler.jsonc` configures local development on `127.0.0.1:8844`.
 
 The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. The live greeting runs a single reviewed handler. Check production limits and performance for your own application.

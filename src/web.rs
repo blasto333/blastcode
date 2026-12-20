@@ -5,12 +5,38 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+/// Source limits are read before the parameter type determines the default maximum.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Bound {
+    pub name: String,
+    pub min: u32,
+    pub max: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueryParam {
+    pub name: String,
+    pub min: u32,
+    pub max: u32,
+}
+
+impl QueryParam {
+    // Keep existing route metadata and browser signatures byte-for-byte stable.
+    pub fn limits_json(&self) -> String {
+        if self.min == 0 {
+            format!(r#""max":{}"#, self.max)
+        } else {
+            format!(r#""min":{},"max":{}"#, self.min, self.max)
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Route {
     pub path: String,
     pub field: String,
-    pub params: Vec<(String, u32)>,
-    pub bound: Option<(String, u32)>,
+    pub params: Vec<QueryParam>,
+    pub bound: Option<Bound>,
     pub(crate) helper: String,
     result: String,
     pub(crate) line: usize,
@@ -51,10 +77,14 @@ impl Route {
 
     pub fn add_param(&mut self, name: &str, ty: &str) -> Result<(), &'static str> {
         let max = Self::integer_max(ty).ok_or("GET query parameters must be u8, u16 or u32")?;
-        if self.params.iter().any(|(param, _)| param == name) {
+        if self.params.iter().any(|param| param.name == name) {
             return Err("duplicate GET query parameter");
         }
-        self.params.push((name.into(), max));
+        self.params.push(QueryParam {
+            name: name.into(),
+            min: 0,
+            max,
+        });
         Ok(())
     }
 
@@ -62,14 +92,19 @@ impl Route {
         if result != "str" && Self::integer_max(result).is_none() {
             return Err("GET handlers must return u8, u16, u32 or string");
         }
-        if let Some((key, limit)) = &self.bound {
-            let Some((_, max)) = self.params.iter_mut().find(|(param, _)| param == key) else {
+        if let Some(bound) = &self.bound {
+            let Some(param) = self.params.iter_mut().find(|p| p.name == bound.name) else {
                 return Err("GET bound names an unknown parameter");
             };
-            if limit > max {
+            let max = bound.max.unwrap_or(param.max);
+            if max > param.max || bound.min > param.max {
                 return Err("GET bound exceeds the parameter type");
             }
-            *max = *limit;
+            if bound.min > max {
+                return Err("GET minimum exceeds the maximum");
+            }
+            param.min = bound.min;
+            param.max = max;
         }
         self.helper = name.into();
         self.result = if result == "str" { "string" } else { result }.into();
@@ -81,7 +116,7 @@ impl Route {
         let params = self
             .params
             .iter()
-            .map(|(name, max)| format!(r#"{{"name":{},"max":{max}}}"#, quoted(name)))
+            .map(|p| format!(r#"{{"name":{},{}}}"#, quoted(&p.name), p.limits_json()))
             .collect::<Vec<_>>()
             .join(",");
         format!(
@@ -97,7 +132,7 @@ impl Route {
         let fields = self
             .params
             .iter()
-            .map(|(name, max)| format!("({name:?},{max})"))
+            .map(|p| format!("({:?},{},{})", p.name, p.min, p.max))
             .collect::<Vec<_>>()
             .join(",");
         let args = (0..self.params.len())
@@ -223,12 +258,36 @@ mod tests {
         assert!(price.description.starts_with("Round the discounted price"));
         let route = price.route.as_ref().unwrap();
         assert_eq!(
-            route.params,
-            [("cents".into(), u32::MAX), ("pct".into(), 100)]
+            route
+                .params
+                .iter()
+                .map(|p| (p.name.as_str(), p.min, p.max))
+                .collect::<Vec<_>>(),
+            [("cents", 0, u32::MAX), ("pct", 0, 100)]
         );
         assert_eq!(route.field, "cents");
         assert_eq!(route.path, "/price");
         assert_eq!(price.line, 10);
+    }
+
+    #[test]
+    fn range_errors_point_to_the_annotation() {
+        for (limits, diagnostic) in [
+            ("x >= 7 && x <= 6", "minimum exceeds"),
+            ("x >= 256", "parameter type"),
+            ("x >= 4294967296", "unsigned GET bound"),
+            ("x <= 5 && x <= 4", "at most one"),
+            ("x >= 2 && y <= 5", "same parameter"),
+            ("x >= 2 || x <= 5", "expected"),
+            ("x >= -1", "unsigned GET bound"),
+        ] {
+            let source = format!(
+                "// prices\n@GET(\"/items\", \"id\", {limits})\nfunction item(x: u8, y: u8): u8 {{ return x; }}\nfunction main(): void {{}}"
+            );
+            let error = translate(&source).unwrap_err();
+            assert_eq!(error.line, 2, "{limits}");
+            assert!(error.message.contains(diagnostic), "{error:?}");
+        }
     }
 
     #[test]

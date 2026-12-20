@@ -77,16 +77,15 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
     // Keep the optional route limit in both artifacts, without embedding the
     // HTTP path, field or argument names. A stale pairing must fail at load.
     let bound = helper.route.as_ref().and_then(|route| {
-        let (key, limit) = route.bound.as_ref()?;
-        let index = route
+        let key = &route.bound.as_ref()?.name;
+        route
             .params
             .iter()
-            .position(|(param, _)| param == key)
-            .expect("checked route");
-        Some((index, *limit))
+            .enumerate()
+            .find(|(_, param)| &param.name == key)
     });
-    let extra = bound.map_or_else(String::new, |(index, limit)| {
-        format!(r#","bound":{{"index":{index},"max":{limit}}}"#)
+    let extra = bound.map_or_else(String::new, |(index, param)| {
+        format!(r#","bound":{{"index":{index},{}}}"#, param.limits_json())
     });
     let metadata = format!(
         r#"{{"name":{},"params":[{}],"result":{}{extra}}}"#,
@@ -120,8 +119,11 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         });
     }
     body.push("assert!(args.next().is_none());".into());
-    if let Some((index, limit)) = bound {
-        body.push(format!("assert!(p{index} <= {limit});"));
+    if let Some((index, param)) = bound {
+        body.push(format!(
+            "assert!(({}..={}).contains(&p{index}));",
+            param.min, param.max
+        ));
     }
     body.push(format!(
         r#"println!("{{}}", f_{}({}));"#,
@@ -213,7 +215,7 @@ mod tests {
         dispatch(&mut code, "seats").unwrap();
         code.select_export("seats", start);
         assert!(code.rust.contains("fn f_seats("));
-        assert!(code.rust.contains("assert!(p0 <= 5);"));
+        assert!(code.rust.contains("assert!((0..=5).contains(&p0));"));
         assert!(!code.rust.contains("-marker"));
         assert!(!code.rust.contains("f_privateValue"));
         assert!(!code.rust.contains("f_staff"));

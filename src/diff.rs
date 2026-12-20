@@ -98,8 +98,15 @@ fn describe(f: &Declaration, json: bool) -> String {
     }
     if let Some(r) = &f.route {
         text.push_str(&format!("  GET {} -> {}", r.path, r.field));
-        for (name, max) in &r.params {
-            text.push_str(&format!("  {name} <= {max}"));
+        for param in &r.params {
+            if param.min > 0 {
+                text.push_str(&format!(
+                    "  {0} >= {1} && {0} <= {2}",
+                    param.name, param.min, param.max
+                ));
+            } else {
+                text.push_str(&format!("  {} <= {}", param.name, param.max));
+            }
         }
     }
     text

@@ -219,8 +219,8 @@ fn as_json(code: &Translation) -> String {
     out
 }
 
-fn integer(max: u32) -> String {
-    format!(r#"{{"type":"integer","minimum":0,"maximum":{max}}}"#)
+fn integer(min: u32, max: u32) -> String {
+    format!(r#"{{"type":"integer","minimum":{min},"maximum":{max}}}"#)
 }
 
 // Every response is a JSON object with exactly one named field.
@@ -274,21 +274,21 @@ pub fn openapi(functions: &[Declaration]) -> String {
             write!(out, r#","description":{}"#, quoted(&literal(description))).unwrap();
         }
         out.push_str(r#","parameters":["#);
-        for (j, (name, max)) in route.params.iter().enumerate() {
+        for (j, param) in route.params.iter().enumerate() {
             if j != 0 {
                 out.push(',');
             }
             write!(
                 out,
                 r#"{{"name":{},"in":"query","required":true,"schema":{}}}"#,
-                quoted(name),
-                integer(*max)
+                quoted(&param.name),
+                integer(param.min, param.max)
             )
             .unwrap();
         }
         let result = route
             .result_max()
-            .map(integer)
+            .map(|max| integer(0, max))
             .unwrap_or_else(|| r#"{"type":"string"}"#.into());
         let ok = response("Success", &route.field, &result);
         write!(
@@ -352,8 +352,13 @@ fn markdown(code: &Translation) -> String {
                 route.path, route.field
             )
             .unwrap();
-            for (name, max) in &route.params {
-                writeln!(out, "\n- `{name}` accepts 0 through {max}.").unwrap();
+            for param in &route.params {
+                writeln!(
+                    out,
+                    "\n- `{}` accepts {} through {}.",
+                    param.name, param.min, param.max
+                )
+                .unwrap();
             }
         }
         if !f.description.is_empty() {
