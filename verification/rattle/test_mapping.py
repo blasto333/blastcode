@@ -93,6 +93,21 @@ class CartMapping(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Expected checked overflow"):
                     CHECK["check_products"](["cart"])
 
+    def test_reject_losing_high_half_at_largest_product(self):
+        limit = (1 << 32) - 1
+
+        def run(cmd, **options):
+            p, q = map(int, cmd[1:])
+            if p == q == limit:
+                return subprocess.CompletedProcess(cmd, 0, b"1\n", b"")
+            if p * q > limit:
+                return subprocess.CompletedProcess(cmd, 1, b"", b"attempt to multiply with overflow")
+            return subprocess.CompletedProcess(cmd, 0, f"{p * q}\n".encode(), b"")
+
+        with patch.object(subprocess, "run", run), self.assertRaisesRegex(
+                SystemExit, f"Expected checked overflow at price {limit}, quantity {limit}"):
+            CHECK["check_products"](["cart"])
+
     def test_reject_rust_changes(self):
         for change in ["v_a / v_b", "v_b * v_a", "v_b * v_b", "let v_a = 0; v_a * v_b"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
@@ -126,9 +141,9 @@ class CartMapping(unittest.TestCase):
         variants = CHECK["negative_models"](model, proof_module("*", "+"))
         self.assertEqual({key for key, _, _ in variants}, {
             "wrong-lowering", "both-add", "silent-zero", "wrong-upper", "wrong-lower",
-            "reversed-branch", "wrong-limit", "one-too-many", "zero-divisor",
+            "reversed-branch", "wrong-limit", "one-too-many", "zero-divisor", "narrow-product",
         })
-        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 10)
+        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 11)
         for key, broken, names in variants:
             with self.subTest(key=key):
                 self.assertTrue(names and set(names) <= set(CHECK["THEOREMS"]))

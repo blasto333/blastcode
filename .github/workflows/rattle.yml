@@ -63,7 +63,7 @@ jobs:
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
           cargo build --release --locked -j 3 -p antt -p antt-core
-      - name: Check seventeen proofs and compare with compiled Blasto
+      - name: Check nineteen proofs and compare with compiled Blasto
         run: |
           python3 -I verification/rattle/test_mapping.py
           python3 -I verification/rattle/check.py --antt target/rattle/antt
@@ -72,9 +72,9 @@ jobs:
 
           | What ran | Result |
           | --- | --- |
-          | Rattle’s AnTT and its second checker | Seventeen proofs passed. The extracted Blasto and Rust expressions agree over natural numbers. For every price within a limit, zero items cost zero and one costs its price. Both totals fit that limit. For any quantity the checked model returns the exact product up to the limit and no value above it. For 32-bit inputs, checking the price first or checking the high part of the product gives the same result. |
-          | Blasto | Native Linux and WebAssembly (WASI) each printed the expected 0 and passed 41 cases and two release checks at the overflow boundary. Each target also matched two direct Rust builds and passed 15 runtime input checks. |
-          | Deliberate mistakes | Changing only the Rust operator to addition broke agreement. Changing both operators to addition broke both cart rules. Returning zero on overflow, using the wrong high or low part and reversing the decision each failed the expected proofs. So did a wrong limit, one extra dollar and removing the empty cart safeguard. |
+          | Rattle’s AnTT and its second checker | Nineteen proofs passed. The extracted Blasto and Rust expressions agree over natural numbers. For every price within a limit, zero items cost zero and one costs its price. Both totals fit that limit. For any quantity the checked model returns the exact product up to the limit and no value above it. For unsigned 32-bit inputs the full product fits in 64 bits. Checking the price first or checking the high part of that product gives the same result. |
+          | Blasto | Native Linux and WebAssembly (WASI) each printed the expected 0 and passed 41 cases and two release checks at the overflow boundary. Each target also matched two direct Rust builds and passed 16 runtime input checks. |
+          | Deliberate mistakes | Changing only the Rust operator to addition broke agreement. Changing both operators to addition broke both cart rules. Returning zero on overflow, using the wrong high or low part and reversing the decision each failed the expected proofs. The remaining checks caught a wrong limit, an extra dollar per item, a missing empty cart safeguard and a product cut to half its width. |
 
           The proofs cover the models of one helper. Extraction, actual runtime overflow behavior, compiler correctness and executable behavior remain outside the proofs.
           SUMMARY

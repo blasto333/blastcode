@@ -305,7 +305,7 @@ fn compare_rattle() -> str {
         """        </tbody>
       </table>
       <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. In the source preview after 0.4.0, Blasto checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
-      <p>Does a $5 mug still cost $5 after Blasto turns your code into Rust? We use Rattle to <a href="/docs/#check-the-cart-with-rattle">check that the math agrees</a>. We also run the cart on Linux and WebAssembly. See the results in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>. Our long-term goal is a <a href="https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md">fully verified Blasto compiler in Rattle</a>.</p>
+      <p>Does a $5 mug still cost $5 after Blasto turns your code into Rust? We use Rattle to <a href="/docs/#check-the-cart-with-rattle">check that the math agrees</a>. We also run the cart on Linux and WebAssembly. Even with the largest price and quantity, the program must flag a total that is too big. See the results in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>. Our long-term goal is a <a href="https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md">fully verified Blasto compiler in Rattle</a>.</p>
       <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
     </section>"""
     ])
