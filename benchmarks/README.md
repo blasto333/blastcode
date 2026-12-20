@@ -1,5 +1,7 @@
 # Native pricing baseline
 
+To measure a complete command and its WebAssembly builds, try the [market example](market/). It checks every answer and reports build time, process startup through exit, repeated calls, memory and file sizes.
+
 For AI-generated programs see the [small-model comparison](open-model/).
 
 Compare [Blasto pricing](../examples/discount.blasto) with [hand-written Rust](reference.rs) on one machine. Use Python 3.9+, Cargo, Rust 1.88+ and a native linker. The runner uses only the Python and Rust standard libraries. Run from the repository root with the regular CLI, which uses the same `rustc` on PATH as the reference.

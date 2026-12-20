@@ -14,14 +14,14 @@ The [runner](run.py) works offline with the installed tools. Pass `--blasto PATH
 
 ## One local run
 
-Every target returned 125, 250, 375, 500, 625 and 750 cents for one through six bags. This run used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. The preview compiler's SHA-256 began with `204875e5ae93`. Other jobs shared the host.
+Every target returned 125, 250, 375, 500, 625 and 750 cents for one through six bags. This run used Linux 6.18.64 x86-64 on an AMD EPYC 9V74, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. The preview compiler's SHA-256 began with `738d78743286`. Other jobs shared the host.
 
 | Entry point | Build (ms) | Fresh process (ms) | Loaded call (ms) | Peak RSS (KiB) | Output (bytes) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Native command | 297.39 | 1.31 | — | 972 | 431056 |
-| WASI command in Node | 250.83 | 37.58 | — | 31308 | 71644 |
-| Browser API in Node | 257.11 | 42.91 | 0.083 | 31180 | 86835 |
-| Worker in Node | 235.88 | 81.95 | 0.339 | 40140 | 84488 |
+| Native command | 172.26 | 1.11 | — | 964 | 431056 |
+| WASI command in Node | 141.20 | 32.88 | — | 31180 | 71644 |
+| Browser API in Node | 198.70 | 34.36 | 0.044 | 31180 | 86835 |
+| Worker in Node | 163.53 | 61.78 | 0.206 | 40268 | 84488 |
 
 The host does different work for each entry point. These numbers include that work. They tell us little about multiplication speed, page load time in a browser or request latency on Cloudflare. No network request, deployment or model call runs.
 

@@ -44,6 +44,10 @@ The [version 3 experiment](tests/contract/README.md#tell-a-free-item-from-an-unk
 
 All six valid orders agreed across native Linux, WASI, local Worker and browser builds. Zero and seven were rejected. A separate collection message stayed out of the browser artifacts. Use `map` to follow imports and callers, and `doc --affected` to see the affected tests. Keep the entry file in charge of routes and tests. Names are still unique across a program. Repair and reading prompts still require a single file.
 
+The compiler can point to a missing import even after an emoji and a quoted copy of the same name. A private record initially influenced field suggestions. Only visible records now participate. The [module tests](tests/modules.rs) also check a typed JSON order, a missing import for its type and a named search predicate. Debug and release browser builds ran the imported predicate on decoded records, distinguished missing from zero and recovered from malformed data.
+
+The [measurement run](benchmarks/market/) timed the four release builds separately from running orders. The native process took a median 1.11 ms from start to exit on the shared Linux machine. A loaded browser adapter in Node took 0.044 ms per call and the local Worker adapter took 0.206 ms including the request and JSON response. Neither includes a network round trip. Use each row as a local baseline with the same host and inputs.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.
