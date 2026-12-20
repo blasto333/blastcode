@@ -233,7 +233,7 @@ def checked(raw, reviewed, cli):
     return data
 
 
-def score(data, command):
+def score(data, command, seed=0):
     rows = []
     for row in data["rows"]:
         turns = row["turns"]
@@ -242,14 +242,16 @@ def score(data, command):
         if row["skill"] != "build" and len(turns) == 1 and finish == "stop":
             finish = "selection"
         result = scoring.score(row["size"], row["skill"], turns[0]["text"] if len(turns) == 2 else "",
-                               answer["text"], finish, command, output_only=row.get("reading") == "output")
+                               answer["text"], finish, command, output_only=row.get("reading") == "output", seed=seed)
         costs = {k: sum(t[k] for t in turns) for k in ("elapsed_ms", "prompt_tokens", "completion_tokens")}
         rows.append(dict(model=data["model"], size=row["size"], skill=row["skill"], mode=row["mode"],
                          context_ms=row["context_ms"], finish=finish, **costs, **result))
     reading = data["config"].get("reading", "helper")
     note = ("Reading requires exact output" + (" and the helper name." if reading == "helper" else " only.")
             + "\n\n") if data["config"]["skill"] in ("all", "read") else ""
-    return note + metrics.report(rows)
+    inputs = (f"Fixed cases plus eight extra per build and repair task using seed {seed}."
+              if seed else "Fixed cases only.")
+    return note + inputs + "\n\n" + metrics.report(rows)
 
 
 def main():
@@ -263,6 +265,7 @@ def main():
             sub.add_argument("--out", type=Path, required=True)
         if name in ("score", "controls"):
             sub.add_argument("--docker", action="store_true")
+            sub.add_argument("--seed", type=int, default=0, help="Add eight inputs per task with seed 1–999999")
         if name == "score":
             sub.add_argument("--input", type=Path, required=True)
             sub.add_argument("--reviewed", required=True)
@@ -274,14 +277,16 @@ def main():
     maps(args.blasto)
     if args.command == "maps":
         return
+    if not 0 <= args.seed <= 999999:
+        parser.error("Use 0 for fixed inputs or a seed from 1 to 999999")
     if args.command == "score":
         with args.input.open("rb") as stream:
             data = checked(stream.read((8 << 20) + 1), args.reviewed, args.blasto)
     command = (runner_sandbox if args.docker else replay).sandbox(args.blasto)
-    scoring.controls(command)
-    print("Project references passed on both targets.")
+    scoring.controls(command, args.seed)
+    print(f"Project references passed on both targets. Input seed {args.seed}.")
     if args.command == "score":
-        result = score(data, command)
+        result = score(data, command, args.seed)
         with args.out.open("x", encoding="utf8") as stream:
             stream.write(result)
 

@@ -12,6 +12,10 @@ on:
         required: true
         type: choice
         options: [qwen15, qwen05, smol036, smol17, llama1, llama3, openai, anthropic, gemini]
+      seed:
+        description: Set 1 to 999999 to add eight fresh inputs per build and repair task. Use 0 for fixed cases.
+        type: number
+        default: 0
       reviewed:
         description: SHA-256 of project.json after inspecting every answer
         required: true
@@ -35,6 +39,7 @@ jobs:
       RUSTUP_TOOLCHAIN: 1.88.0
       LABEL: ${{ inputs.model }}
       REVIEWED: ${{ inputs.reviewed }}
+      SEED: ${{ inputs.seed }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -84,7 +89,7 @@ jobs:
       - name: Score reviewed project answers in isolated containers
         run: |
           set -euo pipefail
-          python3 -IB benchmarks/open-model/project-tasks/trial.py score --blasto target/release/blasto --input review-input/project.json --reviewed "$REVIEWED" --docker --out project-score.md
+          python3 -IB benchmarks/open-model/project-tasks/trial.py score --blasto target/release/blasto --input review-input/project.json --reviewed "$REVIEWED" --docker --seed "$SEED" --out project-score.md
           cat project-score.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

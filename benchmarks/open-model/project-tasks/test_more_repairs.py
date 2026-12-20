@@ -53,6 +53,52 @@ class MoreRepairs(unittest.TestCase):
     def test_unknown_size(self):
         with self.assertRaises(ValueError):
             more_repairs.repair("tiny")
+        with self.assertRaises(ValueError):
+            more_repairs.sample("tiny", 1)
+
+    def test_seed_must_be_an_integer_in_range(self):
+        for seed in (0, -1, 1000000, True, 1.0, "2", None):
+            with self.subTest(seed=seed), self.assertRaises(ValueError):
+                more_repairs.sample("small", seed)
+
+    def test_seeded_batches(self):
+        for size in ("small", "medium", "large"):
+            task = json.loads((HERE / "fixtures" / f"{size}.json").read_bytes())
+            fixed = task["cases"] + more_repairs.repair(size)
+            old = {tuple(args) for args, _ in fixed}
+            old.add(tuple(task["read_args"]))
+            self.assertNotEqual(more_repairs.sample(size, 1), more_repairs.sample(size, 999999))
+            for seed in (*range(1, 51), 999999):
+                with self.subTest(size=size, seed=seed):
+                    cases = more_repairs.sample(size, seed)
+                    self.assertEqual(cases, more_repairs.sample(size, seed))
+                    inputs = {tuple(args) for args, _ in cases}
+                    self.assertEqual((len(cases), len(inputs)), (8, 8))
+                    self.assertTrue(inputs.isdisjoint(old))
+                    for args, out in cases:
+                        self.assertTrue(all(isinstance(arg, str) for arg in args))
+                        self.assertTrue(out and not out.endswith("\n"))
+                    self.check_trigger(size, cases)
+
+    def check_trigger(self, size, cases):
+        if size == "small":
+            self.assertTrue(all(0 <= int(args[1]) <= 180 for args, _ in cases))
+            self.assertTrue(any(minutes == "90" and out.endswith("With a break")
+                                for (_, minutes), out in cases))
+        elif size == "medium":
+            for args, _ in cases:
+                count, seconds, pause = map(int, args)
+                self.assertTrue(0 <= count <= 16 and 1 <= seconds <= 120 and 0 <= pause <= 12)
+            self.assertTrue(any(int(n) > 1 and int(p) > 0 and
+                                out.startswith(f"Silence {(int(n) - 1) * int(p)} s\n")
+                                for (n, _, p), out in cases))
+        else:
+            for (a, b, wait, bag), _ in cases:
+                self.assertTrue(1 <= int(a) <= 12 and 1 <= int(b) <= 12 and 0 <= int(wait) <= 27)
+                self.assertIn(bag, ("true", "false"))
+            self.assertTrue(any(a != b and
+                                f"Allow {2 * abs(int(a) - int(b)) + (6 if bag == 'true' else 4)} min" in out
+                                for (a, b, _, bag), out in cases))
 
 
 if __name__ == "__main__":

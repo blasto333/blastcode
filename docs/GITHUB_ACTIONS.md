@@ -124,7 +124,7 @@ A separate job verifies each helper against independent tests in offline contain
 
 ## Test how a model handles a project
 
-Use the [project recipes](../benchmarks/open-model/project-tasks/) to choose a size and test reading, building or repair. Run **Collect Blasto project answers** first. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
+Use the [project recipes](../benchmarks/open-model/project-tasks/) to choose a size and test reading, building or repair. Run **Collect Blasto project answers** first. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Keep the same seed for every comparison. Seed 0 uses the fixed inputs. Seeds 1–999999 add eight cases to each build and repair task. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
 
 ## Windows signing is separate
 

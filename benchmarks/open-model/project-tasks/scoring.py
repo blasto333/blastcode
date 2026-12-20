@@ -19,7 +19,7 @@ import more_repairs
 SIZES = {"small": 1, "medium": 4, "large": 12}
 
 
-def _task(size, skill):
+def _task(size, skill, seed=0):
     if size not in SIZES or skill not in ("read", "build", "repair"):
         raise ValueError("Unknown project task")
     folder = "build" if skill == "build" else "fixtures"
@@ -28,6 +28,9 @@ def _task(size, skill):
         task["cases"].extend(more_cases.build(size))
     elif skill == "repair":
         task["cases"].extend(more_repairs.repair(size))
+    if seed and skill in ("build", "repair"):
+        generator = more_cases if skill == "build" else more_repairs
+        task["cases"].extend(generator.sample(size, seed))
     return task
 
 
@@ -81,8 +84,8 @@ def _verify(command, task, code):
     return run
 
 
-def score(size, skill, selection, answer, finish, command, *, output_only=False):
-    task = _task(size, skill)
+def score(size, skill, selection, answer, finish, command, *, output_only=False, seed=0):
+    task = _task(size, skill, seed)
     located = None if skill == "build" else selection.strip() == task["entry"]
     result = dict(located=located, compiled=None, correct=False, verify_ms=0,
                   native_ms=None, wasi_ms=None)
@@ -109,13 +112,13 @@ def score(size, skill, selection, answer, finish, command, *, output_only=False)
     return result
 
 
-def controls(command):
+def controls(command, seed=0):
     """Check all original files, read outputs, known bugs and reference solutions."""
     for size, count in SIZES.items():
-        build = _task(size, "build")
-        if not score(size, "build", "", build["source"], "stop", command)["correct"]:
+        build = _task(size, "build", seed)
+        if not score(size, "build", "", build["source"], "stop", command, seed=seed)["correct"]:
             raise ValueError(f"Failed build reference for {size}")
-        task = _task(size, "repair")
+        task = _task(size, "repair", seed)
         root = HERE / "fixtures" / size
         files = context.index(root, "files").splitlines()
         if len(files) != count or task["entry"] not in files:
@@ -137,5 +140,5 @@ def controls(command):
             if helper.count(task["before"]) != 1:
                 raise ValueError(f"Expected one reference edit for {size}")
             fixed = helper.replace(task["before"], task["after"])
-            if not score(size, "repair", name, fixed, "stop", command)["correct"]:
+            if not score(size, "repair", name, fixed, "stop", command, seed=seed)["correct"]:
                 raise ValueError(f"Failed reference repair for {size}")

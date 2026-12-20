@@ -11,32 +11,66 @@ import more_cases
 
 
 class MoreCasesTest(unittest.TestCase):
+    def check_batch(self, size, lines, task, cases, previous):
+        seen = {tuple(args) for args, _ in previous}
+        self.assertEqual(len(cases), 8)
+        for args, output in cases:
+            self.assertNotIn(tuple(args), seen)
+            seen.add(tuple(args))
+            self.assertEqual(len(args), len(task["params"]))
+            for arg, param in zip(args, task["params"]):
+                self.assertIsInstance(arg, str)
+                if param == "u32":
+                    self.assertTrue(arg.isdecimal())
+                    self.assertLessEqual(int(arg), 100)
+                elif param == "bool":
+                    self.assertIn(arg, ("true", "false"))
+                else:
+                    self.assertEqual(arg.splitlines(), [arg])
+            if size == "medium":
+                self.assertLessEqual(int(args[-1]), 8)
+            self.assertEqual(len(output.splitlines()), lines)
+            self.assertFalse(output.endswith("\n"))
+
     def test_new_inputs_and_format(self):
         for size, lines in (("small", 2), ("medium", 4), ("large", 8)):
             with self.subTest(size=size):
                 path = HERE / "build" / f"{size}.json"
                 task = json.loads(path.read_text(encoding="utf-8"))
-                seen = {tuple(args) for args, _ in task["cases"]}
                 extra = more_cases.build(size)
-                self.assertEqual(len(extra), 8)
+                self.check_batch(size, lines, task, extra, task["cases"])
                 self.assertEqual(extra, more_cases.build(size))
-                for args, output in extra:
-                    self.assertNotIn(tuple(args), seen)
-                    seen.add(tuple(args))
-                    self.assertEqual(len(args), len(task["params"]))
-                    for arg, param in zip(args, task["params"]):
-                        self.assertIsInstance(arg, str)
-                        if param == "u32":
-                            self.assertTrue(arg.isdecimal())
-                            self.assertLessEqual(int(arg), 100)
-                        elif param == "bool":
-                            self.assertIn(arg, ("true", "false"))
-                        else:
-                            self.assertEqual(arg.splitlines(), [arg])
-                    if size == "medium":
-                        self.assertLessEqual(int(args[-1]), 8)
-                    self.assertEqual(len(output.splitlines()), lines)
-                    self.assertFalse(output.endswith("\n"))
+
+    def test_samples_are_distinct_bounded_and_reproducible(self):
+        for size, lines in (("small", 2), ("medium", 4), ("large", 8)):
+            path = HERE / "build" / f"{size}.json"
+            task = json.loads(path.read_text(encoding="utf-8"))
+            fixed = task["cases"] + more_cases.build(size)
+            self.assertNotEqual(more_cases.sample(size, 1), more_cases.sample(size, 2))
+            for seed in (*range(1, 101), 999999):
+                with self.subTest(size=size, seed=seed):
+                    cases = more_cases.sample(size, seed)
+                    self.assertEqual(cases, more_cases.sample(size, seed))
+                    self.check_batch(size, lines, task, cases, fixed)
+                    if size != "large":
+                        names = {args[0] for args, _ in cases}
+                        self.assertEqual(len(names), 8)
+                        self.assertTrue(names.isdisjoint(args[0] for args, _ in fixed))
+
+    def test_sample_outcomes(self):
+        for size, required in (
+            ("small", {"Stay inside", "Pack a coat", "Go walking"}),
+            ("medium", {"Group Makeup", "Group Review", "Group Standard", "Group Advanced"}),
+            ("large", {"Top Cards", "Top Mugs", "Top Bags"}),
+        ):
+            with self.subTest(size=size):
+                outcomes = {out.splitlines()[-1] for _, out in more_cases.sample(size, 42)}
+                self.assertEqual(outcomes, required)
+
+    def test_invalid_seeds(self):
+        for seed in (-1, 0, 1000000, True, 1.0, "1", None):
+            with self.subTest(seed=seed), self.assertRaises(ValueError):
+                more_cases.sample("small", seed)
 
     def test_weather_cutoffs_and_town_spelling(self):
         weather = {tuple(args): out for args, out in more_cases.build("small")}
@@ -69,6 +103,8 @@ class MoreCasesTest(unittest.TestCase):
     def test_invalid_size(self):
         with self.assertRaises(ValueError):
             more_cases.build("unknown")
+        with self.assertRaises(ValueError):
+            more_cases.sample("unknown", 1)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,11 @@ name: Check Blasto project controls
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      seed:
+        description: Use 0 for fixed cases or 1 to 999999 for eight extra inputs per task.
+        type: number
+        default: 0
   schedule:
     - cron: '23 5 * * 1' # Mondays at 05:23 UTC
 
@@ -56,4 +61,12 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
           cargo build --release --locked
       - name: Check reference programs in isolated containers
-        run: python3 -IB benchmarks/open-model/project-tasks/trial.py controls --docker --blasto target/release/blasto
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          seed="$INPUT_SEED"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            seed=$((GITHUB_RUN_NUMBER % 999999 + 1))
+          fi
+          python3 -IB benchmarks/open-model/project-tasks/trial.py controls --docker --blasto target/release/blasto --seed "$seed"
+          echo "Native and WASI references passed with input seed $seed." >> "$GITHUB_STEP_SUMMARY"

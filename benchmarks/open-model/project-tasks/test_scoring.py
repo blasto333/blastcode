@@ -111,6 +111,17 @@ class Scoring(unittest.TestCase):
         self.assertEqual(counts.count(1), 3)
         self.assertEqual(len(counts), 26)
 
+    def test_seed_adds_fresh_cases_to_actual_scoring_and_controls(self):
+        for size in scoring.SIZES:
+            for skill in ("build", "repair"):
+                base = scoring._task(size, skill)["cases"]
+                cases = scoring._task(size, skill, 42)["cases"]
+                self.assertEqual(cases[:len(base)], base)
+                self.assertEqual(len(cases), len(base) + 8)
+                self.assertEqual(len(cases), len({tuple(args) for args, _ in cases}))
+        scoring.score("small", "repair", "main.blasto", FIX, "stop", COMMAND, seed=42)
+        self.assertEqual(len(self.run.call_args.args[1]["cases"]), 22)
+
     def test_controls_need_a_failing_case(self):
         with self.assertRaisesRegex(ValueError, "before repair"):
             scoring.controls(COMMAND)
