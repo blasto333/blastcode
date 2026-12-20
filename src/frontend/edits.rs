@@ -122,7 +122,7 @@ impl Parser<'_> {
         };
         // Use the declaration pass so a helper defined later in the file
         // does not consume the bounded edit budget.
-        let Some(helpers) = self.record_inputs else {
+        let Some(helpers) = self.signatures else {
             self.needs_text = true;
             return;
         };

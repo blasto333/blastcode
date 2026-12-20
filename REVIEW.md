@@ -10,6 +10,8 @@
 - `.toString()` uses the same bounded text writer as interpolation. It accepts integers, booleans and strings. Mixed addition stays a type error. These changes address familiar coding patterns. Their effect on model scores is unmeasured.
 - The [library checks](tests/functions.mjs) cover empty lists, short-circuiting, first matches, lazy fallbacks, loop limits and integer bounds. Check [syntax v2](verification/syntax/) on Linux and WASI, including invalid inputs. Keep the repair parser restricted to its existing arithmetic expressions.
 
+[Reuse a named function](docs/language/syntax.md#reuse-a-helper-on-a-list) in `map`, `filter`, `some`, `every`, `find` and `reduce`. The compiler checks the name and parameter count, borrows record arguments and lets Rust check the item types. A local name cannot silently select an unrelated helper. [The checks](tests/named_callbacks.rs) distinguish tests that mention the helper from actual calls, including searches that stop early. Functions remain static and the allowed repair expressions stay the same.
+
 ## Blasto 0.5.0
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.

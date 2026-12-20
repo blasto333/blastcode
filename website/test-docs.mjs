@@ -249,6 +249,9 @@ try {
     assert.ok(rules.has(name), "Missing grammar rule " + name);
   }
   assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
+  assert.ok(programs.some(([, code]) => code === read("examples/guest-names.blasto")));
+  assert.ok(full.includes("### Reuse a helper on a list\n"));
+
   assert.ok(programs.some(([, code]) => code === read("examples/pick-snack.blasto")));
   assert.ok(asset("index.html").includes('href="/docs/#find-a-snack-within-budget"'));
   assert.ok(full.includes("### Find a snack within budget\n"));

@@ -304,14 +304,20 @@ fn generate(
 
 // On the first pass, remember which arguments take records. The second pass
 // can then borrow a record even when the helper is declared after the call.
-type RecordInputs = HashMap<String, Vec<bool>>;
+struct HelperSignature {
+    borrow: Vec<bool>,
+    takes_list: bool,
+    returns_boolean: bool,
+}
+
+type Signatures = HashMap<String, HelperSignature>;
 
 fn generate_with_text(
     source: &str,
     mode: Mode,
     probe: Option<FixProbe>,
     doc_tests: bool,
-    known: Option<(&[Record], &RecordInputs)>,
+    known: Option<(&[Record], &Signatures)>,
     replacement: Option<&str>,
 ) -> Parsed<Translation> {
     let owned = known.is_some();
@@ -319,7 +325,7 @@ fn generate_with_text(
     parser.owned = owned;
     if let Some((records, inputs)) = known {
         parser.record_types = records;
-        parser.record_inputs = Some(inputs);
+        parser.signatures = Some(inputs);
     }
     let mut output = Translation {
         owned_text: owned,
@@ -446,7 +452,7 @@ fn generate_with_text(
             mode,
             probe,
             doc_tests,
-            Some((&output.records, &parser.discovered_inputs)),
+            Some((&output.records, &parser.discovered_signatures)),
             replacement,
         );
     }
@@ -752,8 +758,8 @@ struct Parser<'a> {
     handles_failure: bool,
     template_loops: bool,
     record_types: &'a [Record],
-    discovered_inputs: RecordInputs,
-    record_inputs: Option<&'a RecordInputs>,
+    discovered_signatures: Signatures,
+    signatures: Option<&'a Signatures>,
     owned: bool,
     needs_text: bool,
     has_addition: bool,
@@ -803,8 +809,8 @@ impl<'a> Parser<'a> {
             handles_failure: false,
             template_loops: false,
             record_types: &[],
-            discovered_inputs: HashMap::new(),
-            record_inputs: None,
+            discovered_signatures: HashMap::new(),
+            signatures: None,
             owned: false,
             needs_text: false,
             has_addition: false,
@@ -1220,15 +1226,15 @@ impl<'a> Parser<'a> {
                     .error("a helper can take an array as input but cannot return an array");
             }
             let pure = !void;
-            // Edit recovery also needs forward helper names before counting calls.
-            if !self.owned
-                && (self.collect_edits
-                    || name.contains('.')
-                    || params.iter().any(Parameter::record))
-            {
-                self.discovered_inputs.insert(
+            // Named callbacks and edit recovery must see forward declarations too.
+            if !self.owned {
+                self.discovered_signatures.insert(
                     name.to_owned(),
-                    params.iter().map(Parameter::record).collect(),
+                    HelperSignature {
+                        borrow: params.iter().map(Parameter::record).collect(),
+                        takes_list: params.iter().any(|p| p.list),
+                        returns_boolean: ty == "bool",
+                    },
                 );
             }
             let args = params

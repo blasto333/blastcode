@@ -260,6 +260,26 @@ function main(): void {}`)
   assert.equal(demo.show('a🍵b', '🍵'), 'ab abdone')
   assert.equal(demo.show('a', ''), 'Invalid list')
   assert.equal(demo.show(','.repeat(1024), ','), 'Invalid list')
+  // Use the same helpers for imported data and for a single guest.
+  source('guests.blasto', `interface Invite { name: string; attending: boolean; }
+function guestList(saved: string): string {
+    if (const guests: Invite[] = JSON.parse(saved)) {
+        return guests.filter(confirmed).map(cleanName).join(", ");
+    } else {
+        return "Check the guest list";
+    }
+}
+function confirmed(guest: Invite): boolean { return guest.attending; }
+function cleanName(guest: Invite): string { return guest.name.trim(); }
+function main(): void {}`)
+  run(['build', 'guests.blasto', '--emit=browser', '--function', 'guestList', '-o', 'guest-kit'])
+  const guestKit = await import(pathToFileURL(join(cwd, 'guest-kit/blasto.mjs')).href)
+  const guests = await guestKit.Blasto.load(new WebAssembly.Module(readFileSync(join(cwd, 'guest-kit/program.wasm'))))
+  assert.equal(guests.guestList(JSON.stringify([
+    { name: ' Sam ', attending: true }, { name: 'Lee', attending: false }, { name: ' Zoë', attending: true },
+  ])), 'Sam, Zoë')
+  assert.equal(guests.guestList('[]'), '')
+  assert.equal(guests.guestList('[{"name":"Sam"}]'), 'Check the guest list')
   run(['build', sample, '--emit=browser', '--function', 'price', '-o', 'bad'], false)
   for (const statement of [
     'let names: string[] = "a".split("");',
