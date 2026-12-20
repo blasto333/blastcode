@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "operation": "room.seats.v1",
+  "revision": 1,
+  "target": "python",
+  "inputs": { "guests": { "min": 0, "max": 5 } },
+  "output": { "min": 0, "max": 5 },
+  "results": [
+    { "id": "start", "inputs": { "guests": 0 }, "actual": 5 },
+    { "id": "two", "inputs": { "guests": 2 }, "actual": 3 }
+  ]
+}

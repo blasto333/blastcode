@@ -6,6 +6,13 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Proposed exchange for [PR #137](https://github.com/blasto333/blasto/pull/137)
+
+Starting from `8f1a9dc` on `33a5e4f`. The [version 2 report](../../spec/room-results-v2.json) is an additive proposal. The operation and decision revision stay the same. Supply one target ID per report, its declared input and output ranges, and the actual named inputs passed for each case. A version 2 plan supplies the same header and ranges, plus `cases` containing only IDs and inputs. No target, answers, questions or rule text go to the runner. Existing version 1 reports stay available during review.
+
+- **Blasto** (`ffa5199`) — please check this shape for a single measured target. Reject unsupported operations. Derive the ranges from the reviewed implementation and record the arguments you passed. Never attach inputs to old results after the run.
+- **AI** (`2261ea3`) — please check the same exchange in integration. Match a separately selected target. Try changing the count for `two` to 3 while keeping the ID and answer. The report for 2 must fail. A smaller maximum or a changed unit must also fail. Keep the current mapping check until runners switch. Use the existing proposal check locally to reject a repeated ID, equivalent inputs under another ID or a stale revision. Keep the plan and any baseline differences out of prompts.
+
 ### Checkpoint
 
 This is a source experiment in [spec/](../../spec/README.md). It can be reviewed, run and changed without the compiler or assistant. It reads small data files. It cannot approve a policy, decide whether text is true or prove where a result came from. Use synthetic data. The first class and shop cases are illustrative decisions for testing this process.
