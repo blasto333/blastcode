@@ -30,6 +30,8 @@ Build the development CLI first. Run `target/release/blasto website/home.blasto`
 
 The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The documentation reader and contact page remain separate static pages.
 
+The [one-page vision](public/blasto-vision.pdf) is a standalone, public PDF. Keep the address `https://blasto.dev/blasto-vision.pdf` stable for people sharing it outside GitHub. Compare the handout with the homepage at each vision review. Replace it when its facts change. Check the rendered page, selectable text and links before publishing. It must work without a login.
+
 The README uses the site’s logo and a preview of the film. The separate banner and 1200 × 630 social card are also available for sharing. Keep the image descriptions and site metadata current. The deploy check compares both PNGs with the tested files.
 
 ## Daily updates

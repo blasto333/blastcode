@@ -6,6 +6,7 @@
   <a href="https://blasto.dev/docs/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a> ·
+  <a href="website/public/blasto-vision.pdf">One-page PDF</a> ·
   <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
 
