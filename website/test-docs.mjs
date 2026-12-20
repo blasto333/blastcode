@@ -1,5 +1,7 @@
 // Check the exact published Markdown. Never execute command snippets from the guide.
 import assert from "node:assert/strict";
+import { prepareUpdates } from "./updates.mjs";
+import "./test-updates.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +13,7 @@ const compiler = join(root, "target/release", process.platform === "win32" ? "bl
 const read = file => readFileSync(join(root, file), "utf8").replaceAll("\r\n", "\n");
 const asset = name => read("website/public/" + name);
 const full = asset("llms-full.txt");
-for (const page of ["index.html", "docs/index.html"]) {
+for (const page of ["index.html", "docs/index.html", "updates/index.html"]) {
   assert.ok(asset(page).includes('property="og:image" content="https://blasto.dev/blasto-social.png"'));
 }
 for (const [file, width, height] of [["blasto-social.png", 1200, 630], ["blasto-banner.png", 1280, 464], ["blasto-repair.png", 1440, 728]]) {
@@ -240,14 +242,64 @@ try {
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
     .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "");
-  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html"]) {
+  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html", "updates/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
   }
+  assert.ok(projects.includes("Blasto Vibe") && projects.includes("Planned"));
+  assert.match(projects, /bring your own AI/i);
+  assert.ok(header(rendered).includes('href="/updates/"') && header(rendered).includes('href="/#projects"'));
+  assert.ok(rendered.includes('href="#repair"'));
+  const daily = join(root, "website/updates.blasto");
+  const entries = prepareUpdates(read("website/updates.json"));
+  const journal = asset("updates/index.html");
+  const rss = asset("updates/feed.xml");
+  for (const page of [rendered, journal]) {
+    assert.ok(page.includes('type="application/rss+xml" href="/updates/feed.xml"'));
+    const title = page.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(page.includes('property="og:title" content="' + title + '"'));
+  }
+  assert.ok(journal.includes('href="/updates/" aria-current="page"'));
+  assert.ok(journal.includes('href="/updates/updates.css"') && asset("updates/updates.css").length);
+  assert.ok(!journal.includes("<script") && journal.includes('href="/updates/feed.xml"'));
+  assert.ok(rss.startsWith('<?xml version="1.0" encoding="UTF-8"?>') && rss.endsWith("</rss>\n"));
+  assert.deepEqual([...journal.matchAll(/<article id="day-([^"]+)"/g)].map(m => m[1]), entries.map(e => e.day));
+  assert.deepEqual([...rss.matchAll(/<guid isPermaLink="true">([^<]+)</g)].map(m => m[1]),
+    entries.map(e => "https://blasto.dev/updates/" + e.day + "/"));
+  for (const { day, label, rfc, pr } of entries) {
+    const path = "/updates/" + day + "/";
+    assert.ok(journal.includes('<a href="' + path + '"><time datetime="' + day + '">' + label + '</time>'));
+    const page = asset("updates/" + day + "/index.html");
+    assert.ok(page.includes('rel="canonical" href="https://blasto.dev' + path + '"'));
+    assert.ok(page.includes('property="og:url" content="https://blasto.dev' + path + '"'));
+    assert.ok(page.includes('href="/updates/">← All daily updates</a>'));
+    const cardTitle = page.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(page.includes('property="og:title" content="' + cardTitle + '"'));
+    assert.ok(page.includes('href="https://github.com/blasto333/blasto/pull/' + pr + '"'));
+    assert.equal(page.match(/<article /g).length, 1);
+    assert.ok(journal.includes('href="https://github.com/blasto333/blasto/pull/' + pr + '"'));
+    assert.ok(rss.includes("<pubDate>" + rfc + "</pubDate>"));
+  }
+  assert.deepEqual(JSON.parse(blasto("test", daily, "--json")).ok, true);
+  blasto("build", daily, "--release", "--target", "wasm32-wasip1", "-o", "daily.wasm");
+  const renderDaily = (format, rows) => execFileSync(process.execPath,
+    ["--no-warnings", join(root, "tests/wasi.mjs"), "daily.wasm", format],
+    { ...options, maxBuffer: 4 * 1024 * 1024, input: JSON.stringify(rows) });
+  assert.equal(renderDaily("html", entries), journal, "Native and WASI daily pages must match");
+  assert.equal(renderDaily("rss", entries), rss, "Native and WASI feeds must match");
+  assert.equal(renderDaily("note", entries.slice(0, 1)), asset("updates/" + entries[0].day + "/index.html"));
+  const sampleUpdate = [{ ...entries[0], title: "Tea & Cake", summary: "<b>Tea & Cake</b>" }];
+  assert.ok(renderDaily("html", sampleUpdate).includes("<p>&lt;b&gt;Tea &amp; Cake&lt;/b&gt;</p>"));
+  const note = renderDaily("note", sampleUpdate);
+  assert.ok(note.includes('property="og:title" content="Tea &amp; Cake — Blasto"'));
+  assert.ok(note.includes('property="og:description" content="&lt;b&gt;Tea &amp; Cake&lt;/b&gt;"'));
+  const sampleXml = renderDaily("rss", sampleUpdate);
+  assert.ok(sampleXml.includes("<title>Tea &amp; Cake</title>"));
+  assert.ok(sampleXml.includes("<description>&amp;lt;b&amp;gt;Tea &amp;amp; Cake&amp;lt;/b&amp;gt;</description>"));
   const guide = join(root, "website/cloudflare.blasto");
   blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
   const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
   assert.equal(guideHtml, asset("cloudflare/index.html"), "Native and WASI Cloudflare guides must match");
-  for (const page of [home, guide]) {
+  for (const page of [home, guide, daily]) {
     assert.deepEqual(JSON.parse(blasto("test", page, "--target", "wasm32-wasip1", "--json")).ok, true);
   }
   assert.deepEqual(JSON.parse(blasto("test", guide, "--json")).ok, true);

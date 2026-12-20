@@ -1,8 +1,12 @@
-# Blasto · Software that grows with you
+# Blasto · Your app should outlast the chat
 
-**AI is changing who can build software. Blasto is reimagining what that software can become.**
+**Could you hand your app to a different AI a year from now and still trust it to keep the promises you made today?**
+
+[See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
 You can start with a conversation. You can also start with a codebase that took years to build. Either way, the real investment is everything you’ve learned about the people who use it. We want those decisions to outlast the chat, the model and even the code itself.
+
+Imagine a pottery teacher adds a waiting list. She wants the first person in line to get the first offer. When someone rewrites the booking app, the test for that rule should still work. The [seat counter](ai/README.md#rebuild-and-test-a-seat-counter) is a first step. The waiting list is a future example.
 
 ## How the three projects fit together
 

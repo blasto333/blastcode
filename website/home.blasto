@@ -1,3 +1,5 @@
+import { site_header } from "./navigation.blasto";
+
 // Run this file with the development compiler to print the whole page.
 function main(): void {
     // Update each version only when that download is available.
@@ -8,11 +10,11 @@ function main(): void {
     const docker = "0.5.0";
 
     console.log(page_head());
-    console.log(header());
+    console.log(site_header(false));
     console.log("  <main>");
     console.log(hero());
-    console.log(walkthrough());
     console.log(projects());
+    console.log(walkthrough());
     console.log(examples());
     console.log(repair());
     console.log(hosted_models());
@@ -29,18 +31,19 @@ function page_head(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
-  <title>Blasto — Software that grows with you</title>
-  <meta name="description" content="Build fast apps with a TypeScript-style language. See how Blasto AI, Blasto Spec and Blasto can keep your decisions intact as the code changes.">
+  <title>Blasto — Your app should outlast the chat</title>
+  <meta name="description" content="Build fast apps with Blasto. Our goal is to turn your decisions into tests that travel with your project, even when you switch AI models or rewrite the code.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blasto.dev/">
-  <meta property="og:title" content="Blasto — Software that grows with you">
-  <meta property="og:description" content="Build fast apps with a TypeScript-style language. See how Blasto AI, Blasto Spec and Blasto can keep your decisions intact as the code changes.">
+  <meta property="og:title" content="Blasto — Your app should outlast the chat">
+  <meta property="og:description" content="Build fast apps with Blasto. Our goal is to turn your decisions into tests that travel with your project, even when you switch AI models or rewrite the code.">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
   <link rel="canonical" href="https://blasto.dev/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Blasto agent index">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
@@ -66,43 +69,17 @@ function link(destination: string, label: string, show_arrow: boolean): string {
     ].join("");
 }
 
-function nav_link(destination: string, label: string): string {
-    return ["      ", link(destination, label, false), "\n"].join("");
-}
-
-test(nav_link("/?a=1&b=2", "Q&A") === "      <a href=\"/?a=1&amp;b=2\">Q&amp;A</a>\n");
+test(link("/?a=1&b=2", "Q&A", false) === "<a href=\"/?a=1&amp;b=2\">Q&amp;A</a>");
 test(html.escape("<b>") === "&lt;b&gt;");
-
-function header(): string {
-    return [
-        `  <header class="wrap">
-    <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
-    <nav aria-label="Main">
-`,
-        nav_link("#examples", "Examples"),
-        nav_link("/docs/", "Docs"),
-        nav_link("#repair", "Repair"),
-        nav_link("#install", "Install"),
-        nav_link("https://github.com/blasto333/blasto/blob/main/PLAN.md", "Roadmap"),
-        `    </nav>
-    <a class="git" href="https://github.com/blasto333/blasto">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.1c-3.17.67-3.84-1.34-3.84-1.34-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.53-2.53-.29-5.2-1.27-5.2-5.64 0-1.24.45-2.26 1.18-3.06-.12-.28-.51-1.45.11-3.02 0 0 .96-.3 3.14 1.17a10.92 10.92 0 0 1 5.72 0c2.18-1.47 3.13-1.17 3.13-1.17.62 1.57.23 2.74.11 3.02.73.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.22 5.62.41.36.78 1.06.78 2.14v3.1c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"/></svg>
-      GitHub <span aria-hidden="true">`,
-        external_arrow(),
-        `</span>
-    </a>
-  </header>`
-    ].join("");
-}
 
 function hero(): string {
     return `    <section class="wrap hero" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
-        <h1 id="title">Software that<br><em>grows with you.</em></h1>
-        <p>Vibe code your first app or write it line by line. Blasto is a programming language for building fast apps with AI. Your finished app can run anywhere from a laptop to a browser, even offline.</p>
+        <h1 id="title">Your app should<br><em>outlast the chat.</em></h1>
+        <p>Blasto is a programming language for building fast apps. Our goal is to turn the decisions you make with AI into tests that stay with your project, even when you switch models or rewrite the code.</p>
         <div class="actions">
-          <a class="button primary" href="#examples">Try in browser <span aria-hidden="true">↓</span></a>
+          <a class="button primary" href="#examples">Try Blasto <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#install">Install Blasto</a>
         </div>
       </div>
@@ -111,7 +88,7 @@ function hero(): string {
           <source src="/blasto.mp4" type="video/mp4">
           <a href="/blasto.mp4">Download the video</a>
         </video>
-        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Meet the three projects <span aria-hidden="true">↓</span></a></figcaption>
+        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Explore the vision <span aria-hidden="true">↓</span></a></figcaption>
         <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
       </figure>
     </section>`;
@@ -142,18 +119,18 @@ test(class_snapshot(2, "Class", "<check>").includes("&lt;check&gt;") === true);
 function projects(): string {
     return [
         `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
-      <div class="eyebrow"><i></i> Three projects, one vision</div>
-      <h2 id="projects-title">What happens after the first version?</h2>
-      <p class="vision-intro">A year from now, a new team or a different AI model might rewrite every line. Imagine being able to check that the new app still does what you promised.</p>
+      <div class="eyebrow"><i></i> The vision <span>/</span> One app, three tools</div>
+      <h2 id="projects-title">Who gets the next seat?</h2>
+      <p class="vision-intro">Imagine you run a pottery studio. You ask AI to add a waiting list to your booking app. A student cancels. Should the first person in line get the spot, or should everyone get a chance to claim it?</p>
       <ol>`,
-        project("Blasto AI", "01 / Assistant · Prototype", "Describe your idea. When a choice is unclear, the assistant asks what you mean."),
-        project("Blasto Spec", "02 / Rules · Prototype", "Start with one rule. Our goal is to let you rebuild a feature or the whole app from its rules and test the result."),
-        project("Blasto", "03 / Language · Available now", "Build a fast app with familiar TypeScript-style code. Run it on your computer or in a browser without an AI account."),
+        project("Blasto AI", "01 / Assistant · Prototype", "The assistant asks who should get the offer. You decide, “Give the first person in line a chance to accept.”"),
+        project("Blasto Spec", "02 / Rules · Prototype", "Your answer becomes a test. If Kim joined the list before Sam, Kim should get the first offer."),
+        project("Blasto", "03 / Language · Available now", "Write the app in familiar TypeScript-style code. Build it for a computer, a server or a browser. The app can run without AI."),
         `</ol>
-      <p class="vision-close">Change the app. Run the same tests again. <strong>You decide what ships.</strong></p>
+      <p class="vision-close"><strong>A year later, you change how bookings work.</strong> A new developer or AI can run the same test. If Sam gets the offer first, you catch the mistake before anyone gets the wrong email.</p>
+      <p class="today"><strong>What works today?</strong> Our <a href="https://github.com/blasto333/blasto/tree/main/ai#rebuild-and-test-a-seat-counter">first experiment</a> rebuilt a seat counter from one sample rule and the class limits. The waiting list shows where we want to go next.</p>
       <div class="vision-links">
         <a class="textlink" href="#site-spec">See this site’s spec <span aria-hidden="true">↓</span></a>
-        <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read our vision <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#walkthrough">See how AI helps fix a bug <span aria-hidden="true">→</span></a>
       </div>
       <details id="class-example" hidden>
@@ -191,6 +168,23 @@ function projects(): string {
         <p class="class-note">This illustration uses a saved suggestion. It runs no model and saves no answers.</p>
         </div>
       </details>
+      <section id="vibe" aria-labelledby="vibe-title">
+        <div>
+          <div class="eyebrow"><i></i> Blasto Vibe <span>/</span> Planned</div>
+          <h2 id="vibe-title">One place for all your apps.</h2>
+          <p class="vibe-hosts">We plan to let you host Vibe yourself, starting with Cloudflare and Docker.</p>
+        </div>
+        <div>
+          <p>Describe a change in plain English or open your editor. We want to bring all three tools into one private dashboard. Bring your own AI, keep your tools and preview changes across projects.</p>
+          <p>Start with one rule. Our goal is to let you rebuild a feature or the whole app from its rules and test the result independently, even with a new AI model or a different language.</p>
+          <p>If a test fails, AI could suggest a fix and try it on a copy. You’d see what changed and which tests passed. <strong>You decide what goes live.</strong></p>
+          <div class="vision-links">
+            <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Full vision <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/PLAN.md#blasto-vibe">Roadmap <span aria-hidden="true">→</span></a>
+            <a class="textlink" href="/updates/">Daily updates <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
     </section>`
     ].join("");
 }
@@ -553,6 +547,8 @@ function footer(): string {
     <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
     <a href="https://github.com/blasto333/blasto/blob/main/website/home.blasto">Built with Blasto</a>
     <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Our goals</a>
+    <a href="/updates/">Daily updates</a>
+    <a href="#repair">Repair</a>
     <a href="/contact/">Contact</a>
     <a href="https://github.com/blasto333/blasto/issues" aria-label="Report an issue">Issues `,
         external_arrow(),

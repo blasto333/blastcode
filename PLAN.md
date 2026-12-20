@@ -8,6 +8,10 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+## Keep the public vision current
+
+Review the [homepage](website/home.blasto) against the language, Spec, AI and Vibe plans daily. Keep released features, limited previews and longer-term goals distinct. Use the [updates page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) to show the evidence behind that progress. Each day has one stable link and a public source. Follow the [editorial and build checks](website/README.md#daily-updates) before publishing.
+
 ## Three independent projects
 
 Keep the language useful on its own. Let people check apps written in different languages against the same specification and choose whether to involve an assistant. The [class app, Spec and AI](docs/handoffs/README.md) are separate source previews. Each can run against saved examples while the others change.

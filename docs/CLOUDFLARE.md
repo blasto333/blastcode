@@ -114,7 +114,7 @@ The [same cart file](../examples/migration/cart.blasto) can run in three places.
 
 ## See the page build for yourself
 
-Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the Blasto 0.5.0 checkout.
+Follow the [build setup](../README.md#install-from-source), then run these commands from the root of the current checkout. The homepage, [daily updates](../website/updates.blasto) and Cloudflare guide share a [navigation function](../website/navigation.blasto) using the local import preview after 0.5.0.
 
 ```sh
 cargo build --release --locked

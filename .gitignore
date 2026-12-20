@@ -6,6 +6,9 @@ node_modules/
 /.wix/
 /website/public/index.html
 /website/public/cloudflare/index.html
+/website/public/updates/index.html
+/website/public/updates/feed.xml
+/website/public/updates/????-??-??/index.html
 /website/generated/
 /website/public/demos/
 /website/.wrangler/

@@ -1,0 +1,162 @@
+import { site_header } from "./navigation.blasto";
+
+// The site build supplies reviewed entries in date order. One source for HTML and RSS.
+interface Update {
+    day: string;
+    label: string;
+    rfc: string;
+    topic: string;
+    title: string;
+    summary: string;
+    pr: u32;
+}
+
+function address(day: string): string {
+    return "https://blasto.dev/updates/" + html.escape(day) + "/";
+}
+
+function page_head(url: string, heading: string, blurb: string): string {
+    const title = html.escape(heading);
+    const description = html.escape(blurb);
+    return [`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>`, title, `</title>
+  <meta name="description" content="`, description, `">
+  <meta property="og:site_name" content="Blasto">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="`, url, `">
+  <meta property="og:title" content="`, title, `">
+  <meta property="og:description" content="`, description, `">
+  <meta property="og:image" content="https://blasto.dev/blasto-social.png">
+  <meta property="og:image:alt" content="Blasto — Build with AI. Run fast. Try it in your browser.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="`, url, `">
+  <link rel="alternate" type="application/rss+xml" href="/updates/feed.xml" title="Blasto daily updates">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/updates/updates.css">
+</head>
+<body>`].join("");
+}
+
+function intro(): string {
+    return `  <main class="wrap journal" id="top">
+    <div class="journal-intro">
+      <div>
+        <div class="eyebrow"><i></i> Building Blasto</div>
+        <h1>Daily <em>updates.</em></h1>
+        <p>What changed, why it matters and what we still need to figure out. Each note links to the work on GitHub.</p>
+      </div>
+      <a class="button outline" href="/updates/feed.xml">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>
+        RSS feed
+      </a>
+    </div>`;
+}
+
+function note(item: Update, single: boolean): string {
+    const day = html.escape(item.day);
+    const label = item.label;
+    const topic = item.topic;
+    const title = item.title;
+    const summary = item.summary;
+    const number = item.pr;
+    const heading = single ? html.template("<h1>{{ title }}</h1>") : html.template("<h2>{{ title }}</h2>");
+    return [
+        `    <article id="day-`, day, `">
+      <div class="stamp">
+        <a href="/updates/`, day, `/"><time datetime="`, day, `">`, html.template("{{ label }}"), `</time></a>
+      </div>
+      <div class="entry">
+        `, html.template("<small>{{ topic }}</small>"), heading, html.template("<p>{{ summary }}</p>"), `
+        <a class="textlink" href="https://github.com/blasto333/blasto/pull/`, number.toString(), `">`,
+        html.template("See the work on GitHub #{{ number }}"), ` <span aria-hidden="true">→</span></a>`,
+        single ? "" : [`<a class="permalink" href="/updates/`, day, `/">Link to this update</a>`].join(""), `
+      </div>
+    </article>`
+    ].join("");
+}
+
+function closing(): string {
+    return `  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
+    <a href="/#projects">Our vision</a>
+    <a href="https://github.com/blasto333/blasto/blob/main/PLAN.md">Roadmap</a>
+    <a href="https://github.com/blasto333/blasto/blob/main/website/updates.blasto">Built with Blasto</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>`;
+}
+
+function feed_start(): string {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blasto daily updates</title>
+    <link>https://blasto.dev/updates/</link>
+    <atom:link href="https://blasto.dev/updates/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>What changed in Blasto and why it matters.</description>
+    <language>en-US</language>`;
+}
+
+function rss_item(item: Update): string {
+    const url = address(item.day);
+    // RSS readers can interpret description text as HTML. Escape that HTML inside XML.
+    const description = html.escape(html.escape(item.summary));
+    return [
+        `    <item>
+      <title>`, html.escape(item.title), `</title>
+      <category>`, html.escape(item.topic), `</category>
+      <link>`, url, `</link>
+      <guid isPermaLink="true">`, url, `</guid>
+      <pubDate>`, html.escape(item.rfc), `</pubDate>
+      <description>`, description, `</description>
+    </item>`
+    ].join("");
+}
+
+test(note({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }, false).includes("<p>&lt;b&gt;</p>") === true);
+test(rss_item({ day: "d", label: "Date", rfc: "", topic: "News", title: "Tea & Cake", summary: "<b>", pr: 1 }).includes("<title>Tea &amp; Cake</title>") === true);
+
+function main(@stdin data: string, format: string): void {
+    const entries: Update[] = JSON.parse(data);
+    if (entries.length === 0) {
+        fail("Add a daily update.");
+    }
+    if (format === "rss") {
+        console.log(feed_start());
+        for (const item of entries) {
+            console.log(rss_item(item));
+        }
+        console.log("  </channel>\n</rss>");
+        return;
+    }
+    if (format === "note" && entries.length === 1) {
+        for (const row of entries) {
+            console.log(page_head(address(row.day), row.title + " — Blasto", row.summary));
+            console.log(site_header(true));
+            console.log(`  <main class="wrap journal single" id="top">
+    <a class="textlink" href="/updates/">← All daily updates</a>`);
+            console.log(note(row, true));
+            console.log(closing());
+        }
+        return;
+    }
+    if (format !== "html") {
+        fail("Choose html, rss or a single note.");
+    }
+    console.log(page_head("https://blasto.dev/updates/", "Daily updates — Blasto", "Follow Blasto one day at a time. See what changed, why it matters and the work behind it."));
+    console.log(site_header(true));
+    console.log(intro());
+    for (const entry of entries) {
+        console.log(note(entry, false));
+    }
+    console.log(closing());
+}
