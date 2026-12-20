@@ -45,6 +45,17 @@ That output is HTML. The browser reads `&amp;` and displays **&**. The [real hom
 3. **Publish.** With publishing enabled, [the deploy script](../website/deploy.mjs) uses Cloudflare’s Wrangler tool to upload the [public folder](../website/wrangler.jsonc). The workflow then [checks the live files](../website/verify-live.mjs).
 4. **Visit.** Cloudflare sends the finished page to the browser. A visit needs no Blasto compiler, Rust installation or running copy of `home.blasto`.
 
+## Can a Worker build the page when I visit?
+
+Yes, in the [local experiment](../experiments/agreements/README.md) on this branch. The [website build](../website/README.md#build-five-pages-from-blasto) covers the homepage, Cloudflare guide, docs reader, contact page and 404 page. The experiment adds [a delivery demo](../experiments/agreements/site/delivery.blasto) at `/delivery/`. Try the $14 quote. It fits the $15 budget but needs approval above $10.
+
+Choose when to run the same page programs.
+
+- **Once at build time.** The native programs print HTML. Cloudflare Workers Static Assets serves the saved files.
+- **On each request.** The Worker calls the compiled WebAssembly program and returns its HTML. JavaScript handles HTTP. The browser still loads CSS, scripts and Markdown as separate files.
+
+These are local builds. The live site still serves a prebuilt homepage.
+
 ## How does JavaScript call Blasto?
 
 Five guests need **Two rows**. In the [ticket desk example](../examples/browser/), JavaScript loads a prebuilt Blasto program once and calls it like a regular function.

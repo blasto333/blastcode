@@ -4,7 +4,9 @@
 
 The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick-a-file) links to a [multiline benchmark](../benchmarks/open-model/lines/). Rebuild the reference when editing it. Keep measured prompts frozen so changes to the live site do not rewrite earlier scores.
 
-## The homepage is a Blasto program
+## Build five pages from Blasto
+
+On this branch, edit the [homepage](home.blasto), [Cloudflare guide](cloudflare.blasto), [documentation reader](docs.blasto), [contact page](contact.blasto) and [404 page](missing.blasto) in Blasto. The [site builder](build-docs.mjs) runs each program and saves its HTML in `public/`. Leave the generated files out of Git. [Tests](test-docs.mjs) compare each page with its WebAssembly output.
 
 Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
@@ -14,9 +16,11 @@ The [Cloudflare guide](cloudflare.blasto) uses the same syntax to show code as t
 
 Use placeholders only between tags. Keep each template's tags balanced. For the rest of the page, `parts.join("")` combines the parts and `html.escape` escapes plain text and quoted attribute values. Keep destinations fixed and reviewed. Never use untrusted input in scripts, style rules, raw tags or links.
 
-Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters. The [build below](#build-the-demos-and-documentation) writes the page to `public/index.html`. Leave this generated file out of Git. CI compares the native page with a separate WebAssembly build.
+Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters.
 
-The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The documentation reader and contact page remain separate static pages.
+The normal build serves prebuilt HTML. Node.js runs the build steps. The browser uses CSS for presentation and JavaScript for playback, copy buttons, demos and displaying Markdown.
+
+The [local experiment](../experiments/agreements/README.md) adds a sixth page at `/delivery/`. Try either serving the prebuilt pages through Cloudflare Workers Static Assets or running each compiled Blasto page as WebAssembly in a Worker on request. Both use the same page sources. The experiment is separate from the live site.
 
 The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
 

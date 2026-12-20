@@ -1,0 +1,19 @@
+policy PotteryCredit
+purpose "Return the full class fee for an open ticket cancelled at least two hours ahead, unless already refunded."
+
+fact open: bool
+fact already_refunded: bool
+fact notice_minutes: int
+fact paid_cents: int
+
+option route: text
+option cents: int
+
+# The studio owes a refund exactly when all four ticket conditions hold.
+require route_known: option.route == "studio" or option.route == "cash" or option.route == "deny"
+require refund_due: (option.route != "deny") == (fact.open and not fact.already_refunded and fact.notice_minutes >= 120 and fact.paid_cents > 0)
+require full_amount: (option.route == "deny" and option.cents == 0) or (option.route != "deny" and option.cents == fact.paid_cents)
+
+# Staff must approve cash even when the refund is due.
+allow studio_credit: option.route == "studio"
+allow no_refund: option.route == "deny"

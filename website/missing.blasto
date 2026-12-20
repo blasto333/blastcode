@@ -1,4 +1,17 @@
-<!doctype html>
+function main(): void {
+    console.log(page());
+}
+
+/// Use the site's name and keep the requested URL out of the page.
+function message(site: string): string {
+    return html.template("      <p>This address doesn’t match a page on {{ site }}.</p>");
+}
+
+test(message("A&B") === "      <p>This address doesn’t match a page on A&amp;B.</p>");
+
+function page(): string {
+    return [
+        `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -10,9 +23,9 @@
   <body>
     <main class="wrap">
       <p><img src="/mark.svg" width="24" height="21" alt=""> Blasto / 404</p>
-      <h1>Page not found</h1>
-      <p>This address doesn’t match a page on blasto.dev.</p>
-      <a class="button primary" href="/">Back to Blasto</a>
+      <h1>Page not found</h1>`,
+        message("blasto.dev"),
+        `      <a class="button primary" href="/">Back to Blasto</a>
     </main>
     <footer class="wrap actions">
       <a class="wordmark" href="/"><img src="/mark.svg" width="30" height="27" alt="">Blasto</a>
@@ -20,4 +33,6 @@
       <a href="/contact/">Contact</a>
     </footer>
   </body>
-</html>
+</html>`
+    ].join("\n");
+}

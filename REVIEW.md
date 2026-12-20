@@ -2,6 +2,16 @@
 
 **[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
+## Experiment · compare promises and migrate a small app
+
+Keep [this work](experiments/agreements/) on the experiment branch. The supplied Python snapshot passed its 26 tests. A separate Rust importer emits TypeScript-style Blasto for fixed cases. This approach retains one compiler grammar. No interpreter, model or remote account is required to decide a quote.
+
+- The bike still wins. Omitting Rush hid a new permission. The independent loop, concrete Cedar evaluation and Blasto on Linux and WASI agreed at all 1,501 bike prices. The first new permission was $10.01. No broader proof or review-time gain is claimed.
+- The studio keeps two hours for every original ticket. A deliberately incorrect membership check broke two histories. Rollback and competing attempts prevented double credit. The policy, database host and sample inputs remain separate review surfaces.
+- All five website pages now have Blasto sources. The local delivery page is separate. Both local Wrangler modes matched native page bytes. Six routes and all four quote controls worked at 360 and 1280 pixels. The website tests also checked 56 documented programs, the greeting and browser examples.
+- [App conversion](experiments/agreements/migrate/) checked a PHP function and inferred the same calculation independently. It preserved a conflicting example as a failing test. The form returned 15, 28 and 0 in local browser checks. Screen and video tests used synthetic fixtures. No customer app or real account was accessed.
+- [Repeat the checks](experiments/agreements/README.md#repeat-the-checks) and [review the open questions](experiments/agreements/QUESTIONS.md). This work changes no production route, package version or live data.
+
 ## Blasto 0.5.0
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.

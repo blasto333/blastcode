@@ -1,0 +1,56 @@
+/// The app name and field labels are plain text, never markup or script.
+function heading(name: string): string {
+    return html.template("<h1>{{ name }}</h1>");
+}
+
+function field(name: string): string {
+    if (name === "") { return ""; }
+    const caption = html.template("<span>{{ name }}</span>");
+    return [
+        "<label>", caption,
+        `<input type="number" min="0" max="4294967295" step="1" inputmode="numeric" required></label>`
+    ].join("");
+}
+
+test(heading("<Cart & tax>") === "<h1>&lt;Cart &amp; tax&gt;</h1>");
+test(field("") === "");
+test(field("A & B").includes("<span>A &amp; B</span>") === true);
+
+function main(name: string, first: string, second: string, third: string, fourth: string): void {
+    console.log(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Calculator · Blasto local preview</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header><strong>Blasto</strong><span>Local preview</span></header>
+    <section>`);
+    console.log(heading(name));
+    console.log(`      <p>Try a calculation and compare the answer with your original app.</p>
+      <form autocomplete="off">
+        <fieldset>
+          <legend>Enter whole numbers from 0 to 4,294,967,295.</legend>`);
+    console.log(field(first));
+    console.log(field(second));
+    console.log(field(third));
+    console.log(field(fourth));
+    console.log(`        </fieldset>
+        <button type="submit" disabled>Calculate</button>
+      </form>
+      <noscript>Enable JavaScript to run the calculator.</noscript>
+      <div class="answer">
+        <label for="result">Result</label>
+        <output id="result" aria-live="polite" aria-atomic="true">—</output>
+      </div>
+    </section>
+    <footer>Use sample numbers only. This page sends them to the local server in a URL that may appear in its logs.</footer>
+  </main>
+</body>
+</html>`);
+}

@@ -6,6 +6,12 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+## Experimental branch · preserving behavior during a rewrite
+
+Keep [the experiment](experiments/agreements/) separate from releases. The stand-alone importer translates bounded policy files into ordinary Blasto. The local site compares prebuilt and request-rendered pages. [App conversion](experiments/agreements/migrate/) can inventory PHP and turn a small calculation into a tested draft from source, human-confirmed observations or both. Its interface is a new form. Visual matching, authenticated browser automation, persistence and automatic application rewrites remain research.
+
+Next, evaluate one authorized workflow with a discount and new cases held back from generation. Check role changes, refund boundaries and missing information. Compare the time it takes reviewers to identify a new permission with an ordinary test, Cedar and Blasto. Keep the smaller solution if it performs as well. [Review questions and recommended defaults](experiments/agreements/QUESTIONS.md) cover scope, authority and hosting.
+
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
 The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.

@@ -1,0 +1,94 @@
+/// Each button sends just an index into the four reviewed quotes.
+function quote(name: string, price: string, day: u8, insured: boolean, carbon: u32): string {
+    return html.template(`<span class="quote"><strong>{{ name }}</strong><span>{{ price }}</span></span>
+<span class="facts">Day {{ day }} · {% if insured %}Insured{% else %}Uninsured{% endif %} · {{ carbon }} g CO₂</span>`);
+}
+
+test(quote("A & B", "$8", 4, true, 470).includes("A &amp; B") === true);
+test(quote("Van", "$8", 4, true, 470).includes("· Insured ·") === true);
+test(quote("Cheap", "$4.50", 6, false, 10).includes("· Uninsured ·") === true);
+
+function main(): void {
+    console.log(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>Who can book the delivery? — Blasto</title>
+  <meta name="description" content="Try four shipping quotes and see when Blasto would let an AI act, ask for approval or stop.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/delivery/delivery.css">
+  <script type="module" src="/delivery/delivery.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="wordmark" href="/" aria-label="Blasto home"><img src="/mark.svg" width="39" height="35" alt="">Blasto</a>
+    <nav aria-label="Main">
+      <a href="/#examples">Examples</a>
+      <a href="/docs/">Docs</a>
+      <a href="/cloudflare/">Cloudflare</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="demo" aria-labelledby="title">
+      <div>
+        <div class="eyebrow"><i></i> Blasto experiment</div>
+        <h1 id="title">Can AI book<br>this <em>delivery?</em></h1>
+        <p>Imagine you sell handmade mugs. An AI can suggest a courier. You set the rules.</p>
+        <ul>
+          <li>Insure the package and deliver it by day 5.</li>
+          <li>Spend up to $15. Ask me first above $10.</li>
+          <li>Prefer lower emissions, then lower prices.</li>
+        </ul>
+        <p class="note">Try the cheapest quote. This demo checks a choice without calling an AI, spending money or booking a delivery.</p>
+      </div>
+      <div class="console">
+        <div class="shipping">
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none">
+            <path d="M16 2 29 9v14l-13 7-13-7V9zM3 9l13 7 13-7M16 16v14M10 5l13 7v6"/>
+          </svg>
+          <h2>Pick a quote</h2>
+          <span>1 fragile parcel</span>
+        </div>
+        <div class="quotes" role="group" aria-label="Delivery quotes">
+          <button type="button" value="0" data-id="bike" disabled>`);
+    console.log(quote("Bike", "$9.50", 5, true, 20));
+    console.log(`<span class="reason" hidden>Bike has the lowest emissions among the allowed choices.</span>
+          </button>
+          <button type="button" value="1" data-id="van" disabled>`);
+    console.log(quote("Van", "$8", 4, true, 470));
+    console.log(`<span class="reason" hidden>Van meets the rules and costs less than Bike. Bike still wins on emissions.</span>
+          </button>
+          <button type="button" value="2" data-id="rush" disabled>`);
+    console.log(quote("Rush", "$14", 2, true, 900));
+    console.log(`<span class="reason" hidden>Rush fits the $15 budget. At $14 it exceeds the $10 an AI can spend alone.</span>
+          </button>
+          <button type="button" value="3" data-id="cheap" disabled>`);
+    console.log(quote("Cheap", "$4.50", 6, false, 10));
+    console.log(`<span class="reason" hidden>Cheap arrives a day late and offers no insurance. A low price can’t override either rule.</span>
+          </button>
+        </div>
+        <div class="reply" role="status" aria-atomic="true">
+          <strong id="status">Check a quote</strong>
+          <p id="detail">Blasto checks your choice on a Cloudflare Worker.</p>
+        </div>
+        <noscript><p>Open the <a href="/api/preferred">preferred choice</a> or <a href="/api/decision?choice=3">check the cheapest quote</a> as JSON.</p></noscript>
+      </div>
+    </section>
+    <section class="explain">
+      <h2>Why ask first?</h2>
+      <p>Raise the automatic limit from $10 to $15 and Bike still wins. Now the AI could book Rush for $14 without asking. Leave Rush out of the review and all three remaining quotes get the same answers under both rules.</p>
+      <p class="comparison-note">We kept everything else about Bike the same and tested every price from $0 to $15, one cent at a time. At <strong>$10.01</strong> the answers first differed. For this delivery, the new rule lets the AI book at <strong>500 more prices</strong> without asking.</p>
+      <p>Blasto renders this page. When you choose a quote, your browser sends its number to a Worker. The Worker runs the compiled rules as WebAssembly and returns a decision. <a href="/cloudflare/">See where Blasto runs.</a></p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="/">Blasto</a>
+    <a href="/docs/">Docs</a>
+    <a href="/contact/">Contact</a>
+  </footer>
+</body>
+</html>`);
+}

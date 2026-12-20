@@ -1,0 +1,7 @@
+{
+  "name": "blasto-cedar-comparison",
+  "private": true,
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "4.16.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "total",
+  "inputs": ["price", "quantity"],
+  "cases": [
+    { "values": [5, 3], "expected": 15, "evidence": "Cart screen showing three $5 tickets" },
+    { "values": [2, 4], "expected": 8, "evidence": "Receipt showing four $2 tickets" }
+  ],
+  "questions": []
+}

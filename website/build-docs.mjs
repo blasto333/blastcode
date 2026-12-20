@@ -7,10 +7,13 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const compiler = join(root, "target/release", process.platform === "win32" ? "blasto.exe" : "blasto");
 const publish = (file, text) => writeFileSync(join(root, "website/public", file), text);
-// Build trusted pages ahead of time. Only the separate greeting runs on request.
+// Compile each page from a reviewed Blasto source before publishing the assets.
 for (const [file, destination] of [
   ["website/home.blasto", "index.html"],
   ["website/cloudflare.blasto", "cloudflare/index.html"],
+  ["website/docs.blasto", "docs/index.html"],
+  ["website/contact.blasto", "contact/index.html"],
+  ["website/missing.blasto", "404.html"],
 ]) {
   const html = execFileSync(compiler, ["run", file], {
     cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 256 * 1024,

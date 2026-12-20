@@ -12,6 +12,8 @@ function add(int $a, int $b): int
 
 ## Import from a checkout
 
+The [experimental branch](https://github.com/blasto333/blasto/tree/experiment/blasto-agreement/experiments/agreements/migrate) also has separate tools to scan a local PHP folder and test a calculation against examples from an existing app. The following commands cover the released CLI.
+
 Blasto 0.5.0 can import a named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
 
 To build the compiler, use Rust 1.88+, Cargo, a native linker and C/C++ build tools. The first build downloads Tree-sitter and its PHP grammar. Run these commands from the repository root.

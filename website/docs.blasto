@@ -1,4 +1,17 @@
-<!doctype html>
+function main(): void {
+    console.log(page());
+}
+
+/// Show a heading while the browser loads the reference.
+function heading(title: string): string {
+    return html.template("        <h1>{{ title }}</h1>");
+}
+
+test(heading("Q&A") === "        <h1>Q&amp;A</h1>");
+
+function page(): string {
+    return [
+        `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -59,9 +72,9 @@
         <a href="/docs/language.md">Raw Markdown</a>
         <button class="button outline" id="copy-doc" disabled>Copy Markdown</button>
       </div>
-      <div id="reference">
-        <h1>Blasto language reference</h1>
-        <p id="loading">Opening the reference…</p>
+      <div id="reference">`,
+        heading("Blasto language reference"),
+        `        <p id="loading">Opening the reference…</p>
         <noscript><a href="/docs/language.md">Read the full reference in Markdown.</a></noscript>
       </div>
     </article>
@@ -73,4 +86,6 @@
     <a href="#">Back to top ↑</a>
   </footer>
 </body>
-</html>
+</html>`
+    ].join("\n");
+}

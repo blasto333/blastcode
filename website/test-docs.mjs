@@ -128,7 +128,29 @@ try {
   const corrected = add("Bread", '["Milk","Tea"]\n');
   assert.equal(corrected, '["Milk","Tea","Bread"]\n');
   assert.ok(asset("docs/cli.md").includes(corrected.trim()));
-  const home = join(root, "website/home.blasto");
+  // build-docs uses the native compiler. Run every page on WASI separately
+  // and compare the entire response, including metadata and script URLs.
+  for (const [name, destination] of [
+    ["home", "index.html"],
+    ["cloudflare", "cloudflare/index.html"],
+    ["docs", "docs/index.html"],
+    ["contact", "contact/index.html"],
+    ["missing", "404.html"],
+  ]) {
+    const page = join(root, "website", name + ".blasto");
+    const module = name + ".wasm";
+    blasto("build", page, "--release", "--target", "wasm32-wasip1", "-o", module);
+    const html = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), module], options);
+    assert.equal(html, asset(destination), "Native and WASI pages must match for " + destination);
+    for (const target of [[], ["--target", "wasm32-wasip1"]]) {
+      assert.equal(JSON.parse(blasto("test", page, ...target, "--json")).ok, true, page);
+    }
+  }
+  assert.ok(asset("docs/index.html").includes('src="/docs/docs.js"'));
+  assert.ok(asset("docs/index.html").includes('id="reference"'));
+  assert.ok(asset("docs/index.html").includes('href="/docs/language.md"'));
+  assert.ok(asset("404.html").includes("<h1>Page not found</h1>"));
+  assert.ok(asset("404.html").includes('href="/">Back to Blasto</a>'));
   assert.ok(asset("index.html").includes("TypeScript-style syntax"));
   assert.ok(asset("index.html").includes(read("examples/hello.blasto").trim()));
   const version = read("Cargo.toml").match(/^version = "([^"]+)"/m)[1];
@@ -143,11 +165,8 @@ try {
     const url = `https://github.com/blasto333/blasto/releases/download/v${release}/${download}`;
     assert.ok(asset("index.html").includes(url) && read("README.md").includes(url), url);
   }
-  blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
-  const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);
-  assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
+  const rendered = asset("index.html");
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
-  assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
   for (const text of ["Blasto vs. Rattle", "https://github.com/anthropics/rattle#overview"]) {
     assert.ok(rendered.includes(text) && read("README.md").includes(text));
   }
@@ -182,14 +201,7 @@ try {
   for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
   }
-  const guide = join(root, "website/cloudflare.blasto");
-  blasto("build", guide, "--release", "--target", "wasm32-wasip1", "-o", "guide.wasm");
-  const guideHtml = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "guide.wasm"], options);
-  assert.equal(guideHtml, asset("cloudflare/index.html"), "Native and WASI Cloudflare guides must match");
-  for (const page of [home, guide]) {
-    assert.deepEqual(JSON.parse(blasto("test", page, "--target", "wasm32-wasip1", "--json")).ok, true);
-  }
-  assert.deepEqual(JSON.parse(blasto("test", guide, "--json")).ok, true);
+  const guideHtml = asset("cloudflare/index.html");
   assert.ok(guideHtml.includes("{{ message }}"));
   assert.ok(guideHtml.includes("&lt;p&gt;Good morning&lt;/p&gt;"));
   const example = guideHtml.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1]

@@ -1,0 +1,73 @@
+interface Ticket {
+    requiredMinutes: u32;
+    paidCents: u32;
+    open: boolean;
+    alreadyCredited: boolean;
+}
+
+interface Plan { close: boolean; creditCents: u32; }
+
+/// Proposed new sales only. Never use this to reprice an imported promise.
+function noticeAtSale(member: boolean): u32 {
+    return member ? 120 : 2880;
+}
+
+/// Decide what to do for one seat using the promise on its ticket.
+function cancel(ticket: Ticket, minutes: u32, studioCancelled: boolean): Plan {
+    if (!ticket.open || ticket.alreadyCredited) {
+        return { close: false, creditCents: 0 };
+    }
+    if (!studioCancelled && minutes < ticket.requiredMinutes) {
+        return { close: false, creditCents: 0 };
+    }
+    return { close: true, creditCents: ticket.paidCents };
+}
+
+/// Every imported 0.1 ticket has the same two-hour promise. Membership is irrelevant.
+function importedCredit(minutes: u32): u32 {
+    const ticket: Ticket = { requiredMinutes: 120, paidCents: 4000, open: true, alreadyCredited: false };
+    const plan = cancel(ticket, minutes, false);
+    return plan.creditCents;
+}
+
+// A non-member from the 0.1 demo gets full credit at exactly two hours.
+test(importedCredit(119) === 0);
+test(importedCredit(120) === 4000);
+
+/// Replay a change of membership under the proposed 48-hour standard terms.
+function afterChange(memberAtSale: boolean, memberNow: boolean, minutes: u32): u32 {
+    const saved = noticeAtSale(memberAtSale);
+    const ticket: Ticket = { requiredMinutes: saved, paidCents: 4000, open: true, alreadyCredited: false };
+    const plan = cancel(ticket, minutes, false);
+    return plan.creditCents;
+}
+
+/// Preview the credit for a former member. This route never changes a ticket.
+@GET("/studio", "credit_cents")
+function preview(minutes: u32): u32 {
+    return afterChange(true, false, minutes);
+}
+
+// Jo joined after buying a standard seat. Lee left after buying as a member.
+test(afterChange(false, true, 180) === 0);
+test(afterChange(true, false, 180) === 4000);
+test(afterChange(false, true, 2879) === 0);
+test(afterChange(false, true, 2880) === 4000);
+test(preview(119) === 0);
+test(preview(120) === 4000);
+
+// A separate hypothetical studio sold 24-hour tickets. These are not 0.1 imports.
+test(cancel({ requiredMinutes: 1440, paidCents: 3500, open: true, alreadyCredited: false }, 1439, false) === { close: false, creditCents: 0 });
+test(cancel({ requiredMinutes: 1440, paidCents: 3500, open: true, alreadyCredited: false }, 1440, false) === { close: true, creditCents: 3500 });
+
+// A class cancellation covers every open seat, even a free seat.
+test(cancel({ requiredMinutes: 2880, paidCents: 4000, open: true, alreadyCredited: false }, 0, true) === { close: true, creditCents: 4000 });
+test(cancel({ requiredMinutes: 2880, paidCents: 0, open: true, alreadyCredited: false }, 0, true) === { close: true, creditCents: 0 });
+test(cancel({ requiredMinutes: 120, paidCents: 4000, open: false, alreadyCredited: false }, 500, true) === { close: false, creditCents: 0 });
+test(cancel({ requiredMinutes: 120, paidCents: 4000, open: true, alreadyCredited: true }, 500, true) === { close: false, creditCents: 0 });
+
+/// Read trusted facts from a local host and return the plan as JSON.
+function main(minutes: u32, requiredMinutes: u32, paidCents: u32, open: boolean, alreadyCredited: boolean, studioCancelled: boolean): void {
+    const ticket: Ticket = { requiredMinutes, paidCents, open, alreadyCredited };
+    console.log(JSON.stringify(cancel(ticket, minutes, studioCancelled)));
+}

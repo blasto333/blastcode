@@ -1,0 +1,22 @@
+policy Shipping
+purpose "Deliver the order as promised. Prefer less carbon, then a lower price."
+
+fact promised_day: int
+fact budget_cents: int
+fact limit_cents: int
+fact fragile: bool
+
+option arrival_day: int
+option price_cents: int
+option insured: bool
+option carbon_g: int
+
+require valid_quote: option.price_cents >= 0 and option.carbon_g >= 0
+require on_time: 0 <= option.arrival_day and option.arrival_day <= fact.promised_day
+require in_budget: option.price_cents <= fact.budget_cents
+require protection: not fact.fragile or option.insured
+
+allow routine: option.price_cents <= fact.budget_cents
+
+prefer climate: minimize option.carbon_g
+prefer cost: minimize option.price_cents

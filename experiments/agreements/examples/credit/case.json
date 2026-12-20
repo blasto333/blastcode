@@ -1,0 +1,14 @@
+{
+  "facts": {
+    "open": true,
+    "already_refunded": false,
+    "notice_minutes": 120,
+    "paid_cents": 4000
+  },
+  "options": {
+    "studio_credit": {"route": "studio", "cents": 4000},
+    "cash_refund": {"route": "cash", "cents": 4000},
+    "partial_credit": {"route": "studio", "cents": 2000},
+    "deny": {"route": "deny", "cents": 0}
+  }
+}

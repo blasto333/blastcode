@@ -1,0 +1,9 @@
+{
+  "facts": {"promised_day": 5, "budget_cents": 1500, "limit_cents": 1000, "fragile": true},
+  "options": {
+    "bike":   {"arrival_day": 5, "price_cents": 950,  "insured": true,  "carbon_g": 20},
+    "van":    {"arrival_day": 4, "price_cents": 800,  "insured": true,  "carbon_g": 470},
+    "rush":   {"arrival_day": 2, "price_cents": 1400, "insured": true,  "carbon_g": 900},
+    "cheap":  {"arrival_day": 6, "price_cents": 450,  "insured": false, "carbon_g": 10}
+  }
+}
