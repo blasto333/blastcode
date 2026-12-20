@@ -1,0 +1,9 @@
+{
+  "run_id": "20261220",
+  "model": "qwen05",
+  "source": "base",
+  "reviewed": "8acf0e5674c82d635351339d765016a85007010bd1ff9665ca988477be12166f",
+  "seed": "42",
+  "edits": "b8df384ebc8a0b9bdde2ca78a40a8cb9618308f04f98b023f94ce337b7b4d35c",
+  "observations": "a172a5d312853c44e934d57f4733ec0c4fb18b02df00c06c053a4182d851fcf6"
+}

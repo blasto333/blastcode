@@ -17,7 +17,11 @@ Only the `blasto333` account can run these jobs. GitHub may show the button to o
 
 Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the WASI runner, the proof or its workflow reach protected `main`.
 
-The summary reports the results of seventeen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and nine deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
+The summary reports the results of nineteen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and ten deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
+
+## Test a coding assistant
+
+[Choose a recipe](../benchmarks/open-model/RECIPES.md) for reading, writing, fixing bugs or training a small model. To check the examples alone, use **Check Blasto reading and file choices** with `controls`. On Mondays it checks the saved answers and 60 more inputs on Linux and WebAssembly. Choose seed `42` to repeat a set of extra inputs on demand. Pick `qwen15` manually to try one model on the runner without an API key. The [adapter recipe](../benchmarks/open-model/compact/ACTIONS.md#compare-writing-before-and-after-training) checks reading and writing on the same questions before and after training.
 
 ## From CI to a reviewed fix
 
@@ -129,6 +133,10 @@ To download the existing programs without a model, run [Export Blasto practice e
 Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Use a model supporting structured JSON. An optional `model_id` selects a different model for one run. Choose 1, 4 or 8 programs and leave **Allow one paid call** off to see how many lessons are left. For a first paid trial choose one, check the box and review the protected environment. A confirmed run allows one request with up to 4,096 output tokens. Input tokens can also cost money. Only merged files count as saved. Finish the current draft before starting the next batch. Check provider terms before generating public training data.
 
 A separate job verifies each helper against independent tests in offline containers. A final job can open a draft containing just the passing training files. Review them before merging. [Export the training set or see each step](../benchmarks/open-model/training-v2/). No models are trained automatically.
+
+## Test how a model handles a project
+
+Use the [project recipes](../benchmarks/open-model/project-tasks/) to test reading, building or repair with TypeScript-style Blasto. The scorer accepts only new collections using schema 2. Earlier results remain in the archive. Run **Collect Blasto project answers** first. Try `direct` to give the model the right source file. Use `all` to compare looking it up by filename, saved map or live map. The report separates mentioning the name, selecting the file and solving the task. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Keep the same seed for every comparison. Seed 0 uses the fixed inputs. Seeds 1–999999 add eight cases to each build and repair task. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
 
 ## Windows signing is separate
 

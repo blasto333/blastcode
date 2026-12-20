@@ -96,6 +96,12 @@ For your own project, replace `examples/shopping` with its folder. Tell your age
 
 The snapshot contains relative paths, names, signatures, record fields, routes, calls and test locations. It excludes code bodies, notes, comments and test answers. Review these names before sharing. A revision tracks the exact source bytes, including line endings. The checksum detects accidental edits. Neither proves who made the file. Only an intact generated map can be refreshed. Move a hand-edited file first. Choose a smaller folder if the export exceeds 1 MiB or one file has more than 512 functions.
 
+## Help an assistant pick a file
+
+Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
+
+The [file lookup experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
+
 ## Add a project rule
 
 The map can also show a short note you maintain. Try the shopping example.

@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "read",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "smol036",
+  "model": "smol036",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "5e540b6eeb83649df580a259f15fd7af7b1ff327bd97475f63288b8a000468e5",
+          "elapsed_ms": 924,
+          "text": "The file needed for this request is main.blasto.\n\nThe helper that decides whether the playbill lists a break is the `break_detector` helper.\n\nThe current program prints the following lines for the play Night Bus with a running time of 90 minutes:\n\n```\nPlay Night",
+          "finish": "length",
+          "prompt_tokens": 79,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "28d1293eb330e91a6ca059281ed910398059ff7c80db85025a4c20979bcd0b2f",
+          "elapsed_ms": 1240,
+          "text": "The file needed for this request is `main.blasto`.\n\nThe helper that decides whether the playbill lists a break is `fn intermission(minutes: u32) -> str`.\n\nThe lines the current program prints for the play Night Bus with a running time of 90 minutes are",
+          "finish": "length",
+          "prompt_tokens": 94,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 15,
+      "turns": [
+        {
+          "request": "28d1293eb330e91a6ca059281ed910398059ff7c80db85025a4c20979bcd0b2f",
+          "elapsed_ms": 769,
+          "text": "The file needed for this request is `main.blasto`.\n\nThe helper that decides whether the playbill lists a break is `fn intermission(minutes: u32) -> str`.\n\nThe lines the current program prints for the play Night Bus with a running time of 90 minutes are",
+          "finish": "length",
+          "prompt_tokens": 94,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "1271a457ed070b4c503fd4d4380570048c207aa26102f34b21c7cd14a0750e5b",
+          "elapsed_ms": 1070,
+          "text": "The files needed for this request are:\n\narchive.blasto\nmain.blasto\nsponsors.blasto\ntiming.blasto\n\nThe helper that calculates the time spent in pauses alone is:\n\nmain.blasto",
+          "finish": "stop",
+          "prompt_tokens": 99,
+          "completion_tokens": 53
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "8505d6191d31bbfe06caff037e553d906856431a8887db815c19f2f34f391ffa",
+          "elapsed_ms": 1289,
+          "text": "The required files are:\n\narchive.blasto\nmain.blasto\nsponsors.blasto\ntiming.blasto\n\nThe helper functions to calculate the time spent in pauses alone are:\n\nfn audio_file(title: str, preview: bool) -> str {\n    \"",
+          "finish": "length",
+          "prompt_tokens": 265,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 12,
+      "turns": [
+        {
+          "request": "8505d6191d31bbfe06caff037e553d906856431a8887db815c19f2f34f391ffa",
+          "elapsed_ms": 992,
+          "text": "Here is the code that calculates the time spent in pauses alone:\n\n```rust\nuse std::fs::File;\nuse std::io::{BufRead, Write};\nuse std::io::{BufReader, Write};\nuse std::time::Duration;\n\nfn main()",
+          "finish": "length",
+          "prompt_tokens": 265,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 2,
+      "turns": [
+        {
+          "request": "e91d784fd18d995f6aa2c6bddcc3bd02e044c4bf83a246c432c21f5c3de53ee8",
+          "elapsed_ms": 1279,
+          "text": "The program that advises passengers changing trains is called \"Blasto\". The file it advises is \"arrivals.blasto\". The helper that calculates walking time between platforms is called \"walk_time\". The program calculates walking time between platforms is called \"walk_time\". The program advises passengers changing trains is called \"",
+          "finish": "length",
+          "prompt_tokens": 167,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "1c62044abfd626d2551a739510e110e3d2bef0fab91461291a8e9d8382d3f7ab",
+          "elapsed_ms": 2446,
+          "text": "The program that advises passengers changing trains is called \"announcements.blasto\".\n\nThe file needed for this request is \"arrivals.blasto\".\n\nThe helper that calculates walking time between platforms is called \"fn revised_minute\".\n\nThe program that prints the exact lines for arrival platform ",
+          "finish": "length",
+          "prompt_tokens": 663,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "1c62044abfd626d2551a739510e110e3d2bef0fab91461291a8e9d8382d3f7ab",
+          "elapsed_ms": 1232,
+          "text": "The program that advises passengers changing trains is called \"announcements.blasto\".\n\nThe file needed for this request is \"announcements.blasto\".\n\nThe helper that calculates walking time between platforms is called \"fn line_name(route: str) -> str\".\n\nThe program that",
+          "finish": "length",
+          "prompt_tokens": 663,
+          "completion_tokens": 64
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1058 @@
+[
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "honey-stall",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "balloon-count",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Blow more\n"
+        ],
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Blow more\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Blow more\n"
+        ],
+        [
+          0,
+          "Ready\n"
+        ],
+        [
+          0,
+          "Blow more\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "radio-dial",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "paper-chain",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "sound-effect",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "lift-status",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "score-slip",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "B+R\n8\n"
+        ],
+        [
+          0,
+          "A+B+C\n0\n"
+        ],
+        [
+          0,
+          "Owls\n16\n"
+        ],
+        [
+          0,
+          "1++2\n50\n"
+        ],
+        [
+          0,
+          "X + Y\n7\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "B+R\n8\n"
+        ],
+        [
+          0,
+          "A+B+C\n0\n"
+        ],
+        [
+          0,
+          "Owls\n16\n"
+        ],
+        [
+          0,
+          "1++2\n50\n"
+        ],
+        [
+          0,
+          "X + Y\n7\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "beach-flag",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "25\n"
+        ],
+        [
+          0,
+          "Open\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ],
+        [
+          0,
+          "3\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "25\n"
+        ],
+        [
+          0,
+          "Open\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ],
+        [
+          0,
+          "3\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "pet-sitting",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "audition-pass",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": false,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "0\n5\n"
+        ],
+        [
+          0,
+          "2\n3\n"
+        ],
+        [
+          0,
+          "3\n2\n"
+        ],
+        [
+          0,
+          "5\n0\n"
+        ],
+        [
+          0,
+          "1\n4\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "0\n5\n"
+        ],
+        [
+          0,
+          "2\n3\n"
+        ],
+        [
+          0,
+          "3\n2\n"
+        ],
+        [
+          0,
+          "5\n0\n"
+        ],
+        [
+          0,
+          "1\n4\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "public",
+    "id": "piano-streak",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Days \n0\n\nMinutes \n0\n"
+        ],
+        [
+          0,
+          "Days \n1\n\nMinutes \n2\n"
+        ],
+        [
+          0,
+          "Days \n2\n\nMinutes \n4\n"
+        ],
+        [
+          0,
+          "Days \n5\n\nMinutes \n10\n"
+        ],
+        [
+          0,
+          "Days \n9\n\nMinutes \n18\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Days \n0\n\nMinutes \n0\n"
+        ],
+        [
+          0,
+          "Days \n1\n\nMinutes \n2\n"
+        ],
+        [
+          0,
+          "Days \n2\n\nMinutes \n4\n"
+        ],
+        [
+          0,
+          "Days \n5\n\nMinutes \n10\n"
+        ],
+        [
+          0,
+          "Days \n9\n\nMinutes \n18\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "honey-stall",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "clover #24\n"
+        ],
+        [
+          0,
+          "orange blossom #0\n"
+        ],
+        [
+          0,
+          "Mint #8\n"
+        ],
+        [
+          0,
+          "WILD #80\n"
+        ],
+        [
+          0,
+          "Mix-2 #40\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "clover #24\n"
+        ],
+        [
+          0,
+          "orange blossom #0\n"
+        ],
+        [
+          0,
+          "Mint #8\n"
+        ],
+        [
+          0,
+          "WILD #80\n"
+        ],
+        [
+          0,
+          "Mix-2 #40\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "balloon-count",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "radio-dial",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "paper-chain",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": false,
+      "names": false,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "4 #4\n"
+        ],
+        [
+          0,
+          "3 #0\n"
+        ],
+        [
+          0,
+          "0 #1\n"
+        ],
+        [
+          0,
+          "0 #0\n"
+        ],
+        [
+          0,
+          "10 #8\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "4 #4\n"
+        ],
+        [
+          0,
+          "3 #0\n"
+        ],
+        [
+          0,
+          "0 #1\n"
+        ],
+        [
+          0,
+          "0 #0\n"
+        ],
+        [
+          0,
+          "10 #8\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "sound-effect",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "lift-status",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "3\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "0\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "7\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "3\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "0\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "7\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "score-slip",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "B+R[8\n"
+        ],
+        [
+          0,
+          "A+B+C[0\n"
+        ],
+        [
+          0,
+          "Owls[16\n"
+        ],
+        [
+          0,
+          "1++2[50\n"
+        ],
+        [
+          0,
+          "X + Y[7\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "B+R[8\n"
+        ],
+        [
+          0,
+          "A+B+C[0\n"
+        ],
+        [
+          0,
+          "Owls[16\n"
+        ],
+        [
+          0,
+          "1++2[50\n"
+        ],
+        [
+          0,
+          "X + Y[7\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "beach-flag",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "25 mph\n"
+        ],
+        [
+          0,
+          "Open\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ],
+        [
+          0,
+          "3 mph\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "25 mph\n"
+        ],
+        [
+          0,
+          "Open\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ],
+        [
+          0,
+          "3 mph\n"
+        ],
+        [
+          0,
+          "Closed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "pet-sitting",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "audition-pass",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Junior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ],
+        [
+          0,
+          "Senior\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": false,
+      "names": false,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ]
+      ],
+      "wasi": [
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ],
+        [
+          2,
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen05",
+    "arm": "compact",
+    "id": "piano-streak",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 2,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Days 0\nMinutes 0\n"
+        ],
+        [
+          0,
+          "Days 1\nMinutes 2\n"
+        ],
+        [
+          0,
+          "Days 2\nMinutes 4\n"
+        ],
+        [
+          0,
+          "Days 5\nMinutes 10\n"
+        ],
+        [
+          0,
+          "Days 9\nMinutes 18\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Days 0\nMinutes 0\n"
+        ],
+        [
+          0,
+          "Days 1\nMinutes 2\n"
+        ],
+        [
+          0,
+          "Days 2\nMinutes 4\n"
+        ],
+        [
+          0,
+          "Days 5\nMinutes 10\n"
+        ],
+        [
+          0,
+          "Days 9\nMinutes 18\n"
+        ]
+      ]
+    }
+  }
+]

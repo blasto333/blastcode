@@ -1,0 +1,673 @@
+{
+  "checksum": "7595cd6391eda62d",
+  "files": 12,
+  "generated_by": "blasto map --save",
+  "matches": [
+    {
+      "file": "announcements.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "line_name",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "function line_name(route: string): string"
+    },
+    {
+      "file": "announcements.blasto",
+      "kind": "function",
+      "line": 19,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "line_name"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(route: string, destination: string, express: boolean): void"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "revised_minute",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7
+        ]
+      },
+      "signature": "function revised_minute(due: u32, delay: u32): u32"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 9,
+      "name": "clock_pad",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          13,
+          14
+        ]
+      },
+      "signature": "function clock_pad(value: u32): string"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "revised_minute",
+          "clock_pad"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(origin: string, due: u32, delay: u32): void"
+    },
+    {
+      "file": "bicycles.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "cycle_hooks",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13,
+          14
+        ]
+      },
+      "signature": "function cycle_hooks(cars: u32): u32"
+    },
+    {
+      "file": "bicycles.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "cycle_hooks"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(cars: u32, booked: u32, waiting: u32): void"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "car_number",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11
+        ]
+      },
+      "signature": "function car_number(seat: u32): u32"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "row_number",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13,
+          14
+        ]
+      },
+      "signature": "function row_number(seat: u32): u32"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "car_number",
+          "row_number"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(seat: u32): void"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "pairs",
+      "related": {
+        "callers": [
+          "cart_price",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7,
+          8,
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "function pairs(coffees: u32, buns: u32): u32"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 10,
+      "name": "cart_price",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "pairs"
+        ],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "function cart_price(coffees: u32, buns: u32): u32"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 19,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "pairs",
+          "cart_price"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(coffees: u32, buns: u32): void"
+    },
+    {
+      "file": "departures.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "next_local",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "signature": "function next_local(minute: u32): u32"
+    },
+    {
+      "file": "departures.blasto",
+      "kind": "function",
+      "line": 18,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "next_local"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(minute: u32): void"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "gates_needed",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "function gates_needed(queue: u32): u32"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 12,
+      "name": "staff_gates",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          17,
+          18
+        ]
+      },
+      "signature": "function staff_gates(needed: u32, staff: u32): u32"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "gates_needed",
+          "staff_gates"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(queue: u32, staff: u32): void"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "billable_hours",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "function billable_hours(minutes: u32): u32"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 11,
+      "name": "daily_charge",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          17,
+          18
+        ]
+      },
+      "signature": "function daily_charge(hours: u32, large: boolean): u32"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "billable_hours",
+          "daily_charge"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(minutes: u32, large: boolean): void"
+    },
+    {
+      "file": "lost-property.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "storage_bin",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      "signature": "function storage_bin(item: string): string"
+    },
+    {
+      "file": "lost-property.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "storage_bin"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(found: string): void"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "riders_on_bus",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11
+        ]
+      },
+      "signature": "function riders_on_bus(waiting: u32): u32"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "standing_riders",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13
+        ]
+      },
+      "signature": "function standing_riders(boarded: u32): u32"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 15,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "riders_on_bus",
+          "standing_riders"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(riders: u32): void"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "single_fare",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          16,
+          17
+        ]
+      },
+      "signature": "function single_fare(child: boolean): u32"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "fare_choice",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          18,
+          19,
+          20
+        ]
+      },
+      "signature": "function fare_choice(rides: u32): string"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 22,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "single_fare",
+          "fare_choice"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(rides: u32, child: boolean, credit: u32): void"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "valid_platform",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "function valid_platform(number: u32): boolean"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 12,
+      "name": "platform_gaps",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          20,
+          21,
+          22
+        ]
+      },
+      "signature": "function platform_gaps(arrival: u32, departure: u32): u32"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 25,
+      "name": "directions",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          35,
+          36,
+          37
+        ]
+      },
+      "signature": "function directions(arrival: u32, departure: u32): string"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 40,
+      "name": "crossing_minutes",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function crossing_minutes(gaps: u32): u32"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 45,
+      "name": "boarding_minutes",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          49,
+          50
+        ]
+      },
+      "signature": "function boarding_minutes(suitcase: boolean): u32"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 53,
+      "name": "time_margin",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          57,
+          58
+        ]
+      },
+      "signature": "function time_margin(wait: u32, needed: u32): u32"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 60,
+      "name": "timing_label",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          70,
+          71
+        ]
+      },
+      "signature": "function timing_label(wait: u32, needed: u32): string"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 74,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "valid_platform",
+          "platform_gaps",
+          "crossing_minutes",
+          "boarding_minutes",
+          "directions",
+          "time_margin",
+          "timing_label"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(arrival: u32, departure: u32, wait: u32, suitcase: boolean): void"
+    }
+  ],
+  "ok": true,
+  "revision": "eb45544e9cdb954d",
+  "schema": "blasto.map.v1",
+  "skipped": []
+}

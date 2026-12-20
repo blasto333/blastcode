@@ -1,0 +1,31 @@
+/// The desk sorts found items into bins before closing.
+function storage_bin(item: string): string {
+    const name = item.trim().toLowerCase();
+    let bin = "General";
+    if (name === "phone" || name === "wallet") {
+        bin = "Safe";
+    } else if (name === "coat" || name === "hat") {
+        bin = "Clothing";
+    } else if (name === "umbrella") {
+        bin = "Stand";
+    }
+    return bin;
+}
+
+test(storage_bin(" Photo ") === "General");
+test(storage_bin("WALLET") === "Safe");
+test(storage_bin("Hat") === "Clothing");
+test(storage_bin("umbrella") === "Stand");
+
+function main(found: string): void {
+    const items: string[] = found.split(",");
+    let count: u32 = 0;
+    for (const entry of items) {
+        const item = entry.trim();
+        if (item !== "") {
+            console.log(`${item} goes to ${storage_bin(item)}`);
+            count = count + 1;
+        }
+    }
+    console.log(`Items sorted ${count}`);
+}

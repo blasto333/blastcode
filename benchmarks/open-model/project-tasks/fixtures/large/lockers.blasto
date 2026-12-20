@@ -1,0 +1,28 @@
+/// Charge for each hour started, up to the daily cap.
+function billable_hours(minutes: u32): u32 {
+    const whole = minutes / 60;
+    return minutes % 60 > 0 ? whole + 1 : whole;
+}
+
+test(billable_hours(0) === 0);
+test(billable_hours(60) === 1);
+test(billable_hours(61) === 2);
+
+function daily_charge(hours: u32, large: boolean): u32 {
+    const rate = large ? 3 : 2;
+    const charged = hours > 4 ? 4 : hours;
+    return charged * rate;
+}
+
+test(daily_charge(2, true) === 6);
+test(daily_charge(7, false) === 8);
+
+function main(minutes: u32, large: boolean): void {
+    if (minutes > 1440) {
+        console.log("Ask the desk about overnight storage");
+    } else {
+        const hours = billable_hours(minutes);
+        console.log(`Hours started ${hours}`);
+        console.log(`Pay $${daily_charge(hours, large)}`);
+    }
+}

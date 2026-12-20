@@ -1,0 +1,585 @@
+[
+  {
+    "id": "honey-stall",
+    "task": "Give main these inputs in order, flavor (str), jars (u32). Print the honey flavor in uppercase on line one. Each jar weighs 8 ounces. On line two print the total weight followed by \" oz\".",
+    "names": [
+      "flavor",
+      "jars"
+    ],
+    "params": [
+      "str",
+      "u32"
+    ],
+    "source": "fn main(flavor: str, jars: u32) {\n    print(text.upper(flavor));\n    print(jars * 8, \" oz\")\n}\n",
+    "cases": [
+      [
+        [
+          "clover",
+          "3"
+        ],
+        "CLOVER\n24 oz"
+      ],
+      [
+        [
+          "orange blossom",
+          "0"
+        ],
+        "ORANGE BLOSSOM\n0 oz"
+      ],
+      [
+        [
+          "Mint",
+          "1"
+        ],
+        "MINT\n8 oz"
+      ],
+      [
+        [
+          "WILD",
+          "10"
+        ],
+        "WILD\n80 oz"
+      ],
+      [
+        [
+          "Mix-2",
+          "5"
+        ],
+        "MIX-2\n40 oz"
+      ]
+    ]
+  },
+  {
+    "id": "balloon-count",
+    "task": "Give main these inputs in order, inflated (u32), popped (u32). The number of balloons that popped never exceeds the number inflated. Print the number left on line one. On line two print \"Ready\" if at least 12 are left or \"Blow more\" otherwise.",
+    "names": [
+      "inflated",
+      "popped"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(inflated: u32, popped: u32) {\n    let left = inflated - popped;\n    print(left);\n    print(if left >= 12 { \"Ready\" } else { \"Blow more\" })\n}\n",
+    "cases": [
+      [
+        [
+          "20",
+          "8"
+        ],
+        "12\nReady"
+      ],
+      [
+        [
+          "13",
+          "2"
+        ],
+        "11\nBlow more"
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0\nBlow more"
+      ],
+      [
+        [
+          "17",
+          "0"
+        ],
+        "17\nReady"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "0\nBlow more"
+      ]
+    ]
+  },
+  {
+    "id": "radio-dial",
+    "task": "Give main one input, station (str). Remove spaces at both ends of the station name. On line one print the cleaned name in parentheses. On line two print its character count, including spaces inside the name and excluding the parentheses.",
+    "names": [
+      "station"
+    ],
+    "params": [
+      "str"
+    ],
+    "source": "fn main(station: str) {\n    let clean = text.trim(station);\n    print(\"(\", clean, \")\");\n    print(text.chars(clean))\n}\n",
+    "cases": [
+      [
+        [
+          "  WKZ "
+        ],
+        "(WKZ)\n3"
+      ],
+      [
+        [
+          "Mix 9"
+        ],
+        "(Mix 9)\n5"
+      ],
+      [
+        [
+          " Jazz  FM "
+        ],
+        "(Jazz  FM)\n8"
+      ],
+      [
+        [
+          "  "
+        ],
+        "()\n0"
+      ],
+      [
+        [
+          "7"
+        ],
+        "(7)\n1"
+      ]
+    ]
+  },
+  {
+    "id": "paper-chain",
+    "task": "Give main these inputs in order, red (u32), blue (u32). A paper chain uses all the red and blue links. On line one print \"Links \" followed by the total. On line two print \"Balanced\" when both colors have the same count or \"Mixed\" otherwise.",
+    "names": [
+      "red",
+      "blue"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn main(red: u32, blue: u32) {\n    print(\"Links \", red + blue);\n    print(if red == blue { \"Balanced\" } else { \"Mixed\" })\n}\n",
+    "cases": [
+      [
+        [
+          "4",
+          "4"
+        ],
+        "Links 8\nBalanced"
+      ],
+      [
+        [
+          "3",
+          "0"
+        ],
+        "Links 3\nMixed"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "Links 1\nMixed"
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        "Links 0\nBalanced"
+      ],
+      [
+        [
+          "10",
+          "8"
+        ],
+        "Links 18\nMixed"
+      ]
+    ]
+  },
+  {
+    "id": "sound-effect",
+    "task": "Give main these inputs in order, sound (str), times (i64). Use a nonnegative repetition count. On line one print the sound once in lowercase. On line two print the original sound repeated the requested number of times without spaces, followed by a single exclamation mark.",
+    "names": [
+      "sound",
+      "times"
+    ],
+    "params": [
+      "str",
+      "i64"
+    ],
+    "source": "fn main(sound: str, times: i64) {\n    print(text.lower(sound));\n    print(text.repeat(sound, times), \"!\")\n}\n",
+    "cases": [
+      [
+        [
+          "Ha",
+          "3"
+        ],
+        "ha\nHaHaHa!"
+      ],
+      [
+        [
+          "POP",
+          "1"
+        ],
+        "pop\nPOP!"
+      ],
+      [
+        [
+          "Ping",
+          "0"
+        ],
+        "ping\n!"
+      ],
+      [
+        [
+          "O",
+          "4"
+        ],
+        "o\nOOOO!"
+      ],
+      [
+        [
+          "tick-",
+          "2"
+        ],
+        "tick-\ntick-tick-!"
+      ]
+    ]
+  },
+  {
+    "id": "lift-status",
+    "task": "Give main these inputs in order, floor (i32), change (i32). A lift moves by the signed number of floors in change. Print its final floor on line one. On line two print \"Basement\" for a negative final floor or \"Lobby or higher\" otherwise.",
+    "names": [
+      "floor",
+      "change"
+    ],
+    "params": [
+      "i32",
+      "i32"
+    ],
+    "source": "fn main(floor: i32, change: i32) {\n    let finish = floor + change;\n    print(finish);\n    print(if finish < 0 { \"Basement\" } else { \"Lobby or higher\" })\n}\n",
+    "cases": [
+      [
+        [
+          "3",
+          "-4"
+        ],
+        "-1\nBasement"
+      ],
+      [
+        [
+          "-2",
+          "2"
+        ],
+        "0\nLobby or higher"
+      ],
+      [
+        [
+          "0",
+          "5"
+        ],
+        "5\nLobby or higher"
+      ],
+      [
+        [
+          "-3",
+          "0"
+        ],
+        "-3\nBasement"
+      ],
+      [
+        [
+          "7",
+          "-1"
+        ],
+        "6\nLobby or higher"
+      ]
+    ]
+  },
+  {
+    "id": "score-slip",
+    "task": "Give main these inputs in order, team (str), points (u32). Print the team name with every slash replaced by a plus sign on line one. On line two print the points in square brackets with no spaces inside.",
+    "names": [
+      "team",
+      "points"
+    ],
+    "params": [
+      "str",
+      "u32"
+    ],
+    "source": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"));\n    print(\"[\", points, \"]\")\n}\n",
+    "cases": [
+      [
+        [
+          "B/R",
+          "8"
+        ],
+        "B+R\n[8]"
+      ],
+      [
+        [
+          "A/B/C",
+          "0"
+        ],
+        "A+B+C\n[0]"
+      ],
+      [
+        [
+          "Owls",
+          "16"
+        ],
+        "Owls\n[16]"
+      ],
+      [
+        [
+          "1//2",
+          "50"
+        ],
+        "1++2\n[50]"
+      ],
+      [
+        [
+          "X / Y",
+          "7"
+        ],
+        "X + Y\n[7]"
+      ]
+    ]
+  },
+  {
+    "id": "beach-flag",
+    "task": "Give main these inputs in order, wind (u32), thunder (bool). Print the wind speed followed by \" mph\" on line one. Print \"Closed\" on line two if there is thunder or the wind speed is above 25. Otherwise print \"Open\".",
+    "names": [
+      "wind",
+      "thunder"
+    ],
+    "params": [
+      "u32",
+      "bool"
+    ],
+    "source": "fn main(wind: u32, thunder: bool) {\n    print(wind, \" mph\");\n    print(if thunder || wind > 25 { \"Closed\" } else { \"Open\" })\n}\n",
+    "cases": [
+      [
+        [
+          "25",
+          "false"
+        ],
+        "25 mph\nOpen"
+      ],
+      [
+        [
+          "26",
+          "false"
+        ],
+        "26 mph\nClosed"
+      ],
+      [
+        [
+          "0",
+          "true"
+        ],
+        "0 mph\nClosed"
+      ],
+      [
+        [
+          "3",
+          "false"
+        ],
+        "3 mph\nOpen"
+      ],
+      [
+        [
+          "40",
+          "true"
+        ],
+        "40 mph\nClosed"
+      ]
+    ]
+  },
+  {
+    "id": "pet-sitting",
+    "task": "Give main these inputs in order, visits (u32), tip (u32). Write and call a helper that calculates the fee for all visits at 9 dollars per visit. On line one print the fee before the tip. On line two print the fee plus the tip. Both lines show only the number.",
+    "names": [
+      "visits",
+      "tip"
+    ],
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "fn fee(count: u32) -> u32 {\n    count * 9\n}\n\nfn main(visits: u32, tip: u32) {\n    let base = fee(visits);\n    print(base);\n    print(base + tip)\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "5"
+        ],
+        "9\n14"
+      ],
+      [
+        [
+          "3",
+          "0"
+        ],
+        "27\n27"
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0\n0"
+      ],
+      [
+        [
+          "2",
+          "2"
+        ],
+        "18\n20"
+      ],
+      [
+        [
+          "10",
+          "15"
+        ],
+        "90\n105"
+      ]
+    ],
+    "requires": "helper"
+  },
+  {
+    "id": "audition-pass",
+    "task": "Give main these inputs in order, role (str), age (u32). Write and call a helper that returns \"Junior\" for ages under 16 and \"Senior\" for all other ages. Print the age group on line one. On line two print \"Role \" followed by the role as supplied.",
+    "names": [
+      "role",
+      "age"
+    ],
+    "params": [
+      "str",
+      "u32"
+    ],
+    "source": "fn group(years: u32) -> str {\n    if years < 16 { \"Junior\" } else { \"Senior\" }\n}\n\nfn main(role: str, age: u32) {\n    print(group(age));\n    print(\"Role \", role)\n}\n",
+    "cases": [
+      [
+        [
+          "Lead",
+          "15"
+        ],
+        "Junior\nRole Lead"
+      ],
+      [
+        [
+          "Villain",
+          "16"
+        ],
+        "Senior\nRole Villain"
+      ],
+      [
+        [
+          "Dancer",
+          "7"
+        ],
+        "Junior\nRole Dancer"
+      ],
+      [
+        [
+          "Singer",
+          "30"
+        ],
+        "Senior\nRole Singer"
+      ],
+      [
+        [
+          "Stage hand",
+          "17"
+        ],
+        "Senior\nRole Stage hand"
+      ]
+    ],
+    "requires": "helper"
+  },
+  {
+    "id": "rain-gauge",
+    "task": "Give main one input, limit (u32). Five daily readings are 2, 0, 8, 3 and 8. Use a loop over these readings to count how many are strictly above the limit. Print the count on line one and the number of remaining readings on line two.",
+    "names": [
+      "limit"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(limit: u32) {\n    let readings = [2, 0, 8, 3, 8];\n    let mut high = 0;\n    for value in readings {\n        if value > limit {\n            high = high + 1;\n        }\n    }\n    print(high);\n    print(5 - high)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "4\n1"
+      ],
+      [
+        [
+          "2"
+        ],
+        "3\n2"
+      ],
+      [
+        [
+          "3"
+        ],
+        "2\n3"
+      ],
+      [
+        [
+          "8"
+        ],
+        "0\n5"
+      ],
+      [
+        [
+          "1"
+        ],
+        "4\n1"
+      ]
+    ],
+    "requires": "loop"
+  },
+  {
+    "id": "piano-streak",
+    "task": "Give main one input, days (u32). A student practices for 2 minutes on day one, 4 on day two and 2 more each following day. Use a loop to add up the minutes for all days. On line one print \"Days \" followed by the day count. On line two print \"Minutes \" followed by the total. Zero days means zero minutes.",
+    "names": [
+      "days"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "fn main(days: u32) {\n    let mut total = 0;\n    for day in 0..days {\n        total = total + (day + 1) * 2;\n    }\n    print(\"Days \", days);\n    print(\"Minutes \", total)\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Days 0\nMinutes 0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Days 1\nMinutes 2"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Days 2\nMinutes 6"
+      ],
+      [
+        [
+          "5"
+        ],
+        "Days 5\nMinutes 30"
+      ],
+      [
+        [
+          "9"
+        ],
+        "Days 9\nMinutes 90"
+      ]
+    ],
+    "requires": "loop"
+  }
+]

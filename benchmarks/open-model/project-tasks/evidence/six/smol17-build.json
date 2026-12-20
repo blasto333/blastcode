@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "smol17",
+  "model": "smol17",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 6677,
+          "text": "```blasto\nfn main(town: str, wind: u32, rain: u32) {\n    print(town);\n    print(if rain >= 60 { \"Pack a coat\" } else { \"Go walking\" });\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 542,
+          "completion_tokens": 58
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 6261,
+          "text": "```blasto\nfn main(name: str, reading: u32, writing: u32, speaking: u32, attended: u32) {\n    let mean = (reading + writing + speaking) / 3;\n    let low = reading.min(writing.min(speaking));\n    let group = if attended < 6 { \"Makeup\" } else if mean < 40 { \"Review\" } else { \"Advanced\" };\n    print(name, \" \", mean, \" \", low, \" \", group);\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 602,
+          "completion_tokens": 122
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 13885,
+          "text": "```blasto\nfn main(cards: u32, mugs: u32, bags: u32, member: bool) {\n    let cost_cards = cards * 3;\n    let cost_mugs = mugs * 6;\n    let cost_bags = bags * 9;\n    let cost_total = cost_cards + cost_mugs + cost_bags;\n    let cost_discount = cost_total * 0.10;\n    let cost_discount_total = cost_discount + cost_total;\n    let cost_due = cost_discount_total;\n    let cost_items = cost_total - cost_discount;\n    let cost_missing = cost_total - cost_items;\n    let cost_top = if cost_items > 0 { \"Cards\" } else { \"None\" };\n    print(format!(\"Items {}\", cost_items));\n    print(format!(\"Missing {}\", cost_missing));\n    print(format!(\"Discount {}\", cost_discount));\n    print(format!(\"Due {}\", cost_due));\n    print(format!(\"Top {}\", cost_top));\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 729,
+          "completion_tokens": 265
+        }
+      ]
+    }
+  ]
+}

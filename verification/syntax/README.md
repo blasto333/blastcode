@@ -10,6 +10,8 @@ Each accepted program must print the same answer on native Linux and WebAssembly
 
 The development compiler makes a clean break from 0.4.0. Keep the `.blasto` extension. Write `function`, spell out `string` and `boolean`, put the result after a colon, and use `return` for values. Use `const` for fixed bindings and `let` for changing values. Print with `console.log`. Use an interface to describe an object. Read the [syntax guide](../../docs/language/syntax.md) for complete examples. The old forms are rejection cases. A file has no switch to opt into an earlier grammar.
 
+The [JSON size check](../../docs/language/syntax.md#check-the-list-size) adds an optional `else (const tooBig)` after a guarded `JSON.parse`. A plain `else` still covers either failure. The [decoder checks](../../tests/decode.mjs) run on native, WASI and browser builds.
+
 ## Run the checks
 
 From the repository root, use Rust 1.88 or later, a native linker, Python 3 and Node.js 22 or later. Node hosts the WASI checks.

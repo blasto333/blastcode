@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "repair",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "smol17",
+  "model": "smol17",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "d851c928234816e0b0836feb84b900273c0c3caaaf902e0a71935d331fad0cc9",
+          "elapsed_ms": 911,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 79,
+          "completion_tokens": 5
+        },
+        {
+          "request": "1487293a50ba2c9f470afbf4dfbb4e9d20c79b803c83a542c6f3ff4c39650d7b",
+          "elapsed_ms": 7017,
+          "text": "File main.blasto\nfn intermission(minutes: u32) -> str !pure {\n    if minutes > 90 { \"With a break\" } else { \"No break\" }\n}\n\ntest intermission(60) == \"No break\"\ntest intermission(105) == \"With a break\"\n\nfn main(title: str, minutes: u32) {\n    let name = text.trim(title);\n    let message = intermission(minutes);\n    print(name, \" (\", minutes, \" min)\");\n    print(message)\n}",
+          "finish": "stop",
+          "prompt_tokens": 234,
+          "completion_tokens": 130
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 2,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 1296,
+          "text": "main.blasto\nfn intermission(minutes: u32) -> str !pure",
+          "finish": "stop",
+          "prompt_tokens": 94,
+          "completion_tokens": 20
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 11,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 689,
+          "text": "main.blasto\nfn intermission(minutes: u32) -> str !pure",
+          "finish": "stop",
+          "prompt_tokens": 94,
+          "completion_tokens": 20
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "11b7acb7062043dcdf00f026a59e1e458b9a4dbd5d90158d3c52c623517f9518",
+          "elapsed_ms": 853,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 110,
+          "completion_tokens": 5
+        },
+        {
+          "request": "bb048e56a433c38d197a5af3560be154be81d3a9942410074c7f2d060e237552",
+          "elapsed_ms": 2616,
+          "text": "main(\"The River\", true, true)",
+          "finish": "stop",
+          "prompt_tokens": 292,
+          "completion_tokens": 10
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 3894,
+          "text": "episodes.blasto | fn episode_title(title: str) -> str !pure | fn episode_length(title: str) -> u32 !pure | fn episode_pause(title: str) -> u32 !pure\n\nAvailable functions\nfn episode_title(title: str",
+          "finish": "length",
+          "prompt_tokens": 276,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 4,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 559,
+          "text": "The file needed for this request is \"audio_file.mp3\".",
+          "finish": "stop",
+          "prompt_tokens": 276,
+          "completion_tokens": 16
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "5b5fe0e18d69beeb428461f1b6e1eea730e261980eed1e437c51c9ff7e8088ca",
+          "elapsed_ms": 1739,
+          "text": "The file needed for this request is \"transfers.blasto\".",
+          "finish": "stop",
+          "prompt_tokens": 180,
+          "completion_tokens": 16
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 7159,
+          "text": "The available files are:\n\n- announcements.blasto: This file contains the announcements made by the train station staff.\n- departures.blasto: This file contains the information about the departure times of trains.\n- entrants.blasto: This file contains the information about the number of passengers entering",
+          "finish": "length",
+          "prompt_tokens": 676,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 2789,
+          "text": "The available files are:\n\n- announcements.blasto: This file contains the announcements made by the train station staff.\n- departures.blasto: This file contains the information about the departure times of trains.\n- entrants.blasto: This file contains the information about the number of passengers entering",
+          "finish": "length",
+          "prompt_tokens": 676,
+          "completion_tokens": 64
+        }
+      ]
+    }
+  ]
+}

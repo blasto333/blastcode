@@ -1,0 +1,29 @@
+/// One replacement bus holds 24 seated and 8 standing riders.
+function riders_on_bus(waiting: u32): u32 {
+    return waiting >= 32 ? 32 : waiting;
+}
+
+function standing_riders(boarded: u32): u32 {
+    return boarded > 24 ? boarded - 24 : 0;
+}
+
+test(riders_on_bus(16) === 16);
+test(riders_on_bus(40) === 32);
+test(standing_riders(24) === 0);
+test(standing_riders(28) === 4);
+
+function main(riders: u32): void {
+    let waiting = riders;
+    for (let bus = 1; bus <= 3; bus++) {
+        if (waiting === 0) {
+            break;
+        }
+        const boarded = riders_on_bus(waiting);
+        const standing = standing_riders(boarded);
+        console.log(`Bus ${bus}`);
+        console.log(`Seated ${boarded - standing}`);
+        console.log(`Standing ${standing}`);
+        waiting = waiting - boarded;
+    }
+    console.log(`Waiting for the next service ${waiting}`);
+}

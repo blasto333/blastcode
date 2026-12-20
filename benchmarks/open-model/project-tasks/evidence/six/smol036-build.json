@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "smol036",
+  "model": "smol036",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 2882,
+          "text": "```blasto\nfn main(town: &str, wind: u32, rain: u32) {\n    print(town, \" \", if wind >= 40 { \"Stay inside\" } else { \"Pack a coat\" });\n    print(if rain >= 60 { \"Go walking\" } else { \"Walk\" });\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 542,
+          "completion_tokens": 80
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 2797,
+          "text": "```blasto\nfn main(name: str, score: u32, reading: u32, writing: u32, attended: u32) {\n    let score_mean = if score >= 80 { \"Advanced\" } else if score >= 70 { \"Standard\" } else { \"Makeup\" };\n    let score_lowest = if score < 40 { \"Review\" } else if score < 30 { \"Makeup\" } else { \"Standard\" };\n    println!(\"{}\", name);\n    println!(\"{}\", score_mean);\n    println!(\"{}\", score_lowest);\n    println!(\"{}\", \"Group {}\", if attended >= 6 { \"Advanced\" } else { \"Standard\" });\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 602,
+          "completion_tokens": 172
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 27800,
+          "text": "```blasto\nfn main(shop: u32, code: u32) {\n    print(text.trim(shop), \" #\", text.upper(code));\n    print(text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop), \" \", text.trim(shop),",
+          "finish": "length",
+          "prompt_tokens": 729,
+          "completion_tokens": 1536
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "entry": "transfers.blasto",
+  "function": "crossing_minutes",
+  "read_task": "Find the program that advises passengers changing trains. Identify the file and the helper that calculates walking time between platforms. Predict the exact lines the original program prints for arrival platform 2, departure platform 5, a 10-minute wait and a suitcase.",
+  "read_args": [
+    "2",
+    "5",
+    "10",
+    "true"
+  ],
+  "repair_task": "The advice for passengers changing trains leaves out time spent at the concourse gate. Walking takes two minutes per gap between platforms. When changing platforms, passengers also spend three minutes at the gate once per journey. Passengers staying on the same platform do not use the gate. Keep the current boarding times, platform checks and output format.",
+  "cases": [
+    [
+      [
+        "5",
+        "5",
+        "1",
+        "false"
+      ],
+      "Platform 5 to 5\nStay here\nAllow 1 min\nJust enough time"
+    ],
+    [
+      [
+        "7",
+        "7",
+        "2",
+        "true"
+      ],
+      "Platform 7 to 7\nStay here\nAllow 3 min\nShort 1 min"
+    ],
+    [
+      [
+        "0",
+        "5",
+        "5",
+        "true"
+      ],
+      "Check the platform"
+    ],
+    [
+      [
+        "1",
+        "13",
+        "7",
+        "false"
+      ],
+      "Check the platform"
+    ],
+    [
+      [
+        "1",
+        "2",
+        "6",
+        "false"
+      ],
+      "Platform 1 to 2\nHigher numbers\nAllow 6 min\nJust enough time"
+    ],
+    [
+      [
+        "8",
+        "5",
+        "15",
+        "true"
+      ],
+      "Platform 8 to 5\nLower numbers\nAllow 12 min\nSpare 3 min"
+    ],
+    [
+      [
+        "9",
+        "1",
+        "4",
+        "false"
+      ],
+      "Platform 9 to 1\nLower numbers\nAllow 20 min\nShort 16 min"
+    ],
+    [
+      [
+        "1",
+        "12",
+        "26",
+        "true"
+      ],
+      "Platform 1 to 12\nHigher numbers\nAllow 28 min\nShort 2 min"
+    ],
+    [
+      [
+        "12",
+        "1",
+        "27",
+        "false"
+      ],
+      "Platform 12 to 1\nLower numbers\nAllow 26 min\nSpare 1 min"
+    ],
+    [
+      [
+        "3",
+        "4",
+        "1",
+        "true"
+      ],
+      "Platform 3 to 4\nHigher numbers\nAllow 8 min\nShort 7 min"
+    ]
+  ],
+  "read_output": "Platform 2 to 5\nHigher numbers\nAllow 9 min\nSpare 1 min",
+  "before": "gaps * 2",
+  "after": "gaps === 0 ? 0 : 3 + 2 * gaps"
+}

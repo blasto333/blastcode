@@ -1,0 +1,122 @@
+name: Compare reviewed Blasto adapter scores
+on:
+  workflow_dispatch:
+    inputs:
+      training_run:
+        description: Run ID from Train and compare the Blasto reading adapter
+        type: string
+        required: true
+      base_run:
+        description: Final score run ID for base.json, including any reviewed edits
+        type: string
+        required: true
+      adapter_run:
+        description: Final score run ID for adapter.json, including any reviewed edits
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  compare:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TRAINING: ${{ inputs.training_run }}
+      BASE: ${{ inputs.base_run }}
+      ADAPTER: ${{ inputs.adapter_run }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Verify each owner run and select its immutable artifact ID
+        id: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE" != "$ADAPTER" && "$BASE" != "$TRAINING" && "$ADAPTER" != "$TRAINING" ]]
+          api="repos/$GITHUB_REPOSITORY/actions"
+          verify_run() {
+            local key=$1 run=$2 workflow=$3 job=$4 name=$5 workflow_id artifact
+            [[ "$run" =~ ^[1-9][0-9]{0,14}$ ]]
+            workflow_id=$(gh api "$api/workflows/$workflow" --jq '.id')
+            [[ "$workflow_id" =~ ^[1-9][0-9]{0,14}$ ]]
+            gh api "$api/runs/$run" | jq -e --arg file "$workflow" --arg id "$run" --arg wid "$workflow_id" '
+              (.id | tostring) == $id and (.workflow_id | tostring) == $wid and
+              .path == (".github/workflows/" + $file) and .event == "workflow_dispatch" and
+              .repository.id == 1502668050 and .head_repository.id == 1502668050 and
+              .repository.owner.id == 2765230 and .head_branch == "main" and .head_sha == env.GITHUB_SHA and
+              .actor.id == 2765230 and .triggering_actor.id == 2765230 and
+              .run_attempt == 1 and .status == "completed" and .conclusion == "success"'
+            gh api "$api/runs/$run/attempts/1/jobs" | jq -e --arg job "$job" '
+              any(.jobs[]; .name == $job and .conclusion == "success")'
+            artifact=$(gh api "$api/runs/$run/artifacts" | jq -er --arg name "$name" --arg run "$run" '
+              [.artifacts[] | select(.name == $name and .expired == false and
+                (.workflow_run.id | tostring) == $run and .workflow_run.head_sha == env.GITHUB_SHA)] |
+              select(length == 1) | .[0].id')
+            [[ "$artifact" =~ ^[1-9][0-9]{0,14}$ ]]
+            echo "$key=$artifact" >> "$GITHUB_OUTPUT"
+          }
+          verify_run training "$TRAINING" lines-adapter.yml train reading-adapter-qwen05
+          verify_run base "$BASE" score-benchmark.yml score scores-qwen05-base
+          verify_run adapter "$ADAPTER" score-benchmark.yml score scores-qwen05-adapter
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.training_run }}
+          artifact-ids: ${{ steps.verified.outputs.training }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/training
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.base_run }}
+          artifact-ids: ${{ steps.verified.outputs.base }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/base
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.adapter_run }}
+          artifact-ids: ${{ steps.verified.outputs.adapter }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/adapter
+      - name: Audit scores without executing replies or loading model weights
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          [[ -f training/reader.gguf && ! -L training/reader.gguf && ! -L training ]]
+          python3 -IB "$GITHUB_WORKSPACE/benchmarks/open-model/lines/compare_scores.py" \
+            training/comparison base adapter > audited.json
+          jq -e '.commit == env.GITHUB_SHA' base/summary.json
+          jq -e --arg digest "$(sha256sum training/reader.gguf | cut -d' ' -f1)" \
+            '.run_id == env.TRAINING and .adapter_sha256 == $digest' audited.json
+          jq -er '
+            def row($task; $guide; $count):
+              "| \($task) | \($guide) | \(.base)/\($count) | \(.adapter)/\($count) | \(.gained) | \(.lost) |";
+            "### Qwen 0.5B with and without the reading adapter", "",
+            "Writing test seed \(.seed) (0 uses the original cases).", "",
+            "| Task | Guide | Base | Adapter | Gained | Lost |",
+            "|---|---|---:|---:|---:|---:|",
+            (["public", "compact"][] as $guide |
+              (.reading[$guide] | row("Reading"; $guide; .questions)),
+              (.writing[$guide] | .questions as $n |
+                (.first | row("Writing first try"; $guide; $n)),
+                (.after | row("Writing after edits"; $guide; $n)))),
+            "", .note, "", "Download **paired-scores-qwen05** for tokens, timing and test details."' \
+            audited.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: paired-scores-qwen05
+          path: ${{ runner.temp }}/audited.json
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,30 @@
+/// Each staffed gate can admit twenty people per minute.
+function gates_needed(queue: u32): u32 {
+    const groups = queue / 20;
+    return queue % 20 === 0 ? groups : groups + 1;
+}
+
+test(gates_needed(0) === 0);
+test(gates_needed(20) === 1);
+test(gates_needed(21) === 2);
+
+/// No more than six gates can open in this hall.
+function staff_gates(needed: u32, staff: u32): u32 {
+    const available = staff > 6 ? 6 : staff;
+    return needed < available ? needed : available;
+}
+
+test(staff_gates(8, 10) === 6);
+test(staff_gates(4, 2) === 2);
+
+function main(queue: u32, staff: u32): void {
+    const needed = gates_needed(queue);
+    const open = staff_gates(needed, staff);
+    const capacity = open * 20;
+    console.log(`Open gates ${open}`);
+    if (queue > capacity) {
+        console.log(`Still waiting in one minute ${queue - capacity}`);
+    } else {
+        console.log("Queue clears within a minute");
+    }
+}

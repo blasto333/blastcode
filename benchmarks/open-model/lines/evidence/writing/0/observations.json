@@ -1,0 +1,1646 @@
+[
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "honey-stall",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "balloon-count",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "radio-dial",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "paper-chain",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "sound-effect",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "lift-status",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "unfinished"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "score-slip",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "B+R\n[8]\n"
+        ],
+        [
+          0,
+          "A+B+C\n[0]\n"
+        ],
+        [
+          0,
+          "Owls\n[16]\n"
+        ],
+        [
+          0,
+          "1++2\n[50]\n"
+        ],
+        [
+          0,
+          "X + Y\n[7]\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "B+R\n[8]\n"
+        ],
+        [
+          0,
+          "A+B+C\n[0]\n"
+        ],
+        [
+          0,
+          "Owls\n[16]\n"
+        ],
+        [
+          0,
+          "1++2\n[50]\n"
+        ],
+        [
+          0,
+          "X + Y\n[7]\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "beach-flag",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "pet-sitting",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "audition-pass",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "public",
+    "id": "piano-streak",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "honey-stall",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "balloon-count",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "radio-dial",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "paper-chain",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "sound-effect",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "lift-status",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "-1\nBasement\n"
+        ],
+        [
+          0,
+          "0\nLobby or higher\n"
+        ],
+        [
+          0,
+          "5\nLobby or higher\n"
+        ],
+        [
+          0,
+          "-3\nBasement\n"
+        ],
+        [
+          0,
+          "6\nLobby or higher\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "-1\nBasement\n"
+        ],
+        [
+          0,
+          "0\nLobby or higher\n"
+        ],
+        [
+          0,
+          "5\nLobby or higher\n"
+        ],
+        [
+          0,
+          "-3\nBasement\n"
+        ],
+        [
+          0,
+          "6\nLobby or higher\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "score-slip",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "B+R [8]\n"
+        ],
+        [
+          0,
+          "A+B+C [0]\n"
+        ],
+        [
+          0,
+          "Owls [16]\n"
+        ],
+        [
+          0,
+          "1++2 [50]\n"
+        ],
+        [
+          0,
+          "X + Y [7]\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "B+R [8]\n"
+        ],
+        [
+          0,
+          "A+B+C [0]\n"
+        ],
+        [
+          0,
+          "Owls [16]\n"
+        ],
+        [
+          0,
+          "1++2 [50]\n"
+        ],
+        [
+          0,
+          "X + Y [7]\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "beach-flag",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "pet-sitting",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "audition-pass",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "4 1\n"
+        ],
+        [
+          0,
+          "3 2\n"
+        ],
+        [
+          0,
+          "2 3\n"
+        ],
+        [
+          0,
+          "0 5\n"
+        ],
+        [
+          0,
+          "4 1\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "4 1\n"
+        ],
+        [
+          0,
+          "3 2\n"
+        ],
+        [
+          0,
+          "2 3\n"
+        ],
+        [
+          0,
+          "0 5\n"
+        ],
+        [
+          0,
+          "4 1\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "compact",
+    "id": "piano-streak",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "honey-stall",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "CLOVER #24\n"
+        ],
+        [
+          0,
+          "ORANGE BLOSSOM #0\n"
+        ],
+        [
+          0,
+          "MINT #8\n"
+        ],
+        [
+          0,
+          "WILD #80\n"
+        ],
+        [
+          0,
+          "MIX-2 #40\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "CLOVER #24\n"
+        ],
+        [
+          0,
+          "ORANGE BLOSSOM #0\n"
+        ],
+        [
+          0,
+          "MINT #8\n"
+        ],
+        [
+          0,
+          "WILD #80\n"
+        ],
+        [
+          0,
+          "MIX-2 #40\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "balloon-count",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "12\nReady\n"
+        ],
+        [
+          0,
+          "11\nBlow more\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ],
+        [
+          0,
+          "17\nReady\n"
+        ],
+        [
+          0,
+          "0\nBlow more\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "radio-dial",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "paper-chain",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Links 8\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 3\nMixed\n"
+        ],
+        [
+          0,
+          "Links 1\nMixed\n"
+        ],
+        [
+          0,
+          "Links 0\nBalanced\n"
+        ],
+        [
+          0,
+          "Links 18\nMixed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "sound-effect",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "lift-status",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Basement\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "Basement\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Basement\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ],
+        [
+          0,
+          "Basement\n"
+        ],
+        [
+          0,
+          "Lobby or higher\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "score-slip",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "compile"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "B+R\n[8]\n"
+        ],
+        [
+          0,
+          "A+B+C\n[0]\n"
+        ],
+        [
+          0,
+          "Owls\n[16]\n"
+        ],
+        [
+          0,
+          "1++2\n[50]\n"
+        ],
+        [
+          0,
+          "X + Y\n[7]\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "B+R\n[8]\n"
+        ],
+        [
+          0,
+          "A+B+C\n[0]\n"
+        ],
+        [
+          0,
+          "Owls\n[16]\n"
+        ],
+        [
+          0,
+          "1++2\n[50]\n"
+        ],
+        [
+          0,
+          "X + Y\n[7]\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "beach-flag",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "25 mph\nOpen\n"
+        ],
+        [
+          0,
+          "26 mph\nClosed\n"
+        ],
+        [
+          0,
+          "0 mph\nClosed\n"
+        ],
+        [
+          0,
+          "3 mph\nOpen\n"
+        ],
+        [
+          0,
+          "40 mph\nClosed\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "pet-sitting",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "9\n14\n"
+        ],
+        [
+          0,
+          "27\n27\n"
+        ],
+        [
+          0,
+          "0\n0\n"
+        ],
+        [
+          0,
+          "18\n20\n"
+        ],
+        [
+          0,
+          "90\n105\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "audition-pass",
+    "repeat": 1,
+    "first": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 5,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "Junior\nRole Lead\n"
+        ],
+        [
+          0,
+          "Senior\nRole Villain\n"
+        ],
+        [
+          0,
+          "Junior\nRole Dancer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Singer\n"
+        ],
+        [
+          0,
+          "Senior\nRole Stage hand\n"
+        ]
+      ]
+    },
+    "after": null
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "rain-gauge",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": {
+      "compiled": true,
+      "params": true,
+      "names": true,
+      "tests": true,
+      "passed": 0,
+      "disagreement": false,
+      "error": null,
+      "native": [
+        [
+          0,
+          "4 1\n"
+        ],
+        [
+          0,
+          "3 2\n"
+        ],
+        [
+          0,
+          "2 3\n"
+        ],
+        [
+          0,
+          "0 5\n"
+        ],
+        [
+          0,
+          "4 1\n"
+        ]
+      ],
+      "wasi": [
+        [
+          0,
+          "4 1\n"
+        ],
+        [
+          0,
+          "3 2\n"
+        ],
+        [
+          0,
+          "2 3\n"
+        ],
+        [
+          0,
+          "0 5\n"
+        ],
+        [
+          0,
+          "4 1\n"
+        ]
+      ]
+    }
+  },
+  {
+    "model": "qwen15",
+    "arm": "header",
+    "id": "piano-streak",
+    "repeat": 1,
+    "first": {
+      "compiled": false,
+      "params": false,
+      "names": false,
+      "tests": false,
+      "passed": 0,
+      "disagreement": false,
+      "error": "parse"
+    },
+    "after": null
+  }
+]

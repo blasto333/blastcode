@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import diversity
 import export_pool
 import verify_teacher
 
@@ -50,6 +51,32 @@ class Separation(unittest.TestCase):
         self.assertGreater(len(references), 100)
         for entry in export_pool.records():
             self.assertFalse(entry["row"]["source"].strip() in references, entry["row"]["id"])
+
+    def test_lines_and_project_references_are_separate(self):
+        # These files score model replies. Never expand the training allowlist
+        # to include a reference, even with new names or different constants.
+        root = HERE.parent
+        projects = root / "project-tasks"
+        references = []
+        for skill, expected in (("read", 24), ("write", 12)):
+            rows = json.loads((root / "lines" / f"{skill}.json").read_bytes())
+            self.assertEqual(len(rows), expected)
+            references.extend(rows)
+
+        builds = sorted((projects / "build").glob("*.json"))
+        fixtures = sorted((projects / "fixtures").rglob("*.blasto"))
+        self.assertEqual((len(builds), len(fixtures)), (3, 17))
+        references.extend(json.loads(p.read_bytes()) for p in builds)
+        references.extend({"source": p.read_text(encoding="utf-8")} for p in fixtures)
+
+        shapes = {diversity.shape(r["source"]) for r in references}
+        prompts = {r["task"].strip() for r in references if r.get("task")}
+        ids = {r["id"] for r in references if r.get("id")}
+        for item in export_pool.records():
+            row = item["row"]
+            self.assertNotIn(row["id"], ids)
+            self.assertNotIn(row["task"].strip(), prompts, row["id"])
+            self.assertFalse(diversity.shape(row["source"]) in shapes, row["id"])
 
     def test_public_exercises_stay_out_of_the_export_and_teacher_lessons(self):
         public = json.loads((HERE / "external/exercism.json").read_bytes())

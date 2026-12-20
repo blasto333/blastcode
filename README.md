@@ -52,7 +52,7 @@ The new compiler accepts only TypeScript-style `.blasto` files. Published 0.4.0 
 test.each(0, 16, price => total(price, 0) === 0);
 ```
 
-[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
+[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly and [inspect the Linux instructions](verification/rattle/README.md#check-the-linux-instructions) that catch a total too large for a 32-bit number. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
 
 [Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
@@ -179,7 +179,7 @@ Want to see which menu items cost $5 or less? In the latest source, run `target/
 
 In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`. Try to [remove an item that’s already gone](docs/language/syntax.md#keep-the-list-after-a-failed-edit). Or [add bread to a saved list](examples/reload.blasto) with `JSON.parse`. The [pantry guide](docs/language/cli.md#read-a-grocery-list-from-a-file) uses a real file and shows how to [find a bad item](docs/language/cli.md#find-the-bad-item).
 
-See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
+See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). If the list is too big, [ask for a shorter one](docs/language/syntax.md#check-the-list-size). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
 
 [Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
 
@@ -359,9 +359,13 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 [Compare six local models with TypeScript](benchmarks/open-model/typescript/) or [run a benchmark in GitHub Actions](benchmarks/open-model/compact/ACTIONS.md). We count a program that compiles separately from one that gives the right answers. We only check TypeScript statically. Hosted requests require the owner’s approval and can cost money.
 
+[Try a project with 12 files](benchmarks/open-model/project-tasks/). Can an assistant find the file that handles a train transfer, predict what it prints and correct the walking time? Compare its work with and without a project map.
+
 ``console.log(`Stop ${7}`);`` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number).
 
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
+
+**Can your AI find the right file and explain what it prints?** [Try these GitHub Actions recipes](benchmarks/open-model/RECIPES.md) or [check several lines of output](benchmarks/open-model/lines/).
 
 Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples/roblox/). Catch a runaway beetle, fix the roller coaster and ride it with friends. The [seat puzzle](examples/roblox/seats.blasto) runs in Blasto. The game uses Roblox’s Luau.
 

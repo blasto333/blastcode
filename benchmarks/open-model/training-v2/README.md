@@ -6,6 +6,8 @@ Start with a [crate label](projects/short.json). Try a [ferry timetable](project
 
 The archive has **880 TypeScript-style Blasto programs** and **6,413 test inputs**. Use [the compiler from this checkout](../../../README.md#install-from-source) to run these programs. The published 0.4.0 packages use the earlier syntax. Keep the [benchmark questions](../evaluation/) and [TypeScript comparison](../typescript/) out of all training and teacher prompts.
 
+The [offline checks](test_separation.py) compare training examples with the [multiline tasks](../lines/) and [project tasks](../project-tasks/). They flag repeated prompts, IDs and code patterns, including renamed variables and changed constants. Review related tasks by hand too.
+
 Run these offline exports from the repository root with Python 3.12 or newer. Choose new filenames each time.
 
 ```sh

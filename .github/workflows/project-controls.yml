@@ -1,0 +1,72 @@
+name: Check Blasto project controls
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Use 0 for fixed cases or 1 to 999999 for eight extra inputs per task.
+        type: number
+        default: 0
+  schedule:
+    - cron: '23 5 * * 1' # Mondays at 05:23 UTC
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: 1.88.0
+
+jobs:
+  offline:
+    name: Test project tools and check saved maps
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Build the CLI for map checks
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo build --release --locked
+      - name: Run offline project tests
+        env:
+          BLASTO: target/release/blasto
+        run: python3 -IB -m unittest discover -s benchmarks/open-model/project-tasks -p 'test_*.py'
+      - name: Verify saved project maps
+        run: python3 -IB benchmarks/open-model/project-tasks/trial.py maps --blasto target/release/blasto
+
+  controls:
+    name: Replay reviewed project references on native and WASI
+    if: >-
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' && github.run_attempt == 1) ||
+       (github.event_name == 'workflow_dispatch' && github.actor_id == '2765230' &&
+        github.actor == 'blasto333' && github.triggering_actor == 'blasto333'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Build the CLI with native and WASI targets
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo build --release --locked
+      - name: Check reference programs in isolated containers
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          seed="$INPUT_SEED"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            seed=$((GITHUB_RUN_NUMBER % 999999 + 1))
+          fi
+          python3 -IB benchmarks/open-model/project-tasks/trial.py controls --docker --blasto target/release/blasto --seed "$seed"
+          echo "Native and WASI references passed with input seed $seed." >> "$GITHUB_STEP_SUMMARY"

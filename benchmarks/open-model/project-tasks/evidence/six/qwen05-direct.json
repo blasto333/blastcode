@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "read",
+    "mode": "direct",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen05",
+  "model": "qwen05",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "direct",
+      "reading": "output",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "f7c01c6337bc2dedf82f1d806a022665ed256bf508eb195bed0135e5044213e2",
+          "elapsed_ms": 1267,
+          "text": "No break (90 min)",
+          "finish": "stop",
+          "prompt_tokens": 152,
+          "completion_tokens": 8
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "direct",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "2cd97a7274971209a22cbe108f5f5365e41cb9e065a61e6b118bf3d3744e0b68",
+          "elapsed_ms": 945,
+          "text": "Silence 0 s Episode 60 s",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 11
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "direct",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "62789047e6b705735a31f691418ba1a6dde8b67173370c316df05a5f1e107012",
+          "elapsed_ms": 2626,
+          "text": "Check the platform",
+          "finish": "stop",
+          "prompt_tokens": 796,
+          "completion_tokens": 4
+        }
+      ]
+    }
+  ]
+}

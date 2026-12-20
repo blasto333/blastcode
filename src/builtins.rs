@@ -336,7 +336,7 @@ fn catalog() -> Vec<Entry> {
             inputs: vec!["string".into()],
             result: "T[]".into(),
             example: r#"const prices: u32[] = JSON.parse("[4,3,2]");"#,
-            description: "Read a typed array of up to 1,024 items. Use a guarded binding to handle invalid data.",
+            description: "Read a typed array of up to 1,024 items. In a guarded read, else (const tooBig) gives true for a size limit and false for invalid data.",
         },
         Entry {
             name: "string.split",

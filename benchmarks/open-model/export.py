@@ -1,6 +1,6 @@
-"""Convert a Qwen2.5-Coder-1.5B-Instruct PEFT adapter for llama.cpp b8076.
+"""Convert a Qwen2.5-Coder-1.5B or 0.5B Instruct PEFT adapter for llama.cpp b8076.
 
-Usage: python export.py ADAPTER_DIR OUTPUT.gguf
+Usage: python export.py ADAPTER_DIR OUTPUT.gguf [--small]
 Requires gguf==0.17.1, numpy and safetensors.
 """
 import argparse
@@ -31,7 +31,7 @@ def weights(tensor):
     return values.reshape(tensor["shape"])
 
 
-def export(directory, output):
+def export(directory, output, *, small=False):
     config = json.loads((directory / "adapter_config.json").read_text(encoding="utf-8"))
     if (config["peft_type"] != "LORA" or config["r"] != 8 or config["lora_alpha"] != 16
             or set(config["target_modules"]) != {"q_proj", "v_proj"}
@@ -46,14 +46,15 @@ def export(directory, output):
     writer.add_type(gguf.GGUFType.ADAPTER)
     writer.add_string(gguf.Keys.Adapter.TYPE, "lora")
     writer.add_float32(gguf.Keys.Adapter.LORA_ALPHA, 16.0)
+    depth, hidden, value = (24, 896, 128) if small else (28, 1536, 256)
     seen = set()
     for name, tensor in sorted(deserialize((directory / "adapter_model.safetensors").read_bytes())):
         match = KEY.fullmatch(name)
         if not match:
             raise ValueError(f"Unsupported tensor {name}")
         layer, proj, part = match.groups()
-        expected = (8, 1536) if part == "A" else (1536 if proj == "q" else 256, 8)
-        if int(layer) >= 28 or tuple(tensor["shape"]) != expected:
+        expected = (8, hidden) if part == "A" else (hidden if proj == "q" else value, 8)
+        if int(layer) >= depth or tuple(tensor["shape"]) != expected:
             raise ValueError(f"Unexpected layer or shape for {name}")
         seen.add((layer, proj, part))
         # Qwen2ForCausalLM keeps the PEFT matrix layout for both projections.
@@ -74,5 +75,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--small", action="store_true", help="Use the 0.5B model dimensions")
     args = parser.parse_args()
-    export(args.directory, args.output)
+    export(args.directory, args.output, small=args.small)

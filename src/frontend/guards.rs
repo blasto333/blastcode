@@ -1,17 +1,40 @@
-//! Local bindings that exist only when an operation succeeds.
+//! Branch-local bindings for a checked operation.
 use super::{conversion, ident_start, reserved, Parsed, Parser};
+
+// Match the result of a JSON read once. The array and the failure reason
+// live in separate arms. Other checks carry no failure value.
+pub(super) enum Condition {
+    Plain(String),
+    Json { read: String, binding: String },
+}
+
+impl Condition {
+    pub(super) fn header(&self) -> String {
+        match self {
+            Self::Plain(test) => format!("if {test}"),
+            Self::Json { read, binding } => format!("match {read} {{ Ok({binding}) =>"),
+        }
+    }
+
+    pub(super) fn closing(&self) -> &'static str {
+        match self {
+            Self::Plain(_) => "}",
+            Self::Json { .. } => "} }",
+        }
+    }
+}
 
 impl Parser<'_> {
     // A successful read binds the item only inside the if block. Missing
     // values do not become zero, false or empty strings.
-    pub(super) fn condition(&mut self, depth: usize) -> Parsed<String> {
+    pub(super) fn condition(&mut self, depth: usize) -> Parsed<Condition> {
         let mutable = self.take("let");
         if !mutable && !self.take("const") {
-            return self.expression(depth);
+            return self.expression(depth).map(Condition::Plain);
         }
         let name = self.name()?;
         let array = self.take(":");
-        let read = if array {
+        let (read, json) = if array {
             let item = self.ty(true)?;
             self.expect("[")?;
             self.expect("]")?;
@@ -19,7 +42,7 @@ impl Parser<'_> {
             self.guarded_list(item, depth)?
         } else {
             self.expect("=")?;
-            self.guarded_value(depth)?
+            (self.guarded_value(depth)?, false)
         };
         self.bindings.push(name);
         self.handles_failure = true;
@@ -30,7 +53,32 @@ impl Parser<'_> {
         } else {
             ""
         };
-        Ok(format!("let Some({modifier}v_{name}) = {read}"))
+        let binding = format!("{modifier}v_{name}");
+        Ok(if json {
+            Condition::Json { read, binding }
+        } else {
+            Condition::Plain(format!("let Some({binding}) = {read}"))
+        })
+    }
+
+    pub(super) fn else_header(&mut self, condition: &Condition) -> Parsed<String> {
+        if !matches!(condition, Condition::Json { .. }) {
+            if self.rest.starts_with('(') {
+                return self.error("use `else (const tooBig)` only after a guarded JSON.parse");
+            }
+            return Ok("else".to_owned());
+        }
+        if !self.take("(") {
+            return Ok("Err(_) =>".to_owned());
+        }
+        self.expect("const")?;
+        let name = self.name()?;
+        self.expect(")")?;
+        if !self.rest.starts_with('{') {
+            return self.error("start the failure block with `{` after the name");
+        }
+        self.bindings.push(name);
+        Ok(format!("Err(v_{name}) =>"))
     }
 
     fn guarded_value(&mut self, depth: usize) -> Parsed<String> {
@@ -88,6 +136,61 @@ function main(): void { console.log(pick()); }"#,
         assert_eq!(program.lines.len(), program.rust.lines().count());
         assert_eq!(program.rust.matches("f_position(").count(), 1);
         assert_eq!(program.rust.matches("f_amount(").count(), 1);
+    }
+
+    #[test]
+    fn only_json_guards_bind_a_reason_and_evaluate_the_read_once() {
+        let program = translate_docs(
+            r#"function size(): boolean {
+    if (const items: string[] = JSON.parse(load())) { return false; }
+    else (const large) { return large; }
+}
+function main(): void {
+    if (false) {} else if (let items: string[] = JSON.parse(backup())) {}
+    else (const large) { console.log(large); }
+}"#,
+        )
+        .unwrap();
+        assert!(program.handles_failure);
+        assert!(crate::replay::require_expression_scope(&program).is_err());
+        assert_eq!(program.declarations[0].calls, ["load"]);
+        assert_eq!(program.declarations[1].calls, ["backup"]);
+        assert_eq!(program.lines.len(), program.rust.lines().count());
+        assert_eq!(program.rust.matches("f_load(").count(), 1);
+        assert_eq!(program.rust.matches("f_backup(").count(), 1);
+        assert_eq!(program.rust.matches("blasto_try_decode::<").count(), 2);
+
+        for condition in [
+            "true",
+            "const x = items[0]",
+            "const n = u8(0)",
+            "const c = s.charAt(0)",
+            "items.tryRemove(0)",
+            r#"const parts: string[] = s.split(",")"#,
+            r#"const xs: string[] = s.trim().split(",")"#,
+            "const xs: string[] = JSON.parse(s)) {} else if (false",
+        ] {
+            let source = format!(
+                "function main(s: string): void {{ const items: string[] = JSON.parse(s);\nif ({condition}) {{}}\nelse (const large) {{ console.log(large); }}\n}}"
+            );
+            let error = translate(&source).unwrap_err();
+            assert_eq!(error.line, 3, "{condition}");
+            assert!(error.message.contains("JSON.parse"), "{condition}");
+        }
+        for invalid in [
+            "()",
+            "(big)",
+            "(let big)",
+            "(const if)",
+            "(const a, b)",
+            "(const big: boolean)",
+            "(const big) if (true)",
+        ] {
+            let source = format!(
+                "function main(s: string): void {{ if (const xs: string[] = JSON.parse(s)) {{}} else {invalid} {{}} }}"
+            );
+            assert!(translate(&source).is_err(), "{invalid}");
+        }
     }
 
     #[test]

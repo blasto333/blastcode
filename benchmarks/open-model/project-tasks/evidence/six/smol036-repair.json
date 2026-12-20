@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "repair",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "smol036",
+  "model": "smol036",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "d851c928234816e0b0836feb84b900273c0c3caaaf902e0a71935d331fad0cc9",
+          "elapsed_ms": 272,
+          "text": "The playbill",
+          "finish": "stop",
+          "prompt_tokens": 79,
+          "completion_tokens": 4
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 318,
+          "text": "The playbill should follow the theater's policy of running plays at least 90 minutes long.",
+          "finish": "stop",
+          "prompt_tokens": 94,
+          "completion_tokens": 21
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 7,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 269,
+          "text": "The playbill should follow the theater's policy of running plays at least 90 minutes long.",
+          "finish": "stop",
+          "prompt_tokens": 94,
+          "completion_tokens": 21
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "11b7acb7062043dcdf00f026a59e1e458b9a4dbd5d90158d3c52c623517f9518",
+          "elapsed_ms": 1050,
+          "text": "To insert a pause between each pair of neighboring segments, we need to insert a pause at the beginning and end of the episode. We can do this by inserting a pause at the beginning of the episode and then inserting a pause at the end of the episode.\n\nHere is the updated layout:\n\n```\n",
+          "finish": "length",
+          "prompt_tokens": 110,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 1295,
+          "text": "To insert a pause between equal-length segments in a podcast episode, you can use the `fn` function to insert a pause between each pair of neighboring segments. The `fn` function takes three arguments: `title`, `preview`, and `silence`. The `silence` argument is a boolean value",
+          "finish": "length",
+          "prompt_tokens": 276,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 764,
+          "text": "To insert a pause between equal-length segments in a podcast episode, we need to insert a pause at the beginning and end of the episode. We can do this by inserting a pause at the beginning of the episode and then inserting a pause at the end of the episode.\n\nHere is the implementation of the `",
+          "finish": "length",
+          "prompt_tokens": 276,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "5b5fe0e18d69beeb428461f1b6e1eea730e261980eed1e437c51c9ff7e8088ca",
+          "elapsed_ms": 1153,
+          "text": "Available files\nannouncements.blasto\narrivals.blasto\nbicycles.blasto\ncarriages.blasto\ncoffee.blasto\ndepartures.blasto\nentrances.blasto\nlockers.blasto\nlost-property.blasto\ntransf",
+          "finish": "length",
+          "prompt_tokens": 180,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 2569,
+          "text": "The following files need to be included for this request:\n\nannouncements.blasto\narrivals.blasto\ncarriages.blasto\ncoffee.blasto\ncarriages.blasto\ncoffee.blasto\ndepartures.blasto\nentrances.blasto",
+          "finish": "length",
+          "prompt_tokens": 676,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 7,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 803,
+          "text": "The following files need to be included:\n\nannouncements.blasto\narrivals.blasto\ncarriages.blasto\ncoffee.blasto\ncarriages.blasto\ncoffee.blasto\ndepartures.blasto\nentrances.blasto\nentrances",
+          "finish": "length",
+          "prompt_tokens": 676,
+          "completion_tokens": 64
+        }
+      ]
+    }
+  ]
+}

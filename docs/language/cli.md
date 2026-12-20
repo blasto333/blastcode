@@ -103,7 +103,7 @@ printf '%s' '[' | target/release/blasto run examples/check-list.blasto --save-as
 Check your list.
 ```
 
-The command exits with an error. No `checked.json` is created. Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
+The command exits with an error. No `checked.json` is created. If the file contains 1,025 names, the program [checks the list size](https://blasto.dev/docs/#check-the-list-size) and says `Try a smaller list.` Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
 
 In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if (const …)` in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
@@ -158,6 +158,8 @@ Start with the plain model. In [a small experiment](https://github.com/blasto333
 [Two small models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SMOL.md) did better with the short guides. Still, try an input that could expose a mistake. We asked for a lowercase file name. One program ran and turned `Soup` into `Soup.txt`. It should have printed `soup.txt`.
 
 ## Ask what a program prints
+
+Can your assistant find the right file first? Try the [project benchmark](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/project-tasks). One project has 12 files. Compare filenames, a saved map for an assistant without a terminal and a fresh map made by the CLI. Choose `direct` to check the prediction with the right file already open.
 
 Will a group of four get in when only three seats are left? Prepare the question for your coding assistant, then check the answer by running the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto).
 

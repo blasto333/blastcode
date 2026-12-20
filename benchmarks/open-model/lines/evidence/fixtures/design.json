@@ -1,0 +1,18 @@
+{
+  "files": {
+    "read.json": "9ad548d0cdb4fcc672d971c9efacc19b7c7e8caed1a719bb01d712751214e7db",
+    "signatures.json": "1b9abffb71fef1571909bdc7ab19fd86b010e9045bc9ccd77265f7f05474fe25",
+    "find.json": "54274f345fd244938c0ed8c1e593d83cbbb19f60bc53d32064e48d8decf3ac75",
+    "../compact/llms.txt": "253e32a915f84f7277c1eb78626d4088d4a1847ca26a28ac5a165337bc23d269",
+    "../compact/models.json": "32556dab3003241ad5b2fb89ddd9f7fdb9044cf94b04dee418b12c75b0ba64fd",
+    "../contexts/focus.txt": "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab"
+  },
+  "requests": {
+    "qwen05": "66ab1215ed30822523a449223704b592f8fcf011884a6544fcb47dd9190d43b4",
+    "smol036": "e62a4874cdd5bc114bef46cf112f8754007043b5f00bac2739e337fcd51af4f9",
+    "llama1": "3d8488e6b90ef256d8f1fab7476e5b4d097e9841a8c76b33bef2fc6274fffb3b",
+    "llama3": "0f2f6b170a48b9bf88b3b062f0f0a39ec8f9104980f062efb2454571d446db35",
+    "qwen15": "cea2db7de4a3a7b531d47aa7b08700d4d99861dbffa8abf87c88208d050fea37",
+    "smol17": "5a1f5ea86660c6411ad53cac85049abf41bb93ff30b9e1640d178147f7fe09ea"
+  }
+}

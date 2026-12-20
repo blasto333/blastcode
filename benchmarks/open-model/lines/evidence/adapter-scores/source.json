@@ -1,0 +1,8 @@
+{
+  "run_id": "20261220",
+  "model": "qwen05",
+  "source": "adapter",
+  "reviewed": "cb44c39c1cf8b9c8bc10cb4e0626d51558bca0e8f72ef9093f04ea2fcf05b308",
+  "edits": "5b26a8a12e11f52db1d742d354d8a7aa1e206ce76e42bd1d7a991e42e4524fd7",
+  "observations": "00b767e551fe66d3002f108bb5fbe0975c3aaaaff62c1ef5b970cf53efde8cf6"
+}

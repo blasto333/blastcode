@@ -1,0 +1,91 @@
+name: Train and compare the Blasto reading adapter
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: blasto-lines-adapter
+  cancel-in-progress: false
+
+jobs:
+  train:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check the training recipe and download the public inputs
+        run: |
+          env -i HOME="$RUNNER_TEMP" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" bash -euo pipefail <<'SH'
+          python3 -IB -m unittest discover -s benchmarks/open-model/lines -p 'test_*.py'
+          python3 -IB benchmarks/open-model/lines/fetch.py inputs
+          SH
+      - name: Prepare the CPU libraries and record their versions
+        run: |
+          printf 'Blasto revision %s\n' "$GITHUB_SHA" > versions.txt
+          env -i HOME="$RUNNER_TEMP" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" bash -euo pipefail <<'SH'
+          python3 -IB -m venv .venv
+          . .venv/bin/activate
+          python3 -IB -m pip --isolated install --only-binary=:all: --no-deps \
+            --index-url https://download.pytorch.org/whl/cpu torch==2.8.0+cpu
+          python3 -IB -m pip --isolated install --only-binary=:all: \
+            torch==2.8.0+cpu transformers==4.57.3 accelerate==1.11.0 peft==0.17.1 \
+            gguf==0.17.1 numpy==2.5.5 safetensors==0.8.0 tokenizers==0.22.2 \
+            huggingface-hub==0.36.2 Jinja2==3.1.6 sympy==1.14.0
+          python3 -IB -m pip check
+          python3 --version >> versions.txt
+          python3 -IB -m pip freeze --all >> versions.txt
+          SH
+      - name: Train offline on the fixed practice examples and export the adapter
+        run: |
+          env -i HOME="$RUNNER_TEMP" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" bash -euo pipefail <<'SH'
+          . .venv/bin/activate
+          export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 MALLOC_ARENA_MAX=2
+          python3 -IB benchmarks/open-model/lines/test_fit.py
+          python3 -IB benchmarks/open-model/lines/fit.py inputs/qwen05.gguf inputs/tokenizer adapter | tee training.log
+          python3 -IB benchmarks/open-model/export.py --small adapter reader.gguf
+          SH
+      - name: Collect the same reading and writing tasks with and without the adapter
+        run: |
+          env -i HOME="$RUNNER_TEMP" PATH="$PATH" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" \
+            python3 -IB benchmarks/open-model/lines/paired.py --adapter reader.gguf --out comparison
+          sha256sum reader.gguf training.log versions.txt \
+            comparison/base.json comparison/adapter.json comparison/summary.json > SHA256SUMS
+          {
+            echo 'Download **reading-adapter-qwen05** to compare the answers. Review generated code as text before scoring.'
+            echo
+            echo 'The job leaves the project unchanged. It never executes a generated program.'
+            echo
+            echo 'After reviewing a file, use its SHA-256 to score that set of writing answers.'
+            echo
+            echo '~~~'
+            sha256sum comparison/base.json comparison/adapter.json
+            echo '~~~'
+            echo
+            echo '~~~json'
+            cat comparison/summary.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: reading-adapter-qwen05
+          path: |
+            reader.gguf
+            training.log
+            versions.txt
+            comparison/
+            SHA256SUMS
+          retention-days: 14
+          if-no-files-found: error

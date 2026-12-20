@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen15",
+  "model": "qwen15",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 5945,
+          "text": "```blasto\nfn main(town: str, wind: u32, rain: u32) {\n    let notice = if wind >= 40 {\n        \"Stay inside\"\n    } else if rain >= 60 {\n        \"Pack a coat\"\n    } else {\n        \"Go walking\"\n    }\n    print(town, \" \", notice)\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 477,
+          "completion_tokens": 79
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 6157,
+          "text": "```blasto\nfn main(name: str, reading: u32, writing: u32, speaking: u32, attended: u32) {\n    let mean = (reading + writing + speaking) / 3;\n    let lowest = min(min(reading, writing), speaking);\n    let group = if attended < 6 { \"Makeup\" } else if lowest < 40 { \"Review\" } else if mean >= 80 { \"Advanced\" } else { \"Standard\" };\n    print(name, \"Mean \", mean);\n    print(\"Lowest \", lowest);\n    print(\"Group \", group);\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 536,
+          "completion_tokens": 135
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 60499,
+          "text": "```blasto\nfn main(cards: u32, mugs: u32, bags: u32, member: bool) {\n    let mut total_cards = cards;\n    let mut total_mugs = mugs;\n    let mut total_bags = bags;\n    let mut total_filled = 0;\n    let mut total_missing = 0;\n    let mut discount = 0;\n    let mut subtotal = 0;\n    let mut top_product = None;\n\n    let mut cards_order = vec![8, 0, 0, 0, 0, 0, 0, 0];\n    let mut mugs_order = vec![5, 0, 0, 0, 0, 0, 0, 0];\n    let mut bags_order = vec![4, 0, 0, 0, 0, 0, 0, 0];\n\n    let mut cards_total = 0;\n    let mut mugs_total = 0;\n    let mut bags_total = 0;\n\n    let mut cards_cost = 0;\n    let mut mugs_cost = 0;\n    let mut bags_cost = 0;\n\n    let mut cards_missing = 0;\n    let mut mugs_missing = 0;\n    let mut bags_missing = 0;\n\n    let mut cards_discount = 0;\n    let mut mugs_discount = 0;\n    let mut bags_discount = 0;\n\n    let mut cards_subtotal = 0;\n    let mut mugs_subtotal = 0;\n    let mut bags_subtotal = 0;\n\n    let mut cards_due = 0;\n    let mut mugs_due = 0;\n    let mut bags_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing = 0;\n    let mut bags_total_missing = 0;\n\n    let mut cards_total_discount = 0;\n    let mut mugs_total_discount = 0;\n    let mut bags_total_discount = 0;\n\n    let mut cards_total_subtotal = 0;\n    let mut mugs_total_subtotal = 0;\n    let mut bags_total_subtotal = 0;\n\n    let mut cards_total_due = 0;\n    let mut mugs_total_due = 0;\n    let mut bags_total_due = 0;\n\n    let mut cards_top = None;\n    let mut mugs_top = None;\n    let mut bags_top = None;\n\n    let mut cards_total_filled = 0;\n    let mut mugs_total_filled = 0;\n    let mut bags_total_filled = 0;\n\n    let mut cards_total_missing = 0;\n    let mut mugs_total_missing =",
+          "finish": "length",
+          "prompt_tokens": 655,
+          "completion_tokens": 1536
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "adapter_sha256": "09f7c8fc6ae81f7c00922028ee067ef6d9a6473c664ef95ea712f36335671a96",
+  "comparisons": {
+    "read-public": {
+      "questions": 24,
+      "base_tokens": 66337,
+      "adapter_tokens": 66359,
+      "base_unfinished": 0,
+      "adapter_unfinished": 0,
+      "base": 1,
+      "adapter": 4,
+      "gained": 3,
+      "lost": 0
+    },
+    "write-public": {
+      "questions": 12,
+      "base_tokens": 33582,
+      "adapter_tokens": 33583,
+      "base_unfinished": 0,
+      "adapter_unfinished": 0
+    },
+    "read-compact": {
+      "questions": 24,
+      "base_tokens": 3131,
+      "adapter_tokens": 3147,
+      "base_unfinished": 0,
+      "adapter_unfinished": 0,
+      "base": 0,
+      "adapter": 6,
+      "gained": 6,
+      "lost": 0
+    },
+    "write-compact": {
+      "questions": 12,
+      "base_tokens": 5924,
+      "adapter_tokens": 5792,
+      "base_unfinished": 0,
+      "adapter_unfinished": 0
+    }
+  }
+}

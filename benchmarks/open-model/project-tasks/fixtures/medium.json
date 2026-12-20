@@ -1,0 +1,19 @@
+{
+  "entry": "timing.blasto",
+  "function": "silence",
+  "read_task": "Find the file and helper that calculate the time spent in pauses alone. Predict the exact lines the current program prints for four podcast segments of 30 seconds each and a pause of 3 seconds.",
+  "read_args": ["4", "30", "3"],
+  "repair_task": "A podcast episode joins equal-length segments. Insert one pause between each pair of neighboring segments. There is no pause before the first or after the last. An empty episode lasts zero seconds. Make both printed durations follow these rules and preserve the existing layout.",
+  "cases": [
+    [["4", "30", "3"], "Silence 9 s\nEpisode 129 s"],
+    [["1", "45", "7"], "Silence 0 s\nEpisode 45 s"],
+    [["0", "45", "7"], "Silence 0 s\nEpisode 0 s"],
+    [["2", "18", "5"], "Silence 5 s\nEpisode 41 s"],
+    [["6", "10", "0"], "Silence 0 s\nEpisode 60 s"],
+    [["3", "12", "2"], "Silence 4 s\nEpisode 40 s"],
+    [["9", "60", "1"], "Silence 8 s\nEpisode 548 s"]
+  ],
+  "read_output": "Silence 12 s\nEpisode 132 s",
+  "before": "parts * pause",
+  "after": "(parts - 1) * pause"
+}

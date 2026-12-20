@@ -1,0 +1,13 @@
+
+Example:
+fn main(name: str, cups: u32) {
+    print("Guest ", name);
+    print("Cups ", cups)
+}
+name = "Mia"
+cups = 7
+Output:
+Guest Mia
+Cups 7
+
+Now return every printed line of the next program.

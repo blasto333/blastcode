@@ -4,6 +4,8 @@
 
 Use the [current fixtures](evaluation/) for new runs and [these separate training programs](training-v2/) for practice. The reports below describe earlier experiments. Their saved replies, prompts and scores preserve the original evidence. To reproduce the original collection commands, use the [pre-migration snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model).
 
+**[Pick a test recipe](RECIPES.md)** for reading, writing, fixing a bug or training a small model. [Check multiline answers and file choices](lines/).
+
 ## Earlier experiments
 
 [Compare six small models](compact/), [choose a benchmark in GitHub Actions](compact/ACTIONS.md) or [review the 16 syntax experiments](compact/SYNTAX.md).

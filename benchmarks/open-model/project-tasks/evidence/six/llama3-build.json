@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "llama3",
+  "model": "llama3",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 15562,
+          "text": "```blasto\nfn main(town: str, wind: u32, rain: u32) {\n    let notice = if wind >= 40 || rain >= 60 { \"Stay inside\" } else if rain >= 60 { \"Pack a coat\" } else { \"Go walking\" };\n    print(town, \" \", notice);\n    print(town, \" #\", \"Walking cancelled due to weather\");\n}\n```\n\nNote: The `!pure` keyword is not a valid keyword in Blasto. It seems to be a typo or a feature from a different language. I have removed it from the code.",
+          "finish": "stop",
+          "prompt_tokens": 487,
+          "completion_tokens": 129
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 44721,
+          "text": "```blasto\nfn trim(s: str, shop: str) -> str {\n    text.trim(shop)\n}\n\nfn lower(s: str) -> str {\n    text.lower(s)\n}\n\nfn upper(s: str, code: str) -> str {\n    text.upper(code)\n}\n\nfn replace(s: str, old: str, new: str) -> str {\n    text.replace(old, new)\n}\n\nfn starts_with(s: str, prefix: str) -> bool {\n    text.starts_with(prefix)\n}\n\nfn ends_with(s: str, suffix: str) -> bool {\n    text.ends_with(suffix)\n}\n\nfn contains(s: str, word: str) -> bool {\n    text.contains(word)\n}\n\nfn pure(x: u32) -> u32 {\n    x\n}\n\nfn mean(x: u32) -> u32 {\n    pure(x / 3)\n}\n\nfn lowest(x: u32) -> u32 {\n    x\n}\n\nfn group(x: u32) -> str {\n    if x < 6 {\n        \"Makeup\"\n    } else if x < 40 {\n        \"Review\"\n    } else if x >= 80 {\n        \"Advanced\"\n    } else {\n        \"Standard\"\n    }\n}\n\nfn main(name: str, reading: u32, writing: u32, speaking: u32, attended: u32) {\n    let reading_score = mean(reading);\n    let writing_score = mean(writing);\n    let speaking_score = mean(speaking);\n    let lowest_score = lowest(min(reading_score, writing_score, speaking_score));\n    print(lower(name), \" #\", upper(\"Reading\", \"reading\"), \":\", reading_score, \";\");\n    print(lower(name), \" #\", upper(\"Writing\", \"writing\"), \":\", writing_score, \";\");\n    print(lower(name), \" #\", upper(\"Speaking\", \"speaking\"), \":\", speaking_score, \";\");\n    print(lower(name), \" #\", group(attended), \": \", lowest_score);\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 544,
+          "completion_tokens": 412
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 78233,
+          "text": "```blasto\nfn main(cards: u32, mugs: u32, bags: u32, member: bool) {\n    let cards_filled = min(cards, 8);\n    let cards_missing = max(0, cards - cards_filled);\n    let cards_cost = cards_filled * 3;\n    let mugs_filled = min(mugs, 5);\n    let mugs_missing = max(0, mugs - mugs_filled);\n    let mugs_cost = mugs_filled * 6;\n    let bags_filled = min(bags, 4);\n    let bags_missing = max(0, bags - bags_filled);\n    let bags_cost = bags_filled * 9;\n    let total_filled = cards_filled + mugs_filled + bags_filled;\n    let total_missing = cards_missing + mugs_missing + bags_missing;\n    let discount = if member && total_filled >= 30 { (total_filled - 30) / 10 } else { 0 };\n    let subtotal = cards_cost + mugs_cost + bags_cost - discount;\n    let top_product = if cards_filled > mugs_filled && cards_filled > bags_filled { \"Cards\" } else if mugs_filled > bags_filled { \"Mugs\" } else { \"Bags\" };\n\n    print(\"Cards \", cards_filled, \" \", cards_missing, \" \", cards_cost);\n    print(\"Mugs \", mugs_filled, \" \", mugs_missing, \" \", mugs_cost);\n    print(\"Bags \", bags_filled, \" \", bags_missing, \" \", bags_cost);\n    print(\"Items \", total_filled);\n    print(\"Missing \", total_missing);\n    print(\"Discount \", discount);\n    print(\"Due \", subtotal);\n    print(\"Top \", top_product);\n}\n```\n\n```blasto\nfn min(a: u32, b: u32) -> u32 {\n    if a < b { a } else { b }\n}\n\nfn max(a: u32, b: u32) -> u32 {\n    if a > b { a } else { b }\n}\n\nfn main(cards: u32, mugs: u32, bags: u32, member: bool) {\n    let cards_filled = min(cards, 8);\n    let cards_missing = max(0, cards - cards_filled);\n    let cards_cost = cards_filled * 3;\n    let mugs_filled = min(mugs, 5);\n    let mugs_missing = max(0, mugs - mugs_filled);\n    let mugs_cost = mugs_filled * 6;\n    let bags_filled = min(bags, 4);\n    let bags_missing = max(0, bags - bags_filled);\n    let bags_cost = bags_filled * 9;\n    let total_filled = cards_filled + mugs_filled + bags_filled;\n    let total_missing = cards_missing + mugs_missing + bags_missing;\n    let discount = if member && total_filled >= 30 { (total_filled - 30) / 10 } else { 0 };\n    let subtotal = cards_cost + mugs_cost + bags_cost - discount;\n    let top_product = if cards_filled > mugs_filled && cards_filled > bags_filled { \"Cards\" } else if mugs_filled > bags_filled { \"Mugs\" } else { \"Bags\" };\n\n    print(\"Cards \", cards_filled, \" \", cards_missing, \" \", cards_cost);\n    print(\"Mugs \", mugs_filled, \" \", mugs_missing, \" \", mugs_cost);\n    print(\"Bags \", bags_filled, \" \", bags_missing, \" \", bags_cost);\n    print(\"Items \", total_filled);\n    print(\"Missing \", total_missing);\n    print(\"Discount \", discount);\n    print(\"Due \", subtotal);\n    print(\"Top \", top_product);\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 664,
+          "completion_tokens": 782
+        }
+      ]
+    }
+  ]
+}

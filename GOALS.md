@@ -23,14 +23,18 @@ function main(price: u32, quantity: u32): void {
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 
 - [Count guests](examples/guests.blasto) with `for (const name of names)` and `name.trim()`. [Add up lunch](examples/order.blasto) with a counted loop.
-- [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto) or [check a saved list](examples/first-item.blasto). [Try the browser version](examples/shopping/).
+- [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto), [check a saved list](examples/first-item.blasto) or [ask for a smaller list](examples/check-list.blasto). [Try the browser version](examples/shopping/).
 - [Start a web server](docs/language/web.md), [import a PHP function](docs/language/migration.md) or [test a saved AI suggestion](docs/language/fix.md).
 
 ## Help small models get the right answer
 
+An assistant should find the right file, explain what happens and fix a mistake without breaking another feature. [Try each step separately](benchmarks/open-model/RECIPES.md) to see where it needs help.
+
 A coding assistant should recognize familiar names, get a short [language guide](docs/language/) and ask the compiler for exact types. Keep [one grammar](verification/syntax/) for people and models. Use `const` for fixed names and `let` when a value changes. [Write a type](docs/language/syntax.md#give-a-local-value-a-type) when the compiler needs help.
 
 In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.
+
+Can a model find a bug in a folder of files, predict what happens and fix just the broken function? [Test it with and without a project map](benchmarks/open-model/project-tasks/). Check the time and cost alongside the result.
 
 Give models [practice with checked answers](benchmarks/open-model/training-v2/), from a single calculation to a cabin booking report. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
 
@@ -42,9 +46,9 @@ Three items at $5 each should cost $15. The [cart example](examples/cart.blasto)
 
 One rule can cover many examples. [Check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
 
-**We want a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).** If you write a program that prints `6`, we want a proof that the compiled program prints `6` under the same conditions. Start with a small language on Linux and prove each additional feature and target separately.
+**We want a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).** If you write a program that prints `6`, we want a proof that the compiled program prints `6` under the same conditions. Start with a small language on Linux and prove each additional feature and target separately. Today we can [inspect one Linux build](verification/rattle/README.md#check-the-linux-instructions) to see how it catches a total that is too large.
 
-We want developers to see exactly what each check guarantees. Our [cart experiment](verification/rattle/) uses Rattle to compare the math in Blasto with the math in the Rust it generates. In that model, zero items cost nothing and one item costs its price. Both totals fit whenever the price fits. We also prove a rule for finding the highest price that keeps the total in range. For 32-bit inputs, checking that price gives the same answer as checking the final total in the model. On Linux and WebAssembly we compare the compiled cart with a direct build of that Rust code. We also try real inputs to check what happens when a total gets too large.
+We want developers to see exactly what each check guarantees. Our [cart experiment](verification/rattle/) uses Rattle to compare the math in Blasto with the math in the Rust it generates. In that model, zero items cost nothing and one item costs its price. Both totals fit whenever the price fits. We also prove a rule for finding the highest price that keeps the total in range. We proved that 64 bits can hold every product of two unsigned 32-bit numbers. In the model, checking the price first gives the same answer as checking that full total. On Linux and WebAssembly we compare the compiled cart with a direct build of that Rust code. We also try real inputs to check what happens when a total gets too large.
 
 The Linux SDK preview can [show what went wrong inside Docker](docs/language/sdk.md#reproduce-the-bug-before-asking-for-a-fix). You can inspect the failure before sharing it with anyone. When you’re ready, [ask a local model for one suggestion](docs/language/repair.md#ask-for-a-suggestion-between-two-checks). A fresh container checks the answer without external network access.
 
