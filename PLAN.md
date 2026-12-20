@@ -152,6 +152,10 @@ Give each common task one obvious spelling. Keep the same syntax in hand-written
 
 Review every new feature against a small example. Keep it only if it solves a common problem without creating competing spellings or surprising behavior.
 
+### Read a single JSON object
+
+In the source preview after 0.5.0, [read a ticket](examples/read-ticket.blasto) with `const ticket: Ticket = JSON.parse(saved);`. Reuse the same field checks as `Ticket[]`. For input that might be wrong, use an `if` binding and decide what to show in `else`. Keep inputs bounded to 1 MiB and reject extra fields or a second value. Match results on native, WASI and browser builds. Nested objects remain outside this preview.
+
 ### A shopping list that remembers your changes
 
 In the [browser example](examples/shopping/), add milk and bread, mark the milk as bought, close the app and reopen it. The check mark should still be there. Blasto handles each record. JavaScript manages the growing list and saves it in the browser. The next test is to do the same work in a standalone Blasto program.

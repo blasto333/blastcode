@@ -1,0 +1,18 @@
+interface Ticket { seat: u32; }
+
+/// Show the seat number or ask for a valid ticket.
+function readTicket(saved: string): string {
+    if (const ticket: Ticket = JSON.parse(saved)) {
+        return `Seat ${ticket.seat}`;
+    } else {
+        return "Check your ticket.";
+    }
+}
+
+test(readTicket('{"seat":7}') === "Seat 7");
+test(readTicket('{}') === "Check your ticket.");
+
+function main(): void {
+    console.log(readTicket('{"seat":7}'));
+    console.log(readTicket('{}'));
+}

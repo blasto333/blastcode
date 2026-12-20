@@ -16,6 +16,12 @@ This is a breaking change. A file still ends in `.blasto`, but programs written 
 
 The [release rehearsal](https://github.com/blasto333/blasto/actions/runs/50581884926) passed on the [reviewed commit](https://github.com/blasto333/blasto/commit/3e915890e5abcd59be2876e6ba1c28b69d8065eb). The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. We verified all four GitHub download checksums, the published Linux CLI, npm and Cargo installs, both Docker architectures and the Homebrew tap. The [WinGet check](https://github.com/blasto333/blasto/actions/runs/50585165641) deferred 0.5.0 while Microsoft reviews the [initial submission](https://github.com/microsoft/winget-pkgs/pull/511276). Once Microsoft resolves it, check the catalog and rerun just the WinGet channel for 0.5.0.
 
+## Read one JSON object in the source preview after 0.5.0
+
+The [ticket reader](examples/read-ticket.blasto) uses the declared interface to check the input. The existing record decoder handles both a single object and an object inside an array. A guarded read exposes either a complete object or a failure branch. Errors can name a field declared in the program. They omit input values and unknown field names.
+
+[Decoder tests](tests/decode.mjs) compare native, WASI and browser results for reordered fields, escaped duplicate names, wrong types, invalid ranges, missing fields and a second JSON value. Direct reader tests count UTF-8 bytes at and just above the 1 MiB limit. Only flat interfaces with scalar fields are supported.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.

@@ -160,7 +160,7 @@ impl<'a> Parser<'a> {
         let mut value = if guard == Some(Guard::Lookup) {
             if self.at_word("JSON.parse") {
                 return self.error(
-                    "give the array a type, as in `if (const items: string[] = JSON.parse(saved))`",
+                    "give JSON.parse an interface or array type, as in `if (const ticket: Ticket = JSON.parse(saved))`",
                 );
             }
             if let Some(ty) = self.look_ahead().ident().ok().and_then(conversion) {
@@ -391,7 +391,7 @@ impl<'a> Parser<'a> {
                 self.ident()?;
                 if qualified == "JSON.parse" {
                     self.rest = start;
-                    return self.error("give JSON.parse a type, as in `const items: string[] = JSON.parse(saved);`");
+                    return self.error("give JSON.parse an interface or array type, as in `const items: string[] = JSON.parse(saved);`");
                 }
                 let Some(entry) = crate::builtins::static_function(&qualified) else {
                     self.rest = start;

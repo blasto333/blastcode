@@ -128,6 +128,9 @@ try {
   const corrected = add("Bread", '["Milk","Tea"]\n');
   assert.equal(corrected, '["Milk","Tea","Bread"]\n');
   assert.ok(asset("docs/cli.md").includes(corrected.trim()));
+  assert.ok(asset("llms.txt").includes("const book: Book = JSON.parse(text);"));
+  assert.ok(asset("docs/syntax.md").includes(read("examples/read-ticket.blasto").trim()));
+  assert.ok(asset("docs/syntax.md").includes("## Read one ticket from JSON\n"));
   const home = join(root, "website/home.blasto");
   assert.ok(asset("index.html").includes("TypeScript-style syntax"));
   assert.ok(asset("index.html").includes(read("examples/hello.blasto").trim()));

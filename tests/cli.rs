@@ -1641,7 +1641,7 @@ function main(@stdin saved: string): void {
 }
 
 #[test]
-fn json_decode_requires_a_typed_list_and_one_string() {
+fn json_decode_requires_an_interface_or_typed_list_and_one_string() {
     let work = Work::new();
     for statement in [
         "const items = JSON.parse(saved);",
@@ -1650,6 +1650,9 @@ fn json_decode_requires_a_typed_list_and_one_string() {
         "let items: u32[] = JSON.parse(saved, saved);",
         "let items: u32[] = JSON.parse(false);",
         "let items: u32[] = []; items.push(JSON.parse(saved));",
+        "const price: u32 = JSON.parse(saved);",
+        "if (const flag: boolean = JSON.parse(saved)) {} else {}",
+        "let product: Missing = JSON.parse(saved);",
     ] {
         let source = format!("function main(saved: string): void {{\n{statement}\n}}");
         fs::write(work.0.join("bad.blasto"), source).unwrap();
@@ -1658,6 +1661,33 @@ fn json_decode_requires_a_typed_list_and_one_string() {
         assert!(
             !out.status.success() && report.contains(r#""line":2"#),
             "{statement}: {report}"
+        );
+    }
+}
+
+#[test]
+fn json_record_scope_and_type_are_checked_before_running() {
+    let work = Work::new();
+    // A missing else points at the next token, the closing brace on line 4.
+    let missing_else = "if (const t: Ticket = JSON.parse(saved)) {}";
+    for statement in [
+        missing_else,
+        "if (const t: Ticket = JSON.parse(saved)) {} else { console.log(t.seat); }",
+        "if (const t: Ticket = JSON.parse(saved)) { console.log(large); } else (const large) {}",
+        "if (const t: Ticket = JSON.parse(saved)) { t = { seat: 2 }; } else {}",
+        "if (let t: Ticket = JSON.parse(saved)) { t = 2; } else {}",
+        "const t: Ticket = JSON.parse(false);",
+        "const t: Ticket = JSON.parse(saved, saved);",
+        "const t: Ticket = JSON.parse(saved); console.log(t.row);",
+    ] {
+        let input = format!("interface Ticket {{ seat: u32; }}\nfunction main(saved: string): void {{\n{statement}\n}}");
+        fs::write(work.0.join("ticket.blasto"), input).unwrap();
+        let check = work.output(&["check", "ticket.blasto", "--json"]);
+        assert!(!check.status.success(), "{statement}");
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&check.stdout).unwrap()["line"],
+            if statement == missing_else { 4 } else { 3 },
+            "{statement}"
         );
     }
 }

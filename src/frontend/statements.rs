@@ -232,7 +232,9 @@ impl<'a> Parser<'a> {
                 Some(ty) => format!(": {}", rust_type(ty, self.owned)),
                 None => String::new(),
             };
-            let value = if self.take("{") {
+            let value = if let Some(record) = ty.filter(|_| self.at_word("JSON.parse")) {
+                self.json_record(record, 0, false)?
+            } else if self.take("{") {
                 self.object_literal(0, ty)?
             } else {
                 self.expression(0)?

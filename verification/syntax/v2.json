@@ -327,6 +327,50 @@
       ],
       "stdout": "Check the names.\n",
       "tests": 2
+    },
+    {
+      "name": "read-ticket",
+      "source": [
+        "interface Ticket { seat: u32; }",
+        "",
+        "/// Show the seat number or ask for a valid ticket.",
+        "function readTicket(saved: string): string {",
+        "    if (const ticket: Ticket = JSON.parse(saved)) {",
+        "        return `Seat ${ticket.seat}`;",
+        "    } else {",
+        "        return \"Check your ticket.\";",
+        "    }",
+        "}",
+        "",
+        "test(readTicket('{\"seat\":7}') === \"Seat 7\");",
+        "test(readTicket('{}') === \"Check your ticket.\");",
+        "",
+        "function main(): void {",
+        "    console.log(readTicket('{\"seat\":7}'));",
+        "    console.log(readTicket('{}'));",
+        "}"
+      ],
+      "stdout": "Seat 7\nCheck your ticket.\n",
+      "tests": 2
+    },
+    {
+      "name": "json-record-declarations",
+      "source": [
+        "interface Ticket { seat: u8; }",
+        "function main(): void {",
+        "    const first: Ticket = JSON.parse('{\"seat\":7}');",
+        "    let second: Ticket = JSON.parse('{\"seat\":8}');",
+        "    console.log(first.seat);",
+        "    console.log(second.seat);",
+        "    if (let last: Ticket = JSON.parse('{\"seat\":256}')) {",
+        "        console.log(last.seat);",
+        "    } else (const tooBig) {",
+        "        console.log(tooBig ? \"File too big\" : \"Invalid seat\");",
+        "    }",
+        "}"
+      ],
+      "stdout": "7\n8\nInvalid seat\n",
+      "tests": 0
     }
   ],
   "reject": [
@@ -639,6 +683,26 @@
         "function main(): void { for (const x in [1, 2]) {} }"
       ],
       "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "json-missing-record-type",
+      "source": [
+        "function main(saved: string): void {",
+        "    const ticket = JSON.parse(saved);",
+        "}"
+      ],
+      "line": 2,
+      "code": "parse"
+    },
+    {
+      "name": "json-scalar-type",
+      "source": [
+        "function main(saved: string): void {",
+        "    const seat: u8 = JSON.parse(saved);",
+        "}"
+      ],
+      "line": 2,
       "code": "parse"
     }
   ]

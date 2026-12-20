@@ -1,7 +1,7 @@
 //! Branch-local bindings for a checked operation.
 use super::{expressions::Guard, Parsed, Parser};
 
-// Match the result of a JSON read once. The array and the failure reason
+// Match the result of a JSON read once. The value and the failure reason
 // live in separate arms. Other checks carry no failure value.
 pub(super) enum Condition {
     Plain(String),
@@ -33,13 +33,18 @@ impl Parser<'_> {
             return self.expression(depth).map(Condition::Plain);
         }
         let name = self.name()?;
-        let array = self.take(":");
-        let (read, json) = if array {
+        let mut array = false;
+        let (read, json) = if self.take(":") {
             let item = self.ty(true)?;
-            self.expect("[")?;
-            self.expect("]")?;
-            self.expect("=")?;
-            self.guarded_list(item, depth)?
+            if self.take("[") {
+                array = true;
+                self.expect("]")?;
+                self.expect("=")?;
+                self.guarded_list(item, depth)?
+            } else {
+                self.expect("=")?;
+                (self.json_record(item, depth, true)?, true)
+            }
         } else {
             self.expect("=")?;
             (self.guarded_read(depth, Guard::Lookup)?, false)

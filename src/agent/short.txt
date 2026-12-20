@@ -41,3 +41,5 @@ A missing item stops the program. To choose a fallback, write `const first = val
 Declare `interface Car { name: string; seats: u32; }` before using `const car: Car = { name: "Van", seats: 5 };`. Read car.seats.
 In source builds after 0.5.0, use values.some(n => n > 0) for any match or values.every(n => n > 0) for all. Handle a miss with names.find(n => n.startsWith("J")) ?? "Guest" or an if binding with else. Convert a number or boolean with value.toString().
 Use name.trim(), name.toUpperCase() and name.includes("a"). Check signatures with blasto doc --builtins and verify the file with blasto check.
+
+For source builds after 0.5.0 use `const car: Car = JSON.parse(text);` for one object. Use `if (const car: Car = JSON.parse(text)) { console.log(car.name); } else { console.log("Invalid"); }` for uncertain input.

@@ -475,6 +475,42 @@ Change `1` to `0` to remove the first item. Now you see `Removed.` and an empty 
 - Use `tryPush` when the list might be full, `trySet` when a replacement might be too large or the item might be missing, and `tryRemove` when the position might be missing.
 - Write the edit as a statement on the original mutable list. You cannot put it inside a calculation or change the list during a loop over it. Check the inputs separately. If calculating the position fails, the edit never starts.
 
+## Read one ticket from JSON
+
+**Source preview after 0.5.0.** The [ticket reader](https://github.com/blasto333/blasto/blob/main/examples/read-ticket.blasto) shows seat 7 for the first ticket. The second ticket has no seat number, so it asks you to check it.
+
+```blasto
+interface Ticket { seat: u32; }
+
+/// Show the seat number or ask for a valid ticket.
+function readTicket(saved: string): string {
+    if (const ticket: Ticket = JSON.parse(saved)) {
+        return `Seat ${ticket.seat}`;
+    } else {
+        return "Check your ticket.";
+    }
+}
+
+test(readTicket('{"seat":7}') === "Seat 7");
+test(readTicket('{}') === "Check your ticket.");
+
+function main(): void {
+    console.log(readTicket('{"seat":7}'));
+    console.log(readTicket('{}'));
+}
+```
+
+```output
+Seat 7
+Check your ticket.
+```
+
+- `Ticket` tells Blasto which fields to expect. Use `Ticket` for one object and `Ticket[]` for a list. Each field must be an integer, a string or a boolean, as declared in the interface.
+- For one ticket, Blasto reads exactly one object. It accepts the fields in any order. Missing, extra or repeated fields, a wrong type, an integer outside its range or a second JSON value all take the `else` branch. The first branch gets a complete ticket.
+- To give a separate message for large files, write `else (const tooBig) { return tooBig ? "Try a smaller file." : "Check your ticket."; }`. For a single object, `tooBig` is true only when the input exceeds 1 MiB of UTF-8 text, including spaces.
+- If invalid data should stop the call, write `const ticket: Ticket = JSON.parse(saved);`. Both forms accept `let` if you want to replace the whole ticket later.
+- Browser functions accept up to 4,096 bytes per string argument. The browser checks this before your function receives the text.
+
 ## Reopen a saved list
 
 Yesterday you wrote down milk. Today you want to add bread. The saved text `["Milk"]` is a list written as JSON.
@@ -503,7 +539,7 @@ function main(): void {
 2. `cart.push("Bread");` adds bread at the end.
 3. `JSON.stringify(cart)` turns the updated list back into text. Your app decides where to save it.
 
-Use `JSON.parse` only to start a typed, growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
+Use `JSON.parse` with a list type to start a growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
 
 The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](https://blasto.dev/docs/#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
@@ -1150,7 +1186,7 @@ statement = binding ";" | action
 action  = (assign | call | print | fail | "break" | "continue" | "return" [ expr ]) ";"
         | branch | loop
 body    = block | action
-binding = declaration name [ ":" item [ "[" "]" ] ] "=" expr
+binding = declaration name [ ":" item [ "[" "]" ] ] "=" expr | json_guard
 declaration = "const" | "let"
 assign  = update | name "[" expr "]" "=" expr
 update  = name ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr
@@ -1159,7 +1195,7 @@ step    = "++" | "--"
 branch  = "if" "(" expr ")" body [ "else" body ]
         | "if" "(" guard ")" body "else" body
         | "if" "(" json_guard ")" body "else" limit_name block
-json_guard = declaration name ":" item "[" "]" "=" "JSON.parse" "(" expr ")"
+json_guard = declaration name ":" (interface_name | item "[" "]") "=" "JSON.parse" "(" expr ")"
 limit_name = "(" "const" name ")"
 guard   = declaration name "=" (lookup | conversion "(" expr ")")
         | declaration name ":" "string" "[" "]" "=" chain "." "split" "(" expr [ "," ] ")"
@@ -1201,7 +1237,7 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()` and `JSON.parse`. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()` or `.find()`. The grammar includes the source previews `some`, `every`, `find` and `toString`. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()` or `.find()`. The grammar includes the source previews `some`, `every`, `find` and `toString`. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

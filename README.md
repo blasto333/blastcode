@@ -187,6 +187,8 @@ See how Blasto [tells an empty list from a damaged one](examples/first-item.blas
 
 The [lunch menu](examples/products.blasto) keeps each item’s name and price together in an object with a typed interface. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.
 
+**Source preview after 0.5.0.** [Read one ticket from JSON](docs/language/syntax.md#read-one-ticket-from-json) with a [fresh source build](#install-from-source). Run `target/release/blasto examples/read-ticket.blasto`. A ticket with a seat prints `Seat 7`. A missing seat prints `Check your ticket.`.
+
 ## Keep two totals separate
 
 In Blasto 0.5.0, [two books](examples/totals.blasto) cost $10 in the cart and $12 with delivery. `cart.total(2)` and `invoice.total(2)` make it clear which price you want. Run `target/release/blasto examples/totals.blasto` to see both answers. [How namespaces work](docs/language/syntax.md#group-helpers-with-namespaces).

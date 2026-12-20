@@ -40,6 +40,8 @@ Can a model find a bug in a folder of files, predict what happens and fix just t
 
 Give models [practice with checked answers](benchmarks/open-model/training-v2/), from a single calculation to a cabin booking report. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
 
+Help developers catch mistakes where data enters an app. In the source preview after 0.5.0, [read one ticket](examples/read-ticket.blasto) and check that it has a seat number before showing the seat.
+
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.
