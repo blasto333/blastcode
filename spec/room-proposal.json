@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "operation": "room.seats.v1",
+  "revision": 1,
+  "scenario": "full",
+  "inputs": { "guests": 5 },
+  "question": "What should the app show when all five seats are taken?"
+}
