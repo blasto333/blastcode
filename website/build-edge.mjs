@@ -22,7 +22,7 @@ try {
   const output = join(scratch, "greeting");
   blasto("build", source, "--emit=worker", "--release", "-o", output);
   assert.deepEqual(JSON.parse(readFileSync(join(output, "routes.json"), "utf8")), [{
-    method: "GET", path: "/api/greeting", field: "greeting", result: "str",
+    method: "GET", path: "/api/greeting", field: "greeting", result: "string",
     params: [{ name: "hour", max: 23 }],
   }]);
   mkdirSync(destination, { recursive: true });

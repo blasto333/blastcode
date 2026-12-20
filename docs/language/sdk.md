@@ -1,10 +1,10 @@
 # Offline SDK for Linux x64
 
-Want to build and run Blasto without an internet connection? The **0.4.0 source preview SDK** includes the tools and examples for a Linux x64 computer with glibc.
+Want to build and run Blasto without an internet connection? The **source preview SDK** includes the tools and examples for a Linux x64 computer with glibc.
 
 ## Get the artifact
 
-While online, download `blasto-sdk-linux-x64` from a successful [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) run on `main`. Unzip the download. In the folder with `SHA256SUMS`, verify the archive before extracting it.
+Use a kit built from the same revision as these TypeScript-style examples. A package version alone does not identify the syntax. While online, download `blasto-sdk-linux-x64` from a successful [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) run on `main`. Unzip the download. In the folder with `SHA256SUMS`, verify the archive before extracting it.
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -31,7 +31,7 @@ Hello, Blasto!
 
 ## Check a rule offline
 
-If `./bin/blasto --help` lists `test for`, run `./bin/blasto test examples/empty-cart.blasto`. One example plus [a range of 16 prices](https://blasto.dev/docs/#test-a-rule-across-several-prices) gives 17 passes. The native tests need no model, Node.js or internet connection.
+If `./bin/blasto --help` lists `test.each`, run `./bin/blasto test examples/empty-cart.blasto`. One example plus [a range of 16 prices](https://blasto.dev/docs/#test-a-rule-across-several-prices) gives 17 passes. The native tests need no model, Node.js or internet connection.
 
 ## Edit a list offline
 
