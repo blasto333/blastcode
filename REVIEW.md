@@ -2,6 +2,8 @@
 
 ## One rule is enough to start
 
+The homepage and README now lead from the three projects to trying or installing Blasto. Removed the side-by-side comparison, its navigation links and table styles. The [technical guide](docs/language/fix.md#check-the-cart-with-rattle) retains the proof example. The site tests check homepage links, compare native and WASI output and keep checking that the guide links to the verification workflow.
+
 The homepage, README and [32-second film](website/public/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
 
 The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). Keep the class illustration optional. It has no Undo button. The [full example](GOALS.md#three-projects-one-class) describes Undo. The separate five-step repair walkthrough still shows who reviews the proposed fix.
@@ -362,9 +364,7 @@ Three $5 items cost $15. A test catches the $8 mistake. An AI assistant suggeste
 
 The [goals](GOALS.md#one-codebase-optimized-for-each-target) separate working command-line, Docker and web examples from the longer-term goal of supporting all kinds of software. The [first embedded test](PLAN.md#processor-coverage) needs a real board. There is no tested firmware build yet.
 
-The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#rattle) compare Blasto with [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview). Rattle’s proof covers a stated rule under assumptions. A Blasto test covers the inputs it ran. Keep the comparison accessible from the top of each page. Check the same four rows in both places, native and WASI page output, and stacked answers on narrow screens.
-
-The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
+Table templates remain available in the [language guide](docs/language/syntax.md#put-a-price-in-a-table). The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. The template checker does not validate the full HTML table structure.
 
 ## From a cart helper to nineteen checked claims
 

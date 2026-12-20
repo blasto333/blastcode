@@ -92,7 +92,7 @@ Three items at $5 each should cost $15. The [cart example](examples/cart.blasto)
 
 `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
-One rule can cover many examples. [Check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
+One rule can cover many examples. [Check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check.
 
 **We want a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).** If you write a program that prints `6`, we want a proof that the compiled program prints `6` under the same conditions. Start with a small language on Linux and prove each additional feature and target separately. Today we can [inspect one Linux build](verification/rattle/README.md#check-the-linux-instructions) to see how it catches a total that is too large.
 
