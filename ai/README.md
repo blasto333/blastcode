@@ -35,7 +35,7 @@ The teacher supplies two numbers. Start with five seats. After two arrivals, sho
 node ai/define.mjs ai/room-context.json ai/room-decisions.json
 ```
 
-The command prints a revision 1 specification. It leaves five arrivals undecided. Supply a separate, owner-authored file with the same operation and version, `baseRevision` zero for a new draft and a list of `decisions`. Use `id`, `guests` and `seatsLeft` for the class or `id`, `cents`, `pct` and `totalCents` for the discount. The catalog supports question review only.
+The command prints a revision 1 specification. It leaves five arrivals undecided. Supply a separate, owner-authored file with the same operation and version, `baseRevision` zero for a new draft and a list of `decisions`. Use `id`, `guests` and `seatsLeft` for the class or `id`, `cents`, `pct` and `totalCents` for the discount. The catalog supports reviewing questions and explaining measurements. It has no decision template.
 
 To try adding [one arrival](room-addition.json), use a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with the trusted Spec checker. Keep the context and `baseRevision` at the current revision. Use a fresh directory for the candidate.
 
@@ -48,6 +48,24 @@ node spec/check.mjs "$work/candidate.json" --against spec/room.json --plan
 Expect `review-needed` and exit 3. The candidate keeps the original examples, adds one guest and increments the revision. The command checks temporary copies with Spec before printing. A different purpose, bounds or revision, repeated inputs or IDs, or more than 64 examples stops the draft. Baselines and formatted drafts can be up to 64 KiB. Contexts and decision files can be up to 8 KiB each.
 
 Keep decisions outside prompts. Reports, model replies and approvals fail the format check. Anyone can type a number into a file. Verify who supplied the decisions and which baseline they reviewed. This command cannot approve a change or update the app.
+
+## Explain what the app did
+
+After two arrivals, did the counter show the three seats the teacher expected? Use a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with Spec. Start with a saved Python report.
+
+```sh
+node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
+```
+
+Expect two matches. Each line gives the inputs, the rule and the reported value. To check a proposed change, add the second report as the last argument. Use the same trusted specification and target for both. Keep the checker, runner and decisions outside the edit. Run `node ai/check-workstreams.mjs` to see this comparison on native and WASI. A temporary calculation counts pairs. The original counts each person.
+
+```text
+After 2 arrivals, the rule calls for 3 seats left. First report showed 4 seats left. Second report showed 3 seats left. Now matches.
+```
+
+The command uses fixed wording and checks both reports with Spec before showing either. It reads version 2 measurements for the class and discount, and version 3 for the catalog. Choose `python`, `blasto-native`, `blasto-wasi`, `blasto-worker` or `blasto-browser` independently. A stale input or wrong target stops the comparison with exit 1. Exit 4 means the last report has a mismatch. Exit 0 means it matched the saved examples.
+
+Keep the explanation local. It contains decisions and observations. A report cannot prove which code ran, when it ran or whether anyone approved the change. Unmeasured cases stay open.
 
 ## How the assistant chooses
 
@@ -88,4 +106,4 @@ Run `node ai/check-workstreams.mjs` with all three projects, the source-built CL
 
 The [Spec preview](https://github.com/blasto333/blasto/pull/137) supplies a version 2 plan with IDs and inputs for separate Python and [Blasto runners](https://github.com/blasto333/blasto/pull/138). The integration check compares those cases with the local review file and selects each target independently. It rejects a stale report even if the example ID and expected answer stayed the same. Keep the plan, the baseline differences and both programs’ results out of prompts. Blasto’s version 1 reports still rely on a separately checked mapping between IDs and inputs.
 
-The separate version 3 catalog check uses Python. Swapping a zero price and a missing price must fail two examples. Turning the unknown price into zero must fail one. Keep the decision and the actual result local. The [catalog review file](catalog-review.json) needs only the IDs and inputs.
+The separate version 3 catalog check uses Python and all four Blasto targets. Swapping a zero price and a missing price must fail two examples. Turning the unknown price into zero must fail one. Keep the decision and the actual result local. The [catalog review file](catalog-review.json) needs only the IDs and inputs.

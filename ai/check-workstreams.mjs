@@ -33,11 +33,11 @@ const exercised = {
 };
 
 // The plan is for runners only. Never use these cases or reports in prompts.
-function calls(spec) {
+function calls(spec, version = 2) {
   const { operation, revision, inputs, output, examples } = read(spec);
   const plan = run(0, "spec/check.mjs", spec, "--plan");
   assert.deepEqual(plan, {
-    version: 2, operation, revision, inputs, output,
+    version, operation, revision, inputs, output,
     cases: examples.map(({ id, inputs }) => ({ id, inputs })),
   });
   return plan;
@@ -173,7 +173,7 @@ function checkCandidate() {
 
 // A fixed negative control, never a suggested edit. Keep the tests and Spec
 // intact. The mistaken calculation counts pairs instead of people.
-function checkWrongCount(spec) {
+function checkWrongCount(spec, reports) {
   const source = readFileSync(join(root, "examples/check-in/room.blasto"), "utf8");
   const parts = source.split("return 5 - guests;");
   assert.equal(parts.length, 2, "Review the class calculation before changing the negative control");
@@ -181,14 +181,31 @@ function checkWrongCount(spec) {
   writeFileSync(path, parts.join("return 5 - guests / 2;"), { flag: "wx" });
   const commands = compile(path, work);
   assert.equal(commands.length, 2, "Expect native and WASI");
+  const targets = new Set(["blasto-native", "blasto-wasi"]);
   for (const [i, [bin, ...args]] of commands.entries()) {
+    const target = bin === process.execPath ? "blasto-wasi" : "blasto-native";
+    assert.ok(targets.delete(target));
     const results = Object.entries(exercised.room).map(([id, { guests }]) => {
       const value = execFileSync(bin, [...args, String(guests)], { encoding: "utf8", timeout: 10000 });
-      assert.match(value, /^\d+\r?\n$/);
-      return { id, actual: Number(value) };
+      assert.match(value, /^(0|[1-9]\d*)\r?\n$/);
+      return { id, inputs: { guests }, actual: Number(value) };
     });
-    const wrong = save("pairs-" + i + ".json", { version: 1, operation: "room.seats.v1", revision: 1, results });
-    assert.deepEqual(run(4, "spec/check.mjs", spec, "--results", wrong), { state: "mismatch", failed: ["two"] });
+    const bounds = { min: 0, max: 5 };
+    const wrong = save("pairs-" + i + ".json", {
+      version: 2, operation: "room.seats.v1", revision: 1, inputs: { guests: bounds }, output: bounds, target, results,
+    });
+    assert.deepEqual(run(4, "spec/check.mjs", spec, "--results", wrong, "--target", target),
+      { state: "mismatch", target, failed: ["two"] });
+    const explain = ["ai/explain.mjs", spec, "--target", target];
+    const correct = reports.get(target);
+    const summary = execFileSync(process.execPath, [...explain, wrong, correct],
+      { cwd: root, encoding: "utf8", timeout: 15000 });
+    assert.match(summary, /After 0 arrivals, .*Both match\./);
+    assert.match(summary, /After 2 arrivals, the rule calls for 3 seats left\. First report showed 4 seats left\. Second report showed 3 seats left\. Now matches\./);
+    console.log("Temporary pair counter first, original class app second.\n" + summary.trim());
+    const reverse = spawnSync(process.execPath, [...explain, correct, wrong], { cwd: root, encoding: "utf8", timeout: 15000 });
+    assert.equal(reverse.status, 4);
+    assert.match(reverse.stdout, /After 2 arrivals, .*New mismatch\./);
   }
   console.log("Counting pairs failed the two-arrival case on native and WASI.");
 }
@@ -227,7 +244,7 @@ try {
       const fresh = save("fresh.json", measure(name, "blasto-native", calls(edit)));
       assert.deepEqual(run(4, "spec/check.mjs", edit, "--results", fresh, "--target", "blasto-native"),
         { state: "mismatch", target: "blasto-native", failed: ["two"] });
-      checkWrongCount(spec);
+      checkWrongCount(spec, reports);
     }
     // Keep the original version 1 comparison while both runners are under review.
     const results = run(0, script);
@@ -266,7 +283,9 @@ try {
   console.log("Changed inputs, limits, units and wrong targets were rejected.");
   checkCandidate();
   checkShopDraft();
-  checkCatalog();
+  const catalog = "spec/catalog.json";
+  const plan = calls(catalog, 3);
+  checkCatalog(plan, verifyTargets("catalog", catalog, plan));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

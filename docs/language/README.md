@@ -4,7 +4,7 @@
 
 Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. Use [a 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source).
 
-This guide teaches the **Blasto** language. Two optional source previews use a [class check-in example](https://github.com/blasto333/blasto/blob/main/GOALS.md#three-projects-one-class). **Blasto AI** uses saved suggestions to ask about a missing case. It can draft a specification from numbers the teacher supplies. **Blasto Spec** checks results against the teacher’s examples. You can learn the language without either tool.
+This guide teaches the **Blasto** language. Two optional source previews use a [class check-in example](https://github.com/blasto333/blasto/blob/main/GOALS.md#three-projects-one-class). **Blasto AI** uses saved suggestions to ask about a missing case. It can draft a specification from numbers the teacher supplies. **Blasto Spec** checks results against the teacher’s examples. Together they can explain which counts changed between two runs. You can learn the language without either tool.
 
 Buy three tickets at $5 each. Save this program as `main.blasto`. You give it the price and how many tickets you want. It prints the total.
 

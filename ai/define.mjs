@@ -1,14 +1,9 @@
 // Owner-only, offline. Never import proposals, app observations or model output.
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { checkSnapshots, specLimit } from "./spec-check.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { checkId, checkInputs, exact, read, requireThat, validateContext } from "./context.mjs";
 
 const fields = "Use the owner decision format. Leave out reports, questions and approvals.";
-const specLimit = 64 * 1024;
 
 function example(context, decision) {
   const room = context.operation === "room.seats.v1";
@@ -25,25 +20,6 @@ function example(context, decision) {
     : "With " + inputs.pct + "% off an order of " + inputs.cents + (inputs.cents === 1 ? " cent" : " cents") + ", charge " +
       expected + (expected === 1 ? " cent." : " cents.");
   return { id, rule, inputs, expected };
-}
-
-// Spec owns baseline validation. Give its checker private snapshots of the
-// exact objects used here. Never reread the owner's paths during validation.
-function checkChange(base, candidate) {
-  const dir = mkdtempSync(join(tmpdir(), "blasto-decision-"));
-  try {
-    const checker = fileURLToPath(new URL("../spec/check.mjs", import.meta.url));
-    for (const [name, value] of [["base", base], ["candidate", candidate]]) {
-      writeFileSync(join(dir, name), JSON.stringify(value), { flag: "wx", mode: 0o600 });
-    }
-    const check = spawnSync(process.execPath, [checker, "candidate", "--against", "base", "--plan"], {
-      cwd: dir, timeout: 5000, encoding: "utf8", env: {},
-    });
-    requireThat(check.status === 3 && JSON.parse(check.stdout).state === "review-needed",
-      "Check the baseline and additions with the local Spec checker. Use a checkout that includes spec/check.mjs.");
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
 }
 
 function define(context, owner, base) {
@@ -71,7 +47,7 @@ function define(context, owner, base) {
     examples.push(entry);
   }
   const candidate = { ...context, revision: baseRevision + 1, examples };
-  if (base !== undefined) checkChange(base, candidate);
+  if (base !== undefined) checkSnapshots(base, { candidate });
   return candidate;
 }
 

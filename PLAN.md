@@ -27,7 +27,9 @@ Expect a list with one question and no answer. In a local copy of the review fil
 
 The [offline draft command](ai/README.md#draft-a-specification-from-decisions) takes separate owner decisions for the class or shop. Check the resulting examples against independently written Spec fixtures. Adding one arrival must preserve the previous cases, advance the revision and require review. Reject stale revisions, duplicate inputs, model replies and measured reports. Leave the counter at five arrivals, the wording and any waiting list [open for the teacher](ai/QUESTIONS.md).
 
-The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) distinguishes a free item from an item with no known price. Check the three lookups against Python. Reject a zero substituted for a missing price. A failed query must produce no report. The assistant should stay quiet for all three covered inputs. Add each Blasto target once its runner supports the exchange.
+The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) distinguishes a free item from an item with no known price. Check the three lookups on Python and each of the [four Blasto targets](https://github.com/blasto333/blasto/pull/138). Reject a zero substituted for a missing price. A failed query must produce no report. The assistant should stay quiet for all three covered inputs.
+
+The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
 
 ### Next steps for the assistant
 

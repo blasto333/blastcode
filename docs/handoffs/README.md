@@ -21,9 +21,9 @@ All three branches start from the same `main`. Each worktree owns one branch and
 
 ## Check all three together
 
-The existing Linux build runs the assistant test and checks the other workstreams as they land. Once both directories exist, it runs the combined comparison. A green check before then only covers the parts present. After all three PRs land, make the full comparison unconditional.
+The existing Linux build runs offline assistant tests. When Spec is present it also tests the report explanations. Once both directories exist, it runs the combined comparison. A green check before then only covers the parts present. After all three PRs land, make the full comparison unconditional.
 
-Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88, Node 24 and Python 3.11 or newer. Use the Spec revision with the sample revision 2, version 2 plan, version 3 catalog and Python runner and the Blasto revision with the matching measurement runner (see below). For the current exercise, start from the AI head. In that disposable worktree apply the reviewed differences from the common base to each peer head, including Blasto’s compiler, language guide and tests. The class now needs the compiler from its own branch. Copying just the example no longer works. Check for overlaps before applying any changes. If the bases diverge, reconcile them in the temporary worktree first. Never push the combined checkout.
+Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88, Node 24 and Python 3.11 or newer. Use the Spec revision with the sample revision 2, version 2 plan, version 3 catalog and Python runner and the Blasto revision with the matching catalog runner (see below). For the current exercise, start from the AI head. In that disposable worktree apply the reviewed differences from the common base to each peer head, including Blasto’s compiler, language guide and tests. The class now needs the compiler from its own branch. Copying just the example no longer works. Check for overlaps before applying any changes. If the bases diverge, reconcile them in the temporary worktree first. Never push the combined checkout.
 
 ```sh
 rustup target add wasm32-wasip1
@@ -33,6 +33,8 @@ node --test tests/contract/measure.test.mjs
 node ai/test.mjs
 node ai/test-define.mjs
 node ai/evaluate.mjs
+node ai/test-explain.mjs
+node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
 node ai/check-workstreams.mjs
 ```
 
@@ -42,11 +44,11 @@ Expect a successful match for the class and the shop. The check rejects a propos
 
 On [#139](https://github.com/blasto333/blasto/pull/139), run `node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json`. Only the context belongs in a prompt. The local review file tracks covered IDs and inputs separately from deferrals. A teacher can [decide later](../../ai/README.md#try-the-offline-review). The class and shop proposals stay at version 1. Keep the [open decisions](../../ai/QUESTIONS.md) separate from [owner decisions](../../ai/room-decisions.json).
 
-The follow-up run used [Blasto `3c74e22640`](https://github.com/blasto333/blasto/blob/3c74e22640c57f07940e6b6a17db52dfae5fe62d/docs/handoffs/BLASTO.md) and [Spec `a6c8c4ab04`](https://github.com/blasto333/blasto/blob/a6c8c4ab045f06e643c9a9d8721f2cff4405e76e/docs/handoffs/SPEC.md). Spec rejected a temporary class program that counted pairs on native and WASI. The unchanged program passed the same examples. Both the class and shop suggested one question and stayed quiet after deferral. Spec’s version 2 plan supplied IDs and inputs without answers. The integration check selects each target separately. Native, WASI, Worker and browser Blasto reports matched for the class and shop. The cart matched on the first three and has no browser export. Python matched all three apps. Reusing any affected report after changing a guest count, limit, target or unit failed. A fresh native run for three guests caught the unchanged answer. Keep the version 1 mapping and proposal checks during review.
+The follow-up run used [Blasto `ce2ce47233`](https://github.com/blasto333/blasto/blob/ce2ce4723374ddc901a6ae152bb9ef42868cf797/docs/handoffs/BLASTO.md) and [Spec `a6c8c4ab04`](https://github.com/blasto333/blasto/blob/a6c8c4ab045f06e643c9a9d8721f2cff4405e76e/docs/handoffs/SPEC.md). Spec rejected a temporary class program that counted pairs on native and WASI. The unchanged program passed the same examples. The [explanation](../../ai/README.md#explain-what-the-app-did) compared the two reports against one trusted file and caught the regression in reverse. Both the class and shop suggested one question and stayed quiet after deferral. Spec’s version 2 plan supplied IDs and inputs without answers. The integration check selects each target separately. Native, WASI, Worker and browser Blasto reports matched for the class and shop. The cart matched on the first three and has no browser export. Python matched all three apps. Reusing any affected report after changing a guest count, limit, target or unit failed. A fresh native run for three guests caught the unchanged answer. Keep the version 1 mapping and proposal checks during review.
 
 The [draft command](../../ai/README.md#draft-a-specification-from-decisions) produces the same cases as Spec’s independent sample revision 2. It adds one guest while leaving five open. The integration check uses a temporary copy of the review list and fresh handwritten replies. The one-guest suggestion stays hidden, the old reply fails and the Blasto runner refuses the candidate. Only revision 1 supplies the baseline.
 
-The 24 Spec tests, 15 Blasto runner tests and offline AI suites passed together. The version 3 catalog check matched the three Python results and caught a free price swapped with a missing price. All three IDs stayed quiet. No Blasto catalog runner yet. Test each supported target independently when available.
+The 24 Spec tests, 22 Blasto runner tests and offline AI suites passed together. The version 3 catalog check matched the three lookups on Python and all four Blasto targets. Swapping a free item with an unknown price failed two cases on every target. All three covered IDs stayed quiet. Keep the outage question open.
 
 ### First combined check
 
@@ -58,7 +60,7 @@ Use these only when a matching task is not already working on the same change.
 
 ### Blasto
 
-Work in blasto333/blasto on the Blasto workstream. Read AGENTS.md and docs/handoffs/BLASTO.md on the latest codex/stream-blasto PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own compiler, CLI, adapters, language reference, examples and tests and your handoff. Advance the checked TypeScript-style .blasto language and its native, WASI, Worker and browser programs. Check the public exports and version 2 measurement runner before picking the next small app feature. Run the compiler, syntax, affected target tests and both example runners. Preserve isolation and explicit missing values. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
+Work in blasto333/blasto on the Blasto workstream. Read AGENTS.md and docs/handoffs/BLASTO.md on the latest codex/stream-blasto PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own compiler, CLI, adapters, language reference, examples and tests and your handoff. Advance the checked TypeScript-style .blasto language and its native, WASI, Worker and browser programs. Check the public exports and both measurement formats before picking the next small app feature. Run the compiler, syntax, affected target tests and all three example runners. Preserve isolation and explicit missing values. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
 
 ### Blasto Spec
 

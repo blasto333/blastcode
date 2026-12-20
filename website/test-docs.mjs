@@ -168,6 +168,7 @@ try {
     assert.ok(row.includes(guests + " of 5 checked in"));
     assert.ok(row.includes(guests === 5 ? "Class full" : (5 - guests) + " seats left"));
     assert.equal(row.includes("Matches"), guests !== 5);
+    assert.equal(row.includes("Counting pairs by mistake would show 4."), guests === 2);
   }
   const proposals = JSON.parse(execFileSync(process.execPath,
     ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],

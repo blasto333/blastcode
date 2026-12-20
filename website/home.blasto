@@ -153,7 +153,7 @@ function projects(): string {
         class_snapshot(0, "5 seats left", "Matches the first example in Blasto Spec."),
         `</div>
           <div data-action="Check in three more" hidden>`,
-        class_snapshot(2, "3 seats left", "Matches the second example in Blasto Spec."),
+        class_snapshot(2, "3 seats left", "Matches Blasto Spec. Counting pairs by mistake would show 4."),
         `</div>
           <div data-action="Start over" hidden>`,
         class_snapshot(5, "Class full", "The teacher hasn’t set a rule for this yet."),
@@ -180,7 +180,7 @@ function projects(): string {
       <ol>`,
         project("Blasto", "Language · Available now", "Build a check-in app. Tap once for each arrival to count the seats left. Tap Undo if you counted someone twice."),
         project("Blasto Spec", "Rules · Prototype", "Check the app against two examples. Start with five seats. After two arrivals, expect three open seats. If the app says four, the check fails."),
-        project("Blasto AI", "Assistant · Prototype", "Review one question about the full class. The assistant can draft a rule from the number you choose. Only the teacher can approve it."),
+        project("Blasto AI", "Assistant · Prototype", "See which counts changed between two versions. Review a question about the full class or draft a rule from your answer. Only the teacher can approve it."),
         `</ol>
       <p>This illustration shows a saved suggestion. It runs no model and saves no answers. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
     </section>`

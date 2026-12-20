@@ -19,6 +19,8 @@
 
 The class app, Spec and AI are [separate source previews](docs/handoffs/README.md). [Try the assistant offline](ai/README.md) with a fixed class description and saved suggestions. It needs no student names and calls no model. [See how the three projects fit together](GOALS.md#three-projects-one-class).
 
+**Checking a change?** [Compare two reports](ai/README.md#explain-what-the-app-did) against the same rules. A version that counts pairs by mistake shows four seats left after two arrivals. Counting each person gives the three the teacher expects.
+
 When a test fails, you can also [ask AI for a fix](docs/language/fix.md). Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
 
 **Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
