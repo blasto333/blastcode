@@ -72,6 +72,34 @@ class Server(unittest.TestCase):
             self.assertEqual(download.call_args.args,
                              (url, root / "model.gguf", spec["bytes"], spec["sha256"]))
 
+    def test_checked_offline_weights_and_adapter(self):
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(server, "_download") as download,
+              patch.object(server.tarfile, "open"),
+              patch.object(server.socket, "socket"),
+              patch.object(server.subprocess, "Popen") as start,
+              patch.object(server, "_wait_ready")):
+            model, archive, adapter = (Path(tmp) / name for name in ("model", "archive", "reader"))
+            archive.write_bytes(b"archive")
+            model.write_bytes(b"weights")
+            adapter.write_bytes(b"adapter")
+            opts = dict(local_weights=model, local_archive=archive, adapter=adapter)
+            with self.assertRaisesRegex(ValueError, "runtime"), server.running("qwen05", **opts):
+                self.fail("Accepted a different runtime")
+            with patch.object(server, "SHA256", hashlib.sha256(b"archive").hexdigest()):
+                with self.assertRaisesRegex(ValueError, "model"), server.running("qwen05", **opts):
+                    self.fail("Accepted a different model")
+                start.assert_not_called()
+                with patch.dict(server.MODELS["qwen05"], bytes=7,
+                                sha256=hashlib.sha256(b"weights").hexdigest()):
+                    with server.running("qwen05", **opts):
+                        command, = start.call_args.args
+                        self.assertEqual(command[-2:], ["--lora", adapter.resolve()])
+                        self.assertEqual(command[2], model.resolve())
+                    with server.running("qwen05", **dict(opts, adapter=None)):
+                        self.assertNotIn("--lora", start.call_args.args[0])
+                download.assert_not_called()
+
     def test_health_check(self):
         process = Mock()
         process.poll.return_value = None

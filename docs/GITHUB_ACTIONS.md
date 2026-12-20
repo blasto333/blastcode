@@ -17,6 +17,10 @@ Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/
 
 The summary reports the results of seventeen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and nine deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
 
+## Test a coding assistant
+
+[Choose a recipe](../benchmarks/open-model/RECIPES.md) for reading, writing, fixing bugs or training a small model. To check the examples alone, use **Check Blasto reading and file choices** with `controls`. On Mondays it checks the saved answers and 60 more inputs on Linux and WebAssembly. Choose seed `42` to repeat a set of extra inputs on demand. Pick `qwen15` manually to try one model on the runner without an API key. The [adapter recipe](../benchmarks/open-model/compact/ACTIONS.md#compare-writing-before-and-after-training) checks reading and writing on the same questions before and after training.
+
 ## From CI to a reviewed fix
 
 Pull requests and pushes to `main` run the five examples as a separate step in the Linux build. That step checks native and WebAssembly results without a model. A failing pull request shows the failed checks. On `main`, a failed calculation in `seats`, `checkout` or `price` can also show a link to the owner’s manual workflow. The link sends no code or logs.

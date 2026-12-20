@@ -62,7 +62,7 @@ def _wait_ready(process):
 
 
 @contextmanager
-def running(model):
+def running(model, *, local_weights=None, adapter=None, local_archive=None):
     if model not in MODELS:
         raise ValueError("Unknown model")
     spec = MODELS[model]
@@ -71,14 +71,32 @@ def running(model):
     with tempfile.TemporaryDirectory(prefix="blasto-model-") as directory:
         root = Path(directory)
         archive, weights = root / "llama.tgz", root / "model.gguf"
-        _download(ARCHIVE, archive, 24_652_280, SHA256)
-        _download(url, weights, spec["bytes"], spec["sha256"])
+        if local_archive is None:
+            _download(ARCHIVE, archive, 24_652_280, SHA256)
+        else:
+            archive = local_archive.resolve(strict=True)
+            with archive.open("rb") as stream:
+                if hashlib.file_digest(stream, "sha256").hexdigest() != SHA256:
+                    raise ValueError("Incorrect local inference runtime")
+        if local_weights is None:
+            _download(url, weights, spec["bytes"], spec["sha256"])
+        else:
+            weights = local_weights.resolve(strict=True)
+            with weights.open("rb") as stream:
+                if (weights.stat().st_size != spec["bytes"]
+                        or hashlib.file_digest(stream, "sha256").hexdigest() != spec["sha256"]):
+                    raise ValueError("Incorrect local model")
+
         with tarfile.open(archive, "r:gz") as package:
             package.extractall(root, filter="data")
         binaries = root / "llama-b8076"
         command = [binaries / "llama-server", "-m", weights, "-c", "4096", "-np", "1",
                    "-t", "4", "-ngl", "0", "--host", HOST, "--port", str(PORT),
                    "--no-webui", "--alias", model]
+        if adapter is not None:
+            if model != "qwen05" or not adapter.is_file():
+                raise ValueError("Expected a locally trained Qwen 0.5B adapter")
+            command += ["--lora", adapter.resolve(strict=True)]
         # Refuse to send prompts to an existing listener on the study's port.
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

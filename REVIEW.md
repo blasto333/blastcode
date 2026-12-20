@@ -2,6 +2,14 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Multi-line answers and adapter checks
+
+[Six models](benchmarks/open-model/lines/) made 1,008 predictions and file choices on the same 24 programs. Reading rose from 13/144 with the frozen public guide to 14/144 with short instructions and named inputs. Adding one worked example gained 32 answers and lost five, reaching 41/144. The example hurt two models. Restricting the output to four listed filenames took map-assisted lookup from 56 to 76/144. Filenames alone with that same restriction reached 75. Check a real repair next.
+
+A [Qwen 0.5B adapter](benchmarks/open-model/lines/FIT.md) trained on 177 separate practice programs. Exact predictions rose from 1 to 4 of 24 with the public guide and 0 to 6 with the short guide. No complete writing answers passed with either guide, with or without training. Reviewing 14 compiler suggestions doubled the total that compiled from 14 to 28 of 48. Training lost two first-try builds with the public guide and gained two with the four examples. Keep the adapter optional and repeat on fresh problems.
+
+[The recipes](benchmarks/open-model/RECIPES.md) separate test creation, manual model runs and review. We rebuilt 84 fixed inputs plus 60 each for seeds 40 and 42 on native Linux and WASI. We checked all 48 writing replies and their suggested copies on the fixed cases and seed 42. Saved reports rebuild offline. The new manual and scheduled workflows still need a run on GitHub after merge. Never use a public PR to start a model.
+
 ## Six local models and a manual benchmark
 
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.

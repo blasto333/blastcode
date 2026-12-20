@@ -1,5 +1,7 @@
 # Can a small model write Blasto?
 
+**[Pick a test recipe](RECIPES.md)** for reading, writing, fixing a bug or training a small model. [See how one example affected multi-line answers](lines/).
+
 [Compare six small models](compact/), [choose a benchmark in GitHub Actions](compact/ACTIONS.md) or [review the 16 syntax experiments](compact/SYNTAX.md).
 
 **[Do the results hold up on new tasks?](REPEAT.md)** We tried the same guides and reading LoRA on 64 more exercises, including loops. Each guide led to eight working programs out of 32 on the first try. One compiler pass raised the best result to 14.

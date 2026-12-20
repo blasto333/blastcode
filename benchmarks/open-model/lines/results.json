@@ -1,0 +1,452 @@
+{
+  "qwen05": {
+    "public": {
+      "attempts": 24,
+      "valid": 8,
+      "correct": 1,
+      "unfinished": 0,
+      "input": 66171,
+      "output": 166,
+      "median_ms": 3939.5
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 1,
+      "correct": 0,
+      "unfinished": 0,
+      "input": 2952,
+      "output": 179,
+      "wins": 0,
+      "losses": 1,
+      "median_ms": 2278.5
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 19,
+      "correct": 5,
+      "unfinished": 0,
+      "input": 4464,
+      "output": 200,
+      "wins": 5,
+      "losses": 0,
+      "median_ms": 1640.5
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 12,
+      "unfinished": 0,
+      "input": 1805,
+      "output": 172,
+      "median_ms": 1070.5
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 12,
+      "unfinished": 0,
+      "input": 1805,
+      "output": 172,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 556.0
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 21,
+      "correct": 9,
+      "unfinished": 0,
+      "input": 2945,
+      "output": 189,
+      "wins": 1,
+      "losses": 4,
+      "median_ms": 1313.0
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 10,
+      "unfinished": 0,
+      "input": 2945,
+      "output": 170,
+      "wins": 1,
+      "losses": 0,
+      "median_ms": 410.5
+    }
+  },
+  "smol036": {
+    "public": {
+      "attempts": 24,
+      "valid": 1,
+      "correct": 0,
+      "unfinished": 3,
+      "input": 73769,
+      "output": 503,
+      "median_ms": 6850.5
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 4,
+      "correct": 1,
+      "unfinished": 0,
+      "input": 3249,
+      "output": 234,
+      "wins": 1,
+      "losses": 0,
+      "median_ms": 2412.0
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 0,
+      "correct": 0,
+      "unfinished": 14,
+      "input": 5025,
+      "output": 1428,
+      "wins": 0,
+      "losses": 1,
+      "median_ms": 2480.0
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 22,
+      "correct": 5,
+      "unfinished": 0,
+      "input": 1988,
+      "output": 224,
+      "median_ms": 430.0
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 5,
+      "unfinished": 0,
+      "input": 1988,
+      "output": 201,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 129.5
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 11,
+      "correct": 2,
+      "unfinished": 2,
+      "input": 3288,
+      "output": 480,
+      "wins": 1,
+      "losses": 4,
+      "median_ms": 437.5
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 6,
+      "unfinished": 0,
+      "input": 3288,
+      "output": 200,
+      "wins": 4,
+      "losses": 0,
+      "median_ms": 107.0
+    }
+  },
+  "llama1": {
+    "public": {
+      "attempts": 24,
+      "valid": 5,
+      "correct": 1,
+      "unfinished": 0,
+      "input": 66252,
+      "output": 166,
+      "median_ms": 911.0
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 13,
+      "correct": 3,
+      "unfinished": 2,
+      "input": 3441,
+      "output": 338,
+      "wins": 2,
+      "losses": 0,
+      "median_ms": 548.5
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 19,
+      "correct": 1,
+      "unfinished": 1,
+      "input": 4929,
+      "output": 283,
+      "wins": 0,
+      "losses": 2,
+      "median_ms": 558.0
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 0,
+      "correct": 0,
+      "unfinished": 0,
+      "input": 2333,
+      "output": 569,
+      "median_ms": 816.0
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 9,
+      "unfinished": 0,
+      "input": 2333,
+      "output": 168,
+      "wins": 9,
+      "losses": 0,
+      "median_ms": 194.0
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 0,
+      "correct": 0,
+      "unfinished": 3,
+      "input": 3377,
+      "output": 876,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 1170.5
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 10,
+      "unfinished": 0,
+      "input": 3377,
+      "output": 164,
+      "wins": 10,
+      "losses": 0,
+      "median_ms": 194.0
+    }
+  },
+  "llama3": {
+    "public": {
+      "attempts": 24,
+      "valid": 16,
+      "correct": 7,
+      "unfinished": 1,
+      "input": 66252,
+      "output": 270,
+      "median_ms": 2548.0
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 2,
+      "correct": 1,
+      "unfinished": 0,
+      "input": 3441,
+      "output": 163,
+      "wins": 1,
+      "losses": 7,
+      "median_ms": 1191.5
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 13,
+      "unfinished": 0,
+      "input": 4929,
+      "output": 194,
+      "wins": 12,
+      "losses": 0,
+      "median_ms": 1370.0
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 21,
+      "unfinished": 0,
+      "input": 2333,
+      "output": 165,
+      "median_ms": 1068.5
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 21,
+      "unfinished": 0,
+      "input": 2333,
+      "output": 165,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 831.0
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 23,
+      "unfinished": 0,
+      "input": 3377,
+      "output": 166,
+      "wins": 2,
+      "losses": 0,
+      "median_ms": 1780.5
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 23,
+      "unfinished": 0,
+      "input": 3377,
+      "output": 166,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 529.5
+    }
+  },
+  "qwen15": {
+    "public": {
+      "attempts": 24,
+      "valid": 8,
+      "correct": 2,
+      "unfinished": 0,
+      "input": 66171,
+      "output": 184,
+      "median_ms": 1226.5
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 2,
+      "correct": 2,
+      "unfinished": 0,
+      "input": 2952,
+      "output": 175,
+      "wins": 2,
+      "losses": 2,
+      "median_ms": 642.5
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 23,
+      "correct": 14,
+      "unfinished": 0,
+      "input": 4464,
+      "output": 204,
+      "wins": 13,
+      "losses": 1,
+      "median_ms": 694.0
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 18,
+      "unfinished": 0,
+      "input": 1805,
+      "output": 162,
+      "median_ms": 520.0
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 18,
+      "unfinished": 0,
+      "input": 1805,
+      "output": 162,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 255.5
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 19,
+      "unfinished": 0,
+      "input": 2945,
+      "output": 163,
+      "wins": 1,
+      "losses": 0,
+      "median_ms": 713.0
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 19,
+      "unfinished": 0,
+      "input": 2945,
+      "output": 163,
+      "wins": 0,
+      "losses": 0,
+      "median_ms": 221.0
+    }
+  },
+  "smol17": {
+    "public": {
+      "attempts": 24,
+      "valid": 3,
+      "correct": 2,
+      "unfinished": 0,
+      "input": 73769,
+      "output": 116,
+      "median_ms": 1606.0
+    },
+    "named": {
+      "attempts": 24,
+      "valid": 16,
+      "correct": 7,
+      "unfinished": 0,
+      "input": 3249,
+      "output": 202,
+      "wins": 6,
+      "losses": 1,
+      "median_ms": 959.0
+    },
+    "demo": {
+      "attempts": 24,
+      "valid": 19,
+      "correct": 8,
+      "unfinished": 0,
+      "input": 5025,
+      "output": 271,
+      "wins": 2,
+      "losses": 1,
+      "median_ms": 982.0
+    },
+    "files": {
+      "attempts": 24,
+      "valid": 20,
+      "correct": 9,
+      "unfinished": 0,
+      "input": 1988,
+      "output": 235,
+      "median_ms": 786.5
+    },
+    "files-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 10,
+      "unfinished": 0,
+      "input": 1988,
+      "output": 195,
+      "wins": 2,
+      "losses": 1,
+      "median_ms": 343.5
+    },
+    "map": {
+      "attempts": 24,
+      "valid": 13,
+      "correct": 3,
+      "unfinished": 0,
+      "input": 3288,
+      "output": 394,
+      "wins": 1,
+      "losses": 7,
+      "median_ms": 1257.0
+    },
+    "map-list": {
+      "attempts": 24,
+      "valid": 24,
+      "correct": 8,
+      "unfinished": 0,
+      "input": 3288,
+      "output": 204,
+      "wins": 5,
+      "losses": 0,
+      "median_ms": 292.5
+    }
+  }
+}

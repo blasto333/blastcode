@@ -341,6 +341,8 @@ In the latest source build, `print("Stop ", 7)` writes `Stop 7` on one line. [Tr
 
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
 
+**Can your AI find the right file and explain what it prints?** [Try these GitHub Actions recipes](benchmarks/open-model/RECIPES.md) or [see the results for six small models](benchmarks/open-model/lines/).
+
 Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples/roblox/). Catch a runaway beetle, fix the roller coaster and ride it with friends. The [seat puzzle](examples/roblox/seats.blasto) runs in Blasto. The game uses Roblox’s Luau.
 
 ## Website

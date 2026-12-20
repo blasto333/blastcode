@@ -20,7 +20,7 @@ import server
 from generate import suite_path
 
 HOSTED = ("openai", "anthropic", "gemini")
-SUITES = ("compact", "focus", "fresh-v2", "mixed", "cards")
+SUITES = ("compact", "focus", "fresh-v2", "mixed", "cards", "lines")
 GUIDES = {"public": ["public"], "compact": ["compact"], "paired": ["public", "compact"],
           "all": ["public", "compact", "extra"]}
 SKILLS = {"both": ["read", "write"], "read": ["read"], "write": ["write"]}
@@ -35,6 +35,18 @@ def tasks(suite, skill):
     require(suite in SUITES and skill in SKILLS["both"], "unknown suite")
     if suite == "compact":
         return infer.tasks(skill)
+    if suite == "lines":
+        # The requested signature is part of the task. Keep the solution and
+        # its five cases for the scorer, even when building the header guide.
+        rows = json.loads((HERE.parent / "lines" / f"{skill}.json").read_bytes(),
+                          object_pairs_hook=report.unique)
+        count = 24 if skill == "read" else 12
+        require(len(rows) == len({row["id"] for row in rows}) == count, "lines task count")
+        if skill == "write":
+            for row in rows:
+                require(all(f"{name} ({kind})" in row["task"] for name, kind in
+                            zip(row["names"], row["params"], strict=True)), "unstated input")
+        return rows
     rows = json.loads(suite_path(suite, skill == "read").read_bytes())
     if skill == "write":
         for row in rows:
@@ -109,12 +121,12 @@ def fingerprint(label, request):
     return infer.digest((host + path + "\n").encode() + body)
 
 
-def collect(config, label, model, key):
+def collect(config, label, model, key, *, already_running=False):
     hosted_run = label in HOSTED
     require(hosted_run or (model == label and label in infer.MODELS), "model")
     require(not hosted_run or (key and model and key not in model), "hosted model and API key required")
     rows = []
-    with (nullcontext() if hosted_run else server.running(label)):
+    with (nullcontext() if hosted_run or already_running else server.running(label)):
         for repeat, arm, skill, task in selection(config):
             request = messages(model, config, arm, skill, task)
             body = json.dumps(request).encode()
@@ -183,6 +195,16 @@ def scoring(pairs, command, approved):
     return runs, edits
 
 
+def scoring_inputs(pairs, suite, seed):
+    """Change only the scorer's cases. The model never sees the seed or answers."""
+    if seed == "0":
+        return pairs
+    require(suite == "lines" and re.fullmatch(r"[1-9][0-9]{0,5}", seed), "expected a lines test seed")
+    from lines.extra_cases import expand
+    generated = {task["id"]: task for task in expand(tasks(suite, "write"), int(seed))}
+    return [(row, generated[task["id"]] if row["skill"] == "write" else task) for row, task in pairs]
+
+
 def controls(command, pairs):
     seen = set()
     for row, task in pairs:
@@ -192,12 +214,15 @@ def controls(command, pairs):
             require(report.check_status(check, [v for _, v in task["cases"]]), "reference failed")
 
 
-def publish(data, pairs, runs=None, edits=None):
+def publish(data, pairs, runs=None, edits=None, seed="0"):
     summary = metrics.summarize([r for r, _ in pairs], runs)
     title = f"## {data['label']} · `{data['model_id']}` · {data['config']['suite']}\n\n"
     lines = [title, metrics.markdown(summary)]
     files = {"summary.json": dict(summary=summary, config=data["config"], label=data["label"],
                                   model_id=data["model_id"], commit=os.environ.get("GITHUB_SHA"))}
+    if seed != "0":
+        files["summary.json"]["seed"] = seed
+        lines.insert(1, f"Writing scores use five replacement cases per program with seed {seed}.\n")
     if runs is None:
         files["answers.json"] = data
     else:
@@ -212,8 +237,8 @@ def publish(data, pairs, runs=None, edits=None):
         (OUT / name).write_bytes(raw)
         if name in ("answers.json", "suggestions.json"):
             lines.append(f"\n`{name}` SHA-256 `{infer.digest(raw)}`\n")
-    lines.append("\nInspect generated code before scoring. Implementation requirements such as "
-                 "using a loop still need source review.\n")
+    lines.append("\nInspect generated code before scoring. Check the source to confirm it "
+                 "uses any required loops or calls any required helpers.\n")
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
         print("\n".join(lines), file=out)
 
@@ -232,11 +257,12 @@ def main():
         require(len(raw) < 16_000_000 and infer.digest(raw) == env["REVIEWED"], "answer digest")
         data = json.loads(raw, object_pairs_hook=report.unique)
         require(data["label"] == env["LABEL"], "artifact label")
-        pairs = validated(data)
+        seed = env.get("TEST_SEED", "0")
+        pairs = scoring_inputs(validated(data), data["config"]["suite"], seed)
         command = runner_sandbox.sandbox(Path("target/release/blasto"))
         controls(command, pairs)
         runs, edits = scoring(pairs, command, env.get("EDIT_DIGEST"))
-        publish(data, pairs, runs, edits)
+        publish(data, pairs, runs, edits, seed)
         return
     spec = plan(env)
     if args.action == "preflight":

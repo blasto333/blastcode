@@ -10,10 +10,10 @@ on:
         default: qwen15
         options: [qwen05, qwen15, smol036, smol17, llama1, llama3, local-three, local-six, gemini, openai, anthropic, frontier]
       suite:
-        description: Program set (compact has 8 per skill, each other set has 32)
+        description: Program set (compact has 8 per skill, lines has 24 reading and 12 writing tasks, others have 32 per skill)
         type: choice
         required: true
-        options: [compact, focus, fresh-v2, cards, mixed]
+        options: [compact, focus, fresh-v2, cards, mixed, lines]
       skill:
         description: Reading predicts output. Writing saves code to review before isolated scoring.
         type: choice
