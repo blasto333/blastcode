@@ -181,6 +181,8 @@ node spec/check.mjs spec/class-flow.json --compare python "$work/python.json" cl
 
 Expect two matching scenarios. [The page runner](measure-class-page.mjs) supplies the built document in memory to a fresh offline browser context per scenario. It clicks **Check in one** to set up the starting count. It reads the visible attendance and seats left, clicks the buttons and reloads for reset. It does not call the calculation directly or use a running web server.
 
+For a regression test, use a disposable copy of the Blasto preview. In `examples/check-in/check-in.mjs`, replace `update(guests - 1)` with `update(guests)` in the Undo handler. Rebuild into a fresh file and repeat the comparison. Expect only `morning` step 3 to fail (exit 4). In a separate copy try `#status { opacity: 0 }` in `examples/check-in/room.css`. The runner should stop with exit 1 and no report.
+
 This exercise checks numeric displays. An unavailable button, failed load or nonnumeric message stops measurement without a report. In particular the runner cannot decide what a full room should display. It does not measure persistence, layout or accessibility.
 
 ## File format

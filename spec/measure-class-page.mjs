@@ -14,12 +14,20 @@ const signature = {
 };
 
 async function readDisplay(page) {
-  const count = page.locator("#count");
-  const status = page.locator("#status");
-  await status.filter({ hasNotText: "Loading" }).waitFor({ state: "visible" });
-  requireThat(await count.isVisible() && await status.isVisible(), "Missing display.");
-  const guests = /^([0-5]) of 5 checked in$/i.exec(await count.innerText());
-  const left = /^([0-5]) seats? left$/.exec(await status.innerText());
+  await page.locator("#status").filter({ hasNotText: "Loading" }).waitFor({ state: "visible" });
+  // Read both labels together. Playwright's visibility check alone accepts opacity zero.
+  const display = await page.evaluate(() => {
+    function label(selector) {
+      const nodes = document.querySelectorAll(selector);
+      const node = nodes[0];
+      if (nodes.length !== 1 || !node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+      const box = node.getBoundingClientRect();
+      return box.width && box.height ? node.innerText : null;
+    }
+    return { count: label("#count"), status: label("#status") };
+  });
+  const guests = /^([0-5]) of 5 checked in$/i.exec(display.count);
+  const left = /^([0-5]) seats? left$/.exec(display.status);
   // Never turn an error, a loading message or an undecided full-room label into a number.
   requireThat(guests && left, "Missing numeric observation.");
   return { state: { guests: Number(guests[1]) }, actual: Number(left[1]) };
