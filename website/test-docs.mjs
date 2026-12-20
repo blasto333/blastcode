@@ -136,6 +136,13 @@ try {
     assert.ok(asset(page).includes("Blasto " + version), page + " should identify the compiler for its examples");
   }
   assert.ok(asset("index.html").includes("0.4.0 packages use earlier syntax"));
+  const release = asset("index.html").match(/Windows x64 · v(\d+\.\d+\.\d+)/)?.[1];
+  assert.ok(release, "Show the Windows download version");
+  for (const download of [`Blasto-${release}-x64.msi`, `blasto-${release}-win32-x64.zip`,
+    `blasto-${release}-linux-x64.tar.gz`, `blasto-${release}-darwin-arm64.tar.gz`, "SHA256SUMS"]) {
+    const url = `https://github.com/blasto333/blasto/releases/download/v${release}/${download}`;
+    assert.ok(asset("index.html").includes(url) && read("README.md").includes(url), url);
+  }
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");

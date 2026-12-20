@@ -12,7 +12,7 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 ## What works in Blasto 0.5.0
 
-[Build from this checkout](#11-installation-and-package-manager-rollout) with `cargo build --release --locked`. Use `target/release/blasto` wherever an example says `blasto`. The public 0.4.0 packages and images use the former syntax. See [the language guide](docs/language/), [package status](README.md#get-blasto) and [decisions to review](REVIEW.md).
+[Build from this checkout](#11-installation-and-package-manager-rollout) with `cargo build --release --locked`. Use `target/release/blasto` wherever an example says `blasto`. For an installed CLI, use [Blasto 0.5.0](README.md#get-blasto). See [the language guide](docs/language/), [package status](README.md#get-blasto) and [decisions to review](REVIEW.md).
 
 - [Try a guest list](examples/gate.blasto) with `target/release/blasto run examples/gate.blasto -- Alex 4 3`. Change the last number to 5 to see `Waitlist`. Programs can now take typed inputs, compare values and choose a result with `if` and `else`.
 - [Fix a cart total](docs/language/fix.md) with `blasto fix`. A failing test triggers one request to a chosen local or hosted model, or a check of a saved suggestion. Blasto verifies all tests on native and WebAssembly builds. Only `--apply` writes a verified change and keeps the original in a backup.
@@ -595,7 +595,7 @@ python3 tests/assembly.py --blasto target/release/blasto --cross
 
 ### Docker multi-architecture builds
 
-The public `blasto333/blasto:0.4.0` tag points to separate Linux amd64 and arm64 compiler images using the old grammar. Build from source for TypeScript-style programs. Docker selects one by OS and architecture. Each contains its own Rust toolchain and linker. A Linux image on a Mac still builds a Linux executable.
+The public `blasto333/blasto:0.5.0` tag points to separate Linux amd64 and arm64 compiler images for TypeScript-style programs. Docker selects one by OS and architecture. Each contains its own Rust toolchain and linker. A Linux image on a Mac still builds a Linux executable.
 
 The [multi-stage example](examples/docker/) builds the compiler from this checkout inside a pinned Rust image and copies the program into a non-root Debian runtime. Build and execute both variants on matching native CI hosts with a read-only filesystem and networking disabled. Verify each architecture before publishing a compiler release. For a user application, use Buildx with both platforms, then inspect the shared image index and run the same fixtures on each host. Track startup, memory and image size separately from compiler throughput. Add a new platform only when the toolchain, native dependencies and runtime all pass.
 
@@ -666,7 +666,7 @@ The server executable includes the HTTP stack in either installation. [Go’s st
 | 1 | [Native downloads](packaging/release/) | Publish versioned archives and SHA-256 checksums for Linux x64 with glibc, Apple Silicon macOS and Windows x64. Link verified downloads and prerequisites from the [blasto.dev website](website/README.md) on Cloudflare Workers Static Assets. |
 | 2 | [npm](packaging/npm/) | The public `blasto` package bundles all three binaries. GitHub Actions uses npm trusted publishing with provenance. Verify the tarball offline before each release and wait for the registry checksum after upload. Later split out exact-version optional platform packages if the scope is available. Avoid install scripts and runtime downloads. |
 | 2 | [crates.io](https://crates.io/crates/blasto) | Install the released compiler with `cargo install blasto --locked`. Use the [manual workflow](.github/workflows/crates.yml) for future approved releases. |
-| 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. [Test a single EXE signature](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) on reviewed `main` without uploading signed files. The [0.4.0 release](https://github.com/blasto333/blasto/releases/tag/v0.4.0) includes the signed MSI and a ZIP containing the signed compiler. Validate each WinGet submission against those public bytes. Check Microsoft’s catalog before recommending a WinGet command. |
+| 2 | [Direct MSI and WinGet](packaging/windows/) | Use the independent [individual Azure signing profile](packaging/windows/SIGNING.md) to sign and timestamp the executable and x64 installer. [Test a single EXE signature](packaging/windows/SIGNING.md#test-one-signature-without-making-a-release) on reviewed `main` without uploading signed files. The [0.5.0 release](https://github.com/blasto333/blasto/releases/tag/v0.5.0) includes the signed MSI and a ZIP containing the signed compiler. Validate each WinGet submission against those public bytes. Check Microsoft’s catalog before recommending a WinGet command. |
 | 2 | [Docker Hub](https://hub.docker.com/r/blasto333/blasto) | The public [compiler image](README.md#run-with-docker) includes Rust and the linker on Linux amd64 and arm64. Test both architectures and anonymous pulls on each release. Keep future [application images](#native-deployment-details) minimal. |
 | 3 | Additional registries | Consider Scoop for Windows and Linux distribution packages as demand grows. |
 

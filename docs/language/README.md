@@ -2,7 +2,7 @@
 
 **Blasto 0.5.0 uses TypeScript-style syntax.** Write `.blasto` files with familiar functions, arrays and objects. The compiler checks your code and turns it into safe Rust. Rust builds a native app or WebAssembly. Running a native app needs neither Node.js nor an AI account.
 
-Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. If your package manager only offers 0.4.0, build 0.5.0 from source as shown below.
+Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. Use [a 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source).
 
 Buy three tickets at $5 each. Save this program as `main.blasto`. You give it the price and how many tickets you want. It prints the total.
 
@@ -36,17 +36,16 @@ On shared hosting, you can use [CGI](https://github.com/blasto333/blasto/tree/ma
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. From the [repository](https://github.com/blasto333/blasto) root, build the 0.5.0 compiler. Save your file there too. On Windows, use `target/release/blasto.exe`.
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. Install [Blasto 0.5.0](https://github.com/blasto333/blasto#get-blasto), then open a terminal in the folder containing `main.blasto`.
 
 ```sh
-cargo build --release --locked
-target/release/blasto --version
-target/release/blasto doctor
-target/release/blasto check main.blasto --json
-target/release/blasto run main.blasto -- 5 3
+blasto --version
+blasto doctor
+blasto check main.blasto --json
+blasto run main.blasto -- 5 3
 ```
 
-`doctor` checks your tools. A successful check prints `{"ok":true}`. The last command prints `15`. The two values after `--` go to `main` in order. Change the quantity to `4` and run it again. You should see `20`. When a guide uses just `blasto`, use this build or put its folder first on your PATH.
+`doctor` checks your tools. A successful check prints `{"ok":true}`. The last command prints `15`. The two values after `--` go to `main` in order. Change the quantity to `4` and run it again. You should see `20`. When a guide uses `target/release/blasto`, you can use the installed `blasto` command instead.
 
 Check the version listed for each [installation option](https://github.com/blasto333/blasto#get-blasto). The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
 

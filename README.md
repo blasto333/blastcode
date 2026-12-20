@@ -58,20 +58,20 @@ test.each(0, 16, price => total(price, 0) === 0);
 
 ## Get Blasto
 
-For 0.5.0, [build from source](#install-from-source) until your package manager offers it. The downloads below are for the earlier 0.4.0 release. Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with those packages.
+Install [Blasto 0.5.0](https://github.com/blasto333/blasto/releases/tag/v0.5.0) to run these examples. Working on an older project? Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with that compiler.
 
 | Choose your setup | Where to start |
 | --- | --- |
-| Windows x64 · 0.4.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS) |
-| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once Microsoft lists Blasto, run `winget install --id Blasto333.Blasto --exact --source winget`. |
-| Package managers · 0.4.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
-| More downloads · 0.4.0 | [Linux x64](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
+| Windows x64 · 0.5.0 | [Signed MSI](https://github.com/blasto333/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) · [Compiler ZIP](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip) · [Checksums](https://github.com/blasto333/blasto/releases/download/v0.5.0/SHA256SUMS) |
+| WinGet · [in review](https://github.com/microsoft/winget-pkgs/pull/511276) | Use the MSI for now. Once the catalog lists 0.5.0, run `winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0`. |
+| Package managers · 0.5.0 | [Cargo](#install-with-cargo) · [npm or Homebrew](#install-with-npm-or-homebrew) · [Docker](#run-with-docker) |
+| More downloads · 0.5.0 | [Linux x64](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-linux-x64.tar.gz) · [Mac with Apple silicon](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-darwin-arm64.tar.gz) · [Source](#install-from-source) |
 
 Check the [build tools](#choose-your-development-tools) for your computer. Open a new terminal and run `blasto --version` and `blasto doctor` after installation. Try [test coverage](#find-a-missing-test) or [a draft PR from a crash](#from-a-crash-to-a-draft-pr).
 
 ## Run a single file
 
-Three tickets at $5 each cost $15. Save this as `main.blasto` in the repository root.
+Three tickets at $5 each cost $15. Save this as `main.blasto`.
 
 ```blasto
 function total(price: u32, quantity: u32): u32 {
@@ -83,11 +83,10 @@ function main(price: u32, quantity: u32): void {
 }
 ```
 
-The two numbers after `--` become the arguments to `main`. Build the compiler once with [Rust and your system build tools](#choose-your-development-tools).
+Run this command from the folder where you saved the file. The two numbers after `--` become the arguments to `main`.
 
 ```sh
-cargo build --locked --release
-target/release/blasto run main.blasto -- 5 3
+blasto run main.blasto -- 5 3
 ```
 
 ```output
@@ -101,7 +100,7 @@ target/release/blasto run main.blasto -- 5 3
 Install [Rust 1.88 or newer](https://rustup.rs/) and your [system build tools](#choose-your-development-tools). Keep them installed so Blasto can compile your programs.
 
 ```sh
-cargo install blasto --locked
+cargo install blasto --version '=0.5.0' --locked
 blasto doctor
 ```
 
@@ -120,7 +119,7 @@ Blasto runs `src/main.blasto` and prints `Hello, Blasto!`.
 **[npm](https://www.npmjs.com/package/blasto)** requires Node.js 22 or newer plus the same Rust and system tools as Cargo. The package supports Linux x64 with glibc, Apple Silicon Macs and Windows x64.
 
 ```sh
-npm install --global blasto
+npm install --global blasto@0.5.0
 blasto doctor
 ```
 
@@ -137,17 +136,18 @@ blasto doctor
 The [Docker image](https://hub.docker.com/r/blasto333/blasto) includes the compiler and build tools for Linux amd64 and arm64.
 
 ```sh
-docker run --rm --network none blasto333/blasto:latest doctor
+docker run --rm --network none blasto333/blasto:0.5.0 doctor
 ```
 
-For the [ticket example](#run-a-single-file), build a local image from this checkout. The container can read your source folder but cannot write to it.
+Run the [ticket example](#run-a-single-file) from the folder containing `main.blasto`. The container can read your source folder but cannot write to it.
 
 ```sh
-docker build -t blasto-local .
-docker run --rm --network none -v "$PWD:/work:ro" blasto-local run main.blasto -- 5 3
+docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:0.5.0 run main.blasto -- 5 3
 ```
 
 ## Build a program with lists and functions
+
+The remaining examples use files from the repository. If you installed 0.5.0, substitute `blasto` for `target/release/blasto` in the commands below.
 
 [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
 
