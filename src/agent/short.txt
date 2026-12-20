@@ -1,0 +1,42 @@
+# Blasto in one file
+
+Use TypeScript-style syntax in a .blasto file. Put command-line inputs in main's parameter list, in order. Use the exact names and types requested. Use string for text, boolean for true or false, u32 for whole counts and i32 for signed values. No imports or argument parsing.
+
+```blasto
+function cost(days: u32): u32 {
+    return days * 3;
+}
+
+test(cost(2) === 6);
+
+function main(name: string, days: u32): void {
+    console.log(`Hello ${name}`);
+    console.log(cost(days));
+}
+```
+
+With arguments Jo and 2, stdout is exactly
+```output
+Hello Jo
+6
+```
+
+Use one console.log per output line. Two lines need two calls. To print a space, put it inside the text. For a choice, write `ready ? "Open" : "Closed"`. Compare with === or !==. Keep arithmetic operands the same type. Integer division drops the fractional part. Overflow stops the calculation.
+
+```blasto
+function main(limit: u32): void {
+    const values: u32[] = [3, 8, 5];
+    let total = 0;
+    for (const value of values) {
+        if (value < limit) {
+            total += value;
+        }
+    }
+    console.log(total);
+}
+```
+
+For limit 6 this prints 8. Use const for fixed values and let for counters. Keep parentheses around conditions, as in `if (ready)` and `while (total < limit) { total++; }`. Positions start at 0. A counted loop looks like `for (let i = 0; i < values.length; i++) { console.log(values[i]); }`.
+A missing item stops the program. To choose a fallback, write `const first = values[0] ?? 1;`. For separate actions use `if (const item = values[i]) { console.log(item); } else { console.log("None"); }`. Use JSON.stringify(values) for JSON.
+Declare `interface Car { name: string; seats: u32; }` before using `const car: Car = { name: "Van", seats: 5 };`. Read car.seats.
+Use name.trim(), name.toUpperCase() and name.includes("a"). Check signatures with blasto doc --builtins and verify the file with blasto check.

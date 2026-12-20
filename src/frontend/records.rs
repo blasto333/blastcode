@@ -66,14 +66,14 @@ impl Record {
         let mut example = String::new();
         for (field, ty) in missing {
             let value = match ty.as_str() {
-                "str" => "\"\"",
-                "bool" => "false",
+                "string" => "\"\"",
+                "boolean" => "false",
                 _ => "0",
             };
             example.push_str(&format!(", {field}: {value}"));
         }
         Some(format!(
-            "{problem} in `{}`. For example, add `{example}` before `)`.",
+            "{problem} in `{}`. For example, add `{example}` before `}}`.",
             self.name
         ))
     }
@@ -139,7 +139,7 @@ impl Record {
 impl Parser<'_> {
     pub(super) fn record(&mut self, output: &mut Translation, doc_tests: bool) -> Parsed<()> {
         if output.records.len() >= MAX_RECORDS {
-            return self.error("a file supports at most 32 records");
+            return self.error("a file supports at most 32 interfaces");
         }
         let line = self.line();
         if doc_tests
@@ -150,17 +150,18 @@ impl Parser<'_> {
         {
             return self.error("put `/// test` directly above a helper function");
         }
-        self.expect("record")?;
+        self.expect("interface")?;
         let name = self.name()?;
         if !name.as_bytes()[0].is_ascii_uppercase() {
-            return self.error("start the record name with an uppercase letter, as in `Product`");
+            return self
+                .error("start the interface name with an uppercase letter, as in `Product`");
         }
         if output.records.iter().any(|record| record.name == name) {
-            return self.error(format!("duplicate record `{name}`"));
+            return self.error(format!("duplicate interface `{name}`"));
         }
         self.expect("{")?;
         if self.rest.starts_with('}') {
-            return self.error("a record needs at least one field");
+            return self.error("an interface needs at least one field");
         }
         output.emit(line, "#[allow(non_camel_case_types)]");
         output.emit(line, "#[derive(Clone, Debug, PartialEq, Eq)]");
@@ -168,10 +169,10 @@ impl Parser<'_> {
         let mut fields: Vec<(String, String)> = Vec::new();
         loop {
             if fields.len() == MAX_FIELDS {
-                return self.error("a record supports at most 16 fields");
+                return self.error("an interface supports at most 16 fields");
             }
             let field_line = self.line();
-            let field = self.name()?;
+            let field = self.ident()?;
             if fields.iter().any(|(key, _)| key == field) {
                 return self.error(format!("duplicate field `{field}` in `{name}`"));
             }
@@ -181,17 +182,22 @@ impl Parser<'_> {
                 field_line,
                 &format!("    field_{field}: {},", rust_type(ty, true)),
             );
-            fields.push((field.to_owned(), ty.to_owned()));
+            fields.push((field.to_owned(), super::public_type(ty).to_owned()));
             if self.take("}") {
                 break;
             }
-            self.expect(",")?;
+            if !self.take(",") {
+                self.expect(";")?;
+            }
+            if self.take("}") {
+                break;
+            }
         }
         output.emit(line, "}");
         output.emit(line, &format!("impl BlastoItem for Record_{name} {{"));
         let mut size = "0usize".to_string();
         for (field, ty) in &fields {
-            if ty == "str" {
+            if ty == "string" {
                 size.push_str(&format!(".saturating_add(self.field_{field}.len())"));
             }
         }
@@ -226,14 +232,6 @@ impl Parser<'_> {
             && !next.rest.starts_with("==")
     }
 
-    pub(super) fn has_named_fields(&self) -> bool {
-        if !self.rest.starts_with(ident_start) {
-            return false;
-        }
-        let mut next = self.look_ahead();
-        next.ident().is_ok() && next.rest.starts_with(':')
-    }
-
     // Parse and check the entire expression before choosing how to pass it.
     // A bare variable already lives through the call. For anything else the
     // generated expression owns a temporary until the end of the statement.
@@ -251,54 +249,88 @@ impl Parser<'_> {
         }
     }
 
-    // Called after the opening parenthesis. Preserve the order of written
-    // expressions, even when the declaration lists the fields differently.
-    pub(super) fn record_value(&mut self, name: &str, depth: usize) -> Parsed<String> {
-        self.needs_text = true;
-        let records = self.record_types;
-        let record = records.iter().find(|r| r.name == name);
-        if self.owned && record.is_none() {
-            return self.error(format!("unknown record `{name}`"));
+    // The first pass discovers all interfaces, including later declarations.
+    // The second resolves context-free literals by their exact set of keys.
+    pub(super) fn object_literal(
+        &mut self,
+        depth: usize,
+        expected: Option<&str>,
+    ) -> Parsed<String> {
+        if self.numeric_only {
+            return self.error("object literals are not allowed in a replacement");
         }
+        self.needs_text = true;
         let mut seen = Vec::new();
         let mut values = Vec::new();
-        let mut unknown = None;
-        loop {
+        let mut starts = Vec::new();
+        let start = self.rest;
+        while !self.rest.starts_with('}') {
             if seen.len() == MAX_FIELDS {
-                return self.error("a record supports at most 16 fields");
+                return self.error("an interface supports at most 16 fields");
             }
-            let start = self.rest;
-            let field = self.name()?;
+            let field_start = self.rest;
+            let field = self.ident()?;
             if seen.contains(&field) {
-                self.rest = start;
+                self.rest = field_start;
                 return self.error(format!(
-                    "duplicate field `{field}` in `{name}`. Remove the repeated field and its value."
+                    "duplicate field `{field}`. Remove the repeated field and its value."
                 ));
             }
-            if record.is_some_and(|r| !r.fields.iter().any(|(key, _)| key == field)) {
-                // A later field may already use the spelling we would suggest.
-                unknown.get_or_insert((field, start));
-            }
+            starts.push(field_start);
             seen.push(field);
-            self.expect(":")?;
-            let value = self.expression(depth + 1)?;
+            let value = if self.take(":") {
+                self.expression(depth + 1)?
+            } else if !super::reserved(field) {
+                self.variable(field)
+            } else {
+                return self.error("give this field an explicit value after `:`");
+            };
             values.push(format!("field_{field}: {value}"));
-            if self.rest.starts_with(')') {
+            if !self.take(",") {
                 break;
             }
-            self.expect(",")?;
         }
-        if let Some(record) = record {
-            if let Some((field, start)) = unknown {
+        if !self.owned {
+            self.expect("}")?;
+            return Ok(String::new());
+        }
+        let records = self.record_types;
+        let record = if let Some(name) = expected {
+            let Some(record) = records.iter().find(|r| r.name == name) else {
+                self.rest = start;
+                return self.error(format!("expected `{name}`, found an object"));
+            };
+            record
+        } else if let [only] = records {
+            only
+        } else {
+            let mut matches = records.iter().filter(|r| {
+                r.fields.len() == seen.len()
+                    && r.fields.iter().all(|(key, _)| seen.contains(&key.as_str()))
+            });
+            let Some(record) = matches.next().filter(|_| matches.next().is_none()) else {
+                self.rest = start;
+                return self.error(
+                    "give this object an interface, as in `const item: Item = { price: 4 };`",
+                );
+            };
+            record
+        };
+        for (field, start) in seen.iter().zip(starts) {
+            if !record.fields.iter().any(|(key, _)| key == field) {
                 self.rest = start;
                 return self.error_with_hint(record.unknown_field(field, &seen), Hint::Field);
             }
-            if let Some(message) = record.missing_fields(&seen) {
-                return self.error(message);
-            }
         }
-        self.expect(")")?;
-        Ok(format!("(Record_{name} {{ {} }})", values.join(", ")))
+        if let Some(message) = record.missing_fields(&seen) {
+            return self.error(message);
+        }
+        self.expect("}")?;
+        Ok(format!(
+            "(Record_{} {{ {} }})",
+            record.name,
+            values.join(", ")
+        ))
     }
 }
 
@@ -309,8 +341,8 @@ mod tests {
     #[test]
     fn record_json_uses_declaration_order_and_shared_scalar_encoders() {
         let code = translate(
-            r#"fn main(){ let tea = Item(price: 4, Label: "Tea"); print(json.encode([tea])) }
-record Item { Label: str, price: u32 }"#,
+            r#"function main(): void{ const tea: Item = { price: 4, Label: "Tea" }; console.log(JSON.stringify([tea])); }
+interface Item { Label: string; price: u32; }"#,
         )
         .unwrap();
         let start = code.rust.find("impl BlastoJson for Record_Item").unwrap();
@@ -327,23 +359,25 @@ record Item { Label: str, price: u32 }"#,
         assert!(implementation.contains(r#"{\"Label\":"#));
         assert!(implementation.contains(r#",\"price\":"#));
         assert_eq!(code.lines.len(), code.rust.lines().count());
-        for body in ["", "print(math.abs(1))"] {
-            let plain =
-                translate(&format!("record Item {{ price: u32 }} fn main(){{{body}}}")).unwrap();
+        for body in ["", "console.log(Math.abs(1));"] {
+            let plain = translate(&format!(
+                "interface Item {{ price: u32; }} function main(): void{{{body}}}"
+            ))
+            .unwrap();
             assert!(!plain.rust.contains("impl BlastoJson for Record_Item"));
         }
     }
 
     #[test]
     fn record_values_keep_field_order_and_actual_calls() {
-        let source = r#"fn label() -> str {
-    let text = Item(end: Units(3), name: "Tea", start: 1);
-    for i in text.start..text.end {}
-    text.trim(text.name)
+        let source = r#"function label(): string {
+    const text: Item = { end: Units(3), name: "Tea", start: 1 };
+    for (let i = text.start; i < text.end; i++) {}
+    return text.name.trim();
 }
-fn Units(record: u32) -> u32 { record }
-record Item { name: str, start: u32, end: u32 }
-fn main() { print(label()) }"#;
+function Units(record: u32): u32 { return record; }
+interface Item { name: string; start: u32; end: u32; }
+function main(): void { console.log(label()); }"#;
         let code = translate_docs(source).unwrap();
         assert!(code.owned_text && code.has_loops);
         assert_eq!(code.declarations[0].calls, ["Units"]);
@@ -351,7 +385,7 @@ fn main() { print(label()) }"#;
         assert_eq!(code.records[0].line, 7);
         assert_eq!(
             code.records[0].fields[0],
-            ("name".to_owned(), "str".to_owned())
+            ("name".to_owned(), "string".to_owned())
         );
         assert!(code.rust.contains("field_end: f_Units(3), field_name:"));
         assert!(code.rust.contains("field_name: String,"));
@@ -361,13 +395,13 @@ fn main() { print(label()) }"#;
     #[test]
     fn calls_borrow_named_records_without_cloning_their_strings() {
         let code = translate(
-            r#"fn main() {
-    let tea = Product(name: "Tea", price: 4);
-    print(cost(tea, 2));
-    print(cost(Product(name: "Milk", price: 3), 2))
+            r#"function main(): void {
+    const tea: Product = { name: "Tea", price: 4 };
+    console.log(cost(tea, 2));
+    console.log(cost({ name: "Milk", price: 3 }, 2));
 }
-fn cost(item: Product, count: u32) -> u32 !pure { item.price * count }
-record Product { name: str, price: u32 }"#,
+function cost(item: Product, count: u32): u32 { return item.price * count; }
+interface Product { name: string; price: u32; }"#,
         )
         .unwrap();
         assert!(code
@@ -381,30 +415,31 @@ record Product { name: str, price: u32 }"#,
     #[test]
     fn named_fields_are_checked_even_before_a_declaration() {
         for (value, message) in [
-            ("Item(price: 1)", "missing field `name`"),
-            ("Item(cents: 1)", "unknown field `cents`"),
-            ("Item(price: 1, price: 2)", "duplicate field `price`"),
-            ("Other(price: 1)", "unknown record `Other`"),
+            ("{ price: 1 }", "missing field `name`"),
+            ("{ cents: 1 }", "unknown field `cents`"),
+            ("{ price: 1, price: 2 }", "duplicate field `price`"),
+            ("{}", "missing fields"),
             ("Item()", "give each field"),
             ("Item(1)", "give each field"),
         ] {
             let source = format!(
-                "fn main() {{ let item = {value}; }}\nrecord Item {{ price: u8, name: str }}"
+                "function main(): void {{ const item = {value}; }}\ninterface Item {{ price: u8; name: string; }}"
             );
             let error = translate(&source).unwrap_err();
             assert_eq!(error.line, 1);
             assert!(error.message.contains(message), "{error:?}");
         }
-        let duplicate = "fn Item()->u8 { 1 } record Item { price: u8 } fn main(){}";
+        let duplicate = "function Item(): u8 { return 1; } interface Item { price: u8; } function main(): void{}";
         assert!(translate(duplicate).is_err());
     }
 
     #[test]
     fn declarations_are_separate_from_test_directives_and_replacements() {
-        let source = "/// test price() == 1\nrecord Item { price: u8 } fn main(){}";
+        let source =
+            "/// test(price() === 1);\ninterface Item { price: u8; } function main(): void{}";
         assert!(translate(source).unwrap().owned_text);
         assert!(translate_doc_tests(source, false).is_err());
-        for edit in ["item.price", "Item(price: 1)", "u32(item.price)"] {
+        for edit in ["item.price", "{ price: 1 }", "u32(item.price)"] {
             assert!(validate_replacement(edit).is_err());
         }
     }

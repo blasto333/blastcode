@@ -92,12 +92,13 @@ fn check(source: &str, name: &str, report: &Report) -> Result<(), Failure> {
         ));
     };
     if !function.pure
+        || function.body.is_empty()
         || matches.next().is_some()
         || report.signature != function.signature
         || report.signature.contains("//")
         || report.line != function.line
         || report.expression != source[function.body.clone()]
-        || report.expression.contains('"')
+        || report.expression.contains(['"', '\'', '`'])
         || frontend::validate_replacement(&report.expression).is_err()
     {
         return Err(Failure::new(
@@ -146,7 +147,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     current()?;
     let edit = fix::ask(opt, &source, &report.id, &request)?;
     current()?;
-    if edit.contains('"') {
+    if edit.contains(['"', '\'', '`']) {
         return Err(Failure::new(
             "expression",
             "expected an integer calculation",
@@ -172,7 +173,7 @@ mod tests {
     #[test]
     fn check_the_call_against_the_actual_integer_types_without_compiling_it() {
         let docs = frontend::translate_docs(
-            "fn total(price: u32, count: i8) -> i64 !pure { 3 } fn main() {}",
+            "function total(price: u32, count: i8): i64 { return 3; } function main(): void {}",
         )
         .unwrap();
         let helper = &docs.declarations[0];

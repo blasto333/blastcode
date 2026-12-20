@@ -1,0 +1,726 @@
+use super::*;
+
+impl<'a> Parser<'a> {
+    pub(super) fn expression(&mut self, depth: usize) -> Parsed<String> {
+        let condition = self.logical(depth, true)?;
+        if self.mode != Mode::Replacement && self.take("?") {
+            let yes = self.expression(depth + 1)?;
+            self.expect(":")?;
+            let no = self.expression(depth + 1)?;
+            return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
+        }
+        Ok(condition)
+    }
+
+    pub(super) fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
+        if depth == 0 {
+            self.terms = 0;
+        }
+        if self.mode == Mode::Replacement {
+            return self.arithmetic(depth, None);
+        }
+        // Emit Rust's short-circuit operators directly. Both languages group
+        // && before ||. Every operand respects the same outer test separator.
+        let mut result = self.comparison(depth, allow_equality, true)?;
+        loop {
+            let op = if self.take("&&") {
+                " && "
+            } else if self.take("||") {
+                " || "
+            } else if self.rest.starts_with(['&', '|']) {
+                return self.error("use `&&` for boolean AND or `||` for boolean OR");
+            } else {
+                return Ok(result);
+            };
+            result.push_str(op);
+            result.push_str(&self.comparison(depth, allow_equality, false)?);
+        }
+    }
+
+    fn comparison(&mut self, depth: usize, allow_equality: bool, first: bool) -> Parsed<String> {
+        let left = self.arithmetic(depth, first.then_some(allow_equality))?;
+        // Keep the outer === of test(actual === expected) for the test parser.
+        for op in ["===", "!==", "<=", ">=", "<", ">"] {
+            if op == "===" && !allow_equality && self.rest.starts_with(op) {
+                return Ok(left);
+            }
+            if self.take(op) {
+                let right = self.arithmetic(depth, None)?;
+                let checked = match op {
+                    "===" => "==",
+                    "!==" => "!=",
+                    _ => op,
+                };
+                return Ok(format!("({left} {checked} {right})"));
+            }
+        }
+        if self.rest.starts_with("==") || self.rest.starts_with("!=") {
+            return self.error("use `===` or `!==` to compare values of the same type");
+        }
+        if allow_equality && self.rest.starts_with('=') && !self.rest.starts_with("=>") {
+            return self
+                .error("use `===` to compare values. Use `=` only in a separate assignment");
+        }
+        Ok(left)
+    }
+
+    // Multiplication has higher precedence than addition. For programs with
+    // text, BlastoAdd permits only matching integers or two strings. A numeric
+    // repair still goes through the original arithmetic-only parser.
+    fn arithmetic(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
+        let mut result = self.product(depth, fallback)?;
+        while self.rest.starts_with(['+', '-']) {
+            if self.rest.starts_with("++") || self.rest.starts_with("--") {
+                return self.error("put ++ or -- in a separate update statement");
+            }
+            let add = self.take("+");
+            if !add {
+                self.expect("-")?;
+            }
+            let right = self.product(depth, None)?;
+            if add {
+                self.has_addition = true;
+                if self.owned && !self.numeric_only {
+                    result = format!("blasto_add({result}, {right})");
+                    continue;
+                }
+            }
+            result.push_str(if add { " + " } else { " - " });
+            result.push_str(&right);
+        }
+        Ok(result)
+    }
+
+    fn product(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
+        let mut result = self.atom(depth, fallback)?;
+        while let Some(op @ ('*' | '/' | '%')) = self.rest.chars().next() {
+            self.rest = &self.rest[1..];
+            self.skip();
+            result.push(' ');
+            result.push(op);
+            result.push(' ');
+            result.push_str(&self.atom(depth, None)?);
+        }
+        Ok(result)
+    }
+
+    fn list(&mut self, depth: usize) -> Parsed<String> {
+        if self.rest.starts_with(']') {
+            return self.error("give an empty array a type, as in `const items: string[] = [];`");
+        }
+        // Bound the storage for literals even across many let bindings. List
+        // values borrow fixed arrays, so copying a name only copies a reference.
+        let mut values = Vec::new();
+        loop {
+            if values.len() == 64 {
+                return self.error("a list supports at most 64 items");
+            }
+            if self.list_items == 1024 {
+                return self.error("a program supports at most 1024 list items");
+            }
+            self.list_items += 1;
+            values.push(self.expression(depth + 1)?);
+            if self.take("]") {
+                break;
+            }
+            self.expect(",")?;
+            if self.take("]") {
+                break;
+            }
+        }
+        Ok(format!("&blasto_list([{}])", values.join(", ")))
+    }
+
+    fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
+        self.term(depth)?;
+        let mut value = self.primary(depth)?;
+        if self.mode == Mode::Replacement {
+            return Ok(value);
+        }
+        while self.rest.starts_with(['.', '[']) {
+            self.term(depth)?;
+            if self.take("[") {
+                self.list_ops = true;
+                let index = self.expression(depth + 1)?;
+                self.expect("]")?;
+                if self.rest.starts_with("??") {
+                    let read = format!("blasto_try_at({value}, {index})");
+                    return self.fallback(read, depth, fallback);
+                }
+                value = format!("blasto_at({value}, {index})");
+            } else {
+                self.expect(".")?;
+                let start = self.rest;
+                let property = self.ident()?;
+                if self.take("(") {
+                    if property == "charAt" {
+                        self.needs_text = true;
+                        let index = self.expression(depth + 1)?;
+                        self.expect(")")?;
+                        let read = format!("blasto_char_at(&({value}), {index})");
+                        if self.rest.starts_with("??") {
+                            return self.fallback(read, depth, fallback);
+                        }
+                        value = format!(r#"{read}.expect("string index out of bounds")"#);
+                    } else {
+                        value = self.method(value, property, depth + 1, start)?;
+                    }
+                } else if property == "length" {
+                    self.needs_text = true;
+                    value = format!("({value}).blasto_length()");
+                } else {
+                    value = format!("Clone::clone(&({value}).field_{property})");
+                }
+            }
+        }
+        Ok(value)
+    }
+
+    // Only the first operand of a comparison may start a fallback. A
+    // top-level test still owns its === separator. Unparenthesized && / ||
+    // cannot be mixed with ??, and a ternary selects on the whole result.
+    fn fallback(&mut self, read: String, depth: usize, equality: Option<bool>) -> Parsed<String> {
+        let Some(allow_equality) = equality else {
+            return self.error("put the read and fallback in parentheses, as in `(items[i] ?? 0)`");
+        };
+        self.expect("??")?;
+        self.handles_failure = true;
+        let default = self.comparison(depth + 1, allow_equality, true)?;
+        if self.rest.starts_with("&&") || self.rest.starts_with("||") {
+            return self.error("use parentheses when combining ?? with && or ||");
+        }
+        // Evaluate the index and the receiver once, and the default only if missing.
+        Ok(format!("{read}.unwrap_or_else(|| {default})"))
+    }
+
+    fn term(&mut self, depth: usize) -> Parsed<()> {
+        self.terms += 1;
+        if depth > 64 || self.terms > 256 {
+            return self.error("expression too complex; split it into const bindings");
+        }
+        Ok(())
+    }
+
+    // Determine the value type before a list reader coerces a fixed-size
+    // array reference to a slice. Both strict and guarded reads use this path.
+    pub(super) fn variable(&self, name: &str) -> String {
+        if self.owned {
+            format!("v_{name}.blasto_read()")
+        } else {
+            format!("v_{name}")
+        }
+    }
+
+    pub(super) fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
+        self.expect("(")?;
+        let mut value = self.expression(argument_depth)?;
+        self.expect(")")?;
+        // A lone decimal literal would otherwise default to i32, even inside
+        // parentheses or a negation. Leave arithmetic and typed inputs alone.
+        let prefix = value.trim_end_matches(')');
+        let digits = prefix.trim_start_matches(['(', '-', ' ']);
+        if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
+            value.insert_str(prefix.len(), "i128");
+        }
+        if self.numeric_only {
+            return Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"));
+        }
+        self.conversions = true;
+        Ok(format!("BlastoInteger::<{ty}>::blasto_integer({value})"))
+    }
+
+    pub(super) fn primary(&mut self, depth: usize) -> Parsed<String> {
+        if self.mode != Mode::Replacement && self.take("[") {
+            return self.list(depth);
+        }
+        if self.take("(") {
+            let inner = self.expression(depth + 1)?;
+            self.expect(")")?;
+            return Ok(format!("({inner})"));
+        }
+        if self.rest.starts_with("--") || self.rest.starts_with("++") {
+            return self.error("put ++ or -- in a separate update statement");
+        }
+        if self.take("-") {
+            return Ok(format!("- {}", self.atom(depth + 1, None)?));
+        }
+        if self.mode != Mode::Replacement && self.take("!") {
+            // A bare Rust ! would also accept integers as a bitwise complement.
+            return Ok(format!(
+                "<bool as std::ops::Not>::not({})",
+                self.atom(depth + 1, None)?
+            ));
+        }
+        if self.mode != Mode::Replacement && self.take("{") {
+            return self.object_literal(depth, None);
+        }
+        if self.rest.starts_with('`') && self.mode != Mode::Replacement {
+            return self.template_string(depth);
+        }
+        if self.rest.starts_with(['"', '\'']) {
+            let literal = self.string()?;
+            return Ok(if self.owned {
+                format!("String::from({literal})")
+            } else {
+                literal
+            });
+        }
+        if self.rest.starts_with(|c: char| c.is_ascii_digit()) {
+            return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
+        }
+        if self.rest.starts_with('?') {
+            if self
+                .rest
+                .strip_prefix("?body")
+                .is_some_and(|s| !s.starts_with(ident_char))
+            {
+                return self.error_with_hint("unresolved expression hole", Hint::Body);
+            }
+            return self.error("unresolved expression hole");
+        }
+        if self.rest.is_empty()
+            || self
+                .rest
+                .starts_with([')', '}', '{', ';', ',', '&', '|', '='])
+        {
+            return self.error("expected an expression");
+        }
+        let start = self.rest;
+        let name = self.ident()?;
+        if let Some(ty) = conversion(name) {
+            let converted = self.integer_conversion(ty, depth + 1)?;
+            return Ok(format!(
+                "{converted}.expect(\"invalid decimal or integer out of range for {ty}\")"
+            ));
+        }
+        if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
+            return Ok(name.to_owned());
+        }
+        if keyword(name) {
+            self.rest = start;
+            return self.error(format!("`{name}` cannot be used in an expression"));
+        }
+        // A property or a familiar method is consumed by the postfix parser.
+        // A dotted helper call remains a single symbol for docs and repair.
+        let (name, builtin) = if self.rest.starts_with('.') && self.is_dotted_call() {
+            let mut probe = self.look_ahead();
+            probe.expect(".")?;
+            let member = probe.ident()?;
+            let qualified = format!("{name}.{member}");
+            if crate::builtins::is_namespace(name) {
+                self.expect(".")?;
+                self.ident()?;
+                if qualified == "JSON.parse" {
+                    self.rest = start;
+                    return self.error("give JSON.parse a type, as in `const items: string[] = JSON.parse(saved);`");
+                }
+                let Some(entry) = crate::builtins::static_function(&qualified) else {
+                    self.rest = start;
+                    return self.error(format!("unknown library function `{qualified}`"));
+                };
+                self.builtins = true;
+                self.encodes_json |= qualified == "JSON.stringify";
+                self.needs_text |= name != "Math";
+                self.expect("(")?;
+                (entry.name, Some(entry))
+            } else if matches!(member, "trySet" | "tryPush" | "tryRemove") {
+                return self.error("use a guarded array update only in an if condition");
+            } else if crate::builtins::is_method(member)
+                && !(self.collect_edits && member == "length")
+                && !self
+                    .record_inputs
+                    .is_some_and(|helpers| helpers.contains_key(&qualified))
+            {
+                return Ok(self.variable(name));
+            } else {
+                let full = self.qualified_helper(name)?;
+                self.expect("(")?;
+                (full, None)
+            }
+        } else if self.take("(") {
+            (name, None)
+        } else {
+            return Ok(self.variable(name));
+        };
+        if self.mode == Mode::Replacement {
+            self.rest = start;
+            return self.error("only integer conversions can be called in a replacement");
+        }
+        if builtin.is_some_and(|entry| entry.name == "html.template") {
+            let literal = self.rest;
+            if !literal.starts_with(['"', '\'', '`']) {
+                return self.error("html.template requires one string literal");
+            }
+            let value = self.string_value()?;
+            self.expect(")")?;
+            let template = match crate::template::compile(&value) {
+                Ok(template) => template,
+                Err(message) => {
+                    self.rest = literal;
+                    return self.error(format!("html.template: {message}"));
+                }
+            };
+            self.template_loops |= template.loops;
+            return Ok(template.rust);
+        }
+        if builtin.is_none() {
+            self.helper_refs
+                .push((name.to_owned(), self.source.len() - start.len()));
+        }
+        if self.mode == Mode::Documentation && builtin.is_none() {
+            self.calls.push(name.to_owned());
+        }
+        let record_inputs = self.record_inputs.and_then(|all| all.get(name));
+        let mut args = Vec::new();
+        if !self.take(")") {
+            loop {
+                let borrow = record_inputs.and_then(|inputs| inputs.get(args.len())) == Some(&true);
+                args.push(if borrow {
+                    self.record_argument(depth + 1)?
+                } else {
+                    self.expression(depth + 1)?
+                });
+                if self.take(")") {
+                    break;
+                }
+                self.expect(",")?;
+                if self.take(")") {
+                    break;
+                }
+            }
+        }
+        if self.collect_edits && builtin.is_none() && name.contains('.') {
+            self.suggest_call(name, self.source.len() - start.len());
+        }
+        if let Some(entry) = builtin {
+            if entry.inputs.len() != args.len() {
+                self.rest = start;
+                return self.error(format!(
+                    "{} expects {} arguments",
+                    entry.public_name(),
+                    entry.inputs.len()
+                ));
+            }
+            return Ok(format!(
+                "blasto_{}({})",
+                entry.name.replace('.', "_"),
+                args.join(", ")
+            ));
+        }
+        Ok(format!("{}({})", rust_helper(name), args.join(", ")))
+    }
+
+    pub(super) fn string(&mut self) -> Parsed<String> {
+        // One escaped Rust literal keeps source line mappings intact.
+        Ok(format!("{:?}", self.string_value()?))
+    }
+
+    fn method(
+        &mut self,
+        receiver: String,
+        method: &str,
+        depth: usize,
+        start: &'a str,
+    ) -> Parsed<String> {
+        self.needs_text = true;
+        if matches!(method, "map" | "filter" | "reduce") {
+            return self.array_callback(receiver, method, depth);
+        }
+        let mut args = Vec::new();
+        while !self.take(")") {
+            if args.len() >= 2 {
+                return self.error(format!("too many arguments to `.{method}()`"));
+            }
+            args.push(self.expression(depth)?);
+            if self.take(")") {
+                break;
+            }
+            self.expect(",")?;
+        }
+        if method == "split" && args.len() == 1 {
+            return Ok(format!(
+                "&(blasto_require(blasto_text_split({receiver}, {})))[..]",
+                args[0]
+            ));
+        }
+        if method == "includes" && args.len() == 1 {
+            return Ok(format!("({receiver}).blasto_includes({})", args[0]));
+        }
+        if method == "join" && args.len() <= 1 {
+            self.builtins = true;
+            let separator = args.first().map_or("String::from(\",\")", String::as_str);
+            return Ok(format!("blasto_text_join({receiver}, {separator})"));
+        }
+        if !self.owned {
+            // A forward declaration can turn a method-shaped call into a
+            // namespaced helper. Only the second pass knows every helper.
+            return Ok(String::new());
+        }
+        if method == "length" {
+            self.rest = start;
+            return self.error("length is a property. Write `items.length` without parentheses");
+        }
+        let Some(entry) = crate::builtins::method(method) else {
+            self.rest = start;
+            let hint = match method {
+                "upper" | "lower" | "to_ascii_uppercase" | "to_ascii_lowercase" => Hint::TextCase,
+                "strip" => Hint::Trim,
+                _ => Hint::None,
+            };
+            return self.error_with_hint(format!("unknown method `.{method}()`. Run `blasto doc --builtins` for the available methods"), hint);
+        };
+        if entry.inputs.len() != args.len() + 1 {
+            self.rest = start;
+            return self.error(format!(
+                "`.{method}()` expects {} arguments",
+                entry.inputs.len() - 1
+            ));
+        }
+        self.builtins = true;
+        args.insert(0, receiver);
+        Ok(format!(
+            "blasto_{}({})",
+            entry.name.replace('.', "_"),
+            args.join(", ")
+        ))
+    }
+
+    // Arrow bodies are ordinary checked expressions. The only generated closure
+    // identifiers are prefixed, validated parameter names. A callback cannot
+    // mutate a captured value, start a statement or run code supplied as data.
+    fn array_callback(&mut self, receiver: String, method: &str, depth: usize) -> Parsed<String> {
+        self.template_loops = true;
+        let parens = self.take("(");
+        let mut names = Vec::new();
+        let mut params = Vec::new();
+        let arity = if method == "reduce" { 2 } else { 1 };
+        if !parens && arity == 2 {
+            return self.error("use `items.reduce((sum, item) => sum + item, 0)`");
+        }
+        for index in 0..arity {
+            if index != 0 {
+                self.expect(",")?;
+            }
+            let name = self.name()?;
+            if names.contains(&name) {
+                return self.error("give each callback parameter a different name");
+            }
+            names.push(name);
+            let annotation = if parens && self.take(":") {
+                format!(": {}", rust_type(self.ty(true)?, true))
+            } else {
+                String::new()
+            };
+            params.push(format!("v_{name}{annotation}"));
+        }
+        if parens {
+            self.expect(")")?;
+        }
+        self.expect("=>")?;
+        let body = if self.take("{") {
+            self.expect("return")?;
+            let result = self.expression(depth)?;
+            self.take(";");
+            self.expect("}")?;
+            result
+        } else {
+            self.expression(depth)?
+        };
+        let callback = format!("|{}| {body}", params.join(", "));
+        // Charge the same budget used by for...of. Build bounded outputs via
+        // BlastoList, and pass shared slices to subsequent operations.
+        let items = format!("blasto_items({receiver}).cloned()");
+        let result = if method == "reduce" {
+            if !self.take(",") {
+                return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");
+            }
+            let initial = self.expression(depth)?;
+            format!("{items}.fold({initial}, {callback})")
+        } else {
+            format!("&(blasto_{method}({items}, {callback}))[..]")
+        };
+        self.take(",");
+        self.expect(")")?;
+        Ok(result)
+    }
+
+    // A literal is parsed once and quoted by Rust's Debug formatter. Neither
+    // backslashes nor braces from user text can become Rust syntax.
+    pub(super) fn string_value(&mut self) -> Parsed<String> {
+        self.has_strings = true;
+        let Some(quote @ ('"' | '\'' | '`')) = self.rest.chars().next() else {
+            return self.error("expected a string literal");
+        };
+        self.rest = &self.rest[1..];
+        let value = self.string_part(quote)?;
+        if !self.take(quote.encode_utf8(&mut [0; 4])) {
+            return self.error(
+                "use a fixed string here. In html.template use {{ name }} for escaped text",
+            );
+        }
+        Ok(value)
+    }
+
+    fn template_string(&mut self, depth: usize) -> Parsed<String> {
+        self.has_strings = true;
+        self.rest = &self.rest[1..];
+        let mut text = self.string_part('`')?;
+        if self.take("`") {
+            return Ok(if self.owned {
+                format!("String::from({text:?})")
+            } else {
+                format!("{text:?}")
+            });
+        }
+        self.builtins = true;
+        self.needs_text = true;
+        let mut result = format!("{{ let mut blasto_text = String::new(); blasto_template_add(&mut blasto_text, {text:?});");
+        while self.take("${") {
+            let value = self.expression(depth + 1)?;
+            // Do not skip spaces or comments following a closing brace. The
+            // next character is literal text even when it starts a new line.
+            let Some(rest) = self.rest.strip_prefix('}') else {
+                return self.error("expected `}` after the interpolated expression");
+            };
+            self.rest = rest;
+            text = self.string_part('`')?;
+            result.push_str(&format!("blasto_append_value(&mut blasto_text, &({value})); blasto_template_add(&mut blasto_text, {text:?});"));
+        }
+        self.expect("`")?;
+        result.push_str("blasto_text }");
+        Ok(result)
+    }
+
+    fn string_part(&mut self, quote: char) -> Parsed<String> {
+        let mut value = String::new();
+        while let Some(ch) = self.rest.chars().next() {
+            if ch == quote || quote == '`' && self.rest.starts_with("${") {
+                return Ok(value);
+            }
+            match ch {
+                '\\' => {
+                    let escape = match self.rest.as_bytes().get(1) {
+                        Some(b'n') => '\n',
+                        Some(b'r') => '\r',
+                        Some(b't') => '\t',
+                        Some(b'"') => '"',
+                        Some(b'\'') => '\'',
+                        Some(b'`') => '`',
+                        Some(b'$') => '$',
+                        Some(b'\\') => '\\',
+                        _ => return self.error("unsupported string escape"),
+                    };
+                    value.push(escape);
+                    self.rest = &self.rest[2..];
+                }
+                '\n' | '\r' if quote != '`' => return self.error("unterminated string"),
+                '\r' if self.rest.starts_with("\r\n") => {
+                    value.push('\n');
+                    self.rest = &self.rest[2..];
+                }
+                c => {
+                    value.push(c);
+                    self.rest = &self.rest[c.len_utf8()..];
+                }
+            }
+        }
+        self.error("unterminated string")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn callback_calls_and_template_calls_have_precise_spans() {
+        let source = r#"function show(values: u32[]): string {
+    const prices = values.map(n => price(n)).filter(n => valid(n));
+    return `Total ${prices.reduce((sum, n) => sum + n, 0)}: ${title()}`;
+}
+function price(n: u32): u32 { return n * 2; }
+function valid(n: u32): boolean { return n > 0; }
+function title(): string { return 'Food'; }
+function main(): void { console.log(show([3, 4])); }"#;
+        let code = translate_docs(source).unwrap();
+        assert!(code.has_loops);
+        assert_eq!(code.declarations[0].calls, ["price", "valid", "title"]);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        assert_eq!(
+            &source[code.functions[0].body.clone()],
+            "`Total ${prices.reduce((sum, n) => sum + n, 0)}: ${title()}`"
+        );
+        assert_eq!(code.rust.matches("blasto_items(").count(), 3);
+        assert!(crate::replay::require_expression_scope(&code).is_err());
+    }
+
+    #[test]
+    fn known_namespaced_functions_take_precedence_over_method_spelling() {
+        let code = translate_docs(
+            r#"function main(): void { console.log(menu.trim()); }
+function menu.trim(): string { return "Tea"; }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["menu.trim"]);
+        assert!(code.rust.contains("ns_4_menu_trim()"));
+    }
+
+    #[test]
+    fn errors_point_to_the_method_after_multibyte_text() {
+        for (expression, method) in [
+            (r#""é".length()"#, "length"),
+            (r#""🍵".trim().upper()"#, "upper"),
+            (r#""é".trim(2)"#, "trim"),
+        ] {
+            let line = format!("  console.log({expression});");
+            let code = format!("function main(): void {{\n{line}\n}}");
+            let err = translate(&code).unwrap_err();
+            let start = line.find(method).unwrap();
+            assert_eq!(
+                (err.line, err.column),
+                (2, line[..start].chars().count() + 1)
+            );
+        }
+    }
+
+    #[test]
+    fn guarded_reads_compile_the_index_once_and_require_explicit_grouping() {
+        let code = translate_docs(
+            r#"function main(name: string): void {
+    if (const item = name.charAt(position())) { console.log(item); } else { console.log("Empty"); }
+    console.log([0][position()] ?? 5);
+}
+function position(): u32 { return 0; }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["position", "position"]);
+        assert!(code.handles_failure);
+        assert_eq!(code.rust.matches("f_position()").count(), 3);
+        for expr in [
+            "1 + items[0] ?? 2",
+            "false && flags[0] ?? true",
+            "flags[0] ?? true || false",
+            "flags[0] ??",
+            "name.charAt(0) ??",
+            "x--y",
+        ] {
+            let bad = format!("function main(): void {{ console.log({expr}); }}");
+            assert!(translate(&bad).is_err(), "{expr}");
+        }
+    }
+
+    #[test]
+    fn replacement_mode_rejects_callbacks_fallbacks_and_interpolation() {
+        for reply in [
+            "name.charAt(0)",
+            "items[0] ?? 0",
+            "items.map(x => x)",
+            "`${test()}`",
+            "a ? b : c",
+            "++x",
+            "x--",
+        ] {
+            assert!(validate_replacement(reply).is_err(), "{reply}");
+        }
+    }
+}

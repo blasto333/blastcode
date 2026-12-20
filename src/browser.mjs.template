@@ -27,7 +27,7 @@ function integer(type, value, label) {
 function argument(value, index) {
   const type = signature.params[index]
   const label = `${signature.name} argument ${index + 1}`
-  if (type === 'str') {
+  if (type === 'string') {
     if (typeof value !== 'string' || /[\0\uD800-\uDFFF]/u.test(value)) {
       throw new TypeError(`${label} expects a Unicode string without NUL`)
     }
@@ -36,7 +36,7 @@ function argument(value, index) {
     }
     return value
   }
-  if (type === 'bool') {
+  if (type === 'boolean') {
     if (typeof value !== 'boolean') throw new TypeError(`${label} expects a boolean`)
     return String(value)
   }
@@ -45,8 +45,8 @@ function argument(value, index) {
 
 function result(text) {
   const type = signature.result
-  if (type === 'str') return text
-  if (type === 'bool') {
+  if (type === 'string') return text
+  if (type === 'boolean') {
     if (text === 'true') return true
     if (text === 'false') return false
     throw new Error('Invalid Blasto boolean result')

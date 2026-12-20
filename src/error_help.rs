@@ -11,6 +11,12 @@ pub enum Hint {
     Immutable,
     Trim,
     TextCase,
+    Length,
+    Contains,
+    StartsWith,
+    EndsWith,
+    TextType,
+    BooleanType,
     LoopIn,
     LoopControl,
     Field,
@@ -31,6 +37,10 @@ impl Hint {
                 .and_then(|name| name.split_once('.'))
             {
                 Some((_, "trim" | "strip")) => Self::Trim,
+                Some((_, "len" | "length")) => Self::Length,
+                Some((_, "contains")) => Self::Contains,
+                Some((_, "startswith" | "starts_with")) => Self::StartsWith,
+                Some((_, "endswith" | "ends_with")) => Self::EndsWith,
                 Some((_, "lower" | "upper" | "to_ascii_lowercase" | "to_ascii_uppercase")) => {
                     Self::TextCase
                 }
@@ -42,12 +52,21 @@ impl Hint {
             Self::Name
         } else if message.starts_with("error[E0384]: cannot assign twice to immutable variable `v_")
             || message.starts_with("error[E0384]: cannot assign to immutable argument `v_")
+            || message.starts_with("error[E0384]: cannot assign twice to immutable argument `v_")
+            || message.starts_with("error[E0596]: cannot borrow `v_")
+                && message.contains("as mutable")
         {
             Self::Immutable
         } else if message.starts_with("error[E0609]: no field `field_") {
             Self::Field
         } else if message.starts_with("error[E0308]: mismatched types:") {
-            Self::Type
+            if restored.contains("expected `boolean`") {
+                Self::BooleanType
+            } else if restored.contains("`string`") {
+                Self::TextType
+            } else {
+                Self::Type
+            }
         } else {
             Self::None
         }
@@ -57,16 +76,22 @@ impl Hint {
         let (section, hint) = match self {
             Self::None => return String::new(),
             Self::Extension => ("file-extension", "Use a lowercase .blasto extension, as in `blasto check main.blasto`."),
-            Self::Main => ("missing-main", "Add one `fn main` to start the program. Call your helper there and print the result. Tests do not start the program."),
+            Self::Main => ("missing-main", "Add one `function main(): void {}` to start the program. Call your helper there and print the result. Tests do not start the program."),
             Self::Semicolon => ("missing-semicolon", "Add `;` at the end of the preceding statement."),
-            Self::Assignment => ("changing-a-value", "Declare a counter with `let mut n = 0;`. Write `n = n + 1;` or `n = n - 1;` to change it."),
-            Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),
-            Self::Trim => ("text-functions", "To remove spaces from both ends, pass the text to `text.trim(name)`."),
-            Self::TextCase => ("text-functions", "Use `text.lower(name)` or `text.upper(name)` to change ASCII letters."),
-            Self::LoopIn => ("missing-in", "Put `in` between the item name and the list or range, as in `for price in prices`."),
+            Self::Assignment => ("changing-a-value", "Declare a counter with `let n = 0;`. Update it with `n += 1;` or `n -= 1;`."),
+            Self::Immutable => ("changing-a-value", "Use `let n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let n = value;`."),
+            Self::Trim => ("text-functions", "To remove spaces from both ends, call `name.trim()`."),
+            Self::Length => ("text-functions", "Use `items.length` to count array items or `name.length` to count characters."),
+            Self::Contains => ("text-functions", "Use `items.includes(value)` or `name.includes('a')` to check for a match."),
+            Self::StartsWith => ("text-functions", "Use `name.startsWith('A')` to check the start of a string."),
+            Self::EndsWith => ("text-functions", "Use `name.endsWith('x')` to check the end of a string."),
+            Self::BooleanType => ("type-mismatch", "Use true, false or a comparison such as `count > 0` where a boolean is required."),
+            Self::TextType => ("type-mismatch", "Match the declared type. To mix text and numbers, use a template string such as `Total ${count}`."),
+            Self::TextCase => ("text-functions", "Use `name.toLowerCase()` or `name.toUpperCase()` to change ASCII letters."),
+            Self::LoopIn => ("missing-of", "Put `of` between the item name and the array, as in `for (const price of prices)`."),
             Self::LoopControl => ("loop-control", "Use `break;` or `continue;` inside a `for` or `while` loop. Check where the loop closes."),
-            Self::Field => ("unknown-field", "Check the spelling against the field names in the record declaration in this file."),
-            Self::TestEquality => ("test-equality", "Use `==` between the two sides of a test, as in `test 2 + 2 == 4`."),
+            Self::Field => ("unknown-field", "Check the spelling against the field names in the interface declaration in this file."),
+            Self::TestEquality => ("test-equality", "Use `===` between the two sides of a test, as in `test(2 + 2 === 4);`."),
             Self::Body => ("missing-expression", "Replace `?body` with the expression that computes the result."),
             Self::Name => ("unknown-name", "Check the spelling. Define values before use and declare functions in this file."),
             Self::Type => ("type-mismatch", "Match the expected type. For integers, consider a checked conversion such as `u32(value)`."),
@@ -87,10 +112,24 @@ mod tests {
     use crate::frontend::translate;
 
     #[test]
+    fn mutable_method_on_const_points_to_let() {
+        let error =
+            "error[E0596]: cannot borrow `v_result` as mutable, as it is not declared as mutable";
+        assert!(matches!(Hint::compiler(error, error), Hint::Immutable));
+        assert!(matches!(
+            Hint::compiler("error[E0596]: cannot borrow `impl` as mutable", ""),
+            Hint::None
+        ));
+    }
+
+    #[test]
     fn loop_hints_distinguish_placement_from_missing_punctuation() {
         for word in ["break", "continue"] {
-            let outside = format!("fn main() {{ for i in 0..2 {{}} if true {{ {word}; }} }}");
-            let inside = format!("fn main() {{ while true {{ if true {{ {word} }} }} }}");
+            let outside = format!(
+                "function main(): void {{ for (const i of [0, 1]) {{}} if (true) {{ {word}; }} }}"
+            );
+            let inside =
+                format!("function main(): void {{ while (true) {{ if (true) {{ {word} }} }} }}");
             assert!(matches!(
                 translate(&outside).unwrap_err().hint,
                 Hint::LoopControl
@@ -100,7 +139,8 @@ mod tests {
                 Hint::Semicolon
             ));
         }
-        let missing = translate("fn main() { for price [4, 5] {} }").unwrap_err();
+        let missing =
+            translate("function main(): void { for (const price [4, 5]) {} }").unwrap_err();
         assert!(matches!(missing.hint, Hint::LoopIn));
     }
 }

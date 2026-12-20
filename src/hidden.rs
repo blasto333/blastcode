@@ -33,8 +33,8 @@ fn validate(text: &str, name: &str) -> Result<usize, Failure> {
 }
 
 fn validate_calls(text: &str, allowed: impl Fn(&str) -> bool) -> Result<usize, Failure> {
-    let parsed =
-        frontend::translate_tests(&format!("fn main() {{}}\n{text}")).map_err(|_| invalid())?;
+    let parsed = frontend::translate_tests(&format!("function main(): void {{}}\n{text}"))
+        .map_err(|_| invalid())?;
     if !parsed.functions.is_empty()
         || !parsed.records.is_empty()
         || parsed.tests.is_empty()
@@ -54,7 +54,7 @@ pub(crate) fn visible(path: &Path, program: &Translation) -> Result<String, Fail
     let invalid =
         |_| {
             Failure::new("extra_tests",
-        "provide up to 16 KiB of direct tests of !pure helpers with literal inputs and answers")
+        "provide up to 16 KiB of direct tests of pure helpers with literal inputs and answers")
         };
     let text = read(path).map_err(invalid)?;
     validate_calls(&text, |expr| {
@@ -86,7 +86,7 @@ impl<'a> Suite<'a> {
         let (Some(helper), None) = (helpers.next(), helpers.next()) else {
             return Err(Failure::new(
                 "scope",
-                "select one !pure helper with --function <name>",
+                "select one pure helper with --function <name>",
             ));
         };
         let text = read(path)?;
@@ -180,19 +180,48 @@ mod tests {
     use super::*;
 
     #[test]
+    fn new_coverage_is_based_on_literal_values_not_their_spelling() {
+        let input = r#"label("tea", -2, true)"#;
+        for call in [
+            "label('tea', -02, true,)",
+            "label(`tea`, // same value\n -(2), true)",
+            "((label(('tea'), (-2), (true),)))",
+        ] {
+            assert_eq!(
+                frontend::literal_call(call, "label", false).as_deref(),
+                Some(input)
+            );
+            assert_eq!(frontend::literal_call(call, "label", true), None);
+        }
+        assert_eq!(
+            frontend::literal_call(input, "label", true).as_deref(),
+            Some(input)
+        );
+        for other in [
+            "label(`${name}`, -2, true)",
+            "label('tea', (1 - 3), true)",
+            "label('tea', -2, true); test(other() === true)",
+        ] {
+            assert_eq!(frontend::literal_call(other, "label", false), None);
+        }
+    }
+
+    #[test]
     fn separate_tests_require_literal_examples_of_one_helper() {
         assert_eq!(
-            validate("// extra cart\ntest total(5, 4) == 20", "total").unwrap(),
+            validate("// extra cart\ntest(total(5, 4) === 20);", "total").unwrap(),
             1
         );
         for sample in [
             "",
             "// no cases",
-            "test total(5, 4) == total(5, 4)",
-            "test total(price(), 4) == 20",
-            "test actual(5, 4) == 20",
-            "test total(5, 4) == 20 fn other() -> u8 { 1 }",
-            "test total(5, 4) == 20 fn main() {}",
+            "test(total(5, 4) === total(5, 4));",
+            "test(total(price(), 4) === 20);",
+            "test(total(`${price()}`, 4) === 20);",
+            "test(total(5, 4) === `${total(5, 4)}`);",
+            "test(actual(5, 4) === 20);",
+            "test(total(5, 4) === 20); function other(): u8 { return 1; }",
+            "test(total(5, 4) === 20); function main(): void {}",
         ] {
             assert!(validate(sample, "total").is_err());
         }

@@ -96,8 +96,8 @@ pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
         .iter()
         .map(|(key, ty)| format!("{key}: {ty}"))
         .collect::<Vec<_>>()
-        .join(", ");
-    Some(format!("record {name} {{ {fields} }}"))
+        .join("; ");
+    Some(format!("interface {name} {{ {fields}; }}"))
 }
 
 impl Symbols {
@@ -154,12 +154,12 @@ mod tests {
     #[test]
     fn follows_local_calls_through_cycles_and_test_ranges() {
         let symbols = parse(concat!(
-            "fn cart.total(n:u32)->u32 !pure { next(n) + next(n) }\n",
-            "fn next(n:u32)->u32 !pure { cart.total(n) }\n",
-            "@GET \"/price\" fn price(n:u32)->u32 !pure { next(n) }\n",
-            "test for n in 1..3 { price(n) == n }\n",
-            "test 1 == cart.total(2)\n",
-            "fn main() { print(price(5)); print(len([1])) }",
+            "function cart.total(n:u32):u32 { return next(n) + next(n); }\n",
+            "function next(n:u32):u32 { return cart.total(n); }\n",
+            "@GET(\"/price\") function price(n:u32):u32 { return next(n); }\n",
+            "test.each(1, 3, n => price(n) === n);\n",
+            "test(1 === cart.total(2));\n",
+            "function main(): void { console.log(price(5)); console.log([1].length); }",
         ))
         .unwrap();
         assert_eq!(
@@ -176,10 +176,10 @@ mod tests {
     #[test]
     fn index_excludes_private_text_and_snippets_stop_at_the_closing_brace() {
         let source = concat!(
-            "record Item { count:u32, label:str }\n",
-            "/// outside\nfn echo(// outside\ns:str)->str !pure ",
-            "{ // inside }\r\n let label = s; label } test echo(\"input\") == \"want\"\n",
-            "fn main(){ print(\"private\") }",
+            "interface Item { count:u32; label:string; }\n",
+            "/// outside\nfunction echo(// outside\ns:string):string ",
+            "{ // inside }\r\n const label = s; return label; } test(echo(\"input\") === \"want\");\n",
+            "function main(): void { console.log(\"private\"); }",
         );
         let data = serde_json::to_string(&parse(source).unwrap()).unwrap();
         for text in ["outside", "inside", "input", "want", "private"] {
@@ -189,20 +189,20 @@ mod tests {
         assert_eq!(restored.related("echo")["tests"], json!([5]));
         assert_eq!(
             snippet(source, "echo").unwrap(),
-            "fn echo(s: str) -> str !pure { // inside }\r\n let label = s; label }"
+            "function echo(s: string): string { // inside }\r\n const label = s; return label; }"
         );
         assert_eq!(
             snippet(source, "Item").unwrap(),
-            "record Item { count: u32, label: str }"
+            "interface Item { count: u32; label: string; }"
         );
         assert_eq!(snippet(source, "missing"), None);
     }
 
     #[test]
     fn reports_only_the_line_for_invalid_or_ambiguous_source() {
-        let duplicate = "fn x()->u8 { 1 }\nfn x()->u8 { 2 }\nfn main(){}";
+        let duplicate = "function x():u8 { return 1; }\nfunction x():u8 { return 2; }\nfunction main(): void {}";
         assert_eq!(parse(duplicate).unwrap_err(), 2);
         assert_eq!(snippet(duplicate, "x"), None);
-        assert_eq!(parse("fn main(){}\n?").unwrap_err(), 2);
+        assert_eq!(parse("function main(): void {}\n?").unwrap_err(), 2);
     }
 }
