@@ -24,6 +24,7 @@ mod project_map;
 mod propose;
 mod replay;
 mod save;
+mod spec;
 mod suggest;
 mod template;
 mod template_tag;
@@ -65,6 +66,7 @@ Usage:
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
+  blasto spec check <spec.json> [--json]   Validate rules offline. See blasto spec --help
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
   blasto map [directory] [--save | --check]
@@ -652,6 +654,7 @@ fn cli() -> Result<ExitCode, String> {
         "--version" | "-V" => println!("{VERSION}"),
         "--help" | "-h" | "help" => println!("{HELP}"),
         "map" => return project_map::execute(args.collect()),
+        "spec" => return Ok(spec::execute(&args.collect::<Vec<_>>())),
         "diff" => return diff::execute(args.collect()),
         "connect" => connect::execute(&args.collect::<Vec<_>>())?,
         "alerts" => {

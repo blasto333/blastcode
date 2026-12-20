@@ -8,7 +8,7 @@ Two people have arrived. The app says three seats left. You can already check th
 
 ### Current checkpoint
 
-The [website spec](../../website/spec/) uses the same version 2 reporting format as Spec `6629f39`. Ran the joint checks with Blasto `1fe67ff` on main `e3b17d6` and the AI work on `ad53138`. All 62 Spec and measurement tests passed. Both targets matched four site examples each. Use `node website/test-edge.mjs` and `node website/test-demos.mjs` after building both. With Spec absent the logs explicitly identify the site-only comparison. When Spec lands remove the transitional path. For now the website draft is a review exercise. No answers are added to prompts.
+The [website spec](../../website/spec/) checks four browser totals and four Worker responses. On top of main `d9e09e9` the site tests now require the compiled `blasto spec check`. Rebuild the release CLI before running `node website/test-edge.mjs` and `node website/test-demos.mjs`. Both targets passed, and wrong inputs and results failed. The assistant can still use the reference checker offline. Keep answers out of prompts and compare the two checkers in CI.
 
 Keep the [vision](../../GOALS.md#how-the-three-projects-fit-together) and [film](../../website/public/blasto.mp4) aligned. The homepage introduces the assistant, the tests and the language before offering an optional check-in example. A spec may stay small. The next design question for Spec is how to group rules into features and apps while keeping open decisions and unchecked cases visible. The assistant must never assume a passing example covers a whole app.
 

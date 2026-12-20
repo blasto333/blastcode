@@ -8,6 +8,10 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Built-in Spec checker
+
+The [CLI](../../src/spec.rs) validates data offline in the source build after 0.5.0. Keep it in every native binary. Check `cargo test --locked --test spec_cli` with the current fixtures and run the [combined checks](README.md#check-all-three-together). All 12 CLI cases also passed from the packaged Cargo source on Linux. Coordinate format changes with Spec and keep the optional runners separate.
+
 ### Browser exports on PR #138
 
 [PR #138](https://github.com/blasto333/blasto/pull/138) started at `ffa5199` over `33a5e4f`. Use the PR for the latest head. Continues `8f82b2e` and preserves its `--public-get` command for self-contained handlers without interfaces. The flag requires a route and cannot bypass visibility in a file with exports. This is a **source preview**. The released compiler does not parse exports.

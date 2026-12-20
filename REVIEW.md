@@ -1,5 +1,15 @@
 # Blasto development review
 
+## Check a spec in the Blasto executable
+
+The [source preview](spec/README.md) adds `blasto spec check` to the shared CLI after 0.5.0. Every package builds or launches that binary. It checks one file, prepares a plan without answers, compares revisions, reviews an open question or checks saved reports across formats 1–4. The native checker uses existing Rust dependencies. The npm launcher still starts with Node.js.
+
+The checker reads regular files up to 64 KiB each. It rejects duplicate keys, ambiguous integer spellings and linked baselines. Windows requires a baseline without other readers. Separate trusted runners choose what to execute. A successful report check establishes agreement on the supplied examples. It cannot establish who collected the results, approve a change or prove the whole app correct.
+
+On Linux from main `d9e09e9`, all 370 Rust tests passed with the five optional WASI cases included. The 37-test Spec suite passed with native and reference comparisons enabled. All 12 CLI integration tests passed from the Cargo package. The extracted Linux binary ran with an empty PATH and the offline npm installation passed. The build checks now exercise the MSI after repair, the SDK and the Docker image in their respective workflows. Verify each channel before announcing a release.
+
+The browser and Worker tests require the native checker for all eight [draft website cases](website/spec/). The guide checked 64 programs on native and WASI. Chromium checked links, layout, keyboard controls and playback at six widths from 320 to 1440 pixels. The shared check ran the class, cart, shop and catalog examples offline. No release is part of this change.
+
 ## One rule is enough to start
 
 The homepage and README now lead from the three projects to trying or installing Blasto. Removed the side-by-side comparison, its navigation links and table styles. The [technical guide](docs/language/fix.md#check-the-cart-with-rattle) retains the proof example. The site tests check homepage links, compare native and WASI output and keep checking that the guide links to the verification workflow.

@@ -175,6 +175,15 @@ try {
   }
   assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/greeting.json"'));
   assert.ok(readme.includes("website/spec/") && read("website/spec/README.md").includes("cart.json"));
+  assert.ok(siteSpec.includes('href="/docs/#check-a-spec-offline"'));
+  assert.ok(asset("docs/cli.md").includes("## Check a spec offline"));
+  assert.ok(asset("llms.txt").includes("blasto spec check FILE"));
+  const cartSpec = blasto("spec", "check", join(root, "website/spec/cart.json")).trim();
+  assert.ok(asset("docs/cli.md").includes(cartSpec));
+  assert.deepEqual(JSON.parse(cartSpec), { state: "valid", examples: 4 });
+  assert.deepEqual(JSON.parse(blasto("spec", "check", join(root, "spec/room.json"),
+    "--results", join(root, "spec/room-results-v2.json"), "--target", "python")),
+    { state: "examples-match", target: "python", examples: 2 });
   assert.ok(projects.indexOf('<details id="class-example" hidden>') > projects.lastIndexOf("</h3>"));
   assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
   assert.ok(!projects.includes("Undo"), "The illustration has no Undo button");

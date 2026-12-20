@@ -17,6 +17,10 @@ try {
         throw 'Installed CLI version check failed.'
     }
     Invoke-Installer /fa
+    $spec = & $installed spec check "$root/spec/room.json" | ConvertFrom-Json
+    if ($LASTEXITCODE -or $spec.state -ne 'valid' -or $spec.examples -ne 2) {
+        throw 'Installed Blasto Spec check failed after repair.'
+    }
     if ((& $installed run "$root/examples/hello.blasto") -ne 'Hello, Blasto!' -or $LASTEXITCODE) {
         throw 'Sample program failed after repair.'
     }

@@ -55,7 +55,9 @@ node website/build-edge.mjs
 node website/test-edge.mjs
 ```
 
-Both pairs run in the existing website checks. The tests choose fixed inputs independently and pass their actual results to the [comparison](check.mjs). It checks the IDs, inputs, units and answers in each draft. If the [full Spec checker](https://github.com/blasto333/blasto/pull/137) is present, it also checks a fresh version 2 report for each target. Otherwise the tests explicitly say that only the site comparison ran. Neither draft chooses code, commands or network destinations.
+Both pairs run in the existing website checks. The tests choose fixed inputs independently. The [comparison](check.mjs) requires the native [Blasto Spec checker](../../spec/). It checks a fresh report for each target, including IDs, inputs, units and answers. Neither draft chooses code, commands or network destinations.
+
+To check only the files, use `target/release/blasto spec check website/spec/cart.json` or `target/release/blasto spec check website/spec/greeting.json`. Each should report four valid examples. The checker is built into the source preview after 0.5.0.
 
 ## What still needs review?
 

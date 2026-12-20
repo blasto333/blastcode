@@ -43,10 +43,12 @@ checkSiteSpec("cart", cart);
 // A correct answer for different inputs is not a match.
 const wrongInputs = structuredClone(cart);
 wrongInputs.find(row => row.id === "empty").inputs.price = 7;
-assert.throws(() => checkSiteSpec("cart", wrongInputs), /cart \/ empty/);
+assert.throws(() => checkSiteSpec("cart", wrongInputs), error =>
+  error.status === 1 && JSON.parse(error.stdout).message.includes("Different inputs for example empty"));
 const wrongPrice = structuredClone(cart);
 wrongPrice.find(row => row.id === "free").actual = 1;
-assert.throws(() => checkSiteSpec("cart", wrongPrice), /cart \/ free/);
+assert.throws(() => checkSiteSpec("cart", wrongPrice), error =>
+  error.status === 4 && JSON.parse(error.stdout).failed[0] === "free");
 assert.equal(await runDemo("cart", ["65535", "65535"]), "4294836225\n");
 await assert.rejects(runDemo("unknown"), /Unknown demo/);
 

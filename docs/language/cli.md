@@ -14,6 +14,19 @@ The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new d
 
 **Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](https://blasto.dev/docs/#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
 
+## Check a spec offline
+
+**Source preview after 0.5.0.** A spec describes how an app should behave. Use the same Blasto executable to check one even if your app uses another programming language. From the repository root, try the four examples in the [website cart spec](https://github.com/blasto333/blasto/blob/main/website/spec/cart.json).
+
+```sh
+cargo build --release --locked
+target/release/blasto spec check website/spec/cart.json
+```
+
+Expect `{"examples":4,"state":"valid"}`. That checks the rules file. To check an app, measure it separately. Try the saved class report with `target/release/blasto spec check spec/room.json --results spec/room-results-v2.json --target python`. Both examples should match.
+
+Add `--plan` to get inputs without answers, or `--against BASE` to review a change. Read [the Spec guide](https://github.com/blasto333/blasto/tree/main/spec) for comparisons, questions and steps. The checker prints JSON. Exit 0 means valid or matched, 1 invalid, 3 review needed and 4 mismatch. No app, compiler toolchain or model runs during a check.
+
 ## Try the guest list
 
 From the [repository](https://github.com/blasto333/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import "./changes.test.mjs";
@@ -30,6 +30,19 @@ function run(code, ...args) {
   assert.equal(result.status, code, result.stderr + result.stdout);
   const reply = JSON.parse(result.stdout);
   if (code === 1) assert.equal(reply.state, "invalid");
+  // CI exercises the compiled command on the same cases, including invalid
+  // files, changed baselines and wrong reports. This suite also runs alone.
+  if (process.env.BLASTO_SPEC_TEST_CLI) {
+    const native = spawnSync(resolve(process.env.BLASTO_SPEC_TEST_CLI), ["spec", "check", ...args],
+      { cwd: here, encoding: "utf8", timeout: 5000 });
+    if (native.error) throw native.error;
+    assert.equal(native.status, code, native.stderr + native.stdout);
+    const checked = JSON.parse(native.stdout);
+    if (code === 1) assert.equal(checked.state, "invalid");
+    else assert.deepEqual(checked, reply);
+    assert.equal(native.stderr, result.stderr);
+    return checked;
+  }
   return reply;
 }
 

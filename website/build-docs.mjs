@@ -24,7 +24,7 @@ for (const [file, destination] of [
 const chapters = [
   ["quickstart", "Write, check and run one file. Choose a compiler version.", "README"],
   ["syntax", "Functions, arrays, interfaces, loops, JSON, HTML templates, grammar and limits."],
-  ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly. Use tests/assembly.py to check reassembled x86-64 programs on Linux. Call a Blasto function from JavaScript with --emit=browser --function name."],
+  ["cli", "Helper coverage, diagnostics, release builds, assembly and WebAssembly. Source preview after 0.5.0 includes blasto spec check FILE for offline validation. Use --results REPORT --target ID to check measured behavior. Use tests/assembly.py to check reassembled x86-64 programs on Linux. Call a Blasto function from JavaScript with --emit=browser --function name."],
   ["error-help", "Read optional hint and docs fields for common errors. Try check --json --suggest for edits checked on a copy.", "../ERROR_HELP"],
   ["documentation", "Generate docs from /// comments. Use blasto map --find NAME --json across files or read blasto-map.json from blasto map --save. Find callers, routes and tests with doc --affected or export an API with doc --openapi."],
   ["example-tests", "Run literal examples from comments with test --doc.", "../EXAMPLE_TESTS"],

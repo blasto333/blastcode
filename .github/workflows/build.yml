@@ -80,23 +80,13 @@ jobs:
           node ai/test.mjs
           node ai/test-define.mjs
           node ai/evaluate.mjs
-          # The Spec and Blasto examples land in independent PRs.
-          if [[ -d spec ]]; then
-            node --test spec/test.mjs
-            node ai/test-explain.mjs
-            node ai/test-inspect.mjs
-            if [[ -f spec/class-flow.json ]]; then
-              node ai/test-steps.mjs
-            fi
-          fi
-          if [[ -d examples/check-in && -d spec ]]; then
-            node ai/check-workstreams.mjs
-          elif [[ -d examples/check-in ]]; then
-            node examples/check-in/check.mjs
-            node tests/contract/check.mjs
-          else
-            echo "Combined check awaits the Blasto example PR."
-          fi
+          BLASTO_SPEC_TEST_CLI="$CLI" node --test spec/test.mjs
+          node ai/test-explain.mjs
+          node ai/test-inspect.mjs
+          node ai/test-steps.mjs
+          node ai/check-workstreams.mjs
+          node examples/check-in/check.mjs
+          node tests/contract/check.mjs
       - name: Run reassembled x64 programs and inspect ARM64 and RISC-V listings
         if: runner.os == 'Linux'
         run: |
@@ -263,6 +253,7 @@ jobs:
           (cd dist/downloads && sha256sum -c SHA256SUMS)
           tar -xzf dist/downloads/*-linux-x64.tar.gz -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/blasto" --version
+          PATH="" "$RUNNER_TEMP/blasto" spec check spec/room.json
       - name: Stage Homebrew and npm packages
         run: |
           mkdir -p dist/Formula
