@@ -6,6 +6,8 @@ Build fast apps and check AI suggestions before you keep them. Blasto is a progr
 
 [Watch the Blasto vision in 32 seconds](https://blasto.dev/#film) · [Try Blasto in your browser](https://blasto.dev/#examples) · [Language guide](https://blasto.dev/docs/) · [For coding agents](https://blasto.dev/llms.txt)
 
+**Source preview after 0.5.0.** The same executable includes [Blasto Spec](https://github.com/blasto333/blasto/tree/main/spec). Check for `blasto spec --help` in a newer build. Once built, the checker validates rules and saved results offline without Rust, Node.js or a model.
+
 ## Install with Cargo
 
 Install [Rust](https://rustup.rs/) 1.88 or later and your [system build tools](https://github.com/blasto333/blasto#choose-your-development-tools), including a C11 compiler. Cargo downloads the locked dependencies during installation. Keep Rust and the linker installed to compile your programs.

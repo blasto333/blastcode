@@ -328,6 +328,7 @@ function examples(): string {
         <h3 id="site-spec-title">This site has a spec.</h3>
         <p>A spec says what should happen. Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>.</p>
         <p>We check the cart and the <a href="/cloudflare/">Cloudflare greeting</a> when we build this site. Those checks cover just two parts of the site.</p>
+        <p>Building from source? <a href="/docs/#check-a-spec-offline">Try <code>blasto spec check</code></a> in the preview after 0.5.0.</p>
         <div class="vision-links">
           <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
           <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website">Website source <span aria-hidden="true">→</span></a>

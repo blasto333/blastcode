@@ -4,6 +4,10 @@ Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/wo
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
+## Check Spec in the next release
+
+The preview after 0.5.0 includes `blasto spec check` in the standard CLI. Test each package from the repository root with `blasto spec check spec/room.json`. Expect `valid` and two examples. Use a mounted file for Docker. The npm launcher requires Node.js. The native checker works with an empty PATH. Verify each installed build before changing its version or availability on the website.
+
 ## Release checklist for 0.5.0
 
 Blasto 0.5.0 switches to TypeScript-style syntax. Before publishing, check the [Cargo](../crates/README.md) and [npm](../npm/README.md) guides in the release archives. Run their examples with the packaged compiler and Rust 1.88 or newer. The 0.4.0 compiler cannot run these examples.

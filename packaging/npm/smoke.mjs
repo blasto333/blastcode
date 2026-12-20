@@ -46,6 +46,9 @@ try {
     npm(cwd, 'install', '--include=optional', './' + platform, './' + cli)
   }
   assert.equal(check('--version'), 'blasto ' + version)
+  copyFileSync(new URL('../../spec/room.json', import.meta.url), join(cwd, 'room.json'))
+  assert.deepEqual(JSON.parse(check('spec', 'check', 'room.json')), { state: 'valid', examples: 2 })
+  assert.equal(run('spec', 'check', 'package.json').status, 1)
   check('new', 'hello')
   assert.equal(check('run', 'hello/src/main.blasto'), 'Hello, Blasto!')
   assert.equal(check('hello/src/main.blasto'), 'Hello, Blasto!')

@@ -5,6 +5,7 @@
 !src/fix/*.rs
 !src/frontend/*.rs
 !src/project_map/*.rs
+!src/spec/*.rs
 !src/agent/*.txt
 !src/*.cjs
 !src/isolate-image.txt

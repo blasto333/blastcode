@@ -2,13 +2,45 @@
 
 Two people arrive for a five-seat pottery class. The teacher expects **three seats left**. [The class spec](room.json) saves that decision and the starting count of five. Any language can run these examples. A report for three arrivals must fail the check for two, even if the program happens to give the same answer.
 
-## Check a saved result
+## Check a spec with Blasto
 
-Run this source preview offline from the repository root with Node 24.
+**Source preview after 0.5.0.** The native Blasto command includes the checker. You can use the spec language with an app written in any programming language. Keep the JSON files with your app. You do not need to install another package, start a service or sign in.
+
+From the repository root, build once and check the [website cart](../website/spec/cart.json).
 
 ```sh
-node spec/check.mjs spec/room.json
-node spec/check.mjs spec/room.json --results spec/room-results-v2.json --target python
+cargo build --release --locked
+target/release/blasto spec check website/spec/cart.json
+```
+
+Expect `{"examples":4,"state":"valid"}`. The file makes sense. To check an app, you also need results measured by a runner you trust. Here is a saved report from the class example.
+
+```sh
+target/release/blasto spec check spec/room.json --results spec/room-results-v2.json --target python
+```
+
+Expect `examples-match` for two cases. This checks the saved observations. It cannot tell who ran the app or whether it has changed since then.
+
+With the new executable on your PATH, use `blasto spec --help`. The native command reads local data and writes JSON. It never runs the app, calls an AI service, edits files or approves changes. It needs neither Rust nor Node at runtime. The npm wrapper still uses Node to start the binary.
+
+| What you want | Add to `blasto spec check FILE` |
+| --- | --- |
+| Check that the file is valid | No extra flags |
+| Give a separate runner the inputs without answers | `--plan` |
+| Check a saved report | `--results REPORT --target ID` |
+| Compare two implementations | `--compare OLD_ID OLD_REPORT NEW_ID NEW_REPORT` |
+| Review a new question about a single call | `--proposal DRAFT` |
+| Protect an independently approved revision | `--against BASE`, alone or with a mode above |
+
+Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
+
+## Check a saved result
+
+The examples below use the compiled checker. The separate Python and JavaScript tools that measure apps still need their own runtimes. Developers can run the same checks with the Node 24 reference implementation by replacing `target/release/blasto spec check` with `node spec/check.mjs`.
+
+```sh
+target/release/blasto spec check spec/room.json
+target/release/blasto spec check spec/room.json --results spec/room-results-v2.json --target python
 ```
 
 The first command reports `valid` for the file alone. The second checks the [sample report](room-results-v2.json) for the target you chose. Expect `{"state":"examples-match","target":"python","examples":2}`. This covers two cases. It cannot tell you who ran the program or when.
@@ -19,9 +51,9 @@ Here is a [Python example](measure.py). Use Python 3.11+ for this exercise. The 
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/room.json --plan > "$work/plan.json"
+target/release/blasto spec check spec/room.json --plan > "$work/plan.json"
 python3 -I spec/measure.py < "$work/plan.json" > "$work/report.json"
-node spec/check.mjs spec/room.json --results "$work/report.json" --target python
+target/release/blasto spec check spec/room.json --results "$work/report.json" --target python
 node --test spec/test.mjs
 ```
 
@@ -36,7 +68,7 @@ Compare against the approved spec from a trusted commit. For practice, use a cop
 ```sh
 work=$(mktemp -d)
 cp spec/room.json "$work/candidate.json"
-node spec/check.mjs "$work/candidate.json" --against spec/room.json --results spec/room-results-v2.json --target python
+target/release/blasto spec check "$work/candidate.json" --against spec/room.json --results spec/room-results-v2.json --target python
 ```
 
 The copy matches. Change only the second example's `guests` from 2 to 3 in the copy. Repeat the last command. The checker stops before reading the report and asks for review.
@@ -54,7 +86,7 @@ Keep the baseline, checker and runner outside the proposed edit. Separate files 
 ## Leave a question open
 
 ```sh
-node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
+target/release/blasto spec check spec/room.json --proposal spec/room-proposal.json
 ```
 
 [The question](room-proposal.json) asks what the app should show when all five seats are taken. A valid draft always returns `review-needed` with exit 3. A repeated ID, already covered input or stale revision fails validation. Use this check locally. Keep examples, plans and reports out of AI prompts. Treat question text as untrusted data. Only the owner decides the answer.
@@ -64,7 +96,7 @@ node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
 Suppose the teacher wants to record that one arrival leaves four seats. [This sample candidate](room-candidate.json) adds that case as revision 2. It is a review exercise. [Revision 1](room.json) remains the baseline.
 
 ```sh
-node spec/check.mjs spec/room-candidate.json --against spec/room.json
+target/release/blasto spec check spec/room-candidate.json --against spec/room.json
 ```
 
 Expect exit 3 and two changes, `Changed revision from 1 to 2.` and `Added one (guests=1 → 4).` Even a matching report for all three examples cannot approve this change. The question about a full class remains open. If a person adopts the new revision, prepare fresh measurements and questions for it. An old draft or report is stale.
@@ -76,15 +108,15 @@ A $5 order with 20% off costs $4. [The shop](shop.json) uses two inputs. [The ca
 ```sh
 work=$(mktemp -d)
 for app in shop cart; do
-  node spec/check.mjs "spec/$app.json" --plan | python3 -I spec/measure.py > "$work/$app.json"
-  node spec/check.mjs "spec/$app.json" --results "$work/$app.json" --target python
+  target/release/blasto spec check "spec/$app.json" --plan | python3 -I spec/measure.py > "$work/$app.json"
+  target/release/blasto spec check "spec/$app.json" --results "$work/$app.json" --target python
 done
 ```
 
 Expect two matches for the shop and three for the cart. One price question stays open. Half of 101 cents is 50½ cents. [How should the shop round it?](rounding-proposal.json) The current program's choice cannot answer that for the owner.
 
 ```sh
-node spec/check.mjs spec/shop.json --proposal spec/rounding-proposal.json
+target/release/blasto spec check spec/shop.json --proposal spec/rounding-proposal.json
 ```
 
 Expect `review-needed` and exit 3.
@@ -101,8 +133,8 @@ A pottery studio sells a mug for $5 and gives away a sample of glaze. Someone as
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/catalog.json --plan | python3 -I spec/measure.py > "$work/catalog.json"
-node spec/check.mjs spec/catalog.json --results "$work/catalog.json" --target python
+target/release/blasto spec check spec/catalog.json --plan | python3 -I spec/measure.py > "$work/catalog.json"
+target/release/blasto spec check spec/catalog.json --results "$work/catalog.json" --target python
 ```
 
 Expect three matches. In your copy of the [report](catalog-results.json), replace the last `{"missing":true}` with `0`. Repeat the last command. Expect `mismatch` for `item-3` and exit 4. Changing the spec to agree with this mistake would show `Changed example item-3 from (item=3 → missing) to (item=3 → 0).` when compared with the baseline.
@@ -115,10 +147,10 @@ The studio is moving from a price history in SQLite to a Python lookup. The glaz
 
 ```sh
 work=$(mktemp -d)
-node spec/check.mjs spec/catalog.json --plan > "$work/plan.json"
+target/release/blasto spec check spec/catalog.json --plan > "$work/plan.json"
 python3 -I spec/measure.py --sqlite < "$work/plan.json" > "$work/old.json"
 python3 -I spec/measure.py < "$work/plan.json" > "$work/new.json"
-node spec/check.mjs spec/catalog.json --compare sqlite "$work/old.json" python "$work/new.json"
+target/release/blasto spec check spec/catalog.json --compare sqlite "$work/old.json" python "$work/new.json"
 ```
 
 Expect `examples-match` for three items. To see a migration mistake, change the result for item 2 in the new report to 200. The comparison returns exit 4 and shows this row in `mismatches`.
@@ -141,10 +173,10 @@ Try the [class](class-flow.json) and [cart](cart-flow.json) with the Python and 
 work=$(mktemp -d)
 for app in class cart; do
   spec="spec/$app-flow.json"
-  node spec/check.mjs "$spec" --plan > "$work/plan.json"
+  target/release/blasto spec check "$spec" --plan > "$work/plan.json"
   python3 -I spec/measure.py < "$work/plan.json" > "$work/$app-python.json"
   node spec/workflow-runner.mjs "$work/plan.json" > "$work/$app-js.json"
-  node spec/check.mjs "$spec" --compare python "$work/$app-python.json" javascript "$work/$app-js.json"
+  target/release/blasto spec check "$spec" --compare python "$work/$app-python.json" javascript "$work/$app-js.json"
 done
 ```
 
@@ -153,7 +185,7 @@ Expect two matching scenarios per app. Each starts fresh. The second class start
 In the class JavaScript report, change the first scenario's third step to show two guests and three seats left. Leave the reset alone. Check that report again.
 
 ```sh
-node spec/check.mjs spec/class-flow.json --results "$work/class-js.json" --target javascript
+target/release/blasto spec check spec/class-flow.json --results "$work/class-js.json" --target javascript
 ```
 
 Exit 4 points to the first wrong action. Here is the entry in `mismatches`.
@@ -173,10 +205,10 @@ From the Spec checkout, set `BLASTO_DIR` to the absolute path of the trusted pre
 ```sh
 work=$(mktemp -d)
 (cd "$BLASTO_DIR" && cargo build --release --locked && node examples/check-in/offline.mjs "$work/class.html")
-node spec/check.mjs spec/class-flow.json --plan > "$work/plan.json"
+target/release/blasto spec check spec/class-flow.json --plan > "$work/plan.json"
 python3 -I spec/measure.py < "$work/plan.json" > "$work/python.json"
 node spec/measure-class-page.mjs "$work/plan.json" "$work/class.html" > "$work/page.json"
-node spec/check.mjs spec/class-flow.json --compare python "$work/python.json" class-page "$work/page.json"
+target/release/blasto spec check spec/class-flow.json --compare python "$work/python.json" class-page "$work/page.json"
 ```
 
 Expect two matching scenarios. [The page runner](measure-class-page.mjs) supplies the built document in memory to a fresh offline browser context per scenario. It clicks **Check in one** to set up the starting count. It reads the visible attendance and seats left, clicks the buttons and reloads for reset. It does not call the calculation directly or use a running web server.

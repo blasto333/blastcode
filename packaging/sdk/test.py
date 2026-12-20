@@ -161,6 +161,8 @@ def verify(sdk, work):
         return subprocess.check_output([cli, *args], timeout=90, **options).strip()
 
     print(run("doctor"))
+    room = Path(__file__).resolve().parents[2] / "spec/room.json"
+    assert json.loads(run("spec", "check", room)) == {"state": "valid", "examples": 2}
     verify_examples(sdk / "examples", work, run, options)
     assert json.loads(run("check", source, "--json")) == {"ok": True}
     docs = json.loads(run("doc", source, "--json"))

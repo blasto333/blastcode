@@ -23,14 +23,14 @@ All three branches start from the same `main`. Each worktree owns one branch and
 
 ## Check all three together
 
-The existing Linux build runs offline assistant tests. When Spec is present it also tests the report explanations. Once both directories exist, it runs the combined comparison. A green check before then only covers the parts present. After all three PRs land, make the full comparison unconditional.
+The Linux build now requires all three projects. It checks the same files with the native CLI and the Spec reference checker, tests offline assistant explanations and runs the combined comparison. An invalid file must fail in both checkers. Wording can vary. Successful reports and review decisions must match.
 
-Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88, Node 24 and Python 3.11 or newer with SQLite support. Use the Spec revision with the sample revision 2, version 2 plan, version 3 catalog, SQLite comparison, version 4 sequences and Python runner and the Blasto revision with the matching catalog runner (see below). For the current exercise, start from the AI head. In that disposable worktree apply the reviewed differences from the common base to each peer head, including Blasto’s compiler, language guide and tests. The class now needs the compiler from its own branch. Copying just the example no longer works. Check for overlaps before applying any changes. If the bases diverge, reconcile them in the temporary worktree first. Never push the combined checkout.
+Start with current main in a disposable checkout without credentials. If testing other branches, inspect the repository and each head first. Apply only reviewed changes and check for overlaps. Record the exact commits tested. Never push the combined checkout. Run these checks from the root with Rust 1.88, Node 24 and Python 3.11 or newer with SQLite support.
 
 ```sh
 rustup target add wasm32-wasip1
 cargo build --release --locked
-node --test spec/test.mjs
+BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs
 node --test tests/contract/measure.test.mjs
 node ai/test.mjs
 node ai/test-define.mjs

@@ -40,6 +40,8 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 
 **We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers what the cart should charge and which requests the greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
+**Source preview after 0.5.0.** [Blasto Spec](spec/) is built into the native command. From a source checkout, run `cargo build --release --locked` and then `target/release/blasto spec check website/spec/cart.json`. It checks the four examples in the file. Add a measured report to see whether a program actually matched them. You can use the checker with any language, offline, without a separate install.
+
 **Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
 ## Blasto vs. Rattle

@@ -6,7 +6,7 @@ The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick
 
 ## The homepage is a Blasto program
 
-Start with the [draft spec for blasto.dev](spec/). The homepage links to it at `#site-spec`, just below the examples. The regular demo and Worker tests check four cart totals and four greeting requests against these drafts. Use the [full project](../README.md) to follow the language, Spec and AI work together.
+Start with the [draft spec for blasto.dev](spec/). The homepage links to it at `#site-spec`, just below the examples. The demo and Worker tests measure four cart totals and four greeting responses. They check both reports with `target/release/blasto spec check`. Build the current CLI first. The 0.5.0 downloads predate this command. Use the [full project](../README.md) to follow the language, Spec and AI work together.
 
 Introduce [the three projects](../GOALS.md#how-the-three-projects-fit-together) in the same order as the film. Blasto AI asks what you mean. Blasto Spec turns answers into tests. Blasto is the language for building the app. Keep both prototypes labeled. A spec can start with one rule. Checking a whole app is a goal.
 

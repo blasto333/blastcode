@@ -6,6 +6,8 @@ Make a shopping cart that totals three $5 items and prints `15`. [Try it in your
 
 Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blasto333/blasto#install-from-source).
 
+**Source preview after 0.5.0.** [Blasto Spec](https://github.com/blasto333/blasto/tree/main/spec) checks rules and saved results offline. Check for `blasto spec --help` in a newer build. The npm launcher uses Node.js. The checker runs inside the bundled Blasto executable and needs no Rust installation.
+
 ## Run your first program
 
 Check the available versions on [npm](https://www.npmjs.com/package/blasto?activeTab=versions). If you need a local build, see the [source instructions](https://github.com/blasto333/blasto#install-from-source).

@@ -6,7 +6,11 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
-### Current checkpoint on [PR #137](https://github.com/blasto333/blasto/pull/137)
+### Native command
+
+The [source build](../../spec/README.md) includes `blasto spec check`. Versions 1–4 share the same files with the reference checker. Coordinate any format change with the CLI owner in [src/spec](../../src/spec/). After building, run `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs`. The 37 tests passed on Linux. Keep a negative case for every new rule. An independent runner must still measure the app.
+
+### Reference checker from [PR #137](https://github.com/blasto333/blasto/pull/137)
 
 The [source preview](../../spec/README.md) checks small JSON files offline. Keep the checker, runner and approved baseline outside a proposed edit. The check cannot establish who ran the program, when it ran or whether a rule in prose is true. A match covers just the saved examples. No command approves a decision.
 
