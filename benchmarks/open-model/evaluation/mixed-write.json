@@ -1,0 +1,1480 @@
+[
+  {
+    "id": "byline",
+    "group": "words",
+    "task": "Give main a title (string) and an author (string). Print the title on one line. On the next line print \"by \" followed by the author.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(title: string, author: string): void {\n    console.log(title);\n    console.log(\"by \", author);\n}\n",
+    "cases": [
+      [
+        [
+          "Clouds",
+          "Ina"
+        ],
+        "Clouds\nby Ina"
+      ],
+      [
+        [
+          "Lost Keys",
+          "Al Fox"
+        ],
+        "Lost Keys\nby Al Fox"
+      ],
+      [
+        [
+          "Where?",
+          "M. Wood"
+        ],
+        "Where?\nby M. Wood"
+      ],
+      [
+        [
+          "9 Lives",
+          "Nia"
+        ],
+        "9 Lives\nby Nia"
+      ],
+      [
+        [
+          "Ice & Snow",
+          "Zoé Green"
+        ],
+        "Ice & Snow\nby Zoé Green"
+      ]
+    ]
+  },
+  {
+    "id": "locker",
+    "group": "words",
+    "task": "Give main a section (string) and a locker (u32). Print the section in uppercase, then \"-\" and the locker number, all on one line.",
+    "params": [
+      "string",
+      "u32"
+    ],
+    "source": "function main(section: string, locker: u32): void {\n    console.log(section.toUpperCase(), \"-\", locker);\n}\n",
+    "cases": [
+      [
+        [
+          "a",
+          "1"
+        ],
+        "A-1"
+      ],
+      [
+        [
+          "North",
+          "42"
+        ],
+        "NORTH-42"
+      ],
+      [
+        [
+          "B",
+          "8"
+        ],
+        "B-8"
+      ],
+      [
+        [
+          "eAst",
+          "100"
+        ],
+        "EAST-100"
+      ],
+      [
+        [
+          "gym2",
+          "0"
+        ],
+        "GYM2-0"
+      ]
+    ]
+  },
+  {
+    "id": "notecard",
+    "group": "words",
+    "task": "Give main a note (string). Remove spaces from both ends and keep the spaces inside. Print the result between \"[\" and \"]\" on one line.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(note: string): void {\n    console.log(\"[\", note.trim(), \"]\");\n}\n",
+    "cases": [
+      [
+        [
+          " Buy milk "
+        ],
+        "[Buy milk]"
+      ],
+      [
+        [
+          "  Call Ana"
+        ],
+        "[Call Ana]"
+      ],
+      [
+        [
+          "Pay  rent   "
+        ],
+        "[Pay  rent]"
+      ],
+      [
+        [
+          "Done!"
+        ],
+        "[Done!]"
+      ],
+      [
+        [
+          "   "
+        ],
+        "[]"
+      ]
+    ]
+  },
+  {
+    "id": "recipefile",
+    "group": "words",
+    "task": "Give main a dish (string). Print its name in lowercase with \".txt\" added at the end. Keep any spaces in the name.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(dish: string): void {\n    console.log(dish.toLowerCase(), \".txt\");\n}\n",
+    "cases": [
+      [
+        [
+          "Soup"
+        ],
+        "soup.txt"
+      ],
+      [
+        [
+          "APPLE PIE"
+        ],
+        "apple pie.txt"
+      ],
+      [
+        [
+          "pea salad"
+        ],
+        "pea salad.txt"
+      ],
+      [
+        [
+          "Tea4Two"
+        ],
+        "tea4two.txt"
+      ],
+      [
+        [
+          "Stir-Fry"
+        ],
+        "stir-fry.txt"
+      ]
+    ]
+  },
+  {
+    "id": "signlength",
+    "group": "words",
+    "task": "Give main a slogan (string). Print the number of characters in the slogan. Count each space and each accented letter as one character.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(slogan: string): void {\n    console.log(slogan.chars());\n}\n",
+    "cases": [
+      [
+        [
+          "Open"
+        ],
+        "4"
+      ],
+      [
+        [
+          "Now on sale"
+        ],
+        "11"
+      ],
+      [
+        [
+          "Café!"
+        ],
+        "5"
+      ],
+      [
+        [
+          " A  B "
+        ],
+        "6"
+      ],
+      [
+        [
+          "Sí"
+        ],
+        "2"
+      ]
+    ]
+  },
+  {
+    "id": "aisles",
+    "group": "words",
+    "task": "Give main a list (string) of groceries. Replace every comma with \" / \" and print the result. Leave all other characters alone.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(list: string): void {\n    console.log(list.replaceAll(\",\", \" / \"));\n}\n",
+    "cases": [
+      [
+        [
+          "milk,bread"
+        ],
+        "milk / bread"
+      ],
+      [
+        [
+          "tea,cake,jam"
+        ],
+        "tea / cake / jam"
+      ],
+      [
+        [
+          "rice"
+        ],
+        "rice"
+      ],
+      [
+        [
+          "red apples,green beans,salt,butter"
+        ],
+        "red apples / green beans / salt / butter"
+      ],
+      [
+        [
+          "oil, eggs"
+        ],
+        "oil /  eggs"
+      ]
+    ]
+  },
+  {
+    "id": "returntrip",
+    "group": "words",
+    "task": "Give main a start (string), a stop (string) and an end (string). Print the return route on one line in the order end, stop, start. Put \" to \" between the places.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "source": "function main(start: string, stop: string, end: string): void {\n    console.log(end, \" to \", stop, \" to \", start);\n}\n",
+    "cases": [
+      [
+        [
+          "Home",
+          "Park",
+          "Lake"
+        ],
+        "Lake to Park to Home"
+      ],
+      [
+        [
+          "Bay",
+          "Pier",
+          "School"
+        ],
+        "School to Pier to Bay"
+      ],
+      [
+        [
+          "West End",
+          "Old Mill",
+          "Town Hall"
+        ],
+        "Town Hall to Old Mill to West End"
+      ],
+      [
+        [
+          "A",
+          "B",
+          "C"
+        ],
+        "C to B to A"
+      ],
+      [
+        [
+          "Gate 2",
+          "Cafe",
+          "Gate 5"
+        ],
+        "Gate 5 to Cafe to Gate 2"
+      ]
+    ]
+  },
+  {
+    "id": "scorecard",
+    "group": "words",
+    "task": "Give main wins (u32) and games (u32). On one line print wins, \" of \", games and \" games won\", in that order.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function main(wins: u32, games: u32): void {\n    console.log(wins, \" of \", games, \" games won\");\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "4"
+        ],
+        "0 of 4 games won"
+      ],
+      [
+        [
+          "1",
+          "2"
+        ],
+        "1 of 2 games won"
+      ],
+      [
+        [
+          "3",
+          "5"
+        ],
+        "3 of 5 games won"
+      ],
+      [
+        [
+          "8",
+          "8"
+        ],
+        "8 of 8 games won"
+      ],
+      [
+        [
+          "12",
+          "20"
+        ],
+        "12 of 20 games won"
+      ]
+    ]
+  },
+  {
+    "id": "laundry",
+    "group": "choices",
+    "task": "Give main an item (string) and clean (boolean). If clean is true, print \"Wear \" followed by the item. Otherwise print \"Wash \" followed by the item.",
+    "params": [
+      "string",
+      "boolean"
+    ],
+    "source": "function main(item: string, clean: boolean): void {\n    const action = (clean ? \"Wear \" : \"Wash \");\n    console.log(action, item);\n}\n",
+    "cases": [
+      [
+        [
+          "socks",
+          "true"
+        ],
+        "Wear socks"
+      ],
+      [
+        [
+          "socks",
+          "false"
+        ],
+        "Wash socks"
+      ],
+      [
+        [
+          "red shirt",
+          "false"
+        ],
+        "Wash red shirt"
+      ],
+      [
+        [
+          "blue jeans",
+          "true"
+        ],
+        "Wear blue jeans"
+      ],
+      [
+        [
+          "hat",
+          "true"
+        ],
+        "Wear hat"
+      ]
+    ]
+  },
+  {
+    "id": "inbox",
+    "group": "choices",
+    "task": "Give main messages (u32). If messages is 1, print \"1 message\". Otherwise print the number followed by \" messages\".",
+    "params": [
+      "u32"
+    ],
+    "source": "function main(messages: u32): void {\n    console.log(messages, (messages === 1 ? \" message\" : \" messages\"));\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0 messages"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1 message"
+      ],
+      [
+        [
+          "2"
+        ],
+        "2 messages"
+      ],
+      [
+        [
+          "11"
+        ],
+        "11 messages"
+      ],
+      [
+        [
+          "21"
+        ],
+        "21 messages"
+      ]
+    ]
+  },
+  {
+    "id": "daypart",
+    "group": "choices",
+    "task": "Give main an hour (u32) from 0 to 23. Print \"Morning\" before 12, \"Afternoon\" from 12 through 17, or \"Evening\" from 18 onward.",
+    "params": [
+      "u32"
+    ],
+    "source": "function main(hour: u32): void {\n    if (hour < 12) {\n        console.log(\"Morning\");\n    } else if (hour < 18) {\n        console.log(\"Afternoon\");\n    } else {\n        console.log(\"Evening\");\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Morning"
+      ],
+      [
+        [
+          "11"
+        ],
+        "Morning"
+      ],
+      [
+        [
+          "12"
+        ],
+        "Afternoon"
+      ],
+      [
+        [
+          "17"
+        ],
+        "Afternoon"
+      ],
+      [
+        [
+          "18"
+        ],
+        "Evening"
+      ]
+    ]
+  },
+  {
+    "id": "paintmatch",
+    "group": "choices",
+    "task": "Give main a sample (string) and a paint (string). Print \"Match\" if the two names are exactly the same, including capitals and spaces. Otherwise print \"Try again\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(sample: string, paint: string): void {\n    console.log((sample === paint ? \"Match\" : \"Try again\"));\n}\n",
+    "cases": [
+      [
+        [
+          "Sand",
+          "Sand"
+        ],
+        "Match"
+      ],
+      [
+        [
+          "Mint",
+          "mint"
+        ],
+        "Try again"
+      ],
+      [
+        [
+          "Sky",
+          "Sky "
+        ],
+        "Try again"
+      ],
+      [
+        [
+          "Dark Blue",
+          "Dark Blue"
+        ],
+        "Match"
+      ],
+      [
+        [
+          "Red",
+          "Rust"
+        ],
+        "Try again"
+      ]
+    ]
+  },
+  {
+    "id": "cashdesk",
+    "group": "choices",
+    "task": "Give main a price (u32) and cash (u32). If cash is at least the price, print \"Change \" followed by cash minus price. Otherwise print \"Short \" followed by price minus cash.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function main(price: u32, cash: u32): void {\n    if (cash >= price) {\n        console.log(\"Change \", cash - price);\n    } else {\n        console.log(\"Short \", price - cash);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "10"
+        ],
+        "Change 2"
+      ],
+      [
+        [
+          "9",
+          "9"
+        ],
+        "Change 0"
+      ],
+      [
+        [
+          "10",
+          "8"
+        ],
+        "Short 2"
+      ],
+      [
+        [
+          "6",
+          "0"
+        ],
+        "Short 6"
+      ],
+      [
+        [
+          "13",
+          "20"
+        ],
+        "Change 7"
+      ]
+    ]
+  },
+  {
+    "id": "delivery",
+    "group": "choices",
+    "task": "Give main a total (u32) and member (boolean). Print \"Free\" if member is true or the total is at least 25. Otherwise print \"Fee\".",
+    "params": [
+      "u32",
+      "boolean"
+    ],
+    "source": "function main(total: u32, member: boolean): void {\n    console.log((member || total >= 25 ? \"Free\" : \"Fee\"));\n}\n",
+    "cases": [
+      [
+        [
+          "24",
+          "false"
+        ],
+        "Fee"
+      ],
+      [
+        [
+          "25",
+          "false"
+        ],
+        "Free"
+      ],
+      [
+        [
+          "24",
+          "true"
+        ],
+        "Free"
+      ],
+      [
+        [
+          "32",
+          "true"
+        ],
+        "Free"
+      ],
+      [
+        [
+          "8",
+          "false"
+        ],
+        "Fee"
+      ]
+    ]
+  },
+  {
+    "id": "watering",
+    "group": "choices",
+    "task": "Give main a plant (string), dry (boolean) and raining (boolean). Print the plant name only when dry is true and raining is false. In all other cases print \"Wait\".",
+    "params": [
+      "string",
+      "boolean",
+      "boolean"
+    ],
+    "source": "function main(plant: string, dry: boolean, raining: boolean): void {\n    console.log((dry && !raining ? plant : \"Wait\"));\n}\n",
+    "cases": [
+      [
+        [
+          "Basil",
+          "true",
+          "false"
+        ],
+        "Basil"
+      ],
+      [
+        [
+          "Basil",
+          "true",
+          "true"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "Mint",
+          "false",
+          "false"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "Rose",
+          "false",
+          "true"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "Sweet pea",
+          "true",
+          "false"
+        ],
+        "Sweet pea"
+      ]
+    ]
+  },
+  {
+    "id": "streetside",
+    "group": "choices",
+    "task": "Give main a house (u32). Print \"Left\" for an even house number and \"Right\" for an odd one.",
+    "params": [
+      "u32"
+    ],
+    "source": "function main(house: u32): void {\n    console.log((house % 2 === 0 ? \"Left\" : \"Right\"));\n}\n",
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "Right"
+      ],
+      [
+        [
+          "2"
+        ],
+        "Left"
+      ],
+      [
+        [
+          "9"
+        ],
+        "Right"
+      ],
+      [
+        [
+          "14"
+        ],
+        "Left"
+      ],
+      [
+        [
+          "100"
+        ],
+        "Left"
+      ]
+    ]
+  },
+  {
+    "id": "journey",
+    "group": "helpers",
+    "task": "Give main hours (u32) and minutes (u32). Write and call a helper named duration that takes hours (u32) and minutes (u32) and returns the total time in minutes (u32). Print its result.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function duration(hours: u32, minutes: u32): u32 {\n    return hours * 60 + minutes;\n}\n\nfunction main(hours: u32, minutes: u32): void {\n    console.log(duration(hours, minutes));\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "30"
+        ],
+        "30"
+      ],
+      [
+        [
+          "1",
+          "0"
+        ],
+        "60"
+      ],
+      [
+        [
+          "1",
+          "15"
+        ],
+        "75"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "125"
+      ],
+      [
+        [
+          "4",
+          "59"
+        ],
+        "299"
+      ]
+    ],
+    "helper": "duration"
+  },
+  {
+    "id": "pencilcase",
+    "group": "helpers",
+    "task": "Give main pencils (u32) and pens (u32). Write and call a helper named enough that takes pencils (u32) and pens (u32) and returns a boolean. Return true if there are at least 5 writing tools in total. Print its result.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function enough(pencils: u32, pens: u32): boolean {\n    return pencils + pens >= 5;\n}\n\nfunction main(pencils: u32, pens: u32): void {\n    console.log(enough(pencils, pens));\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "false"
+      ],
+      [
+        [
+          "1",
+          "3"
+        ],
+        "false"
+      ],
+      [
+        [
+          "2",
+          "3"
+        ],
+        "true"
+      ],
+      [
+        [
+          "5",
+          "0"
+        ],
+        "true"
+      ],
+      [
+        [
+          "0",
+          "8"
+        ],
+        "true"
+      ]
+    ],
+    "helper": "enough"
+  },
+  {
+    "id": "gloves",
+    "group": "helpers",
+    "task": "Give main gloves (u32). Write and call a helper named pairs that takes gloves (u32) and returns the number of full pairs (u32), using two gloves per pair. Print its result.",
+    "params": [
+      "u32"
+    ],
+    "source": "function pairs(gloves: u32): u32 {\n    return gloves / 2;\n}\n\nfunction main(gloves: u32): void {\n    console.log(pairs(gloves));\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1"
+        ],
+        "0"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "7"
+        ],
+        "3"
+      ],
+      [
+        [
+          "16"
+        ],
+        "8"
+      ]
+    ],
+    "helper": "pairs"
+  },
+  {
+    "id": "nickname",
+    "group": "helpers",
+    "task": "Give main a name (string) and a nickname (string). Write and call a helper named badge that takes name (string) and nickname (string). It returns the nickname as a string unless it is empty, in which case it returns the name. Print its result.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function badge(name: string, nickname: string): string {\n    return nickname === \"\" ? name : nickname;\n}\n\nfunction main(name: string, nickname: string): void {\n    console.log(badge(name, nickname));\n}\n",
+    "cases": [
+      [
+        [
+          "Elizabeth",
+          "Liz"
+        ],
+        "Liz"
+      ],
+      [
+        [
+          "Jack",
+          ""
+        ],
+        "Jack"
+      ],
+      [
+        [
+          "Mo Lee",
+          ""
+        ],
+        "Mo Lee"
+      ],
+      [
+        [
+          "Diego",
+          "DJ"
+        ],
+        "DJ"
+      ],
+      [
+        [
+          "Anna",
+          "Red Fox"
+        ],
+        "Red Fox"
+      ]
+    ],
+    "helper": "badge"
+  },
+  {
+    "id": "fare",
+    "group": "helpers",
+    "task": "Give main a price (u32) and child (boolean). Write and call a helper named fare that takes price (u32) and child (boolean). It returns half the price rounded down for a child, or the full price otherwise, as a u32. Print its result.",
+    "params": [
+      "u32",
+      "boolean"
+    ],
+    "source": "function fare(price: u32, child: boolean): u32 {\n    return child ? price / 2 : price;\n}\n\nfunction main(price: u32, child: boolean): void {\n    console.log(fare(price, child));\n}\n",
+    "cases": [
+      [
+        [
+          "8",
+          "true"
+        ],
+        "4"
+      ],
+      [
+        [
+          "8",
+          "false"
+        ],
+        "8"
+      ],
+      [
+        [
+          "9",
+          "true"
+        ],
+        "4"
+      ],
+      [
+        [
+          "13",
+          "false"
+        ],
+        "13"
+      ],
+      [
+        [
+          "1",
+          "true"
+        ],
+        "0"
+      ]
+    ],
+    "helper": "fare"
+  },
+  {
+    "id": "bestlap",
+    "group": "helpers",
+    "task": "Give main first (u32) and second (u32), two lap times. Write and call a helper named faster that takes first (u32) and second (u32) and returns the smaller time (u32). If tied, return that time. Print its result.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function faster(first: u32, second: u32): u32 {\n    return first < second ? first : second;\n}\n\nfunction main(first: u32, second: u32): void {\n    console.log(faster(first, second));\n}\n",
+    "cases": [
+      [
+        [
+          "41",
+          "44"
+        ],
+        "41"
+      ],
+      [
+        [
+          "44",
+          "41"
+        ],
+        "41"
+      ],
+      [
+        [
+          "50",
+          "50"
+        ],
+        "50"
+      ],
+      [
+        [
+          "59",
+          "60"
+        ],
+        "59"
+      ],
+      [
+        [
+          "100",
+          "98"
+        ],
+        "98"
+      ]
+    ],
+    "helper": "faster"
+  },
+  {
+    "id": "seedpackets",
+    "group": "helpers",
+    "task": "Give main rows (u32) and seeds (u32), the seeds per row. Write and call a helper named order that takes rows (u32) and seeds (u32). It returns the seeds for all rows plus 2 spare seeds overall (u32). Print its result.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function order(rows: u32, seeds: u32): u32 {\n    return rows * seeds + 2;\n}\n\nfunction main(rows: u32, seeds: u32): void {\n    console.log(order(rows, seeds));\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "4"
+        ],
+        "6"
+      ],
+      [
+        [
+          "2",
+          "3"
+        ],
+        "8"
+      ],
+      [
+        [
+          "5",
+          "1"
+        ],
+        "7"
+      ],
+      [
+        [
+          "4",
+          "6"
+        ],
+        "26"
+      ],
+      [
+        [
+          "7",
+          "10"
+        ],
+        "72"
+      ]
+    ],
+    "helper": "order"
+  },
+  {
+    "id": "surnames",
+    "group": "helpers",
+    "task": "Give main first (string) and second (string), two surnames. Write a helper named tidy that takes one name (string) and returns it in uppercase without spaces at either end (string). Call tidy on each surname and print the two results in order on separate lines.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function tidy(name: string): string {\n    return name.trim().toUpperCase();\n}\n\nfunction main(first: string, second: string): void {\n    console.log(tidy(first));\n    console.log(tidy(second));\n}\n",
+    "cases": [
+      [
+        [
+          " Lee ",
+          "Sol"
+        ],
+        "LEE\nSOL"
+      ],
+      [
+        [
+          "Ng",
+          "  Jo "
+        ],
+        "NG\nJO"
+      ],
+      [
+        [
+          "Van Dyke",
+          "Hill  "
+        ],
+        "VAN DYKE\nHILL"
+      ],
+      [
+        [
+          "  McKay",
+          "De la Cruz"
+        ],
+        "MCKAY\nDE LA CRUZ"
+      ],
+      [
+        [
+          "BLACK",
+          "white"
+        ],
+        "BLACK\nWHITE"
+      ]
+    ],
+    "helper": "tidy"
+  },
+  {
+    "id": "floors",
+    "group": "loops",
+    "task": "Give main first (u32) and last (u32), with first at most last. Use a loop to print the floor numbers from first through last, including both ends, one per line.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function main(first: u32, last: u32): void {\n    for (let floor = first; floor <= last; floor++) {\n        console.log(floor);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "2"
+        ],
+        "0\n1\n2"
+      ],
+      [
+        [
+          "1",
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "2\n3\n4\n5"
+      ],
+      [
+        [
+          "6",
+          "7"
+        ],
+        "6\n7"
+      ],
+      [
+        [
+          "9",
+          "11"
+        ],
+        "9\n10\n11"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "washcycle",
+    "group": "loops",
+    "task": "Give main minutes (u32). Use a loop to count down from minutes to 1, printing each number on its own line. Then print \"Done\" on its own line. For zero minutes print only \"Done\".",
+    "params": [
+      "u32"
+    ],
+    "source": "function main(minutes: u32): void {\n    let left = minutes;\n    while (left > 0) {\n        console.log(left);\n        left = left - 1;\n    }\n    console.log(\"Done\");\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "Done"
+      ],
+      [
+        [
+          "1"
+        ],
+        "1\nDone"
+      ],
+      [
+        [
+          "2"
+        ],
+        "2\n1\nDone"
+      ],
+      [
+        [
+          "4"
+        ],
+        "4\n3\n2\n1\nDone"
+      ],
+      [
+        [
+          "6"
+        ],
+        "6\n5\n4\n3\n2\n1\nDone"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "stickers",
+    "group": "loops",
+    "task": "Give main a flavor (string) and a count (u32) of at least 1. Use a loop to print the flavor on its own line once for each sticker. Print exactly count lines.",
+    "params": [
+      "string",
+      "u32"
+    ],
+    "source": "function main(flavor: string, count: u32): void {\n    for (let i = 0; i < count; i++) {\n        console.log(flavor);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Lemon",
+          "1"
+        ],
+        "Lemon"
+      ],
+      [
+        [
+          "Mint",
+          "2"
+        ],
+        "Mint\nMint"
+      ],
+      [
+        [
+          "Lemon",
+          "3"
+        ],
+        "Lemon\nLemon\nLemon"
+      ],
+      [
+        [
+          "Red berry",
+          "2"
+        ],
+        "Red berry\nRed berry"
+      ],
+      [
+        [
+          "Fig",
+          "4"
+        ],
+        "Fig\nFig\nFig\nFig"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "oven",
+    "group": "loops",
+    "task": "Give main a gap (u32) in minutes and checks (u32) of at least 1. Use a loop to print the time of each oven check, one per line. Start at gap and add gap for each new check. Print exactly checks lines.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function main(gap: u32, checks: u32): void {\n    for (let i = 1; i <= checks; i++) {\n        console.log(i * gap);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "5",
+          "1"
+        ],
+        "5"
+      ],
+      [
+        [
+          "1",
+          "4"
+        ],
+        "1\n2\n3\n4"
+      ],
+      [
+        [
+          "3",
+          "3"
+        ],
+        "3\n6\n9"
+      ],
+      [
+        [
+          "10",
+          "2"
+        ],
+        "10\n20"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "2\n4\n6\n8\n10"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "closedgate",
+    "group": "loops",
+    "task": "Give main gates (u32) of at least 2 and closed (u32), the number of one closed gate. Use a loop to print every gate number from 1 through gates except closed, one number per line.",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "source": "function main(gates: u32, closed: u32): void {\n    for (let gate = 1; gate <= gates; gate++) {\n        if (gate !== closed) {\n            console.log(gate);\n        }\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "2",
+          "1"
+        ],
+        "2"
+      ],
+      [
+        [
+          "2",
+          "2"
+        ],
+        "1"
+      ],
+      [
+        [
+          "4",
+          "2"
+        ],
+        "1\n3\n4"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "1\n2\n3\n4"
+      ],
+      [
+        [
+          "6",
+          "4"
+        ],
+        "1\n2\n3\n5\n6"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "readinglog",
+    "group": "loops",
+    "task": "Give main mon (u32), tue (u32) and wed (u32), the pages read each day. Use a loop over these three counts in order. After each day print the total pages read so far on its own line.",
+    "params": [
+      "u32",
+      "u32",
+      "u32"
+    ],
+    "source": "function main(mon: u32, tue: u32, wed: u32): void {\n    let total = 0;\n    for (const pages of [mon, tue, wed]) {\n        total = total + pages;\n        console.log(total);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "1",
+          "2",
+          "3"
+        ],
+        "1\n3\n6"
+      ],
+      [
+        [
+          "0",
+          "4",
+          "1"
+        ],
+        "0\n4\n5"
+      ],
+      [
+        [
+          "3",
+          "0",
+          "7"
+        ],
+        "3\n3\n10"
+      ],
+      [
+        [
+          "5",
+          "5",
+          "5"
+        ],
+        "5\n10\n15"
+      ],
+      [
+        [
+          "8",
+          "3",
+          "0"
+        ],
+        "8\n11\n11"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "warmdays",
+    "group": "loops",
+    "task": "Give main a minimum (u32). Use a loop over the five daily temperatures 15, 19, 17, 21 and 18. Count the days at or above minimum and print only the count.",
+    "params": [
+      "u32"
+    ],
+    "source": "function main(minimum: u32): void {\n    let count = 0;\n    for (const temp of [15, 19, 17, 21, 18]) {\n        if (temp >= minimum) {\n            count = count + 1;\n        }\n    }\n    console.log(count);\n}\n",
+    "cases": [
+      [
+        [
+          "15"
+        ],
+        "5"
+      ],
+      [
+        [
+          "16"
+        ],
+        "4"
+      ],
+      [
+        [
+          "18"
+        ],
+        "3"
+      ],
+      [
+        [
+          "21"
+        ],
+        "1"
+      ],
+      [
+        [
+          "22"
+        ],
+        "0"
+      ]
+    ],
+    "loop": true
+  },
+  {
+    "id": "rollcall",
+    "group": "loops",
+    "task": "Give main a team (string) and a size (u32) of at least 1. Use a loop to number the players from 1 through size. For each player print the team, \" #\", then the player number on one line.",
+    "params": [
+      "string",
+      "u32"
+    ],
+    "source": "function main(team: string, size: u32): void {\n    for (let player = 1; player <= size; player++) {\n        console.log(team, \" #\", player);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "Owls",
+          "1"
+        ],
+        "Owls #1"
+      ],
+      [
+        [
+          "Jays",
+          "2"
+        ],
+        "Jays #1\nJays #2"
+      ],
+      [
+        [
+          "Red Fox",
+          "3"
+        ],
+        "Red Fox #1\nRed Fox #2\nRed Fox #3"
+      ],
+      [
+        [
+          "A",
+          "4"
+        ],
+        "A #1\nA #2\nA #3\nA #4"
+      ],
+      [
+        [
+          "Owls",
+          "2"
+        ],
+        "Owls #1\nOwls #2"
+      ]
+    ],
+    "loop": true
+  }
+]

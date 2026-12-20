@@ -2,6 +2,39 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## TypeScript-style Blasto is the only source language
+
+Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
+
+This source preview breaks compatibility with 0.4.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/). The version label is unchanged. No packages or website have been published as part of this migration.
+
+### Design and review
+
+- [PR #117](https://github.com/blasto333/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
+- [Syntax and tests](verification/syntax/) cover typed declarations, interfaces, object literals, typed arrays, conditionals, early returns, counted loops, iteration, checked indexing, text and exact output. Integer types remain precise, including `u64` and `i64`. Overflow stops execution. Integers and strings never implicitly convert to one another.
+- This is a deliberately bounded language. Use explicit function signatures, flat objects and array callbacks that return one expression. String indexing counts Unicode scalar values. Reading a missing element stops the program unless the code handles the missing value. [See examples and limits](docs/language/syntax.md).
+- The [agent guides](src/agent/) and diagnostics use the same grammar as the compiler. A model can return a whole function for a supported repair. The tool checks the requested identity, revision and scope, then tests the permitted expression on a copy. Tests can miss a mistake. Keep sensitive edits and deployment under human control.
+- Review caught two more cases. A call like `menu.push(3)` can reach a namespace helper before a local array named `menu` comes into scope. A guarded split can now start from trimmed text, an array item or an object field. The native and WASI tests check both cases.
+
+### What we measured
+
+- The exact `total(5, 3)` example printed `15` on Linux and WASI. We ran the reference examples, command tests, generated HTML, local HTTP routes, browser and Worker demos, PHP parity, replay and simulated repair checks. The npm smoke test also rejects earlier source syntax.
+- [Training](benchmarks/open-model/training-v2/) stays separate from [evaluation](benchmarks/open-model/evaluation/). We tested 516 training programs with 1,322 inputs and 600 reference programs with 1,931 inputs per target. Fixing a counted loop required using the initial ticket count throughout. Rechecking against the original outputs caught the difference. We preserved the earlier study records for offline audits.
+- In a [new paired study](benchmarks/open-model/typescript/) with three local model families and two sizes each, both languages got 11 of 48 reading questions right. Blasto passed 30 of 48 static writing checks initially and 37 on replay after two text changes. The same 13 programs passed behavior tests both times. TypeScript passed 47 static checks and 46 full signatures. We never executed TypeScript answers. One of 11 successful Blasto repairs failed an extra boundary check. Keep the frozen result separate from the 10 that survived the added checks.
+- On the earlier PR #117 data, the Rust frontend checked three extra writing responses and matched the previous 11 working programs out of 192. The extra three had the wrong signatures. The new questions became development data once we studied the answers. Assess the next guide or compiler change on fresh questions before claiming a gain.
+
+In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
+
+### Review checks
+
+[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+
+The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
+
+### Earlier development notes
+
+The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
+
 ## Six local models and a manual benchmark
 
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.

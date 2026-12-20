@@ -112,7 +112,7 @@ try {
   }
 
   // A real report can describe a kind of helper that propose does not support.
-  const nonNumeric = 'fn total(open: bool) -> u32 !pure { 0 }\ntest total(true) == 1\nfn main() {}\n'
+  const nonNumeric = 'function total(open: boolean): u32 { return 0; }\ntest(total(true) === 1);\nfunction main(): void {}\n'
   writeFileSync(cart, nonNumeric)
   const boolReport = (await run(cli, replay, options)).stdout
   await propose({ ...refused, data: boolReport, code: nonNumeric })
@@ -122,7 +122,7 @@ try {
   writeFileSync(reply, await propose())
   await assert.rejects(run(cli, [...replay, '--reply', reply], options),
     error => error.code === 1 && JSON.parse(error.stdout).code === 'regression')
-  for (replace of ['print(price)', 'price * quantity } test 1 == 1', '"text"']) await propose({ reject: true })
+  for (replace of ['console.log(price);', 'price * quantity; } test(1 === 1); function extra(): u32 { return 0', '"text"']) await propose({ reject: true })
   replace = fix
   for (const edit of [cart, report]) await propose({ reject: true, edit })
   console.log('Local proposals checked with both adapters, stale reports and independent replay.')

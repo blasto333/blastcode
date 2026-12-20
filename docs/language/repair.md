@@ -3,10 +3,10 @@
 A test records the answer you expect. Here, doubling six should give twelve.
 
 ```blasto
-fn twice(n: u32) -> u32 !pure { n * 2 }
-test twice(6) == 12
-test twice(0) == 0
-fn main() { print(twice(6)) }
+function twice(n: u32): u32 { return n * 2; }
+test(twice(6) === 12);
+test(twice(0) === 0);
+function main(): void { console.log(twice(6)); }
 ```
 
 ```output
@@ -44,7 +44,7 @@ Look for `"hidden_regression": 5` and `"verified": 5`. Five shortcuts passed the
 
 ## Ask for a suggestion between two checks
 
-**Source preview after 0.4.0.** You can stop and read the failed test before asking a local model for help. Only the middle command talks to the model. No command edits the program.
+You can stop and read the failed test before asking a local model for help. Only the middle command talks to the model. No command edits the program.
 
 Use the [Linux x64 SDK](https://blasto.dev/docs/sdk.md) with the pinned Docker image ready, Node.js 22+ on your computer and a trusted local Ollama server. Install `qwen2.5-coder:7b` in Ollama first or use another installed model. Check for `blasto propose` in `./bin/blasto --help`. From the extracted kit, run each step separately in the same terminal. Stop if a command fails.
 
@@ -73,14 +73,16 @@ Require exit status 0, `"ok":true`, `"tests":3` and `"applied":false` for this e
 
 ### What the agent may send
 
-- Use a direct failing test of a single `!pure` helper with integer arguments and an integer answer. Keep the formula simple and on one line. The source limit is 256 KiB and the report limit is 64 KiB.
+- Use a direct failing test of a single value-returning helper with integer arguments and an integer answer. Keep the formula simple and on one line. The source limit is 256 KiB and the report limit is 64 KiB.
 - `propose` checks the source revision, selected expression, call and expected answer before asking. It cannot tell whether the reported result actually happened. Use a report you trust. Only `replay` runs the tests in this workflow.
 - `propose` defaults to Ollama on `127.0.0.1:11434`. For a local OpenAI-compatible server add `--provider openai`. Its default port is `1234`. Choose a different local port with `--port`. Use a server you trust to keep the request local.
 - A successful proposal prints just `id`, `rev` and `replace` as JSON. Check the exit status before using that file. Treat it as unverified. This command has no hosted provider, saved configuration, edit or pull request option.
 
 ## Exchange a fix with an agent
 
-Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper marked `!pure`. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.
+Keep a saved reply small. Put only the replacement expression in `replace`. For a direct model call, Blasto can also extract the expression from an exact copy of the function signature followed by one `return` statement. A different signature, extra statements or added tests are rejected. The original tests still decide whether the suggestion passes.
+
+Use `--json` without a reply to describe the first failure in a form a coding agent can read. Select one helper that returns a value. In the latest source, choose a plain name like `total`. The repair tools cannot target a namespaced helper such as `cart.total` or edit a file declaring records yet. Confirm the helper contributes to the bug.
 
 ```sh
 target/release/blasto replay examples/cart.blasto --function total --json
@@ -90,8 +92,8 @@ target/release/blasto replay examples/cart.blasto --function total --json
 {
   "schema": 1,
   "id": "total.body",
-  "rev": "709cf3fb2951249cfb836bc1d8a160c9cb13cc4cda3b62cc114b77ec12e34d94",
-  "signature": "fn total(price: u32, quantity: u32) -> u32 !pure",
+  "rev": "b4a7195251fcce33f8a8d21ce5d4de3308cca0227a6d2b7ecdf09f58246b1561",
+  "signature": "function total(price: u32, quantity: u32): u32",
   "line": 3,
   "expression": "price + quantity",
   "failure": {"line": 6, "expr": "total(5, 3)", "got": "8", "want": "15"}
@@ -103,7 +105,7 @@ Keep `id` and `rev` unchanged and supply one expression on a single line in `rep
 ```json
 {
   "id": "total.body",
-  "rev": "709cf3fb2951249cfb836bc1d8a160c9cb13cc4cda3b62cc114b77ec12e34d94",
+  "rev": "b4a7195251fcce33f8a8d21ce5d4de3308cca0227a6d2b7ecdf09f58246b1561",
   "replace": "price * quantity"
 }
 ```

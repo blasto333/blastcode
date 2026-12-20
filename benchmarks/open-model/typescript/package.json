@@ -1,0 +1,10 @@
+{
+    "name": "typescript-blasto",
+    "private": true,
+    "scripts": {
+        "test": "node --test test-static.mjs"
+    },
+    "dependencies": {
+        "typescript": "5.9.3"
+    }
+}

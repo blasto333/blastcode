@@ -1,5 +1,7 @@
 # Blasto
 
+**Development preview.** The source examples use TypeScript-style Blasto and compile through safe Rust. Public 0.4.0 packages use earlier syntax. For these examples, [build the compiler from source](https://github.com/blasto333/blasto#install-from-source) and use `target/release/blasto` instead of the installed `blasto`.
+
 Build fast apps and check AI suggestions before you keep them. Blasto is a programming language that compiles to native code or WebAssembly. A finished program can run without an AI service.
 
 [Watch a fix in 24 seconds](https://blasto.dev/#film) · [Try Blasto in your browser](https://blasto.dev/#examples) · [Language guide](https://blasto.dev/docs/) · [For coding agents](https://blasto.dev/llms.txt)
@@ -19,14 +21,14 @@ blasto doctor
 Three guests and a guide need four seats. Save this as `seats.blasto`.
 
 ```blasto
-fn seats(guests: u32, staff: u32) -> u32 !pure {
-    guests + staff
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
 }
 
-test seats(3, 1) == 4
+test(seats(3, 1) === 4);
 
-fn main() {
-    print(seats(3, 1))
+function main(): void {
+    console.log(seats(3, 1));
 }
 ```
 
@@ -34,7 +36,7 @@ fn main() {
 4
 ```
 
-Run `blasto seats.blasto`. Then try `blasto test seats.blasto --coverage` in 0.4.0 or later. The report shows that the test called `seats`. What if there are no guests? Add `test seats(0, 1) == 1` and run the tests again. These commands work without a model.
+From the source checkout, run `target/release/blasto seats.blasto`. Then try `target/release/blasto test seats.blasto --coverage`. The report shows that the test called `seats`. What if there are no guests? Add `test(seats(0, 1) === 1);` and run the tests again. These commands work without a model.
 
 ## Windows x64
 

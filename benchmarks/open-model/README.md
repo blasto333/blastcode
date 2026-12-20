@@ -1,5 +1,11 @@
 # Can a small model write Blasto?
 
+**[TypeScript-style Blasto compared with TypeScript](typescript/)** uses six small models to read, write and repair programs. On the first run both languages scored 11/48 reading. Blasto solved 13/48 writing tasks on both Linux and WASI. TypeScript was only checked statically. See the study for signatures, compile rates, speed, token counts and the repairs that failed an extra check.
+
+Use the [current fixtures](evaluation/) for new runs and [these separate training programs](training-v2/) for practice. The reports below describe earlier experiments. Their saved replies, prompts and scores preserve the original evidence. To reproduce the original collection commands, use the [pre-migration snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model).
+
+## Earlier experiments
+
 [Compare six small models](compact/), [choose a benchmark in GitHub Actions](compact/ACTIONS.md) or [review the 16 syntax experiments](compact/SYNTAX.md).
 
 **[Do the results hold up on new tasks?](REPEAT.md)** We tried the same guides and reading LoRA on 64 more exercises, including loops. Each guide led to eight working programs out of 32 on the first try. One compiler pass raised the best result to 14.
@@ -24,11 +30,11 @@
 
 **Give it one example that runs.** We asked Qwen to write eight new programs after freezing two versions of `llms.txt`. With the original guide, none compiled. With the revised guide, five compiled and four gave the right answers on every input. For comparison, it got four Rust programs right. One model and eight tasks leave a lot of uncertainty.
 
-For example, a shop needs a total price. Qwen tried to read command-line text with `u32::from` in Rust. Rust rejected that conversion. With the revised guide, Qwen wrote this Blasto program. Given `4 3` it prints `12`.
+For example, a shop needs a total price. Qwen tried to read command-line text with `u32::from` in Rust. Rust rejected that conversion. Here is what Qwen’s solution looks like in current Blasto. Given `4 3` it prints `12`.
 
 ```blasto
-fn main(price: u32, quantity: u32) {
-    print(price * quantity)
+function main(price: u32, quantity: u32): void {
+    console.log(price * quantity);
 }
 ```
 

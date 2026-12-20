@@ -1,5 +1,7 @@
 # Windows x64 installer
 
+**Source preview.** The signed 0.4.0 downloads use earlier syntax. For TypeScript-style Blasto, follow [Test locally](#test-locally) through the Cargo build and run `./target/release/blasto.exe`. Building the installer is optional.
+
 [Download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS).
 
 [Microsoft is reviewing the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276). Use the MSI above for now. To check the catalog, open PowerShell and run `winget show --id Blasto333.Blasto --exact --source winget`.
@@ -55,5 +57,5 @@ The script verifies the pinned digest before administrative extraction, checks t
    winget install --manifest $dir
    ```
 
-3. Check `blasto run examples/hello.blasto` from a new shell in the repository root, then test repair and uninstall. Verify that unrelated PATH entries and project files stay intact. Keep the WiX upgrade code stable and test upgrades once a prior version exists.
+3. Check `blasto run examples/hello.blasto` from a new shell in the matching release checkout, then test repair and uninstall. Verify that unrelated PATH entries and project files stay intact. Keep the WiX upgrade code stable and test upgrades once a prior version exists.
 4. Check for [pending submissions](WINGET.md#run-and-review) before submitting the three manifest files under `manifests/b/Blasto333/Blasto/<version>/` in one pull request to `microsoft/winget-pkgs`. Wait for the first submission to be resolved before submitting another version. Monitor validation and follow any contributor agreement instructions personally.

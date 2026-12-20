@@ -1,5 +1,7 @@
 # Blasto for npm
 
+**Development preview.** The source examples use TypeScript-style Blasto and compile through safe Rust. Public 0.4.0 packages use earlier syntax. For these examples, [build the compiler from source](https://github.com/blasto333/blasto#install-from-source) and use `target/release/blasto` instead of the installed `blasto`.
+
 Make a shopping cart that totals three $5 items and prints `15`. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
 
 Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blasto333/blasto#install-from-source).
@@ -17,14 +19,18 @@ blasto hello/src/main.blasto
 You should see `Hello, Blasto!`. To try the cart, save this as `cart.blasto`.
 
 ```blasto
-fn main() {
-    let price = 5;
-    let quantity = 3;
-    print(price * quantity)
+function main(): void {
+    const price = 5;
+    const quantity = 3;
+    console.log(price * quantity);
 }
 ```
 
-Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. These commands work in 0.2.1 and later. Add `--release` for an optimized build.
+```output
+15
+```
+
+From the source checkout, run `target/release/blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. Add `--release` for an optimized build.
 
 [Watch the demo](https://blasto.dev/#film) · [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 

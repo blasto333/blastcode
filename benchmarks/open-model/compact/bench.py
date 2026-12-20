@@ -17,7 +17,19 @@ import replay
 import report
 import runner_sandbox
 import server
-from generate import suite_path
+from generate import bound_prompt, reading_prompt, writing_prompt
+
+INPUTS = HERE.parent / "evaluation"
+
+
+def verify_inputs():
+    pins = json.loads((INPUTS / "sha256.txt").read_bytes())
+    files = [INPUTS / (suite + "-" + skill + ".json") for suite in SUITES for skill in SKILLS["both"]]
+    files += [INPUTS / name for name in ("llms.txt", "reading.txt", "focus.txt", "cards.txt")]
+    files.append(HERE / "models.json")
+    require({path.name: infer.digest(path.read_bytes()) for path in files} == pins,
+            "benchmark fixtures, guides or model settings changed")
+
 
 HOSTED = ("openai", "anthropic", "gemini")
 SUITES = ("compact", "focus", "fresh-v2", "mixed", "cards")
@@ -33,13 +45,11 @@ require = report.require
 
 def tasks(suite, skill):
     require(suite in SUITES and skill in SKILLS["both"], "unknown suite")
-    if suite == "compact":
-        return infer.tasks(skill)
-    rows = json.loads(suite_path(suite, skill == "read").read_bytes())
+    rows = json.loads((INPUTS / f"{suite}-{skill}.json").read_bytes())
     if skill == "write":
         for row in rows:
             # Only names already stated in the request can appear in a header.
-            signature = row["source"].split("fn main(", 1)[1].split(")", 1)[0]
+            signature = row["source"].split("function main(", 1)[1].split(")", 1)[0]
             names = [arg.split(":")[0].strip() for arg in signature.split(",")]
             require(len(names) == len(row["params"]) and
                     all(re.search(r"\b" + re.escape(n) + r"\b", row["task"]) for n in names),
@@ -94,9 +104,19 @@ def preflight(spec, env):
 
 
 def messages(model, config, arm, skill, task):
-    body = json.loads(infer.request(model, skill, arm, task))
-    body["max_tokens"] = LIMITS[config["budget"]][int(skill == "write")]
-    return body
+    reading = skill == "read"
+    if reading:
+        guide = "reading" if arm == "examples" else "focus"
+        make = reading_prompt if arm == "public" else bound_prompt
+        user = make(task["source"], task["args"])
+    else:
+        guide = "cards"
+        user = writing_prompt(task, header=arm == "header")
+    path = INPUTS / ("llms.txt" if arm == "public" else guide + ".txt")
+    return dict(model=model, temperature=0, seed=42,
+                max_tokens=LIMITS[config["budget"]][int(not reading)],
+                messages=[{"role": "system", "content": path.read_bytes().decode()},
+                          {"role": "user", "content": user}])
 
 
 def fingerprint(label, request):
@@ -222,7 +242,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "preflight", "collect", "score"))
     args = parser.parse_args()
-    infer.verify()
+    verify_inputs()
     env = os.environ
     if args.action == "score":
         require(re.fullmatch(r"[a-f0-9]{64}", env["REVIEWED"]) and

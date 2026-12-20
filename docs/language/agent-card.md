@@ -1,19 +1,19 @@
 ## Writing Blasto in one file
 
-Blasto has its own syntax. Write exactly one `fn main`. Its typed parameters ARE the command-line arguments in order. Blasto reads them automatically. Use one `print` for each output line. In 0.4.0, `print(value)` takes one value. In the source preview after 0.4.0, `print("Seat ", n)` writes both parts on the same line. Include spaces inside quotes. Use `;` between statements. A helper returns its last expression without a semicolon. Call it from `main`. Put any `test` lines outside functions. Always finish the program.
+Use TypeScript-style syntax in a `.blasto` file. Finish the whole program. Give `main` the requested input names and types, in order. Blasto reads them from the command line. No imports or argument parsing are needed.
 
-With arguments `Sam 2` this program prints two lines.
+With inputs `Sam 2`, print two lines.
 
 ```blasto
-fn next(n: u32) -> u32 !pure {
-    n + 1
+function next(n: u32): u32 {
+    return n + 1;
 }
 
-test next(5) == 6
+test(next(5) === 6);
 
-fn main(name: str, number: u32) {
-    print(name);
-    print(next(number))
+function main(name: string, number: u32): void {
+    console.log(name);
+    console.log(next(number));
 }
 ```
 
@@ -22,15 +22,11 @@ Sam
 3
 ```
 
-With no arguments use `fn main() { print("Ready") }`. Use `str` for text and `bool` for true or false. Use `u32` for counts and `i64` for signed numbers. Use `if a < b { "Low" } else { "High" }` as a value. Only `main` can print. Avoid Rust macros, `::`, `use`, `return`, `+=` and manual argument parsing.
-
-In the development checkout after 0.4.0, use these forms.
-
-- `print("Stop ", number)` writes the text and number together, then a newline. Two calls to `print` produce two lines.
-- Use `let price = 3;` for an inferred type or `let price: u32 = 3;` to check a specific type. Use `str` for text. Call `text.trim(name)` to trim it.
-- `let mut n = 0;` then `n = n + 1;`. Loop with `for i in 0..end { n = n + 1; }`. The end is excluded. Use `1..=3` for 1, 2 and 3 in `for` and `test for`.
-- `let names = ["A", "B"];` then `for name in names { print(name); }`. Use `len(names)` and `if let name = names[i] { print(name); } else { print("None"); }`.
-- `record Book { title: str, pages: u32 }` then `let b = Book(title: "Sky", pages: 8);` and `print(b.title)`.
-- Call `text.trim(s)`, `text.upper(s)`, `text.bytes(s)` or `json.encode(values)`. Guard a checked integer conversion with `if let small = u8(n) { print(small); } else { print("Too big"); }`.
-- Read decimal text with `if let n = u32(text.trim(s)) { print(n); } else { print("Invalid"); }`. Use `i32` for signed 32-bit values.
-- A complete file contains only Blasto declarations and code. Check it with `blasto check main.blasto --json` and run its tests with `blasto test main.blasto`.
+- With no arguments, use `function main(): void { console.log("Ready"); }`. Each `console.log` adds a newline. To print a label and value together, write `console.log("Stop ", number);`.
+- Use `const price = 3;` or `const price: u32 = 3;`. Use `let` for counters. Integer math is checked and division drops the fractional part. Use `u32` for counts and `i64` for signed numbers. Use `boolean` for true or false and `string` for text.
+- For a choice, write `a < b ? "Low" : "High"`. Compare with `===` or `!==`. Use `if (ready) { return 1; }` for an early return.
+- Use `const names = ["Sam", "Jo"];` and `for (const name of names) { console.log(name); }`. To get positions, use `for (let i = 0; i < names.length; i++) { console.log(i); }`.
+- Handle a missing item with `if (const name = names[i]) { console.log(name); } else { console.log("None"); }`. Direct access stops on a missing item.
+- Declare `interface Book { title: string; pages: u32; }` before `const book: Book = { title: "Sky", pages: 8 };`. Read `book.title`.
+- Call `name.trim()`, `name.toUpperCase()`, `name.includes("Sam")` and `JSON.stringify(values)`. Check a conversion with `if (const n = u32(text.trim())) { console.log(n); } else { console.log("Invalid"); }`.
+- Use `blasto check main.blasto --json` to check the program and `blasto test main.blasto` to check the answers.

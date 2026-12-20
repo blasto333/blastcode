@@ -18,11 +18,11 @@ THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits",
             "safe_prices", "higher_prices", "guard_agrees", "u32_rule",
             "wide_exact", "wide_u32_rule")
 # Only a single expression using both u32 parameters in declaration order.
-# The two recognizers bind their own operand names. Neither accepts statements.
+# The two recognizers bind their own operand names. Only the Blasto side requires a return statement.
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
 BLASTO = re.compile(
-    rf"[ \t]*fn\s+total\s*\(\s*({IDENT})\s*:\s*u32\s*,\s*({IDENT})\s*:\s*u32\s*\)"
-    r"\s*->\s*u32\s*!\s*pure\s*\{\s*\1\s*([*+])\s*\2\s*\}[ \t]*\n",
+    rf"[ \t]*function\s+total\s*\(\s*({IDENT})\s*:\s*u32\s*,\s*({IDENT})\s*:\s*u32\s*\)"
+    r"\s*:\s*u32\s*\{\s*return\s+\1\s*([*+])\s*\2\s*;\s*\}[ \t]*\n",
     re.ASCII,
 )
 RUST = re.compile(
@@ -38,17 +38,15 @@ RUST = re.compile(
 
 # The public example has a constant main. Check the same helper with runtime
 # inputs too, since an optimizer can evaluate 5 * 0 and remove the call entirely.
-DEMO = """fn main() {
-    print(total(5, 0))
+DEMO = """function main(): void {
+    console.log(total(5, 0));
 }
 """
-TESTS = """test total(2, 2) == 4
-test for price in 0..16 {
-    total(price, 0) == 0
-}
+TESTS = """test(total(2, 2) === 4);
+test.each(0, 16, price => total(price, 0) === 0);
 """
-INPUTS = """fn main(price: u32, quantity: u32) {
-    print(total(price, quantity))
+INPUTS = """function main(price: u32, quantity: u32): void {
+    console.log(total(price, quantity));
 }
 """
 RUST_DEMO = '    println!("{}", f_total(5, 0));'
@@ -85,7 +83,7 @@ def source_operator(source, docs):
     require(suffix[body.end():].lstrip("\n") == TESTS + "\n" + DEMO,
             "Review changes to the cart tests or entry point.")
     a, b, op = body.groups()
-    require(a != b and helper["signature"] == f"fn total({a}: u32, {b}: u32) -> u32 !pure",
+    require(a != b and helper["signature"] == f"function total({a}: u32, {b}: u32): u32",
             "The source and type-checked signature must agree.")
     return op
 
@@ -348,12 +346,12 @@ def check_boundary(cli, work, source, target):
     # For two items, try the last safe price and the first overflowing price.
     path = work / "boundary.blasto"
     args = [cli, "test", path, "--release", "--coverage", "--json", *target]
-    path.write_bytes(source + b"\ntest total(2147483647, 2) == 4294967294\n")
+    path.write_bytes(source + b"\ntest(total(2147483647, 2) === 4294967294);\n")
     good = json.loads(output(*args))
     require(good.get("ok") is True and good["tests"] == 18
             and good["failures"] == [] and good["coverage"]["calls"] == {"total": 18},
             "Two items must fit at the last safe price.")
-    path.write_bytes(source + b"\ntest total(2147483648, 2) == 0\n")
+    path.write_bytes(source + b"\ntest(total(2147483648, 2) === 0);\n")
     bad = subprocess.run(args, text=True, capture_output=True, timeout=90)
     result = json.loads(bad.stdout)
     require(bad.returncode == 1 and result.get("code") == "runtime"
@@ -387,10 +385,10 @@ def check_program(cli, work):
     # Independent answers for 20 prices. Exercise the range syntax too.
     cases = [(price, q, price if q else 0) for q in (0, 1) for price in PRICES]
     cases.append((2, 2, 4))
-    extra = "test for price in 0..16 { total(price, 1) == price }\n"
+    extra = "test.each(0, 16, price => total(price, 1) === price);\n"
     for p, q, answer in cases:
         if p >= 16:
-            extra += f"test total({p}, {q}) == {answer}\n"
+            extra += f"test(total({p}, {q}) === {answer});\n"
     program = work / "cases.blasto"
     program.write_bytes(source + b"\n" + extra.encode("utf-8"))
     extended = work / "cases.rs"

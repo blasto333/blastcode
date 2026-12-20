@@ -15,9 +15,9 @@ const generate = ['generate', program, '--function', 'quote', '--reply', reply, 
 const replay = ['replay', program, '--function', 'quote']
 const verifyReplay = [...replay, '--reply', reply]
 const withHidden = ['--hidden-tests', hidden]
-const source = Buffer.from('fn main() { print("π") }\n')
+const source = Buffer.from('function main(): void { console.log("π"); }\n')
 const patch = Buffer.from('{"replace":"1"}\n')
-const cases = Buffer.from('test quote(1, 1) == 1\n')
+const cases = Buffer.from('test(quote(1, 1) === 1);\n')
 const mounts = `10 9 0:23 / / ro,relatime - overlay overlay rw
 11 10 8:1 /sdk/bin/blasto /sdk/bin/blasto ro,relatime - ext4 /dev/sda1 rw
 12 10 8:1 /sdk/toolchain /sdk/toolchain ro,relatime - ext4 /dev/sda1 rw

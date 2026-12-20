@@ -1,24 +1,24 @@
 # Fill a missing expression
 
-Use `blasto generate` in Blasto 0.4.0 to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
+Use `blasto generate` in the source preview to describe a missing calculation and check an answer. A saved reply works offline. The command leaves the source unchanged.
 
 ## Describe the result
 
 In `examples/generation/quote.blasto`, a shop needs the total price for several identical items. The marker `?body` stands for the missing calculation.
 
 ```text
-fn quote(quantity: u32, price: u32) -> u32 !pure {
-    ?body
+function quote(quantity: u32, price: u32): u32 {
+    return ?body;
 }
 
-test quote(2, 5) == 10
-test quote(3, 4) == 12
-test quote(0, 7) == 0
+test(quote(2, 5) === 10);
+test(quote(3, 4) === 12);
+test(quote(0, 7) === 0);
 
-fn main() { print(quote(2, 5)) }
+function main(): void { console.log(quote(2, 5)); }
 ```
 
-Use one marker per file, as the entire final expression of a helper marked `!pure`. Keep the marker out of comments and strings. Include at least one direct test with literal arguments. Every test in the file needs a literal expected value, so changing the helper cannot also change its expected answer.
+Use one marker per file, as the entire final expression of a helper that returns a value. Keep the marker out of comments and strings. Include at least one direct test with literal arguments. Every test in the file needs a literal expected value, so changing the helper cannot also change its expected answer.
 
 In the source preview after 0.4.0, a [test range](https://blasto.dev/docs/#test-a-rule-across-several-prices) also supplies examples. Each public case for the selected helper goes into the request. Keep private rules in `--hidden-tests`. A model request larger than 64 KiB is rejected before it is sent.
 
@@ -37,9 +37,9 @@ Blasto type-checks the surrounding code with a temporary value. It runs neither 
 {
   "schema": 1,
   "id": "quote.body",
-  "rev": "64cb504fe4c9878aec708941587ce86f1dcac6239e40353bc093162f8142a57e",
+  "rev": "57435ff0ca877b41105b32b84d0541f113fab944561613cb6ecc2015e8a5c095",
   "line": 2,
-  "signature": "fn quote(quantity: u32, price: u32) -> u32 !pure",
+  "signature": "function quote(quantity: u32, price: u32): u32",
   "expression": "?body",
   "examples": [
     {"line": 5, "expr": "quote(2, 5)", "want": "10"},
@@ -56,7 +56,7 @@ Copy `id` and `rev` exactly. The revision is the SHA-256 digest of the original 
 ```json
 {
   "id": "quote.body",
-  "rev": "64cb504fe4c9878aec708941587ce86f1dcac6239e40353bc093162f8142a57e",
+  "rev": "57435ff0ca877b41105b32b84d0541f113fab944561613cb6ecc2015e8a5c095",
   "replace": "quantity * price"
 }
 ```
@@ -71,7 +71,7 @@ Blasto checks every original test on native and WASI builds. Success adds `ok: t
 
 To try a local model in the preview, replace `--reply examples/generation/reply.json` with `--model` followed by an installed model name. Blasto asks local Ollama for a proposed calculation, then runs the same tests on both targets. The `generate` command has no `--apply` option.
 
-With Blasto 0.4.0 you can also use [your saved model](https://blasto.dev/docs/connect.md) with `--configured`. A hosted model may incur charges.
+You can also use [your saved model](https://blasto.dev/docs/connect.md) with `--configured`. A hosted model may incur charges.
 
 For [a hosted model](https://blasto.dev/docs/fix.md), replace the saved reply option with `--remote openai --model MODEL_ID`, `--remote anthropic --model MODEL_ID` or `--remote gemini --model MODEL_ID`. Blasto sends the signature, blank calculation and direct examples for the selected function once. API charges may apply. Add `--hidden-tests examples/generation/quote.tests` to check four $5 tickets locally without including that example in the request.
 

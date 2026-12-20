@@ -91,7 +91,11 @@ fn fresh_project_build_run_and_rebuild() {
         std::env::consts::EXE_SUFFIX
     ));
     let good = fs::read(&exe).unwrap();
-    fs::write(work.0.join("src/main.blasto"), "fn main(){print(unknown)}").unwrap();
+    fs::write(
+        work.0.join("src/main.blasto"),
+        "function main(): void{console.log(unknown);}",
+    )
+    .unwrap();
     assert!(!work.output(&["build", "--release"]).status.success());
     assert_eq!(fs::read(&exe).unwrap(), good);
     assert_eq!(
@@ -136,10 +140,10 @@ fn source_path_rejects_missing_input_and_extra_arguments() {
 #[test]
 fn test_runs_checks_without_invoking_main() {
     let work = Work::new();
-    let source = r#"fn main() {print("main")}
-test twice(5) == 10
-test twice(6) == 13
-fn twice(x:u8)->u8 !pure { x*2 }"#;
+    let source = r#"function main(): void {console.log("main");}
+test(twice(5) === 10);
+test(twice(6) === 13);
+function twice(x:u8): u8 { return x*2; }"#;
     let path = work.0.join("cases.blasto");
     fs::write(&path, source).unwrap();
     assert_eq!(work.ok(&["cases.blasto"]), "main\n");
@@ -150,7 +154,7 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
         String::from_utf8(fail.stdout).unwrap().trim(),
         r#"{"schema":1,"ok":false,"tests":2,"failures":[{"line":3,"expr":"twice(6)","got":"12","want":"13"}]}"#
     );
-    fs::write(&path, source.replace("== 13", "== 12")).unwrap();
+    fs::write(&path, source.replace("=== 13", "=== 12")).unwrap();
     assert_eq!(
         work.ok(&["test", "cases.blasto", "--release"]),
         "2 passed, 0 failed\n"
@@ -162,14 +166,14 @@ fn twice(x:u8)->u8 !pure { x*2 }"#;
 fn test_ranges_type_check_every_input_and_expected_answer() {
     let work = Work::new();
     let file = "ranges.blasto";
-    let source = "fn value(n:u8) -> u8 !pure { n }\n\
-                  test for n in 254..256 { value(n) == n }\nfn main() {}";
+    let source = "function value(n:u8): u8 { return n; }\n\
+                  test.each(254, 256, n => value(n) === n);\nfunction main(): void {}";
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
     for bad in [
-        source.replace("254..256", "255..257"),
-        source.replace("254..256", "255..=256"),
-        source.replace("== n", "== true"),
+        source.replace("254, 256", "255, 257"),
+        source.replace("test.each(254, 256", "test.eachInclusive(255, 256"),
+        source.replace("=== n", "=== true"),
         source.replace("value(n)", "value(n, 0)"),
     ] {
         fs::write(work.0.join(file), bad).unwrap();
@@ -185,19 +189,19 @@ fn test_ranges_type_check_every_input_and_expected_answer() {
 fn inclusive_test_ranges_allow_the_last_u64_and_share_the_case_limit() {
     let work = Work::new();
     let file = "ranges.blasto";
-    let source = "fn value(n:u64) -> u64 { n }\n\
-                  test for n in 0..255 { value(n) == n }\n\
-                  test for n in 18446744073709551615..=18446744073709551615 { value(n) == n }\n\
-                  fn main() {}";
+    let source = "function value(n:u64): u64 { return n; }\n\
+                  test.each(0, 255, n => value(n) === n);\n\
+                  test.eachInclusive(18446744073709551615, 18446744073709551615, n => value(n) === n);\n\
+                  function main(): void {}";
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(work.ok(&["test", file]), "256 passed, 0 failed\n");
     for (range, reason) in [
-        ("0..=255", "at most 256"),
-        ("0..=18446744073709551615", "at most 256"),
-        ("0..=18446744073709551616", "fits in u64"),
-        ("2..=1", "at least one case"),
+        ("test.eachInclusive(0, 255", "at most 256"),
+        ("test.eachInclusive(0, 18446744073709551615", "at most 256"),
+        ("test.eachInclusive(0, 18446744073709551616", "fits in u64"),
+        ("test.eachInclusive(2, 1", "at least one case"),
     ] {
-        fs::write(work.0.join(file), source.replace("0..255", range)).unwrap();
+        fs::write(work.0.join(file), source.replace("test.each(0, 255", range)).unwrap();
         let result = work.output(&["check", file, "--json"]);
         assert!(!result.status.success(), "{range}");
         let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
@@ -213,22 +217,22 @@ fn inclusive_test_ranges_allow_the_last_u64_and_share_the_case_limit() {
 fn boolean_operators_short_circuit_and_preserve_test_boundaries() {
     let work = Work::new();
     let file = "logic.blasto";
-    let source = r#"fn enough(n: u8) -> bool !pure { 12 / n >= 3 }
-fn admit(n: u8, closed: bool) -> bool !pure {
-    if !closed && n != 0 && enough(n) { true } else { false }
+    let source = r#"function enough(n: u8): boolean { return 12 / n >= 3; }
+function admit(n: u8, closed: boolean): boolean {
+    return !closed && n !== 0 && enough(n) ? true : false;
 }
-test admit(0, false) == false
-test admit(3, false) == true
-test admit(3, true) == false
-test true || enough(0) == true
-test false && enough(0) == false
-test true || false && false == !false
-test (true || false) && false == false
-test !!true && 2 + 1 > 1 == false || (1 == 1)
-fn main() {
-    let allowed = 1 == 2 || 2 == 2 && true;
-    print(allowed);
-    print(!admit(0, false))
+test(admit(0, false) === false);
+test(admit(3, false) === true);
+test(admit(3, true) === false);
+test(true || enough(0) === true);
+test(false && enough(0) === false);
+test(true || false && false === !false);
+test((true || false) && false === false);
+test(!!true && 2 + 1 > 1 === false || (1 === 1));
+function main(): void {
+    const allowed = 1 === 2 || 2 === 2 && true;
+    console.log(allowed);
+    console.log(!admit(0, false));
 }"#;
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(work.ok(&["run", file]), "true\ntrue\n");
@@ -238,13 +242,30 @@ fn main() {
 }
 
 #[test]
+fn conditional_test_answers_keep_the_type_check_on_both_sides() {
+    let work = Work::new();
+    let file = "expected.blasto";
+    fs::write(
+        work.0.join(file),
+        "function main(): void{} test(1 === 1 === 1);",
+    )
+    .unwrap();
+    let result = work.output(&["check", file, "--json"]);
+    assert!(!result.status.success());
+    let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(error["code"], "compile");
+    assert_eq!(error["line"], 1);
+    assert!(error["message"].as_str().unwrap().contains("boolean"));
+}
+
+#[test]
 fn logical_operators_require_booleans_even_on_skipped_branches() {
     let work = Work::new();
     let file = "logic.blasto";
     for expr in ["!42", "!u8(1)", "1 && true", "true || 1", "false && \"x\""] {
         fs::write(
             work.0.join(file),
-            format!("fn main() {{\n    print({expr})\n}}"),
+            format!("function main(): void {{\n    console.log({expr});\n}}"),
         )
         .unwrap();
         let result = work.output(&["check", file, "--json"]);
@@ -260,53 +281,53 @@ fn logical_operators_require_booleans_even_on_skipped_branches() {
 }
 
 #[test]
-fn ranges_snapshot_their_endpoints_and_scope_each_iteration() {
+fn counted_loops_read_the_condition_each_time_and_scope_each_iteration() {
     let work = Work::new();
     let file = "steps.blasto";
     fs::write(work.0.join(file), include_str!("../examples/steps.blasto")).unwrap();
     assert_eq!(work.ok(&[file, "--release"]), "6\n");
     assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
-    let source = r#"fn main() {
-        let i = 8;
-        let mut end = 3;
-        let mut total = 0;
-        for i in 0..end {
-            end = 0;
-            let next = i + 1;
-            for j in 0..next {
+    let source = r#"function main(): void {
+        const i = 8;
+        let end = 3;
+        let total = 0;
+        for (let i = 0; i < end; i++) {
+            if (i === 2) { end = 4; }
+            const next = i + 1;
+            for (let j = 0; j < next; j++) {
                 total = total + j;
             }
-            print(i)
+            console.log(i);
         }
-        for k in 3..3 { print(99) }
-        for k in 3..0 { print(99) }
-        print(total);
-        print(i)
+        for (let k = 3; k < 3; k++) { console.log(99); }
+        for (let k = 3; k < 0; k++) { console.log(99); }
+        console.log(total);
+        console.log(i);
     }"#;
     fs::write(work.0.join(file), source).unwrap();
-    assert_eq!(work.ok(&[file]), "0\n1\n2\n4\n8\n");
+    assert_eq!(work.ok(&[file]), "0\n1\n2\n3\n10\n8\n");
 }
 
 #[test]
 fn branches_and_list_loops_scope_names_and_keep_the_original_strings() {
     let work = Work::new();
-    let source = r#"fn main() {
-        let name = "Outside";
-        let guests = ["", "Sam", "Alex", "Stop", "Late"];
-        for name in guests {
-            if name == "" {
+    let source = r#"function main(): void {
+        const name = "Outside";
+        const guests = ["", "Sam", "Alex", "Stop", "Late"];
+        for (const name of guests) {
+            if (name === "") {
                 continue;
-            } else if name == "Stop" {
+            } else if (name === "Stop") {
                 break;
             } else {
-                let name = text.upper(name);
-                print(name)
+                const name = name.toUpperCase();
+                console.log(name);
             }
         }
-        if name == "Outside" { print(guests[1]) }
-        print(name);
-        for drink in if name == "Outside" { ["Tea"] } else { ["Milk"] } {
-            print(drink)
+        if (name === "Outside") { console.log(guests[1]); }
+        console.log(name);
+        for (const drink of (name === "Outside") ? ["Tea"] : ["Milk"]) {
+            console.log(drink);
         }
     }"#;
     fs::write(work.0.join("guests.blasto"), source).unwrap();
@@ -320,12 +341,12 @@ fn branches_and_list_loops_scope_names_and_keep_the_original_strings() {
 fn loop_controls_need_a_loop_and_helpers_cannot_print_from_a_branch() {
     let work = Work::new();
     for source in [
-        "fn main() { if true { break; } }",
-        "fn main() { while false {} continue; }",
-        "fn main() { for n in [1] { break } }",
-        "fn main() { while true { continue } }",
-        "fn main() {} fn f() -> u8 { if false { print(1) } 2 }",
-        "fn main() {} fn f() -> u8 { if true { 1 } }",
+        "function main(): void { if (true) { break; } }",
+        "function main(): void { while (false) {} continue; }",
+        "function main(): void { for (const n of [1]) { break } }",
+        "function main(): void { while (true) { continue } }",
+        "function main(): void {} function f(): u8 { if (false) { console.log(1); } return 2; }",
+        "function main(): void {} function f(): u8 { if (true) { 1 } }",
     ] {
         fs::write(work.0.join("bad.blasto"), source).unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
@@ -341,33 +362,42 @@ fn loop_controls_need_a_loop_and_helpers_cannot_print_from_a_branch() {
 fn control_flow_type_and_binding_errors_point_to_the_statement() {
     let work = Work::new();
     for (statement, line) in [
-        ("if count {}", 2),
-        ("if true {}\nelse if count {}", 3),
-        ("if true { let x = count; }\nprint(x)", 3),
-        ("if false {\nlet x = missing;\n}", 3),
-        ("while count {}", 2),
-        ("while false { let x = count; }\nprint(x)", 3),
-        ("for item in count {}", 2),
-        ("for item in [1, 2] {\nitem = 3;\n}", 3),
-        ("for item in [1, 2] {}\nprint(item)", 3),
-        ("for i in true..false {}", 2),
-        ("for i in true..=false {}", 2),
-        ("for i in \"a\"..\"b\" {}", 2),
-        ("for i in u8(1)..u16(2) {}", 2),
-        ("for i in u8(1)..=u16(2) {}", 2),
-        ("let n = 1;\nn = 2;", 3),
-        ("let mut n = 1;\nn = false;", 3),
-        ("let mut items = [1, 2];", 2),
-        ("let items = [1, 2];\nlet mut alias = items;", 3),
-        ("let mut items = if true { [1] } else { [2] };", 2),
+        ("if (count) {}", 2),
+        ("if (true) {}\nelse if (count) {}", 3),
+        ("if (true) { const x = count; }\nconsole.log(x);", 3),
+        ("if (false) {\nconst x = missing;\n}", 3),
+        ("while (count) {}", 2),
+        ("while (false) { const x = count; }\nconsole.log(x);", 3),
+        ("for (const item of count) {}", 2),
+        ("for (const item of [1, 2]) {\nitem = 3;\n}", 3),
+        ("for (const item of [1, 2]) {}\nconsole.log(item);", 3),
+        ("for (let i = true; i < false; i++) {}", 2),
+        ("for (let i = true; i <= false; i++) {}", 2),
+        ("for (let i = \"a\"; i < \"b\"; i++) {}", 2),
+        ("for (let i = u8(1); i < u16(2); i++) {}", 2),
+        ("for (let i = u8(1); i <= u16(2); i++) {}", 2),
+        ("const n = 1;\nn = 2;", 3),
+        ("let n = 1;\nn = false;", 3),
+        ("let items = [1, false];", 2),
+        (
+            "const items = [1, 2];\nconst alias = items; alias.push(3);",
+            3,
+        ),
+        ("let items = (true ? [1] : [false]);", 2),
         ("count = 2;", 2),
         ("missing = 2;", 2),
-        ("for i in 0..count {\ni = 2;\n}", 3),
-        ("for i in 0..count {}\nprint(i)", 3),
-        ("for i in 0..count {let n = i;}\nprint(n)", 3),
-        ("let mut x = 0;\nfor i in 0..count {let x = 0;\nx = i;}", 4),
+        ("for (let i = 0; i < count; i++) {\ni = false;\n}", 3),
+        ("for (let i = 0; i < count; i++) {}\nconsole.log(i);", 3),
+        (
+            "for (let i = 0; i < count; i++) {const n = i;}\nconsole.log(n);",
+            3,
+        ),
+        (
+            "let x = 0;\nfor (let i = 0; i < count; i++) {const x = 0;\nx = i;}",
+            4,
+        ),
     ] {
-        let program = format!("fn main(count:u8) {{\n{statement}\n}}");
+        let program = format!("function main(count:u8): void {{\n{statement}\n}}");
         fs::write(work.0.join("bad.blasto"), program).unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
         let json = String::from_utf8(result.stdout).unwrap();
@@ -383,16 +413,16 @@ fn control_flow_type_and_binding_errors_point_to_the_statement() {
 #[test]
 fn mutable_values_can_hold_scalar_list_items() {
     let work = Work::new();
-    let source = r#"fn main() {
-        let labels = ["first", "last"];
-        let mut name = labels[0];
-        let mut found = false;
-        for i in 0..len(labels) {
+    let source = r#"function main(): void {
+        const labels = ["first", "last"];
+        let name = labels[0];
+        let found = false;
+        for (let i = 0; i < labels.length; i++) {
             name = labels[i];
-            found = name == "last";
+            found = name === "last";
         }
-        print(name);
-        print(found)
+        console.log(name);
+        console.log(found);
     }"#;
     fs::write(work.0.join("labels.blasto"), source).unwrap();
     assert_eq!(work.ok(&["labels.blasto"]), "last\ntrue\n");
@@ -402,13 +432,13 @@ fn mutable_values_can_hold_scalar_list_items() {
 fn test_coverage_counts_calls_in_selected_branches_and_skips_main() {
     let work = Work::new();
     let file = "calls.blasto";
-    let source = r#"fn order(pickup: bool) -> u8 {
-    if pickup { item() + item() } else { delivery() }
+    let source = r#"function order(pickup: boolean): u8 {
+    return pickup ? item() + item() : delivery();
 }
-fn item() -> u8 !pure { 5 }
-fn delivery() -> u8 { 12 }
-fn main() { print(delivery()) }
-test order(true) == 10"#;
+function item(): u8 { return 5; }
+function delivery(): u8 { return 12; }
+function main(): void { console.log(delivery()); }
+test(order(true) === 10);"#;
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(
         work.ok(&["test", file, "--coverage", "--release"]),
@@ -435,11 +465,11 @@ fn test_coverage_keeps_failures_and_handles_empty_suites() {
     let work = Work::new();
     let file = "checks.blasto";
     let check = || work.output(&["test", file, "--coverage", "--json"]);
-    fs::write(work.0.join(file), "fn main() {}").unwrap();
+    fs::write(work.0.join(file), "function main(): void {}").unwrap();
     let empty = check();
     assert_eq!(empty.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&empty.stdout).contains(r#""code":"no_tests""#));
-    fs::write(work.0.join(file), "fn main() {} test 2 == 3").unwrap();
+    fs::write(work.0.join(file), "function main(): void {} test(2 === 3);").unwrap();
     let failed = check();
     assert_eq!(failed.status.code(), Some(1));
     assert_eq!(
@@ -452,7 +482,7 @@ fn test_coverage_keeps_failures_and_handles_empty_suites() {
 fn test_requires_real_checks_and_rejects_incompatible_flags() {
     let work = Work::new();
     let file = "empty.blasto";
-    fs::write(work.0.join(file), "fn main() {}").unwrap();
+    fs::write(work.0.join(file), "function main(): void {}").unwrap();
     for args in [
         vec!["test", file],
         vec!["test", file, "-o", file],
@@ -465,7 +495,11 @@ fn test_requires_real_checks_and_rejects_incompatible_flags() {
     let missing_scope = work.output(&["replay", file, "--json"]);
     assert!(!missing_scope.status.success() && missing_scope.stderr.is_empty());
     assert!(String::from_utf8_lossy(&missing_scope.stdout).contains(r#""code":"usage""#));
-    fs::write(work.0.join(file), "fn main() {} test 1 == \"wrong type\"").unwrap();
+    fs::write(
+        work.0.join(file),
+        "function main(): void {} test(1 === \"wrong type\");",
+    )
+    .unwrap();
     for command in ["test", "check"] {
         let out = work.output(&[command, file, "--json"]);
         assert!(!out.status.success());
@@ -474,16 +508,68 @@ fn test_requires_real_checks_and_rejects_incompatible_flags() {
 }
 
 #[test]
+fn every_frontend_rejects_the_previous_grammar_before_running_or_editing() {
+    let work = Work::new();
+    let file = "cart.blasto";
+    let source = "fn total(price: u32) -> u32 !pure { price }\nfn main() { print(1) }\n";
+    fs::write(work.0.join(file), source).unwrap();
+    for args in [
+        &["check", file, "--suggest"][..],
+        &["doc", file],
+        &["test", file],
+        &["suggest-tests", file, "--function", "total"],
+        &["replay", file, "--function", "total"],
+        &[
+            "fix",
+            file,
+            "--function",
+            "total",
+            "--reply",
+            "missing.json",
+        ],
+    ] {
+        let result = work.output(&[args, &["--json"]].concat());
+        assert_eq!(result.status.code(), Some(1));
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(report["code"], "parse", "{args:?}: {report}");
+        assert_eq!(report["line"], 1);
+        assert_eq!(report["column"], 1);
+        assert!(report.get("edits").is_none());
+    }
+    for args in [
+        &[file][..],
+        &["build", file, "--emit=rust", "-o", "main.rs"],
+        &[
+            "build",
+            file,
+            "--target",
+            "wasm32-wasip1",
+            "-o",
+            "main.wasm",
+        ],
+    ] {
+        let result = work.output(args);
+        assert!(!result.status.success(), "{args:?}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("parse:"),
+            "{result:?}"
+        );
+    }
+    assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 1);
+}
+
+#[test]
 fn reports_source_lines_in_json() {
     let work = Work::new();
     for (snippet, code) in [
-        ("print(?body)", "parse"),
-        ("print(unknown)", "compile"),
-        ("print(1+\"a\")", "compile"),
+        ("console.log(?body);", "parse"),
+        ("console.log(unknown);", "compile"),
+        ("console.log(1+\"a\");", "compile"),
     ] {
         fs::write(
             work.0.join("bad.blasto"),
-            format!("fn main(){{\n  {snippet}\n}}"),
+            format!("function main(): void{{\n  {snippet}\n}}"),
         )
         .unwrap();
         let output = work.output(&["check", "--json", "bad.blasto"]);
@@ -499,11 +585,11 @@ fn diff_checks_the_exact_repair_scope_without_showing_private_values() {
     let work = Work::new();
     let before = concat!(
         "// π\r\n",
-        "fn seats(n: u8) -> u8 !pure { let staff = 1; n }\r\n",
-        "fn main() { print(\"secret-output\") }\r\n",
-        "test seats(3) == 4\r\n"
+        "function seats(n: u8): u8 { const staff = 1; return n; }\r\n",
+        "function main(): void { console.log(\"secret-output\"); }\r\n",
+        "test(seats(3) === 4);\r\n"
     );
-    let after = before.replace("; n }", "; n + staff }");
+    let after = before.replace("return n;", "return n + staff;");
     let args = [
         "diff",
         "a.blasto",
@@ -524,10 +610,10 @@ fn diff_checks_the_exact_repair_scope_without_showing_private_values() {
     for candidate in [
         before.to_owned(),
         after.replace("staff = 1", "staff = 2"),
-        after.replace("== 4", "== 3"),
+        after.replace("=== 4", "=== 3"),
         after.replace("secret-output", "other"),
-        after.replace("fn seats", "@GET \"/seats\" fn seats"),
-        after.replace("!pure", ""),
+        after.replace("function seats", "@GET(\"/seats\") function seats"),
+        after.replace("n: u8): u8", "n: u16): u16"),
         after.replace("π", "x"),
         after.replace("\r\n", "\n"),
         after.replace("n + staff", "n + staff // comment\n"),
@@ -550,21 +636,21 @@ fn diff_checks_the_exact_repair_scope_without_showing_private_values() {
 fn diff_reports_public_routes_limits_main_helpers_and_tests() {
     let work = Work::new();
     let before = concat!(
-        "@GET \"/seats\" (n <= 3) -> count\n",
-        "fn seats(n: u8) -> u8 !pure { let m = n; m }\n",
-        "@GET \"/old\" fn old() -> u8 !pure { 1 }\n",
-        "fn label(x: u8) -> u8 !pure { x }\n",
-        "fn main() { print(1) }\n",
-        "test seats(2) == 2\n"
+        "@GET(\"/seats\", \"count\", n <= 3)\n",
+        "function seats(n: u8): u8 { const m = n; return m; }\n",
+        "@GET(\"/old\") function old(): u8 { return 1; }\n",
+        "function label(x: u8): u8 { return x; }\n",
+        "function main(): void { console.log(1); }\n",
+        "test(seats(2) === 2);\n"
     );
     let after = before
         .replace("n <= 3", "n <= 5")
         .replace("m = n", "m = n + 1")
         .replace("/old", "/new")
-        .replace("fn old", "fn added")
-        .replace("label(x: u8) -> u8 !pure", "label(x: u16) -> u16")
-        .replace("print(1)", "print(2)")
-        .replace("== 2", "== 3");
+        .replace("function old", "function added")
+        .replace("label(x: u8): u8", "label(x: u16): u16")
+        .replace("console.log(1);", "console.log(2);")
+        .replace("=== 2", "=== 3");
     fs::write(work.0.join("a.blasto"), before).unwrap();
     fs::write(work.0.join("b.blasto"), &after).unwrap();
     let args = ["diff", "a.blasto", "b.blasto", "--json"];
@@ -576,8 +662,8 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
         r#""name":"n","max":3"#,
         r#""name":"n","max":5"#,
         r#""name":"main","kind":"changed","signature_changed":false,"get_changed":false,"body_changed":true"#,
-        r#""signature":"fn label(x: u8) -> u8 !pure","pure":true"#,
-        r#""signature":"fn label(x: u16) -> u16","pure":false"#,
+        r#""signature":"function label(x: u8): u8","pure":true"#,
+        r#""signature":"function label(x: u16): u16","pure":true"#,
     ] {
         assert!(json.contains(expected), "{json}");
     }
@@ -592,7 +678,7 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
 #[test]
 fn diff_reports_changed_record_names_without_disclosing_fields() {
     let work = Work::new();
-    let before = "record Product { private_cost: u16 }\nrecord Shop { city: str }\nfn main() {}";
+    let before = "interface Product { private_cost: u16; }\ninterface Shop { city: string; }\nfunction main(): void {}";
     fs::write(work.0.join("a.blasto"), before).unwrap();
     fs::write(work.0.join("b.blasto"), before.replace("u16", "u32")).unwrap();
     let report = work.ok(&["diff", "a.blasto", "b.blasto", "--json"]);
@@ -610,14 +696,18 @@ fn diff_reports_changed_record_names_without_disclosing_fields() {
 #[test]
 fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
     let work = Work::new();
-    let before = "/// test seats(3) == 4\nfn seats(n: u8) -> u8 { n + 1 }\nfn main() {}";
+    let before = "/// test(seats(3) === 4);\nfunction seats(n: u8): u8 { return n + 1; }\nfunction main(): void {}";
     fs::write(work.0.join("a.blasto"), before).unwrap();
     let args = ["diff", "a.blasto", "b.blasto", "--json"];
     for (after, changed, count) in [
         (format!("/// New explanation\n{before}"), false, 1),
-        (before.replace("== 4", "== 5"), true, 1),
+        (before.replace("=== 4", "=== 5"), true, 1),
         (before.replace("/// test", "///test"), true, 0),
-        (before.replace("\nfn seats", "\n\nfn seats"), true, 0),
+        (
+            before.replace("\nfunction seats", "\n\nfunction seats"),
+            true,
+            0,
+        ),
     ] {
         fs::write(work.0.join("b.blasto"), after).unwrap();
         let json = work.ok(&args);
@@ -639,17 +729,17 @@ fn diff_compares_attached_doc_tests_without_running_or_printing_them() {
 fn diff_only_body_respects_the_file_limits_used_for_repairs() {
     let work = Work::new();
     for (prefix, statements) in [
-        ("", "let mut total = 0;"),
-        ("", "let mut cart: [u8] = []; let total = len(cart);"),
-        ("", "let total = 0; for i in 0..2 {}"),
-        ("record Product { price: u32 }\n", "let total = 0;"),
+        ("", "let total = 0;"),
+        ("", "let cart: u8[] = []; const total = cart.length;"),
+        ("", "const total = 0; for (let i = 0; i < 2; i++) {}"),
+        ("interface Product { price: u32; }\n", "const total = 0;"),
     ] {
         let source =
-            format!("{prefix}fn lunch() -> u32 !pure {{ {statements} total }}\nfn main() {{}}");
+            format!("{prefix}function lunch(): u32 {{ {statements} return total; }}\nfunction main(): void {{}}");
         fs::write(work.0.join("a.blasto"), &source).unwrap();
         fs::write(
             work.0.join("b.blasto"),
-            source.replace("total }", "total + 1 }"),
+            source.replace("return total;", "return total + 1;"),
         )
         .unwrap();
         let args = [
@@ -672,8 +762,12 @@ fn diff_only_body_respects_the_file_limits_used_for_repairs() {
 #[test]
 fn diff_rejects_bad_options_and_reports_the_invalid_file() {
     let work = Work::new();
-    fs::write(work.0.join("ok.blasto"), "fn main() {}").unwrap();
-    fs::write(work.0.join("bad.blasto"), "fn main() { print(missing) }").unwrap();
+    fs::write(work.0.join("ok.blasto"), "function main(): void {}").unwrap();
+    fs::write(
+        work.0.join("bad.blasto"),
+        "function main(): void { console.log(missing); }",
+    )
+    .unwrap();
     for args in [
         vec!["ok.blasto"],
         vec!["ok.blasto", "bad.txt"],
@@ -699,40 +793,40 @@ fn diff_rejects_bad_options_and_reports_the_invalid_file() {
 fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
     let work = Work::new();
     for (file, source, section) in [
-        ("secret.txt", "fn main() {}", "file-extension"),
-        ("a.blasto", "fn secret(n:u32)->u32{n+1} test secret(2)==3", "missing-main"),
+        ("secret.txt", "function main(): void {}", "file-extension"),
+        ("a.blasto", "function secret(n:u32): u32{return n+1;} test(secret(2)===3);", "missing-main"),
         (
             "a.blasto",
-            "fn main(){let secret=1 print(secret)}",
+            "function main(): void{const secret=1 console.log(secret);}",
             "missing-semicolon",
         ),
         (
             "a.blasto",
-            "fn main(){print(1) print(2)}",
+            "function main(): void{console.log(1) console.log(2);}",
             "missing-semicolon",
         ),
-        ("a.blasto", "test 1 = 1 fn main(){}", "test-equality"),
-        ("a.blasto", "fn main(){break;}", "loop-control"),
-        ("a.blasto", "record Product { price: u8 } fn main(){ let tea = Product(price: 4); print(tea.cost) }", "unknown-field"),
-        ("a.blasto", "fn main(){for secret 0..3{}}", "missing-in"),
+        ("a.blasto", "test(1 = 1); function main(): void{}", "test-equality"),
+        ("a.blasto", "function main(): void{break;}", "loop-control"),
+        ("a.blasto", "interface Product { price: u8; } function main(): void{ const tea: Product = { price: 4 }; console.log(tea.cost); }", "unknown-field"),
+        ("a.blasto", "function main(): void{for (const secret [1, 2]) {}}", "missing-of"),
         (
             "a.blasto",
-            "fn f()->u8{let n=2\n n} fn main(){}",
+            "function f(): u8{const n=2\n return n;} function main(): void{}",
             "missing-semicolon",
         ),
-        ("a.blasto", "fn main(){print(?body)}", "missing-expression"),
-        ("a.blasto", "fn main(){print(secret)}", "unknown-name"),
-        ("a.blasto", "fn main(){print(secret())}", "unknown-name"),
-        ("a.blasto", "fn main(){print(secret.foo_trim())}", "unknown-name"),
-        ("a.blasto", "fn main(secret:str){print(secret.trim())}", "text-functions"),
-        ("a.blasto", r#"fn main(){print(" secret ".trim())}"#, "text-functions"),
-        ("a.blasto", "fn main(){let mut secret=0; secret += 1;}", "changing-a-value"),
-        ("a.blasto", "fn main(){let mut secret=2; secret -= 1;}", "changing-a-value"),
-        ("a.blasto", "fn main(){let secret=0; secret = 1;}", "changing-a-value"),
-        ("a.blasto", "fn f(secret:u32)->u32{secret = 1; secret} fn main(){}", "changing-a-value"),
+        ("a.blasto", "function main(): void{console.log(?body);}", "missing-expression"),
+        ("a.blasto", "function main(): void{console.log(secret);}", "unknown-name"),
+        ("a.blasto", "function main(): void{console.log(secret());}", "unknown-name"),
+        ("a.blasto", "function main(): void{console.log(secret.foo_trim());}", "unknown-name"),
+        ("a.blasto", "function main(secret:string): void{console.log(secret.strip());}", "text-functions"),
+        ("a.blasto", r#"function main(): void{const name = " secret "; console.log(name.strip());}"#, "text-functions"),
+        ("a.blasto", "function main(): void{const secret=0; secret += 1;}", "changing-a-value"),
+        ("a.blasto", "function main(): void{const secret=2; secret -= 1;}", "changing-a-value"),
+        ("a.blasto", "function main(): void{const secret=0; secret = 1;}", "changing-a-value"),
+        ("a.blasto", "function f(secret:u32): u32{secret = 1; return secret;} function main(): void{}", "changing-a-value"),
         (
             "a.blasto",
-            "fn secret()->u32{true} fn main(){}",
+            "function secret(): u32{return true;} function main(): void{}",
             "type-mismatch",
         ),
     ] {
@@ -747,19 +841,16 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         let (hint, docs) = help.split_once("\nDocs: ").unwrap();
         assert!(!hint.is_empty() && !help.contains("secret"));
         if section == "changing-a-value" {
-            assert!(hint.contains("let mut"));
-            if source.contains("+=") || source.contains("-=") {
-                assert!(hint.contains("n = n + 1;") && hint.contains("n = n - 1;"));
-            }
+            assert!(hint.contains("let n = 0;"));
         }
         if section == "missing-main" {
-            assert!(hint.contains("fn main") && hint.contains("print"));
+            assert!(hint.contains("function main") && hint.contains("print"));
         }
         if section == "text-functions" {
-            assert!(hint.contains("text.trim(name)"));
+            assert!(hint.contains("name.trim()"));
         }
         if section == "unknown-field" {
-            assert!(hint.contains("record declaration") && !hint.contains("blasto doc"));
+            assert!(hint.contains("interface declaration") && !hint.contains("blasto doc"));
         }
         assert_eq!(
             docs,
@@ -778,16 +869,16 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
     }
     let file = work.output(&["secret.txt"]);
     assert!(String::from_utf8_lossy(&file.stderr).contains("#file-extension"));
-    fs::write(work.0.join("a.blasto"), "fn main(){}").unwrap();
+    fs::write(work.0.join("a.blasto"), "function main(): void{}").unwrap();
     assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
 }
 
 #[test]
-fn trim_can_still_name_a_declared_helper() {
+fn declared_helper_takes_precedence_over_a_typo_suggestion() {
     let work = Work::new();
     fs::write(
         work.0.join("a.blasto"),
-        r#"fn menu.trim() -> str { "Tea" } fn main(){print(menu.trim())}"#,
+        r#"function menu.strip(): string { return "Tea"; } function main(): void{console.log(menu.strip());}"#,
     )
     .unwrap();
     assert_eq!(work.ok(&["check", "a.blasto", "--json"]), "{\"ok\":true}\n");
@@ -797,12 +888,12 @@ fn trim_can_still_name_a_declared_helper() {
 fn unrelated_errors_do_not_get_recovery_hints() {
     let work = Work::new();
     for source in [
-        "test 1 => 2 fn main(){}",
-        "test 1 fn main(){}",
-        "fn main(){let a=3.14;}",
-        "fn main(){print(1) printer(2)}",
-        "fn main(){print(?body_extra)}",
-        "fn main(){print(256)} fn f()->u8 {256}",
+        "test(1 => 2); function main(): void{}",
+        "test 1 function main(): void{}",
+        "function main(): void{const a=3.14;}",
+        "function main(): void{console.log(1) printer(2)}",
+        "function main(): void{console.log(?body_extra);}",
+        "function main(): void{console.log(256);} function f(): u8 {return 256;}",
     ] {
         fs::write(work.0.join("bad.blasto"), source).unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
@@ -842,8 +933,12 @@ fn emits_source_and_assembly_without_overwriting_input() {
 fn overflow_and_narrowing_fail_even_in_release() {
     let work = Work::new();
     for program in [
-        "fn next(n:u8)->u8 {n+1} fn main(){ print(next(255)) }",
-        "fn main(){print(checked_u8(256))}",
+        "function next(n:u8): u8 {return n+1;} function main(): void{ console.log(next(255)); }",
+        "function main(): void{console.log(checked_u8(256));}",
+        "function advance(x: u8): u8 { let n = x; n++; return n; } function main(): void { console.log(advance(255)); }",
+        "function dropOne(x: u8): u8 { let n = x; --n; return n; } function main(): void { console.log(dropOne(0)); }",
+        "function double(x: u8): u8 { let n = x; n *= 2; return n; } function main(): void { console.log(double(128)); }",
+
     ] {
         fs::write(work.0.join("fail.blasto"), program).unwrap();
         work.ok(&["check", "fail.blasto"]);
@@ -856,20 +951,20 @@ fn overflow_and_narrowing_fail_even_in_release() {
 #[test]
 fn records_keep_fields_distinct_from_namespace_calls_and_loop_names() {
     let work = Work::new();
-    let source = r#"fn main() {
-    let tea = Product(price: 4, name: "Tea");
-    let pie = Product(name: "Pie", price: 5);
-    let menu = [tea, pie];
-    for tea in menu {
-        print(tea.name);
-        print(tea.price(tea.price))
+    let source = r#"function main(): void {
+    const tea: Product = { price: 4, name: "Tea" };
+    const pie: Product = { name: "Pie", price: 5 };
+    const menu = [tea, pie];
+    for (const tea of menu) {
+        console.log(tea.name);
+        console.log(tea.price(tea.price));
     }
-    let second = menu[1];
-    print(second.name);
-    print(tea.name)
+    const second = menu[1];
+    console.log(second.name);
+    console.log(tea.name);
 }
-fn tea.price(n: u32) -> u32 { n + 1 }
-record Product { name: str, price: u32 }"#;
+function tea.price(n: u32): u32 { return n + 1; }
+interface Product { name: string; price: u32; }"#;
     fs::write(work.0.join("menu.blasto"), source).unwrap();
     assert_eq!(work.ok(&["menu.blasto"]), "Tea\n5\nPie\n6\nPie\nTea\n");
 }
@@ -878,30 +973,30 @@ record Product { name: str, price: u32 }"#;
 fn pure_helpers_pass_records_by_value_and_report_calls() {
     let work = Work::new();
     let file = "menu.blasto";
-    let source = r#"fn menu.sale(item: Product) -> Product !pure {
-    Product(name: item.name, price: 3)
+    let source = r#"function menu.sale(item: Product): Product {
+    return { name: item.name, price: 3 };
 }
-@GET "/tea"
-fn tea(price: u8) -> u8 !pure {
-    let offer = menu.sale(Product(name: "Tea", price: price));
-    offer.price
+@GET("/tea")
+function tea(price: u8): u8 {
+    const offer = menu.sale({ name: "Tea", price: price });
+    return offer.price;
 }
-test tea(4) == 3
-fn main(name: str) {
-    let original = Product(name: name, price: 4);
-    print(json.encode(menu.sale(original)));
-    print(original.name);
-    print(original.price);
-    print(name)
+test(tea(4) === 3);
+function main(name: string): void {
+    const original: Product = { name: name, price: 4 };
+    console.log(JSON.stringify(menu.sale(original)));
+    console.log(original.name);
+    console.log(original.price);
+    console.log(name);
 }
-record Product { name: str, price: u8 }"#;
+interface Product { name: string; price: u8; }"#;
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(
         work.ok(&[file, "--", "Tea"]),
         "{\"name\":\"Tea\",\"price\":3}\nTea\n4\nTea\n"
     );
     let docs = work.ok(&["doc", file, "--json"]);
-    assert!(docs.contains("fn menu.sale(item: Product) -> Product !pure"));
+    assert!(docs.contains("function menu.sale(item: Product): Product"));
     let coverage = work.ok(&["test", file, "--coverage", "--json"]);
     assert!(coverage.contains(r#""calls":{"menu.sale":1,"tea":1}"#));
     let impact = work.ok(&["doc", file, "--affected", "menu.sale", "--json"]);
@@ -913,23 +1008,26 @@ record Product { name: str, price: u8 }"#;
 #[test]
 fn record_arguments_can_be_reused_returned_and_shadowed() {
     let work = Work::new();
-    let source = r#"record Product { name: str, price: u8 }
-fn main() {
-    let tea = Product(name: "Tea", price: 4);
-    let saved = menu.keep(tea);
-    print(menu.total(tea, tea));
-    print(menu.pair(saved));
-    print(saved.name);
-    print(tea.name)
+    let source = r#"interface Product { name: string; price: u8; }
+function main(): void {
+    const tea: Product = { name: "Tea", price: 4 };
+    const saved = menu.keep(tea);
+    console.log(menu.total(tea, tea));
+    console.log(menu.pair(saved));
+    console.log(saved.name);
+    console.log(tea.name);
 }
-fn menu.keep(item: Product) -> Product !pure { item }
-fn menu.pair(item: Product) -> u8 !pure {
-    let item = [item, menu.keep(item)];
-    menu.total(item[0], item[1])
+function menu.keep(item: Product): Product { return item; }
+function menu.pair(item: Product): u8 {
+    const pair = [item, menu.keep(item)];
+    return menu.total(pair[0], pair[1]);
 }
-fn menu.total(first: Product, second: Product) -> u8 !pure {
-    let first = first.price;
-    first + second.price
+function menu.total(first: Product, second: Product): u8 {
+    if (second.price > 0) {
+        const first = first.price;
+        return first + second.price;
+    }
+    return first.price;
 }"#;
     fs::write(work.0.join("tea.blasto"), source).unwrap();
     assert_eq!(work.ok(&["tea.blasto"]), "8\n8\nTea\nTea\n");
@@ -938,13 +1036,13 @@ fn menu.total(first: Product, second: Product) -> u8 !pure {
 #[test]
 fn check_rejects_a_different_record_with_the_same_fields_at_the_call() {
     let work = Work::new();
-    let source = r#"record Product { price: u8 }
-record Ticket { price: u8 }
-fn main() {
-    let ticket = Ticket(price: 4);
-    print(menu.price(ticket))
+    let source = r#"interface Product { price: u8; }
+interface Ticket { price: u8; }
+function main(): void {
+    const ticket: Ticket = { price: 4 };
+    console.log(menu.price(ticket));
 }
-fn menu.price(item: Product) -> u8 !pure { item.price }"#;
+function menu.price(item: Product): u8 { return item.price; }"#;
     fs::write(work.0.join("ticket.blasto"), source).unwrap();
     let result = work.output(&["check", "ticket.blasto", "--json"]);
     assert_eq!(result.status.code(), Some(1));
@@ -962,10 +1060,10 @@ fn menu.price(item: Product) -> u8 !pure { item.price }"#;
 fn record_signatures_stay_inside_the_program() {
     let work = Work::new();
     let file = "items.blasto";
-    let source = r#"record Item { price: u8 }
-fn make(price: u8) -> Item !pure { Item(price: price) }
-fn cost(item: Item) -> u8 !pure { item.price }
-fn main() { print(cost(make(4))) }"#;
+    let source = r#"interface Item { price: u8; }
+function make(price: u8): Item { return { price: price }; }
+function cost(item: Item): u8 { return item.price; }
+function main(): void { console.log(cost(make(4))); }"#;
     fs::write(work.0.join(file), source).unwrap();
     work.ok(&["check", file]);
     for helper in ["make", "cost"] {
@@ -1011,45 +1109,51 @@ fn records_require_complete_typed_fields_and_stay_immutable() {
     };
     // A missing declaration must fail in Blasto even if Rust knows the type.
     for helper in [
-        "fn price(item: String) -> u8 !pure { 4 }",
-        "fn tea() -> String !pure { \"Tea\" }",
+        "function price(item: String): u8 { return 4; }",
+        "function tea(): String { return \"Tea\"; }",
     ] {
-        fs::write(work.0.join(file), format!("{helper}\nfn main() {{}}")).unwrap();
+        fs::write(
+            work.0.join(file),
+            format!("{helper}\nfunction main(): void {{}}"),
+        )
+        .unwrap();
         let result = work.output(&["check", file, "--json"]);
         assert!(!result.status.success());
         assert!(String::from_utf8_lossy(&result.stdout).contains(r#""code":"parse""#));
     }
-    reject("record Item { price: u8 } fn main(item: Item) {}");
-    let declaration = "record Product { price: u32, sale: bool }";
+    reject("interface Item { price: u8; } function main(item: Item): void {}");
+    let declaration = "interface Product { price: u32; sale: boolean; }";
     for extra in [
-        "record item { price: u32 }",
-        "record Empty {}",
-        "record Item { price: u32, price: u32 }",
-        "record Product { price: u32 }",
-        "record Cart { item: Product }",
-        "fn price(item: Product) -> u32 { item.price }",
-        "fn tea() -> Product { Product(price: 4, sale: true) }",
-        "fn price(item: Product) -> u32 !pure { item.price = 3; item.price }",
-        "record Other { price: u32, sale: bool } fn copy(item: Other) -> Product !pure { item }",
-        r#"@GET "/price" fn price(item: Product) -> u32 !pure { item.price }"#,
-        r#"@GET "/tea" fn tea(n: u32) -> Product !pure { Product(price: n, sale: true) }"#,
+        "interface item { price: u32; }",
+        "interface Empty { }",
+        "interface Item { price: u32; price: u32; }",
+        "interface Product { price: u32; }",
+        "interface Cart { item: Product; }",
+        "function price(item: Product): u32 { return item.missing; }",
+        "function tea(): Product { return { price: 4, sale: 1 }; }",
+        "function price(item: Product): u32 { item.price = 3; return item.price; }",
+        "interface Other { price: u32; sale: boolean; } function copy(item: Other): Product { return item; }",
+        r#"@GET("/price") function price(item: Product): u32 { return item.price; }"#,
+        r#"@GET("/tea") function tea(n: u32): Product { return { price: n, sale: true }; }"#,
     ] {
-        reject(&format!("{declaration}\n{extra}\nfn main() {{}}"));
+        reject(&format!("{declaration}\n{extra}\nfunction main(): void {{}}"));
     }
     for statement in [
-        "let x = Product(4, true);",
-        "let x = Product(price: 4);",
-        "let x = Product(price: 4, sale: true, price: 3);",
-        "let x = Product(price: 4, sale: true, other: 3);",
-        "let x = Product(price: 4, sale: 1);",
-        "print(tea.cost)",
+        "const x = Product(4, true);",
+        "const x: Product = { price: 4 };",
+        "const x: Product = { price: 4, sale: true, price: 3 };",
+        "const x: Product = { price: 4, sale: true, other: 3 };",
+        "const x: Product = { price: 4, sale: 1 };",
+        "console.log(tea.cost);",
         "tea.price = 7;",
-        "let mut alias = tea;",
-        "let mixed = [tea, 4];",
-        "for item in [tea] {} print(item.price)",
+        "let alias = tea; alias.price = 7;",
+        "let alias = tea; alias = false;",
+        "tea = { price: 1, sale: false };",
+        "const mixed = [tea, 4];",
+        "for (const item of [tea]) {} console.log(item.price);",
     ] {
         reject(&format!(
-            "{declaration}\nfn main() {{ let tea = Product(price: 4, sale: true); {statement} }}"
+            "{declaration}\nfunction main(): void {{ const tea: Product = {{ price: 4, sale: true }}; {statement} }}"
         ));
     }
 }
@@ -1062,11 +1166,15 @@ fn record_declarations_and_fields_have_inclusive_limits() {
         let members = (0..fields)
             .map(|i| format!("f{i}: u8"))
             .collect::<Vec<_>>()
-            .join(", ");
+            .join("; ");
         let records = (0..count)
-            .map(|i| format!("record Item{i} {{ {members} }}\n"))
+            .map(|i| format!("interface Item{i} {{ {members}; }}\n"))
             .collect::<String>();
-        fs::write(work.0.join(file), format!("{records}fn main() {{}}")).unwrap();
+        fs::write(
+            work.0.join(file),
+            format!("{records}function main(): void {{}}"),
+        )
+        .unwrap();
         let result = work.output(&["check", file, "--json"]);
         assert_eq!(
             result.status.success(),
@@ -1088,11 +1196,11 @@ fn fixed_lists_support_checked_lookup_and_length() {
         "3 passed, 0 failed\n"
     );
 
-    let source = r#"fn main(i: u32) {
-        let values = [4, 5, 6];
-        let alias = values;
-        print(-alias[i] + values[len(values) - 1]);
-        print([true, false][i + 1])
+    let source = r#"function main(i: u32): void {
+        const values = [4, 5, 6];
+        const alias = values;
+        console.log(-alias[i] + values[values.length - 1]);
+        console.log([true, false][i + 1]);
     }"#;
     fs::write(&path, source).unwrap();
     assert_eq!(work.ok(&["run", file, "--", "0"]), "2\nfalse\n");
@@ -1103,7 +1211,7 @@ fn fixed_lists_support_checked_lookup_and_length() {
     // Existing helpers can still use this name.
     fs::write(
         &path,
-        "fn main() {print(len([7][0]))} fn len(n:u8)->u8 { n + 1 }",
+        "function main(): void {console.log(len([7][0]));} function len(n:u8): u8 { return n + 1; }",
     )
     .unwrap();
     assert_eq!(work.ok(&[file]), "8\n");
@@ -1113,17 +1221,17 @@ fn fixed_lists_support_checked_lookup_and_length() {
 fn fixed_lists_require_scalar_elements_and_u32_indices() {
     let work = Work::new();
     for statement in [
-        "let a = [true, 2];",
-        "let a = [u8(1), u32(1)];",
-        "let a = [1]; let b = [a, a];",
-        "print([1, 2][-1])",
-        "print([1, 2][u8(1)])",
-        "print(1[0])",
-        "print(len(1))",
+        "const a = [true, 2];",
+        "const a = [u8(1), u32(1)];",
+        "const a = [1]; const b = [a, a];",
+        "console.log([1, 2][-1]);",
+        "console.log([1, 2][u8(1)]);",
+        "console.log(1[0]);",
+        "console.log(1.length);",
     ] {
         fs::write(
             work.0.join("bad.blasto"),
-            format!("fn main() {{\n{statement}\n}}"),
+            format!("function main(): void {{\n{statement}\n}}"),
         )
         .unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
@@ -1139,24 +1247,24 @@ fn fixed_lists_require_scalar_elements_and_u32_indices() {
 #[test]
 fn growable_lists_edit_one_duplicate_and_keep_readers_working() {
     let work = Work::new();
-    let source = r#"record Item { name: str, bought: bool }
-fn cart.push(n: u32) -> u32 { n + 1 }
-fn next(n: u32) -> u32 { cart.push(n) }
-fn main() {
-    let mut cart: [Item] = [];
-    print(json.encode(cart));
-    cart.push(Item(name: "Milk", bought: false));
+    let source = r#"interface Item { name: string; bought: boolean; }
+function cart.push(n: u32): u32 { return n + 1; }
+function next(n: u32): u32 { return cart.push(n); }
+function main(): void {
+    let cart: Item[] = [];
+    console.log(JSON.stringify(cart));
+    cart.push({ name: "Milk", bought: false });
     cart.push(cart[0]);
-    cart.set(next(0), Item(name: "Milk", bought: true));
-    let view = cart;
-    for item in view { print(item.bought) }
+    cart.set(next(0), { name: "Milk", bought: true });
+    const view = cart;
+    for (const item of view) { console.log(item.bought); }
     cart.remove(0);
-    print(json.encode(cart));
-    let mut names: [str] = [];
-    for item in cart { names.push(item.name); }
+    console.log(JSON.stringify(cart));
+    let names: string[] = [];
+    for (const item of cart) { names.push(item.name); }
     names.push("A&B");
-    print(text.join(names));
-    print(html.template("{% for name in names %}<p>{{ name }}</p>{% endfor %}"))
+    console.log(names.join(""));
+    console.log(html.template("{% for name in names %}<p>{{ name }}</p>{% endfor %}"));
 }"#;
     fs::write(work.0.join("cart.blasto"), source).unwrap();
     assert_eq!(
@@ -1169,17 +1277,17 @@ fn main() {
 fn decoded_lists_keep_integer_precision_and_accept_later_record_declarations() {
     let work = Work::new();
     let file = "reload.blasto";
-    let source = r#"fn main(saved: str, rows: str) {
-    let mut counts: [u32] = json.decode(text.trim(saved));
+    let source = r#"function main(saved: string, rows: string): void {
+    let counts: u32[] = JSON.parse(saved.trim());
     counts.push(4);
     counts.remove(0);
-    let mut stock: [Stock] = json.decode(rows);
+    let stock: Stock[] = JSON.parse(rows);
     stock.push(stock[0]);
     stock.remove(0);
-    print(json.encode(counts));
-    print(json.encode(stock))
+    console.log(JSON.stringify(counts));
+    console.log(JSON.stringify(stock));
 }
-record Stock { change: i64, total: u64 }"#;
+interface Stock { change: i64; total: u64; }"#;
     fs::write(work.0.join(file), source).unwrap();
     let limits = r#"[{"change":-9223372036854775808,"total":18446744073709551615}]"#;
     assert_eq!(
@@ -1200,19 +1308,19 @@ record Stock { change: i64, total: u64 }"#;
 fn if_let_uses_the_whole_list_or_the_fallback() {
     let work = Work::new();
     let file = "count.blasto";
-    let source = r#"fn count(saved: str) -> u32 !pure {
-    if let items: [str] = json.decode(saved) { len(items) } else { 0 }
+    let source = r#"function count(saved: string): u32 {
+    if (const items: string[] = JSON.parse(saved)) { return items.length; } else { return 0; }
 }
-test count("""["Tea","Milk"]""") == 2
-test count("""["Tea",false]""") == 0
-fn main(saved: str) {
-    let items = "Check the list.";
-    if let items: [str] = json.decode(saved) {
-        print(len(items))
+test(count(`["Tea","Milk"]`) === 2);
+test(count(`["Tea",false]`) === 0);
+function main(saved: string): void {
+    const items = "Check the list.";
+    if (const items: string[] = JSON.parse(saved)) {
+        console.log(items.length);
     } else {
-        print(items)
+        console.log(items);
     }
-    print(count(saved))
+    console.log(count(saved));
 }"#;
     fs::write(work.0.join(file), source).unwrap();
     work.ok(&["test", file]);
@@ -1226,27 +1334,27 @@ fn main(saved: str) {
 #[test]
 fn if_let_looks_up_fixed_items_and_keeps_a_record_after_removal() {
     let work = Work::new();
-    let source = r#"record Item { name: str }
-fn pick(index: u32) -> str !pure {
-    let names = ["Tea", "Milk"];
-    let view = names;
-    if let name = view[index] { name } else { "Missing" }
+    let source = r#"interface Item { name: string; }
+function pick(index: u32): string {
+    const names = ["Tea", "Milk"];
+    const view = names;
+    if (const name = view[index]) { return name; } else { return "Missing"; }
 }
-test pick(0) == "Tea"
-test pick(2) == "Missing"
-fn main() {
-    let mut cart: [Item] = [];
-    cart.push(Item(name: pick(1)));
-    let view = cart;
-    let item = "Empty";
-    if let item = view[0] {
+test(pick(0) === "Tea");
+test(pick(2) === "Missing");
+function main(): void {
+    let cart: Item[] = [];
+    cart.push({ name: pick(1) });
+    const view = cart;
+    const item = "Empty";
+    if (const item = view[0]) {
         cart.remove(0);
-        print(item.name)
+        console.log(item.name);
     } else {
         fail("Expected milk.");
     }
-    if let item = cart[0] { print(item.name) } else { print(item) }
-    print(item)
+    if (const item = cart[0]) { console.log(item.name); } else { console.log(item); }
+    console.log(item);
 }"#;
     fs::write(work.0.join("pick.blasto"), source).unwrap();
     work.ok(&["test", "pick.blasto"]);
@@ -1256,45 +1364,45 @@ fn main() {
 #[test]
 fn decimal_text_conversions_handle_owned_and_borrowed_values() {
     let work = Work::new();
-    let source = r#"fn small(text: str) -> i16 !pure {
-    if let n = checked_u8(text) { i16(n) } else { -1 }
+    let source = r#"function small(text: string): i16 {
+    if (const n = checked_u8(text)) { return i16(n); } else { return -1; }
 }
-fn main() {
-    print(small("025"));
-    print(small("255"));
-    print(small("256"));
-    print(small(""));
-    print(small("+2"));
-    print(small("-0"));
-    print(small(" 2"));
-    print(small("2 "));
-    print(small("3.0"));
-    print(small("0x10"));
-    print(small("1_000"));
-    print(small("９"));
-    print(small("9\n"));
-    print(i8("-128"));
-    print(i64("-9223372036854775808"));
-    print(u64("18446744073709551615"));
-    print(u32(true));
-    print(checked_i8(false))
+function main(): void {
+    console.log(small("025"));
+    console.log(small("255"));
+    console.log(small("256"));
+    console.log(small(""));
+    console.log(small("+2"));
+    console.log(small("-0"));
+    console.log(small(" 2"));
+    console.log(small("2 "));
+    console.log(small("3.0"));
+    console.log(small("0x10"));
+    console.log(small("1_000"));
+    console.log(small("９"));
+    console.log(small("9\n"));
+    console.log(i8("-128"));
+    console.log(i64("-9223372036854775808"));
+    console.log(u64("18446744073709551615"));
+    console.log(u32(true));
+    console.log(checked_i8(false));
 }"#;
     fs::write(work.0.join("counts.blasto"), source).unwrap();
     assert_eq!(
         work.ok(&["run", "counts.blasto", "--release"]),
         "25\n255\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-1\n-128\n-9223372036854775808\n18446744073709551615\n1\n0\n"
     );
-    let source = r#"fn sum(input: str) -> i32 !pure {
-    let mut parts: [str] = text.split(input, ",");
-    let mut total = 0;
-    for part in parts {
-        if let n = i32(text.trim(part)) { total = total + n; } else {}
+    let source = r#"function sum(input: string): i32 {
+    let parts: string[] = input.split(",");
+    let total = 0;
+    for (const part of parts) {
+        if (const n = i32(part.trim())) { total = total + n; } else {}
     }
-    total
+    return total;
 }
-test sum("5, -3, 2") == 4
-test sum("5, , invalid, 2147483648") == 5
-fn main() { print(sum("1,2")) }"#;
+test(sum("5, -3, 2") === 4);
+test(sum("5, , invalid, 2147483648") === 5);
+function main(): void { console.log(sum("1,2")); }"#;
     fs::write(work.0.join("sum.blasto"), source).unwrap();
     work.ok(&["test", "sum.blasto"]);
     assert_eq!(work.ok(&["sum.blasto"]), "3\n");
@@ -1303,10 +1411,10 @@ fn main() { print(sum("1,2")) }"#;
 #[test]
 fn invalid_decimal_text_is_private_and_not_available_to_replacement_expressions() {
     let work = Work::new();
-    let original = "fn seats(text: str) -> u8 !pure { 1 } fn main() { print(seats(\"2\")) }";
+    let original = "function seats(text: string): u8 { return 1; } function main(): void { console.log(seats(\"2\")); }";
     fs::write(work.0.join("before.blasto"), original).unwrap();
     for value in ["u8(text)", "checked_u8(\"2\")"] {
-        let source = original.replace("{ 1 }", &format!("{{ {value} }}"));
+        let source = original.replace("return 1;", &format!("return {value};"));
         fs::write(work.0.join("after.blasto"), source).unwrap();
         work.ok(&["check", "after.blasto"]);
         work.ok(&["diff", "before.blasto", "after.blasto"]);
@@ -1319,7 +1427,7 @@ fn invalid_decimal_text_is_private_and_not_available_to_replacement_expressions(
         ]);
         assert!(!diff.status.success());
     }
-    let source = "fn main(input: str) { print(u32(input)) }";
+    let source = "function main(input: string): void { console.log(u32(input)); }";
     fs::write(work.0.join("parse.blasto"), source).unwrap();
     for bad in ["private-order", "-1", "4294967296"] {
         let run = work.output(&["run", "parse.blasto", "--release", "--", bad]);
@@ -1337,21 +1445,21 @@ fn invalid_decimal_text_is_private_and_not_available_to_replacement_expressions(
 #[test]
 fn if_let_conversions_do_not_truncate_numbers_in_release() {
     let work = Work::new();
-    let source = r#"fn seats(n: i64) -> u8 !pure {
-    if let count = u8(n) { count } else { 0 }
+    let source = r#"function seats(n: i64): u8 {
+    if (const count = u8(n)) { return count; } else { return 0; }
 }
-fn main() {
-    print(seats(-1));
-    print(seats(255));
-    print(seats(257));
-    if let count = checked_u32(4294967295) {
-        print(count)
+function main(): void {
+    console.log(seats(-1));
+    console.log(seats(255));
+    console.log(seats(257));
+    if (const count = checked_u32(4294967295)) {
+        console.log(count);
     } else {
         fail("Expected the largest u32.");
     }
-    if let count = u32((4294967296)) { print(count) } else { print("Too many") }
-    print(u32((4294967295)));
-    if let n = i64((-(9223372036854775808))) { print(n) } else { fail("Expected the smallest i64."); }
+    if (const count = u32((4294967296))) { console.log(count); } else { console.log("Too many"); }
+    console.log(u32((4294967295)));
+    if (const n = i64((-(9223372036854775808)))) { console.log(n); } else { fail("Expected the smallest i64."); }
 }"#;
     fs::write(work.0.join("seats.blasto"), source).unwrap();
     assert_eq!(
@@ -1361,24 +1469,24 @@ fn main() {
 }
 
 #[test]
-fn if_let_inferred_values_are_immutable_and_local_to_success() {
+fn guarded_reads_respect_binding_types_const_and_scope() {
     let work = Work::new();
     for statement in [
-        "if let mut x = names[0] {} else {}",
-        "if let mut x = u8(n) {} else {}",
-        "if let x = names[0] {}",
-        "if let x = u8(n) {} else if false {}",
-        "if let x = names[0] { x = 3; } else {}",
-        "if let x = u8(n) { x = 3; } else {}",
-        "if let x = names[0] {} else { print(x) }",
-        "if let x = u8(n) {} else {} print(x)",
-        "if let x = names[u8(0)] {} else {}",
-        "if let x = n[0] {} else {}",
-        "if let x = u8(names) {} else {}",
-        "if let x = n {} else {}",
-        "if let x = lookup() {} else {}",
+        "if (let x = names[0]) { x = false; } else {}",
+        "if (let x = u8(n)) { x = false; } else {}",
+        "if (const x = names[0]) {}",
+        "if (const x = u8(n)) {} else if (false) {}",
+        "if (const x = names[0]) { x = 3; } else {}",
+        "if (const x = u8(n)) { x = 3; } else {}",
+        "if (const x = names[0]) {} else { console.log(x); }",
+        "if (const x = u8(n)) {} else {} console.log(x);",
+        "if (const x = names[u8(0)]) {} else {}",
+        "if (const x = n[0]) {} else {}",
+        "if (const x = u8(names)) {} else {}",
+        "if (const x = n) {} else {}",
+        "if (const x = lookup()) {} else {}",
     ] {
-        let source = format!("fn main(n: u32) {{ let names = [1, 2]; {statement} }}");
+        let source = format!("function main(n: u32): void {{ const names = [1, 2]; {statement} }}");
         fs::write(work.0.join("bad.blasto"), source).unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
         assert!(!result.status.success(), "{statement}");
@@ -1386,30 +1494,31 @@ fn if_let_inferred_values_are_immutable_and_local_to_success() {
 }
 
 #[test]
-fn if_let_checks_both_branches_and_restricts_fail_to_main() {
+fn guarded_reads_check_both_branches_and_restrict_fail_to_void() {
     let work = Work::new();
     let file = "bad.blasto";
     for statement in [
-        "if let cart = json.decode(s) {} else {}",
-        "if let cart: [str] = [] {} else {}",
-        "if let cart: [str] = json.decode(s) {}",
-        "if let cart: [str] = json.decode(s) {} else if false {}",
-        "if false {} else if let cart: [str] = json.decode(s) {} else if true {}",
+        "if (const cart = JSON.parse(s)) {} else {}",
+        "if (const cart: string[] = []) {} else {}",
+        "if (const cart: string[] = JSON.parse(s)) {}",
+        "if (const cart: string[] = JSON.parse(s)) {} else if (false) {}",
+        "if (false) {} else if (const cart: string[] = JSON.parse(s)) {} else if (true) {}",
         r#"fail("");"#,
         r#"fail("first\nsecond");"#,
-        "if let cart: [str] = json.decode(s) {} else { print(len(cart)) }",
-        "if let cart: [str] = json.decode(s) {} else {} print(len(cart))",
-        "if let cart: [str] = json.decode(s) { cart.push(s); } else {}",
+        "if (const cart: string[] = JSON.parse(s)) {} else { console.log(cart.length); }",
+        "if (const cart: string[] = JSON.parse(s)) {} else {} console.log(cart.length);",
+        "if (const cart: string[] = JSON.parse(s)) { cart.push(1); } else {}",
+        "if (const cart: string[] = JSON.parse(s)) { const other: string[] = []; cart = other; } else {}",
         "fail(s);",
     ] {
-        let source = format!("fn main(s: str) {{ {statement} }}");
+        let source = format!("function main(s: string): void {{ {statement} }}");
         fs::write(work.0.join(file), source).unwrap();
         assert!(
             !work.output(&["check", file]).status.success(),
             "{statement}"
         );
     }
-    let helper = r#"fn helper() -> u32 !pure { fail("No."); 0 } fn main() {}"#;
+    let helper = r#"function helper(): u32 { fail("No."); return 0; } function main(): void {}"#;
     fs::write(work.0.join(file), helper).unwrap();
     assert!(!work.output(&["check", file]).status.success());
 }
@@ -1417,16 +1526,16 @@ fn if_let_checks_both_branches_and_restricts_fail_to_main() {
 #[test]
 fn fail_reports_only_the_message_and_cancels_save_as() {
     let work = Work::new();
-    let source = r#"record Item { name: str }
-fn main(@stdin saved: str) {
-    if let mut cart: [Item] = json.decode(saved) {
-        if try cart.push(Item(name: "Milk")) {
-            print(json.encode(cart))
+    let source = r#"interface Item { name: string; }
+function main(@stdin saved: string): void {
+    if (let cart: Item[] = JSON.parse(saved)) {
+        if (cart.tryPush({ name: "Milk" })) {
+            console.log(JSON.stringify(cart));
         } else {
             fail("The cart is full.");
         }
     } else {
-        print("unfinished");
+        console.log("unfinished");
         fail("Check the list.");
     }
 }"#;
@@ -1478,14 +1587,14 @@ fn main(@stdin saved: str) {
 fn json_decode_requires_a_typed_list_and_one_string() {
     let work = Work::new();
     for statement in [
-        "let items = json.decode(saved);",
-        "print(json.decode(saved))",
-        "let mut items: [u32] = json.decode();",
-        "let mut items: [u32] = json.decode(saved, saved);",
-        "let mut items: [u32] = json.decode(false);",
-        "let mut items: [u32] = []; items.push(json.decode(saved));",
+        "const items = JSON.parse(saved);",
+        "console.log(JSON.parse(saved));",
+        "let items: u32[] = JSON.parse();",
+        "let items: u32[] = JSON.parse(saved, saved);",
+        "let items: u32[] = JSON.parse(false);",
+        "let items: u32[] = []; items.push(JSON.parse(saved));",
     ] {
-        let source = format!("fn main(saved: str) {{\n{statement}\n}}");
+        let source = format!("function main(saved: string): void {{\n{statement}\n}}");
         fs::write(work.0.join("bad.blasto"), source).unwrap();
         let out = work.output(&["check", "bad.blasto", "--json"]);
         let report = String::from_utf8(out.stdout).unwrap();
@@ -1502,7 +1611,7 @@ fn encoding_alone_does_not_include_the_json_reader() {
     let file = "write.blasto";
     fs::write(
         work.0.join(file),
-        "fn main() { let mut items: [str] = []; print(json.encode(items)) }",
+        "function main(): void { let items: string[] = []; console.log(JSON.stringify(items)); }",
     )
     .unwrap();
     work.ok(&["build", file, "--emit=rust", "-o", "write.rs"]);
@@ -1512,21 +1621,51 @@ fn encoding_alone_does_not_include_the_json_reader() {
 }
 
 #[test]
-fn list_names_can_match_loop_words() {
+fn list_names_can_start_with_loop_words() {
     let work = Work::new();
-    let source = r#"fn main() {
-    let mut while: [u32] = [];
-    let mut break: [u32] = [];
-    let mut continue: [u32] = [];
-    for i in 0..2 {
-        while.push(i);
-        break.push(while[i]);
-        continue.push(break[i]);
+    let source = r#"function main(): void {
+    let whileOpen: u32[] = [];
+    let breakItems: u32[] = [];
+    let continueItems: u32[] = [];
+    for (let i = 0; i < 2; i++) {
+        whileOpen.push(i);
+        breakItems.push(whileOpen[i]);
+        continueItems.push(breakItems[i]);
     }
-    print(continue[1])
+    console.log(continueItems[1]);
 }"#;
     fs::write(work.0.join("names.blasto"), source).unwrap();
     assert_eq!(work.ok(&["names.blasto"]), "1\n");
+}
+
+#[test]
+fn typed_arrays_own_copies_and_allow_checked_item_updates() {
+    let work = Work::new();
+    let source = r#"function main(saved: string): void {
+    const prices: u32[] = [3, 4];
+    const sale: u32[] = prices;
+    sale[0] = 2;
+    sale.push(1);
+    console.log(JSON.stringify(prices));
+    console.log(JSON.stringify(sale));
+
+    let points = [5, 6];
+    if (let x = points[0]) {
+        x += 2;
+        points[0] = x;
+    } else { fail("Missing score."); }
+    console.log(JSON.stringify(points));
+
+    if (const orders: u32[] = JSON.parse(saved)) {
+        orders.push(3);
+        console.log(JSON.stringify(orders));
+    } else { fail("Invalid orders."); }
+}"#;
+    fs::write(work.0.join("orders.blasto"), source).unwrap();
+    assert_eq!(
+        work.ok(&["orders.blasto", "--", "[1,2]"]),
+        "[3,4]\n[2,4,1]\n[7,6]\n[1,2,3]\n"
+    );
 }
 
 #[test]
@@ -1535,25 +1674,27 @@ fn growable_lists_reject_invalid_writes_and_live_aliases() {
     let file = "bad.blasto";
     for statement in [
         "cart.push(false);",
-        "if try cart.push(false) {} else {}",
-        "if try cart.remove(u8(0)) {} else {}",
-        "let fixed = [1]; if try fixed.set(0, 2) {} else {}",
-        "let view = cart; if try view.remove(0) {} else {}",
-        "let view = cart; if try cart.set(0, 2) {} else {} print(view[0])",
-        "for item in cart { if try cart.push(item) {} else {} }",
+        "if (cart.tryPush(false)) {} else {}",
+        "if (cart.tryRemove(u8(0))) {} else {}",
+        "const fixed = [1]; if (fixed.trySet(0, 2)) {} else {}",
+        "const view = cart; if (view.tryRemove(0)) {} else {}",
+        "const view = cart; if (cart.trySet(0, 2)) {} else {} console.log(view[0]);",
+        "for (const item of cart) { if (cart.tryPush(item)) {} else {} }",
         "cart.set(0, u32(2));",
         "cart.remove(u8(0));",
         "cart.set(0);",
         "cart.remove(0, 1);",
-        "cart[0] = 2;",
-        "let fixed = [1]; fixed.push(2);",
-        "let view = cart; view.remove(0);",
-        "let view = cart; cart.set(0, 2); print(view[0])",
-        "for item in cart { cart.push(item); }",
-        "let mut nested: [[u8]] = [];",
-        "let mut unknown: [Missing] = [];",
+        "cart[0] = true;",
+        "const fixed = [1]; fixed.push(2);",
+        "const view = cart; view.remove(0);",
+        "const view = cart; cart.set(0, 2); console.log(view[0]);",
+        "for (const item of cart) { cart.push(item); }",
+        "const other: u8[] = []; const fixed: u8[] = []; fixed = other;",
+        "let nested: u8[][] = [];",
+        "let unknown: Missing[] = [];",
     ] {
-        let source = format!("fn main() {{ let mut cart: [u8] = []; cart.push(1); {statement} }}");
+        let source =
+            format!("function main(): void {{ let cart: u8[] = []; cart.push(1); {statement} }}");
         fs::write(work.0.join(file), source).unwrap();
         let result = work.output(&["check", file, "--json"]);
         assert!(
@@ -1569,36 +1710,36 @@ fn growable_lists_check_positions_count_and_utf8_bytes_in_release() {
     let work = Work::new();
     // Each half has 2^19 bytes. Two fit exactly. Replacing one with a
     // smaller item and removing that item must restore its entire allowance.
-    let source = r#"record Item { name: str, note: str }
-fn main(action: str) {
-    let mut counts: [u32] = [];
-    if action == "read" { print(counts[0]) }
-    if action == "set" { counts.set(0, 1); }
-    if action == "remove" { counts.remove(0); }
-    for i in 0..1024 { counts.push(i); }
+    let source = r#"interface Item { name: string; note: string; }
+function main(action: string): void {
+    let counts: u32[] = [];
+    if (action === "read") { console.log(counts[0]); }
+    if (action === "set") { counts.set(0, 1); }
+    if (action === "remove") { counts.remove(0); }
+    for (let i = 0; i < 1024; i++) { counts.push(i); }
     counts.remove(0);
     counts.push(1024);
-    if action == "extra" { counts.push(1025); }
+    if (action === "extra") { counts.push(1025); }
 
-    let mut block = "é";
-    for i in 0..18 { block = text.join([block, block]); }
-    let mut labels: [str] = [];
+    let block = "é";
+    for (let i = 0; i < 18; i++) { block = [block, block].join(""); }
+    let labels: string[] = [];
     labels.push(block);
     labels.push(block);
-    if action == "label" { labels.push("x"); }
-    let half = Item(name: block, note: "");
-    let small = Item(name: "", note: "x");
-    let mut cart: [Item] = [];
+    if (action === "label") { labels.push("x"); }
+    const half: Item = { name: block, note: "" };
+    const small: Item = { name: "", note: "x" };
+    let cart: Item[] = [];
     cart.push(half);
     cart.push(half);
     cart.set(0, half);
-    if action == "add" { cart.push(small); }
-    if action == "replace" { cart.set(1, Item(name: block, note: "x")); }
+    if (action === "add") { cart.push(small); }
+    if (action === "replace") { cart.set(1, { name: block, note: "x" }); }
     cart.set(1, small);
     cart.remove(1);
     cart.push(half);
-    print(len(counts));
-    print(len(cart))
+    console.log(counts.length);
+    console.log(cart.length);
 }"#;
     let exe = format!("limits{}", std::env::consts::EXE_SUFFIX);
     fs::write(work.0.join("limits.blasto"), source).unwrap();
@@ -1642,12 +1783,12 @@ fn main(action: str) {
 fn discount_agrees_with_independent_integer_reference() {
     let work = Work::new();
     let source = include_str!("../examples/discount.blasto");
-    let (header, _) = source.split_once("fn main()").unwrap();
-    let mut program = format!("{header}fn main() {{\n");
+    let (header, _) = source.split_once("function main(): void").unwrap();
+    let mut program = format!("{header}function main(): void {{\n");
     let mut expected = String::new();
     for cents in [0u64, 1, 99, 100, 101, u32::MAX as u64] {
         for pct in 0..=100 {
-            program.push_str(&format!("print(due({cents},{pct}));\n"));
+            program.push_str(&format!("console.log(due({cents},{pct}));\n"));
             let value = cents - (cents * pct).div_ceil(100);
             expected.push_str(&format!("{value}\n"));
         }
@@ -1722,27 +1863,31 @@ fn worker_doctor_reports_source_and_toolchain_problems_without_a_build() {
         );
         assert!(!work.0.join("target").exists());
     };
-    check("fn main() {}", "route", "no @GET routes");
-    check("import curl\nfn main() {}", "parse", "no package imports");
+    check("function main(): void {}", "route", "no @GET routes");
     check(
-        r#"@POST "/" fn hello() -> str !pure { "hi" } fn main() {}"#,
+        "import curl\nfunction main(): void {}",
+        "parse",
+        "no package imports",
+    );
+    check(
+        r#"@POST("/") function hello(): string { return "hi"; } function main(): void {}"#,
         "parse",
         "@GET",
     );
     check(
-        r#"@GET "/" fn a(n: str) -> str !pure { n } fn main() {}"#,
+        r#"@GET("/") function a(n: string): string { return n; } function main(): void {}"#,
         "parse",
         "query parameters",
     );
     check(
-        r#"@GET "/" fn a() -> bool !pure { true } fn main() {}"#,
+        r#"@GET("/") function a(): boolean { return true; } function main(): void {}"#,
         "parse",
         "handlers must return",
     );
     check(
-        r#"@GET "/" fn a() -> u8 { 1 } fn main() {}"#,
+        r#"@GET("/") function a(): void { console.log(1); } function main(): void {}"#,
         "parse",
-        "!pure",
+        "@GET",
     );
     let app = include_str!("../examples/web.blasto");
     check(app, "toolchain", "rustc");
@@ -1805,15 +1950,15 @@ fn accepts_only_blasto_and_protects_existing_sources() {
 fn qualified_helpers_keep_distinct_names_and_plain_route_wrappers() {
     let work = Work::new();
     let file = "names.blasto";
-    let program = r#"@GET "/count"
-fn count() -> u32 !pure { a_b.c() + a.b_c() + a_b_c() }
-fn main() {
-    print(count());
-    for i in a_b.c()..a.b_c() { print(i) }
+    let program = r#"@GET("/count")
+function count(): u32 { return a_b.c() + a.b_c() + a_b_c(); }
+function main(): void {
+    console.log(count());
+    for (let i = a_b.c(); i < a.b_c(); i++) { console.log(i); }
 }
-fn a_b.c() -> u32 { 1 }
-fn a.b_c() -> u32 { 3 }
-fn a_b_c() -> u32 { 4 }"#;
+function a_b.c(): u32 { return 1; }
+function a.b_c(): u32 { return 3; }
+function a_b_c(): u32 { return 4; }"#;
     fs::write(work.0.join(file), program).unwrap();
     assert_eq!(work.ok(&[file]), "8\n1\n2\n");
     let spec = work.ok(&["doc", file, "--openapi"]);
@@ -1826,21 +1971,25 @@ fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
     let work = Work::new();
     let file = "invalid.blasto";
     for source in [
-        "fn text.total() -> u8 { 1 }",
-        "fn html.total() -> u8 { 1 }",
-        "fn math.total() -> u8 { 1 }",
-        "fn json.total() -> u8 { 1 }",
-        "fn cart .total() -> u8 { 1 }",
-        "fn cart. total() -> u8 { 1 }",
-        "fn cart.order.total() -> u8 { 1 }",
-        "fn cart.total() -> u8 { 1 } fn cart.total() -> u8 { 2 }",
-        "fn cart.total() -> u8 { 1 } test cart .total() == 1",
-        "fn cart.total() -> u8 { 1 } test cart. total() == 1",
-        "fn cart.total() -> u8 { 1 } test cart.totl() == 1",
-        "fn cart.total() -> u8 { 1 } test total() == 1",
-        r#"@GET "/total" fn cart.total() -> u8 !pure { 1 }"#,
+        "function .total(): u8 { return 1; }",
+        "function html.total(): u8 { return 1; }",
+        "function Math.total(): u8 { return 1; }",
+        "function JSON.total(): u8 { return 1; }",
+        "function cart .total(): u8 { return 1; }",
+        "function cart. total(): u8 { return 1; }",
+        "function cart.order.total(): u8 { return 1; }",
+        "function cart.total(): u8 { return 1; } function cart.total(): u8 { return 2; }",
+        "function cart.total(): u8 { return 1; } test(cart .total() === 1);",
+        "function cart.total(): u8 { return 1; } test(cart. total() === 1);",
+        "function cart.total(): u8 { return 1; } test(cart.totl() === 1);",
+        "function cart.total(): u8 { return 1; } test(total() === 1);",
+        r#"@GET("/total") function cart.total(): u8 { return 1; }"#,
     ] {
-        fs::write(work.0.join(file), format!("{source}\nfn main() {{}}")).unwrap();
+        fs::write(
+            work.0.join(file),
+            format!("{source}\nfunction main(): void {{}}"),
+        )
+        .unwrap();
         let result = work.output(&["check", file, "--json"]);
         if source.contains("cart.totl") {
             let report = String::from_utf8_lossy(&result.stdout);
@@ -1858,7 +2007,7 @@ fn qualified_helpers_require_one_contiguous_prefix_and_an_exact_match() {
 #[test]
 fn agent_guide_is_embedded_and_works_outside_a_project() {
     let work = Work::new();
-    let expected = include_str!("../benchmarks/open-model/contexts/short-v3.txt");
+    let expected = include_str!("../src/agent/short.txt");
     assert!(work.ok(&["--help"]).contains("blasto doc --agent [--json]"));
     let plain = Command::new(env!("CARGO_BIN_EXE_blasto"))
         .current_dir(&work.0)
@@ -1881,18 +2030,9 @@ fn agent_guide_is_embedded_and_works_outside_a_project() {
 fn focused_guides_are_available_offline_in_both_formats() {
     let work = Work::new();
     for (option, expected) in [
-        (
-            "--agent=text",
-            include_str!("../benchmarks/open-model/contexts/text-v2.txt"),
-        ),
-        (
-            "--agent=examples",
-            include_str!("../benchmarks/open-model/contexts/cards.txt"),
-        ),
-        (
-            "--agent=read",
-            include_str!("../benchmarks/open-model/contexts/reading.txt"),
-        ),
+        ("--agent=text", include_str!("../src/agent/text.txt")),
+        ("--agent=examples", include_str!("../src/agent/cards.txt")),
+        ("--agent=read", include_str!("../src/agent/reading.txt")),
     ] {
         for json in [false, true] {
             let mut cmd = Command::new(env!("CARGO_BIN_EXE_blasto"));
@@ -1953,14 +2093,14 @@ fn doc_reads_the_default_file_without_running_the_program_or_tests() {
     fs::create_dir(&src).unwrap();
     let input = concat!(
         "/// Number of seats per table.\n",
-        "fn seats(n:u16)->u32 !pure { u32(n) * 4 }\n",
-        "test seats(2) == 0\n",
-        "fn main() { print(\"private implementation\") }\n"
+        "function seats(n:u16): u32 { return u32(n) * 4; }\n",
+        "test(seats(2) === 0);\n",
+        "function main(): void { console.log(\"private implementation\"); }\n"
     );
     fs::write(src.join("main.blasto"), input).unwrap();
     let markdown = work.ok(&["doc"]);
     assert!(markdown.starts_with("# Blasto API\n"));
-    assert!(markdown.contains("`fn seats(n: u16) -> u32 !pure`"));
+    assert!(markdown.contains("`function seats(n: u16): u32`"));
     assert!(markdown.contains("Number of seats per table."));
     assert!(!markdown.contains("private implementation"));
     let json = work.ok(&["doc", "src/main.blasto", "--json"]);
@@ -1968,8 +2108,8 @@ fn doc_reads_the_default_file_without_running_the_program_or_tests() {
         json.trim(),
         concat!(
             r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
-            r#"{"name":"seats","signature":"fn seats(n: u16) -> u32 !pure","line":2,"description":"Number of seats per table.","pure":true},"#,
-            r#"{"name":"main","signature":"fn main()","line":4,"description":"","pure":false}]}"#
+            r#"{"name":"seats","signature":"function seats(n: u16): u32","line":2,"description":"Number of seats per table.","pure":true},"#,
+            r#"{"name":"main","signature":"function main(): void","line":4,"description":"","pure":false}]}"#
         )
     );
     assert_eq!(fs::read_to_string(src.join("main.blasto")).unwrap(), input);
@@ -1981,29 +2121,30 @@ fn doc_examples_run_only_on_request_and_point_to_their_comments() {
     let work = Work::new();
     let file = "examples.blasto";
     let source = r#"/// Each guest needs a seat.
-/// test seats(3, 1) == 4
-  /// test seats(1, 0) == 7
-fn seats(guests: u8, staff: u8) -> u8 { guests + staff }
-/// test greeting() == "Hello"
-@GET "/"
-fn greeting() -> str !pure { "Hello" }
-test seats(2, 1) == 3
-fn main() { print("main") }
+/// test(seats(3, 1) === 4);<spaces>
+  /// test(seats(1, 0) === 7);<spaces>
+function seats(guests: u8, staff: u8): u8 { return guests + staff; }
+/// test(greeting() === "Hello");
+@GET("/")
+function greeting(): string { return "Hello"; }
+test(seats(2, 1) === true ? 3 : 0);
+function main(): void { console.log("main"); }
 "#
+    .replace("<spaces>", " \t ")
     .replace('\n', "\r\n");
     fs::write(work.0.join(file), &source).unwrap();
     assert_eq!(work.ok(&["run", file]), "main\n");
     assert_eq!(work.ok(&["test", file]), "1 passed, 0 failed\n");
-    assert!(work.ok(&["doc", file]).contains("test seats(1, 0) == 7"));
+    assert!(work.ok(&["doc", file]).contains("test(seats(1, 0) === 7);"));
     let failed = work.output(&["test", file, "--doc", "--json"]);
     assert!(!failed.status.success() && failed.stderr.is_empty());
     assert_eq!(
         String::from_utf8(failed.stdout).unwrap().trim(),
         r#"{"schema":1,"ok":false,"tests":3,"failures":[{"line":3,"expr":"seats(1, 0)","got":"1","want":"7"}]}"#
     );
-    fs::write(work.0.join(file), source.replace("== 7", "== 1")).unwrap();
+    fs::write(work.0.join(file), source.replace("=== 7", "=== 1")).unwrap();
     assert_eq!(work.ok(&["test", file, "--doc"]), "3 passed, 0 failed\n");
-    fs::write(work.0.join(file), source.replace("== 7", "== true")).unwrap();
+    fs::write(work.0.join(file), source.replace("=== 7", "=== true")).unwrap();
     let bad = work.output(&["test", file, "--doc", "--json"]);
     assert!(!bad.status.success());
     assert!(String::from_utf8_lossy(&bad.stdout)
@@ -2016,7 +2157,7 @@ fn doc_tests_require_explicit_local_opt_in() {
     let file = "sample.blasto";
     fs::write(
         work.0.join(file),
-        "/// test f() == 1\n\nfn f()->u8 {1}\nfn main(){} test f() == 1",
+        "/// test(f() === 1);\n\nfunction f(): u8 {return 1;}\nfunction main(): void{} test(f() === 1);",
     )
     .unwrap();
     let missing = work.output(&["test", file, "--doc", "--json"]);
@@ -2039,9 +2180,9 @@ fn doc_tests_require_explicit_local_opt_in() {
 fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
     let work = Work::new();
     for snippet in [
-        "fn main(",
-        "fn main(){print(x)}",
-        "fn main(){} test 1 == \"a\"",
+        "function main(",
+        "function main(): void{console.log(x);}",
+        "function main(): void{} test(1 === \"a\");",
     ] {
         fs::write(work.0.join("invalid.blasto"), snippet).unwrap();
         let result = work.output(&["doc", "invalid.blasto", "--json"]);
@@ -2064,9 +2205,9 @@ fn openapi_checks_the_program_without_running_it_or_exporting_private_functions(
     fs::write(
         src.join("main.blasto"),
         concat!(
-            "/// Private details\nfn private()->u8 { 1 }\n",
-            "@GET \"/seats\" (extra <= 0)\nfn seats(extra:u8)->u8 !pure { extra }\n",
-            "test seats(0) == 1\nfn main() { print(\"private output\") }"
+            "/// Private details\nfunction private(): u8 { return 1; }\n",
+            "@GET(\"/seats\", \"count\", extra <= 0)\nfunction seats(extra:u8): u8 { return extra; }\n",
+            "test(seats(0) === 1);\nfunction main(): void { console.log(\"private output\"); }"
         ),
     )
     .unwrap();
@@ -2083,20 +2224,23 @@ fn openapi_refuses_unsupported_handlers_and_conflicting_options() {
     let work = Work::new();
     for (source, expected) in [
         ("", "no @GET routes"),
-        (r#"@POST "/" fn hello()->u8 !pure { 1 }"#, "@GET"),
+        (r#"@POST("/") function hello(): u8 { return 1; }"#, "@GET"),
         (
-            r#"@GET "/" fn f(n:u64)->u8 !pure { 1 }"#,
+            r#"@GET("/") function f(n:u64): u8 { return 1; }"#,
             "GET query parameters",
         ),
         (
-            r#"@GET "/" fn f()->u64 !pure { 1 }"#,
+            r#"@GET("/") function f(): u64 { return 1; }"#,
             "GET handlers must return",
         ),
-        (r#"@GET "/" fn f()->u8 !pure { "bad" }"#, "mismatched types"),
+        (
+            r#"@GET("/") function f(): u8 { return "bad"; }"#,
+            "mismatched types",
+        ),
     ] {
         fs::write(
             work.0.join("web.blasto"),
-            format!("{source}\nfn main() {{}}"),
+            format!("{source}\nfunction main(): void {{}}"),
         )
         .unwrap();
         let out = work.output(&["doc", "web.blasto", "--openapi"]);
@@ -2120,16 +2264,16 @@ fn affected_traces_both_test_sides_nested_calls_and_cycles_in_file_order() {
     fs::write(
         work.0.join("calls.blasto"),
         concat!(
-            "test 0 == show(1)\n",
-            "fn show(n:u8)->u8 { let v = u8(count(n)); v }\n",
-            "fn other(seats:u8)->u8 { seats } // seats(1)\n",
-            "test other(2) == 2\n",
-            "fn seats(n:u8)->u8 { if n == 0 { 0 } else { count(n-1) } }\n",
-            "fn count(n:u8)->u8 { if n == 0 { 0 } else { seats(n-1) } }\n",
-            "fn main() { print(show(3)); print(show(4)) }\n",
-            "test seats(3) == count(1); test 1 == seats(0)\n",
-            "test if false { show(9) } else { 1 } == 1\n",
-            "test \"seats(1)\" == \"seats(1)\"\n",
+            "test(0 === show(1));\n",
+            "function show(n:u8): u8 { const v = u8(count(n)); return v; }\n",
+            "function other(seats:u8): u8 { return seats; } // seats(1)\n",
+            "test(other(2) === 2);\n",
+            "function seats(n:u8): u8 { return n === 0 ? 0 : count(n-1); }\n",
+            "function count(n:u8): u8 { return n === 0 ? 0 : seats(n-1); }\n",
+            "function main(): void { console.log(show(3)); console.log(show(4)); }\n",
+            "test(seats(3) === count(1)); test(1 === seats(0));\n",
+            "test((false ? show(9) : 1) === 1);\n",
+            "test(\"seats(1)\" === \"seats(1)\");\n",
         ),
     )
     .unwrap();
@@ -2156,16 +2300,16 @@ fn affected_lists_each_reachable_route_once_including_the_selected_handler() {
     fs::write(
         work.0.join("cart.blasto"),
         concat!(
-            "@GET \"/cart\"\n",
-            "fn cart(n:u8)->u8 !pure { pair(n) }\n",
-            "fn pair(n:u8)->u8 { price(n) + price(n) }\n",
-            "@GET \"/sale\"\n",
-            "fn sale(n:u8)->u8 !pure { pair(n) + price(n) }\n",
-            "@GET \"/other\"\n",
-            "fn other(n:u8)->u8 !pure { n }\n",
-            "fn price(n:u8)->u8 { n }\n",
-            "test sale(123) == 234\n",
-            "fn main() { print(\"do not run\") }\n",
+            "@GET(\"/cart\")\n",
+            "function cart(n:u8): u8 { return pair(n); }\n",
+            "function pair(n:u8): u8 { return price(n) + price(n); }\n",
+            "@GET(\"/sale\")\n",
+            "function sale(n:u8): u8 { return pair(n) + price(n); }\n",
+            "@GET(\"/other\")\n",
+            "function other(n:u8): u8 { return n; }\n",
+            "function price(n:u8): u8 { return n; }\n",
+            "test(sale(123) === 234);\n",
+            "function main(): void { console.log(\"do not run\"); }\n",
         ),
     )
     .unwrap();
@@ -2194,7 +2338,7 @@ fn affected_distinguishes_unused_functions_from_invalid_input() {
     let file = work.0.join("src/main.blasto");
     fs::write(
         &file,
-        r#"fn unused()->u8 { 2 } fn main() { print("unused()") }"#,
+        r#"function unused(): u8 { return 2; } function main(): void { console.log("unused()"); }"#,
     )
     .unwrap();
     let report = work.ok(&["doc", "--json", "--affected", "unused"]);
@@ -2226,7 +2370,11 @@ fn affected_distinguishes_unused_functions_from_invalid_input() {
         .output(&["doc", "--openapi", "--affected", "unused"])
         .status
         .success());
-    fs::write(file, "fn unused()->u8 { true } fn main() {}").unwrap();
+    fs::write(
+        file,
+        "function unused(): u8 { return true; } function main(): void {}",
+    )
+    .unwrap();
     let invalid = work.output(&["doc", "--affected", "unused", "--json"]);
     assert!(!invalid.status.success());
     assert_eq!(invalid.stdout, work.output(&["check", "--json"]).stdout);
@@ -2248,7 +2396,7 @@ fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
     );
     assert_eq!(work.ok(&["test", file]), "2 passed, 0 failed\n");
     let doc = work.ok(&["doc", file, "--json"]);
-    assert!(doc.contains("fn main(name: str, seats: u16, group: u16)"));
+    assert!(doc.contains("function main(name: string, seats: u16, group: u16): void"));
     for args in [
         vec![file],
         vec![file, "--", "Alex", "0"],
@@ -2268,16 +2416,18 @@ fn typed_main_accepts_unicode_and_rejects_invalid_arguments() {
 fn stdin_keeps_the_whole_stream_separate_from_arguments_and_tests() {
     let work = Work::new();
     let file = "list.blasto";
-    let source = r#"fn echo(s: str) -> str !pure { s }
-test echo("Tea") == "Tea"
-fn main(first:u8,@stdin saved:str,last:bool) {
-    print(first);
-    print(echo(saved));
-    print(last)
+    let source = r#"function echo(s: string): string { return s; }
+test(echo("Tea") === "Tea");
+function main(first:u8,@stdin saved:string,last:boolean): void {
+    console.log(first);
+    console.log(echo(saved));
+    console.log(last);
 }"#;
     fs::write(work.0.join(file), source).unwrap();
     let doc = work.ok(&["doc", file, "--json"]);
-    assert!(doc.contains(r#""signature":"fn main(first: u8, @stdin saved: str, last: bool)""#));
+    assert!(doc.contains(
+        r#""signature":"function main(first: u8, @stdin saved: string, last: boolean): void""#
+    ));
 
     let read = |cmd: &mut Command, bytes: &[u8]| {
         let input = work.0.join("input");
@@ -2364,15 +2514,15 @@ fn save_as_publishes_a_new_file_without_overwriting_input_or_source() {
 #[test]
 fn save_as_discards_partial_and_oversize_output() {
     let work = Work::new();
-    let source = r#"fn main(fail: bool) {
-    if fail {
-        print("unfinished");
-        let mut list: [str] = [];
-        print(list[0]);
+    let source = r#"function main(fail: boolean): void {
+    if (fail) {
+        console.log("unfinished");
+        let list: string[] = [];
+        console.log(list[0]);
     }
-    let mut block = "x";
-    for i in 0..20 { block = text.join([block, block]); }
-    print(block)
+    let block = "x";
+    for (let i = 0; i < 20; i++) { block = [block, block].join(""); }
+    console.log(block);
 }"#;
     // The final print adds a newline to exactly 1 MiB of text.
     fs::write(work.0.join("app.blasto"), source).unwrap();
@@ -2410,11 +2560,11 @@ fn stdin_is_only_for_one_string_in_main() {
     let work = Work::new();
     let file = "invalid.blasto";
     for source in [
-        "fn main(@stdin n: u8) {}",
-        "fn main(@stdinname: str) {}",
-        "fn main(@stdin a: str, @stdin b: str) {}",
-        "fn echo(@stdin s: str) -> str !pure { s } fn main() {}",
-        r#"@GET "/tea" fn tea(@stdin s: str) -> str !pure { s } fn main() {}"#,
+        "function main(@stdin n: u8): void {}",
+        "function main(@stdinname: string): void {}",
+        "function main(@stdin a: string, @stdin b: string): void {}",
+        "function echo(@stdin s: string): string { return s; } function main(): void {}",
+        r#"@GET("/tea") function tea(@stdin s: string): string { return s; } function main(): void {}"#,
     ] {
         fs::write(work.0.join(file), source).unwrap();
         assert!(!work.output(&["check", file]).status.success(), "{source}");
@@ -2428,12 +2578,12 @@ fn conditional_branches_evaluate_only_the_selected_result() {
     fs::write(
         work.0.join(file),
         r#"
-        fn choose(left: str, right: str, first: bool) -> str !pure {
-            if first { left } else { right }
+        function choose(left: string, right: string, first: boolean): string {
+            return first ? left : right;
         }
-        fn main(n: i32, first: bool) {
-            print(choose("yes", "no", first));
-            print(if n == 0 { 0 } else { 42 / n })
+        function main(n: i32, first: boolean): void {
+            console.log(choose("yes", "no", first));
+            console.log((n === 0 ? 0 : 42 / n));
         }"#,
     )
     .unwrap();
@@ -2443,7 +2593,7 @@ fn conditional_branches_evaluate_only_the_selected_result() {
         work.output(&[file, "--", "1", "True"]).status.code(),
         Some(2)
     );
-    fs::write(work.0.join(file), "fn main(x:u8,x:bool) {}").unwrap();
+    fs::write(work.0.join(file), "function main(x:u8,x:boolean): void {}").unwrap();
     assert!(!work.output(&["check", file]).status.success());
 }
 
@@ -2451,14 +2601,14 @@ fn conditional_branches_evaluate_only_the_selected_result() {
 fn blasto_templates_keep_markup_literal_and_escape_inserted_data() {
     let work = Work::new();
     let file = "home.blasto";
-    let source = r##"/// test heading("A&B") == "<h1>A&amp;B</h1>"
-fn heading(name: str) -> str { text.join(["<h1>", html.escape(name), "</h1>"]) }
-fn main(name: str) {
-    print("""<div class="menu">
-{hello} // literal</div>""");
-    print(heading(name));
-    print(json.encode([name, name]));
-    print(heading(name))
+    let source = r##"/// test(heading("A&B") === "<h1>A&amp;B</h1>");
+function heading(name: string): string { return ["<h1>", html.escape(name), "</h1>"].join(""); }
+function main(name: string): void {
+    console.log(`<div class="menu">
+{hello} // literal</div>`);
+    console.log(heading(name));
+    console.log(JSON.stringify([name, name]));
+    console.log(heading(name));
 }"##;
     fs::write(work.0.join(file), source.replace('\n', "\r\n")).unwrap();
     let page = work.ok(&["run", file, "--", "<Q&\"'>"]);
@@ -2470,13 +2620,17 @@ fn main(name: str) {
     assert!(page.contains(r#"["<Q&\"'>","<Q&\"'>"]"#));
     assert!(work.ok(&["test", file, "--doc"]).contains("1 passed"));
     for bad in [
-        r#"text.join([1,2])"#,
-        r#"json.encode(1,2)"#,
+        r#"[1,2].join("")"#,
+        r#"JSON.stringify(1,2)"#,
         r#"html.escape(3)"#,
-        r#"text.unknown("test")"#,
-        r#""""unclosed"#,
+        r#""test".unknown()"#,
+        "`unclosed",
     ] {
-        fs::write(work.0.join(file), format!("fn main() {{ print({bad}) }}")).unwrap();
+        fs::write(
+            work.0.join(file),
+            format!("function main(): void {{ console.log({bad}); }}"),
+        )
+        .unwrap();
         assert!(!work.output(&["check", file]).status.success(), "{bad}");
     }
 }
@@ -2485,12 +2639,12 @@ fn main(name: str) {
 fn html_templates_escape_values_and_render_only_the_selected_branch() {
     let work = Work::new();
     let file = "shops.blasto";
-    let source = r#"fn main(shop: str, open: bool) {
-        let shops = [shop, "{{ open }}"];
-        let count = len(shops);
-        print(html.template("<h1>{{ shop }}</h1>"));
-        print(html.template("""<p>{{ count }} / {{ open }}</p>
-{% if open %}<ul>{% for item in shops %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}Closed{% endif %}"""))
+    let source = r#"function main(shop: string, open: boolean): void {
+        const shops = [shop, "{{ open }}"];
+        const count = shops.length;
+        console.log(html.template("<h1>{{ shop }}</h1>"));
+        console.log(html.template(`<p>{{ count }} / {{ open }}</p>
+{% if open %}<ul>{% for item in shops %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}Closed{% endif %}`));
     }"#;
     fs::write(work.0.join(file), source.replace('\n', "\r\n")).unwrap();
     let escaped = "&lt;Q&amp;&quot;&#39;&gt;";
@@ -2513,10 +2667,10 @@ fn table_cells_escape_text_and_keep_headers_fixed() {
     let file = "menu.blasto";
     fs::write(
         work.0.join(file),
-        r#"fn main(item: str) {
-            print(html.template("""<table><caption>Menu</caption>
+        r#"function main(item: string): void {
+            console.log(html.template(`<table><caption>Menu</caption>
 <thead><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>
-<tbody><tr><th scope="row">{{ item }}</th><td>$2</td></tr></tbody></table>"""))
+<tbody><tr><th scope="row">{{ item }}</th><td>$2</td></tr></tbody></table>`));
         }"#,
     )
     .unwrap();
@@ -2537,23 +2691,23 @@ fn html_templates_reject_invalid_bindings_and_unsafe_contexts_at_check_time() {
         "shop",
         r#""{{ unknown }}""#,
         r#""{{ shops }}""#,
-        r#""{{ text.upper(shop) }}""#,
+        r#""{{ shop.toUpperCase() }}""#,
         r#""{% if shop %}Open{% endif %}""#,
         r#""{% for item in shop %}{{ item }}{% endfor %}""#,
         r#""{% for item in shops %}{{ item }}{% endfor %}{{ item }}""#,
         r#""{% if open %}Open{% endfor %}""#,
         r#""<p>{{ shop </p>""#,
-        r#""""<p class="{{ shop }}">Tea</p>""""#,
+        r#"`<p class="{{ shop }}">Tea</p>`"#,
         r#""<{{ shop }}>""#,
         r#""<script>{{ shop }}</script>""#,
         r#""<style>{{ shop }}</style>""#,
-        r#""""<th scope="{{ shop }}">Item</th>""""#,
+        r#"`<th scope="{{ shop }}">Item</th>`"#,
         r#""<tr><td>{{ shop }}</th></tr>""#,
         r#""<tr>{% if open %}<td>{{ shop }}{% endif %}</td></tr>""#,
         r#""<!-- {{ shop }} -->""#,
     ] {
         let source = format!(
-            "fn main(shop: str, open: bool) {{ let shops = [shop]; print(html.template({argument})) }}"
+            "function main(shop: string, open: boolean): void {{ const shops = [shop]; console.log(html.template({argument})); }}"
         );
         fs::write(work.0.join(file), source).unwrap();
         let result = work.output(&["check", file, "--json"]);
@@ -2570,30 +2724,30 @@ fn template_loops_borrow_items_and_obey_both_limits() {
     let work = Work::new();
     let file = "menu.blasto";
     let path = work.0.join(file);
-    let menu = r#"fn main() {
-        let flags = [true, false];
-        let item = "Outside";
-        print(html.template("{% for item in flags %}{% if item %}Yes{% else %}No{% endif %}{% endfor %} {{ item }}"))
+    let menu = r#"function main(): void {
+        const flags = [true, false];
+        const item = "Outside";
+        console.log(html.template("{% for item in flags %}{% if item %}Yes{% else %}No{% endif %}{% endfor %} {{ item }}"));
     }"#;
     fs::write(&path, menu).unwrap();
     assert_eq!(work.ok(&[file]), "YesNo Outside\n");
 
     for (body, error) in [
         (
-            r#"for n in 0..999999 {}
-            print(html.template("{% for item in flags %}Hi{% endfor %}"))"#,
+            r#"for (let n = 0; n < 999999; n++) {}
+            console.log(html.template("{% for item in flags %}Hi{% endfor %}"));"#,
             "loop limit exceeded",
         ),
         (
-            r#"let mut message = "&";
-            for n in 0..17 { message = text.join([message, message]); }
-            print(html.template("{% for item in flags %}{{ message }}{% endfor %}"))"#,
+            r#"let message = "&";
+            for (let n = 0; n < 17; n++) { message = [message, message].join(""); }
+            console.log(html.template("{% for item in flags %}{{ message }}{% endfor %}"));"#,
             "text result exceeds 1 MiB",
         ),
     ] {
         fs::write(
             &path,
-            format!("fn main() {{ let flags = [true, false]; {body} }}"),
+            format!("function main(): void {{ const flags = [true, false]; {body} }}"),
         )
         .unwrap();
         let result = work.output(&[file]);
@@ -2608,10 +2762,10 @@ fn blasto_stops_repeated_text_growth() {
     let work = Work::new();
     fs::write(
         work.0.join("grow.blasto"),
-        r#"fn main() {
-        let mut word = "a";
-        for i in 0..30 { word = text.join([word,word]); }
-        print(text.bytes(word))
+        r#"function main(): void {
+        let word = "a";
+        for (let i = 0; i < 30; i++) { word = [word,word].join(""); }
+        console.log(word.bytes());
     }"#,
     )
     .unwrap();
@@ -2628,10 +2782,10 @@ fn importer_writes_a_checked_program_and_leaves_the_input_unchanged() {
     fs::write(&path, php).unwrap();
     let result = work.ok(&["import", "php", "price.php"]);
     assert_eq!(fs::read_to_string(&path).unwrap(), php);
-    assert!(result.contains("fn due(cents: i64, pct: i64) -> i64 !pure"));
+    assert!(result.contains("function due(cents: i64, pct: i64): i64"));
     let app = result.replace(
-        "fn main() {}",
-        "fn main(cents:i64, pct:i64) {print(due(cents,pct))}",
+        "function main(): void {}",
+        "function main(cents:i64, pct:i64): void {console.log(due(cents,pct));}",
     );
     fs::write(work.0.join("converted.blasto"), app).unwrap();
     assert_eq!(work.ok(&["converted.blasto", "--", "101", "50"]), "50\n");
@@ -2645,7 +2799,7 @@ fn importer_writes_a_checked_program_and_leaves_the_input_unchanged() {
 fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
     let work = Work::new();
     let file = "none.blasto";
-    fs::write(work.0.join(file), "fn main(){}").unwrap();
+    fs::write(work.0.join(file), "function main(): void{}").unwrap();
     for args in [
         vec!["serve", file, "--watch-ms"],
         vec!["serve", file, "--watch-ms", "+1"],
@@ -2739,13 +2893,13 @@ fn cgi_serves_one_request_with_the_declared_routes_and_limits() {
     fs::write(
         work.0.join(file),
         r#"
-@GET "/" -> message
-fn hello() -> str !pure { "Café \"shop\"\nOpen" }
-@GET "/seats" (guests <= 8) -> seats
-fn seats(guests: u8, staff: u8) -> u16 !pure { u16(guests) + u16(staff) }
-@GET "/split" -> share
-fn split(count: u8) -> u8 !pure { 12 / count }
-fn main() { print("main must not run") }
+@GET("/", "message")
+function hello(): string { return "Café \"shop\"\nOpen"; }
+@GET("/seats", "seats", guests <= 8)
+function seats(guests: u8, staff: u8): u16 { return u16(guests) + u16(staff); }
+@GET("/split", "share")
+function split(count: u8): u8 { return 12 / count; }
+function main(): void { console.log("main must not run"); }
 "#,
     )
     .unwrap();
@@ -2872,7 +3026,7 @@ fn cgi_build_rejects_invalid_flags_and_keeps_the_previous_binary() {
     let path = work.0.join(file);
     let dest = work.0.join("service.cgi");
     fs::write(&dest, "original").unwrap();
-    let input = r#"@GET "/" fn hello() -> u8 !pure { 1 } fn main() {}"#;
+    let input = r#"@GET("/") function hello(): u8 { return 1; } function main(): void {}"#;
     fs::write(&path, input).unwrap();
     work.ok(&["build", file, "--emit=cgi"]);
     assert!(work.0.join("target/blasto/debug/service.cgi").is_file());
@@ -2900,8 +3054,8 @@ fn cgi_build_rejects_invalid_flags_and_keeps_the_previous_binary() {
         );
     }
     for source in [
-        "fn main() {}",
-        r#"@GET "/" fn hello() -> u8 !pure { 1 } fn main() { print(unknown) }"#,
+        "function main(): void {}",
+        r#"@GET("/") function hello(): u8 { return 1; } function main(): void { console.log(unknown); }"#,
     ] {
         fs::write(&path, source).unwrap();
         assert!(!work.output(&build).status.success());
@@ -2912,7 +3066,7 @@ fn cgi_build_rejects_invalid_flags_and_keeps_the_previous_binary() {
 #[test]
 fn worker_build_rejects_invalid_inputs_without_overwriting_files() {
     let work = Work::new();
-    fs::write(work.0.join("empty.blasto"), "fn main() {}").unwrap();
+    fs::write(work.0.join("empty.blasto"), "function main(): void {}").unwrap();
     let out = work.output(&["build", "empty.blasto", "--emit=worker", "-o", "bundle"]);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("no @GET routes"));
@@ -3168,9 +3322,9 @@ echo private-status-output
 fn reading_prompt_uses_parsed_names_and_quotes_inputs_without_running_code() {
     let work = Work::new();
     let source = concat!(
-        "// fn main(wrong: str) {}\n",
-        "fn main(\n  name: str, // customer\n  extra: i8, paid: bool, code: u64) {\n",
-        "    print(name);\n    fail(\"never run\");\n}\n"
+        "// function main(wrong: string): void {}\n",
+        "function main(\n  name: string, // customer\n  extra: i8, paid: boolean, code: u64): void {\n",
+        "    console.log(name);\n    fail(\"never run\");\n}\n"
     );
     fs::write(work.0.join("demo.blasto"), source).unwrap();
     let data = work.ok(&[
@@ -3190,14 +3344,14 @@ fn reading_prompt_uses_parsed_names_and_quotes_inputs_without_running_code() {
         answer,
         serde_json::json!({
             "schema":"blasto.read-prompt.v1", "ok":true, "messages":[
-                {"role":"system", "content":include_str!("../benchmarks/open-model/contexts/reading.txt")},
+                {"role":"system", "content":include_str!("../src/agent/reading.txt")},
                 {"role":"user", "content":question}
             ]
         })
     );
     fs::write(
         work.0.join("demo.blasto"),
-        "fn main(value: str) { print(value) }",
+        "function main(value: string): void { console.log(value); }",
     )
     .unwrap();
     let prompt = work.ok(&[
@@ -3213,10 +3367,13 @@ fn reading_prompt_uses_parsed_names_and_quotes_inputs_without_running_code() {
         .as_str()
         .unwrap()
         .contains("value = \"--json\""));
-    fs::write(work.0.join("demo.blasto"), "fn main() {}").unwrap();
+    fs::write(work.0.join("demo.blasto"), "function main(): void {}").unwrap();
     let prompt = work.ok(&["doc", "--json", "demo.blasto", "--read-prompt"]);
     let answer: serde_json::Value = serde_json::from_str(&prompt).unwrap();
-    assert_eq!(answer["messages"][1]["content"], "fn main() {}\nOutput:");
+    assert_eq!(
+        answer["messages"][1]["content"],
+        "function main(): void {}\nOutput:"
+    );
     assert_eq!(fs::read_dir(&work.0).unwrap().count(), 1);
 }
 
@@ -3224,14 +3381,18 @@ fn reading_prompt_uses_parsed_names_and_quotes_inputs_without_running_code() {
 fn reading_prompt_rejects_bad_inputs_and_incompatible_modes() {
     let work = Work::new();
     for (source, inputs, error) in [
-        ("fn main(n: u8) {}", &["256"][..], "inputs"),
-        ("fn main(n: u8) {}", &["-1"], "inputs"),
-        ("fn main(n: i8) {}", &["-129"], "inputs"),
-        ("fn main(ok: bool) {}", &["yes"], "inputs"),
-        ("fn main(a: str) {}", &[], "inputs"),
-        ("fn main() {}", &["extra"], "inputs"),
-        ("fn main(@stdin data: str) {}", &[], "inputs"),
-        ("fn main() { print(missing) }", &[], "compile"),
+        ("function main(n: u8): void {}", &["256"][..], "inputs"),
+        ("function main(n: u8): void {}", &["-1"], "inputs"),
+        ("function main(n: i8): void {}", &["-129"], "inputs"),
+        ("function main(ok: boolean): void {}", &["yes"], "inputs"),
+        ("function main(a: string): void {}", &[], "inputs"),
+        ("function main(): void {}", &["extra"], "inputs"),
+        ("function main(@stdin data: string): void {}", &[], "inputs"),
+        (
+            "function main(): void { console.log(missing); }",
+            &[],
+            "compile",
+        ),
     ] {
         fs::write(work.0.join("demo.blasto"), source).unwrap();
         let out = work.output(
@@ -3290,12 +3451,12 @@ fn reading_prompt_rejects_bad_inputs_and_incompatible_modes() {
 #[test]
 fn print_keeps_spaces_literal_braces_and_argument_order() {
     let work = Work::new();
-    let source = r#"fn next(n: u32) -> u32 { n + 1 }
-fn main(name: str, stop: u32) {
-    print(text.trim(name), ": ", next(stop), "/", stop, " ", stop > 0);
-    print(name, name);
-    print("{", "{}", "}", "🚲", "");
-    print("done")
+    let source = r#"function next(n: u32): u32 { return n + 1; }
+function main(name: string, stop: u32): void {
+    console.log(name.trim(), ": ", next(stop), "/", stop, " ", stop > 0);
+    console.log(name, name);
+    console.log("{", "{}", "}", "🚲", "");
+    console.log("done");
 }"#;
     fs::write(work.0.join("main.blasto"), source).unwrap();
     let expected = "Bus: 4/3 true\n Bus  Bus \n{{}}🚲\ndone\n";
@@ -3306,7 +3467,7 @@ fn main(name: str, stop: u32) {
         assert_eq!(work.ok(&args), expected);
     }
     let repeated = vec!["1"; 64].join(", ");
-    let many = format!("fn main() {{ print({repeated}) }}");
+    let many = format!("function main(): void {{ console.log({repeated}); }}");
     fs::write(work.0.join("main.blasto"), many).unwrap();
     assert_eq!(work.ok(&["run", "main.blasto"]), "1".repeat(64) + "\n");
 }
@@ -3325,7 +3486,7 @@ fn print_checks_each_value_and_rejects_empty_or_excess_arguments() {
         "1, [1, 2]",
         &too_many,
     ] {
-        let source = format!("fn main() {{\n    print({broken})\n}}");
+        let source = format!("function main(): void {{\n    console.log({broken});\n}}");
         fs::write(work.0.join("main.blasto"), &source).unwrap();
         let result = work.output(&["check", "main.blasto", "--json", "--suggest"]);
         assert!(!result.status.success(), "{broken}");
@@ -3342,20 +3503,20 @@ fn print_checks_each_value_and_rejects_empty_or_excess_arguments() {
 fn typed_locals_work_with_main_inputs_and_pure_helpers() {
     let work = Work::new();
     let file = "total.blasto";
-    let source = r#"fn total(count: u32) -> u32 !pure {
-    let price: u32 = 3;
-    let mut sum: u32 = 0;
-    for i in 0..count {
+    let source = r#"function total(count: u32): u32 {
+    const price: u32 = 3;
+    let sum: u32 = 0;
+    for (let i = 0; i < count; i++) {
         sum = sum + price;
     }
-    sum
+    return sum;
 }
-test total(2) == 6
-fn main(name: str, count: u32) {
-    let amount: u32 = total(count);
-    let ready: bool = amount > 0;
-    let label: str = if ready { name } else { "Empty" };
-    print(label, " ", amount, " ", ready)
+test(total(2) === 6);
+function main(name: string, count: u32): void {
+    const amount: u32 = total(count);
+    const ready: boolean = amount > 0;
+    const label: string = (ready ? name : "Empty");
+    console.log(label, " ", amount, " ", ready);
 }"#;
     fs::write(work.0.join(file), source).unwrap();
     assert_eq!(work.ok(&["run", file, "--", "茶", "4"]), "茶 12 true\n");
@@ -3369,24 +3530,24 @@ fn main(name: str, count: u32) {
 #[test]
 fn typed_locals_allow_shadowing_reuse_and_both_kinds_of_list() {
     let work = Work::new();
-    let source = r#"fn main() {
-    let mut = 3;
-    let mut: u16 = mut + 1;
-    let mut prices: [u16] = [];
+    let source = r#"function main(): void {
+    const base: u16 = 3;
+    const mut: u16 = base + 1;
+    let prices: u16[] = [];
     prices.push(mut);
-    let fixed = [mut, prices[0]];
-    let mut name: str = text.trim(" Tea ");
-    let original: str = name;
-    let mut changed: bool = false;
-    if name == "Tea" {
-        name = text.upper(name);
-        changed = name != original;
+    const fixed = [mut, prices[0]];
+    let name: string = " Tea ".trim();
+    const original: string = name;
+    let changed: boolean = false;
+    if (name === "Tea") {
+        name = name.toUpperCase();
+        changed = name !== original;
     }
-    if changed {
-        let name: u16 = fixed[0] + fixed[1];
-        print(name)
+    if (changed) {
+        const name: u16 = fixed[0] + fixed[1];
+        console.log(name);
     }
-    print(original, " ", name)
+    console.log(original, " ", name);
 }"#;
     fs::write(work.0.join("prices.blasto"), source).unwrap();
     assert_eq!(work.ok(&["prices.blasto"]), "8\nTea TEA\n");
@@ -3395,17 +3556,17 @@ fn typed_locals_allow_shadowing_reuse_and_both_kinds_of_list() {
 #[test]
 fn typed_locals_constrain_integer_literals_at_each_width() {
     let work = Work::new();
-    let source = r#"fn main() {
-    let a: u8 = 255;
-    let b: u16 = 65535;
-    let c: u32 = 4294967295;
-    let d: u64 = 18446744073709551615;
-    let e: i8 = -128;
-    let f: i16 = -32768;
-    let g: i32 = -2147483648;
-    let h: i64 = -9223372036854775808;
-    print(a, " ", b, " ", c, " ", d);
-    print(e, " ", f, " ", g, " ", h)
+    let source = r#"function main(): void {
+    const a: u8 = 255;
+    const b: u16 = 65535;
+    const c: u32 = 4294967295;
+    const d: u64 = 18446744073709551615;
+    const e: i8 = -128;
+    const f: i16 = -32768;
+    const g: i32 = -2147483648;
+    const h: i64 = -9223372036854775808;
+    console.log(a, " ", b, " ", c, " ", d);
+    console.log(e, " ", f, " ", g, " ", h);
 }"#;
     fs::write(work.0.join("limits.blasto"), source).unwrap();
     assert_eq!(
@@ -3418,23 +3579,24 @@ fn typed_locals_constrain_integer_literals_at_each_width() {
 fn typed_locals_reject_unsupported_types_mismatches_and_out_of_range_values() {
     let work = Work::new();
     for (body, code, line) in [
-        ("let x: f64 = 1;", "parse", 3),
-        ("let x: Item = Item(price: 1);", "parse", 3),
-        ("let mut x: Item = Item(price: 1);", "parse", 3),
-        ("let x: [u8] = [1];", "parse", 3),
-        ("let x: u8 = [1];", "compile", 3),
-        ("let x: str = false;", "compile", 3),
-        ("let mut x: bool = 1;", "compile", 3),
-        (r#"let x: u8 = "3";"#, "compile", 3),
-        ("let x: u16 = n;", "compile", 3),
-        ("let x: u8 = 256;", "compile", 3),
-        ("let mut x: i8 = -129;", "compile", 3),
-        ("let x: u32 = -1;", "compile", 3),
-        ("let x: u8 = 1;\nlet y: u16 = x;", "compile", 4),
-        ("let mut x: u8 = 1;\nx = 256;", "compile", 4),
-        ("let x: bool = true;\nx = false;", "compile", 4),
+        ("const x: f64 = 1;", "parse", 3),
+        ("const x: Item = { missing: 1 };", "parse", 3),
+        ("let x: Item = {};", "parse", 3),
+        ("const x: u8[] = [true];", "compile", 3),
+        ("const x: u8 = [1];", "compile", 3),
+        ("const x: string = false;", "compile", 3),
+        ("let x: boolean = 1;", "compile", 3),
+        (r#"const x: u8 = "3";"#, "compile", 3),
+        ("const x: u16 = n;", "compile", 3),
+        ("const x: u8 = 256;", "compile", 3),
+        ("let x: i8 = -129;", "compile", 3),
+        ("const x: u32 = -1;", "compile", 3),
+        ("const x: u8 = 1;\nconst y: u16 = x;", "compile", 4),
+        ("let x: u8 = 1;\nx = 256;", "compile", 4),
+        ("const x: boolean = true;\nx = false;", "compile", 4),
     ] {
-        let source = format!("record Item {{ price: u8 }}\nfn main(n: u8) {{\n{body}\n}}");
+        let source =
+            format!("interface Item {{ price: u8; }}\nfunction main(n: u8): void {{\n{body}\n}}");
         fs::write(work.0.join("bad.blasto"), source).unwrap();
         let result = work.output(&["check", "bad.blasto", "--json"]);
         assert!(!result.status.success(), "{body}");

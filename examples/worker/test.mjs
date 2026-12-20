@@ -49,7 +49,7 @@ if (!local) {
   const cwd = mkdtempSync(join(tmpdir(), 'blasto-doctor-'))
   try {
     // A route with valid syntax still needs a real WASI type check.
-    writeFileSync(join(cwd, 'bad.blasto'), '@GET "/"\nfn seats() -> u8 !pure { "hello" }\nfn main() {}')
+    writeFileSync(join(cwd, 'bad.blasto'), '@GET("/")\nfunction seats(): u8 { return "hello"; }\nfunction main(): void {}')
     const bad = spawnSync(cli, ['doctor', '--target=cloudflare-workers', 'bad.blasto', '--json'], { cwd, encoding: 'utf8' })
     assert.equal(bad.status, 1, bad.stderr || bad.stdout)
     const diagnostic = JSON.parse(bad.stdout)

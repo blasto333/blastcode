@@ -1,13 +1,13 @@
 /// Add bread to the groceries we saved yesterday.
-fn add_bread(saved: str) -> str !pure {
-    let mut cart: [str] = json.decode(saved);
+function add_bread(saved: string): string {
+    let cart: string[] = JSON.parse(saved);
     cart.push("Bread");
-    json.encode(cart)
+    return JSON.stringify(cart);
 }
 
-test add_bread("[]") == """["Bread"]"""
-test add_bread("""["Milk"]""") == """["Milk","Bread"]"""
+test(add_bread("[]") === `["Bread"]`);
+test(add_bread(`["Milk"]`) === `["Milk","Bread"]`);
 
-fn main() {
-    print(add_bread("""["Milk"]"""))
+function main(): void {
+    console.log(add_bread(`["Milk"]`));
 }

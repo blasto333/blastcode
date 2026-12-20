@@ -75,8 +75,11 @@ impl Drop for Project {
 #[test]
 fn refreshes_only_changed_files_and_forgets_old_paths() {
     let project = Project::new();
-    let item = project.write("src/item.blasto", "fn tea() -> u32 { 1 }\nfn main() {}");
-    let other = project.write("other.blasto", "fn main() {}");
+    let item = project.write(
+        "src/item.blasto",
+        "function tea(): u32 { return 1; }\nfunction main(): void {}",
+    );
+    let other = project.write("other.blasto", "function main(): void {}");
     let cold = project.map(&[]);
     assert_eq!(cold["files"], 2);
     assert_eq!(cold["refreshed"], 2);
@@ -86,7 +89,11 @@ fn refreshes_only_changed_files_and_forgets_old_paths() {
 
     // Same length and timestamp, different contents.
     let stamp = fs::metadata(&item).unwrap().modified().unwrap();
-    fs::write(&item, "fn pie() -> u32 { 2 }\nfn main() {}").unwrap();
+    fs::write(
+        &item,
+        "function pie(): u32 { return 2; }\nfunction main(): void {}",
+    )
+    .unwrap();
     fs::OpenOptions::new()
         .write(true)
         .open(&item)
@@ -96,7 +103,7 @@ fn refreshes_only_changed_files_and_forgets_old_paths() {
     let edited = project.map(&["--find", "pie"]);
     assert_eq!(edited["refreshed"], 1);
     assert_eq!(edited["matches"][0]["file"], "src/item.blasto");
-    assert_eq!(edited["matches"][0]["signature"], "fn pie() -> u32");
+    assert_eq!(edited["matches"][0]["signature"], "function pie(): u32");
 
     fs::rename(&item, item.with_file_name("menu.blasto")).unwrap();
     fs::remove_file(other).unwrap();
@@ -119,16 +126,16 @@ fn cache_omits_source_and_recovers_from_corruption() {
         "tag.blasto",
         concat!(
             "/// private-comment\n",
-            "fn tag(s: str) -> str !pure { text.join([s, \"private-body\"]) }\n",
-            "test tag(\"secret-\") == \"secret-private-body\"\n",
-            "fn main() { print(\"private-neighbor\") }\n",
+            "function tag(s: string): string { return [s, \"private-body\"].join(\"\"); }\n",
+            "test(tag(\"secret-\") === \"secret-private-body\");\n",
+            "function main(): void { console.log(\"private-neighbor\"); }\n",
         ),
     );
     let cold = project.map(&["--find", "tag"]);
     let found = project.map(&["--find", "tag", "--source"]);
     assert_eq!(
         found["matches"][0]["source"],
-        "fn tag(s: str) -> str !pure { text.join([s, \"private-body\"]) }"
+        "function tag(s: string): string { return [s, \"private-body\"].join(\"\"); }"
     );
     assert!(cold["matches"][0].get("source").is_none());
     let cache = project.cache();
@@ -151,16 +158,36 @@ fn cache_omits_source_and_recovers_from_corruption() {
 }
 
 #[test]
+fn a_cache_from_the_previous_grammar_cannot_supply_old_signatures() {
+    let project = Project::new();
+    let file = project.write("main.blasto", "function main(): void {}");
+    let cold = project.map(&[]);
+    let path = project.cache();
+    let mut cache: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    cache["version"] = json!(1);
+    fs::write(path, serde_json::to_vec(&cache).unwrap()).unwrap();
+    let refreshed = project.map(&[]);
+    assert_eq!(refreshed["refreshed"], 1);
+    assert_eq!(refreshed["matches"], cold["matches"]);
+    assert_eq!(project.map(&[])["refreshed"], 0);
+
+    fs::write(file, "fn main() { print(1) }").unwrap();
+    let report = project.map(&[]);
+    assert_eq!(report["skipped"], json!([{"file":"main.blasto","line":1}]));
+    assert_eq!(report["matches"], json!([]));
+}
+
+#[test]
 fn only_one_exact_match_can_reveal_source() {
     let project = Project::new();
     let one = project.write(
         "one.blasto",
-        "fn label() -> str { \"private-body\" }\nfn main() {}",
+        "function label(): string { return \"private-body\"; }\nfunction main(): void {}",
     );
     fs::copy(&one, project.0.join("one.blasto")).unwrap();
     project.write(
         "two.blasto",
-        "fn label() -> str { \"second\" }\nfn main() {}",
+        "function label(): string { return \"second\"; }\nfunction main(): void {}",
     );
     let report = project.map(&["--find", "label"]);
     let matches = report["matches"].as_array().unwrap();
@@ -174,7 +201,7 @@ fn only_one_exact_match_can_reveal_source() {
     assert_eq!(selected["matches"].as_array().unwrap().len(), 1);
     assert_eq!(
         selected["matches"][0]["source"],
-        "fn label() -> str { \"second\" }"
+        "function label(): string { return \"second\"; }"
     );
     for args in [
         &["--find", "label", "--source"][..],
@@ -204,25 +231,25 @@ fn records_and_related_declarations_stay_in_the_selected_file() {
     project.write(
         "shop.blasto",
         concat!(
-            "record Item { label: str, cost: u32 }\n",
-            "fn base(n: u32) -> u32 !pure { n }\n",
-            "fn price(n: u32) -> u32 !pure { base(n) + base(n) }\n",
-            "fn pair(n: u32) -> u32 !pure { price(n) }\n",
-            "@GET \"/shop\"\n",
-            "fn shop(n: u32) -> u32 !pure { pair(n) }\n",
-            "test price(2) == 4\n",
-            "test pair(3) == 6\n",
-            "test base(4) == 4\n",
-            "fn main() { print(shop(1)) }\n",
+            "interface Item { label: string; cost: u32; }\n",
+            "function base(n: u32): u32 { return n; }\n",
+            "function price(n: u32): u32 { return base(n) + base(n); }\n",
+            "function pair(n: u32): u32 { return price(n); }\n",
+            "@GET(\"/shop\")\n",
+            "function shop(n: u32): u32 { return pair(n); }\n",
+            "test(price(2) === 4);\n",
+            "test(pair(3) === 6);\n",
+            "test(base(4) === 4);\n",
+            "function main(): void { console.log(shop(1)); }\n",
         ),
     );
     project.write(
         "other.blasto",
         concat!(
-            "fn price(n: u32) -> u32 { n }\n",
-            "fn elsewhere() -> u32 { price(4) }\n",
-            "test elsewhere() == 4\n",
-            "fn main() {}\n",
+            "function price(n: u32): u32 { return n; }\n",
+            "function elsewhere(): u32 { return price(4); }\n",
+            "test(elsewhere() === 4);\n",
+            "function main(): void {}\n",
         ),
     );
     let item = &project.map(&["--find", "Item"])["matches"][0];
@@ -230,7 +257,7 @@ fn records_and_related_declarations_stay_in_the_selected_file() {
     assert_eq!(item["line"], 1);
     assert_eq!(
         item["fields"],
-        json!([{"name":"label","type":"str"},{"name":"cost","type":"u32"}])
+        json!([{"name":"label","type":"string"},{"name":"cost","type":"u32"}])
     );
     let price = &project.map(&["--find", "price", "--file", "shop.blasto"])["matches"][0];
     assert_eq!(price["kind"], "function");
@@ -258,15 +285,18 @@ fn ignores_artifacts_and_replaces_stale_entries_with_parse_locations() {
     }
     project.write(".ignore.blasto", "?");
     project.write("other.txt", "?");
-    project.write("src/good.blasto", "fn main() {}");
-    let file = project.write("bad.blasto", "fn gone() -> u32 { 1 }\nfn main() {}");
+    project.write("src/good.blasto", "function main(): void {}");
+    let file = project.write(
+        "bad.blasto",
+        "function gone(): u32 { return 1; }\nfunction main(): void {}",
+    );
     assert_eq!(project.map(&[])["files"], 2);
-    fs::write(&file, "fn main() {}\n?").unwrap();
+    fs::write(&file, "function main(): void {}\n?").unwrap();
     let scan = project.map(&[]);
     assert_eq!(scan["skipped"], json!([{"file":"bad.blasto","line":2}]));
     assert_eq!(scan["matches"].as_array().unwrap().len(), 1);
     assert_eq!(scan["matches"][0]["file"], "src/good.blasto");
-    fs::write(file, "fn main() {}").unwrap();
+    fs::write(file, "function main(): void {}").unwrap();
     assert_eq!(project.map(&[])["skipped"], json!([]));
 }
 
@@ -275,12 +305,16 @@ fn ignores_artifacts_and_replaces_stale_entries_with_parse_locations() {
 fn ignores_symlinks_even_when_the_path_was_previously_indexed() {
     use std::os::unix::fs::symlink;
     let project = Project::new();
-    let file = project.write("old.blasto", "fn main() {}");
-    project.write("ok.blasto", "fn main() {}");
+    let file = project.write("old.blasto", "function main(): void {}");
+    project.write("ok.blasto", "function main(): void {}");
     assert_eq!(project.map(&[])["files"], 2);
     let outside = project.0.join("home");
     let secret = outside.join("outside.blasto");
-    fs::write(&secret, "fn main() { print(\"private-body\") }").unwrap();
+    fs::write(
+        &secret,
+        "function main(): void { console.log(\"private-body\"); }",
+    )
+    .unwrap();
     fs::remove_file(&file).unwrap();
     symlink(secret, &file).unwrap();
     symlink(outside, file.with_file_name("linked")).unwrap();
@@ -294,8 +328,8 @@ fn ignores_symlinks_even_when_the_path_was_previously_indexed() {
 #[test]
 fn project_notes_are_scoped_and_opt_in_even_on_warm_lookups() {
     let project = Project::new();
-    project.write("one.blasto", "fn main() {}");
-    project.write("two.blasto", "fn main() {}");
+    project.write("one.blasto", "function main(): void {}");
+    project.write("two.blasto", "function main(): void {}");
     project.reject(&["--notes"]);
     project.reject(&["--find", "main", "--file", "one.blasto", "--notes"]);
     for rule in ["Keep the label", "Keep the spacing"] {
@@ -320,7 +354,7 @@ fn project_notes_are_scoped_and_opt_in_even_on_warm_lookups() {
 #[test]
 fn plain_text_neutralizes_control_characters_but_json_preserves_source() {
     let project = Project::new();
-    let source = "fn main() {\n    // \u{1b}[2J\n    print(\"hello\")\n}";
+    let source = "function main(): void {\n    // \u{1b}[2J\n    console.log(\"hello\");\n}";
     project.write("comment.blasto", source);
     let args = ["--find", "main", "--source"];
     let report = project.map(&args);
@@ -337,5 +371,5 @@ fn plain_text_neutralizes_control_characters_but_json_preserves_source() {
     assert!(output.status.success());
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(!text.contains('\u{1b}'));
-    assert!(text.contains("print(\"hello\")"));
+    assert!(text.contains("console.log(\"hello\");"));
 }

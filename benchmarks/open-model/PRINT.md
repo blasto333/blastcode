@@ -1,5 +1,7 @@
 # Can a small model print a label and a number?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A bus stop sign should say `Stop 7`. The [new syntax](../../docs/language/syntax.md#print-a-label-and-a-number) lets a program write `print("Stop ", 7)`. The number stays a number. Each comma adds another piece to the same line. Spaces go inside the quotes.
 
 On 24 new requests, the same model went from **1 complete program to 4** when we changed only the compiler. When we showed the model how to use the new syntax, it solved **12**. These are small, focused trials. Many answers still missed spaces or punctuation.

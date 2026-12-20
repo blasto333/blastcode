@@ -28,9 +28,9 @@ Open the [live example](https://blasto.dev/cloudflare/) and select **Run on Clou
 Suppose you want a heading that says **Tea & Cake**. The development compiler can fill in the name and handle the ampersand.
 
 ```blasto
-fn main() {
-    let shop = "Tea & Cake";
-    print(html.template("<h1>{{ shop }}</h1>"))
+function main(): void {
+    const shop = "Tea & Cake";
+    console.log(html.template("<h1>{{ shop }}</h1>"));
 }
 ```
 
@@ -78,12 +78,12 @@ Yes. The same [price rule](../examples/browser/server/quote.blasto) works with a
 The [cart](../examples/migration/cart.blasto) calls `main`, then `checkout`, then `total`. Here is a small program using the same function.
 
 ```blasto
-fn total(price: i64, quantity: i64) -> i64 !pure {
-    price * quantity
+function total(price: i64, quantity: i64): i64 {
+    return price * quantity;
 }
 
-fn main() {
-    print(total(5, 3))
+function main(): void {
+    console.log(total(5, 3));
 }
 ```
 

@@ -3,7 +3,7 @@
     "id": "teach_mixed_trays",
     "kind": "write",
     "task": "Read the number of seedlings (u16) and the number of spaces in each tray (u16). Use as few trays as possible. Print the tray count and unused spaces like 'trays=3 spare=2'. With no seedlings use zero trays. If a tray holds zero, print 'Check size' instead.",
-    "source": "fn main(seedlings: u16, size: u16) {\n    if size == 0 {\n        print(\"Check size\")\n    } else {\n        let full = seedlings / size;\n        let extra = seedlings % size;\n        let trays = if extra == 0 { full } else { full + 1 };\n        let spare: u16 = if extra == 0 { 0 } else { size - extra };\n        print(\"trays=\", trays, \" spare=\", spare)\n    }\n}\n",
+    "source": "function main(seedlings: u16, size: u16): void {\n    if (size === 0) {\n        console.log(\"Check size\");\n    } else {\n        const full = seedlings / size;\n        const extra = seedlings % size;\n        const trays = (extra === 0 ? full : full + 1);\n        const spare: u16 = (extra === 0 ? 0 : size - extra);\n        console.log(\"trays=\", trays, \" spare=\", spare);\n    }\n}\n",
     "cases": [
       [
         [
@@ -38,8 +38,8 @@
   {
     "id": "teach_mixed_warmest",
     "kind": "write",
-    "task": "Take three temperatures in order, morning, noon and evening (all i16). Pair each time with its temperature in a Reading record. Use a !pure helper to pick the warmer of two readings, keeping the earlier one on a tie. Print the warmest time and temperature like 'noon 18'.",
-    "source": "record Reading { time: str, degrees: i16 }\n\nfn warmer(first: Reading, second: Reading) -> Reading !pure {\n    if first.degrees >= second.degrees { first } else { second }\n}\n\nfn main(morning: i16, noon: i16, evening: i16) {\n    let start = Reading(time: \"morning\", degrees: morning);\n    let middle = Reading(time: \"noon\", degrees: noon);\n    let end = Reading(time: \"evening\", degrees: evening);\n    let best = warmer(warmer(start, middle), end);\n    print(best.time, \" \", best.degrees)\n}\n",
+    "task": "Take three temperatures in order, morning, noon and evening (all i16). Pair each time with its temperature in a Reading record. Use a helper to pick the warmer of two readings, keeping the earlier one on a tie. Print the warmest time and temperature like 'noon 18'.",
+    "source": "interface Reading { time: string; degrees: i16; }\n\nfunction warmer(first: Reading, second: Reading): Reading {\n    return first.degrees >= second.degrees ? first : second;\n}\n\nfunction main(morning: i16, noon: i16, evening: i16): void {\n    const start: Reading = { time: \"morning\", degrees: morning };\n    const middle: Reading = { time: \"noon\", degrees: noon };\n    const end: Reading = { time: \"evening\", degrees: evening };\n    const best = warmer(warmer(start, middle), end);\n    console.log(best.time, \" \", best.degrees);\n}\n",
     "cases": [
       [
         [
@@ -78,8 +78,8 @@
   {
     "id": "teach_mixed_route",
     "kind": "write",
-    "task": "Read a comma-separated list of up to 100 short stop names (str). Trim each stop and skip blank names. If a name now repeats right away, keep only its first copy. Match names exactly and keep later return visits. Print the stops as a compact JSON list.",
-    "source": "fn main(route: str) {\n    let mut stops: [str] = text.split(route, \",\");\n    let mut visits: [str] = [];\n    let mut last = \"\";\n    for stop in stops {\n        let name = text.trim(stop);\n        if name == \"\" || name == last {\n            continue;\n        }\n        visits.push(name);\n        last = name;\n    }\n    print(json.encode(visits))\n}\n",
+    "task": "Read a comma-separated list of up to 100 short stop names (string). Trim each stop and skip blank names. If a name now repeats right away, keep only its first copy. Match names exactly and keep later return visits. Print the stops as a compact JSON list.",
+    "source": "function main(route: string): void {\n    let stops: string[] = route.split(\",\");\n    let visits: string[] = [];\n    let last = \"\";\n    for (const stop of stops) {\n        const name = stop.trim();\n        if (name === \"\" || name === last) {\n            continue;\n        }\n        visits.push(name);\n        last = name;\n    }\n    console.log(JSON.stringify(visits));\n}\n",
     "cases": [
       [
         [
@@ -110,8 +110,8 @@
   {
     "id": "teach_mixed_practice",
     "kind": "write",
-    "task": "Read a small JSON list of booleans as one string. Each true marks a day with music practice. Use a !pure helper that takes a list and returns the longest run of practice days. Print that length, or 'Check days' if the list cannot be read.",
-    "source": "fn longest(days: [bool]) -> u32 !pure {\n    let mut run: u32 = 0;\n    let mut best: u32 = 0;\n    for day in days {\n        if day {\n            run = run + 1;\n            if run > best {\n                best = run;\n            }\n        } else {\n            run = 0;\n        }\n    }\n    best\n}\n\nfn main(saved: str) {\n    if let days: [bool] = json.decode(saved) {\n        print(longest(days))\n    } else {\n        print(\"Check days\")\n    }\n}\n",
+    "task": "Read a small JSON list of booleans as one string. Each true marks a day with music practice. Use a helper that takes a list and returns the longest run of practice days. Print that length, or 'Check days' if the list cannot be read.",
+    "source": "function longest(days: boolean[]): u32 {\n    let run: u32 = 0;\n    let best: u32 = 0;\n    for (const day of days) {\n        if (day) {\n            run = run + 1;\n            if (run > best) {\n                best = run;\n            }\n        } else {\n            run = 0;\n        }\n    }\n    return best;\n}\n\nfunction main(saved: string): void {\n    if (const days: boolean[] = JSON.parse(saved)) {\n        console.log(longest(days));\n    } else {\n        console.log(\"Check days\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -142,8 +142,8 @@
   {
     "id": "teach_mixed_stripes",
     "kind": "write",
-    "task": "A scarf has three stripes, red, gold and blue, in that order. Read a stripe position (u32, starting at zero) and a short new color (str). Use if try to replace that stripe in a growable list. Print the updated colors as compact JSON on success or 'No stripe' on failure.",
-    "source": "fn main(position: u32, color: str) {\n    let mut stripes: [str] = [];\n    stripes.push(\"red\");\n    stripes.push(\"gold\");\n    stripes.push(\"blue\");\n    if try stripes.set(position, color) {\n        print(json.encode(stripes))\n    } else {\n        print(\"No stripe\")\n    }\n}\n",
+    "task": "A scarf has three stripes, red, gold and blue, in that order. Read a stripe position (u32, starting at zero) and a short new color (string). Use if try to replace that stripe in a growable list. Print the updated colors as compact JSON on success or 'No stripe' on failure.",
+    "source": "function main(position: u32, color: string): void {\n    let stripes: string[] = [];\n    stripes.push(\"red\");\n    stripes.push(\"gold\");\n    stripes.push(\"blue\");\n    if (stripes.trySet(position, color)) {\n        console.log(JSON.stringify(stripes));\n    } else {\n        console.log(\"No stripe\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -172,7 +172,7 @@
     "id": "teach_mixed_meter",
     "kind": "write",
     "task": "Draw an eight-space sound meter from a level (i64). Keep the level between 0 and 8. Print that many # marks followed by enough dots to fill the meter. Put square brackets around it.",
-    "source": "fn main(level: i64) {\n    let filled = math.clamp(level, 0, 8);\n    print(\"[\", text.repeat(\"#\", filled), text.repeat(\".\", 8 - filled), \"]\")\n}\n",
+    "source": "function main(level: i64): void {\n    const filled = Math.clamp(level, 0, 8);\n    console.log(\"[\", \"#\".repeat(filled), \".\".repeat(8 - filled), \"]\");\n}\n",
     "cases": [
       [
         [
@@ -203,8 +203,8 @@
   {
     "id": "teach_mixed_title",
     "kind": "write",
-    "task": "Read a short title (str) and a character limit (u8). Trim the title first. If it is longer than the limit, print only the first allowed characters followed by three dots. Otherwise print the whole trimmed title. Count Unicode characters, so é counts as one.",
-    "source": "fn main(title: str, limit: u8) {\n    let clean = text.trim(title);\n    let width = i64(limit);\n    if text.chars(clean) > width {\n        print(text.slice(clean, 0, width), \"...\")\n    } else {\n        print(clean)\n    }\n}\n",
+    "task": "Read a short title (string) and a character limit (u8). Trim the title first. If it is longer than the limit, print only the first allowed characters followed by three dots. Otherwise print the whole trimmed title. Count Unicode characters, so é counts as one.",
+    "source": "function main(title: string, limit: u8): void {\n    const clean = title.trim();\n    const width = i64(limit);\n    if (clean.chars() > width) {\n        console.log(clean.substr(0, width), \"...\");\n    } else {\n        console.log(clean);\n    }\n}\n",
     "cases": [
       [
         [
@@ -240,7 +240,7 @@
     "id": "teach_mixed_nextbus",
     "kind": "write",
     "task": "A bus comes at minutes 5, 20, 35 and 50 each hour. Read the current minute (u8, 0 to 59). Use a loop over those four times. Print the minutes to wait, including zero if the bus is here. After the last bus, count to minute 5 of the next hour.",
-    "source": "fn main(minute: u8) {\n    let now = i32(minute);\n    let times = [5, 20, 35, 50];\n    let mut wait = 65 - now;\n    for arrival in times {\n        if arrival >= now {\n            wait = arrival - now;\n            break;\n        }\n    }\n    print(wait)\n}\n",
+    "source": "function main(minute: u8): void {\n    const now = i32(minute);\n    const times = [5, 20, 35, 50];\n    let wait = 65 - now;\n    for (const arrival of times) {\n        if (arrival >= now) {\n            wait = arrival - now;\n            break;\n        }\n    }\n    console.log(wait);\n}\n",
     "cases": [
       [
         [
@@ -272,7 +272,7 @@
     "id": "teach_mixed_harvest",
     "kind": "write",
     "task": "Take a string of up to 100 comma-separated apple counts. Trim each part and skip blanks. Add the counts as a u32 total. Each count must be decimal digits from 0 to 255. Print the total if all counts are valid. Otherwise print 'Check box ' and the position of the first bad part, counting from 1 and including blank parts.",
-    "source": "fn main(line: str) {\n    let mut boxes: [str] = text.split(line, \",\");\n    let mut total: u32 = 0;\n    let mut bad: u32 = 0;\n    for i in 0..len(boxes) {\n        let part = text.trim(boxes[i]);\n        if part == \"\" {\n            continue;\n        }\n        if let count = u8(part) {\n            total = total + u32(count);\n        } else {\n            bad = i + 1;\n            break;\n        }\n    }\n    if bad == 0 {\n        print(total)\n    } else {\n        print(\"Check box \", bad)\n    }\n}\n",
+    "source": "function main(line: string): void {\n    let boxes: string[] = line.split(\",\");\n    let total: u32 = 0;\n    let bad: u32 = 0;\n    for (let i = 0; i < boxes.length; i++) {\n        const part = boxes[i].trim();\n        if (part === \"\") {\n            continue;\n        }\n        if (const count = u8(part)) {\n            total = total + u32(count);\n        } else {\n            bad = i + 1;\n            break;\n        }\n    }\n    if (bad === 0) {\n        console.log(total);\n    } else {\n        console.log(\"Check box \", bad);\n    }\n}\n",
     "cases": [
       [
         [
@@ -304,7 +304,7 @@
     "id": "teach_mixed_reading",
     "kind": "write",
     "task": "Read a book length in pages (u16). A reader finishes 1 page on day one, 2 on day two, then twice as many each day until the book is done. Count days with a while loop. Print zero for an empty book. Use u32 for the page counts inside the loop.",
-    "source": "fn main(pages: u16) {\n    let mut read: u32 = 0;\n    let mut today: u32 = 1;\n    let mut days = 0;\n    while read < u32(pages) {\n        read = read + today;\n        today = today * 2;\n        days = days + 1;\n    }\n    print(days)\n}\n",
+    "source": "function main(pages: u16): void {\n    let read: u32 = 0;\n    let today: u32 = 1;\n    let days = 0;\n    while (read < u32(pages)) {\n        read = read + today;\n        today = today * 2;\n        days = days + 1;\n    }\n    console.log(days);\n}\n",
     "cases": [
       [
         [
@@ -336,7 +336,7 @@
     "id": "teach_mixed_club",
     "kind": "write",
     "task": "Read the number of tables and the number of chairs per table (both u8, from 0 to 5). Number each from 1. Print one label per chair, going in table order then chair order. Use labels like 'T1-C2'. Finish with 'Done' on a line of its own, even if there are no chairs.",
-    "source": "fn main(tables: u8, chairs: u8) {\n    for table in 1..=tables {\n        for chair in 1..=chairs {\n            print(\"T\", table, \"-C\", chair);\n        }\n    }\n    print(\"Done\")\n}\n",
+    "source": "function main(tables: u8, chairs: u8): void {\n    for (let table = 1; table <= tables; table++) {\n        for (let chair = 1; chair <= chairs; chair++) {\n            console.log(\"T\", table, \"-C\", chair);\n        }\n    }\n    console.log(\"Done\");\n}\n",
     "cases": [
       [
         [
@@ -371,8 +371,8 @@
   {
     "id": "teach_mixed_picnic",
     "kind": "write",
-    "task": "Read rain (bool), wind speed in km per hour (u16) and whether the shelter is open (bool), in that order. Have a picnic on the lawn only if it is dry and the wind is below 20. Otherwise use the shelter if open, or go home. Use a !pure helper picnic.lawn for the lawn rule. Print 'Lawn', 'Shelter' or 'Home'.",
-    "source": "fn picnic.lawn(rain: bool, wind: u16) -> bool !pure {\n    !rain && wind < 20\n}\n\nfn main(rain: bool, wind: u16, open: bool) {\n    if picnic.lawn(rain, wind) {\n        print(\"Lawn\")\n    } else if open {\n        print(\"Shelter\")\n    } else {\n        print(\"Home\")\n    }\n}\n",
+    "task": "Read rain (boolean), wind speed in km per hour (u16) and whether the shelter is open (boolean), in that order. Have a picnic on the lawn only if it is dry and the wind is below 20. Otherwise use the shelter if open, or go home. Use a helper picnic.lawn for the lawn rule. Print 'Lawn', 'Shelter' or 'Home'.",
+    "source": "function picnic.lawn(rain: boolean, wind: u16): boolean {\n    return !rain && wind < 20;\n}\n\nfunction main(rain: boolean, wind: u16, open: boolean): void {\n    if (picnic.lawn(rain, wind)) {\n        console.log(\"Lawn\");\n    } else if (open) {\n        console.log(\"Shelter\");\n    } else {\n        console.log(\"Home\");\n    }\n}\n",
     "cases": [
       [
         [

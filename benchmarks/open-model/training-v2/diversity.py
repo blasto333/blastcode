@@ -14,13 +14,14 @@ EXTRA = ("training-v2/helpers/decisions.json", "training-v2/helpers/namespaces.j
          "training-v2/helpers/pure.json", "training-v2/helpers/text.json",
          "training-v2/loops/read-train.json")
 FIXED = set("""
-fn main let mut print fail if else for in while break continue pure test record len
-str bool i8 i16 i32 i64 u8 u16 u32 u64 checked_i8 checked_i16 checked_i32
+function main const let console log fail if else for of while break continue return test interface length
+string boolean i8 i16 i32 i64 u8 u16 u32 u64 checked_i8 checked_i16 checked_i32
 checked_i64 checked_u8 checked_u16 checked_u32 checked_u64
 """.split())
 TOKEN = re.compile(
-    r'//[^\n]*|""".*?"""|"(?:[^"\\\r\n]|\\.)*"|(?:text|math|json|html)\.[a-z_]+(?=\s*\()'
-    r'|@stdin|@GET|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|\.\.=|\.{2}|->|<=|>=|==|!=|&&|\|\||\S',
+    r"'(?:[^'\\\r\n]|\\.)*'|"
+    r'//[^\n]*|`(?:[^`\\]|\\.)*`|"(?:[^"\\\r\n]|\\.)*"|\.[a-zA-Z_]+(?=\s*\()'
+    r'|@stdin|@GET|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|=>|<=|>=|===|!==|\?\?|\+\+|--|[+*/%-]=|&&|\|\||\S',
     re.DOTALL)
 
 
@@ -31,9 +32,9 @@ def shape(source):
         token = match[0]
         if token.startswith("//"):
             continue
-        if token == '"':
+        if token in ('"', "'", '`'):
             raise ValueError("unterminated string")
-        if token.startswith('"'):
+        if token.startswith(('"', "'", '`')):
             token = "<string>"
         elif token.isdecimal():
             token = "<number>"

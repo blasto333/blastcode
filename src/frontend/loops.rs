@@ -1,97 +1,105 @@
-//! Range loops, list iteration and bounded while loops.
-use super::{ident_start, Hint, Parsed, Parser, Translation, MAX_BLOCK_DEPTH};
+//! TypeScript-style array iteration and checked, bounded loops.
+use super::{statements::Block, Hint, Parsed, Parser, Translation, INTEGERS, MAX_BLOCK_DEPTH};
 
 impl Parser<'_> {
     pub(super) fn loop_statement(
         &mut self,
         output: &mut Translation,
-        main: bool,
-        depth: usize,
-        loop_depth: usize,
-    ) -> Parsed<bool> {
-        // Loop words can also be local names or calls in a helper's result.
-        // Commit only after seeing a statement. Probes leave no calls, list
-        // items or template markers behind in the real parser.
-        let mut probe = self.look_ahead();
-        let head = probe.ident()?;
-        let line = self.line();
-        match head {
-            "break" | "continue" if !probe.rest.starts_with('=') => {
-                if loop_depth == 0 {
-                    if !probe.rest.starts_with(';') {
-                        return Ok(false);
-                    }
-                    return self.error_with_hint(
-                        format!("{head} is only allowed inside a loop"),
-                        Hint::LoopControl,
-                    );
-                }
-                self.expect(head)?;
-                self.expect(";")?;
-                let indent = "    ".repeat(depth + 1);
-                output.emit(line, &format!("{indent}{head};"));
-                return Ok(true);
-            }
-            "for" if probe.rest.starts_with(ident_start) => {}
-            "while" if !probe.rest.starts_with('=') => {
-                if !main && depth == 0 {
-                    let mut result = self.look_ahead();
-                    if result.expression(0).is_ok() && result.rest.starts_with('}') {
-                        return Ok(false);
-                    }
-                }
-            }
-            _ => return Ok(false),
-        }
-        if loop_depth >= 16 {
+        block: Block<'_>,
+        indent: &str,
+    ) -> Parsed<()> {
+        if block.loops >= 16 {
             return self.error("loops may nest at most 16 levels");
         }
-        if depth >= MAX_BLOCK_DEPTH {
+        if block.depth >= MAX_BLOCK_DEPTH {
             return self.error("control flow may nest at most 32 levels");
         }
-        self.expect(head)?;
-        let indent = "    ".repeat(depth + 1);
-        let mut closing = "}";
-        if head == "for" {
-            let item = self.name()?;
-            if !self.take("in") {
-                return self.error_with_hint(
-                    "expected `in` after the item name. In `main`, try `for price in [4, 5] { print(price) }`",
-                    Hint::LoopIn,
-                );
-            }
-            let first = self.expression(0)?;
-            let items = if self.take("..=") {
-                let end = self.expression(0)?;
-                format!("blasto_range_inclusive({first}, {end})")
-            } else if self.take("..") {
-                let end = self.expression(0)?;
-                format!("blasto_range({first}, {end})")
-            } else {
-                // A let binding keeps a literal chosen by an if expression
-                // alive until the loop exits. The private block then drops
-                // the borrowed array before the next Blasto statement.
-                output.emit(line, &format!("{indent}{{ let blasto_values = {first};"));
-                closing = "} }";
-                "blasto_items(blasto_values).cloned()".to_owned()
-            };
-            if !self.take("{") {
-                return self.error(
-                    "expected `{` to start the `for` loop body. In `main`, try `for seat in 1..4 { print(seat) }`",
-                );
-            }
-            output.emit(line, &format!("{indent}for v_{item} in {items} {{"));
-        } else {
+
+        let line = self.line();
+        let outer = self.bindings.len();
+        let closing;
+        if self.take("while") {
+            self.expect("(")?;
             let condition = self.expression(0)?;
-            self.expect("{")?;
-            output.emit(line, &format!("{indent}while {condition} {{"));
-            output.emit(line, &format!("{indent}    blasto_charge(1);"));
+            self.expect(")")?;
+            output.emit(
+                line,
+                &format!("{indent}while {condition} {{ blasto_charge(1);"),
+            );
+            closing = "}";
+        } else {
+            self.expect("for")?;
+            self.expect("(")?;
+            let mutable = self.take("let");
+            if !mutable && !self.take("const") {
+                return self.error(
+                    "use `for (const price of prices)` or `for (let i = 0; i < count; i++)`",
+                );
+            }
+            let item = self.name()?;
+            if self.take("of") {
+                let items = self.expression(0)?;
+                self.bindings.push(item);
+                self.expect(")")?;
+                let modifier = if mutable { "mut " } else { "" };
+                output.has_mutation |= mutable;
+                // Explicitly bind the array so a temporary selected by a
+                // ternary lives until the end of this loop and no longer.
+                output.emit(line, &format!("{indent}{{ let blasto_values = {items};"));
+                output.emit(
+                    line,
+                    &format!(
+                        "{indent}for {modifier}v_{item} in blasto_items(blasto_values).cloned() {{"
+                    ),
+                );
+                closing = "} }";
+            } else {
+                if !mutable || !self.rest.starts_with([':', '=']) {
+                    return self.error_with_hint(
+                        "expected `of` before the array, as in `for (const price of prices)`",
+                        Hint::LoopIn,
+                    );
+                }
+                let annotation = if self.take(":") {
+                    let ty = self.ty(false)?;
+                    if !INTEGERS.contains(&ty) {
+                        return self.error("use an integer type for the loop counter");
+                    }
+                    format!(": {ty}")
+                } else {
+                    String::new()
+                };
+                self.expect("=")?;
+                let start = self.expression(0)?;
+                self.bindings.push(item);
+                self.expect(";")?;
+                let condition = self.expression(0)?;
+                self.expect(";")?;
+                let next = self.update(Some(item))?;
+                self.expect(")")?;
+                // Run the update at the next loop head so continue performs
+                // it exactly once. Break and return skip it. The condition is
+                // re-evaluated each time, outside the body's lexical scope.
+                output.emit(line, &format!(
+                    "{indent}{{ let mut v_{item}{annotation} = blasto_counter({start}); let mut blasto_first = true; while {{ if blasto_first {{ blasto_first = false; }} else {{ {next} }} {condition} }} {{ blasto_charge(1);"
+                ));
+                output.has_mutation = true;
+                closing = "} }";
+            }
         }
         output.has_loops = true;
-        self.statements(output, main, depth + 1, loop_depth + 1)?;
-        output.emit(self.line(), &format!("{indent}{closing}"));
-        self.expect("}")?;
-        Ok(true)
+        self.statement_body(
+            output,
+            Block {
+                depth: block.depth + 1,
+                loops: block.loops + 1,
+                ..block
+            },
+        )?;
+        self.bindings.truncate(outer);
+        let end_line = self.newlines.partition_point(|&n| n < self.token_end) + 1;
+        output.emit(end_line, &format!("{indent}{closing}"));
+        Ok(())
     }
 }
 
@@ -100,64 +108,64 @@ mod tests {
     use super::super::{translate, translate_docs, validate_replacement};
 
     #[test]
-    fn loop_words_remain_ordinary_names_outside_loop_heads() {
+    fn loop_keywords_are_reserved_but_longer_names_work() {
+        for keyword in ["while", "break", "for", "continue"] {
+            let bad = format!("function main(): void {{ let {keyword} = 0; }}");
+            assert!(translate(&bad).is_err());
+        }
         let source = "
-            fn while(break: u8) -> u8 { break }
-            fn next(continue: u8) -> u8 { while(continue) + 1 }
-            fn smaller(while: u8) -> u8 { while - 1 }
-            fn first() -> u8 { let while = [2]; while[0] }
-            fn main() {
-                let mut while = 1;
-                while = next(while);
-                let mut continue = 2;
-                let mut break = 3;
-                continue = smaller(continue);
-                break = first();
+            function whileReady(breakTime: u8): u8 { return breakTime; }
+            function next(continued: u8): u8 { return whileReady(continued) + 1; }
+            function main(): void {
+                let whileReady = 1;
+                whileReady = next(whileReady);
             }
         ";
         let code = translate_docs(source).unwrap();
         assert!(!code.has_loops);
-        assert_eq!(code.declarations[1].calls, ["while"]);
+        assert_eq!(code.declarations[1].calls, ["whileReady"]);
         assert_eq!(
             &source[code.functions[1].body.clone()],
-            "while(continue) + 1"
+            "whileReady(continued) + 1"
         );
     }
 
     #[test]
     fn conditional_loops_preserve_calls_and_the_final_result() {
         let source = "
-            fn ready() -> bool { true }
-            fn done() -> bool {
+            function ready(): boolean { return true; }
+            function done(): boolean {
                 while (ready()) {
-                    for item in [true, false] {
-                        if item { continue; }
+                    for (const item of [true, false]) {
+                        if (item) continue;
                         break;
                     }
                     break;
                 }
-                true
+                return true;
             }
-            fn main() {}
+            function main(): void {}
         ";
         let code = translate_docs(source).unwrap();
         assert!(code.has_loops && !code.has_mutation);
         assert_eq!(code.declarations[1].calls, ["ready"]);
         assert_eq!(&source[code.functions[1].body.clone()], "true");
         assert_eq!(code.lines.len(), code.rust.lines().count());
-        let error = translate("fn f()->u8 { while ?body {} 1 } fn main() {}").unwrap_err();
+        let error =
+            translate("function f(): u8 { while (?body) {} return 1; } function main(): void {}")
+                .unwrap_err();
         assert_eq!(error.message, "unresolved expression hole");
     }
 
     #[test]
-    fn the_private_list_binding_maps_to_the_loop_header() {
+    fn array_loop_maps_to_the_loop_header_and_preserves_result_line() {
         let source = concat!(
-            "fn first() -> u8 {\n",
-            "    for item in if true { [1] } else { [2] } {\n",
+            "function first(): u8 {\n",
+            "    for (const item of true ? [1] : [2]) {\n",
             "        break;\n",
             "    }\n",
-            "    3\n",
-            "}\nfn main() {}",
+            "    return 3;\n",
+            "}\nfunction main(): void {}",
         );
         let code = translate(source).unwrap();
         assert_eq!(&code.lines[2..9], [1, 2, 2, 3, 4, 5, 6]);
@@ -166,16 +174,55 @@ mod tests {
     }
 
     #[test]
+    fn counted_loop_counter_and_condition_stay_scoped() {
+        let source = "
+            function sum(count: u32): u32 {
+                let total = 0;
+                for (let i: u32 = 0; i < count; ++i) {
+                    if (i === 1) continue;
+                    if (i > 10) return total;
+                    total += i;
+                }
+                return total;
+            }
+            function main(): void { console.log(sum(3)); }
+        ";
+        let code = translate(source).unwrap();
+        assert!(code.has_loops && code.has_mutation);
+        assert_eq!(code.rust.matches("v_i += 1;").count(), 1);
+        assert_eq!(&source[code.functions[0].body.clone()], "total");
+        for bad in [
+            "for (const i = 0; i < count; i++) {}",
+            "for (let i = 0; i < count; j++) {}",
+            "for (let i: boolean = 0; i < count; i++) {}",
+            "for (const i in items) {}",
+            "for i in 0..count {}",
+            "while true {}",
+            "for (const item of items) const other = item;",
+        ] {
+            assert!(
+                translate(&format!("function main(): void {{ {bad} }}")).is_err(),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
     fn different_loop_kinds_share_one_nesting_limit() {
         for levels in [16, 17] {
             let source = format!(
-                "fn main() {{ {} while false {{}} {} }}",
-                "for i in [1] {".repeat(levels - 1),
+                "function main(): void {{ {} while (false) {{}} {} }}",
+                "for (const i of [1]) {".repeat(levels - 1),
                 "}".repeat(levels - 1)
             );
             assert_eq!(translate(&source).is_ok(), levels == 16);
         }
-        for edit in ["while true {}", "for n in [1] {}", "break;", "continue;"] {
+        for edit in [
+            "while (true) {}",
+            "for (const n of [1]) {}",
+            "break;",
+            "continue;",
+        ] {
             assert!(validate_replacement(edit).is_err(), "{edit}");
         }
     }

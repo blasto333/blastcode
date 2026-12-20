@@ -8,13 +8,13 @@ import { Script } from 'node:vm'
 const adapter = new Script(readFileSync(new URL('../src/model.cjs', import.meta.url), 'utf8'))
 const repair = {
   schema: 1, id: 'due.body', rev: 'a'.repeat(64), line: 4,
-  signature: 'fn due(cents: u32, pct: u8) -> u32 !pure',
+  signature: 'function due(cents: u32, pct: u8): u32',
   expression: 'cents - checked_u32((u64(cents) * u64(pct)) / 100)',
   failure: { line: 7, expr: 'due(101, 50)', got: '51', want: '50' }
 }
 const generate = {
   schema: 1, id: 'quote.body', rev: 'b'.repeat(64), line: 2,
-  signature: 'fn quote(cents: u32, units: u32) -> u64 !pure',
+  signature: 'function quote(cents: u32, units: u32): u64',
   expression: '?body', examples: [{ line: 5, expr: 'quote(25, 4)', want: '100' }]
 }
 const model = 'qwen2.5-coder:7b'
@@ -109,10 +109,11 @@ for (const args of [
 for (const input of [
   '{', '{"id":"other.body",' + JSON.stringify(repair).slice(1), JSON.stringify(repair) + '{}',
   { ...repair, schema: true }, { ...repair, id: 'other.body' }, { ...repair, rev: 'a' },
-  { ...repair, line: 0 }, { ...repair, signature: 'fn due() -> u32' }, { ...repair, failure: {} },
+  { ...repair, line: 0 }, { ...repair, signature: 'function due(): void' }, { ...repair, failure: {} },
+  { ...repair, signature: 'function due(n: str): u32' }, { ...repair, signature: 'function due(untyped): u32' },
   { ...repair, expression: 'π'.repeat(33000) }, { ...repair, expression: '"'.repeat(20000) },
   { ...suggest, examples: [] }, { ...suggest, id: 'other.inputs' },
-  { ...suggest, signature: 'fn due(// PRIVATE\ncents: u32) -> u32 !pure' },
+  { ...suggest, signature: 'function due(// PRIVATE\ncents: u32): u32' },
   { ...repair, examples: [] }, { ...generate, examples: [] }, { ...generate, examples: [{}] }
 ]) await run({ input, fails: 'before' })
 
@@ -243,7 +244,7 @@ for (const provider of providers) {
 
   const valid = answer(message(fix).content)
   const commented = {
-    ...repair, signature: 'fn due(// PRIVATE\ncents: u32, pct: u8) -> u32 !pure',
+    ...repair, signature: 'function due(// PRIVATE\ncents: u32, pct: u8): u32',
     expression: 'cents - // PRIVATE\nu32(pct)',
     failure: { ...repair.failure, expr: 'due(101, // PRIVATE\n50)' }
   }

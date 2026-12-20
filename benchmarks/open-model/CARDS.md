@@ -1,5 +1,7 @@
 # Do four examples help a small model write Blasto?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A cinema charges $4 for a child’s ticket. We asked a small model what a program prints for an 11-year-old buying two tickets. It guessed `Child` and `88`. A shorter reading guide gave `Child` and `28`. With the same guide and the inputs labeled `age = 11` and `tickets = 2`, it got both lines right.
 
 **Give the model input names for reading. For writing, try [four examples](contexts/cards.txt) and check its code on a copy.** On 32 new programs, the model predicted 11 outputs exactly. On 32 separate writing requests, it solved 16 on the first try and 20 with compiler help. Both skills fell short of the [goal of 26 per skill](../../PLAN.md#development-priorities).

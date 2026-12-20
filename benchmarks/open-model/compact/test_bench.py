@@ -35,12 +35,20 @@ class Bench(unittest.TestCase):
         bench.preflight(spec, settings)
 
     def test_all_suites(self):
+        bench.verify_inputs()
         for suite in bench.SUITES:
             plan = bench.plan(dict(BASE, SUITE=suite, LIMIT="all", GUIDE="all"))
             self.assertEqual(plan["requests"], 48 if suite == "compact" else 192)
             for _, arm, skill, task in bench.selection(plan["config"]):
                 body = bench.messages("qwen15", plan["config"], arm, skill, task)
                 self.assertEqual(len(body["messages"]), 2)
+                user = body["messages"][-1]["content"]
+                self.assertIn("function main(", task["source"])
+                if skill == "read":
+                    self.assertIn(task["source"].strip(), user)
+                if arm == "header":
+                    self.assertIn("function main(", user)
+                    self.assertTrue(user.endswith("): void {"))
                 if skill == "write":
                     self.assertEqual(len(task["cases"]), 5)
                     self.assertNotIn(task["source"], body["messages"][-1]["content"])

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 import correct
-import generate
+import archive_prompts as generate
 import read_score
 import score
 

@@ -13,7 +13,7 @@ mod arithmetic;
 pub(crate) fn namespaced_target() -> Failure {
     Failure::new(
         "scope",
-        "choose a !pure helper without a namespace for this command",
+        "choose a pure helper without a namespace for this command",
     )
 }
 
@@ -75,7 +75,39 @@ pub(crate) fn ask(opt: &Options, source: &str, id: &str, request: &str) -> Resul
     let work = Scratch::new(&std::env::temp_dir())?;
     let path = work.0.join("reply.json");
     fs::write(&path, response.stdout)?;
-    Ok(proposal(source, id, Some(&path))?.1)
+    let edit = proposal(source, id, Some(&path))?.1;
+    if !id.ends_with(".body") || !edit.trim_start().starts_with("function ") {
+        return Ok(edit);
+    }
+    // Small models sometimes copy the signature into the JSON answer. Keep
+    // the edit boundary exactly as narrow as for a bare expression. Never
+    // accept another function, a new statement, a changed contract or a test.
+    let request: serde_json::Value = serde_json::from_str(request)
+        .map_err(|_| Failure::new("model", "invalid compiler request"))?;
+    let signature = request["signature"].as_str().unwrap_or_default();
+    returned_expression(&edit, signature)
+        .map(str::to_owned)
+        .ok_or_else(|| {
+            Failure::new(
+                "expression",
+                "keep the exact signature and one return expression",
+            )
+        })
+}
+
+fn returned_expression<'a>(edit: &'a str, signature: &str) -> Option<&'a str> {
+    // Require a byte-for-byte match with the declaration already validated by
+    // the compiler. The expression parser checks all tokens inside the wrapper.
+    let body = edit.trim().strip_prefix(signature)?.trim();
+    let value = body
+        .strip_prefix('{')?
+        .strip_suffix('}')?
+        .trim()
+        .strip_prefix("return ")?
+        .strip_suffix(';')?
+        .trim_matches(' ');
+    frontend::validate_replacement(value).ok()?;
+    Some(value)
 }
 
 fn current(path: &Path, source: &str) -> Result<(), Failure> {
@@ -134,7 +166,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         .filter(|f| f.pure && opt.function.as_ref().is_none_or(|name| *name == f.name));
     let selected = match (helpers.next(), helpers.next()) {
         (Some(f), None) if f.name.contains('.') => return Err(namespaced_target()),
-        (Some(f), None) => Some(f),
+        (Some(f), None) if !f.body.is_empty() => Some(f),
         _ => None,
     };
     let hidden = Suite::load(opt, &source, &program)?;
@@ -168,7 +200,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let Some(function) = selected else {
         return Err(Failure::new(
             "scope",
-            "select one !pure helper with --function <name>",
+            "select one pure helper with --function <name>",
         ));
     };
     let original = &source[function.body.clone()];
@@ -235,10 +267,12 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         }
         edit
     };
-    let changed = candidate(&source, function, &edit)?;
-    verify_results(&changed, &baseline)?;
-    let mut after = source.clone();
-    after.replace_range(function.body.clone(), &edit);
+    let crate::replay::Candidate {
+        edit,
+        source: after,
+        code,
+    } = candidate(&source, function, &edit)?;
+    verify_results(&code, &baseline)?;
     hidden.verify(&after)?;
     current(&opt.source, &source)?;
     if let Some(checkout) = checkout {
@@ -282,4 +316,63 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_model_echoing_the_signature_only_supplies_the_return_value() {
+        let sig = "function total(price: u32, count: u32): u32";
+        let code = format!("{sig} {{\n  return price * count;\n}}");
+        let value = returned_expression(&code, sig).unwrap();
+        assert_eq!(value, "price * count");
+        let source = format!("{sig} {{ return price + count; }}\ntest(total(5, 3) === 15);\nfunction main(): void {{ console.log(total(5, 3)); }}");
+        let original = frontend::translate_tests(&source).unwrap();
+        let helper = &original.functions[0];
+        let fixed = candidate(&source, helper, value).unwrap().code;
+        assert_eq!(fixed.tests, original.tests);
+        assert_eq!(fixed.functions[0].signature, helper.signature);
+        assert_eq!(&source[helper.body.clone()], "price + count");
+        assert_eq!(
+            fixed.source_lines.join("\n"),
+            source.replace("price + count", "price * count")
+        );
+    }
+
+    #[test]
+    fn compact_returns_preserve_their_token_boundaries_and_trailing_comments() {
+        let source = "function next(n: u32): u32 {return(n + 2) // keep\n;}\ntest(next(2) === 3);\nfunction main(): void{}";
+        let original = frontend::translate_tests(source).unwrap();
+        let helper = &original.functions[0];
+        let fixed = candidate(source, helper, "  n + 1  ").unwrap();
+        assert_eq!(fixed.edit, "(n + 1)");
+        assert_eq!(fixed.source, source.replace("n + 2", "n + 1"));
+        assert_eq!(fixed.code.tests, original.tests);
+        assert_eq!(
+            &fixed.source[fixed.code.functions[0].body.clone()],
+            fixed.edit
+        );
+    }
+
+    #[test]
+    fn rejects_any_change_outside_the_return_expression() {
+        let sig = "function next(n: u32): u32";
+        for edit in [
+            "function next(n: u64): u32 { return n; }",
+            "function other(n: u32): u32 { return n; }",
+            "function next(n: u32): u32 { const x = n; return x; }",
+            "function next(n: u32): u32 { return n; return n + 1; }",
+            "function next(n: u32): u32 { return n; } test(next(1) === 1);",
+            "function next(n: u32): u32 { return n; } function extra(): void {}",
+            "function next(n: u32): u32 { return n; // comment\n}",
+            "function next(n: u32): u32 { return console.log(n); }",
+            "function next(n: u32): u32 { return n +\n1; }",
+            "function next(n: u32): u32 { return n }",
+            "function next(n: u32): u32 { return ; }",
+        ] {
+            assert_eq!(returned_expression(edit, sig), None, "{edit}");
+        }
+    }
 }

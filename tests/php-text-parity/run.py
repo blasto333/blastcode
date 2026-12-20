@@ -111,7 +111,7 @@ def compare(cli, folder, source):
     if (status or report.get("ok") is not True or report.get("schema") != "blasto.import.v1" or
             report.get("language") != "php"):
         raise SystemExit(f"Unexpected PHP import result: {report}")
-    tests = "".join(f"test {call} == {json.dumps(want, ensure_ascii=False)}\n"
+    tests = "".join(f"test({call} === {json.dumps(want, ensure_ascii=False)});\n"
                     for call, want in CASES)
     program = folder / "strings.blasto"
     program.write_text(report["source"] + "\n" + tests, encoding="utf-8")
