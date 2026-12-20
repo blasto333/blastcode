@@ -1129,7 +1129,9 @@ fn records_require_complete_typed_fields_and_stay_immutable() {
         "const x: Product = { price: 4, sale: 1 };",
         "console.log(tea.cost);",
         "tea.price = 7;",
-        "let alias = tea;",
+        "let alias = tea; alias.price = 7;",
+        "let alias = tea; alias = false;",
+        "tea = { price: 1, sale: false };",
         "const mixed = [tea, 4];",
         "for (const item of [tea]) {} console.log(item.price);",
     ] {

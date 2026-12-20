@@ -769,6 +769,9 @@ struct Parser<'a> {
     void_calls: Vec<(String, usize)>,
     void_helpers: std::collections::HashSet<&'a str>,
     declared: std::collections::HashSet<&'a str>,
+    // Dotted calls can mean either a namespace or an operation on a local.
+    // Each block restores this stack after its body, including early returns.
+    bindings: Vec<&'a str>,
 }
 
 impl<'a> Parser<'a> {
@@ -817,6 +820,7 @@ impl<'a> Parser<'a> {
             void_calls: Vec::new(),
             void_helpers: Default::default(),
             declared: Default::default(),
+            bindings: Vec::new(),
         };
         parser.skip();
         parser
@@ -1268,6 +1272,7 @@ impl<'a> Parser<'a> {
         let signature = &self.source[start..self.token_end];
         let body_start = self.offset();
         self.expect("{")?;
+        self.bindings.extend(params.iter().map(|param| param.name));
         let returned = self.function_statements(output, result.unwrap_or("void"), &names)?;
         if result.is_some() {
             let mut body = self.offset()..self.offset();
@@ -1305,6 +1310,7 @@ impl<'a> Parser<'a> {
                 pure,
             });
         }
+        self.bindings.clear();
         output.emit(self.line(), "}");
         self.expect("}")?;
         if let Some((description, doc_examples)) = documentation {

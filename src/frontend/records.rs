@@ -166,6 +166,7 @@ impl Parser<'_> {
         output.emit(line, "#[allow(non_camel_case_types)]");
         output.emit(line, "#[derive(Clone, Debug, PartialEq, Eq)]");
         output.emit(line, &format!("struct Record_{name} {{"));
+        let mut length_type = None;
         let mut fields: Vec<(String, String)> = Vec::new();
         loop {
             if fields.len() == MAX_FIELDS {
@@ -178,6 +179,9 @@ impl Parser<'_> {
             }
             self.expect(":")?;
             let ty = self.ty(false)?;
+            if field == "length" {
+                length_type = Some(ty);
+            }
             output.emit(
                 field_line,
                 &format!("    field_{field}: {},", rust_type(ty, true)),
@@ -194,6 +198,19 @@ impl Parser<'_> {
             }
         }
         output.emit(line, "}");
+        // The expression parser emits the same property access for a string,
+        // an array or an object. An object field keeps its own declared type.
+        if let Some(ty) = length_type {
+            output.emit(line, &format!("impl Record_{name} {{"));
+            output.emit(
+                line,
+                &format!(
+                    "    fn blasto_length(&self) -> {} {{ self.field_length.clone() }}",
+                    rust_type(ty, true)
+                ),
+            );
+            output.emit(line, "}");
+        }
         output.emit(line, &format!("impl BlastoItem for Record_{name} {{"));
         let mut size = "0usize".to_string();
         for (field, ty) in &fields {

@@ -16,6 +16,7 @@ impl Parser<'_> {
         }
 
         let line = self.line();
+        let outer = self.bindings.len();
         let closing;
         if self.take("while") {
             self.expect("(")?;
@@ -38,6 +39,7 @@ impl Parser<'_> {
             let item = self.name()?;
             if self.take("of") {
                 let items = self.expression(0)?;
+                self.bindings.push(item);
                 self.expect(")")?;
                 let modifier = if mutable { "mut " } else { "" };
                 output.has_mutation |= mutable;
@@ -69,6 +71,7 @@ impl Parser<'_> {
                 };
                 self.expect("=")?;
                 let start = self.expression(0)?;
+                self.bindings.push(item);
                 self.expect(";")?;
                 let condition = self.expression(0)?;
                 self.expect(";")?;
@@ -93,6 +96,7 @@ impl Parser<'_> {
                 ..block
             },
         )?;
+        self.bindings.truncate(outer);
         let end_line = self.newlines.partition_point(|&n| n < self.token_end) + 1;
         output.emit(end_line, &format!("{indent}{closing}"));
         Ok(())

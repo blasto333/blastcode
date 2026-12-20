@@ -163,16 +163,17 @@
     {
       "name": "swap-order",
       "source": [
-        "interface Order { name: string; price: u32; }",
+        "interface Order { name: string; length: string; }",
         "function main(): void {",
-        "    let order: Order = { name: \"Tea\", price: 4 };",
-        "    const first = order;",
-        "    order = { name: \"Cake\", price: 5 };",
-        "    console.log(first.name);",
-        "    console.log(order.name);",
+        "    const tea: Order = { name: \"Tea\", length: \"short\" };",
+        "    let order = tea;",
+        "    order = { name: \"Coffee\", length: \"long\" };",
+        "    console.log(tea.name, \" \", tea.length);",
+        "    console.log(order.name, \" \", order.length);",
+        "    console.log(order.length.length);",
         "}"
       ],
-      "stdout": "Tea\nCake\n",
+      "stdout": "Tea short\nCoffee long\n4\n",
       "tests": 0
     }
   ],

@@ -375,7 +375,7 @@ true
 ### Growable list limits
 
 - `const values = [1, 2];` makes a fixed list. `let values = [1, 2];` makes a growable one. An explicit type such as `const values: u32[] = [];` allows changes to the list while keeping the variable bound to that list.
-- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
+- Use one item type per list. Choose an integer type, `string`, `boolean` or a record. A [helper can read a list](https://blasto.dev/docs/#pass-a-list-to-a-function). You cannot nest lists, store them in record fields or return them from functions.
 - Each growable list holds up to 1,024 items and 1 MiB of UTF-8 text in total, including text in record fields. Removing an item frees its place and its share of the text limit. A plain update stops the calculation when it exceeds either limit.
 - Read `cart.length` for the current count. Use `cart.includes("Milk")` to check whether a list of strings contains that exact item. Use `if (const item = cart[i])` when an item might be missing. It also works on a read-only view. Reading, assigning or removing at a missing position stops the calculation. To handle a missing value in one line, use `const first = names[0] ?? "No guests";`. Blasto only evaluates the fallback when the position is missing.
 - Use `for...of` or `JSON.stringify` with either kind of list. A list of strings also works with `.join("")` and template loops.
@@ -440,7 +440,7 @@ function main(): void {
 
 Use `JSON.parse` only to start a typed, growable list. For a list of records, each object must have every declared field exactly once, in any order. Extra fields, wrong types, out-of-range integers, decimals, `null` and nested lists are rejected. Strings can contain Unicode and JSON escapes.
 
-The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
+The input limit is 1 MiB of UTF-8 text including spaces and punctuation. The [list limits](https://blasto.dev/docs/#growable-list-limits) still apply. A browser function accepts up to 4,096 bytes per string input. A plain `let` declaration stops the call on invalid data. Use `if (const …)` to decide how to respond. Keep the original until the call succeeds. This [example](https://github.com/blasto333/blasto/blob/main/examples/reload.blasto) reads text you pass in and never opens a file.
 
 ### Find a mistake in a saved list
 
@@ -747,6 +747,8 @@ For a helper that returns an uppercase label for each box, `test.each(1, 3, n =>
 
 ## Group helpers with namespaces
 
+If a local variable and a namespace share a name, a built-in method such as `city.trim()` acts on the local value. Outside its scope, the same call can refer to a helper in the `city` namespace.
+
 Two books cost $10. With delivery, the bill comes to $12. In [totals.blasto](https://github.com/blasto333/blasto/blob/main/examples/totals.blasto), both helpers use the short name `total`. The part before the dot tells you which total you’re asking for.
 
 ```blasto
@@ -953,7 +955,7 @@ Sam
 
 Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
 
-Use `if (const …)` if the separator comes from a person. An empty separator or a result over the [list limits](#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
+Use `if (const …)` if the separator comes from a person. An empty separator or a result over the [list limits](https://blasto.dev/docs/#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
 
 ```blasto
 function main(): void {

@@ -327,9 +327,9 @@ impl<'a> Parser<'a> {
                 return self.error("use a guarded array update only in an if condition");
             } else if crate::builtins::is_method(member)
                 && !(self.collect_edits && member == "length")
-                && !self
-                    .record_inputs
-                    .is_some_and(|helpers| helpers.contains_key(&qualified))
+                && !self.record_inputs.is_some_and(|helpers| {
+                    helpers.contains_key(&qualified) && !self.bindings.contains(&name)
+                })
             {
                 return Ok(self.variable(name));
             } else {
@@ -517,6 +517,8 @@ impl<'a> Parser<'a> {
             self.expect(")")?;
         }
         self.expect("=>")?;
+        let outer = self.bindings.len();
+        self.bindings.extend(names);
         let body = if self.take("{") {
             self.expect("return")?;
             let result = self.expression(depth)?;
@@ -526,6 +528,7 @@ impl<'a> Parser<'a> {
         } else {
             self.expression(depth)?
         };
+        self.bindings.truncate(outer);
         let callback = format!("|{}| {body}", params.join(", "));
         // Charge the same budget used by for...of. Build bounded outputs via
         // BlastoList, and pass shared slices to subsequent operations.
@@ -655,7 +658,7 @@ function main(): void { console.log(show([3, 4])); }"#;
     }
 
     #[test]
-    fn known_namespaced_functions_take_precedence_over_method_spelling() {
+    fn namespaces_can_use_method_names_when_no_local_has_the_prefix() {
         let code = translate_docs(
             r#"function main(): void { console.log(menu.trim()); }
 function menu.trim(): string { return "Tea"; }"#,
@@ -663,6 +666,29 @@ function menu.trim(): string { return "Tea"; }"#,
         .unwrap();
         assert_eq!(code.declarations[0].calls, ["menu.trim"]);
         assert!(code.rust.contains("ns_4_menu_trim()"));
+    }
+
+    #[test]
+    fn method_calls_prefer_local_values_over_namespaces_only_within_scope() {
+        let source = r#"function clean(city: string): string {return city.trim();}
+function show(): string { const city = "  Lima  "; return city.trim(); }
+function main(): void {
+    const places = ["  Boston  "];
+    if (const city = places[0]) { console.log(city.trim()); }
+    else { console.log(city.trim()); }
+    if (true) { const city = "  Rome  "; console.log(city.trim()); }
+    for (const city of places) console.log(city.trim());
+    console.log(places.map(city => city.trim()).join(","));
+    console.log(city.trim());
+}
+function city.trim(): string { return "Elsewhere"; }
+test(city.trim() === "Elsewhere");"#;
+        let docs = translate_docs(source).unwrap();
+        assert!(docs.declarations[0].calls.is_empty());
+        assert!(docs.declarations[1].calls.is_empty());
+        assert_eq!(docs.declarations[2].calls, ["city.trim", "city.trim"]);
+        assert_eq!(docs.tests[0].calls, ["city.trim"]);
+        assert_eq!(docs.rust.matches("blasto_text_trim(v_city").count(), 6);
     }
 
     #[test]

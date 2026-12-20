@@ -251,6 +251,7 @@ impl<'a> Parser<'a> {
         if !(self.collect_edits && self.suggest_binding_separator(block.is_void())) {
             self.expect(";")?;
         }
+        self.bindings.push(name);
         output.emit(line, &format!("{indent}{binding}"));
         Ok(())
     }
@@ -354,6 +355,7 @@ impl<'a> Parser<'a> {
         let mut guarded = false;
         loop {
             let line = self.line();
+            let outer = self.bindings.len();
             let conditional = self.take("if");
             let header = if conditional {
                 if block.depth >= MAX_BLOCK_DEPTH {
@@ -377,6 +379,7 @@ impl<'a> Parser<'a> {
             let indent = "    ".repeat(block.depth + 1);
             output.emit(line, &format!("{indent}{header} {{"));
             all_return &= self.statement_body(output, block.nested())?;
+            self.bindings.truncate(outer);
             let end_line = self.newlines.partition_point(|&n| n < self.token_end) + 1;
             output.emit(end_line, &format!("{indent}}}"));
             if !conditional {

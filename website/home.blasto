@@ -176,7 +176,7 @@ function walkthrough(): string {
               <h3>Review one line on GitHub.</h3>
               <div class="tour-pr">
                 <div><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M4 6v6M14 12V7q0-3-3-3H9m2.5-2.5L9 4l2.5 2.5"/></svg>Count staff seats <small>Draft</small></div>
-                <code>− &nbsp;guests</code><code>+ &nbsp;guests + staff</code>
+                <code>− &nbsp;return guests;</code><code>+ &nbsp;return guests + staff;</code>
               </div>
               <p>After a second check, Blasto opens a draft <strong>pull request (PR)</strong>. That’s a proposed change. Your app still runs the original code.</p>
             </article>

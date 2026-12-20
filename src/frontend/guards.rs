@@ -21,6 +21,7 @@ impl Parser<'_> {
             self.expect("=")?;
             self.guarded_value(depth)?
         };
+        self.bindings.push(name);
         self.handles_failure = true;
         let modifier = if mutable {
             "mut "
