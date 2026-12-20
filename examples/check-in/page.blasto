@@ -1,0 +1,35 @@
+// Both builds use this page body. The browser calls remaining() on each click.
+function main(): void {
+    const seats = ["01", "02", "03", "04", "05"];
+    console.log(`<body>
+  <main>
+    <div class="pass">
+      <header>
+        <div>
+          <p class="tag">Studio 01 · Check-in</p>
+          <h1>Pottery class</h1>
+        </div>
+        <svg viewBox="0 0 108 108" width="108" height="108" aria-hidden="true">
+          <circle cx="54" cy="54" r="53" fill="#fae3bc"/>
+          <path d="M40 19h28l-4 14c-1 4 6 7 13 13 18 16 6 34-5 44H36C25 80 13 62 31 46c7-6 14-9 13-13Z" fill="#b84927"/>
+          <path d="M29 53q8-8 16 0t16 0 16 0M29 65q8-8 16 0t16 0 16 0M35 78h38" fill="none" stroke="#fae3bc" stroke-width="4"/>
+          <path d="M40 19h28" stroke="#842c1b" stroke-linecap="round" stroke-width="5"/>
+        </svg>
+      </header>
+      <section aria-label="Attendance">
+        <p id="count" class="tag">Five places</p>
+        <output id="status" aria-live="polite" aria-atomic="true">Loading…</output>`);
+    console.log(html.template(`        <ol aria-hidden="true">
+{% for seat in seats %}          <li>{{ seat }}</li>
+{% endfor %}        </ol>`));
+    console.log(`        <div class="actions">
+          <button id="check-in" disabled>Check in one</button>
+          <button id="undo" disabled>Undo</button>
+        </div>
+        <noscript>Enable JavaScript to load the Blasto program.</noscript>
+      </section>
+    </div>
+    <footer>Built with Blasto · Refresh to start over</footer>
+  </main>
+</body>`);
+}
