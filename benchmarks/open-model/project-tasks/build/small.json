@@ -1,0 +1,72 @@
+{
+  "task": "Write a Blasto program that posts a weather notice for a walking club. The command-line inputs in order are town (str, a single line), wind (u32, km/h) and rain (u32, chance of rain from 0 to 100). Use one helper to choose the notice. Wind of 40 or more means \"Stay inside\" even when rain is likely. With less wind, use \"Pack a coat\" for a rain chance of at least 60 and \"Go walking\" otherwise. Print exactly two lines, the town unchanged followed by the notice.",
+  "source": "fn notice(wind: u32, rain: u32) -> str !pure {\n    if wind >= 40 {\n        \"Stay inside\"\n    } else {\n        if rain >= 60 { \"Pack a coat\" } else { \"Go walking\" }\n    }\n}\n\nfn main(town: str, wind: u32, rain: u32) {\n    print(town);\n    print(notice(wind, rain))\n}\n",
+  "cases": [
+    [
+      [
+        "Dale",
+        "0",
+        "0"
+      ],
+      "Dale\nGo walking"
+    ],
+    [
+      [
+        "Port Bay",
+        "39",
+        "59"
+      ],
+      "Port Bay\nGo walking"
+    ],
+    [
+      [
+        "Mill",
+        "39",
+        "60"
+      ],
+      "Mill\nPack a coat"
+    ],
+    [
+      [
+        "Ridge",
+        "40",
+        "0"
+      ],
+      "Ridge\nStay inside"
+    ],
+    [
+      [
+        "Haven",
+        "40",
+        "60"
+      ],
+      "Haven\nStay inside"
+    ],
+    [
+      [
+        "Vale",
+        "5",
+        "100"
+      ],
+      "Vale\nPack a coat"
+    ],
+    [
+      [
+        "Oaks",
+        "65",
+        "95"
+      ],
+      "Oaks\nStay inside"
+    ]
+  ],
+  "names": [
+    "town",
+    "wind",
+    "rain"
+  ],
+  "params": [
+    "str",
+    "u32",
+    "u32"
+  ]
+}

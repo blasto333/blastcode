@@ -1,0 +1,95 @@
+/// The station has platforms 1 to 12.
+fn valid_platform(number: u32) -> bool !pure {
+    number >= 1 && number <= 12
+}
+
+test valid_platform(0) == false
+test valid_platform(1) == true
+test valid_platform(12) == true
+test valid_platform(13) == false
+
+/// Count the gaps along the concourse in either direction.
+fn platform_gaps(arrival: u32, departure: u32) -> u32 !pure {
+    if arrival > departure {
+        arrival - departure
+    } else {
+        departure - arrival
+    }
+}
+
+test platform_gaps(1, 4) == 3
+test platform_gaps(9, 7) == 2
+test platform_gaps(5, 5) == 0
+
+/// Give the passenger a direction to follow on the platform signs.
+fn directions(arrival: u32, departure: u32) -> str !pure {
+    let mut sign = "Stay here";
+    if departure > arrival {
+        sign = "Higher numbers";
+    } else if departure < arrival {
+        sign = "Lower numbers";
+    }
+    sign
+}
+
+test directions(1, 3) == "Higher numbers"
+test directions(10, 6) == "Lower numbers"
+test directions(4, 4) == "Stay here"
+
+/// Time spent getting from one platform to the other.
+fn crossing_minutes(gaps: u32) -> u32 !pure {
+    gaps * 2
+}
+
+/// Allow extra time to lift a suitcase onto the train.
+fn boarding_minutes(suitcase: bool) -> u32 !pure {
+    if suitcase { 3 } else { 1 }
+}
+
+test boarding_minutes(true) == 3
+test boarding_minutes(false) == 1
+
+/// The sign shows the size of the time difference without a minus sign.
+fn time_margin(wait: u32, needed: u32) -> u32 !pure {
+    if wait > needed { wait - needed } else { needed - wait }
+}
+
+test time_margin(8, 5) == 3
+test time_margin(2, 6) == 4
+
+fn timing_label(wait: u32, needed: u32) -> str !pure {
+    let mut label = "Just enough time";
+    if wait > needed {
+        label = "Spare";
+    } else if wait < needed {
+        label = "Short";
+    }
+    label
+}
+
+test timing_label(8, 8) == "Just enough time"
+test timing_label(2, 6) == "Short"
+
+/// The wait is the number of minutes between the two trains.
+fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool) {
+    if !valid_platform(arrival) || !valid_platform(departure) {
+        print("Check the platform")
+    } else {
+        let gaps = platform_gaps(arrival, departure);
+        let walk = crossing_minutes(gaps);
+        let boarding = boarding_minutes(suitcase);
+        let needed = walk + boarding;
+
+        print("Platform ", arrival, " to ", departure);
+        print(directions(arrival, departure));
+        print("Allow ", needed, " min");
+
+        let margin = time_margin(wait, needed);
+        let label = timing_label(wait, needed);
+        if margin == 0 {
+            print(label)
+        } else {
+            print(label, " ", margin, " min")
+        }
+    }
+}

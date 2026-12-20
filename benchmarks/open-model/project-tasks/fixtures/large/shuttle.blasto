@@ -1,0 +1,29 @@
+/// One replacement bus holds 24 seated and 8 standing riders.
+fn riders_on_bus(waiting: u32) -> u32 !pure {
+    if waiting >= 32 { 32 } else { waiting }
+}
+
+fn standing_riders(boarded: u32) -> u32 !pure {
+    if boarded > 24 { boarded - 24 } else { 0 }
+}
+
+test riders_on_bus(16) == 16
+test riders_on_bus(40) == 32
+test standing_riders(24) == 0
+test standing_riders(28) == 4
+
+fn main(riders: u32) {
+    let mut waiting = riders;
+    for bus in 1..=3 {
+        if waiting == 0 {
+            break;
+        }
+        let boarded = riders_on_bus(waiting);
+        let standing = standing_riders(boarded);
+        print("Bus ", bus);
+        print("Seated ", boarded - standing);
+        print("Standing ", standing);
+        waiting = waiting - boarded;
+    }
+    print("Waiting for the next service ", waiting)
+}

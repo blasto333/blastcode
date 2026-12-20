@@ -1,0 +1,18 @@
+fn has_title(title: str) -> bool !pure {
+    text.trim(title) != ""
+}
+
+fn ready(title: str, transcript: bool, approved: bool) -> bool !pure {
+    has_title(title) && transcript && approved
+}
+
+test has_title("  ") == false
+test ready("The River", true, true) == true
+test ready("The River", false, true) == false
+test ready("The River", true, false) == false
+
+fn main(title: str, transcript: bool, approved: bool) {
+    let publish = ready(title, transcript, approved);
+    print("Podcast release");
+    print(if publish { "Ready" } else { "Hold" })
+}

@@ -1,0 +1,18 @@
+{
+  "entry": "main.blasto",
+  "function": "intermission",
+  "read_task": "Find the file and helper that decide whether the playbill lists a break. Predict the exact lines the current program prints for the play Night Bus with a running time of 90 minutes.",
+  "read_args": ["Night Bus", "90"],
+  "repair_task": "The theater schedules a break for every play lasting at least 90 minutes. Shorter plays run straight through. Make the playbill follow that policy and keep its existing wording and layout.",
+  "cases": [
+    [["Night Bus", "90"], "Night Bus (90 min)\nWith a break"],
+    [["  Spring  ", "90"], "Spring (90 min)\nWith a break"],
+    [["Rivals", "89"], "Rivals (89 min)\nNo break"],
+    [["Last Stop", "91"], "Last Stop (91 min)\nWith a break"],
+    [["Lanterns", "45"], "Lanterns (45 min)\nNo break"],
+    [["Moon Tide", "120"], "Moon Tide (120 min)\nWith a break"]
+  ],
+  "read_output": "Night Bus (90 min)\nNo break",
+  "before": "minutes > 90",
+  "after": "minutes >= 90"
+}

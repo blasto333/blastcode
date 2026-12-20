@@ -1,0 +1,33 @@
+/// A day pass costs the price of three single rides.
+fn single_fare(child: bool) -> u32 !pure {
+    if child { 2 } else { 4 }
+}
+
+fn fare_choice(rides: u32) -> str !pure {
+    let mut kind = "Singles";
+    if rides == 0 {
+        kind = "No ticket";
+    } else if rides >= 3 {
+        kind = "Day pass";
+    }
+    kind
+}
+
+test single_fare(false) == 4
+test single_fare(true) == 2
+test fare_choice(0) == "No ticket"
+test fare_choice(2) == "Singles"
+test fare_choice(3) == "Day pass"
+
+fn main(rides: u32, child: bool, credit: u32) {
+    let fare = single_fare(child);
+    let paid_rides = if rides > 3 { 3 } else { rides };
+    let cost = paid_rides * fare;
+    print(fare_choice(rides));
+    print("Price $", cost);
+    if cost > credit {
+        print("Add $", cost - credit)
+    } else {
+        print("Remaining credit $", credit - cost)
+    }
+}

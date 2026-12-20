@@ -337,6 +337,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 [Compare six local models](benchmarks/open-model/compact/) or [run a benchmark in GitHub Actions](benchmarks/open-model/compact/ACTIONS.md). You can measure reading, writing, response time and token use. GPT, Claude and Gemini require the owner's permission for paid requests.
 
+[Try a project with 12 files](benchmarks/open-model/project-tasks/). Can an assistant find the file that handles a train transfer, predict what it prints and correct the walking time? Compare its work with and without a project map.
+
 In the latest source build, `print("Stop ", 7)` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number). When asking a model for this program, [include the space inside the quotes](benchmarks/open-model/SPACING.md).
 
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).

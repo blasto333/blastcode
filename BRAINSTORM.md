@@ -87,6 +87,16 @@ For AI-assisted generation, keep the existing [missing calculation](docs/languag
 - **What is still unknown** — whether a guide attends an empty tour.
 - **Who decides** — a named reviewer can ask for edits, close the draft or merge after checks. A release is a separate decision.
 
+### Quiet checks for decisions a test might miss
+
+A customer has exactly $50 in the cart. Should they get free shipping? A change from `>` to `>=` can answer that question without anyone noticing. This is an idea for review.
+
+1. When a rule changes, compare a few small examples with the old version. Try $49.99, $50.00 and $50.01. Look for an existing test or an approved rule first.
+2. If the choice is still unclear, leave one note for review. Show the input and both results. A model could explain the choice in plain words, using only the selected rule and the examples.
+3. Keep everyday suggestions in a report. Wait for a person before changing what someone pays, what data they may see, or what gets deployed. When the owner decides, save a test so the same question stays answered.
+
+Start with code and invented inputs. Keep production traffic, customer records and automatic changes out of this experiment. Measure useful findings and repeated false alarms. The [playbill task](benchmarks/open-model/project-tasks/fixtures/small.json) has a similar decision at exactly 90 minutes.
+
 ## Notes from Restless
 
 I read the [Restless overview](https://www.restless.ai/) and the linked public product pages on December 19, 2026. The middle column summarizes what Restless describes for APIs. The last column suggests how Blasto could use the idea. These are design references. We have no integration with Restless and have not tested its service.

@@ -1,0 +1,141 @@
+"""Score reviewed project answers. Only the supplied offline replay sandbox runs Blasto."""
+import json
+from pathlib import Path
+import re
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE.parent / "compact"))
+import replay
+from score import source
+
+# The replay helper adds its own directory to the front of the import path.
+sys.path.insert(0, str(HERE))
+import context
+import more_cases
+import more_repairs
+
+SIZES = {"small": 1, "medium": 4, "large": 12}
+
+
+def _task(size, skill):
+    if size not in SIZES or skill not in ("read", "build", "repair"):
+        raise ValueError("Unknown project task")
+    folder = "build" if skill == "build" else "fixtures"
+    task = json.loads((HERE / folder / f"{size}.json").read_bytes())
+    if skill == "build":
+        task["cases"].extend(more_cases.build(size))
+    elif skill == "repair":
+        task["cases"].extend(more_repairs.repair(size))
+    return task
+
+
+def _helper(original, task):
+    # Only trusted fixtures use this layout. No nested closing brace starts at column 1.
+    name = re.escape(task["function"])
+    matches = list(re.finditer(rf"^fn {name}\(([^()\n]*)\) -> \w+ !pure \{{\n.*?^\}}",
+                               original, re.MULTILINE | re.DOTALL))
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one repair target")
+    return matches[0]
+
+
+def _repair(original, task, replacement):
+    match = _helper(original, task)
+    header, _, _ = match[0].partition("{")
+    proposed, _, rest = replacement.strip().partition("{")
+    # Compare tokens, preserving all names, types, order and purity.
+    if re.findall(r"\w+|->|\S", proposed) != re.findall(r"\w+|->|\S", header):
+        return None
+    if not rest.endswith("}"):
+        return None
+    body = rest[:-1].strip()
+    # Helpers need only their parameters, integer arithmetic, comparisons, simple
+    # quoted messages and if expressions. No comments, escapes or statements.
+    clean = re.sub(r'"[A-Za-z ]*"', "0", body)
+    names = {arg.split(":")[0].strip() for arg in match[1].split(",")}
+    if (not re.fullmatch(r"[a-zA-Z_0-9 \t\r\n{}()+*/%<>=!&|-]+", clean)
+            or any(marker in body for marker in ("//", "/*", "*/", '"""'))
+            or set(re.findall(r"[a-zA-Z_]\w*", clean)) - names - {"if", "else"}):
+        return None
+    depth = 0
+    for ch in clean:
+        depth += (ch == "{") - (ch == "}")
+        if depth < 0:
+            return None
+    if depth:
+        return None
+    return original[:match.start()] + header + "{" + rest + original[match.end():]
+
+
+def _passes(run, task):
+    return (all(run[k] for k in ("compiled", "params", "names", "tests"))
+            and not run["disagreement"] and run["passed"] == len(task["cases"]))
+
+
+def _verify(command, task, code):
+    if not command:
+        raise ValueError("Expected a prepared sandbox command")
+    run, _ = replay.run(command, task, code, "measure")
+    return run
+
+
+def score(size, skill, selection, answer, finish, command, *, output_only=False):
+    task = _task(size, skill)
+    located = None if skill == "build" else selection.strip() == task["entry"]
+    result = dict(located=located, compiled=None, correct=False, verify_ms=0,
+                  native_ms=None, wasi_ms=None)
+    if finish != "stop" or located is False:
+        return result
+    if skill == "read":
+        expected = ("" if output_only else task["function"] + "\n") + task["read_output"]
+        result["correct"] = answer in (expected, expected + "\n")
+        return result
+
+    code = source(answer)
+    if not code.strip() or len(code.encode()) > 8192:
+        return result
+    if skill == "repair":
+        original = context.open_file(HERE / "fixtures" / size, task["entry"])
+        code = _repair(original, task, code)
+        if code is None or len(code.encode()) > 8192:
+            return result
+    start = time.monotonic_ns()
+    run = _verify(command, task, code)
+    result.update(compiled=run["compiled"], correct=_passes(run, task),
+                  native_ms=run["native_ms"], wasi_ms=run["wasi_ms"],
+                  verify_ms=round((time.monotonic_ns() - start) / 1_000_000))
+    return result
+
+
+def controls(command):
+    """Check all original files, read outputs, known bugs and reference solutions."""
+    for size, count in SIZES.items():
+        build = _task(size, "build")
+        if not score(size, "build", "", build["source"], "stop", command)["correct"]:
+            raise ValueError(f"Failed build reference for {size}")
+        task = _task(size, "repair")
+        root = HERE / "fixtures" / size
+        files = context.index(root, "files").splitlines()
+        if len(files) != count or task["entry"] not in files:
+            raise ValueError(f"Unexpected project inventory for {size}")
+        for name in files:
+            original = context.open_file(root, name)
+            cases = [[task["read_args"], task["read_output"]]] if name == task["entry"] else []
+            control = {"cases": cases}
+            if not _passes(_verify(command, control, original), control):
+                raise ValueError(f"Failed original program or read output for {size}/{name}")
+            if name != task["entry"]:
+                continue
+            before = _verify(command, task, original)
+            if (not before["compiled"] or not before["tests"] or before["disagreement"]
+                    or any(status != 0 for status, _ in before["native"])
+                    or before["passed"] == len(task["cases"])):
+                raise ValueError(f"Expected a wrong answer before repair for {size}")
+            helper = _helper(original, task)[0]
+            if helper.count(task["before"]) != 1:
+                raise ValueError(f"Expected one reference edit for {size}")
+            fixed = helper.replace(task["before"], task["after"])
+            if not score(size, "repair", name, fixed, "stop", command)["correct"]:
+                raise ValueError(f"Failed reference repair for {size}")

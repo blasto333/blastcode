@@ -122,6 +122,10 @@ Use [Generate Blasto training programs](../.github/workflows/training.yml) on `m
 
 A separate job verifies each helper against independent tests in offline containers. A final job can open a draft containing just the passing training files. Review them before merging. [Export the training set or see each step](../benchmarks/open-model/training-v2/). No models are trained automatically.
 
+## Test how a model handles a project
+
+Use the [project recipes](../benchmarks/open-model/project-tasks/) to choose a size and test reading, building or repair. Run **Collect Blasto project answers** first. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
+
 ## Windows signing is separate
 
 Keep all Azure settings in `blasto-windows-signing`. If your individual identity is already verified, start with [the certificate profile and GitHub connection](../packaging/windows/SIGNING.md#connect-an-existing-public-trust-profile). The test action needs no Azure access.

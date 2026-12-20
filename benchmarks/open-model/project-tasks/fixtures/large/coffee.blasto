@@ -1,0 +1,30 @@
+/// The station cart gives a dollar off each coffee and bun pair.
+fn pairs(coffees: u32, buns: u32) -> u32 !pure {
+    if coffees < buns { coffees } else { buns }
+}
+
+test pairs(2, 5) == 2
+test pairs(3, 1) == 1
+test pairs(2, 0) == 0
+
+fn cart_price(coffees: u32, buns: u32) -> u32 !pure {
+    let regular = coffees * 3 + buns * 2;
+    regular - pairs(coffees, buns)
+}
+
+test cart_price(1, 1) == 4
+test cart_price(2, 3) == 10
+test cart_price(0, 1) == 2
+
+fn main(coffees: u32, buns: u32) {
+    if coffees > 12 || buns > 12 {
+        print("Place a group order at the counter")
+    } else {
+        let deals = pairs(coffees, buns);
+        if deals > 0 {
+            print("Pairs ", deals);
+            print("Saved $", deals);
+        }
+        print("Total $", cart_price(coffees, buns))
+    }
+}

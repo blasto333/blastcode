@@ -1,0 +1,29 @@
+/// Times are minutes past midnight. Delays last less than a day.
+fn revised_minute(due: u32, delay: u32) -> u32 !pure {
+    (due + delay) % 1440
+}
+
+test revised_minute(1430, 15) == 5
+test revised_minute(605, 0) == 605
+
+fn clock_pad(value: u32) -> str !pure {
+    if value < 10 { "0" } else { "" }
+}
+
+test clock_pad(9) == "0"
+test clock_pad(10) == ""
+
+fn main(origin: str, due: u32, delay: u32) {
+    if due >= 1440 || delay >= 1440 {
+        print("Check the times")
+    } else {
+        let revised = revised_minute(due, delay);
+        let hour = revised / 60;
+        let minute = revised % 60;
+        print("From ", origin);
+        print(clock_pad(hour), hour, ":", clock_pad(minute), minute);
+        if revised < due {
+            print("Next day")
+        }
+    }
+}

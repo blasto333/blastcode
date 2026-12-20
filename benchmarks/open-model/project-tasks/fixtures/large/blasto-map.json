@@ -1,0 +1,673 @@
+{
+  "checksum": "db6e3a9f481d4161",
+  "files": 12,
+  "generated_by": "blasto map --save",
+  "matches": [
+    {
+      "file": "announcements.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "line_name",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "fn line_name(route: str) -> str !pure"
+    },
+    {
+      "file": "announcements.blasto",
+      "kind": "function",
+      "line": 19,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "line_name"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(route: str, destination: str, express: bool)"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "revised_minute",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7
+        ]
+      },
+      "signature": "fn revised_minute(due: u32, delay: u32) -> u32 !pure"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 9,
+      "name": "clock_pad",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          13,
+          14
+        ]
+      },
+      "signature": "fn clock_pad(value: u32) -> str !pure"
+    },
+    {
+      "file": "arrivals.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "revised_minute",
+          "clock_pad"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(origin: str, due: u32, delay: u32)"
+    },
+    {
+      "file": "bicycles.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "cycle_hooks",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13,
+          14
+        ]
+      },
+      "signature": "fn cycle_hooks(cars: u32) -> u32 !pure"
+    },
+    {
+      "file": "bicycles.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "cycle_hooks"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(cars: u32, booked: u32, waiting: u32)"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "car_number",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11
+        ]
+      },
+      "signature": "fn car_number(seat: u32) -> u32 !pure"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "row_number",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13,
+          14
+        ]
+      },
+      "signature": "fn row_number(seat: u32) -> u32 !pure"
+    },
+    {
+      "file": "carriages.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "car_number",
+          "row_number"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(seat: u32)"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "pairs",
+      "related": {
+        "callers": [
+          "cart_price",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7,
+          8,
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "fn pairs(coffees: u32, buns: u32) -> u32 !pure"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 10,
+      "name": "cart_price",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "pairs"
+        ],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17
+        ]
+      },
+      "signature": "fn cart_price(coffees: u32, buns: u32) -> u32 !pure"
+    },
+    {
+      "file": "coffee.blasto",
+      "kind": "function",
+      "line": 19,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "pairs",
+          "cart_price"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(coffees: u32, buns: u32)"
+    },
+    {
+      "file": "departures.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "next_local",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "signature": "fn next_local(minute: u32) -> u32 !pure"
+    },
+    {
+      "file": "departures.blasto",
+      "kind": "function",
+      "line": 18,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "next_local"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(minute: u32)"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "gates_needed",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "fn gates_needed(queue: u32) -> u32 !pure"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 12,
+      "name": "staff_gates",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          17,
+          18
+        ]
+      },
+      "signature": "fn staff_gates(needed: u32, staff: u32) -> u32 !pure"
+    },
+    {
+      "file": "entrances.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "gates_needed",
+          "staff_gates"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(queue: u32, staff: u32)"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "billable_hours",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "fn billable_hours(minutes: u32) -> u32 !pure"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 11,
+      "name": "daily_charge",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          17,
+          18
+        ]
+      },
+      "signature": "fn daily_charge(hours: u32, large: bool) -> u32 !pure"
+    },
+    {
+      "file": "lockers.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "billable_hours",
+          "daily_charge"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(minutes: u32, large: bool)"
+    },
+    {
+      "file": "lost-property.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "storage_bin",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      "signature": "fn storage_bin(item: str) -> str !pure"
+    },
+    {
+      "file": "lost-property.blasto",
+      "kind": "function",
+      "line": 20,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "storage_bin"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(found: str)"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "riders_on_bus",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11
+        ]
+      },
+      "signature": "fn riders_on_bus(waiting: u32) -> u32 !pure"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "standing_riders",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13
+        ]
+      },
+      "signature": "fn standing_riders(boarded: u32) -> u32 !pure"
+    },
+    {
+      "file": "shuttle.blasto",
+      "kind": "function",
+      "line": 15,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "riders_on_bus",
+          "standing_riders"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(riders: u32)"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "single_fare",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          16,
+          17
+        ]
+      },
+      "signature": "fn single_fare(child: bool) -> u32 !pure"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "fare_choice",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          18,
+          19,
+          20
+        ]
+      },
+      "signature": "fn fare_choice(rides: u32) -> str !pure"
+    },
+    {
+      "file": "tickets.blasto",
+      "kind": "function",
+      "line": 22,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "single_fare",
+          "fare_choice"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(rides: u32, child: bool, credit: u32)"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 2,
+      "name": "valid_platform",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "signature": "fn valid_platform(number: u32) -> bool !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 12,
+      "name": "platform_gaps",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          20,
+          21,
+          22
+        ]
+      },
+      "signature": "fn platform_gaps(arrival: u32, departure: u32) -> u32 !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 25,
+      "name": "directions",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          35,
+          36,
+          37
+        ]
+      },
+      "signature": "fn directions(arrival: u32, departure: u32) -> str !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 40,
+      "name": "crossing_minutes",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn crossing_minutes(gaps: u32) -> u32 !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 45,
+      "name": "boarding_minutes",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          49,
+          50
+        ]
+      },
+      "signature": "fn boarding_minutes(suitcase: bool) -> u32 !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 53,
+      "name": "time_margin",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          57,
+          58
+        ]
+      },
+      "signature": "fn time_margin(wait: u32, needed: u32) -> u32 !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 60,
+      "name": "timing_label",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          70,
+          71
+        ]
+      },
+      "signature": "fn timing_label(wait: u32, needed: u32) -> str !pure"
+    },
+    {
+      "file": "transfers.blasto",
+      "kind": "function",
+      "line": 74,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "valid_platform",
+          "platform_gaps",
+          "crossing_minutes",
+          "boarding_minutes",
+          "directions",
+          "time_margin",
+          "timing_label"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool)"
+    }
+  ],
+  "ok": true,
+  "revision": "83b6f61d09eb821c",
+  "schema": "blasto.map.v1",
+  "skipped": []
+}

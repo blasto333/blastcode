@@ -1,0 +1,110 @@
+{
+  "task": "Write a Blasto program for a language school. Read five command-line inputs in order, name (str, one line), reading (u32), writing (u32), speaking (u32) and attended (u32). Scores range from 0 to 100. The student attended 0 to 8 classes. Use at least three helpers. Find the mean of the three scores rounded down and the lowest score. Choose the first rule that applies. Fewer than 6 classes means \"Makeup\". A lowest score below 40 means \"Review\". A mean of 80 or higher means \"Advanced\". All other students get \"Standard\". Print exactly four lines in order, \"<name>\", \"Mean <mean>\", \"Lowest <lowest>\" and \"Group <group>\". Replace the angle brackets and their contents with the actual values, keeping the name unchanged.",
+  "source": "fn mean(scores: [u32]) -> u32 !pure {\n    let mut total = 0;\n    for score in scores {\n        total = total + score;\n    }\n    total / len(scores)\n}\n\nfn lowest(scores: [u32]) -> u32 !pure {\n    let mut minimum = scores[0];\n    for score in scores {\n        if score < minimum {\n            minimum = score;\n        }\n    }\n    minimum\n}\n\nfn group(attended: u32, minimum: u32, average: u32) -> str !pure {\n    if attended < 6 {\n        \"Makeup\"\n    } else {\n        if minimum < 40 {\n            \"Review\"\n        } else {\n            if average >= 80 { \"Advanced\" } else { \"Standard\" }\n        }\n    }\n}\n\nfn main(name: str, reading: u32, writing: u32, speaking: u32, attended: u32) {\n    let scores = [reading, writing, speaking];\n    let average = mean(scores);\n    let minimum = lowest(scores);\n    print(name);\n    print(\"Mean \", average);\n    print(\"Lowest \", minimum);\n    print(\"Group \", group(attended, minimum, average))\n}\n",
+  "cases": [
+    [
+      [
+        "Jo",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "Jo\nMean 0\nLowest 0\nGroup Makeup"
+    ],
+    [
+      [
+        "Mei Lin",
+        "100",
+        "100",
+        "100",
+        "5"
+      ],
+      "Mei Lin\nMean 100\nLowest 100\nGroup Makeup"
+    ],
+    [
+      [
+        "Noa",
+        "39",
+        "100",
+        "100",
+        "6"
+      ],
+      "Noa\nMean 79\nLowest 39\nGroup Review"
+    ],
+    [
+      [
+        "Ali",
+        "100",
+        "40",
+        "100",
+        "6"
+      ],
+      "Ali\nMean 80\nLowest 40\nGroup Advanced"
+    ],
+    [
+      [
+        "Nia",
+        "100",
+        "99",
+        "40",
+        "8"
+      ],
+      "Nia\nMean 79\nLowest 40\nGroup Standard"
+    ],
+    [
+      [
+        "Lou",
+        "60",
+        "60",
+        "60",
+        "7"
+      ],
+      "Lou\nMean 60\nLowest 60\nGroup Standard"
+    ],
+    [
+      [
+        "Sam",
+        "87",
+        "95",
+        "91",
+        "8"
+      ],
+      "Sam\nMean 91\nLowest 87\nGroup Advanced"
+    ],
+    [
+      [
+        "Eva",
+        "54",
+        "20",
+        "65",
+        "7"
+      ],
+      "Eva\nMean 46\nLowest 20\nGroup Review"
+    ],
+    [
+      [
+        "Paz",
+        "67",
+        "67",
+        "0",
+        "8"
+      ],
+      "Paz\nMean 44\nLowest 0\nGroup Review"
+    ]
+  ],
+  "names": [
+    "name",
+    "reading",
+    "writing",
+    "speaking",
+    "attended"
+  ],
+  "params": [
+    "str",
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+  ]
+}

@@ -8,6 +8,12 @@ The [frozen study](benchmarks/open-model/compact/) saved 304 responses, includin
 
 The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model requests from execution. A fresh owner dispatch must select paid providers explicitly. Review answers and suggested copies by digest. Local checks covered a live Qwen request pair, the scoring path in a network-disabled Docker container and offline mock responses from GPT, Claude and Gemini. The hosted services and GitHub-hosted dispatch still need a live check. Keep provider keys in the protected environment only.
 
+## Can an assistant find the right file and fix it?
+
+[Three project recipes](benchmarks/open-model/project-tasks/) use 1, 4 and 12 files. The first local Qwen 1.5B trial found 7 of 9 files for reading but got no exact outputs, even with simpler instructions. It located 4 of 9 files for repair and returned no usable edits. Its weather program failed compilation. The [saved answers](benchmarks/open-model/project-tasks/evidence/) preserve failures and a separate accidental repeat. Reusing the same three tasks across modes and sharing CPU time limits interpretation. These projects are evaluation data.
+
+Offline checks covered 17 original programs, three build references, three predicted outputs and the three intended fixes on native Linux and WASI. Each bug fails at least one independent case. The build and repair suites include 48 additional inputs. Both map modes produced identical indexes. Owner-only workflows collect and score separately. Weekly checks replay trusted references without a model. Docker execution in Actions needs confirmation after merge. The [quiet decision review](BRAINSTORM.md#quiet-checks-for-decisions-a-test-might-miss) remains an idea.
+
 ## Find a function across Blasto files
 
 The [project map](docs/language/documentation.md#find-a-function-in-a-project) is an offline preview after 0.4.0. The shopping example finds `grocery` in `list.blasto`, its callers `item` and `main`, and tests on lines 13 and 14. Calls stay within the file. Only an explicit request for a single match returns its code or owner-maintained notes. The private cache stores declaration details. It never supplies paths to open. Each lookup reads local source bytes again and reuses unchanged entries. The map has no effect on model requests or `fix`.

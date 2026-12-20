@@ -22,6 +22,8 @@ A larger model can help [write practice programs](benchmarks/open-model/training
 
 Try [four short examples](https://blasto.dev/llms-examples.txt) for writing and [input names beside their values](docs/language/cli.md#ask-what-a-program-prints) for reading. Both [Qwen and SmolLM2](benchmarks/open-model/SMOL.md) benefited from shorter guides on an earlier test. A small model add-on called LoRA helped with [some text programs](benchmarks/open-model/COMPOSE.md) and hurt other tasks. With the same short instructions, a [reading adapter](benchmarks/open-model/REPEAT.md) got three more answers right on each of two sets. A longer guide beat it on one set. We keep LoRA optional.
 
+Can a model find a bug in a folder of files, explain what happens and fix just the broken function? [Test it with and without a project map](benchmarks/open-model/project-tasks/). Check the time and cost alongside the result.
+
 A smaller prompt can save money and still miss important cases. In a [six-model trial](benchmarks/open-model/compact/), four examples used 84% fewer input tokens for writing. Both guides produced six working programs in 48 attempts, but they solved different problems. Track what improves and what breaks.
 
 **Keep the rules simple.** Use `let` for local values. [Add a type](docs/language/syntax.md#give-a-local-value-a-type) when it matters. If a coding assistant writes `name.strip()`, the development compiler can [save a checked copy](docs/language/cli.md#save-a-suggested-fix) using `text.trim(name)`. You can review it before you run it.

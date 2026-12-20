@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 FILE = Path("main.blasto")
 WASI = ["--target", "wasm32-wasip1"]
@@ -65,15 +66,18 @@ def inline_tests():
 
 
 def run(mode, source, inputs):
-    if mode not in ("first", "suggest", "verify") or len(source.encode()) > 8192:
+    if mode not in ("first", "suggest", "verify", "measure") or len(source.encode()) > 8192:
         raise ValueError("unexpected mode or excessive source")
     FILE.write_bytes(source.encode())
     check = compiler("check")
     if not check["ok"]:
         edits = None
-        if mode != "verify":
+        if mode in ("first", "suggest"):
             edits = compiler("check", "--suggest").get("edits")
-        return dict(error=check["code"], edits=edits)
+        result = dict(error=check["code"], edits=edits)
+        if mode == "measure":
+            result.update(native_ms=None, wasi_ms=None)
+        return result
     if mode == "suggest":
         return dict(error=None)
 
@@ -87,10 +91,15 @@ def run(mode, source, inputs):
     version = subprocess.check_output(node + ["--version"], timeout=5)
     if int(version.split(b".")[0].removeprefix(b"v")) < 22:
         raise RuntimeError("WASI requires Node.js 22 or newer")
-    return dict(error=None, names=[name.strip() for name, _ in fields],
-                params=[param.strip() for _, param in fields], tests=inline_tests(),
-                native=[execute(["./program"], args) for args in inputs],
-                wasi=[execute(node + ["/wasi.mjs", "program.wasm"], args) for args in inputs])
+    result = dict(error=None, names=[name.strip() for name, _ in fields],
+                  params=[param.strip() for _, param in fields], tests=inline_tests())
+    for target, program in (("native", ["./program"]), ("wasi", node + ["/wasi.mjs", "program.wasm"])):
+        if mode == "measure":
+            start = time.monotonic_ns()
+        result[target] = [execute(program, args) for args in inputs]
+        if mode == "measure":
+            result[target + "_ms"] = round((time.monotonic_ns() - start) / 1_000_000) if inputs else None
+    return result
 
 
 if __name__ == "__main__":

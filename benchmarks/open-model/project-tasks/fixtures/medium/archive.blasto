@@ -1,0 +1,19 @@
+fn file_stem(title: str) -> str !pure {
+    let clean = text.lower(text.trim(title));
+    text.replace(clean, " ", "-")
+}
+
+fn audio_file(title: str, preview: bool) -> str !pure {
+    let stem = file_stem(title);
+    let ending = if preview { "-clip.mp3" } else { ".mp3" };
+    text.join([stem, ending])
+}
+
+test file_stem(" The River ") == "the-river"
+test audio_file("Waves", true) == "waves-clip.mp3"
+test audio_file("Blue Moon", false) == "blue-moon.mp3"
+
+fn main(title: str, preview: bool) {
+    let file = audio_file(title, preview);
+    print("Save ", file)
+}

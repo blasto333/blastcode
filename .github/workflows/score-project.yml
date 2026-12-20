@@ -1,0 +1,94 @@
+name: Score reviewed Blasto project answers
+run-name: Score Blasto projects · ${{ inputs.model }} · run ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed project benchmark run ID from the Actions URL
+        required: true
+        type: string
+      model:
+        description: Choose the single model artifact you reviewed
+        required: true
+        type: choice
+        options: [qwen15, qwen05, smol036, smol17, llama1, llama3, openai, anthropic, gemini]
+      reviewed:
+        description: SHA-256 of project.json after inspecting every answer
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  score:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'blasto333/blasto' &&
+      github.repository_id == '1502668050' && github.repository_owner_id == '2765230' &&
+      github.actor == 'blasto333' && github.actor_id == '2765230' &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.88.0
+      LABEL: ${{ inputs.model }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify the collection workflow, owner, revision and model job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[1-9][0-9]{0,18}$ ]]
+          [[ "$REVIEWED" =~ ^[a-f0-9]{64}$ ]]
+          case "$LABEL" in
+            qwen05|qwen15|smol036|smol17|llama1|llama3) job="Collect $LABEL on CPU" ;;
+            openai|anthropic|gemini) job="Collect $LABEL answers" ;;
+            *) exit 1 ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e '
+            .path == ".github/workflows/project-benchmark.yml" and .event == "workflow_dispatch" and
+            .repository.id == 1502668050 and .head_repository.id == 1502668050 and
+            .head_branch == "main" and .head_sha == env.GITHUB_SHA and
+            .actor.id == 2765230 and .triggering_actor.id == 2765230 and
+            .run_attempt == 1 and (.conclusion == "success" or .conclusion == "failure")'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/attempts/1/jobs?per_page=100" |
+            jq -e --arg job "$job" 'any(.jobs[]; .name == $job and .conclusion == "success")'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: project-${{ inputs.model }}
+          path: review-input
+      - name: Verify the reviewed file before building
+        run: |
+          set -euo pipefail
+          shopt -s dotglob nullglob
+          files=(review-input/*)
+          [[ ${#files[@]} == 1 && -f review-input/project.json && ! -L review-input/project.json ]]
+          printf '%s  review-input/project.json\n' "$REVIEWED" | sha256sum --check --strict
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Build the reviewed compiler with both targets
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-wasip1 --no-self-update
+          cargo fetch --locked
+          cargo build --release --locked --offline
+      - name: Score reviewed project answers in isolated containers
+        run: |
+          set -euo pipefail
+          python3 -IB benchmarks/open-model/project-tasks/trial.py score --blasto target/release/blasto --input review-input/project.json --reviewed "$REVIEWED" --docker --out project-score.md
+          cat project-score.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: project-score-${{ inputs.model }}
+          path: project-score.md
+          retention-days: 90
+          if-no-files-found: error

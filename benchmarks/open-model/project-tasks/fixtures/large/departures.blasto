@@ -1,0 +1,29 @@
+/// Local trains leave at these minutes of every hour.
+fn next_local(minute: u32) -> u32 !pure {
+    let mut next = 65;
+    for departure in [5, 20, 35, 50] {
+        if departure >= minute {
+            next = departure;
+            break;
+        }
+    }
+    next
+}
+
+test next_local(0) == 5
+test next_local(20) == 20
+test next_local(21) == 35
+test next_local(51) == 65
+
+fn main(minute: u32) {
+    if minute >= 60 {
+        print("Use a minute from 0 to 59")
+    } else {
+        let next = next_local(minute);
+        if next == minute {
+            print("Departing now")
+        } else {
+            print("Wait ", next - minute, " min")
+        }
+    }
+}
