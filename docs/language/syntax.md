@@ -23,7 +23,7 @@ Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax.
 
 ## Declarations and statements
 
-- Write one `main` function per UTF-8 `.blasto` file. With no inputs, write `function main(): void { console.log("Hello"); }`. A `void` function returns no value.
+- Write one `main` function in the UTF-8 `.blasto` file you run. With no inputs, write `function main(): void { console.log("Hello"); }`. A `void` function returns no value.
 - Start with `const count = 3;`. Blasto infers a type. Use `let` for values that change. End declarations, calls, assignments and returns with a semicolon.
 - `console.log(count);` writes the value and a newline. Use a separate call for each output line.
 - Declare helpers in any order. Give each parameter a unique name and a type. Pass arguments in order.
@@ -51,7 +51,32 @@ function main(): void { console.log(remaining(2)); }
 - To [limit a GET input](https://blasto.dev/docs/#limit-a-get-input), use `@GET("/price", "price", item >= 1 && item <= 3)`. The route and browser entry accept 1 through 3. Calls within Blasto still use the parameter type alone.
 - A public helper can use built-ins and other public helpers. Mark each one, including `capacity` above. If it uses a record, mark the type with `export interface` too. This includes objects whose type Blasto infers. The compiler checks these rules even on the command line.
 - Keep `main`, printing and other `void` functions private. Keep permission checks and sensitive data on the server. Review all public code and strings before sharing.
-- [Choose one browser entry](https://blasto.dev/docs/#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records. These declarations share one file. There are no imports.
+- [Choose one browser entry](https://blasto.dev/docs/#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records.
+
+## Import a local calculation
+
+**Source preview.** Three bags of apples at 125 cents each cost 375 cents. The [market program](https://github.com/blasto333/blasto/blob/main/examples/market/main.blasto) keeps the price per bag in `main.blasto`. It shares the calculation in [prices.blasto](https://github.com/blasto333/blasto/blob/main/examples/market/prices.blasto) so another program can use it too.
+
+Start `main.blasto` with `import { Order, subtotal } from "./prices.blasto";`. In `prices.blasto`, `export interface Order` describes the purchase and `export function subtotal` calculates the cost. The market program builds an `Order` and calls `subtotal(order)`.
+
+Released Blasto 0.5.0 lacks local imports. From the repository root, build the preview and run the entry file.
+
+```sh
+cargo build --release --locked
+target/release/blasto check examples/market/main.blasto
+target/release/blasto test examples/market/main.blasto
+target/release/blasto run examples/market/main.blasto -- 3
+```
+
+The last command prints `375`. The route `GET /apples?bags=3` returns `{"cents":375}`. It accepts 1 through 6 bags.
+
+- Keep `main`, tests, routes and `void` functions in the entry file. A library can contain imports, interfaces and functions that return values. Blasto checks every file it loads.
+- Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. An optional comma can follow the last name.
+- Give each helper and interface a unique name across the program, even for private declarations. Two files can import the same library. An import chain cannot lead back to a file already in that chain.
+- Use a double-quoted path such as `"./shop/prices.blasto"`. Start from the importing file's folder and stay there or in a subfolder. Use ASCII letters, digits, `_` and `-` in folder names and in the name before `.blasto`. Match the spelling and case exactly. Avoid reserved device names. Parent paths, symbolic links, packages and downloads are unsupported.
+- A program with imports can have up to 32 files including the entry file. Together they can use up to 1 MiB of UTF-8 text, counting a newline between files.
+
+Use the entry file for `doc`, `build`, `serve` and the Worker check with `doctor`. Try `target/release/blasto map examples/market --find subtotal --json` to locate the calculation. Keep prompt generation, automated repairs and live hotfixes to single-file programs.
 
 ## Give a local value a type
 
@@ -994,7 +1019,7 @@ For a helper that returns an uppercase label for each box, `test.each(1, 3, n =>
 
 ### Limits for test ranges
 
-- Use one direct call to a helper in this file. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number, a boolean or text in single or double quotes. Use ordinary tests for template strings and calculations. Keep the comparison within 512 bytes.
+- Use one direct call to a helper. Use the range variable in at least one argument. Each argument and the expected answer can be that variable, a nonnegative whole number, a boolean or text in single or double quotes. Use ordinary tests for template strings and calculations. Keep the comparison within 512 bytes.
 - Use two nonnegative whole numbers that fit in `u64`. The end must be greater than the start. Every call and answer must fit the helper’s types. All ranges together can produce up to 256 cases, including any hidden ranges. Ordinary tests do not count toward this limit.
 - Each value counts as one test in `test --json`, `test --coverage` and `doc --affected`. Run `test` to check the range. `test --doc` runs examples in comments separately. Like other tests, a range adds no work to a running app.
 
@@ -1031,7 +1056,7 @@ function main(): void {
 ```
 
 - `cart` and `invoice` are **namespaces**. Write one prefix and one dot, with no spaces around the dot. Use the full name in every call and test, even inside the same namespace.
-- Define each helper in the same file. No import is needed. Avoid the prefixes `console`, `html`, `Math` and `JSON` for your own functions.
+- Define a dotted helper in the file that calls it. To share its result in the source preview, export both the dotted helper and a plain helper that calls it. Import the plain helper. Avoid the prefixes `console`, `html`, `Math` and `JSON` for your own functions.
 - Keep plain names for `main`, `@GET` handlers and functions exposed to JavaScript. They can call helpers such as `invoice.total`. AI repairs cannot yet target a helper with a dotted name.
 
 ## Built-in functions
@@ -1253,7 +1278,11 @@ A dotted call like `cart.total(2)` selects a built-in function or a helper in th
 [Core syntax v2](https://github.com/blasto333/blasto/tree/main/verification/syntax) checks working programs and expected errors. The [downloadable grammar](https://blasto.dev/docs/blasto.ebnf) uses EBNF. Quoted tokens are literal. Brackets mark optional parts and braces mark repetition. Use `break` and `continue` only inside a loop.
 
 ```text
-file    = { interface | main | helper | test }
+file    = { import } (entry | library)
+import  = "import" "{" name { "," name } [ "," ] "}" "from" local_path ";"
+local_path = ? double-quoted relative path starting with ./ and ending in .blasto ?
+entry   = { interface | helper | test } main { interface | helper | test }
+library = (interface | calculation) { interface | calculation }
 name    = (letter | "_") { letter | digit | "_" }
 letter  = uppercase | ? ASCII lowercase letter ?
 uppercase = ? ASCII uppercase letter ?
@@ -1273,7 +1302,9 @@ route   = "@GET" "(" string [ "," string [ "," limits ] ] ")"
 limits  = lower [ "&&" upper ] | upper [ "&&" lower ]
 lower   = name ">=" decimal
 upper   = name "<=" decimal
-helper  = [ route ] [ "export" ] "function" helper_name "(" [ param { "," param } ] ")" ":" (item | "void") block
+helper  = [ route ] calculation | signature ":" "void" block
+calculation = [ "export" ] signature ":" item block
+signature = "function" helper_name "(" [ param { "," param } ] ")"
 helper_name = name [ "." name ]
 param   = name ":" item [ "[" "]" ]
 item    = scalar | interface_name
@@ -1339,10 +1370,10 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Only the entry file has a `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString`, `import`, `export` and lower limits on GET inputs. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 
 Read the exit status and JSON from `check`. Success returns `{"ok":true}`. For errors, `line` and `column` start at one. An unknown location is `null`. The [compiler error guide](https://blasto.dev/docs/#reading-json) explains how to read locations and suggested edits.
 
-The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats, import statements or package calls.
+The parser limits each expression to 256 atoms and 64 nesting levels. Split complex expressions with `const`. Use checked conversions for numbers and `console.log` for output. The argument to `html.template` must be a string literal. Only this function fills in placeholders. Only the [generation command](https://blasto.dev/docs/generation.md) accepts a missing `?body` expression. This subset has no floats or package calls.

@@ -490,6 +490,38 @@
       ],
       "stdout": "15\n2\nShelf 255\n",
       "tests": 1
+    },
+    {
+      "name": "local-market",
+      "source": [
+        "import { Order, subtotal, } from \"./prices.blasto\";",
+        "function apples(bags: u16): u32 {",
+        "    const order: Order = { unitCents: 125, quantity: bags };",
+        "    return subtotal(order);",
+        "}",
+        "test(apples(1) === 125);",
+        "test(apples(3) === 375);",
+        "function main(bags: u16): void { console.log(apples(bags)); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "import { multiply } from \"./money.blasto\";",
+          "export interface Order { unitCents: u16; quantity: u16; }",
+          "export function subtotal(order: Order): u32 {",
+          "    return multiply(order.unitCents, order.quantity);",
+          "}"
+        ],
+        "money.blasto": [
+          "export function multiply(cents: u16, count: u16): u32 {",
+          "    return u32(cents) * u32(count);",
+          "}"
+        ]
+      },
+      "args": [
+        "3"
+      ],
+      "stdout": "375\n",
+      "tests": 2
     }
   ],
   "reject": [
@@ -981,6 +1013,52 @@
         "function main(): void {}"
       ],
       "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-missing-module",
+      "source": [
+        "import { price } from \"./missing.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "code": "import",
+      "line": 1
+    },
+    {
+      "name": "reject-missing-export",
+      "source": [
+        "import { price, discount } from \"./prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "export function price(): u32 { return 125; }"
+        ]
+      },
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-private-import",
+      "source": [
+        "import { price } from \"./prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "function price(): u32 { return 125; }"
+        ]
+      },
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-import-escape",
+      "source": [
+        "import { price } from \"../prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "code": "import",
       "line": 1
     }
   ]

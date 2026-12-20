@@ -1,4 +1,4 @@
-//! Small, immutable records of scalar fields declared in this file.
+//! Small, immutable records of scalar fields declared in the program.
 use super::{doc_directive, ident_start, rust_type, Hint, Parsed, Parser, Translation};
 
 const MAX_RECORDS: usize = 32;
@@ -148,7 +148,7 @@ impl Parser<'_> {
 
     pub(super) fn record(&mut self, output: &mut Translation, doc_tests: bool) -> Parsed<()> {
         if output.records.len() >= MAX_RECORDS {
-            return self.error("a file supports at most 32 interfaces");
+            return self.error("a program supports at most 32 interfaces");
         }
         let line = self.line();
         if doc_tests
@@ -336,8 +336,13 @@ impl Parser<'_> {
         } else if let [only] = records {
             only
         } else {
+            // Two files may use identical shapes under different names.
+            // Only local and explicitly imported interfaces can participate.
             let mut matches = records.iter().filter(|r| {
-                r.fields.len() == seen.len()
+                self.unit.is_none_or(|unit| {
+                    (r.line >= unit.line && (r.line == 1 || self.newlines[r.line - 2] < unit.end))
+                        || unit.imports.iter().any(|i| i.names.contains(&r.name))
+                }) && r.fields.len() == seen.len()
                     && r.fields.iter().all(|(key, _)| seen.contains(&key.as_str()))
             });
             let Some(record) = matches.next().filter(|_| matches.next().is_none()) else {
@@ -348,9 +353,7 @@ impl Parser<'_> {
             };
             record
         };
-        if let Some(types) = &mut self.export_types {
-            types.push((record.name.clone(), self.source.len() - start.len()));
-        }
+        self.use_type(&record.name, self.source.len() - start.len());
         for (field, start) in seen.iter().zip(starts) {
             if !record.fields.iter().any(|(key, _)| key == field) {
                 self.rest = start;

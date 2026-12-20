@@ -1,0 +1,12 @@
+/// One kind of item and how many to buy.
+export interface Order { unitCents: u16; quantity: u16; }
+
+/// Return the cost of the whole order in cents.
+export function subtotal(order: Order): u32 {
+    return u32(order.unitCents) * u32(order.quantity);
+}
+
+/// Other market pages can show where to collect an order.
+export function pickup(): string {
+    return "South gate stall";
+}

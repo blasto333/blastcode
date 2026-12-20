@@ -12,6 +12,8 @@ blasto run hello/src/main.blasto
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
 
+**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](https://blasto.dev/docs/#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
+
 ## Try the guest list
 
 From the [repository](https://github.com/blasto333/blasto) root, build the compiler and try the guest list. The `--` separates compiler options from your program's arguments.

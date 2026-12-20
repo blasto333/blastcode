@@ -59,7 +59,7 @@ Where does the shopping list put a grocery name and its check mark together? Fro
 target/release/blasto map examples/shopping --find grocery --json
 ```
 
-Look in `matches` for `list.blasto`, line 4. The function returns an `Item`. Its caller, `item`, prepares the answer for the browser. Blasto follows calls only within each file.
+Look in `matches` for `list.blasto`, line 4. The function returns an `Item`. Its caller, `item`, prepares the answer for the browser. These two programs are independent, so each has its own list of callers.
 
 Leave off `--json` for plain text. Omit `--find grocery` to list all functions and records. With no folder, Blasto searches the current directory.
 
@@ -71,7 +71,7 @@ target/release/blasto map examples/shopping --find main --file list.blasto --sou
 
 Use `--source` only in trusted projects. The code can include comments and private values. The map works offline and reads the files again on each search. It runs no code or tests and contacts no AI. Use `blasto test` to check the answers.
 
-Blasto saves names, signatures, paths, call relationships and test locations under `~/.blasto/maps` in your user profile. It leaves out bodies, test answers and comments. Delete the cache to forget this information. The next lookup rebuilds it. Each lookup checks the local file contents so even a same-size edit with the old timestamp gets noticed. Blasto reuses unchanged entries and removes deleted files from that directory’s map. `--source` parses the selected file again. It prints the normalized declaration and the function body, if any.
+Blasto saves names, signatures, paths, call relationships and test locations under `~/.blasto/maps` in your user profile. It leaves out bodies, test answers and comments. Delete the cache to forget this information. The next lookup rebuilds it. Each lookup checks the local file contents so even a same-size edit with the old timestamp gets noticed. Blasto reuses unchanged entries and removes deleted files from that directory’s map. In the source preview, changing an imported file also refreshes the entries that depend on it. `--source` parses the selected file again. It prints the normalized declaration and the function body, if any.
 
 Choose a trusted folder. The map searches `.blasto` files, including those ignored by Git. It skips dot names, symbolic links and folders named `node_modules`, `target`, `dist`, `vendor` or `build`. Limits are 1 MiB per source, 4,096 source files, 32 MiB of source, 100,000 directory entries and 16 MiB of saved metadata. Use a smaller folder if you reach a limit. The map parses declarations. Run `blasto check` separately for type checking.
 
@@ -80,6 +80,24 @@ For tools, check `ok` and the `blasto.map.v1` schema.
 - `files` counts all files scanned and `refreshed` counts index entries updated.
 - Check `skipped` for the `file` and `line` of each parse failure before assuming a name is missing.
 - Each entry in `matches` gives `file`, `line`, `kind` and `name`. Records include `fields`. Functions include a `signature` and, with `--find`, may include `related` lists of `calls`, `callers`, `tests` and `routes`.
+
+## Trace a price across files
+
+**Source preview.** The [market program](https://github.com/blasto333/blasto/blob/main/docs/language/syntax.md#import-a-local-calculation) uses `subtotal` to work out that three bags of apples cost 375 cents. Before changing that calculation, find the route and three tests that use it. Released Blasto 0.5.0 lacks local imports. Build the preview from the repository root.
+
+```sh
+cargo build --release --locked
+target/release/blasto map examples/market --find subtotal --json
+target/release/blasto doc examples/market/main.blasto --affected subtotal --json
+```
+
+The map finds `subtotal` on line 5 of `prices.blasto`. Look in the match’s `related.modules` for `main.blasto`. It lists the callers `apples` and `main`, the route `/apples` and the tests on lines 10, 11 and 12. Map paths start at the folder you searched. Only explicit imports connect files.
+
+Use `doc` with the entry file to check one program. The report shows that `apples` calls `subtotal` directly and `main` reaches it through `apples`. Both `subtotal` and `apples` start on line 5. Read `file` beside `line` to tell `examples/market/prices.blasto` from `examples/market/main.blasto`. Leave off `--json` to see the paths beside each line number in plain text.
+
+For a list of imports, run `target/release/blasto map examples/market --json`. Each entry in `imports` gives the importing `file`, the `line` of the import, the file it comes `from` and the imported `names`. With `--find`, the map shows imports made by files that declare the requested name. It omits `imports` when there are none.
+
+The map reads imports only from files included in the search. It allows up to 64 MiB of imports across all entries, counting a shared library once for each entry that uses it.
 
 ## Share a map with a file-only agent
 
@@ -152,7 +170,7 @@ Possible effects of changing total (line 1)
 No tests ran. Use blasto test to run the full suite.
 ```
 
-Here, `main` calls `checkout`, which calls `total`. Blasto follows calls in this file, including both sides of each test and both branches of each `if`. A test can appear even when its input skips the call. Blasto runs no code from the file and contacts no model. Run `target/release/blasto test examples/migration/cart.blasto` for the full suite.
+Here, `main` calls `checkout`, which calls `total`. Blasto follows calls in the program, including both sides of each test and both branches of each `if`. A test can appear even when its input skips the call. Blasto runs no code from the file and contacts no model. Run `target/release/blasto test examples/migration/cart.blasto` for the full suite.
 
 For agents, add `--json`. The `blasto.affected.v1` report gives the selected `function`, its `line` and these lists in file order. Line and test numbers start at 1. An unknown function fails the command.
 
@@ -161,7 +179,7 @@ For agents, add `--json`. The `blasto.affected.v1` report gives the selected `fu
 - `routes` gives the `method`, `path`, `handler` and handler declaration `line` for each affected route. This includes the selected function's own route.
 - `tests` gives the number and line of each related test. Examples in comments are excluded.
 
-An empty list means no matches. Older checkouts omit `direct_callers` and `routes`. Treat a missing field as unknown.
+For programs with imports in the source preview, the selected function and each caller, route and test include a `file`. Each `line` counts from the start of that file. Single-file reports omit `file`. An empty list means no matches. Older checkouts omit `direct_callers` and `routes`. Treat a missing field as unknown.
 
 ## Share your web routes
 
@@ -180,7 +198,8 @@ Blasto checks the file without starting a server. Only `@GET` functions and thei
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
 - `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The compiler identifies helpers that return values. Function bodies are omitted.
-- The JSON includes `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
+- The JSON includes `records` only when the program declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
+- In the source preview, `doc` includes declarations from every file the program loads. With imports, Markdown shows the path beside each line number and `doc --json` adds `file` to each function and record. Line numbers start at 1 in each file. Single-file reports omit `file`.
 - In the source preview, `doc --json` and `map --json` include `"exported": true` for functions and interfaces marked with `export`. The signature stays the same. `map --source` includes the modifier. A map also lists private declarations. Keep it out of your browser bundle.
 - Only consecutive `///` lines immediately above a function count. For a web handler, put them above `@GET`. Its entry includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
 - Treat comments as untrusted text. Verify signatures and test the behavior they describe.

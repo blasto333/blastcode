@@ -8,6 +8,9 @@ mod exports;
 mod expressions;
 mod growable;
 mod guards;
+mod imports;
+use imports::Layout;
+pub(crate) use imports::{imports, translate_map, translate_project, Import};
 mod loops;
 mod records;
 mod statements;
@@ -86,6 +89,7 @@ impl Declaration {
 #[derive(Debug, Default)]
 pub struct Translation {
     exports: exports::Exports,
+    files: Vec<(usize, std::path::PathBuf)>,
     pub rust: String,
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
@@ -148,6 +152,7 @@ pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Documentation)
 }
 
+#[cfg(test)]
 pub fn translate_browser(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Browser)
 }
@@ -268,7 +273,7 @@ pub(crate) fn check_calls(code: &mut Translation, calls: &[String]) -> Parsed<()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Mode {
+pub(crate) enum Mode {
     Program,
     Edits,
     Tests { coverage: bool },
@@ -288,11 +293,20 @@ pub(crate) fn translate_candidate(source: &str, name: &str) -> Parsed<Translatio
         false,
         None,
         Some(name),
+        Layout::default(),
     )
 }
 
 pub(crate) fn translate_review(source: &str, name: &str) -> Parsed<Translation> {
-    generate_with_text(source, Mode::Documentation, None, false, None, Some(name))
+    generate_with_text(
+        source,
+        Mode::Documentation,
+        None,
+        false,
+        None,
+        Some(name),
+        Layout::default(),
+    )
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
@@ -305,7 +319,15 @@ fn generate(
     probe: Option<FixProbe>,
     doc_tests: bool,
 ) -> Parsed<Translation> {
-    generate_with_text(source, mode, probe, doc_tests, None, None)
+    generate_with_text(
+        source,
+        mode,
+        probe,
+        doc_tests,
+        None,
+        None,
+        Layout::default(),
+    )
 }
 
 // On the first pass, remember which arguments take records. The second pass
@@ -325,6 +347,7 @@ fn generate_with_text(
     doc_tests: bool,
     known: Option<(&[Record], &Signatures)>,
     replacement: Option<&str>,
+    layout: Layout,
 ) -> Parsed<Translation> {
     let owned = known.is_some();
     let mut parser = Parser::new(source, mode);
@@ -341,7 +364,22 @@ fn generate_with_text(
     output.runtime("#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]");
     let mut comparisons = Vec::new();
     let mut remaining = test_ranges::CASE_BUDGET;
-    while !parser.rest.is_empty() {
+    let mut units = layout.files.iter();
+    if !layout.files.is_empty() {
+        parser.rest = "";
+    }
+    loop {
+        if parser.rest.is_empty() {
+            let Some(unit) = units.next() else { break };
+            parser.enter_file(source, unit);
+            continue;
+        }
+        if parser.in_library() && (parser.at_word("test") || parser.rest.starts_with('@')) {
+            return parser.error("keep tests and GET routes in the entry file");
+        }
+        if parser.at_word("import") {
+            return parser.error("put local imports first and use a command that supports modules");
+        }
         let line = parser.line();
         if parser.at_word("interface") || parser.starts_exported_interface() {
             parser.record(&mut output, doc_tests)?;
@@ -408,7 +446,27 @@ fn generate_with_text(
             }
         }
     }
-    if !parser.saw_main {
+    parser.source = source;
+    parser.rest = "";
+    // A project map can index a library on its own. A file that only
+    // imports another file's exports is not itself a library.
+    let entry_end = layout.files.get(1).map_or(usize::MAX, |u| u.line);
+    let library = layout.map
+        && (output
+            .declarations
+            .iter()
+            .any(|d| d.exported && d.line < entry_end)
+            || output
+                .records
+                .iter()
+                .any(|r| r.exported && r.line < entry_end))
+        && output.routes.is_empty()
+        && output.tests.is_empty()
+        && output.declarations.iter().all(|d| d.pure);
+    if !parser.saw_main && !library {
+        if let Some(entry) = layout.files.first() {
+            parser.rest = &source[entry.end..];
+        }
         return parser.error_with_hint(
             "missing entry point: function main(): void { ... }",
             Hint::Main,
@@ -457,7 +515,16 @@ fn generate_with_text(
             doc_tests,
             Some((&output.records, &parser.discovered_signatures)),
             replacement,
+            layout,
         );
+    }
+    if layout.files.len() > 1 {
+        parser.check_imports(layout.files, &output)?;
+        output.files = layout
+            .files
+            .iter()
+            .map(|u| (u.line, u.path.clone()))
+            .collect();
     }
     parser.check_exports(&output.exports)?;
     if parser.conversions {
@@ -772,6 +839,8 @@ struct Parser<'a> {
     calls: Vec<String>,
     helper_refs: Vec<(String, usize)>,
     export_types: Option<Vec<(String, usize)>>,
+    unit: Option<&'a crate::modules::Unit>,
+    type_refs: Vec<(String, usize)>,
     void_calls: Vec<(String, usize)>,
     void_helpers: std::collections::HashSet<&'a str>,
     declared: std::collections::HashSet<&'a str>,
@@ -824,6 +893,8 @@ impl<'a> Parser<'a> {
             calls: Vec::new(),
             helper_refs: Vec::new(),
             export_types: None,
+            unit: None,
+            type_refs: Vec::new(),
             void_calls: Vec::new(),
             void_helpers: Default::default(),
             declared: Default::default(),
@@ -988,9 +1059,7 @@ impl<'a> Parser<'a> {
             // Force a second pass even if a type is mentioned but never declared.
             self.needs_text = true;
             if !self.owned || self.record_types.iter().any(|r| r.name == name) {
-                if let Some(types) = &mut self.export_types {
-                    types.push((name.to_owned(), self.source.len() - start.len()));
-                }
+                self.use_type(name, self.source.len() - start.len());
                 return Ok(name);
             }
             self.rest = start;
@@ -1015,7 +1084,7 @@ impl<'a> Parser<'a> {
         if !self.source[line_start..start].trim().is_empty() {
             return Vec::new();
         }
-        let mut comments: Vec<_> = self.source[..line_start]
+        let mut comments: Vec<_> = self.source[self.unit.map_or(0, |u| u.start)..line_start]
             .lines()
             .rev()
             .map_while(|text| {
@@ -1130,6 +1199,9 @@ impl<'a> Parser<'a> {
         if exported && self.at_word("main") {
             return self.error("main cannot be exported. Export a helper that returns a value");
         }
+        if self.in_library() && self.at_word("main") {
+            return self.error("only the entry file can define main");
+        }
         let main = self.take("main");
         let name = if main {
             if self.saw_main {
@@ -1219,6 +1291,9 @@ impl<'a> Parser<'a> {
         self.expect(":")?;
         if exported && self.at_word("void") {
             return self.error("an exported function must return a value. Keep printing and other actions in a private void function");
+        }
+        if self.in_library() && self.at_word("void") {
+            return self.error("library functions must return a value");
         }
         let void = self.take("void");
         let (result, pure) = if main {

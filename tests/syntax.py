@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -11,17 +12,38 @@ HERE = Path(__file__).resolve().parent
 BASELINE = HERE.parent / "verification/syntax/v2.json"
 
 
+def write_sources(folder, case):
+    modules = case.get("modules", {})
+    if not isinstance(modules, dict):
+        raise SystemExit(f"{case['name']}: expected modules keyed by filename")
+    sources = {}
+    names = set()
+    for name, lines in [("main.blasto", case["source"]), *modules.items()]:
+        # Fixtures may only create distinct, regular files in this directory.
+        if (not re.fullmatch(r"[A-Za-z0-9_-]+\.blasto", name)
+                or re.fullmatch(r"(con|prn|aux|nul|com[1-9]|lpt[1-9])\.blasto", name.lower())
+                or name.lower() in names):
+            raise SystemExit(f"{case['name']}: invalid or duplicate filename {name!r}")
+        names.add(name.lower())
+        if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+            raise SystemExit(f"{case['name']}: expected source lines for {name}")
+        sources[Path(folder) / name] = ("\n".join(lines) + "\n").encode("utf-8")
+    for path, source in sources.items():
+        path.write_bytes(source)
+    return sources
+
+
 def check_case(cli, case, accepted):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "main.blasto"
-        source = ("\n".join(case["source"]) + "\n").encode("utf-8")
-        path.write_bytes(source)
+        sources = write_sources(folder, case)
 
         def run(*args, status=0):
             result = subprocess.run(args, cwd=folder, capture_output=True,
                                     stdin=subprocess.DEVNULL, timeout=30)
-            if path.read_bytes() != source:
-                raise SystemExit(f"{case['name']}: changed the source file")
+            for file, source in sources.items():
+                if file.is_symlink() or not file.is_file() or file.read_bytes() != source:
+                    raise SystemExit(f"{case['name']}: changed source file {file.name}")
             if result.returncode != status:
                 raise SystemExit(f"{case['name']}: unexpected exit {result.returncode} "
                                  f"for {args!r}\n{result.stdout!r}\n{result.stderr!r}")

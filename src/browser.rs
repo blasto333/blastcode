@@ -53,6 +53,12 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         .iter()
         .find(|item| item.name == name && item.pure)
         .ok_or_else(|| Failure::new("browser", "select a pure helper with --function"))?;
+    if !code.in_entry(helper.line) {
+        return Err(Failure::new(
+            "browser",
+            "select an exported function declared in the entry file",
+        ));
+    }
     if (!code.routes.is_empty() || code.has_exports()) && !helper.exported {
         return Err(Failure::new(
             "browser",

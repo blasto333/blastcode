@@ -66,6 +66,8 @@ What if a test in Chrome finds the mistake first? In the latest development chec
 
 ## Give AI just the code it needs
 
+In the [market preview](examples/market/), one file describes a purchase and adds up its cost. Another uses it to sell apples. Ask the compiler where the calculation lives and which tests depend on it.
+
 If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) can find a function or interface across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
 
 ## How a fix can help the next developer

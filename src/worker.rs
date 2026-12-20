@@ -61,7 +61,9 @@ fn routes_json(routes: &[Route]) -> String {
 
 pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let mut code = crate::frontend::translate_server(&source)?;
+    let project = crate::modules::Project::load(&opt.source, source)?;
+    let mut code =
+        crate::frontend::translate_project(&project, crate::frontend::Mode::Server, false)?;
     let routes = std::mem::take(&mut code.routes);
     if routes.is_empty() {
         return Err(Failure::new(

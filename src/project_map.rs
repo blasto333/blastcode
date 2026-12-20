@@ -1,22 +1,24 @@
 //! An offline directory of declarations. No source paths come from the cache.
 mod cache;
 mod export;
+mod graph;
 mod notes;
 mod symbols;
 
+use crate::backend::Failure;
+use crate::modules::{linked, read_source, Project, MAX_FILE};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const SCHEMA: &str = "blasto.map.v1";
 const USAGE: &str =
     "usage: blasto map [directory] [--find name [--file path] [--source] [--notes] | --save | --check] [--json]";
-const MAX_FILE: u64 = 1024 * 1024;
+const MAX_IMPORTS: usize = 64 * 1024 * 1024;
 const MAX_PROJECT: usize = 32 * 1024 * 1024;
 const LIMIT: &str = "choose a smaller directory (up to 4096 Blasto files, 32 MiB total)";
 
@@ -94,18 +96,25 @@ fn arguments(args: Vec<String>) -> Result<Query, String> {
 #[derive(Serialize, Deserialize)]
 struct Entry {
     fingerprint: u64,
+    dependencies: Dependencies,
     symbols: Result<symbols::Symbols, usize>,
 }
 
-fn linked(meta: &fs::Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        if meta.file_attributes() & 0x400 != 0 {
-            return true;
-        }
-    }
-    meta.is_symlink()
+type Files = BTreeMap<String, Entry>;
+// A missing import must trigger a refresh if it appears later.
+type Dependencies = BTreeMap<String, Option<u64>>;
+type Sources = BTreeMap<String, Source>;
+
+struct Source {
+    bytes: Vec<u8>,
+    fingerprint: u64,
+}
+
+fn key_for(path: &Path) -> String {
+    path.iter()
+        .map(|s| s.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join("/")
 }
 
 fn discover(root: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
@@ -152,11 +161,7 @@ fn discover(root: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
                 let rel = path
                     .strip_prefix(root)
                     .map_err(|_| "path outside project")?;
-                let key = rel
-                    .iter()
-                    .map(|s| s.to_string_lossy())
-                    .collect::<Vec<_>>()
-                    .join("/");
+                let key = key_for(rel);
                 if key.contains(['\\', ':']) || key.chars().any(char::is_control) {
                     return Err("unsupported file name in project".into());
                 }
@@ -170,35 +175,6 @@ fn discover(root: &Path) -> Result<BTreeMap<String, PathBuf>, String> {
     Ok(files)
 }
 
-fn read_source(path: &Path) -> io::Result<Vec<u8>> {
-    let before = path.symlink_metadata()?;
-    if !before.is_file()
-        || linked(&before)
-        || before.len() > MAX_FILE
-        || path.canonicalize()? != path
-    {
-        return Err(io::Error::other("expected a regular file up to 1 MiB"));
-    }
-    let file = fs::File::open(path)?;
-    let opened = file.metadata()?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if (before.dev(), before.ino()) != (opened.dev(), opened.ino()) {
-            return Err(io::Error::other("source changed during scan"));
-        }
-    }
-    if !opened.is_file() || linked(&opened) {
-        return Err(io::Error::other("expected a regular file"));
-    }
-    let mut bytes = Vec::new();
-    file.take(MAX_FILE + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX_FILE {
-        return Err(io::Error::other("file exceeds 1 MiB"));
-    }
-    Ok(bytes)
-}
-
 // A change detector for local metadata, never an identity or authorization check.
 fn fingerprint(bytes: &[u8]) -> u64 {
     let mut hasher = DefaultHasher::new();
@@ -206,13 +182,10 @@ fn fingerprint(bytes: &[u8]) -> u64 {
     hasher.finish()
 }
 
-fn index(
-    root: &Path,
-    paths: &BTreeMap<String, PathBuf>,
-) -> Result<(BTreeMap<String, Entry>, usize), String> {
-    let (cache_path, mut previous) = cache::load(root)?;
-    let mut files = BTreeMap::new();
-    let mut refreshed = 0;
+// This is the only source of files for the loader, even for imports.
+// Never use an import path or cached dependency as a filesystem path.
+fn sources(paths: &BTreeMap<String, PathBuf>) -> Result<Sources, String> {
+    let mut sources = Sources::new();
     let mut total = 0;
     for (key, path) in paths {
         let bytes = read_source(path).map_err(|e| format!("cannot read {key}: {e}"))?;
@@ -220,26 +193,74 @@ fn index(
         if total > MAX_PROJECT {
             return Err(LIMIT.into());
         }
-        let fingerprint = fingerprint(&bytes);
+        sources.insert(
+            key.clone(),
+            Source {
+                fingerprint: fingerprint(&bytes),
+                bytes,
+            },
+        );
+    }
+    Ok(sources)
+}
+
+fn project(key: &str, sources: &Sources, deps: &mut Dependencies) -> Result<Project, usize> {
+    let source = std::str::from_utf8(&sources[key].bytes).map_err(|_| 1usize)?;
+    let path = Path::new(key);
+    Project::load_with(path, source.to_owned(), |candidate| {
+        let name = key_for(candidate);
+        let dep = sources.get(&name);
+        deps.insert(name, dep.map(|s| s.fingerprint));
+        let dep = dep.ok_or_else(|| Failure::io("import not in map"))?;
+        String::from_utf8(dep.bytes.clone()).map_err(|_| Failure::io("expected UTF-8"))
+    })
+    .map_err(|error| {
+        if error.file().is_none_or(|file| file == path) {
+            error.line().unwrap_or(1)
+        } else {
+            // Keep the skip location in this file, not a dependency.
+            crate::frontend::imports(source)
+                .ok()
+                .and_then(|v| v.first().map(|i| i.line))
+                .unwrap_or(1)
+        }
+    })
+}
+
+fn index(sources: &Sources, mut previous: Files) -> Result<(Files, usize, bool), String> {
+    let mut files = Files::new();
+    let mut refreshed = 0;
+    let mut remaining = MAX_IMPORTS;
+    for (key, source) in sources {
         let entry = previous
             .remove(key)
-            .filter(|e| e.fingerprint == fingerprint)
+            .filter(|e| {
+                e.fingerprint == source.fingerprint
+                    && e.dependencies
+                        .iter()
+                        .all(|(name, prior)| sources.get(name).map(|s| s.fingerprint) == *prior)
+            })
             .unwrap_or_else(|| {
                 refreshed += 1;
-                let symbols = std::str::from_utf8(&bytes)
-                    .map_err(|_| 1usize)
-                    .and_then(symbols::parse);
+                let mut dependencies = Dependencies::new();
+                let symbols =
+                    project(key, sources, &mut dependencies).and_then(|p| symbols::parse(&p));
                 Entry {
-                    fingerprint,
+                    fingerprint: source.fingerprint,
+                    dependencies,
                     symbols,
                 }
             });
+        // Bound work when many small entries share one large dependency.
+        // Count the same bytes on a warm cache as on a cold run.
+        for dep in entry.dependencies.keys().filter_map(|k| sources.get(k)) {
+            remaining = remaining
+                .checked_sub(dep.bytes.len())
+                .ok_or("choose a smaller directory (up to 64 MiB of imports across map entries)")?;
+        }
         files.insert(key.clone(), entry);
     }
-    if refreshed > 0 || !previous.is_empty() {
-        cache::save(&cache_path, root, &files)?;
-    }
-    Ok((files, refreshed))
+    Ok((files, refreshed, !previous.is_empty()))
 }
 
 fn search(query: Query) -> Result<Value, String> {
@@ -247,7 +268,14 @@ fn search(query: Query) -> Result<Value, String> {
         return export::run(&query.root, check);
     }
     let paths = discover(&query.root)?;
-    let (files, refreshed) = index(&query.root, &paths)?;
+    let sources = sources(&paths)?;
+    let (cache_path, previous) = cache::load(&query.root)?;
+    let (files, refreshed, removed) = index(&sources, previous)?;
+    if refreshed > 0 || removed {
+        cache::save(&cache_path, &query.root, &files)?;
+    }
+    let graph = query.name.as_ref().map(|_| graph::Graph::new(&files));
+    let mut imports = Vec::new();
     let mut skipped = Vec::new();
     let mut matches = Vec::new();
     let selected = |name: &str| query.name.as_deref().is_none_or(|filter| filter == name);
@@ -262,15 +290,19 @@ fn search(query: Query) -> Result<Value, String> {
                 continue;
             }
         };
+        let before = matches.len();
         for record in data.records.iter().filter(|r| selected(&r.name)) {
             matches.push(record.item(key));
         }
         for function in data.functions.iter().filter(|f| selected(&f.name)) {
             let mut item = function.item(key);
-            if query.name.is_some() {
-                item["related"] = data.related(&function.name);
+            if let Some(graph) = &graph {
+                item["related"] = graph.related(key, &function.name);
             }
             matches.push(item);
+        }
+        if matches.len() > before {
+            imports.extend(data.imports.iter().map(|import| import.item(key)));
         }
     }
     if query.source || query.notes {
@@ -284,14 +316,17 @@ fn search(query: Query) -> Result<Value, String> {
         if query.source {
             // The key comes from fresh discovery. Reparse the current bytes and never
             // use a cached byte range to extract anything from the project.
-            let bytes = read_source(&paths[&file]).map_err(|_| "cannot reopen selected file")?;
-            if fingerprint(&bytes) != files[&file].fingerprint {
-                return Err("file changed, repeat the lookup".into());
+            let program = project(&file, &sources, &mut Dependencies::new())
+                .map_err(|_| "cannot locate the selected declaration")?;
+            for unit in &program.files {
+                let key = key_for(&unit.path);
+                let bytes = read_source(&paths[&key]).map_err(|_| "cannot reopen selected file")?;
+                if bytes != sources[&key].bytes {
+                    return Err("file changed, repeat the lookup".into());
+                }
             }
-            let snippet = std::str::from_utf8(&bytes)
-                .ok()
-                .and_then(|s| symbols::snippet(s, name))
-                .ok_or("cannot locate the selected declaration")?;
+            let snippet =
+                symbols::snippet(&program, name).ok_or("cannot locate the selected declaration")?;
             item["source"] = Value::String(snippet);
         }
         if query.notes {
@@ -299,6 +334,9 @@ fn search(query: Query) -> Result<Value, String> {
         }
     }
     let mut report = json!({"schema":SCHEMA,"ok":true,"files":files.len(),"refreshed":refreshed});
+    if !imports.is_empty() {
+        report["imports"] = Value::Array(imports);
+    }
     report["skipped"] = Value::Array(skipped);
     report["matches"] = Value::Array(matches);
     Ok(report)
@@ -316,6 +354,14 @@ fn display(report: &Value) {
     );
     for skipped in report["skipped"].as_array().unwrap() {
         println!("Skipped {} at line {}", skipped["file"], skipped["line"]);
+    }
+    if let Some(imports) = report["imports"].as_array() {
+        for import in imports {
+            println!(
+                "{}:{}  import {} from {}",
+                import["file"], import["line"], import["names"], import["from"]
+            );
+        }
     }
     for item in report["matches"].as_array().unwrap() {
         let label = item["signature"]

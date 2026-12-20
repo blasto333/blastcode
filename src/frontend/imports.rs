@@ -1,0 +1,200 @@
+//! A module is one independently parsed file. The shared byte and line space is
+//! for source mapping only. No token, comment or declaration spans two files.
+use super::{generate_with_text, Diagnostic, Mode, Parsed, Parser, Translation};
+use crate::backend::Failure;
+use crate::modules::{Project, Unit};
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
+#[derive(Debug)]
+pub(crate) struct Import {
+    pub path: String,
+    pub names: Vec<String>,
+    pub line: usize,
+    pub column: usize,
+    pub end: usize,
+}
+
+pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
+    if !source.contains("import") {
+        return Ok(Vec::new());
+    }
+    let mut parser = Parser::new(source, Mode::Program);
+    let mut seen = HashSet::new();
+    let mut imports = Vec::new();
+    while parser.at_word("import") {
+        let (line, column) = parser.location(parser.offset());
+        parser.expect("import")?;
+        if !parser.take("{") {
+            return parser.error("Blasto has no package imports. Name a local export, as in `import { total } from \"./prices.blasto\";`");
+        }
+        let mut names = Vec::new();
+        loop {
+            let start = parser.rest;
+            let name = parser.name()?;
+            if !seen.insert(name) {
+                parser.rest = start;
+                return parser.error(format!("duplicate import `{name}`"));
+            }
+            names.push(name.to_owned());
+            if !parser.take(",") || parser.rest.starts_with('}') {
+                break;
+            }
+        }
+        parser.expect("}")?;
+        parser.expect("from")?;
+        let Some((path, rest)) = parser
+            .rest
+            .strip_prefix('"')
+            .and_then(|s| s.split_once('"'))
+        else {
+            return parser.error("use a double-quoted relative path such as \"./prices.blasto\"");
+        };
+        parser.rest = rest;
+        parser.skip();
+        parser.expect(";")?;
+        imports.push(Import {
+            path: path.into(),
+            names,
+            line,
+            column,
+            end: parser.token_end,
+        });
+    }
+    Ok(imports)
+}
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Layout<'a> {
+    pub files: &'a [Unit],
+    pub map: bool,
+}
+
+pub(crate) fn translate_map(project: &Project) -> Parsed<Translation> {
+    generate_with_text(
+        &project.source,
+        Mode::Documentation,
+        None,
+        false,
+        None,
+        None,
+        Layout {
+            files: &project.files,
+            map: true,
+        },
+    )
+}
+
+pub(crate) fn translate_project(
+    project: &Project,
+    mode: Mode,
+    doc_tests: bool,
+) -> Result<Translation, Failure> {
+    let layout = Layout {
+        files: &project.files,
+        map: false,
+    };
+    generate_with_text(&project.source, mode, None, doc_tests, None, None, layout).map_err(
+        |mut error| {
+            let unit = project
+                .files
+                .iter()
+                .rev()
+                .find(|unit| unit.line <= error.line)
+                .expect("entry file");
+            error.line -= unit.line - 1;
+            Failure::from(error).at_file(&unit.path)
+        },
+    )
+}
+
+impl Translation {
+    pub(crate) fn source_location(&self, line: usize) -> (Option<&Path>, usize) {
+        match self.files.iter().rev().find(|(start, _)| *start <= line) {
+            Some((start, path)) => (Some(path), line - start + 1),
+            None => (None, line),
+        }
+    }
+
+    pub(crate) fn in_entry(&self, line: usize) -> bool {
+        self.files.get(1).is_none_or(|(start, _)| line < *start)
+    }
+}
+
+impl<'a> Parser<'a> {
+    pub(super) fn enter_file(&mut self, source: &'a str, unit: &'a Unit) {
+        self.source = &source[..unit.end];
+        let start = unit.start + unit.imports.last().map_or(0, |import| import.end);
+        self.rest = &self.source[start..];
+        self.unit = Some(unit);
+        self.skip();
+    }
+
+    pub(super) fn in_library(&self) -> bool {
+        self.unit.is_some_and(|unit| unit.start != 0)
+    }
+
+    pub(super) fn use_type(&mut self, name: &str, offset: usize) {
+        if let Some(types) = &mut self.export_types {
+            types.push((name.to_owned(), offset));
+        }
+        if self.unit.is_some() {
+            self.type_refs.push((name.to_owned(), offset));
+        }
+    }
+
+    pub(super) fn check_imports(&mut self, files: &[Unit], code: &Translation) -> Parsed<()> {
+        if files.len() < 2 {
+            return Ok(());
+        }
+        // Helper and interface names are unique across the graph. An export
+        // from a transitive dependency never becomes an implicit import.
+        let mut owners = HashMap::new();
+        for (name, line) in code
+            .functions
+            .iter()
+            .map(|f| (&f.name, f.line))
+            .chain(code.records.iter().map(|r| (&r.name, r.line)))
+        {
+            let owner = files.partition_point(|unit| unit.line <= line) - 1;
+            owners.insert(name.as_str(), owner);
+        }
+        let mut scopes = Vec::new();
+        for unit in files {
+            let mut scope = HashSet::new();
+            for (import, target) in unit.imports.iter().zip(&unit.targets) {
+                for name in &import.names {
+                    if owners.get(name.as_str()) != Some(target) || !code.is_export(name) {
+                        return Err(Diagnostic {
+                            line: unit.line + import.line - 1,
+                            column: import.column,
+                            hint: super::Hint::None,
+                            message: format!("`{}` does not export `{name}`", import.path),
+                        });
+                    }
+                    scope.insert(name.as_str());
+                }
+            }
+            scopes.push(scope);
+        }
+        for (name, offset) in self
+            .helper_refs
+            .iter()
+            .chain(&self.void_calls)
+            .chain(&self.type_refs)
+        {
+            let current = files.partition_point(|unit| unit.start <= *offset) - 1;
+            if owners
+                .get(name.as_str())
+                .is_some_and(|&owner| owner != current)
+                && !scopes[current].contains(name.as_str())
+            {
+                self.rest = &self.source[*offset..];
+                return self.error(format!(
+                    "import `{name}` directly from the file that exports it"
+                ));
+            }
+        }
+        Ok(())
+    }
+}

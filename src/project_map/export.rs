@@ -1,6 +1,6 @@
 //! Portable file for readers without a CLI. Always derive it from local sources.
 //! Never use it as an input to the compiler, cache or model.
-use super::{discover, linked, read_source, symbols, LIMIT, MAX_FILE, MAX_PROJECT, SCHEMA};
+use super::{discover, graph::Graph, index, linked, read_source, sources, MAX_FILE, SCHEMA};
 use crate::backend::Scratch;
 use serde_json::{json, Value};
 use std::fs;
@@ -95,44 +95,48 @@ pub(super) fn run(root: &Path, check: bool) -> Result<Value, String> {
     let previous = current(&path)?;
     let paths = discover(root)?;
     let mut source = Checksum::new();
-    let mut total = 0;
+    let sources = sources(&paths)?;
+    let (files, _, _) = index(&sources, Default::default())?;
+    let graph = Graph::new(&files);
     let mut budget = MAX_FILE as usize;
     let mut matches = Vec::new();
-    for (key, path) in &paths {
-        let bytes = read_source(path).map_err(|_| format!("cannot read {key}"))?;
-        total += bytes.len();
-        if total > MAX_PROJECT {
-            return Err(LIMIT.into());
-        }
-        for part in [key.as_bytes(), &bytes] {
+    let mut imports = Vec::new();
+    for (key, entry) in &files {
+        for part in [key.as_bytes(), sources[key].bytes.as_slice()] {
             source.update(&(part.len() as u64).to_le_bytes());
             source.update(part);
         }
-        let data = std::str::from_utf8(&bytes)
-            .map_err(|_| 1usize)
-            .and_then(symbols::parse)
+        let data = entry
+            .symbols
+            .as_ref()
             .map_err(|line| format!("cannot export incomplete map. Check {key} at line {line}"))?;
         if data.functions.len() > 512 {
             return Err(LARGE.into());
         }
-        let mut add = |item: Value| -> Result<(), String> {
+        let mut add = |list: &mut Vec<Value>, item: Value| -> Result<(), String> {
             let size = serde_json::to_vec(&item).unwrap().len();
             budget = budget.checked_sub(size).ok_or(LARGE)?;
-            matches.push(item);
+            list.push(item);
             Ok(())
         };
+        for import in &data.imports {
+            add(&mut imports, import.item(key))?;
+        }
         for record in &data.records {
-            add(record.item(key))?;
+            add(&mut matches, record.item(key))?;
         }
         for f in &data.functions {
             let mut item = f.item(key);
-            item["related"] = data.related(&f.name);
-            add(item)?;
+            item["related"] = graph.related(key, &f.name);
+            add(&mut matches, item)?;
         }
     }
     let mut map = json!({"schema": SCHEMA, "generated_by":"blasto map --save", "ok":true,
         "files":paths.len(), "revision":source.hex(), "skipped":[]});
     map["matches"] = Value::Array(matches);
+    if !imports.is_empty() {
+        map["imports"] = Value::Array(imports);
+    }
     let bytes = encode(map);
     if bytes.len() > MAX_FILE as usize {
         return Err(LARGE.into());

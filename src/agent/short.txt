@@ -1,6 +1,6 @@
 # Blasto in one file
 
-Use TypeScript-style syntax in a .blasto file. Put command-line inputs in main's parameter list, in order. Use the exact names and types requested. Use string for text, boolean for true or false, u32 for whole counts and i32 for signed values. No imports or argument parsing.
+Use TypeScript-style syntax in a .blasto file. Put command-line inputs in main's parameter list, in order. Use the exact names and types requested. Use string for text, boolean for true or false, u32 for whole counts and i32 for signed values. Blasto parses the arguments.
 
 ```blasto
 function cost(days: u32): u32 {
@@ -47,3 +47,4 @@ In source builds after 0.5.0, pass a helper by name, as in guests.map(cleanName)
 
 In the source preview, `values.findLast(n => n < 6) ?? 1` picks the last match, including zero. Use ?? or an if binding with else.
 In the source preview, put export function after `@GET("/price", "price", item >= 1 && item <= 3)` to share a public calculation with the browser. Export every helper and interface it uses. Keep private data out.
+In the source preview, start with `import { Order, subtotal } from "./prices.blasto";` to use local exports. Keep main, tests and routes in the entry file.

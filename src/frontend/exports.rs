@@ -74,6 +74,10 @@ impl Translation {
             .insert(handler.name.clone(), Vec::new());
     }
 
+    pub(super) fn is_export(&self, name: &str) -> bool {
+        self.exports.dependencies.contains_key(name)
+    }
+
     pub(crate) fn has_exports(&self) -> bool {
         !self.exports.dependencies.is_empty()
     }

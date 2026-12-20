@@ -35,3 +35,4 @@ Sam
 - Source preview after 0.5.0 only. For one JSON object, declare an interface and use `const book: Book = JSON.parse(text);`. For a list use `Book[]`. Use an `if` binding with `else` to handle invalid input.
 - Source preview after 0.5.0 only. Use an arrow or a helper from this file, as in `guests.map(cleanName).filter(hasName)`. For `prices.reduce(add, 0)`, define `add(total: u32, price: u32): u32` with the total first.
 - In the source preview, place `export function` after `@GET("/price", "price", item >= 1 && item <= 3)` to share a [bounded route](https://blasto.dev/docs/#limit-a-get-input) with the browser. Use only exported helpers and interfaces. Keep secrets on the server.
+- To [share a calculation across files](https://blasto.dev/docs/#import-a-local-calculation) in the source preview, start with `import { Order, subtotal } from "./prices.blasto";`. Export both names in the library. Keep `main`, tests, routes and printing in the entry file.
