@@ -159,6 +159,21 @@
       ],
       "stdout": "Hello, Sam!\n",
       "tests": 2
+    },
+    {
+      "name": "swap-order",
+      "source": [
+        "interface Order { name: string; price: u32; }",
+        "function main(): void {",
+        "    let order: Order = { name: \"Tea\", price: 4 };",
+        "    const first = order;",
+        "    order = { name: \"Cake\", price: 5 };",
+        "    console.log(first.name);",
+        "    console.log(order.name);",
+        "}"
+      ],
+      "stdout": "Tea\nCake\n",
+      "tests": 0
     }
   ],
   "reject": [

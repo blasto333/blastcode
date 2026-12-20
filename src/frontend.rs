@@ -1268,7 +1268,7 @@ impl<'a> Parser<'a> {
         let signature = &self.source[start..self.token_end];
         let body_start = self.offset();
         self.expect("{")?;
-        let returned = self.function_statements(output, void, &names)?;
+        let returned = self.function_statements(output, result.unwrap_or("void"), &names)?;
         if result.is_some() {
             let mut body = self.offset()..self.offset();
             let line = self.line();

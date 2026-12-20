@@ -56,7 +56,7 @@ trait BlastoMutable {
     fn into_mutable(self) -> Self::Owned;
 }
 
-impl<T: BlastoScalar> BlastoMutable for T {
+impl<T: BlastoItem> BlastoMutable for T {
     type Owned = T;
 
     fn into_mutable(self) -> T {

@@ -4,13 +4,17 @@ use super::*;
 use std::collections::HashSet;
 
 #[derive(Clone, Copy)]
-pub(super) struct Block {
-    pub void: bool,
+pub(super) struct Block<'a> {
+    pub result: &'a str,
     pub depth: usize,
     pub loops: usize,
 }
 
-impl Block {
+impl Block<'_> {
+    fn is_void(self) -> bool {
+        self.result == "void"
+    }
+
     fn nested(self) -> Self {
         Self {
             depth: self.depth + 1,
@@ -23,13 +27,13 @@ impl<'a> Parser<'a> {
     pub(super) fn function_statements(
         &mut self,
         output: &mut Translation,
-        void: bool,
+        result: &str,
         parameters: &HashSet<&'a str>,
     ) -> Parsed<bool> {
         self.statements(
             output,
             Block {
-                void,
+                result,
                 depth: 0,
                 loops: 0,
             },
@@ -42,11 +46,11 @@ impl<'a> Parser<'a> {
     fn statements(
         &mut self,
         output: &mut Translation,
-        block: Block,
+        block: Block<'_>,
         mut locals: HashSet<&'a str>,
     ) -> Parsed<bool> {
         while !self.rest.starts_with('}') && !self.rest.is_empty() {
-            if !block.void
+            if !block.is_void()
                 && block.depth == 0
                 && (self.at_word("return") || self.collect_edits && self.is_bare_name_statement())
             {
@@ -73,7 +77,7 @@ impl<'a> Parser<'a> {
     pub(super) fn statement_body(
         &mut self,
         output: &mut Translation,
-        block: Block,
+        block: Block<'_>,
     ) -> Parsed<bool> {
         if self.take("{") {
             let returns = self.statements(output, block, HashSet::new())?;
@@ -87,7 +91,7 @@ impl<'a> Parser<'a> {
     fn statement(
         &mut self,
         output: &mut Translation,
-        block: Block,
+        block: Block<'_>,
         locals: Option<&mut HashSet<&'a str>>,
     ) -> Parsed<bool> {
         let line = self.line();
@@ -98,11 +102,15 @@ impl<'a> Parser<'a> {
             };
             self.binding(output, block, locals, &indent)?;
         } else if self.take("return") {
-            let value = if block.void {
+            let value = if block.is_void() {
                 if !self.rest.starts_with(';') {
                     return self.error("use `return;` in a void function");
                 }
                 String::new()
+            } else if self.take("{") {
+                // The declared return type disambiguates an object literal
+                // even when several interfaces have the same fields.
+                format!(" {}", self.object_literal(0, Some(block.result))?)
             } else {
                 format!(" {}", self.expression(0)?)
             };
@@ -129,16 +137,19 @@ impl<'a> Parser<'a> {
             self.expect(";")?;
             output.emit(line, &format!("{indent}{control};"));
         } else if self.at_word("console") {
-            if !block.void {
+            if !block.is_void() {
                 return self.error("use console.log in a void function and return a value here");
             }
             self.console_log(output, &indent)?;
-        } else if block.void && self.at_word("fail") && self.failure_statement(output, &indent)? {
+        } else if block.is_void()
+            && self.at_word("fail")
+            && self.failure_statement(output, &indent)?
+        {
             return Ok(true);
         } else if self.list_update(output, &indent)? {
             // List updates consume their own semicolon.
         } else if self.is_helper_call() {
-            if !block.void {
+            if !block.is_void() {
                 return self.error(
                     "use the function result or call a void function from another void function",
                 );
@@ -181,7 +192,7 @@ impl<'a> Parser<'a> {
     fn binding(
         &mut self,
         output: &mut Translation,
-        block: Block,
+        block: Block<'_>,
         locals: &mut HashSet<&'a str>,
         indent: &str,
     ) -> Parsed<()> {
@@ -237,7 +248,7 @@ impl<'a> Parser<'a> {
             };
             format!("let {modifier}v_{name}{annotation} = {value};")
         };
-        if !(self.collect_edits && self.suggest_binding_separator(block.void)) {
+        if !(self.collect_edits && self.suggest_binding_separator(block.is_void())) {
             self.expect(";")?;
         }
         output.emit(line, &format!("{indent}{binding}"));
@@ -337,7 +348,7 @@ impl<'a> Parser<'a> {
         Ok(true)
     }
 
-    fn if_statement(&mut self, output: &mut Translation, mut block: Block) -> Parsed<bool> {
+    fn if_statement(&mut self, output: &mut Translation, mut block: Block<'_>) -> Parsed<bool> {
         let mut first = true;
         let mut all_return = true;
         let mut guarded = false;
@@ -422,6 +433,25 @@ mod tests {
             );
             assert!(translate(&source).is_err(), "{invalid}");
         }
+    }
+
+    #[test]
+    fn early_object_returns_have_the_same_context_as_the_final_return() {
+        let source = r#"
+            interface Book { title: string; }
+            interface Movie { title: string; }
+            function book(name: string): Book {
+                if (name === "") return { title: "Untitled" };
+                return { title: name };
+            }
+            function main(): void {
+                const item = book("");
+                console.log(item.title);
+            }"#;
+        let code = translate(source).unwrap();
+        assert_eq!(code.rust.matches("(Record_Book { field_title:").count(), 2);
+        let invalid = source.replace(r#"title: "Untitled""#, r#"name: "Untitled""#);
+        assert!(translate(&invalid).is_err());
     }
 
     #[test]

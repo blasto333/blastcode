@@ -5,7 +5,7 @@ impl Parser<'_> {
     pub(super) fn loop_statement(
         &mut self,
         output: &mut Translation,
-        block: Block,
+        block: Block<'_>,
         indent: &str,
     ) -> Parsed<()> {
         if block.loops >= 16 {
