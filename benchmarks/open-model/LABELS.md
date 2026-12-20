@@ -1,5 +1,7 @@
 # Can a small model follow an exact request?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 Ask for `"express"` or `"local"` by name. When a train code started with EX, our model first printed the letters `EX`. With quotation marks around the two output words, it printed `express`.
 
 On 24 new requests, the model solved **5** with the public guide, **7** with the shorter text guide and **11** with the text guide and quotes. Applying one round of compiler suggestions to copies of those last answers brought the total to **16**. The model did not get a second try. Eight tasks still failed. Keep checking the results, especially spaces in labels.

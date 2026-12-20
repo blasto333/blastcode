@@ -5,10 +5,10 @@ import { run } from './teacher.mjs'
 
 const key = 'PRIVATE-fixture-key'
 const lessons = Array.from({ length: 9 }, (_, i) => ({
-  id: 'train_' + i, task: 'Add ' + i + ' to n.', header: `fn train_${i}(n: u32) -> u32 !pure {`,
+  id: 'train_' + i, task: 'Add ' + i + ' to n.', header: `function train_${i}(n: u32): u32 {`,
   cases: [['PRIVATE-input', 'PRIVATE-answer']], notes: 'PRIVATE-notes'
 }))
-const programs = lessons.map(({ id, header }, i) => ({ id, source: header + '\n    n + ' + i + '\n}' }))
+const programs = lessons.map(({ id, header }, i) => ({ id, source: header + '\n    return n + ' + i + ';\n}' }))
 const raw = JSON.stringify({ programs: [programs[0]] })
 const openai = text => ({ status: 'completed', output: [
   { type: 'reasoning', summary: ['PRIVATE'] },
@@ -92,6 +92,11 @@ for (const [provider, reply, count, endpoint, auth, credential] of [
   assert.deepEqual(schema.required, ['programs'])
   assert.equal(schema.properties.programs.items.additionalProperties, false)
   assert.deepEqual(schema.properties.programs.items.required, ['id', 'source'])
+  const prompt = body.instructions ?? body.system ?? body.systemInstruction.parts[0].text
+  assert.match(prompt, /function tickets\(adults: u32, kids: u32\): u32 \{/)
+  assert.match(prompt, /for \(let i = 0; i < n; i\+\+\)/)
+  assert.match(prompt, /return count;/)
+  assert.doesNotMatch(prompt, /!pure|let mut|\bfn\b|->/)
   const input = body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text
   assert.deepEqual(JSON.parse(input), lessons.slice(1, count + 1).map(({ id, task, header }) => ({ id, task, header })))
 })
@@ -111,7 +116,7 @@ test('invalid configuration, malformed lessons or oversized prompt fail before c
   ]) await exercise({ config, failure: 'before' })
   const bad = [
     { task: { hidden: 'PRIVATE' } }, { task: key }, { task: 'a'.repeat(65536) },
-    { header: 'fn main() {' }, { id: '../PRIVATE' }
+    { header: 'function main(): void {' }, { header: 'fn train_0(n: u32) -> u32 !pure {' }, { id: '../PRIVATE' }
   ].map(change => [{ ...lessons[0], ...change }])
   for (const rows of [[], [lessons[0], lessons[0]], ...bad]) await exercise({ rows, failure: 'before' })
 })
@@ -141,9 +146,9 @@ test('reject transport failures, redirects, oversized or invalid UTF-8 and incom
 })
 
 test('accept nested blocks, enforce per-program and serialized batch byte limits', async () => {
-  const nested = programs[0].source.replace('n + 0',
-    'let mut total = 0;\n    for i in 0..n {\n        if i > 2 { total = total + 1; }\n    }\n    total')
-  const padded = nested.replace('total\n}', ' '.repeat(2048 - nested.length) + 'total\n}')
+  const nested = programs[0].source.replace('return n + 0;',
+    'let total = 0;\n    for (let i = 0; i < n; i++) {\n        if (i > 2) { total++; }\n    }\n    return total;')
+  const padded = nested.replace('total;\n}', ' '.repeat(2048 - nested.length) + 'total;\n}')
   const expected = [{ id: programs[0].id, source: padded }]
   await exercise({ response: openai(JSON.stringify({ programs: expected })), expected })
   const oversized = programs.slice(0, 8).map(({ id, source }) => ({
@@ -158,8 +163,10 @@ test('reject invalid batches, extra fields, repeated keys and reflected credenti
     '', 'PRIVATE', '[]', '{"programs":[]}', JSON.stringify({ ...JSON.parse(raw), private: 1 }),
     raw.replace('"id"', '"id":"wrong","\\u0069d"'), raw.replace('"id"', '"extra":true,"id"'),
     raw.replace(id, 'unknown'), raw.replace('n + 0', key), raw.replace('n + 0', '\\u0050RIVATE-fixture-key'),
-    ...[null, '', 'x'.repeat(2049), source.replace('!pure', ''), source + '\nfn main() {}',
-      source.replace('n + 0', 'test answer() == 1'), source.replace('n + 0', '} {'),
+    ...[null, '', 'x'.repeat(2049), source.replace('): u32 {', ') {'), source + '\nfunction main(): void {}',
+      source.replace('return n + 0;', 'n + 0'), source.replace('n + 0', 'console.log(n)'),
+      source.replace('n + 0', 'n /* x */'), source.replace('n + 0', 'function other() {}'),
+      source.replace('n + 0', 'test(answer() === 1)'), source.replace('n + 0', '} {'),
       source.replace('n + 0', 'x'.repeat(2048))].map(source => JSON.stringify({ programs: [{ id, source }] }))
   ]) await exercise({ response: openai(text), failure: 'after' })
   const repeated = [...programs.slice(0, 3), programs[1]]

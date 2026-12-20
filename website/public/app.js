@@ -12,7 +12,7 @@ let revision = 0;
 
 function showSource() {
   const code = el("code");
-  const tokens = /(\/\/.*|"(?:\\.|[^"\\])*"|@GET\b|\b(?:fn|let|print|println|pure|if|else|str|test|checked_u32|u\d+|i\d+)\b|\b\d+\b)/g;
+  const tokens = /(\/\/.*|"(?:\\.|[^"\\])*"|@GET\b|\b(?:function|const|let|return|string|boolean|void|interface|console|log|if|else|test|checked_u32|fn|println|str|u\d+|i\d+)\b|\b\d+\b)/g;
   code.replaceChildren();
   for (const line of programs[selected][view].trimEnd().split("\n")) {
     const row = document.createElement("span");

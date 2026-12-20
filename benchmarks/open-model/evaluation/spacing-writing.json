@@ -1,0 +1,714 @@
+[
+  {
+    "id": "campsite",
+    "group": "before",
+    "change": "upper",
+    "task": "Give main a cabin (string). Print one line with \"Cabin\", one space, then the cabin in uppercase.",
+    "literal_task": "Give main a cabin (string). Print one line with \"Cabin \", then the cabin in uppercase.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(cabin: string): void {\n    console.log(\"Cabin \", cabin.toUpperCase());\n}\n",
+    "cases": [
+      [
+        [
+          "oak"
+        ],
+        "Cabin OAK"
+      ],
+      [
+        [
+          "Pine  2"
+        ],
+        "Cabin PINE  2"
+      ],
+      [
+        [
+          "  Fir "
+        ],
+        "Cabin   FIR "
+      ],
+      [
+        [
+          "a-7"
+        ],
+        "Cabin A-7"
+      ],
+      [
+        [
+          ""
+        ],
+        "Cabin "
+      ]
+    ]
+  },
+  {
+    "id": "seedling",
+    "group": "before",
+    "change": "lower",
+    "task": "Give main a flower (string). Print one line with \"Grow\", one space, then the flower in lowercase.",
+    "literal_task": "Give main a flower (string). Print one line with \"Grow \", then the flower in lowercase.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(flower: string): void {\n    console.log(\"Grow \", flower.toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "ROSE"
+        ],
+        "Grow rose"
+      ],
+      [
+        [
+          "Blue  Bell"
+        ],
+        "Grow blue  bell"
+      ],
+      [
+        [
+          " Lily "
+        ],
+        "Grow  lily "
+      ],
+      [
+        [
+          "A-7"
+        ],
+        "Grow a-7"
+      ],
+      [
+        [
+          ""
+        ],
+        "Grow "
+      ]
+    ]
+  },
+  {
+    "id": "audition",
+    "group": "before",
+    "change": "trim",
+    "task": "Give main a singer (string). Print one line with \"Featuring\", one space, then the singer with whitespace removed from both ends.",
+    "literal_task": "Give main a singer (string). Print one line with \"Featuring \", then the singer with whitespace removed from both ends.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(singer: string): void {\n    console.log(\"Featuring \", singer.trim());\n}\n",
+    "cases": [
+      [
+        [
+          " Tom "
+        ],
+        "Featuring Tom"
+      ],
+      [
+        [
+          "\tLi  Ann  "
+        ],
+        "Featuring Li  Ann"
+      ],
+      [
+        [
+          "Mia"
+        ],
+        "Featuring Mia"
+      ],
+      [
+        [
+          "  "
+        ],
+        "Featuring "
+      ],
+      [
+        [
+          ""
+        ],
+        "Featuring "
+      ]
+    ]
+  },
+  {
+    "id": "attic",
+    "group": "before",
+    "change": "replace",
+    "task": "Give main a box (string). Print one line with \"Store\", one space, then the box with every underscore replaced by a space.",
+    "literal_task": "Give main a box (string). Print one line with \"Store \", then the box with every underscore replaced by a space.",
+    "params": [
+      "string"
+    ],
+    "source": "function main(box: string): void {\n    console.log(\"Store \", box.replaceAll(\"_\", \" \"));\n}\n",
+    "cases": [
+      [
+        [
+          "red_hat"
+        ],
+        "Store red hat"
+      ],
+      [
+        [
+          "toy__boat"
+        ],
+        "Store toy  boat"
+      ],
+      [
+        [
+          "_rope_"
+        ],
+        "Store  rope "
+      ],
+      [
+        [
+          "keys"
+        ],
+        "Store keys"
+      ],
+      [
+        [
+          ""
+        ],
+        "Store "
+      ]
+    ]
+  },
+  {
+    "id": "sailingclub",
+    "group": "after",
+    "change": "upper",
+    "task": "Give main a sailboat (string). Print one line with the sailboat in uppercase, one space, then \"docked\".",
+    "literal_task": "Give main a sailboat (string). Print one line with the sailboat in uppercase, then \" docked\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(sailboat: string): void {\n    console.log(sailboat.toUpperCase(), \" docked\");\n}\n",
+    "cases": [
+      [
+        [
+          "luna"
+        ],
+        "LUNA docked"
+      ],
+      [
+        [
+          "Blue  Moon"
+        ],
+        "BLUE  MOON docked"
+      ],
+      [
+        [
+          " Ava "
+        ],
+        " AVA  docked"
+      ],
+      [
+        [
+          "t-2"
+        ],
+        "T-2 docked"
+      ],
+      [
+        [
+          ""
+        ],
+        " docked"
+      ]
+    ]
+  },
+  {
+    "id": "concession",
+    "group": "after",
+    "change": "lower",
+    "task": "Give main a snack (string). Print one line with the snack in lowercase, one space, then \"available\".",
+    "literal_task": "Give main a snack (string). Print one line with the snack in lowercase, then \" available\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(snack: string): void {\n    console.log(snack.toLowerCase(), \" available\");\n}\n",
+    "cases": [
+      [
+        [
+          "POPCORN"
+        ],
+        "popcorn available"
+      ],
+      [
+        [
+          "Salted  Nuts"
+        ],
+        "salted  nuts available"
+      ],
+      [
+        [
+          " Gum "
+        ],
+        " gum  available"
+      ],
+      [
+        [
+          "X2"
+        ],
+        "x2 available"
+      ],
+      [
+        [
+          ""
+        ],
+        " available"
+      ]
+    ]
+  },
+  {
+    "id": "matinee",
+    "group": "after",
+    "change": "trim",
+    "task": "Give main a movie (string). Print one line with the movie with whitespace removed from both ends, one space, then \"tonight\".",
+    "literal_task": "Give main a movie (string). Print one line with the movie with whitespace removed from both ends, then \" tonight\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(movie: string): void {\n    console.log(movie.trim(), \" tonight\");\n}\n",
+    "cases": [
+      [
+        [
+          " Dune "
+        ],
+        "Dune tonight"
+      ],
+      [
+        [
+          "\tThe  Fox  "
+        ],
+        "The  Fox tonight"
+      ],
+      [
+        [
+          "Up"
+        ],
+        "Up tonight"
+      ],
+      [
+        [
+          "   "
+        ],
+        " tonight"
+      ],
+      [
+        [
+          ""
+        ],
+        " tonight"
+      ]
+    ]
+  },
+  {
+    "id": "bakerycase",
+    "group": "after",
+    "change": "replace",
+    "task": "Give main a pastry (string). Print one line with the pastry with every underscore replaced by a space, one space, then \"sold\".",
+    "literal_task": "Give main a pastry (string). Print one line with the pastry with every underscore replaced by a space, then \" sold\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(pastry: string): void {\n    console.log(pastry.replaceAll(\"_\", \" \"), \" sold\");\n}\n",
+    "cases": [
+      [
+        [
+          "lemon_tart"
+        ],
+        "lemon tart sold"
+      ],
+      [
+        [
+          "apple__pie"
+        ],
+        "apple  pie sold"
+      ],
+      [
+        [
+          "_bun_"
+        ],
+        " bun  sold"
+      ],
+      [
+        [
+          "scone"
+        ],
+        "scone sold"
+      ],
+      [
+        [
+          ""
+        ],
+        " sold"
+      ]
+    ]
+  },
+  {
+    "id": "pony",
+    "group": "between",
+    "change": "upper",
+    "task": "Give main a rider (string) followed by a pony (string). Print one line with the rider in uppercase, one space, \"on\", one space, then the pony unchanged.",
+    "literal_task": "Give main a rider (string) followed by a pony (string). Print one line with the rider in uppercase, \" on \", then the pony unchanged.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(rider: string, pony: string): void {\n    console.log(rider.toUpperCase(), \" on \", pony);\n}\n",
+    "cases": [
+      [
+        [
+          "ben",
+          "Daisy"
+        ],
+        "BEN on Daisy"
+      ],
+      [
+        [
+          "Lou  Lee",
+          "Red Star"
+        ],
+        "LOU  LEE on Red Star"
+      ],
+      [
+        [
+          " Wes ",
+          " Pip "
+        ],
+        " WES  on  Pip "
+      ],
+      [
+        [
+          "a-3",
+          ""
+        ],
+        "A-3 on "
+      ],
+      [
+        [
+          "",
+          "Bo"
+        ],
+        " on Bo"
+      ]
+    ]
+  },
+  {
+    "id": "takeout",
+    "group": "between",
+    "change": "lower",
+    "task": "Give main a meal (string) followed by a customer (string). Print one line with the meal in lowercase, one space, \"for\", one space, then the customer unchanged.",
+    "literal_task": "Give main a meal (string) followed by a customer (string). Print one line with the meal in lowercase, \" for \", then the customer unchanged.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(meal: string, customer: string): void {\n    console.log(meal.toLowerCase(), \" for \", customer);\n}\n",
+    "cases": [
+      [
+        [
+          "PIZZA",
+          "Moe"
+        ],
+        "pizza for Moe"
+      ],
+      [
+        [
+          "Hot  Soup",
+          "Dee Li"
+        ],
+        "hot  soup for Dee Li"
+      ],
+      [
+        [
+          " Rice ",
+          " Jay "
+        ],
+        " rice  for  Jay "
+      ],
+      [
+        [
+          "B12",
+          ""
+        ],
+        "b12 for "
+      ],
+      [
+        [
+          "",
+          "Kay"
+        ],
+        " for Kay"
+      ]
+    ]
+  },
+  {
+    "id": "gallery",
+    "group": "between",
+    "change": "trim",
+    "task": "Give main a painting (string) followed by a room (string). Print one line with the painting with whitespace removed from both ends, one space, \"in\", one space, then the room unchanged.",
+    "literal_task": "Give main a painting (string) followed by a room (string). Print one line with the painting with whitespace removed from both ends, \" in \", then the room unchanged.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(painting: string, room: string): void {\n    console.log(painting.trim(), \" in \", room);\n}\n",
+    "cases": [
+      [
+        [
+          " Lake ",
+          "Blue"
+        ],
+        "Lake in Blue"
+      ],
+      [
+        [
+          "\tLost  Day  ",
+          "East Hall"
+        ],
+        "Lost  Day in East Hall"
+      ],
+      [
+        [
+          "Box",
+          " A "
+        ],
+        "Box in  A "
+      ],
+      [
+        [
+          "   ",
+          ""
+        ],
+        " in "
+      ],
+      [
+        [
+          "",
+          "C"
+        ],
+        " in C"
+      ]
+    ]
+  },
+  {
+    "id": "showtime",
+    "group": "between",
+    "change": "replace",
+    "task": "Give main a show (string) followed by a venue (string). Print one line with the show with every underscore replaced by a space, one space, \"at\", one space, then the venue unchanged.",
+    "literal_task": "Give main a show (string) followed by a venue (string). Print one line with the show with every underscore replaced by a space, \" at \", then the venue unchanged.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "source": "function main(show: string, venue: string): void {\n    console.log(show.replaceAll(\"_\", \" \"), \" at \", venue);\n}\n",
+    "cases": [
+      [
+        [
+          "Magic_Night",
+          "Pier"
+        ],
+        "Magic Night at Pier"
+      ],
+      [
+        [
+          "Kids__Club",
+          "Town Park"
+        ],
+        "Kids  Club at Town Park"
+      ],
+      [
+        [
+          "_Dance_",
+          " Inn "
+        ],
+        " Dance  at  Inn "
+      ],
+      [
+        [
+          "Bingo",
+          ""
+        ],
+        "Bingo at "
+      ],
+      [
+        [
+          "",
+          "Cafe"
+        ],
+        " at Cafe"
+      ]
+    ]
+  },
+  {
+    "id": "scrimmage",
+    "group": "around",
+    "change": "upper",
+    "task": "Give main a team (string). Print one line with \"Go\", one space, the team in uppercase, one space, then \"go\".",
+    "literal_task": "Give main a team (string). Print one line with \"Go \", the team in uppercase, then \" go\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(team: string): void {\n    console.log(\"Go \", team.toUpperCase(), \" go\");\n}\n",
+    "cases": [
+      [
+        [
+          "foxes"
+        ],
+        "Go FOXES go"
+      ],
+      [
+        [
+          "Red  Sox"
+        ],
+        "Go RED  SOX go"
+      ],
+      [
+        [
+          " Cubs "
+        ],
+        "Go  CUBS  go"
+      ],
+      [
+        [
+          "u-9"
+        ],
+        "Go U-9 go"
+      ],
+      [
+        [
+          ""
+        ],
+        "Go  go"
+      ]
+    ]
+  },
+  {
+    "id": "farmstand",
+    "group": "around",
+    "change": "lower",
+    "task": "Give main a fruit (string). Print one line with \"Fresh\", one space, the fruit in lowercase, one space, then \"today\".",
+    "literal_task": "Give main a fruit (string). Print one line with \"Fresh \", the fruit in lowercase, then \" today\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(fruit: string): void {\n    console.log(\"Fresh \", fruit.toLowerCase(), \" today\");\n}\n",
+    "cases": [
+      [
+        [
+          "PEARS"
+        ],
+        "Fresh pears today"
+      ],
+      [
+        [
+          "Red  Apples"
+        ],
+        "Fresh red  apples today"
+      ],
+      [
+        [
+          " Mango "
+        ],
+        "Fresh  mango  today"
+      ],
+      [
+        [
+          "X8"
+        ],
+        "Fresh x8 today"
+      ],
+      [
+        [
+          ""
+        ],
+        "Fresh  today"
+      ]
+    ]
+  },
+  {
+    "id": "setlist",
+    "group": "around",
+    "change": "trim",
+    "task": "Give main a band (string). Print one line with \"See\", one space, the band with whitespace removed from both ends, one space, then \"live\".",
+    "literal_task": "Give main a band (string). Print one line with \"See \", the band with whitespace removed from both ends, then \" live\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(band: string): void {\n    console.log(\"See \", band.trim(), \" live\");\n}\n",
+    "cases": [
+      [
+        [
+          " Orbit "
+        ],
+        "See Orbit live"
+      ],
+      [
+        [
+          "\tThe  Mix  "
+        ],
+        "See The  Mix live"
+      ],
+      [
+        [
+          "Loop"
+        ],
+        "See Loop live"
+      ],
+      [
+        [
+          "   "
+        ],
+        "See  live"
+      ],
+      [
+        [
+          ""
+        ],
+        "See  live"
+      ]
+    ]
+  },
+  {
+    "id": "lostfound",
+    "group": "around",
+    "change": "replace",
+    "task": "Give main a toy (string). Print one line with \"Lost\", one space, the toy with every underscore replaced by a space, one space, then \"yesterday\".",
+    "literal_task": "Give main a toy (string). Print one line with \"Lost \", the toy with every underscore replaced by a space, then \" yesterday\".",
+    "params": [
+      "string"
+    ],
+    "source": "function main(toy: string): void {\n    console.log(\"Lost \", toy.replaceAll(\"_\", \" \"), \" yesterday\");\n}\n",
+    "cases": [
+      [
+        [
+          "blue_bear"
+        ],
+        "Lost blue bear yesterday"
+      ],
+      [
+        [
+          "small__train"
+        ],
+        "Lost small  train yesterday"
+      ],
+      [
+        [
+          "_ball_"
+        ],
+        "Lost  ball  yesterday"
+      ],
+      [
+        [
+          "kite"
+        ],
+        "Lost kite yesterday"
+      ],
+      [
+        [
+          ""
+        ],
+        "Lost  yesterday"
+      ]
+    ]
+  }
+]

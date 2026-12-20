@@ -47,7 +47,13 @@ function build(source, name, wasm) {
 }
 
 try {
-  writeFileSync(join(cwd, 'echo.blasto'), 'fn main(@stdin text: str) { print(text) }')
+  writeFileSync(join(cwd, 'echo.blasto'), 'function main(@stdin text: string): void { console.log(text); }')
+  writeFileSync(join(cwd, 'append.blasto'), `function main(@stdin text: string, update: boolean): void {
+    let message = text;
+    if (update) { message += "é"; }
+    else { message = message + "é"; }
+    console.log(message.bytes());
+}`)
   const exact = 'é'.repeat(512 * 1024)
   for (const wasm of [false, true]) {
     const echo = build('echo.blasto', 'echo', wasm)
@@ -56,6 +62,12 @@ try {
     }
     echo(exact + 'x', [], /standard input/)
     echo(Buffer.concat([Buffer.from('private-cart'), Buffer.of(0xff)]), [], /standard input/)
+
+    const append = build('append.blasto', 'append', wasm)
+    for (const update of ['true', 'false']) {
+      assert.equal(append(exact.slice(1), [update]).toString(), '1048576\n')
+      append(exact.slice(1) + 'x', [update], /text result exceeds 1 MiB/)
+    }
 
     const sum = build(expenses, 'expenses', wasm)
     assert.equal(sum('4\n5\n').toString(), '9\n')

@@ -15,21 +15,21 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-SOURCE = b'''@GET "/seats"
-fn seats(guests: u8, staff: u8) -> u16 !pure {
-    u16(guests)
+SOURCE = b'''@GET("/seats")
+function seats(guests: u8, staff: u8): u16 {
+    return u16(guests);
 }
 
-@GET "/report"
-fn report(guests: u8, staff: u8) -> u16 !pure {
-    seats(guests, staff)
+@GET("/report")
+function report(guests: u8, staff: u8): u16 {
+    return seats(guests, staff);
 }
 
-test seats(2, 1) == 3
-test seats(3, 1) == 4
-fn main() {}
+test(seats(2, 1) === 3);
+test(seats(3, 1) === 4);
+function main(): void {}
 '''
-EXTRA = b"test seats(4, 2) == 6\n"
+EXTRA = b"test(seats(4, 2) === 6);\n"
 SEATS = "/seats?guests=3&staff=1"
 REPORT = "/report?guests=3&staff=1"
 
@@ -168,10 +168,10 @@ def exercise(cli, overflow):
 def main():
     cli = Path(sys.argv[1]).resolve(strict=True)
     # The expression-only repair format cannot describe changes to records.
-    program = b"record Ticket { seats: u8 }\n" + SOURCE
+    program = b"interface Ticket { seats: u8; }\n" + SOURCE
     with server(cli, "u16(guests) + u16(staff)", program) as (child, terminal):
         log = read_until(terminal, None, 10)
-        assert child.wait(timeout=5) > 0 and b"files with records" in log, log[-1500:]
+        assert child.wait(timeout=5) > 0 and b"files with interfaces" in log, log[-1500:]
         assert b"Listening on" not in child.stdout.read()
     # A constant staff count passes the two visible examples and fails the extra one.
     with server(cli, "u16(guests) + 1") as (child, terminal):

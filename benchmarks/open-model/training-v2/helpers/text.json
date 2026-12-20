@@ -2,8 +2,8 @@
   {
     "id": "helptxtinitials",
     "kind": "write",
-    "task": "Read first (str) then last (str). Write a !pure helper initial that trims a name and returns its first character in ASCII uppercase, or an empty string if blank. In main call initial on each name and print both results together in order.",
-    "source": "fn initial(name: str) -> str !pure {\n    let letter = text.slice(text.trim(name), 0, 1);\n    text.upper(letter)\n}\n\nfn main(first: str, last: str) {\n    print(initial(first), initial(last))\n}\n",
+    "task": "Read first (string) then last (string). Write a helper initial that trims a name and returns its first character in ASCII uppercase, or an empty string if blank. In main call initial on each name and print both results together in order.",
+    "source": "function initial(name: string): string {\n    const letter = name.trim().substr(0, 1);\n    return letter.toUpperCase();\n}\n\nfunction main(first: string, last: string): void {\n    console.log(initial(first), initial(last));\n}\n",
     "cases": [
       [
         [
@@ -31,8 +31,8 @@
   {
     "id": "helptxtkey",
     "kind": "write",
-    "task": "Make a file key from a title (str). Write a !pure helper file_key to trim the title, lowercase ASCII letters and replace each ordinary space with an underscore. Call file_key from main and print the key.",
-    "source": "fn file_key(title: str) -> str !pure {\n    let words = text.lower(text.trim(title));\n    text.replace(words, \" \", \"_\")\n}\n\nfn main(title: str) {\n    print(file_key(title))\n}\n",
+    "task": "Make a file key from a title (string). Write a helper file_key to trim the title, lowercase ASCII letters and replace each ordinary space with an underscore. Call file_key from main and print the key.",
+    "source": "function file_key(title: string): string {\n    const words = title.trim().toLowerCase();\n    return words.replaceAll(\" \", \"_\");\n}\n\nfunction main(title: string): void {\n    console.log(file_key(title));\n}\n",
     "cases": [
       [
         [
@@ -57,8 +57,8 @@
   {
     "id": "helptxtcsv",
     "kind": "write",
-    "task": "Take one field (str) from the command line. Use a !pure helper csv_field to double every double quote in the field and then wrap the result in double quotes. In main call csv_field and print its result.",
-    "source": "fn csv_field(field: str) -> str !pure {\n    let escaped = text.replace(field, \"\\\"\", \"\\\"\\\"\");\n    text.join([\"\\\"\", escaped, \"\\\"\"])\n}\n\nfn main(field: str) {\n    print(csv_field(field))\n}\n",
+    "task": "Take one field (string) from the command line. Use a helper csv_field to double every double quote in the field and then wrap the result in double quotes. In main call csv_field and print its result.",
+    "source": "function csv_field(field: string): string {\n    const escaped = field.replaceAll(\"\\\"\", \"\\\"\\\"\");\n    return [\"\\\"\", escaped, \"\\\"\"].join(\"\");\n}\n\nfunction main(field: string): void {\n    console.log(csv_field(field));\n}\n",
     "cases": [
       [
         [
@@ -83,8 +83,8 @@
   {
     "id": "helptxtbytes",
     "kind": "write",
-    "task": "Read a note (str). Define a !pure helper extra_bytes that returns the UTF-8 byte count minus the Unicode character count as an i64. Call extra_bytes from main and print the number.",
-    "source": "fn extra_bytes(note: str) -> i64 !pure {\n    text.bytes(note) - text.chars(note)\n}\n\nfn main(note: str) {\n    print(extra_bytes(note))\n}\n",
+    "task": "Read a note (string). Define a helper extra_bytes that returns the UTF-8 byte count minus the Unicode character count as an i64. Call extra_bytes from main and print the number.",
+    "source": "function extra_bytes(note: string): i64 {\n    return note.bytes() - note.chars();\n}\n\nfunction main(note: string): void {\n    console.log(extra_bytes(note));\n}\n",
     "cases": [
       [
         [
@@ -109,8 +109,8 @@
   {
     "id": "helptxtframe",
     "kind": "write",
-    "task": "Read a sign (str) then a count (u8). Write a !pure helper frame that puts count stars (*) on each side of the sign with no extra spaces. Have main call frame and print the finished sign.",
-    "source": "fn frame(sign: str, count: u8) -> str !pure {\n    let edge = text.repeat(\"*\", i64(count));\n    text.join([edge, sign, edge])\n}\n\nfn main(sign: str, count: u8) {\n    print(frame(sign, count))\n}\n",
+    "task": "Read a sign (string) then a count (u8). Write a helper frame that puts count stars (*) on each side of the sign with no extra spaces. Have main call frame and print the finished sign.",
+    "source": "function frame(sign: string, count: u8): string {\n    const edge = \"*\".repeat(i64(count));\n    return [edge, sign, edge].join(\"\");\n}\n\nfunction main(sign: string, count: u8): void {\n    console.log(frame(sign, count));\n}\n",
     "cases": [
       [
         [
@@ -138,8 +138,8 @@
   {
     "id": "helptxtrotate",
     "kind": "write",
-    "task": "Take a nonempty word (str). Move its first character to the end in a !pure helper rotate. Call rotate from main and print the result.",
-    "source": "fn rotate(word: str) -> str !pure {\n    let first = text.slice(word, 0, 1);\n    let rest = text.slice(word, 1, text.chars(word) - 1);\n    text.join([rest, first])\n}\n\nfn main(word: str) {\n    print(rotate(word))\n}\n",
+    "task": "Take a nonempty word (string). Move its first character to the end in a helper rotate. Call rotate from main and print the result.",
+    "source": "function rotate(word: string): string {\n    const first = word.substr(0, 1);\n    const rest = word.substr(1, word.chars() - 1);\n    return [rest, first].join(\"\");\n}\n\nfunction main(word: string): void {\n    console.log(rotate(word));\n}\n",
     "cases": [
       [
         [
@@ -164,8 +164,8 @@
   {
     "id": "helptxttags",
     "kind": "write",
-    "task": "Read a short post (str) and split it on ordinary spaces. From main call a !pure helper tags on the list of strings. Print the number it returns, counting only parts that start with # and have at least one more character.",
-    "source": "fn tags(parts: [str]) -> u32 !pure {\n    let mut count = 0;\n    for part in parts {\n        if text.starts_with(part, \"#\") && text.chars(part) > 1 {\n            count = count + 1;\n        }\n    }\n    count\n}\n\nfn main(post: str) {\n    let mut words: [str] = text.split(post, \" \");\n    print(tags(words))\n}\n",
+    "task": "Read a short post (string) and split it on ordinary spaces. From main call a helper tags on the list of strings. Print the number it returns, counting only parts that start with # and have at least one more character.",
+    "source": "function tags(parts: string[]): u32 {\n    let count = 0;\n    for (const part of parts) {\n        if (part.startsWith(\"#\") && part.chars() > 1) {\n            count = count + 1;\n        }\n    }\n    return count;\n}\n\nfunction main(post: string): void {\n    let words: string[] = post.split(\" \");\n    console.log(tags(words));\n}\n",
     "cases": [
       [
         [
@@ -190,8 +190,8 @@
   {
     "id": "helptxtsearch",
     "kind": "write",
-    "task": "Read title (str) then term (str). Write a !pure helper mentions to check whether the title contains the term anywhere, ignoring ASCII case in both inputs. Call mentions from main and print true or false.",
-    "source": "fn mentions(title: str, term: str) -> bool !pure {\n    text.contains(text.lower(title), text.lower(term))\n}\n\nfn main(title: str, term: str) {\n    print(mentions(title, term))\n}\n",
+    "task": "Read title (string) then term (string). Write a helper mentions to check whether the title contains the term anywhere, ignoring ASCII case in both inputs. Call mentions from main and print true or false.",
+    "source": "function mentions(title: string, term: string): boolean {\n    return title.toLowerCase().includes(term.toLowerCase());\n}\n\nfunction main(title: string, term: string): void {\n    console.log(mentions(title, term));\n}\n",
     "cases": [
       [
         [
@@ -219,8 +219,8 @@
   {
     "id": "helptxtquestions",
     "kind": "write",
-    "task": "Take a message (str) and a reply (str) in that order. Write a !pure helper named asks to check whether a string ends with a question mark after trimming. Call asks twice in main. Print true or false for the message, then for the reply on a new line.",
-    "source": "fn asks(line: str) -> bool !pure {\n    text.ends_with(text.trim(line), \"?\")\n}\n\nfn main(message: str, reply: str) {\n    print(asks(message));\n    print(asks(reply))\n}\n",
+    "task": "Take a message (string) and a reply (string) in that order. Write a helper named asks to check whether a string ends with a question mark after trimming. Call asks twice in main. Print true or false for the message, then for the reply on a new line.",
+    "source": "function asks(line: string): boolean {\n    return line.trim().endsWith(\"?\");\n}\n\nfunction main(message: string, reply: string): void {\n    console.log(asks(message));\n    console.log(asks(reply));\n}\n",
     "cases": [
       [
         [
@@ -248,8 +248,8 @@
   {
     "id": "helptxtreturntrip",
     "kind": "write",
-    "task": "Read a trip (str) made of two stops separated by exactly one slash. Write a !pure helper back that splits the trip, trims both stops and returns them in reverse order with ' to ' between them. Call back from main and print the return trip.",
-    "source": "fn back(trip: str) -> str !pure {\n    let mut stops: [str] = text.split(trip, \"/\");\n    text.join([text.trim(stops[1]), \" to \", text.trim(stops[0])])\n}\n\nfn main(trip: str) {\n    print(back(trip))\n}\n",
+    "task": "Read a trip (string) made of two stops separated by exactly one slash. Write a helper back that splits the trip, trims both stops and returns them in reverse order with ' to ' between them. Call back from main and print the return trip.",
+    "source": "function back(trip: string): string {\n    let stops: string[] = trip.split(\"/\");\n    return [stops[1].trim(), \" to \", stops[0].trim()].join(\"\");\n}\n\nfunction main(trip: string): void {\n    console.log(back(trip));\n}\n",
     "cases": [
       [
         [
@@ -274,8 +274,8 @@
   {
     "id": "helptxttabs",
     "kind": "write",
-    "task": "Read a short line (str) followed by width (u8). Write a !pure helper named expand to replace each tab with exactly width spaces. Have main call expand and print the resulting line.",
-    "source": "fn expand(line: str, width: u8) -> str !pure {\n    let spaces = text.repeat(\" \", i64(width));\n    text.replace(line, \"\\t\", spaces)\n}\n\nfn main(line: str, width: u8) {\n    print(expand(line, width))\n}\n",
+    "task": "Read a short line (string) followed by width (u8). Write a helper named expand to replace each tab with exactly width spaces. Have main call expand and print the resulting line.",
+    "source": "function expand(line: string, width: u8): string {\n    const spaces = \" \".repeat(i64(width));\n    return line.replaceAll(\"\\t\", spaces);\n}\n\nfunction main(line: string, width: u8): void {\n    console.log(expand(line, width));\n}\n",
     "cases": [
       [
         [
@@ -303,8 +303,8 @@
   {
     "id": "helptxtriddle",
     "kind": "write",
-    "task": "Read a word (str) with at least two characters. Write a !pure helper clue that keeps the first and last characters and replaces each character between them with a dash. In main call clue and print the result.",
-    "source": "fn clue(word: str) -> str !pure {\n    let size = text.chars(word);\n    let first = text.slice(word, 0, 1);\n    let last = text.slice(word, size - 1, 1);\n    text.join([first, text.repeat(\"-\", size - 2), last])\n}\n\nfn main(word: str) {\n    print(clue(word))\n}\n",
+    "task": "Read a word (string) with at least two characters. Write a helper clue that keeps the first and last characters and replaces each character between them with a dash. In main call clue and print the result.",
+    "source": "function clue(word: string): string {\n    const size = word.chars();\n    const first = word.substr(0, 1);\n    const last = word.substr(size - 1, 1);\n    return [first, \"-\".repeat(size - 2), last].join(\"\");\n}\n\nfunction main(word: string): void {\n    console.log(clue(word));\n}\n",
     "cases": [
       [
         [

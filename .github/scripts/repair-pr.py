@@ -36,12 +36,12 @@ def change(key, encoded):
     changed = [i for i, line in enumerate(before) if line != after[i]]
     require(len(changed) == 1, "Expected one changed line.")
     i = changed[0]
-    header = rf"fn {name}\([a-zA-Z0-9_ ,:]+\) -> [iu](8|16|32|64) !pure \{{"
+    header = rf"function {name}\([a-zA-Z0-9_ ,:]+\): [iu](8|16|32|64) \{{"
     require(0 < i < len(before) - 1 and re.fullmatch(header, before[i - 1])
             and before[i + 1] == "}", "Unexpected helper or edit location.")
     for line in (before[i], after[i]):
-        require(re.fullmatch(r"    [a-zA-Z0-9_ (),+*/%-]+", line) and line.strip()
-                and "//" not in line, "Expected a simple calculation.")
+        require(re.fullmatch(r"    return [a-zA-Z0-9_ (),+*/%-]+;", line) and line[11:-1].strip()
+                and all(mark not in line for mark in ("//", "/*", "*/")), "Expected a simple calculation.")
     return relative, name, updated
 
 

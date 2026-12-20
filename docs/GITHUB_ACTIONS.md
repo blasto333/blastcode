@@ -1,5 +1,7 @@
 # Run Blasto tests on GitHub
 
+Use the workflow, compiler, examples and saved replies from the same commit. This checkout uses TypeScript-style Blasto. A reply made for an older source revision fails the revision check.
+
 **Start without an API key.** In [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
@@ -15,7 +17,7 @@ Only the `blasto333` account can run these jobs. GitHub may show the button to o
 
 Open [Verify Blasto cart rules with Rattle](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). As the owner, choose **Run workflow**, select `main` and run it. There are no inputs, secrets or model settings to configure. The same check runs automatically after changes to the compiler, the cart, the WASI runner, the proof or its workflow reach protected `main`.
 
-The summary reports the results of seventeen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and nine deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
+The summary reports the results of nineteen proofs about the [cart calculations](../verification/rattle/Cart.antt), checks on the compiled program and ten deliberate mistakes the proof checker must catch. Pull requests check the calculation, the proof file and the program on Linux and WebAssembly without starting AnTT. [The verification guide](../verification/rattle/) explains what a failure means.
 
 ## From CI to a reviewed fix
 
@@ -115,6 +117,10 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 - **Missing key or model.** Check the names above in `blasto-models`, the provider menu and your access to the model. Confirm the environment allows the `main` branch.
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
 - **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
+
+## Benchmark model behavior
+
+[Benchmark Blasto models](../.github/workflows/benchmark.yml) lets the owner choose the model, tasks, guide and limits. For a local comparison on the runner, use the same tasks and limits for each model. Check reading accuracy, compilation and correct output separately. A successful type check can still give the wrong answer. Compare results from the same syntax revision, keep benchmark prompts and expected outputs out of training, and get permission before selecting a paid model. See the [benchmark instructions](../benchmarks/open-model/compact/ACTIONS.md).
 
 ## Generate training examples with a larger model
 

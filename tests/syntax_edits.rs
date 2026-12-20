@@ -67,57 +67,62 @@ fn assert_rewrite(source: &str, expected: &str, count: usize) {
 #[test]
 fn updates_preserve_utf8_crlf_comments_and_strings() {
     let source = concat!(
-        "fn main() {\r\n",
-        "    let mut total = 5;\r\n",
-        "    let price = 3;\r\n",
-        "    print(\"café total += 8; name.trim()\"); // total -= 2; prices.len()\r\n",
+        "function main(): void {\r\n",
+        "    let total = 5;\r\n",
+        "    const price = 3;\r\n",
+        "    console.log(\"café total += 8; name.strip()\"); // total -= 2; prices.len()\r\n",
         "    total += price;\r\n",
         "    total -= 1;\r\n",
-        "    print(total)\r\n",
+        "    const label = \" Total \";\r\n",
+        "    console.log(label.strip(), total);\r\n",
         "}\r\n",
     );
-    let expected = source
-        .replace("total += price;", "total = total + price;")
-        .replace("total -= 1;", "total = total - 1;");
-    assert_rewrite(source, &expected, 2);
+    let expected = source.replace("label.strip()", "label.trim()");
+    assert_rewrite(source, &expected, 1);
+    assert_eq!(check(&expected, true, 0), json!({"ok":true}));
 }
 
 #[test]
 fn suggest_functions_only_for_unknown_methods() {
-    let source = r#"fn menu.trim() -> str { "Tea" }
-fn main() {
-    let name = menu.trim();
-    let suffix = "ea";
-    let prices = [3, 4];
-    print(name.trim());
-    print(name.ends_with(suffix));
-    print(prices.len())
+    let source = r#"function menu.label(): string { return "Tea"; }
+function main(): void {
+    const name = menu.label();
+    const suffix = "ea";
+    const prices = [3, 4];
+    console.log(name.strip());
+    console.log(name.ends_with(suffix));
+    console.log(prices.len());
 }"#;
     let expected = source
-        .replace("name.trim()", "text.trim(name)")
-        .replace("name.ends_with(suffix)", "text.ends_with(name, suffix)")
-        .replace("prices.len()", "len(prices)");
+        .replace("name.strip()", "name.trim()")
+        .replace("name.ends_with(suffix)", "name.endsWith(suffix)")
+        .replace("prices.len()", "prices.length");
     assert_rewrite(source, &expected, 3);
     assert_eq!(check(&expected, true, 0), json!({"ok": true}));
 }
 
 #[test]
 fn suggest_ascii_case_calls_without_rewriting_helpers_or_comments() {
-    let source = r#"fn main(name: str, menu: str) {
-    print("café name.lower()", menu.lower());
-    print(name.upper(), name.lower()); // name.upper()
+    let source = r#"function main(name: string, menu: string): void {
+    console.log("café name.lower()", menu.lower());
+    console.log(name.upper(), name.lower()); // name.upper()
 }
-fn menu.lower() -> str { "Tea" }"#;
+function menu.lower(): string { return "Tea"; }"#;
     let expected = source.replace(
-        "print(name.upper(), name.lower())",
-        "print(text.upper(name), text.lower(name))",
+        "console.log(name.upper(), name.lower());",
+        "console.log(name.toUpperCase(), name.toLowerCase());",
     );
     assert_rewrite(source, &expected, 2);
     for method in ["lower", "upper"] {
-        let program = format!("fn main(city: str) {{ print(city.{method}()) }}");
+        let program =
+            format!("function main(city: string): void {{ console.log(city.{method}()); }}");
         let report = check(&program, false, 1);
         let hint = report["hint"].as_str().unwrap();
-        assert!(hint.contains(&format!("text.{method}(name)")) && hint.contains("ASCII"));
+        assert!(
+            hint.contains("name.toLowerCase()")
+                && hint.contains("name.toUpperCase()")
+                && hint.contains("ASCII")
+        );
         assert!(!hint.contains("city"));
         assert!(report["docs"]
             .as_str()
@@ -127,51 +132,45 @@ fn menu.lower() -> str { "Tea" }"#;
 }
 
 #[test]
-fn count_text_only_for_exact_iterator_calls() {
-    let source = r#"fn main(note: str) {
-    print("café note.chars().count()", note.chars().count()); // note.bytes().count()
-    print(note.bytes().count())
+fn count_text_and_withhold_imprecise_or_commented_edits() {
+    let source = r#"function main(note: string): void {
+    console.log("café note.len()", note.len()); // note.bytes()
+    console.log(note.length(), note.chars(), note.bytes());
 }"#;
     let expected = source
-        .replace(", note.chars().count()", ", text.chars(note)")
-        .replace("print(note.bytes().count())", "print(text.bytes(note))");
+        .replace(", note.len()", ", note.length")
+        .replace("console.log(note.length(),", "console.log(note.length,");
     assert_rewrite(source, &expected, 2);
     for program in [
-        "fn main(s: str) { print(s.chars()) }",
-        "fn main(s: str) { print(s.bytes()) }",
-        "fn main(s: str) { print(s.chars().count(1)) }",
-        "fn main(s: str) { print(s.chars(1).count()) }",
-        "fn main(s: str) { print(s.chars() // keep\n.count()) }",
-        "fn main(s: str) { print(s.bytes().count(// keep\n)) }",
-        "fn main(s: u32) { print(s.chars().count()) }",
-        "fn main(s: str) { print(s.chars().count()); print(missing) }",
-        "test s.bytes().count() == 1 fn main(s: str) {}",
-        "fn main(s: str) { print(s.chars().count()) } fn s.chars() -> i64 { 1 }",
+        "function main(s: string): void { console.log(s.chars().count(1)); }",
+        "function main(s: string): void { console.log(s.chars(1).count()); }",
+        "function main(s: string): void { console.log(s.chars() // keep\n.count()); }",
+        "function main(s: string): void { console.log(s.bytes().count(// keep\n)); }",
+        "function main(s: u32): void { console.log(s.len()); }",
+        "function main(s: string): void { console.log(s.len()); console.log(missing); }",
+        "test(s.len() === 1); function main(s: string): void {}",
+        "function main(s: string): void { console.log(s.len(1)); } function s.len(): i64 { return 1; }",
     ] {
         assert!(suggestions(program).is_empty(), "{program}");
     }
 }
 
 #[test]
-fn repeat_only_text_with_a_literal_count() {
-    let source = r#"fn main(stripe: str) {
-    print(stripe.repeat(0), stripe.repeat(12)); // stripe.repeat(3)
-    print("stripe.repeat(1)")
-}"#;
-    let expected = source
-        .replace("stripe.repeat(0)", "text.repeat(stripe, 0)")
-        .replace("stripe.repeat(12)", "text.repeat(stripe, 12)");
-    assert_rewrite(source, &expected, 2);
+fn repeat_is_a_normal_method_and_never_needs_a_rewrite() {
     for program in [
-        "fn main(s: str) { print(s.repeat()) }",
-        "fn main(s: str) { print(s.repeat(-1)) }",
-        "fn main(s: str) { print(s.repeat(1 + 2)) }",
-        "fn main(s: str) { print(s.repeat(// keep\n3)) }",
-        "fn main(s: str, n: i64) { print(s.repeat(n)) }",
-        "fn main(s: u32) { print(s.repeat(3)) }",
-        "fn main(s: str) { print(s.repeat(3)); print(bad) }",
-        "test s.repeat(3) == 3 fn main(s: str) {}",
-        "fn main(s: str) { print(s.repeat(3)) } fn s.repeat() -> i64 { 1 }",
+        "function main(s: string): void { console.log(s.repeat(0), s.repeat(12)); }",
+        "function main(s: string): void { console.log(s.repeat(-1)); }",
+        "function main(s: string): void { console.log(s.repeat(1 + 2)); }",
+        "function main(s: string): void { console.log(s.repeat(// keep\n3)); }",
+        "function main(s: string, n: i64): void { console.log(s.repeat(n)); }",
+    ] {
+        assert_eq!(check(program, true, 0), json!({"ok":true}));
+    }
+    for program in [
+        "function main(s: string): void { console.log(s.repeat()); }",
+        "function main(s: u32): void { console.log(s.repeat(3)); }",
+        "function main(s: string): void { console.log(s.repeat(3)); console.log(bad); }",
+        "test(s.repeat(3) === 3); function main(s: string): void {}",
     ] {
         assert!(suggestions(program).is_empty(), "{program}");
     }
@@ -180,11 +179,11 @@ fn repeat_only_text_with_a_literal_count() {
 #[test]
 fn skip_invalid_or_ambiguous_case_calls() {
     for source in [
-        "fn main(n: u32) { print(n.lower()) }",
-        "fn main(s: str) { print(s.upper(s)) }",
-        "fn main(s: str) { print(s.lower(// keep this\n)) }",
-        "fn main(s: str) { print(s.to_lowercase()) }",
-        "fn main(s: str) { print(s.upper()); print(missing) }",
+        "function main(n: u32): void { console.log(n.lower()); }",
+        "function main(s: string): void { console.log(s.upper(s)); }",
+        "function main(s: string): void { console.log(s.lower(// keep this\n)); }",
+        "function main(s: string): void { console.log(s.to_lowercase()); }",
+        "function main(s: string): void { console.log(s.upper()); console.log(missing); }",
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
@@ -193,10 +192,10 @@ fn skip_invalid_or_ambiguous_case_calls() {
 #[test]
 fn withhold_all_edits_when_the_whole_file_would_still_fail() {
     for source in [
-        "fn main() { let total = 2; total += 1; }",
-        "fn main() { let mut n = 1; n += 1; print(missing) }",
-        "fn main() { let price = 1; print(price.trim()) }",
-        "fn main() { let mut n = 1; n -= 1; let m = 2; m += 1; }",
+        "function main(): void { const total = 2; total += 1; }",
+        "function main(): void { let n = 1; n += 1; console.log(missing); }",
+        "function main(): void { const price = 1; console.log(price.trim()); }",
+        "function main(): void { let n = 1; n -= 1; const m = 2; m += 1; }",
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
@@ -204,135 +203,126 @@ fn withhold_all_edits_when_the_whole_file_would_still_fail() {
 
 #[test]
 fn preserve_declared_functions_and_leave_tests_alone() {
-    let code = r#"fn main() {
-    let name = menu.trim();
-    let prefix = "T";
-    print(name.starts_with(prefix))
+    let code = r#"function main(): void {
+    const name = menu.label();
+    const prefix = "T";
+    console.log(name.starts_with(prefix));
 }
-fn menu.trim() -> str { "Tea" }"#;
+function menu.label(): string { return "Tea"; }"#;
     assert_rewrite(
         code,
-        &code.replace("name.starts_with(prefix)", "text.starts_with(name, prefix)"),
+        &code.replace("name.starts_with(prefix)", "name.startsWith(prefix)"),
         1,
     );
     for code in [
-        "fn main() { let prices = [1, 2]; print(prices.len()) } fn len(values: [i32]) -> u32 !pure { 77 }",
-        "test item.trim() == \"Tea\" fn main() { let item = \"Tea\"; print(item.trim()) }",
-        "fn main() { let mut x = 9; x -= 2 + 3; print(x) }",
+        "function main(): void { const prices = [1, 2]; console.log(prices.len()); } function prices.len(): string { return 77; }",
+        "test(item.trim() === \"Tea\"); function main(): void { const item = \"Tea\"; console.log(item.trim()); }",
+        "function main(): void { const x = 9; x -= 2 + 3; console.log(x); }",
     ] {
         assert!(suggestions(code).is_empty(), "{code}");
     }
 }
 
 #[test]
-fn join_only_text_parts_without_changing_arithmetic_or_comments() {
-    let source = r#"fn main(code: str, count: u32) {
-    print(count + 1);
-    print("Gate " + code); // Keep "A" + code
-    print(code + " → " + text.upper(code));
-    print("A+B" + "C")
+fn valid_text_and_integer_addition_never_need_a_rewrite() {
+    let source = r#"function main(code: string, count: u32): void {
+    console.log(count + 1);
+    console.log("Gate " + code); // Keep "A" + code
+    console.log(code + " → " + code);
+    console.log("A+B" + "C");
 }"#;
-    let expected = source
-        .replace(r#""Gate " + code"#, r#"text.join(["Gate ", code])"#)
-        .replace(
-            r#"code + " → " + text.upper(code)"#,
-            r#"text.join([code, " → ", text.upper(code)])"#,
-        )
-        .replace(r#""A+B" + "C""#, r#"text.join(["A+B", "C"])"#);
-    assert_rewrite(source, &expected, 3);
+    assert_eq!(check(source, true, 0), json!({"ok": true}));
 }
 
 #[test]
 fn text_calls_preserve_escaped_literals_and_declared_helpers() {
-    let source = r#"fn main(line: str, word: str) {
-    print(menu.contains("Tea"));
-    print(line.contains(word));
-    print(line.starts_with("A, B"));
-    print(line.ends_with("\""));
-    print(line.replace("(", word));
-    print(line.replace(word, "é"))
+    let source = r#"function main(line: string, word: string): void {
+    console.log(menu.contains("Tea"));
+    console.log(line.contains(word));
+    console.log(line.starts_with("A, B"));
+    console.log(line.ends_with("\""));
+    console.log(line.replaceAll("(", word));
+    console.log(line.replaceAll(word, "é"));
 }
-fn menu.contains(item: str) -> bool !pure { item == "Tea" }"#;
+function menu.contains(item: string): boolean { return item === "Tea"; }"#;
     let expected = source
-        .replace("line.contains(word)", "text.contains(line, word)")
-        .replace(
-            r#"line.starts_with("A, B")"#,
-            r#"text.starts_with(line, "A, B")"#,
-        )
-        .replace(r#"line.ends_with("\"")"#, r#"text.ends_with(line, "\"")"#)
-        .replace(
-            r#"line.replace("(", word)"#,
-            r#"text.replace(line, "(", word)"#,
-        )
-        .replace(
-            r#"line.replace(word, "é")"#,
-            r#"text.replace(line, word, "é")"#,
-        );
-    assert_rewrite(source, &expected, 5);
+        .replace("line.contains(word)", "line.includes(word)")
+        .replace(r#"line.starts_with("A, B")"#, r#"line.startsWith("A, B")"#)
+        .replace(r#"line.ends_with("\"")"#, r#"line.endsWith("\"")"#);
+    assert_rewrite(source, &expected, 3);
 }
 
 #[test]
-fn recover_simple_single_quoted_replace_arguments_only() {
-    let source = r#"fn main(box: str) {
-    print("café ", box.replace('_', ' ')); // box.replace('_', ' ')
-    print(box.replace(',','('))
+fn single_quoted_strings_are_checked_without_rewriting_values() {
+    let source = r#"function main(box: string): void {
+    console.log("café ", box.replaceAll('_', ' ')); // box.replaceAll('_', ' ')
+    console.log(box.replaceAll(',','('));
+    console.log(box.starts_with('é'));
 }"#;
-    let expected = source
-        .replacen("box.replace('_', ' ')", r#"text.replace(box, "_", " ")"#, 1)
-        .replace("box.replace(',','(')", r#"text.replace(box, ",", "(")"#);
-    assert_rewrite(source, &expected, 2);
+    let expected = source.replace("box.starts_with('é')", "box.startsWith('é')");
+    assert_rewrite(source, &expected, 1);
+    // A JavaScript replace call changes just the first match. Do not
+    // guess that a caller wanted replaceAll instead.
     for source in [
-        r#"fn main(box: str) { print(box.replace('ab', ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace('\n', ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace('"', ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace('é', ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace('_', " ")) }"#,
-        r#"fn main(box: str) { print(box.replace('_', ' ', 'x')) }"#,
-        r#"fn main(box: str) { print(box.replace('_', // keep
-            ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace(// keep
-            '_', ' ')) }"#,
-        r#"fn main(box: str) { print(box.replace('_', ' ')) }
-            fn box.replace(a: str, b: str) -> str { a }"#,
-        r#"fn main(box: u32) { print(box.replace('_', ' ')) }"#,
-        r#"test box.replace('_', ' ') == " " fn main() {}"#,
-        r#"fn main() { print('_') }"#,
+        r#"function main(box: string): void { console.log(box.replace('ab', ' ')); }"#,
+        r#"function main(box: string): void { console.log(box.replace('\n', ' ')); }"#,
+        r#"function main(box: string): void { console.log(box.replace('"', ' ')); }"#,
+        r#"function main(box: string): void { console.log(box.replace('é', ' ')); }"#,
+        r#"function main(box: string): void { console.log(box.replace('_', " ")); }"#,
+        r#"function main(box: string): void { console.log(box.replace('_', ' ', 'x')); }"#,
+        r#"function main(box: string): void { console.log(box.replace('_', // keep
+            ' ')); }"#,
+        r#"function main(box: string): void { console.log(box.replace(// keep
+            '_', ' ')); }"#,
+        r#"function main(box: u32): void { console.log(box.replace('_', ' ')); }"#,
+        r#"test(box.replace('_', ' ') === " "); function main(): void {}"#,
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
 }
 
 #[test]
-fn skip_ambiguous_joins_and_calls_that_could_drop_comments_or_change_tests() {
+fn accept_text_addition_in_tests_and_across_comments() {
     for source in [
-        r#"fn main(a: str, b: str) { print(a + b) }"#,
-        r#"fn main(a: str) { print("hi" + a - "x") }"#,
-        r#"fn main(a: str) { print(a + // keep this
-            "test") }"#,
-        r#"fn main(a: str) { print(a // keep this
-            + "test") }"#,
-        r#"fn main(a: str) { print(a.replace("x", // keep this
-            "y")) }"#,
-        r#"fn main(a: str) { print(a.contains(text.lower(a))) }"#,
-        r#"fn main(a: str) { print(a.contains("x", "y")) }"#,
-        r#"fn main(n: u32) { print("Gate " + n) }"#,
-        r#"fn main(n: u32) { print(n.contains("Tea")) }"#,
-        r#"test "A" + "B" == "AB" fn main() {}"#,
-        r#"fn main(a: str) { print("hi" + a); print(missing) }"#,
+        r#"function main(a: string, b: string): void { console.log(a + b); }"#,
+        r#"function main(a: string): void { console.log(a + // keep this
+            "test"); }"#,
+        r#"function main(a: string): void { console.log(a // keep this
+            + "test"); }"#,
+        r#"test("A" + "B" === "AB"); function main(): void {}"#,
+    ] {
+        assert_eq!(check(source, true, 0), json!({"ok": true}));
+    }
+}
+
+#[test]
+fn skip_mixed_addition_and_calls_that_could_drop_comments_or_change_tests() {
+    for source in [
+        r#"function main(a: string): void { console.log("hi" + a - "x"); }"#,
+        r#"function main(a: string): void { console.log(a.replace("x", // keep this
+            "y")); }"#,
+        r#"function main(a: string): void { console.log(a.contains(a.toLowerCase())); }"#,
+        r#"function main(a: string): void { console.log(a.contains("x", "y")); }"#,
+        r#"function main(n: u32): void { console.log("Gate " + n); }"#,
+        r#"function main(n: u32): void { console.log(n + " dollars"); }"#,
+        r#"function main(b: boolean): void { console.log("Ready? " + b); }"#,
+        r#"function main(n: u32): void { console.log(n.contains("Tea")); }"#,
+        r#"function main(a: string): void { console.log("hi" + a); console.log(missing); }"#,
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
 }
 
 #[test]
-fn one_join_respects_the_list_literal_limit() {
+fn literal_join_respects_the_array_item_limit() {
     let parts = ["\"a\""; 65];
-    let program = |n| format!("fn main() {{ print({}) }}", parts[..n].join(" + "));
-    let expected = format!(
-        "fn main() {{ print(text.join([{}])) }}",
-        parts[..64].join(", ")
-    );
-    assert_rewrite(&program(64), &expected, 1);
+    let program = |n| {
+        format!(
+            "function main(): void {{ console.log([{}].join(\"\")); }}",
+            parts[..n].join(", ")
+        )
+    };
+    assert_eq!(check(&program(64), true, 0), json!({"ok": true}));
     assert!(suggestions(&program(65)).is_empty());
 }
 
@@ -340,13 +330,13 @@ fn one_join_respects_the_list_literal_limit() {
 fn declared_helpers_do_not_spend_the_edit_budget() {
     let program = |n| {
         format!(
-            "fn main() {{ let mut count = 0; {}{}print(count) }} fn city.strip() -> str {{ \"Tea\" }}",
-            "print(city.strip()); ".repeat(12),
-            "count += 1; ".repeat(n)
+            "function main(): void {{ const name = \"Name\"; {}{}console.log(name); }} function city.strip(): string {{ return \"Tea\"; }}",
+            "console.log(city.strip()); ".repeat(12),
+            "console.log(name.strip()); ".repeat(n)
         )
     };
     let eight = program(8);
-    assert_rewrite(&eight, &eight.replace("count +=", "count = count +"), 8);
+    assert_rewrite(&eight, &eight.replace("name.strip()", "name.trim()"), 8);
     assert!(suggestions(&program(9)).is_empty());
 }
 
@@ -354,36 +344,39 @@ fn declared_helpers_do_not_spend_the_edit_budget() {
 fn bound_the_number_of_changes_and_support_same_line_edits() {
     let program = |times| {
         format!(
-            "fn main() {{ print(\"茶\"); let mut x = 0; {}print(x) }}",
-            "x += 1; ".repeat(times)
+            "function main(): void {{ console.log(\"茶\"); const x = \"Tea\"; {}console.log(x); }}",
+            "console.log(x.lower()); ".repeat(times)
         )
     };
     let eight = program(8);
-    assert_rewrite(&eight, &eight.replace("x +=", "x = x +"), 8);
+    assert_rewrite(&eight, &eight.replace("x.lower()", "x.toLowerCase()"), 8);
     assert!(suggestions(&program(9)).is_empty());
 }
 
 #[test]
 fn suggest_separators_between_print_lines_in_the_same_block() {
     let source = concat!(
-        "fn main(name: str, message: str) {\r\n",
-        "    print(name) // café print(1)\r\n",
+        "function main(name: string, message: string): void {\r\n",
+        "    console.log(name) // café print(1)\r\n",
         "    // Keep this line.\r\n",
-        "    print(text.lower(message))\r\n",
-        "    print(\"print(name)\")\r\n",
+        "    console.log(message.lower());\r\n",
+        "    console.log(\"print(name)\");\r\n",
         "}\r\n",
     );
     let expected = source
-        .replace("print(name) //", "print(name); //")
-        .replace("print(text.lower(message))", "print(text.lower(message));");
+        .replace("console.log(name) //", "console.log(name); //")
+        .replace(
+            "console.log(message.lower());",
+            "console.log(message.toLowerCase());",
+        );
     assert_rewrite(source, &expected, 2);
     assert_eq!(check(&expected, true, 0), json!({"ok": true}));
 
     // A method edit ends immediately before the closing parenthesis.
-    let nested = "fn main(s: str) { if true { print(s.trim())\nprint(2) } print(3) }";
+    let nested = "function main(s: string): void { if (true) { console.log(s.strip())\nconsole.log(2); } console.log(3); }";
     assert_rewrite(
         nested,
-        &nested.replace("print(s.trim())", "print(text.trim(s));"),
+        &nested.replace("console.log(s.strip())", "console.log(s.trim());"),
         2,
     );
 }
@@ -391,65 +384,67 @@ fn suggest_separators_between_print_lines_in_the_same_block() {
 #[test]
 fn withhold_print_separators_for_other_statements_or_broken_copies() {
     for source in [
-        "fn main() { print(1) print(2) }",
-        "fn main() { print(1)\nlet x = 2; print(x) }",
-        "fn main() { print(1)\nprintable(2) }",
-        "fn main() { print(1)\nprint(missing) }",
-        "fn main() { print(1)\nprint() }",
-        "fn main() { print(1)\nprint(2) print(3) }",
-        "fn f() -> u32 { print(1)\nprint(2) } fn main() {}",
-        "test print(1)\nprint(2) == 3 fn main() {}",
+        "function main(): void { console.log(1) console.log(2); }",
+        "function main(): void { console.log(1)\nconst x = 2; console.log(x); }",
+        "function main(): void { console.log(1)\nprintable(2) }",
+        "function main(): void { console.log(1)\nconsole.log(missing); }",
+        "function main(): void { console.log(1)\nconsole.log(); }",
+        "function main(): void { console.log(1)\nconsole.log(2) console.log(3); }",
+        "function f(): u32 { console.log(1)\nconsole.log(2); } function main(): void {}",
+        "test console.log(1)\nconsole.log(2) === 3 function main(): void {}",
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
-    let program = |n| format!("fn main() {{ {}print(2) }}", "print(1)\n".repeat(n));
+    let program = |n| {
+        format!(
+            "function main(): void {{ {}console.log(2); }}",
+            "console.log(1)\n".repeat(n)
+        )
+    };
     let eight = program(8);
-    assert_rewrite(&eight, &eight.replace("print(1)", "print(1);"), 8);
+    assert_rewrite(
+        &eight,
+        &eight.replace("console.log(1)", "console.log(1);"),
+        8,
+    );
     assert!(suggestions(&program(9)).is_empty());
 }
 
 #[test]
 fn suggest_only_a_helpers_final_named_result() {
     let source = r#"// café
-fn example(a: u32) -> u32 { let total = a + 2; return total; }
-fn label(s: str) -> str !pure { return s; }
-test example(1) == 3
-fn main() { print(label("return total;"), example(2)) }"#;
+function example(a: u32): u32 { const total = a + 2; total; }
+function label(s: string): string { s; }
+test(example(1) === 3);
+function main(): void { console.log(label("return total;"), example(2)); }"#;
     let expected = source
-        .replacen("return total;", "total", 1)
-        .replace("return s;", "s");
+        .replacen("total;", "return total;", 1)
+        .replace("{ s; }", "{ return s; }");
     assert_rewrite(source, &expected, 2);
     for source in [
-        "fn main(x: u32) { return x; }",
-        "test return x; == 3 fn main() {}",
-        "fn f(x: u32) -> u32 { return x; x } fn main() {}",
-        "fn f(x: u32) -> u32 { if x == 0 { return x; } x } fn main() {}",
-        "fn f(x: u32) -> u32 { return x + 1; } fn main() {}",
-        "fn f(x: u32) -> u32 { return x } fn main() {}",
-        "fn f(x: u32) -> u32 { return // keep\nx; } fn main() {}",
-        "fn f(x: u32) -> u32 { return x // keep\n; } fn main() {}",
-        "fn f(x: u32) -> u32 { return x; // keep\n} fn main() {}",
-        "fn f(x: u32) -> bool { return x; } fn main() {}",
-        "fn f(x: u32) -> u32 { return missing; } fn main() {}",
-        "fn f(x: u32) -> u32 { let return = 1; return x; } fn main() {}",
-        "fn f(return: u32, x: u32) -> u32 { return x; } fn main() {}",
-        "fn f(x: u32) -> u32 { return x; } fn return() -> u32 { 3 } fn main() {}",
-        "fn pay.f(x: u32) -> u32 { return x; } fn main() {}",
-        r#"@GET "/fee" fn fee() -> u32 !pure { let x = 1; return x; } fn main() {}"#,
+        "function main(x: u32): void { x; }",
+        "test(return x; === 3); function main(): void {}",
+        "function f(x: u32): u32 { x; x; } function main(): void {}",
+        "function f(x: u32): u32 { if (x === 0) { return x; } x; } function main(): void {}",
+        "function f(x: u32): u32 { x + 1; } function main(): void {}",
+        "function f(x: u32): u32 { return x } function main(): void {}",
+        "function f(x: u32): u32 { x // keep\n; } function main(): void {}",
+        "function f(x: u32): u32 { x; return // keep;\n} function main(): void {}",
+        "function f(x: u32): boolean { x; } function main(): void {}",
+        "function f(x: u32): u32 { missing; } function main(): void {}",
+        "function f(x: u32): u32 { const return = 1; x; } function main(): void {}",
+        "function f(return: u32, x: u32): u32 { x; } function main(): void {}",
+        "function pay.f(x: u32): u32 { x; } function main(): void {}",
+        r#"@GET("/fee") function fee(): u32 { const x = 1; x; } function main(): void {}"#,
     ] {
         assert!(suggestions(source).is_empty(), "{source}");
     }
 }
 
 #[test]
-fn preserve_return_as_a_name() {
-    let code = "fn return(return: u32) -> u32 { return } fn main() { let return = 3; print(return(return)) }";
-    assert_eq!(check(code, true, 0), json!({"ok": true}));
-    let with_error = code.replace(
-        "print(return(return))",
-        "print(return(return)); let mut n = 1; n += 2;",
-    );
-    assert_rewrite(&with_error, &with_error.replace("n +=", "n = n +"), 1);
+fn reserved_return_is_never_a_correction_target() {
+    let code = "function return(return: u32): u32 { return return; } function main(): void { const return = 3; console.log(return(return)); }";
+    assert!(suggestions(code).is_empty());
 }
 
 #[test]
@@ -523,15 +518,15 @@ fn save_suggestion(source: &str, before: Option<&str>, after: Option<&str>, stat
 #[test]
 fn save_as_keeps_the_original_error_and_saves_only_the_checked_source() {
     // Neither the deliberately failing test nor main should run during check.
-    let source = r#"fn total(price: u32, count: u32) -> u32 !pure { price * count }
-test total(3, 2) == 5
-fn main() {
-    let name = " Café ";
-    let shop = name.strip()
-    print(shop, " $", total(3, 2));
-    fail("Do not run")
+    let source = r#"function total(price: u32, count: u32): u32 { return price * count; }
+test(total(3, 2) === 5);
+function main(): void {
+    const name = " Café ";
+    const shop = name.strip()
+    console.log(shop, " $", total(3, 2));
+    fail("Do not run");
 }"#;
-    let fixed = source.replace("name.strip()", "text.trim(name);");
+    let fixed = source.replace("name.strip()", "name.trim();");
     let mut report = save_suggestion(source, None, Some(&fixed), 1);
     assert_eq!(report["saved_copy"], "fixed.blasto");
     report.as_object_mut().unwrap().remove("saved_copy");
@@ -545,16 +540,19 @@ fn main() {
 #[test]
 fn save_as_only_checks_the_destination_for_a_valid_suggestion() {
     for (source, status) in [
-        ("fn main() { print(3) }", 0),
-        ("fn main() { print(missing) }", 1),
-        ("fn main(name: u32) { print(name.strip()) }", 1),
+        ("function main(): void { console.log(3); }", 0),
+        ("function main(): void { console.log(missing); }", 1),
+        (
+            "function main(name: u32): void { console.log(name.strip()); }",
+            1,
+        ),
     ] {
         let original = check(source, false, status);
         for before in [None, Some("keep this file")] {
             assert_eq!(save_suggestion(source, before, before, status), original);
         }
     }
-    let source = "fn main(name: str) { print(name.strip()) }";
+    let source = "function main(name: string): void { console.log(name.strip()); }";
     let before = Some("keep this file");
     let error = save_suggestion(source, before, before, 1);
     assert_eq!(error["code"], "save");
@@ -580,7 +578,7 @@ fn save_as_only_checks_the_destination_for_a_valid_suggestion() {
 
 #[test]
 fn save_as_requires_json_suggest_and_a_new_blasto_path() {
-    let source = "fn main(name: str) { print(name.strip()) }";
+    let source = "function main(name: string): void { console.log(name.strip()); }";
     for flags in [
         &["--json", "--save-as", "fixed.blasto"][..],
         &["--suggest", "--save-as", "fixed.blasto"],
@@ -602,35 +600,34 @@ fn save_as_requires_json_suggest_and_a_new_blasto_path() {
 fn familiar_text_calls_use_one_blasto_spelling() {
     for (method, builtin, arg) in [
         ("strip", "trim", ""),
-        ("to_ascii_uppercase", "upper", ""),
-        ("to_ascii_lowercase", "lower", ""),
-        ("startsWith", "starts_with", "\"A\""),
-        ("startswith", "starts_with", "\"A\""),
-        ("endsWith", "ends_with", "\"Z\""),
-        ("endswith", "ends_with", "\"Z\""),
-        ("includes", "contains", "\"i\""),
+        ("to_ascii_uppercase", "toUpperCase", ""),
+        ("to_ascii_lowercase", "toLowerCase", ""),
+        ("starts_with", "startsWith", "\"A\""),
+        ("startswith", "startsWith", "\"A\""),
+        ("ends_with", "endsWith", "\"Z\""),
+        ("endswith", "endsWith", "\"Z\""),
+        ("contains", "includes", "\"i\""),
     ] {
         let call = format!("city.{method}({arg})");
-        let code = format!("fn main(city: str) {{ print({call}) }}");
-        let comma = if arg.is_empty() { "" } else { ", " };
-        let correct = format!("text.{builtin}(city{comma}{arg})");
+        let code = format!("function main(city: string): void {{ console.log({call}); }}");
+        let correct = format!("city.{builtin}({arg})");
         assert_rewrite(&code, &code.replace(&call, &correct), 1);
     }
     // Preserve later namespace declarations even beside another error.
-    let code = r#"fn main(city: str) { print(city.strip(), city.includes("a")) }
-fn city.strip() -> str { "Town" }"#;
+    let code = r#"function main(city: string): void { console.log(city.strip(), city.contains("a")); }
+function city.strip(): string { return "Town"; }"#;
     assert_rewrite(
         code,
-        &code.replace("city.includes(\"a\")", "text.contains(city, \"a\")"),
+        &code.replace("city.contains(\"a\")", "city.includes(\"a\")"),
         1,
     );
     for program in [
-        "fn main(city: str) { print(city.strip(\"!\")) }",
-        "fn main(city: str) { print(city.startsWith(\"A\", 1)) }",
-        "fn main(city: str) { print(city.toUpperCase()) }",
-        "fn main(city: str) { print(city.includes()) }",
-        "fn main(city: str) { print(city.endswith(text.lower(city))) }",
-        "test city.strip() == \"A\" fn main(city: str) {}",
+        "function main(city: string): void { console.log(city.strip(\"!\")); }",
+        "function main(city: string): void { console.log(city.startsWith(\"A\", 1)); }",
+        "function main(city: string): void { console.log(city.toUpperCase(1)); }",
+        "function main(city: string): void { console.log(city.includes()); }",
+        "function main(city: string): void { console.log(city.endswith(city.toLowerCase())); }",
+        "test(city.strip() === \"A\"); function main(city: string): void {}",
     ] {
         assert!(suggestions(program).is_empty(), "{program}");
     }
@@ -640,28 +637,36 @@ fn city.strip() -> str { "Town" }"#;
 fn missing_let_separator_preserves_comments_and_the_next_statement() {
     for gap in ["\n", "\r\n", "// café\n", "\u{2003}// Tea\n    "] {
         let source =
-            format!("fn main(s: str) {{ let a: str = s.strip(){gap}let b = a{gap}print(b) }}");
+            format!("function main(s: string): void {{ const a: string = s.strip(){gap}const b = a{gap}console.log(b); }}");
         let expected = source
-            .replace("s.strip()", "text.trim(s);")
+            .replace("s.strip()", "s.trim();")
             .replace("b = a", "b = a;");
         assert_rewrite(&source, &expected, 3);
     }
     let source =
-        "fn plus(n: u32) -> u32 { let first = n\nlet step = 2; first + step } fn main() {}";
-    assert_rewrite(source, &source.replace("n\nlet", "n;\nlet"), 1);
+        "function plus(n: u32): u32 { const first = n\nconst step = 2; return first + step; } function main(): void {}";
+    assert_rewrite(source, &source.replace("n\nconst", "n;\nconst"), 1);
+    let array = "function main(): void { let rows: u32[] = []\nconsole.log(rows.length); }";
+    assert_rewrite(array, &array.replace("= []", "= [];"), 1);
     for program in [
-        "fn main() { let n = 3 print(n) }",
-        "fn main() { let n = 3\nprint(missing) }",
-        "fn main() { let n: bool = 3\nprint(n) }",
-        "fn main() { let n = 3\nletdown = 2; }",
-        "fn main() { let mut n = 3\nn = 4; }",
-        "fn main() { let n = 3\n}",
-        "fn main() { let mut rows: [u32] = []\nprint(len(rows)) }",
-        "test true == false\nlet x = 1\nprint(x)",
+        "function main(): void { const n = 3 console.log(n); }",
+        "function main(): void { const n = 3\nconsole.log(missing); }",
+        "function main(): void { const n: boolean = 3\nconsole.log(n); }",
+        "function main(): void { const n = 3\nletdown = 2; }",
+        "function main(): void { let n = 3\nn = 4; }",
+        "function main(): void { const n = 3\n}",
+        "test(true === false);\nconst x = 1\nconsole.log(x);",
     ] {
         assert!(suggestions(program).is_empty(), "{program}");
     }
-    let code = |n| format!("fn main() {{ {}print(2) }}", "let n = 2\n".repeat(n));
+    let code = |n| {
+        format!(
+            "function main(): void {{ {}console.log(2); }}",
+            (0..n)
+                .map(|i| format!("const n{i} = 2\n"))
+                .collect::<String>()
+        )
+    };
     assert_rewrite(&code(8), &code(8).replace("2\n", "2;\n"), 8);
     assert!(suggestions(&code(9)).is_empty());
 }

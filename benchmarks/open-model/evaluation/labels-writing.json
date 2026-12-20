@@ -1,0 +1,1070 @@
+[
+  {
+    "id": "herb",
+    "group": "case",
+    "task": "Have main take the name of an herb (string). Print plant followed by a space and the name in lowercase.",
+    "words": [
+      "plant"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(herb: string): void {\n    console.log(\"plant \", herb.toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "BASIL"
+        ],
+        "plant basil"
+      ],
+      [
+        [
+          "LeMon Thyme"
+        ],
+        "plant lemon thyme"
+      ],
+      [
+        [
+          "mint"
+        ],
+        "plant mint"
+      ],
+      [
+        [
+          "A-2"
+        ],
+        "plant a-2"
+      ],
+      [
+        [
+          ""
+        ],
+        "plant "
+      ]
+    ]
+  },
+  {
+    "id": "color",
+    "group": "case",
+    "task": "Give main a paint color (string). Print shade, a single space and the color with all letters changed to lowercase.",
+    "words": [
+      "shade"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(color: string): void {\n    console.log(\"shade \", color.toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "Sky Blue"
+        ],
+        "shade sky blue"
+      ],
+      [
+        [
+          "RED"
+        ],
+        "shade red"
+      ],
+      [
+        [
+          "gray"
+        ],
+        "shade gray"
+      ],
+      [
+        [
+          " B7 "
+        ],
+        "shade  b7 "
+      ],
+      [
+        [
+          ""
+        ],
+        "shade "
+      ]
+    ]
+  },
+  {
+    "id": "tune",
+    "group": "case",
+    "task": "In main, take a song title (string) and turn it into lowercase. Print track and then the title on one line with a space between them.",
+    "words": [
+      "track"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(title: string): void {\n    console.log(\"track \", title.toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "SUNRISE"
+        ],
+        "track sunrise"
+      ],
+      [
+        [
+          "Take 2!"
+        ],
+        "track take 2!"
+      ],
+      [
+        [
+          "echo"
+        ],
+        "track echo"
+      ],
+      [
+        [
+          "X"
+        ],
+        "track x"
+      ],
+      [
+        [
+          ""
+        ],
+        "track "
+      ]
+    ]
+  },
+  {
+    "id": "ferry",
+    "group": "case",
+    "task": "Have main accept a ferry destination (string). Print next, one space and the destination in capital letters.",
+    "words": [
+      "next"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(destination: string): void {\n    console.log(\"next \", destination.toUpperCase());\n}\n",
+    "cases": [
+      [
+        [
+          "rock bay"
+        ],
+        "next ROCK BAY"
+      ],
+      [
+        [
+          "Oak Pier"
+        ],
+        "next OAK PIER"
+      ],
+      [
+        [
+          "PORT"
+        ],
+        "next PORT"
+      ],
+      [
+        [
+          "dock-3"
+        ],
+        "next DOCK-3"
+      ],
+      [
+        [
+          ""
+        ],
+        "next "
+      ]
+    ]
+  },
+  {
+    "id": "jersey",
+    "group": "case",
+    "task": "A sports jersey needs a team name. Give main the name (string) and print club followed by a space and the name in uppercase.",
+    "words": [
+      "club"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(team: string): void {\n    console.log(\"club \", team.toUpperCase());\n}\n",
+    "cases": [
+      [
+        [
+          "foxes"
+        ],
+        "club FOXES"
+      ],
+      [
+        [
+          "Blue Jays"
+        ],
+        "club BLUE JAYS"
+      ],
+      [
+        [
+          "CATS"
+        ],
+        "club CATS"
+      ],
+      [
+        [
+          "u12"
+        ],
+        "club U12"
+      ],
+      [
+        [
+          ""
+        ],
+        "club "
+      ]
+    ]
+  },
+  {
+    "id": "aisle",
+    "group": "case",
+    "task": "Let main take a grocery section (string). Print find and a space, then the section in all caps on the same line.",
+    "words": [
+      "find"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(section: string): void {\n    console.log(\"find \", section.toUpperCase());\n}\n",
+    "cases": [
+      [
+        [
+          "bread"
+        ],
+        "find BREAD"
+      ],
+      [
+        [
+          "Fresh Fruit"
+        ],
+        "find FRESH FRUIT"
+      ],
+      [
+        [
+          "TEA"
+        ],
+        "find TEA"
+      ],
+      [
+        [
+          "soup & rice"
+        ],
+        "find SOUP & RICE"
+      ],
+      [
+        [
+          ""
+        ],
+        "find "
+      ]
+    ]
+  },
+  {
+    "id": "dish",
+    "group": "clean",
+    "task": "Have main take a dish name (string) and trim whitespace from both ends. Print special followed by one space and the trimmed name.",
+    "words": [
+      "special"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(dish: string): void {\n    console.log(\"special \", dish.trim());\n}\n",
+    "cases": [
+      [
+        [
+          "  Bean  Soup  "
+        ],
+        "special Bean  Soup"
+      ],
+      [
+        [
+          "\tPie"
+        ],
+        "special Pie"
+      ],
+      [
+        [
+          "Rice   "
+        ],
+        "special Rice"
+      ],
+      [
+        [
+          "Salad"
+        ],
+        "special Salad"
+      ],
+      [
+        [
+          "   "
+        ],
+        "special "
+      ]
+    ]
+  },
+  {
+    "id": "trip",
+    "group": "clean",
+    "task": "Give main a town name (string). Remove any spaces or tabs at the start and end. Print visit, a space and the cleaned name.",
+    "words": [
+      "visit"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(town: string): void {\n    console.log(\"visit \", town.trim());\n}\n",
+    "cases": [
+      [
+        [
+          "  Pine Hill\t"
+        ],
+        "visit Pine Hill"
+      ],
+      [
+        [
+          "  Vale"
+        ],
+        "visit Vale"
+      ],
+      [
+        [
+          "Lake  View  "
+        ],
+        "visit Lake  View"
+      ],
+      [
+        [
+          "Bay"
+        ],
+        "visit Bay"
+      ],
+      [
+        [
+          ""
+        ],
+        "visit "
+      ]
+    ]
+  },
+  {
+    "id": "chore",
+    "group": "clean",
+    "task": "In main, trim the whitespace around a household chore (string). Print reminder and the trimmed chore with a single space between them.",
+    "words": [
+      "reminder"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(chore: string): void {\n    console.log(\"reminder \", chore.trim());\n}\n",
+    "cases": [
+      [
+        [
+          " wash  cups  "
+        ],
+        "reminder wash  cups"
+      ],
+      [
+        [
+          "\tDust"
+        ],
+        "reminder Dust"
+      ],
+      [
+        [
+          "fold towels\t"
+        ],
+        "reminder fold towels"
+      ],
+      [
+        [
+          "Sweep"
+        ],
+        "reminder Sweep"
+      ],
+      [
+        [
+          " \t "
+        ],
+        "reminder "
+      ]
+    ]
+  },
+  {
+    "id": "folder",
+    "group": "clean",
+    "task": "Have main accept a folder name (string). Replace every underscore with a space. Print album followed by a space and the updated name.",
+    "words": [
+      "album"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(folder: string): void {\n    console.log(\"album \", folder.replaceAll(\"_\", \" \"));\n}\n",
+    "cases": [
+      [
+        [
+          "Field_Trip"
+        ],
+        "album Field Trip"
+      ],
+      [
+        [
+          "A_B_C"
+        ],
+        "album A B C"
+      ],
+      [
+        [
+          "_Sky__"
+        ],
+        "album  Sky  "
+      ],
+      [
+        [
+          "Pets"
+        ],
+        "album Pets"
+      ],
+      [
+        [
+          ""
+        ],
+        "album "
+      ]
+    ]
+  },
+  {
+    "id": "date",
+    "group": "clean",
+    "task": "Give main a date (string) and change every forward slash to a hyphen. Print due, one space and the revised date.",
+    "words": [
+      "due"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(date: string): void {\n    console.log(\"due \", date.replaceAll(\"/\", \"-\"));\n}\n",
+    "cases": [
+      [
+        [
+          "04/15"
+        ],
+        "due 04-15"
+      ],
+      [
+        [
+          "2027/10/31"
+        ],
+        "due 2027-10-31"
+      ],
+      [
+        [
+          "//"
+        ],
+        "due --"
+      ],
+      [
+        [
+          "May 8"
+        ],
+        "due May 8"
+      ],
+      [
+        [
+          ""
+        ],
+        "due "
+      ]
+    ]
+  },
+  {
+    "id": "basket",
+    "group": "clean",
+    "task": "In main, take a shopping list (string) and replace each comma with a plus sign. Print buy and a space followed by the result.",
+    "words": [
+      "buy"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(items: string): void {\n    console.log(\"buy \", items.replaceAll(\",\", \"+\"));\n}\n",
+    "cases": [
+      [
+        [
+          "jam,bread"
+        ],
+        "buy jam+bread"
+      ],
+      [
+        [
+          "tea,milk,oats"
+        ],
+        "buy tea+milk+oats"
+      ],
+      [
+        [
+          ",,"
+        ],
+        "buy ++"
+      ],
+      [
+        [
+          "Rice"
+        ],
+        "buy Rice"
+      ],
+      [
+        [
+          ""
+        ],
+        "buy "
+      ]
+    ]
+  },
+  {
+    "id": "oven",
+    "group": "number",
+    "task": "Have main take an oven temperature in degrees Celsius (i32). If it is at least 180, print ready. Otherwise print wait.",
+    "words": [
+      "ready",
+      "wait"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "function main(degrees: i32): void {\n    console.log((degrees >= 180 ? \"ready\" : \"wait\"));\n}\n",
+    "cases": [
+      [
+        [
+          "-1"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "0"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "179"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "180"
+        ],
+        "ready"
+      ],
+      [
+        [
+          "181"
+        ],
+        "ready"
+      ]
+    ]
+  },
+  {
+    "id": "crate",
+    "group": "number",
+    "task": "Give main the number of bottles in a crate (u32). Print spare if there are fewer than 12 bottles and full otherwise.",
+    "words": [
+      "spare",
+      "full"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "function main(bottles: u32): void {\n    console.log((bottles < 12 ? \"spare\" : \"full\"));\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "7"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "11"
+        ],
+        "spare"
+      ],
+      [
+        [
+          "12"
+        ],
+        "full"
+      ],
+      [
+        [
+          "13"
+        ],
+        "full"
+      ]
+    ]
+  },
+  {
+    "id": "garage",
+    "group": "number",
+    "task": "Have main take a parking garage level (i32). If the level is less than 0, print basement. Otherwise print upstairs.",
+    "words": [
+      "basement",
+      "upstairs"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "function main(level: i32): void {\n    console.log((level < 0 ? \"basement\" : \"upstairs\"));\n}\n",
+    "cases": [
+      [
+        [
+          "-4"
+        ],
+        "basement"
+      ],
+      [
+        [
+          "-1"
+        ],
+        "basement"
+      ],
+      [
+        [
+          "0"
+        ],
+        "upstairs"
+      ],
+      [
+        [
+          "1"
+        ],
+        "upstairs"
+      ],
+      [
+        [
+          "6"
+        ],
+        "upstairs"
+      ]
+    ]
+  },
+  {
+    "id": "parcel",
+    "group": "number",
+    "task": "In main, take a parcel weight in grams (u32). Print heavy for anything over 500 grams. Otherwise print light.",
+    "words": [
+      "heavy",
+      "light"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "function main(grams: u32): void {\n    console.log((grams > 500 ? \"heavy\" : \"light\"));\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "light"
+      ],
+      [
+        [
+          "499"
+        ],
+        "light"
+      ],
+      [
+        [
+          "500"
+        ],
+        "light"
+      ],
+      [
+        [
+          "501"
+        ],
+        "heavy"
+      ],
+      [
+        [
+          "1200"
+        ],
+        "heavy"
+      ]
+    ]
+  },
+  {
+    "id": "jacket",
+    "group": "number",
+    "task": "Let main take the outdoor temperature in degrees Celsius (i32). Print coat if it is 8 degrees or colder and sweater otherwise.",
+    "words": [
+      "coat",
+      "sweater"
+    ],
+    "params": [
+      "i32"
+    ],
+    "source": "function main(degrees: i32): void {\n    console.log((degrees <= 8 ? \"coat\" : \"sweater\"));\n}\n",
+    "cases": [
+      [
+        [
+          "-12"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "7"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "8"
+        ],
+        "coat"
+      ],
+      [
+        [
+          "9"
+        ],
+        "sweater"
+      ],
+      [
+        [
+          "18"
+        ],
+        "sweater"
+      ]
+    ]
+  },
+  {
+    "id": "picnic",
+    "group": "number",
+    "task": "Give main a guest count (u32). If at most 6 people are coming, print table. Otherwise print lawn.",
+    "words": [
+      "table",
+      "lawn"
+    ],
+    "params": [
+      "u32"
+    ],
+    "source": "function main(guests: u32): void {\n    console.log((guests <= 6 ? \"table\" : \"lawn\"));\n}\n",
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "table"
+      ],
+      [
+        [
+          "3"
+        ],
+        "table"
+      ],
+      [
+        [
+          "5"
+        ],
+        "table"
+      ],
+      [
+        [
+          "6"
+        ],
+        "table"
+      ],
+      [
+        [
+          "7"
+        ],
+        "lawn"
+      ]
+    ]
+  },
+  {
+    "id": "train",
+    "group": "match",
+    "task": "Have main take a train code (string). Print express if it starts with the capital letters EX. Otherwise print local.",
+    "words": [
+      "express",
+      "local"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(code: string): void {\n    console.log((code.startsWith(\"EX\") ? \"express\" : \"local\"));\n}\n",
+    "cases": [
+      [
+        [
+          "EX12"
+        ],
+        "express"
+      ],
+      [
+        [
+          "EX"
+        ],
+        "express"
+      ],
+      [
+        [
+          "ex12"
+        ],
+        "local"
+      ],
+      [
+        [
+          "3EX"
+        ],
+        "local"
+      ],
+      [
+        [
+          ""
+        ],
+        "local"
+      ]
+    ]
+  },
+  {
+    "id": "sale",
+    "group": "match",
+    "task": "Give main a price tag (string). If it begins with a dollar sign $, print cash. Otherwise print points.",
+    "words": [
+      "cash",
+      "points"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(tag: string): void {\n    console.log((tag.startsWith(\"$\") ? \"cash\" : \"points\"));\n}\n",
+    "cases": [
+      [
+        [
+          "$15"
+        ],
+        "cash"
+      ],
+      [
+        [
+          "$"
+        ],
+        "cash"
+      ],
+      [
+        [
+          "15$"
+        ],
+        "points"
+      ],
+      [
+        [
+          " $15"
+        ],
+        "points"
+      ],
+      [
+        [
+          ""
+        ],
+        "points"
+      ]
+    ]
+  },
+  {
+    "id": "shelf",
+    "group": "match",
+    "task": "In main, take a library label (string). Print youth when the label starts with Kids using that exact capitalization. Otherwise print general.",
+    "words": [
+      "youth",
+      "general"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(label: string): void {\n    console.log((label.startsWith(\"Kids\") ? \"youth\" : \"general\"));\n}\n",
+    "cases": [
+      [
+        [
+          "Kids Fiction"
+        ],
+        "youth"
+      ],
+      [
+        [
+          "Kids"
+        ],
+        "youth"
+      ],
+      [
+        [
+          "kids Fiction"
+        ],
+        "general"
+      ],
+      [
+        [
+          "For Kids"
+        ],
+        "general"
+      ],
+      [
+        [
+          ""
+        ],
+        "general"
+      ]
+    ]
+  },
+  {
+    "id": "photo",
+    "group": "match",
+    "task": "Have main accept a file name (string). If the name ends in lowercase .jpg, print picture. Otherwise print other.",
+    "words": [
+      "picture",
+      "other"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(name: string): void {\n    console.log((name.endsWith(\".jpg\") ? \"picture\" : \"other\"));\n}\n",
+    "cases": [
+      [
+        [
+          "hill.jpg"
+        ],
+        "picture"
+      ],
+      [
+        [
+          ".jpg"
+        ],
+        "picture"
+      ],
+      [
+        [
+          "hill.JPG"
+        ],
+        "other"
+      ],
+      [
+        [
+          "hill.jpg.bak"
+        ],
+        "other"
+      ],
+      [
+        [
+          ""
+        ],
+        "other"
+      ]
+    ]
+  },
+  {
+    "id": "coupon",
+    "group": "match",
+    "task": "Give main a store coupon code (string). Print discount if the last two characters are 25 and regular otherwise.",
+    "words": [
+      "discount",
+      "regular"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(code: string): void {\n    console.log((code.endsWith(\"25\") ? \"discount\" : \"regular\"));\n}\n",
+    "cases": [
+      [
+        [
+          "SHOP25"
+        ],
+        "discount"
+      ],
+      [
+        [
+          "25"
+        ],
+        "discount"
+      ],
+      [
+        [
+          "25SHOP"
+        ],
+        "regular"
+      ],
+      [
+        [
+          "5"
+        ],
+        "regular"
+      ],
+      [
+        [
+          ""
+        ],
+        "regular"
+      ]
+    ]
+  },
+  {
+    "id": "note",
+    "group": "match",
+    "task": "Let main take a message (string). Print ask if the message ends with a question mark and tell otherwise.",
+    "words": [
+      "ask",
+      "tell"
+    ],
+    "params": [
+      "string"
+    ],
+    "source": "function main(message: string): void {\n    console.log((message.endsWith(\"?\") ? \"ask\" : \"tell\"));\n}\n",
+    "cases": [
+      [
+        [
+          "Ready?"
+        ],
+        "ask"
+      ],
+      [
+        [
+          "?"
+        ],
+        "ask"
+      ],
+      [
+        [
+          "?Wait"
+        ],
+        "tell"
+      ],
+      [
+        [
+          "Sure? "
+        ],
+        "tell"
+      ],
+      [
+        [
+          ""
+        ],
+        "tell"
+      ]
+    ]
+  }
+]

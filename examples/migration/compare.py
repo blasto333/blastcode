@@ -47,17 +47,17 @@ def main():
 
     # Exercise both the automatic signed translation and the unsigned reference.
     # Batch the calls in one program so process startup does not dominate this check.
-    calls = "".join(f"    print(due({amount},{pct}));\n" for amount, pct in cases)
+    calls = "".join(f"    console.log(due({amount},{pct}));\n" for amount, pct in cases)
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "prices.blasto"
         for label, sample in [
             ("Imported", imported["source"]),
             ("Handwritten", (ROOT / "examples/discount.blasto").read_text()),
         ]:
-            functions, entry, _ = sample.partition("fn main()")
+            functions, entry, _ = sample.partition("function main(): void")
             if not entry:
                 raise SystemExit(f"Expected a main function in {label} code")
-            path.write_text(functions + "fn main() {\n" + calls + "}\n")
+            path.write_text(functions + "function main(): void {\n" + calls + "}\n")
             compare(label + " native", subprocess.check_output(
                 [args.blasto, "run", str(path), "--release"], text=True), cases)
             wasm = path.with_suffix(".wasm")

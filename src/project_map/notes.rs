@@ -158,7 +158,7 @@ mod tests {
         let root = Scratch::new(&std::env::temp_dir()).unwrap();
         let expected = json!({
             "rules": ["Keep empty names blank."], "tables": {"items": ["name", "bought"]},
-            "dependencies": ["json.encode"], "classes": ["ShopItem"]
+            "dependencies": ["JSON.stringify"], "classes": ["ShopItem"]
         });
         let notes = json!({"list.blasto": {"grocery": expected, "other": {"classes": []}},
                            "shop/list.blasto": {"grocery": {"rules": ["Separate"]}}});

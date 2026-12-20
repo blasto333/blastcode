@@ -60,7 +60,7 @@ impl Route {
 
     pub fn finish(&mut self, name: &str, result: &str, line: usize) -> Result<(), &'static str> {
         if result != "str" && Self::integer_max(result).is_none() {
-            return Err("GET handlers must return u8, u16, u32 or str");
+            return Err("GET handlers must return u8, u16, u32 or string");
         }
         if let Some((key, limit)) = &self.bound {
             let Some((_, max)) = self.params.iter_mut().find(|(param, _)| param == key) else {
@@ -72,7 +72,7 @@ impl Route {
             *max = *limit;
         }
         self.helper = name.into();
-        self.result = result.into();
+        self.result = if result == "str" { "string" } else { result }.into();
         self.line = line;
         Ok(())
     }
@@ -104,7 +104,7 @@ impl Route {
             .map(|i| format!("values[{i}].try_into().map_err(|_| 400u16)?"))
             .collect::<Vec<_>>()
             .join(",");
-        let encode = if self.result == "str" {
+        let encode = if self.result == "string" {
             "crate::quoted(&value)"
         } else {
             "value.to_string()"
@@ -233,33 +233,33 @@ mod tests {
 
     #[test]
     fn reject_ambiguous_or_unsupported_routes() {
-        let helper = "fn f(x:u8) -> u8 !pure { x }";
+        let helper = "function f(x:u8): u8 { return x; }";
         for prefix in [
-            r#"@GET " /a""#,
-            r#"@GET "/a/""#,
-            r#"@GET "//a""#,
-            r#"@GET "/a.b""#,
-            r#"@GET "/a?x""#,
-            r#"@GET "/a" (y <= 1)"#,
-            r#"@GET "/a" (x <= 256)"#,
-            r#"@GET "/a" fn g()->u8 !pure {1} @GET "/a""#,
-            r#"@POST "/a""#,
+            r#"@GET(" /a")"#,
+            r#"@GET("/a/")"#,
+            r#"@GET("//a")"#,
+            r#"@GET("/a.b")"#,
+            r#"@GET("/a?x")"#,
+            r#"@GET("/a", "value", y <= 1)"#,
+            r#"@GET("/a", "value", x <= 256)"#,
+            r#"@GET("/a") function g():u8 { return 1; } @GET("/a")"#,
+            r#"@POST("/a")"#,
         ] {
             assert!(
-                translate(&format!("{prefix} {helper} fn main() {{}}")).is_err(),
+                translate(&format!("{prefix} {helper} function main(): void {{}}")).is_err(),
                 "{prefix}"
             );
         }
         for bad in [
-            "fn f(x:u8)->u8{x}",
-            "fn f(x:u8,x:u8)->u8 !pure{x}",
-            "fn f(x:str)->str !pure{x}",
-            "fn f()->i8 !pure{0}",
-            "fn f(x:u64)->u8 !pure{0}",
+            "function f(x:u8): void { console.log(x); }",
+            "function f(x:u8,x:u8):u8 { return x; }",
+            "function f(x:string):string { return x; }",
+            "function f():i8 { return 0; }",
+            "function f(x:u64):u8 { return 0; }",
             "",
         ] {
             assert!(
-                translate(&format!("@GET \"/\" {bad} fn main() {{}}")).is_err(),
+                translate(&format!("@GET(\"/\") {bad} function main(): void {{}}")).is_err(),
                 "{bad}"
             );
         }

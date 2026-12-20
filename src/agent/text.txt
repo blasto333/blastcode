@@ -1,0 +1,42 @@
+# Write a Blasto text program
+
+Choose the closest example and adapt it. Output only the complete program. Use the exact parameter names and types requested. Each console.log writes one line.
+
+```blasto
+function main(city: string): void {
+    console.log(city.trim().toUpperCase());
+}
+```
+
+```blasto
+function main(city: string, stop: u32): void {
+    console.log(`${city.toUpperCase()} stop ${stop}`);
+}
+```
+
+```blasto
+function main(title: string, word: string): void {
+    console.log(title.includes(word));
+}
+```
+
+```blasto
+function main(path: string): void {
+    console.log(path.startsWith("/") ? "Yes" : "No");
+}
+```
+
+```blasto
+function main(label: string, old: string, replacement: string): void {
+    console.log(label.replaceAll(old, replacement));
+}
+```
+
+```blasto
+function main(sentence: string): void {
+    const words: string[] = sentence.split(" ");
+    console.log(words.length);
+}
+```
+
+Write spaces inside the template string. Compare values with ===. Use s.toUpperCase() and s.toLowerCase() for ASCII case, s.trim() for surrounding whitespace and s.endsWith("x") for a suffix. Join strings with s + t or [s, t].join("-"). Use a template string to mix text and numbers.

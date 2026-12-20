@@ -18,9 +18,9 @@ EXTRA = EXAMPLES / "repair/cart.tests"
 TARGETS = ["native", "wasm32-wasip1"]
 # Only tracked, public examples are eligible. Never accept filenames from a PR title or comment.
 PROJECTS = {
-    "tickets": (EXAMPLES / "tickets.blasto", "seats", "test seats(4, 2) == 6"),
-    "shop": (EXAMPLES / "migration/cart.blasto", "checkout", "test checkout(5, 4) == 20"),
-    "web": (EXAMPLES / "web.blasto", "price", "test price(20, 25) == 15"),
+    "tickets": (EXAMPLES / "tickets.blasto", "seats", "test(seats(4, 2) === 6);"),
+    "shop": (EXAMPLES / "migration/cart.blasto", "checkout", "test(checkout(5, 4) === 20);"),
+    "web": (EXAMPLES / "web.blasto", "price", "test(price(20, 25) === 15);"),
     "gate": (EXAMPLES / "gate.blasto", None, None),
     "eligibility": (EXAMPLES / "eligibility.blasto", None, None),
 }

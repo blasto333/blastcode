@@ -4,6 +4,8 @@ Try two reading questions without an API key. See how many answers matched and h
 
 **Available after this PR lands.** Both workflows require the repository owner, `main` and a fresh **Run workflow**. They skip job reruns. Pull requests never trigger model calls.
 
+The source workflow uses the [TypeScript-style fixtures](../evaluation/) and checks their hashes before making requests. Keep older reported results separate. To compare with real TypeScript, use the [static comparison](../typescript/).
+
 ## Try a small run
 
 1. Open **Actions → [Benchmark Blasto models](https://github.com/blasto333/blasto/actions/workflows/benchmark.yml) → Run workflow**. Choose `main`.
@@ -25,7 +27,7 @@ Try two reading questions without an API key. See how many answers matched and h
 Local models run on the GitHub runner's CPU with a 4,096-token context, temperature 0 and seed 42.
 
 - **Suite and limit.** `compact` has 8 tasks per skill. `focus`, `fresh-v2`, `cards` and `mixed` each have 32. Sample 1, 2, 4, 8, 16 or all.
-- **Guide.** `public` uses the saved [llms.txt](llms.txt). `compact` uses shorter guides and labels reading inputs. `paired` compares both. `all` adds a third version with reading examples or the opening line of `main` for writing.
+- **Guide.** `public` uses the saved [llms.txt](../evaluation/llms.txt). `compact` uses shorter guides and labels reading inputs. `paired` compares both. `all` adds a third version with reading examples or the opening line of `main` for writing.
 - **Budget.** `standard` allows 64 output tokens for reading and 384 for writing. `long` allows 512 and 768.
 - **Calls.** Multiply tasks per skill × skills × guides × repeats (1–3) × models. Limit `2` with `both`, `paired`, one repeat and `frontier` makes 24 calls. Maximum **192 per local model** or **48 hosted calls total**. No automatic retries.
 

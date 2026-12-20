@@ -1,0 +1,52 @@
+[
+  {
+    "id": "train_pencils",
+    "kind": "write",
+    "task": "Read children, capacity in order as u32. Write and call train_pencils from main. Pencils come in boxes. Return the smallest number of boxes needed for a class, one pencil per child. Return zero if capacity is zero. Both inputs are between 0 and 100. Print only the result.",
+    "source": "function train_pencils(children: u32, capacity: u32): u32 {\n    let boxes = 0;\n    if (capacity > 0) {\n        boxes = (children + capacity - 1) / capacity;\n    }\n    return boxes;\n}\n\nfunction main(children: u32, capacity: u32): void {\n    console.log(train_pencils(children, capacity));\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "5"
+        ],
+        "0"
+      ],
+      [
+        [
+          "14",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "5",
+          "5"
+        ],
+        "1"
+      ],
+      [
+        [
+          "11",
+          "5"
+        ],
+        "3"
+      ],
+      [
+        [
+          "13",
+          "1"
+        ],
+        "13"
+      ],
+      [
+        [
+          "99",
+          "10"
+        ],
+        "10"
+      ]
+    ]
+  }
+]

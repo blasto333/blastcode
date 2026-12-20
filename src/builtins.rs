@@ -10,14 +10,17 @@ impl std::fmt::Display for Ty {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::Int => "i64",
-            Self::Bool => "bool",
-            Self::Str => "str",
+            Self::Bool => "boolean",
+            Self::Str => "string",
         })
     }
 }
 
 pub(crate) struct Builtin {
+    // Internal Rust implementation key, also used by the PHP importer.
     pub name: &'static str,
+    // The only public spelling recognized by the parser and shown to agents.
+    public: &'static str,
     // Generic arguments (lists or JSON values) are checked by the emitted Rust.
     pub inputs: &'static [Option<Ty>],
     pub result: Ty,
@@ -29,14 +32,16 @@ use Ty::{Bool, Int, Str};
 const TABLE: &[Builtin] = &[
     Builtin {
         name: "text.join",
-        example: "text.join([\"Tea\", \" time\"])",
-        description: "Join a list of strings without a separator.",
-        inputs: &[None],
+        public: "array.join",
+        example: r#"["Tea", " time"].join("")"#,
+        description: "Join strings with a separator. Omit the separator for a comma.",
+        inputs: &[None, Some(Str)],
         result: Str,
     },
     // The frontend compiles this literal directly so variables are type checked.
     Builtin {
         name: "html.template",
+        public: "html.template",
         example: "html.template(\"<p>Tea</p>\")",
         description: "Build HTML from a string literal. Insert plain text with {{ name }}.",
         inputs: &[Some(Str)],
@@ -44,6 +49,7 @@ const TABLE: &[Builtin] = &[
     },
     Builtin {
         name: "html.escape",
+        public: "html.escape",
         example: "html.escape(\"Tea & milk\")",
         description: "Escape special characters for HTML text.",
         inputs: &[Some(Str)],
@@ -51,36 +57,50 @@ const TABLE: &[Builtin] = &[
     },
     Builtin {
         name: "json.encode",
-        example: "json.encode([4, 3, 2])",
+        public: "JSON.stringify",
+        example: "JSON.stringify([4, 3, 2])",
         description: "Encode an integer, boolean, string, record or list as JSON.",
         inputs: &[None],
         result: Str,
     },
     Builtin {
         name: "text.bytes",
-        example: "text.bytes(\"Café\")",
+        public: "string.bytes",
+        example: r#""Café".bytes()"#,
         description: "Count UTF-8 bytes.",
         inputs: &[Some(Str)],
         result: Int,
     },
     Builtin {
         name: "text.chars",
-        example: "text.chars(\"Café\")",
+        public: "string.chars",
+        example: r#""Café".chars()"#,
         description: "Count Unicode scalar values.",
         inputs: &[Some(Str)],
         result: Int,
     },
     Builtin {
         name: "text.slice",
-        example: "text.slice(\"Café\", 2, 2)",
+        public: "string.substr",
+        example: r#""Café".substr(2, 2)"#,
         description:
             "Read up to count characters from a zero-based start. Both numbers must be nonnegative.",
         inputs: &[Some(Str), Some(Int), Some(Int)],
         result: Str,
     },
     Builtin {
+        name: "text_range",
+        public: "string.slice",
+        example: r#""Café".slice(2, 4)"#,
+        description:
+            "Read from start up to, but excluding, end. Negative offsets count from the end.",
+        inputs: &[Some(Str), Some(Int), Some(Int)],
+        result: Str,
+    },
+    Builtin {
         name: "text.replace",
-        example: "text.replace(\"Tea\", \"Tea\", \"Coffee\")",
+        public: "string.replaceAll",
+        example: r#""Tea".replaceAll("Tea", "Coffee")"#,
         description:
             "Replace each non-overlapping match. An empty search leaves the text unchanged.",
         inputs: &[Some(Str), Some(Str), Some(Str)],
@@ -88,91 +108,104 @@ const TABLE: &[Builtin] = &[
     },
     Builtin {
         name: "text.repeat",
-        example: "text.repeat(\"Hi\", 2)",
+        public: "string.repeat",
+        example: r#""Hi".repeat(2)"#,
         description: "Repeat text a nonnegative number of times.",
         inputs: &[Some(Str), Some(Int)],
         result: Str,
     },
     Builtin {
         name: "text.lower",
-        example: "text.lower(\"TEA\")",
+        public: "string.toLowerCase",
+        example: r#""TEA".toLowerCase()"#,
         description: "Change ASCII letters to lowercase.",
         inputs: &[Some(Str)],
         result: Str,
     },
     Builtin {
         name: "text.upper",
-        example: "text.upper(\"tea\")",
+        public: "string.toUpperCase",
+        example: r#""tea".toUpperCase()"#,
         description: "Change ASCII letters to uppercase.",
         inputs: &[Some(Str)],
         result: Str,
     },
     Builtin {
         name: "text.trim",
-        example: "text.trim(\"  Tea  \")",
+        public: "string.trim",
+        example: r#""  Tea  ".trim()"#,
         description: "Remove spaces, tabs, line breaks, vertical tabs and NUL from both ends.",
         inputs: &[Some(Str)],
         result: Str,
     },
     Builtin {
         name: "text.contains",
-        example: "text.contains(\"Iced tea\", \"tea\")",
+        public: "string.includes",
+        example: r#""Iced tea".includes("tea")"#,
         description: "Check for an exact match anywhere in the text.",
         inputs: &[Some(Str), Some(Str)],
         result: Bool,
     },
     Builtin {
         name: "text.starts_with",
-        example: "text.starts_with(\"Iced tea\", \"Iced\")",
+        public: "string.startsWith",
+        example: r#""Iced tea".startsWith("Iced")"#,
         description: "Check the beginning of the text.",
         inputs: &[Some(Str), Some(Str)],
         result: Bool,
     },
     Builtin {
         name: "text.ends_with",
-        example: "text.ends_with(\"Iced tea\", \"tea\")",
+        public: "string.endsWith",
+        example: r#""Iced tea".endsWith("tea")"#,
         description: "Check the end of the text.",
         inputs: &[Some(Str), Some(Str)],
         result: Bool,
     },
     Builtin {
         name: "text.strip_prefix",
-        example: "text.strip_prefix(\"Iced tea\", \"Iced \")",
+        public: "string.stripPrefix",
+        example: r#""Iced tea".stripPrefix("Iced ")"#,
         description: "Remove one exact match from the start. Otherwise return the original text.",
         inputs: &[Some(Str), Some(Str)],
         result: Str,
     },
     Builtin {
         name: "text.strip_suffix",
-        example: "text.strip_suffix(\"Iced tea\", \" tea\")",
+        public: "string.stripSuffix",
+        example: r#""Iced tea".stripSuffix(" tea")"#,
         description: "Remove one exact match from the end. Otherwise return the original text.",
         inputs: &[Some(Str), Some(Str)],
         result: Str,
     },
     Builtin {
         name: "math.abs",
-        example: "math.abs(-3)",
+        public: "Math.abs",
+        example: "Math.abs(-3)",
         description: "Return the absolute value. The smallest i64 causes overflow.",
         inputs: &[Some(Int)],
         result: Int,
     },
     Builtin {
         name: "math.min",
-        example: "math.min(4, 7)",
+        public: "Math.min",
+        example: "Math.min(4, 7)",
         description: "Return the smaller number.",
         inputs: &[Some(Int), Some(Int)],
         result: Int,
     },
     Builtin {
         name: "math.max",
-        example: "math.max(4, 7)",
+        public: "Math.max",
+        example: "Math.max(4, 7)",
         description: "Return the larger number.",
         inputs: &[Some(Int), Some(Int)],
         result: Int,
     },
     Builtin {
         name: "math.clamp",
-        example: "math.clamp(12, 0, 10)",
+        public: "Math.clamp",
+        example: "Math.clamp(12, 0, 10)",
         description: "Keep a number between two limits. The lower limit must come first.",
         inputs: &[Some(Int), Some(Int), Some(Int)],
         result: Int,
@@ -183,14 +216,40 @@ pub(crate) fn find(name: &str) -> Option<&'static Builtin> {
     TABLE.iter().find(|entry| entry.name == name)
 }
 
-// Reserve the whole library namespace, including names added in future.
+impl Builtin {
+    pub(crate) fn public_name(&self) -> &'static str {
+        self.public
+    }
+
+    // The importer supplies expressions it already parsed and type checked.
+    pub(crate) fn call(&self, values: &[String]) -> String {
+        if let Some(method) = self.public.strip_prefix("string.") {
+            format!("{}.{method}({})", values[0], values[1..].join(", "))
+        } else {
+            format!("{}({})", self.public, values.join(", "))
+        }
+    }
+}
+
 pub(crate) fn is_namespace(name: &str) -> bool {
-    TABLE.iter().any(|entry| {
-        entry
-            .name
-            .split_once('.')
-            .is_some_and(|(prefix, _)| prefix == name)
-    })
+    matches!(name, "JSON" | "Math" | "html")
+}
+
+pub(crate) fn static_function(name: &str) -> Option<&'static Builtin> {
+    TABLE.iter().find(|entry| entry.public == name)
+}
+
+pub(crate) fn method(name: &str) -> Option<&'static Builtin> {
+    TABLE
+        .iter()
+        .find(|entry| entry.public.strip_prefix("string.") == Some(name))
+}
+
+pub(crate) fn is_method(name: &str) -> bool {
+    matches!(
+        name,
+        "map" | "filter" | "reduce" | "length" | "join" | "split" | "charAt"
+    ) || method(name).is_some()
 }
 
 #[derive(serde::Serialize)]
@@ -206,13 +265,13 @@ fn catalog() -> Vec<Entry> {
     let mut functions: Vec<_> = TABLE
         .iter()
         .map(|f| Entry {
-            name: f.name,
+            name: f.public,
             inputs: f
                 .inputs
                 .iter()
                 .map(|ty| match ty {
                     Some(t) => t.to_string(),
-                    None if f.name == "text.join" => "[str]".into(),
+                    None if f.name == "text.join" => "string[]".into(),
                     None => "value".into(),
                 })
                 .collect(),
@@ -224,25 +283,67 @@ fn catalog() -> Vec<Entry> {
     // These calls have contextual types and use separate parser paths.
     functions.extend([
         Entry {
-            name: "len",
-            inputs: vec!["[T]".into()],
+            name: "array.length",
+            inputs: vec!["T[]".into()],
             result: "u32".into(),
-            example: "len([4, 3, 2])",
-            description: "Count the items in a list. A helper named len overrides this function.",
+            example: "[4, 3, 2].length",
+            description: "Count the items in an array.",
         },
         Entry {
-            name: "json.decode",
-            inputs: vec!["str".into()],
-            result: "[T]".into(),
-            example: r#"let mut prices: [u32] = json.decode("[4,3,2]");"#,
-            description: "Start a typed list of up to 1,024 values or flat records. Use if let to handle invalid data.",
+            name: "string.charAt",
+            inputs: vec!["string".into(), "u32".into()],
+            result: "string".into(),
+            example: r#""Café".charAt(3) ?? "?""#,
+            description: "Read one Unicode scalar at a zero-based index. Choose a fallback with ?? or stop on a missing position.",
         },
         Entry {
-            name: "text.split",
-            inputs: vec!["str".into(), "str".into()],
-            result: "[str]".into(),
-            example: r#"let mut items: [str] = text.split("Tea,Milk", ",");"#,
-            description: "Start a typed list of up to 1,024 parts. Use a nonempty separator. Empty parts stay in the list.",
+            name: "string.length",
+            inputs: vec!["string".into()],
+            result: "u32".into(),
+            example: r#""Café".length"#,
+            description: "Count Unicode scalar values, including each emoji once per scalar.",
+        },
+        Entry {
+            name: "array.includes",
+            inputs: vec!["T[]".into(), "T".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].includes(2)",
+            description: "Check for an item of the same type in an array.",
+        },
+        Entry {
+            name: "array.map",
+            inputs: vec!["T[]".into(), "(item: T) => U".into()],
+            result: "U[]".into(),
+            example: "JSON.stringify([1, 2, 3].map(n => n * 2))",
+            description: "Build an array by applying the callback to each item.",
+        },
+        Entry {
+            name: "array.filter",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "T[]".into(),
+            example: "JSON.stringify([1, 2, 3].filter(n => n > 1))",
+            description: "Keep only the items that pass the callback.",
+        },
+        Entry {
+            name: "array.reduce",
+            inputs: vec!["T[]".into(), "(total: U, item: T) => U".into(), "U".into()],
+            result: "U".into(),
+            example: "[1, 2, 3].reduce((total, n) => total + n, 0)",
+            description: "Combine items from left to right, starting with an explicit initial value.",
+        },
+        Entry {
+            name: "JSON.parse",
+            inputs: vec!["string".into()],
+            result: "T[]".into(),
+            example: r#"const prices: u32[] = JSON.parse("[4,3,2]");"#,
+            description: "Read a typed array of up to 1,024 items. Use a guarded binding to handle invalid data.",
+        },
+        Entry {
+            name: "string.split",
+            inputs: vec!["string".into(), "string".into()],
+            result: "string[]".into(),
+            example: r#"const items: string[] = "Tea,Milk".split(",");"#,
+            description: "Split on a nonempty separator into up to 1,024 strings, including empty parts.",
         },
     ]);
     functions.sort_by_key(|f| f.name);
@@ -256,7 +357,7 @@ pub(crate) fn print_catalog(json: bool) {
         println!(r#"{{"ok":true,"schema":"blasto.builtins.v1","functions":{functions}}}"#);
     } else {
         for f in functions {
-            println!("{}({}) -> {}", f.name, f.inputs.join(", "), f.result);
+            println!("{}({}): {}", f.name, f.inputs.join(", "), f.result);
             println!("  {}\n  {}", f.description, f.example);
         }
     }
@@ -269,23 +370,30 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 3);
+        assert_eq!(entries.len(), TABLE.len() + 9);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
-            if let Some(function) = find(entry.name) {
+            if let Some(function) = static_function(entry.name) {
                 assert_eq!(entry.inputs.len(), function.inputs.len());
                 assert_eq!(entry.result, function.result.to_string());
             } else {
-                assert!(matches!(entry.name, "len" | "text.split" | "json.decode"));
+                assert!(
+                    entry.name.starts_with("array.")
+                        || matches!(
+                            entry.name,
+                            "string.charAt" | "string.length" | "string.split" | "JSON.parse"
+                        )
+                );
             }
             let example = entry.example;
-            assert!(example.contains(&format!("{}(", entry.name)));
-            let statement = if example.starts_with("let ") {
+            assert!(example.contains(entry.name.split_once('.').unwrap().1));
+            let statement = if example.starts_with("const ") {
                 example.to_string()
             } else {
-                format!("print({example})")
+                format!("console.log({example});")
             };
-            crate::frontend::translate(&format!("fn main() {{ {statement} }}")).unwrap();
+            crate::frontend::translate(&format!("function main(): void {{ {statement} }}"))
+                .unwrap();
         }
     }
 

@@ -1,19 +1,19 @@
-record Product { name: str, price: u32 }
+interface Product { name: string; price: u32; }
 
 /// Make one menu item.
-fn tea() -> Product !pure {
-    Product(name: "Tea", price: 4)
+function tea(): Product {
+    return { name: "Tea", price: 4 };
 }
 
 /// Read the price of any menu item.
-fn price(item: Product) -> u32 !pure {
-    item.price
+function price(item: Product): u32 {
+    return item.price;
 }
 
-test price(tea()) == 4
+test(price(tea()) === 4);
 
-fn main() {
-    let drink = tea();
-    print(drink.name);
-    print(price(drink))
+function main(): void {
+    const drink = tea();
+    console.log(drink.name);
+    console.log(price(drink));
 }

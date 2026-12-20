@@ -1,0 +1,58 @@
+[
+  {
+    "id": "read_team_banner",
+    "category": "text",
+    "source": "function main(team: string): void {\n    const words = team.replaceAll(\"_\", \" \");\n    console.log(words.toUpperCase());\n}\n",
+    "args": ["red_foxes"],
+    "expected": "RED FOXES"
+  },
+  {
+    "id": "read_calendar",
+    "category": "text",
+    "source": "function main(day: string): void {\n    const short = day.substr(0, 3);\n    console.log(short);\n    console.log(day.chars());\n}\n",
+    "args": ["Friday"],
+    "expected": "Fri\n6"
+  },
+  {
+    "id": "read_kite",
+    "category": "choice",
+    "source": "function main(windy: boolean, raining: boolean): void {\n    const ready = windy && !raining;\n    console.log((ready ? \"Fly\" : \"Wait\"));\n}\n",
+    "args": ["true", "true"],
+    "expected": "Wait"
+  },
+  {
+    "id": "read_page_goal",
+    "category": "choice",
+    "source": "function main(morning: u32, evening: u32): void {\n    const pages = morning + evening;\n    console.log(pages);\n    console.log((pages >= 10 ? \"Done\" : \"Keep reading\"));\n}\n",
+    "args": ["6", "4"],
+    "expected": "10\nDone"
+  },
+  {
+    "id": "read_wheels",
+    "category": "helper",
+    "source": "function wheels(trikes: u32, bikes: u32): u32 {\n    return trikes * 3 + bikes * 2;\n}\n\nfunction main(bikes: u32): void {\n    console.log(wheels(2, bikes));\n}\n",
+    "args": ["1"],
+    "expected": "8"
+  },
+  {
+    "id": "read_lamp",
+    "category": "helper",
+    "source": "function lamp(on: boolean): string {\n    return on ? \"Lit\" : \"Dark\";\n}\n\nfunction main(start: boolean): void {\n    console.log(lamp(start));\n    console.log(lamp(!start));\n}\n",
+    "args": ["false"],
+    "expected": "Dark\nLit"
+  },
+  {
+    "id": "read_double_points",
+    "category": "loop",
+    "source": "function main(start: i32): void {\n    let score = start;\n    for (const hit of [1, 3, 2]) {\n        score = score + hit * 2;\n    }\n    console.log(score);\n}\n",
+    "args": ["5"],
+    "expected": "17"
+  },
+  {
+    "id": "read_coins",
+    "category": "loop",
+    "source": "function main(coins: u32): void {\n    let left = coins;\n    while (left >= 2) {\n        left = left - 2;\n        console.log(left);\n    }\n}\n",
+    "args": ["5"],
+    "expected": "3\n1"
+  }
+]

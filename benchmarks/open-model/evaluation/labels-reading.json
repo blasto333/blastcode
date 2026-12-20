@@ -1,0 +1,146 @@
+[
+  {
+    "id": "locker",
+    "group": "case",
+    "source": "function main(wing: string): void {\n    const letter = wing.toUpperCase();\n    console.log(\"Locker \", letter, \"-15\");\n    console.log(\"Take the key\");\n}\n",
+    "args": [
+      "b"
+    ],
+    "expected": "Locker B-15\nTake the key"
+  },
+  {
+    "id": "handle",
+    "group": "case",
+    "source": "function main(name: string): void {\n    const handle = name.toLowerCase();\n    console.log(\"@\", handle);\n}\n",
+    "args": [
+      "SkyFox7"
+    ],
+    "expected": "@skyfox7"
+  },
+  {
+    "id": "postcard",
+    "group": "case",
+    "source": "function main(town: string): void {\n    const heading = town.toUpperCase();\n    console.log(\"Greetings from\");\n    console.log(heading);\n}\n",
+    "args": [
+      "Pine Bay"
+    ],
+    "expected": "Greetings from\nPINE BAY"
+  },
+  {
+    "id": "whisper",
+    "group": "case",
+    "source": "function main(word: string): void {\n    console.log(word);\n    console.log(word.toLowerCase());\n}\n",
+    "args": [
+      "HELLO"
+    ],
+    "expected": "HELLO\nhello"
+  },
+  {
+    "id": "parcel",
+    "group": "clean",
+    "source": "function main(name: string): void {\n    const recipient = name.trim();\n    console.log(\"For \", recipient);\n}\n",
+    "args": [
+      "  Kai Lee  "
+    ],
+    "expected": "For Kai Lee"
+  },
+  {
+    "id": "trail",
+    "group": "clean",
+    "source": "function main(route: string): void {\n    console.log(route.replaceAll(\"/\", \" to \"));\n}\n",
+    "args": [
+      "Mill/Pond/Hill"
+    ],
+    "expected": "Mill to Pond to Hill"
+  },
+  {
+    "id": "room",
+    "group": "clean",
+    "source": "function main(code: string): void {\n    console.log(\"Your room\");\n    console.log(\"[\", code.trim(), \"]\");\n}\n",
+    "args": [
+      "  17B "
+    ],
+    "expected": "Your room\n[17B]"
+  },
+  {
+    "id": "paint",
+    "group": "clean",
+    "source": "function main(toy: string): void {\n    const painted = toy.replaceAll(\"red\", \"blue\");\n    console.log(toy);\n    console.log(painted);\n}\n",
+    "args": [
+      "red kite"
+    ],
+    "expected": "red kite\nblue kite"
+  },
+  {
+    "id": "battery",
+    "group": "number",
+    "source": "function main(charge: u32): void {\n    if (charge < 20) {\n        console.log(\"Plug in\");\n    } else {\n        console.log(\"Ready\");\n    }\n}\n",
+    "args": [
+      "12"
+    ],
+    "expected": "Plug in"
+  },
+  {
+    "id": "basket",
+    "group": "number",
+    "source": "function main(eggs: u32): void {\n    console.log(eggs, \" eggs\");\n    if (eggs === 12) {\n        console.log(\"One dozen\");\n    } else {\n        console.log(\"Count again\");\n    }\n}\n",
+    "args": [
+      "10"
+    ],
+    "expected": "10 eggs\nCount again"
+  },
+  {
+    "id": "swim",
+    "group": "number",
+    "source": "function main(laps: u32): void {\n    const goal = (laps >= 8 ? \"Goal met\" : \"Keep going\");\n    console.log(goal);\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "Goal met"
+  },
+  {
+    "id": "jacket",
+    "group": "number",
+    "source": "function main(degrees: i32): void {\n    console.log(degrees, \" C\");\n    if (degrees > 18) {\n        console.log(\"Wear a shirt\");\n    } else {\n        console.log(\"Bring a jacket\");\n    }\n}\n",
+    "args": [
+      "9"
+    ],
+    "expected": "9 C\nBring a jacket"
+  },
+  {
+    "id": "train",
+    "group": "match",
+    "source": "function main(ticket: string): void {\n    if (ticket.startsWith(\"EX\")) {\n        console.log(\"Express train\");\n    } else {\n        console.log(\"Local train\");\n    }\n}\n",
+    "args": [
+      "EX42"
+    ],
+    "expected": "Express train"
+  },
+  {
+    "id": "audio",
+    "group": "match",
+    "source": "function main(file: string): void {\n    console.log(file);\n    if (file.endsWith(\".wav\")) {\n        console.log(\"Play sound\");\n    } else {\n        console.log(\"Skip file\");\n    }\n}\n",
+    "args": [
+      "cover.png"
+    ],
+    "expected": "cover.png\nSkip file"
+  },
+  {
+    "id": "ribbon",
+    "group": "match",
+    "source": "function main(label: string): void {\n    const gift = label.startsWith(\"Gift\");\n    if (gift) {\n        console.log(\"Add a bow\");\n    } else {\n        console.log(\"Use plain paper\");\n    }\n}\n",
+    "args": [
+      "Book order"
+    ],
+    "expected": "Use plain paper"
+  },
+  {
+    "id": "rhyme",
+    "group": "match",
+    "source": "function main(word: string): void {\n    if (word.endsWith(\"ake\")) {\n        console.log(word, \" ends like cake\");\n    } else {\n        console.log(\"Try another word\");\n    }\n}\n",
+    "args": [
+      "lake"
+    ],
+    "expected": "lake ends like cake"
+  }
+]

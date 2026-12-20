@@ -2,6 +2,39 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## TypeScript-style Blasto is the only source language
+
+Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
+
+This source preview breaks compatibility with 0.4.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/). The version label is unchanged. No packages or website have been published as part of this migration.
+
+### Design and review
+
+- [PR #117](https://github.com/blasto333/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
+- [Syntax and tests](verification/syntax/) cover typed declarations, interfaces, object literals, typed arrays, conditionals, early returns, counted loops, iteration, checked indexing, text and exact output. Integer types remain precise, including `u64` and `i64`. Overflow stops execution. Integers and strings never implicitly convert to one another.
+- This is a deliberately bounded language. Use explicit function signatures, flat objects and array callbacks that return one expression. String indexing counts Unicode scalar values. Reading a missing element stops the program unless the code handles the missing value. [See examples and limits](docs/language/syntax.md).
+- The [agent guides](src/agent/) and diagnostics use the same grammar as the compiler. A model can return a whole function for a supported repair. The tool checks the requested identity, revision and scope, then tests the permitted expression on a copy. Tests can miss a mistake. Keep sensitive edits and deployment under human control.
+- Review caught two more cases. A call like `menu.push(3)` can reach a namespace helper before a local array named `menu` comes into scope. A guarded split can now start from trimmed text, an array item or an object field. The native and WASI tests check both cases.
+
+### What we measured
+
+- The exact `total(5, 3)` example printed `15` on Linux and WASI. We ran the reference examples, command tests, generated HTML, local HTTP routes, browser and Worker demos, PHP parity, replay and simulated repair checks. The npm smoke test also rejects earlier source syntax.
+- [Training](benchmarks/open-model/training-v2/) stays separate from [evaluation](benchmarks/open-model/evaluation/). We tested 516 training programs with 1,322 inputs and 600 reference programs with 1,931 inputs per target. Fixing a counted loop required using the initial ticket count throughout. Rechecking against the original outputs caught the difference. We preserved the earlier study records for offline audits.
+- In a [new paired study](benchmarks/open-model/typescript/) with three local model families and two sizes each, both languages got 11 of 48 reading questions right. Blasto passed 30 of 48 static writing checks initially and 37 on replay after two text changes. The same 13 programs passed behavior tests both times. TypeScript passed 47 static checks and 46 full signatures. We never executed TypeScript answers. One of 11 successful Blasto repairs failed an extra boundary check. Keep the frozen result separate from the 10 that survived the added checks.
+- On the earlier PR #117 data, the Rust frontend checked three extra writing responses and matched the previous 11 working programs out of 192. The extra three had the wrong signatures. The new questions became development data once we studied the answers. Assess the next guide or compiler change on fresh questions before claiming a gain.
+
+In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
+
+### Review checks
+
+[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+
+The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
+
+### Earlier development notes
+
+The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
+
 ## Six local models and a manual benchmark
 
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.
@@ -12,7 +45,7 @@ The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model 
 
 The [instruction inspection](verification/rattle/README.md#check-the-linux-instructions) runs on the Linux x86-64 release built with runtime inputs. It distinguishes the cart product from decimal input parsing and checks the overflow jump, panic location and unsigned print path. The PR job and the protected Rattle job request this check explicitly. Other targets retain their existing checks.
 
-Locally, GNU objdump 2.44 and Rust 1.88.0 passed eight instruction tests and ten mapping tests. Native and WASI each matched two direct builds, 41 cart cases, two release boundaries and 15 runtime checks. The pinned AnTT checker and its second checker accepted the existing 17 proofs. All nine deliberately wrong models failed as expected. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
+With the wider product checks from [#125](https://github.com/blasto333/blasto/pull/125), the combined suite passed eight instruction tests and eleven mapping tests locally. Linux and WASI each matched two direct builds and passed 41 cart cases, two release boundaries and 16 runtime checks. The protected workflow also checks 19 arithmetic proofs and rejects ten deliberately wrong models. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
 
 ## Find a function across Blasto files
 
@@ -209,19 +242,21 @@ The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#ratt
 
 The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
 
-## From a cart helper to seventeen checked claims
+## From a cart helper to nineteen checked claims
 
 The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a pinned [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt) after relevant changes to protected `main` or an owner dispatch. It can read public code and has no signing, publishing or model access. The [Linux PR check](verification/rattle/check.py) runs without the proof tools.
 
-The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Ten [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators, missing claims, changes around the helper, mismatched release bytes, silent overflow and distinct changes that must fail the proofs.
+The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Eleven [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators, missing claims, changes around the helper, mismatched release bytes, silent overflow and distinct changes that must fail the proofs.
 
-Locally, AnTT and its second checker accepted seventeen proofs with no axioms or native answers. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. The new model checks any price, quantity and limit. It returns the exact product when it fits and no value on overflow. A version that returned zero on overflow failed the proof. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
+Locally, AnTT and its second checker accepted nineteen proofs with no axioms or native answers. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. The new model checks any price, quantity and limit. It returns the exact product when it fits and no value on overflow. A version that returned zero on overflow failed the proof. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
 
 Four proofs cover the high and low parts of the product for any positive base. Together the parts recover the product. Both fit if the inputs do. The model returns the low part exactly when the high part is zero and agrees with checking the full product against the limit. Using the wrong high part, the wrong low part or a reversed decision failed the expected claims in three fresh caches. The model has no instruction decoder or runtime.
 
 Six more claims cover the highest safe price. Divide the maximum unsigned value by the quantity, using one for an empty cart. The price fits, all prices up to it work and every higher price within the input range overflows. For 32-bit inputs, this agrees with checking the full product and its high and low parts. A wrong limit, one extra dollar and removing the empty cart safeguard each failed the expected proofs. A separate Python test compares the boundary formula with direct multiplication for every input pair at widths one through eight and checks five 32-bit examples. Python and the executable remain outside the proof.
 
-The release demo can become a constant at compile time. A second entry point reads the price and quantity at runtime. We checked that its generated Rust changed only as expected. Both release files on each target matched direct builds of the inspected Rust with the same toolchain and flags. Each target passed seven products, five overflows and three invalid calls. Matching builds on one machine can share a toolchain bug.
+Two more proofs cover the size of the intermediate result. For any input width, twice that width holds every unsigned product. For two 32-bit inputs, checking the high and low parts of the 64-bit calculation agrees with the price rule. The proof failed as expected when we kept only the low half. Both targets rejected the largest price multiplied by the largest quantity. Dropping the high half here would give a total of 1.
+
+The release demo can become a constant at compile time. A second entry point reads the price and quantity at runtime. We checked that its generated Rust changed only as expected. Both release files on each target matched direct builds of the inspected Rust with the same toolchain and flags. Each target passed seven products, six overflows and three invalid calls. Matching builds on one machine can share a toolchain bug.
 
 We still trust the extraction and the mapping to whole numbers. Proving runtime overflow behavior for all inputs and verifying the [compiler on each target](verification/rattle/COMPILER.md) remain open.
 

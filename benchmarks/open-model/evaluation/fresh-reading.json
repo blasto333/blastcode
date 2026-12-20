@@ -1,0 +1,230 @@
+[
+  {
+    "id": "palette",
+    "group": "basics",
+    "source": "function main(shade: string): void {\n    console.log(shade.toUpperCase());\n    console.log(shade.toLowerCase());\n}\n",
+    "args": [
+      "Indigo"
+    ],
+    "expected": "INDIGO\nindigo"
+  },
+  {
+    "id": "blocks",
+    "group": "basics",
+    "source": "function main(rows: u32, spare: u32): void {\n    const seats = (rows + 1) * 4;\n    console.log(seats - spare);\n}\n",
+    "args": [
+      "5",
+      "2"
+    ],
+    "expected": "22"
+  },
+  {
+    "id": "window",
+    "group": "basics",
+    "source": "function main(height: i32, tilt: i32): void {\n    console.log(height - tilt);\n    console.log(height + tilt);\n}\n",
+    "args": [
+      "4",
+      "9"
+    ],
+    "expected": "-5\n13"
+  },
+  {
+    "id": "station",
+    "group": "basics",
+    "source": "function main(line: string, stop: string): void {\n    const sign = [line, \" to \", stop].join(\"\");\n    console.log(sign);\n}\n",
+    "args": [
+      "Green",
+      "Hove"
+    ],
+    "expected": "Green to Hove"
+  },
+  {
+    "id": "relay",
+    "group": "basics",
+    "source": "function main(laps: u32): void {\n    let total = 5;\n    for (let lap = 0; lap < laps; lap++) {\n        total = total + 4;\n    }\n    console.log(total);\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "17"
+  },
+  {
+    "id": "stamp",
+    "group": "basics",
+    "source": "function main(code: string): void {\n    const pair = [code, code].join(\"\");\n    console.log(pair);\n    console.log(pair.bytes());\n}\n",
+    "args": [
+      "oak"
+    ],
+    "expected": "oakoak\n6"
+  },
+  {
+    "id": "bridge",
+    "group": "branches",
+    "source": "function main(weight: u32, limit: u32): void {\n    const toll = (weight > limit ? 9 : 4);\n    console.log(toll + 3);\n}\n",
+    "args": [
+      "6",
+      "6"
+    ],
+    "expected": "7"
+  },
+  {
+    "id": "cabin",
+    "group": "branches",
+    "source": "function main(name: string, snowy: boolean): void {\n    if (snowy) {\n        console.log([\"North \", name].join(\"\"));\n    } else {\n        console.log([\"South \", name].join(\"\"));\n    }\n}\n",
+    "args": [
+      "Pines",
+      "false"
+    ],
+    "expected": "South Pines"
+  },
+  {
+    "id": "kite",
+    "group": "branches",
+    "source": "function main(wind: u32, height: u32): void {\n    if (wind < 5) {\n        console.log(height - 1);\n    } else if (wind < 10) {\n        console.log(height + 2);\n    } else {\n        console.log(height + 4);\n    }\n}\n",
+    "args": [
+      "7",
+      "12"
+    ],
+    "expected": "14"
+  },
+  {
+    "id": "shelves",
+    "group": "branches",
+    "source": "function main(section: string, book: string): void {\n    if (section === \"Kids\" || section === \"Art\") {\n        console.log(book.toUpperCase());\n    } else {\n        console.log(book.toLowerCase());\n    }\n}\n",
+    "args": [
+      "Art",
+      "Maps"
+    ],
+    "expected": "MAPS"
+  },
+  {
+    "id": "park",
+    "group": "branches",
+    "source": "function main(bikes: u32, open: boolean): void {\n    let spaces = 24;\n    if (open && bikes > 0) {\n        spaces = spaces - bikes;\n    }\n    console.log(spaces);\n    console.log(spaces + 1);\n}\n",
+    "args": [
+      "6",
+      "true"
+    ],
+    "expected": "18\n19"
+  },
+  {
+    "id": "river",
+    "group": "branches",
+    "source": "function main(flow: i32): void {\n    if (flow < 0) {\n        console.log(0 - flow);\n    } else {\n        console.log(flow + 1);\n    }\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "9"
+  },
+  {
+    "id": "paint",
+    "group": "lists",
+    "source": "function main(first: string, second: string, third: string): void {\n    const colors = [second, first, third];\n    console.log([colors[2], \"-\", colors[0]].join(\"\"));\n}\n",
+    "args": [
+      "red",
+      "blue",
+      "gold"
+    ],
+    "expected": "gold-blue"
+  },
+  {
+    "id": "steps",
+    "group": "lists",
+    "source": "function main(start: u32): void {\n    const climbs = [2, 4, 3];\n    let floor = start;\n    for (const climb of climbs) {\n        floor = floor + climb;\n    }\n    console.log(floor);\n}\n",
+    "args": [
+      "7"
+    ],
+    "expected": "16"
+  },
+  {
+    "id": "birds",
+    "group": "lists",
+    "source": "function main(a: string, b: string): void {\n    const birds = [b, a];\n    for (const bird of birds) {\n        console.log(bird.toUpperCase());\n    }\n}\n",
+    "args": [
+      "hawk",
+      "wren"
+    ],
+    "expected": "WREN\nHAWK"
+  },
+  {
+    "id": "drawers",
+    "group": "lists",
+    "source": "function main(pens: u32): void {\n    let stock: u32[] = [];\n    stock.push(6);\n    stock.push(pens);\n    stock.push(8);\n    stock.remove(0);\n    console.log(stock[0] + stock[1]);\n}\n",
+    "args": [
+      "13"
+    ],
+    "expected": "21"
+  },
+  {
+    "id": "bays",
+    "group": "lists",
+    "source": "function main(bay: u32): void {\n    const fees = [8, 13, 17];\n    if (const fee = fees[bay]) {\n        console.log(fee + 2);\n    } else {\n        console.log(bay + 1);\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "5"
+  },
+  {
+    "id": "choir",
+    "group": "lists",
+    "source": "function main(name: string): void {\n    let row: string[] = [];\n    row.push(\"Bea\");\n    row.push(\"Kim\");\n    row.set(0, name);\n    console.log(row.join(\"\"));\n    console.log(row[0].toLowerCase());\n}\n",
+    "args": [
+      "LUCY"
+    ],
+    "expected": "LUCYKim\nlucy"
+  },
+  {
+    "id": "oars",
+    "group": "helpers",
+    "source": "function crew(boats: u32): u32 {\n    return boats * 4 + 1;\n}\n\nfunction main(boats: u32): void {\n    console.log(crew(boats));\n    console.log(crew(boats + 1));\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "25\n29"
+  },
+  {
+    "id": "artist",
+    "group": "helpers",
+    "source": "function signature(name: string): string {\n    return [\"by \", name.toUpperCase()].join(\"\");\n}\n\nfunction main(painter: string): void {\n    console.log(signature(painter));\n}\n",
+    "args": [
+      "Milo"
+    ],
+    "expected": "by MILO"
+  },
+  {
+    "id": "frame",
+    "group": "helpers",
+    "source": "interface Photo { width: u32; height: u32; }\n\nfunction area(photo: Photo): u32 {\n    return photo.width * photo.height;\n}\n\nfunction main(side: u32): void {\n    const picture: Photo = { width: 5, height: side };\n    console.log(area(picture));\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "30"
+  },
+  {
+    "id": "stage",
+    "group": "helpers",
+    "source": "function entrance(name: string, early: boolean): string {\n    return early ? name.toLowerCase() : name.toUpperCase();\n}\n\nfunction main(name: string): void {\n    console.log(entrance(name, true));\n    console.log(entrance(name, false));\n}\n",
+    "args": [
+      "Elise"
+    ],
+    "expected": "elise\nELISE"
+  },
+  {
+    "id": "ribbon",
+    "group": "helpers",
+    "source": "function snip(length: u32, cut: u32): u32 {\n    return length - cut;\n}\n\nfunction main(length: u32): void {\n    const rest = snip(length, 6);\n    console.log(snip(rest, 3));\n}\n",
+    "args": [
+      "20"
+    ],
+    "expected": "11"
+  },
+  {
+    "id": "path",
+    "group": "helpers",
+    "source": "function segment(start: string, end: string): string {\n    return [start, \"/\", end].join(\"\");\n}\n\nfunction main(town: string, port: string): void {\n    console.log(segment(port, town));\n}\n",
+    "args": [
+      "Dover",
+      "Calais"
+    ],
+    "expected": "Calais/Dover"
+  }
+]

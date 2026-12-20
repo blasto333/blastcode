@@ -33,11 +33,11 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         .declarations
         .iter()
         .find(|item| item.name == name && item.pure)
-        .ok_or_else(|| Failure::new("browser", "select a helper marked !pure with --function"))?;
+        .ok_or_else(|| Failure::new("browser", "select a pure helper with --function"))?;
     if !helper.has_scalar_signature() {
         return Err(Failure::new(
             "browser",
-            "use only integers, strings or booleans for browser inputs and results. Use `json.encode` to return a record as text.",
+            "use only integers, strings or booleans for browser inputs and results. Use `JSON.stringify` to return an object as text.",
         ));
     }
     let line = helper.line;
@@ -65,15 +65,16 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
     ];
     let mut args = Vec::new();
     for (i, ty) in params.iter().enumerate() {
-        let parse = if ty == "str" {
+        let parse = if ty == "string" {
             String::new()
         } else {
+            let ty = if ty == "boolean" { "bool" } else { ty.as_str() };
             format!(".parse::<{ty}>().expect(\"invalid argument\")")
         };
         body.push(format!(
             r#"let p{i} = args.next().expect("missing argument"){parse};"#
         ));
-        args.push(if ty == "str" && !code.owned_text {
+        args.push(if ty == "string" && !code.owned_text {
             format!("p{i}.as_str()")
         } else {
             format!("p{i}")
@@ -146,14 +147,14 @@ mod tests {
     #[test]
     fn dispatch_exposes_only_the_requested_helper() {
         let mut code = crate::frontend::translate_browser(
-            r#"fn main() { print("ignored") }
-            fn seating(n: u8) -> str !pure { if n <= 4 { "One row" } else { "Two rows" } }
-            fn other() -> bool !pure { true }"#,
+            r#"function main(): void { console.log("ignored"); }
+            function seating(n: u8): string { return n <= 4 ? "One row" : "Two rows"; }
+            function other(): boolean { return true; }"#,
         )
         .unwrap();
         assert_eq!(
             dispatch(&mut code, "seating").unwrap(),
-            r#"{"name":"seating","params":["u8"],"result":"str"}"#
+            r#"{"name":"seating","params":["u8"],"result":"string"}"#
         );
         assert_eq!(code.rust.matches("fn main()").count(), 1);
         let entry = code.rust.split_once("fn main()").unwrap().1;

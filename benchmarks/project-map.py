@@ -10,8 +10,8 @@ from time import perf_counter_ns
 
 
 def write_file(project, index, amount):
-    source = (f"fn add_{index}(n: u32) -> u32 !pure {{ n + {amount} }}\n"
-              f"fn main() {{ print(add_{index}(3)) }}\n")
+    source = (f"function add_{index}(n: u32): u32 {{ return n + {amount}; }}\n"
+              f"function main(): void {{ console.log(add_{index}(3)); }}\n")
     (project / f"item{index}.blasto").write_bytes(source.encode())
 
 
@@ -38,7 +38,7 @@ def sample(cli, count, timings):
                 raise ValueError(f"Unexpected {phase} map report: {result.stdout!r}")
             match, = report["matches"]
             if (match["name"] != "add_0" or match["file"] != "item0.blasto"
-                    or match["signature"] != "fn add_0(n: u32) -> u32 !pure"):
+                    or match["signature"] != "function add_0(n: u32): u32"):
                 raise ValueError(f"Unexpected {phase} match: {match}")
             if baseline is None:
                 baseline = report

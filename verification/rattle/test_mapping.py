@@ -14,13 +14,13 @@ rust_operator = CHECK["rust_operator"]
 reviewed_model = CHECK["reviewed_model"]
 proof_module = CHECK["proof_module"]
 
-SIGNATURE = "fn total(x: u32, y: u32) -> u32 !pure"
+SIGNATURE = "function total(x: u32, y: u32): u32"
 DOCS = {"ok": True, "schema": "blasto.doc.v1", "functions": [
     {"name": "total", "line": 2, "signature": SIGNATURE, "pure": True},
     {"name": "main"},
 ]}
 # A matching comment must never hide a change to the real function.
-SOURCE = (f"// {SIGNATURE} {{ x * y }}\n{SIGNATURE} {{ x * y }}\n"
+SOURCE = (f"// {SIGNATURE} {{ return x * y; }}\n{SIGNATURE} {{ return x * y; }}\n"
           + CHECK["TESTS"] + "\n" + CHECK["DEMO"])
 RUST = """#![forbid(unsafe_code)]
 #![allow(dead_code, unused_variables, unused_parens, non_snake_case)]
@@ -47,18 +47,18 @@ class CartMapping(unittest.TestCase):
     def test_reject_source_changes(self):
         for change in ["x - y", "x * x", "y * x", "let x = 0; x * y", "x * y + 1"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
-                source_operator(SOURCE.replace("{ x * y }\ntest", "{ " + change + " }\ntest"), DOCS)
-        for before, after in [("-> u32", "-> u64"), ("x: u32", "x: i32"), ("!pure", "")]:
+                source_operator(SOURCE.replace("{ return x * y; }\ntest", "{ return " + change + "; }\ntest"), DOCS)
+        for before, after in [("): u32", "): u64"), ("x: u32", "x: i32"), ("return ", "")]:
             with self.subTest(before=before), self.assertRaises(SystemExit):
                 source_operator(SOURCE.replace(before, after), DOCS)
         with self.assertRaises(SystemExit):
             source_operator(SOURCE.replace("x", "z"), DOCS)
 
     def test_reject_changed_source_surroundings(self):
-        for change in [SOURCE.replace("//", "fn fake() {} //"),
-                       SOURCE.replace("0..16", "0..15"),
+        for change in [SOURCE.replace("//", "function fake(): void {} //"),
+                       SOURCE.replace("0, 16", "0, 15"),
                        SOURCE.replace("total(5, 0)", "total(6, 0)"),
-                       SOURCE + "test total(3, 2) == 6\n"]:
+                       SOURCE + "test(total(3, 2) === 6);\n"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 source_operator(change, DOCS)
 
@@ -93,6 +93,21 @@ class CartMapping(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "Expected checked overflow"):
                     CHECK["check_products"](["cart"])
 
+    def test_reject_losing_high_half_at_largest_product(self):
+        limit = (1 << 32) - 1
+
+        def run(cmd, **options):
+            p, q = map(int, cmd[1:])
+            if p == q == limit:
+                return subprocess.CompletedProcess(cmd, 0, b"1\n", b"")
+            if p * q > limit:
+                return subprocess.CompletedProcess(cmd, 1, b"", b"attempt to multiply with overflow")
+            return subprocess.CompletedProcess(cmd, 0, f"{p * q}\n".encode(), b"")
+
+        with patch.object(subprocess, "run", run), self.assertRaisesRegex(
+                SystemExit, f"Expected checked overflow at price {limit}, quantity {limit}"):
+            CHECK["check_products"](["cart"])
+
     def test_reject_rust_changes(self):
         for change in ["v_a / v_b", "v_b * v_a", "v_b * v_b", "let v_a = 0; v_a * v_b"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
@@ -126,9 +141,9 @@ class CartMapping(unittest.TestCase):
         variants = CHECK["negative_models"](model, proof_module("*", "+"))
         self.assertEqual({key for key, _, _ in variants}, {
             "wrong-lowering", "both-add", "silent-zero", "wrong-upper", "wrong-lower",
-            "reversed-branch", "wrong-limit", "one-too-many", "zero-divisor",
+            "reversed-branch", "wrong-limit", "one-too-many", "zero-divisor", "narrow-product",
         })
-        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 10)
+        self.assertEqual(len({model, *(broken for _, broken, _ in variants)}), 11)
         for key, broken, names in variants:
             with self.subTest(key=key):
                 self.assertTrue(names and set(names) <= set(CHECK["THEOREMS"]))

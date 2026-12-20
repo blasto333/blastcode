@@ -1,0 +1,50 @@
+[
+  {
+    "id": "train_clocks",
+    "kind": "write",
+    "task": "Read hour, minute, extra in order as u32. Write and call train_clocks from main. A clock shows a 24-hour time. Return the hour after adding a number of minutes. The hour is 0 to 23, the minute is 0 to 59 and extra is 0 to 3000. Print only the result.",
+    "source": "function train_clocks(hour: u32, minute: u32, extra: u32): u32 {\n    const total = hour * 60 + minute + extra;\n    return (total / 60) % 24;\n}\n\nfunction main(hour: u32, minute: u32, extra: u32): void {\n    console.log(train_clocks(hour, minute, extra));\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "6",
+          "40",
+          "19"
+        ],
+        "6"
+      ],
+      [
+        [
+          "6",
+          "40",
+          "20"
+        ],
+        "7"
+      ],
+      [
+        [
+          "23",
+          "51",
+          "15"
+        ],
+        "0"
+      ],
+      [
+        [
+          "9",
+          "5",
+          "2940"
+        ],
+        "10"
+      ]
+    ]
+  }
+]

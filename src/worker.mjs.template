@@ -41,8 +41,8 @@ export function handle(request) {
   if (!args) return json(400, { error: 'invalid_request' })
   try {
     const value = invoke(program, [String(index), ...args])
-    if (result !== 'str' && !/^[0-9]+$/.test(value)) throw new Error('Invalid result')
-    return json(200, { [field]: result === 'str' ? value : Number(value) })
+    if (result !== 'string' && !/^[0-9]+$/.test(value)) throw new Error('Invalid result')
+    return json(200, { [field]: result === 'string' ? value : Number(value) })
   } catch {
     return json(500, { error: 'calculation_failed' })
   }
