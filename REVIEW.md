@@ -53,6 +53,12 @@ The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model 
 
 With the earlier syntax, the first local Qwen 1.5B trial found 7 of 9 files for reading but got no exact outputs, even with simpler instructions. It located 4 of 9 files for repair and returned no usable edits. Its weather program failed compilation. The [saved answers](benchmarks/open-model/project-tasks/evidence/) preserve failures and a separate accidental repeat. The [six-model trial](benchmarks/open-model/project-tasks/#six-model-results) records 126 attempts and a separate 18 with the right file supplied. No attempt passed end to end. The models selected the right file 13/54 times for reading and 15/54 for repair. One of 15 complete build submissions compiled and missed the wind rule. Three more replies were unfinished. Repeated tasks and shared CPU time limit interpretation. The offline audit uses frozen inputs to check the original requests and rebuild the report without executing model replies. Keep the projects and results out of training.
 
+## Check the compiled cart on Linux
+
+The [instruction inspection](verification/rattle/README.md#check-the-linux-instructions) runs on the Linux x86-64 release built with runtime inputs. It distinguishes the cart product from decimal input parsing and checks the overflow jump, panic location and unsigned print path. The PR job and the protected Rattle job request this check explicitly. Other targets retain their existing checks.
+
+With the wider product checks from [#125](https://github.com/blasto333/blasto/pull/125), the combined suite passed eight instruction tests and eleven mapping tests locally. Linux and WASI each matched two direct builds and passed 41 cart cases, two release boundaries and 16 runtime checks. The protected workflow also checks 19 arithmetic proofs and rejects ten deliberately wrong models. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
+
 ## Find a function across Blasto files
 
 The [project map](docs/language/documentation.md#find-a-function-in-a-project) is an offline preview after 0.4.0. The shopping example finds `grocery` in `list.blasto`, its callers `item` and `main`, and tests on lines 13 and 14. Calls stay within the file. Only an explicit request for a single match returns its code or owner-maintained notes. The private cache stores declaration details. It never supplies paths to open. Each lookup reads local source bytes again and reuses unchanged entries. The map has no effect on model requests or `fix`.
@@ -248,19 +254,21 @@ The [README](README.md#blasto-vs-rattle) and [homepage](https://blasto.dev/#ratt
 
 The [homepage](website/home.blasto) now builds each comparison row with `html.template`. The [parser](src/template_tag.rs) accepts fixed table tags and restricts `scope` to header cells. [CLI checks](tests/cli.rs) cover escaped closing tags, invalid attributes and unbalanced rows. All 179 local tests passed. All 40 guide programs matched on native and WASI. Browser checks followed the link to the comparison and then to the empty-cart rule at 320, 390, 810 and 1440 pixels. The template checker does not validate the full HTML table structure.
 
-## From a cart helper to seventeen checked claims
+## From a cart helper to nineteen checked claims
 
 The [GitHub Action](.github/workflows/rattle.yml) builds AnTT from a pinned [Rattle revision](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt) after relevant changes to protected `main` or an owner dispatch. It can read public code and has no signing, publishing or model access. The [Linux PR check](verification/rattle/check.py) runs without the proof tools.
 
-The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Ten [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators, missing claims, changes around the helper, mismatched release bytes, silent overflow and distinct changes that must fail the proofs.
+The script reads one pure two-argument multiplication at the location Blasto reports and checks the whole emitted Rust file. It builds two math models and compares the generated [proof file](verification/rattle/Cart.antt) with the reviewed copy. Eleven [mapping tests](verification/rattle/test_mapping.py) cover operand names, types, new statements, wrong operators, missing claims, changes around the helper, mismatched release bytes, silent overflow and distinct changes that must fail the proofs.
 
-Locally, AnTT and its second checker accepted seventeen proofs with no axioms or native answers. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. The new model checks any price, quantity and limit. It returns the exact product when it fits and no value on overflow. A version that returned zero on overflow failed the proof. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
+Locally, AnTT and its second checker accepted nineteen proofs with no axioms or native answers. The calculations agree over whole numbers. Zero items cost zero, one costs its price and both totals fit whenever the price fits. Changing just the Rust operator to addition broke agreement. Changing both broke both rules. The new model checks any price, quantity and limit. It returns the exact product when it fits and no value on overflow. A version that returned zero on overflow failed the proof. Linux and WASI each printed the expected zero, passed 41 calls and handled the last safe and first overflowing prices for two items in release mode.
 
 Four proofs cover the high and low parts of the product for any positive base. Together the parts recover the product. Both fit if the inputs do. The model returns the low part exactly when the high part is zero and agrees with checking the full product against the limit. Using the wrong high part, the wrong low part or a reversed decision failed the expected claims in three fresh caches. The model has no instruction decoder or runtime.
 
 Six more claims cover the highest safe price. Divide the maximum unsigned value by the quantity, using one for an empty cart. The price fits, all prices up to it work and every higher price within the input range overflows. For 32-bit inputs, this agrees with checking the full product and its high and low parts. A wrong limit, one extra dollar and removing the empty cart safeguard each failed the expected proofs. A separate Python test compares the boundary formula with direct multiplication for every input pair at widths one through eight and checks five 32-bit examples. Python and the executable remain outside the proof.
 
-The release demo can become a constant at compile time. A second entry point reads the price and quantity at runtime. We checked that its generated Rust changed only as expected. Both release files on each target matched direct builds of the inspected Rust with the same toolchain and flags. Each target passed seven products, five overflows and three invalid calls. Matching builds on one machine can share a toolchain bug.
+Two more proofs cover the size of the intermediate result. For any input width, twice that width holds every unsigned product. For two 32-bit inputs, checking the high and low parts of the 64-bit calculation agrees with the price rule. The proof failed as expected when we kept only the low half. Both targets rejected the largest price multiplied by the largest quantity. Dropping the high half here would give a total of 1.
+
+The release demo can become a constant at compile time. A second entry point reads the price and quantity at runtime. We checked that its generated Rust changed only as expected. Both release files on each target matched direct builds of the inspected Rust with the same toolchain and flags. Each target passed seven products, six overflows and three invalid calls. Matching builds on one machine can share a toolchain bug.
 
 We still trust the extraction and the mapping to whole numbers. Proving runtime overflow behavior for all inputs and verifying the [compiler on each target](verification/rattle/COMPILER.md) remain open.
 
@@ -362,10 +370,10 @@ In the source preview after 0.4.0, run `target/release/blasto examples/remove-it
 
 Run `target/release/blasto examples/first-item.blasto` in the source preview after 0.4.0. A full list gives `Milk`. An empty one gives `Your list is empty.` A missing bracket gives `Check your list.`
 
-- `if let` reads the complete list once. Use its name only on success. A required `else` handles damaged input, a type mismatch or a list over the decoder limits. The ordinary `let mut` form keeps its strict behavior. Both forms share the same reader.
+- `if (const items: string[] = JSON.parse(saved))` reads the complete list once. Use its name only on success. A required `else` handles damaged input, a type mismatch or a list over the decoder limits. An ordinary declaration keeps its strict behavior. Both forms share the same reader.
 - [Stop a bad save](examples/check-list.blasto) with `fail` in `main`. A fixed message avoids echoing the input. `--save-as` keeps the output private until the process succeeds. These new forms stay outside automatic expression repair.
 - [Native, WASI and browser checks](tests/decode.mjs) distinguish a valid empty list from malformed data, reject a 1,025th item and read good data on the next call. [CLI tests](tests/cli.rs) check scope, type errors and a failed save after partial output.
-- A check on the decoder covers decoding only. The example uses a second check for the first item. The program cannot recover from a failed expression that prepared the text or an input rejected before `main` runs. The failure branch still has no reason code.
+- A check on the decoder covers decoding only. The example uses a second check for the first item. The program cannot recover from a failed expression that prepared the text or an input rejected before `main` runs.
 
 ## Find the bad item in a saved list
 
@@ -373,7 +381,16 @@ In the source preview after 0.4.0, [give the pantry a number instead of a name](
 
 - Strict and guarded reads use the same decoder. It tracks the item number and the declared field while reading each value. Only a strict failure formats a message. Field names come from the source declaration. A bad key in the input gets the fixed message `unknown field`.
 - [Saved list checks](tests/decode.mjs) cover repeated, missing and unknown fields, wrong types, bad separators, integer bounds and item 1,025. Synthetic private text must stay out of errors. [File checks](tests/streams.mjs) include the documented pantry mistake and a broken escape.
-- Browser calls can still throw a generic exception. The [example with a fallback](examples/first-item.blasto) takes the same quiet branch on all three targets. Next, give programs a small set of stable failure reasons without exposing input or relying on message wording.
+- Browser calls can still throw a generic exception. The [example with a fallback](examples/first-item.blasto) takes the same quiet branch on all three targets.
+
+## Ask for a smaller list
+
+In the source preview after 0.4.0, the [save example](examples/check-list.blasto) asks you to check a bad name or shorten a list that exceeds the limit. Both failures cancel the save.
+
+- [Check the list size](docs/language/syntax.md#check-the-list-size) with `else (const tooBig)`. A guarded `JSON.parse` can give its failure block one read-only boolean. A plain `else` still handles either problem. An existing `else if (full)` still checks your variable.
+- The [reader](src/decode.rs.template) separates size limits from invalid data before formatting any message. It checks the input bytes, decodes each item and then tries to add it. A bad item at position 1,025 fails the type check first. A valid extra item hits the size limit. Neither branch gets a partial list.
+- [Compiler checks](src/frontend/guards.rs) and [CLI tests](tests/cli.rs) cover single evaluation, scope, name collisions, source lines and mixed conditions. [Decoder tests](tests/decode.mjs) compare native, WASI and browser results. A direct [reader test](src/frontend/growable.rs) checks the 1 MiB boundary because the browser and standard input can reject larger values before the decoder runs.
+- [Website checks](website/test-docs.mjs) exercise both messages and confirm the output name is still available for a good save. Browser storage still belongs to the host.
 
 ## Use a real file with the pantry program
 

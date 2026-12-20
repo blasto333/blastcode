@@ -365,6 +365,14 @@ fn control_flow_type_and_binding_errors_point_to_the_statement() {
         ("if (count) {}", 2),
         ("if (true) {}\nelse if (count) {}", 3),
         ("if (true) { const x = count; }\nconsole.log(x);", 3),
+        (
+            "if (const xs: u8[] = JSON.parse(count)) {}\nelse (const big) {}",
+            2,
+        ),
+        (
+            "if (const xs: u8[] = JSON.parse(\"[1]\")) {}\nelse (const big) {\nbig = false;\n}",
+            4,
+        ),
         ("if (false) {\nconst x = missing;\n}", 3),
         ("while (count) {}", 2),
         ("while (false) { const x = count; }\nconsole.log(x);", 3),
@@ -1332,6 +1340,35 @@ function main(saved: string): void {
 }
 
 #[test]
+fn json_limit_binding_shadows_only_in_the_failure_block() {
+    let work = Work::new();
+    let file = "size.blasto";
+    let source = r#"function main(saved: string): void {
+    const full = true;
+    if (const items: u8[] = JSON.parse(saved)) {
+        console.log(full);
+    } else (const full) {
+        console.log(full);
+    }
+    if (const items: u8[] = JSON.parse(saved)) {
+        console.log(items.length);
+    } else if (full) {
+        console.log("fallback");
+    } else { console.log("unexpected"); }
+    if (const Ok: u8[] = JSON.parse("[]")) {
+        console.log(Ok.length);
+    } else if (let Err: u8[] = JSON.parse(saved)) {
+        console.log(Err.length);
+    } else (const Ok) { console.log(Ok); }
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&[file, "--", "[]"]), "true\n0\n0\n");
+    assert_eq!(work.ok(&[file, "--", "[256]"]), "false\nfallback\n0\n");
+    let over = format!("[{}0]", "0,".repeat(1024));
+    assert_eq!(work.ok(&[file, "--", &over]), "true\nfallback\n0\n");
+}
+
+#[test]
 fn if_let_looks_up_fixed_items_and_keeps_a_record_after_removal() {
     let work = Work::new();
     let source = r#"interface Item { name: string; }
@@ -1509,6 +1546,11 @@ fn guarded_reads_check_both_branches_and_restrict_fail_to_void() {
         "if (const cart: string[] = JSON.parse(s)) {} else {} console.log(cart.length);",
         "if (const cart: string[] = JSON.parse(s)) { cart.push(1); } else {}",
         "if (const cart: string[] = JSON.parse(s)) { const other: string[] = []; cart = other; } else {}",
+        "if (const cart: string[] = JSON.parse(s)) { console.log(big); } else (const big) {}",
+        "if (const cart: string[] = JSON.parse(s)) {} else (const big) {} console.log(big);",
+        "if (const cart: string[] = JSON.parse(s)) {} else (const big) { big = false; }",
+        "if (const cart: string[] = JSON.parse(s)) {} else (const big) { console.log(big + 1); }",
+        "if (const cart: string[] = JSON.parse(s)) {} else (const big) { console.log(cart.length); }",
         "fail(s);",
     ] {
         let source = format!("function main(s: string): void {{ {statement} }}");

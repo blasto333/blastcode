@@ -1,5 +1,6 @@
 //! Statements lower directly to checked Rust. Only a function's final return
 //! expression is eligible for expression-level repairs.
+use super::guards::Condition;
 use super::*;
 use std::collections::HashSet;
 
@@ -350,53 +351,58 @@ impl<'a> Parser<'a> {
     }
 
     fn if_statement(&mut self, output: &mut Translation, mut block: Block<'_>) -> Parsed<bool> {
-        let mut first = true;
+        let mut pending = Vec::new();
         let mut all_return = true;
         let mut guarded = false;
-        loop {
+        let closing_line = loop {
             let line = self.line();
             let outer = self.bindings.len();
-            let conditional = self.take("if");
-            let header = if conditional {
-                if block.depth >= MAX_BLOCK_DEPTH {
-                    return self.error("control flow may nest at most 32 levels");
-                }
-                self.expect("(")?;
-                let condition = if self.starts_guarded_update() {
-                    output.has_mutation = true;
-                    guarded = true;
-                    self.guarded_update()?
-                } else {
-                    guarded |= self.at_word("const") || self.at_word("let");
-                    self.condition(0)?
-                };
-                self.expect(")")?;
-                let prefix = if first { "" } else { "else " };
-                format!("{prefix}if {condition}")
+            self.expect("if")?;
+            if block.depth >= MAX_BLOCK_DEPTH {
+                return self.error("control flow may nest at most 32 levels");
+            }
+            self.expect("(")?;
+            let condition = if self.starts_guarded_update() {
+                output.has_mutation = true;
+                guarded = true;
+                Condition::Plain(self.guarded_update()?)
             } else {
-                "else".to_owned()
+                guarded |= self.at_word("const") || self.at_word("let");
+                self.condition(0)?
             };
+            self.expect(")")?;
             let indent = "    ".repeat(block.depth + 1);
-            output.emit(line, &format!("{indent}{header} {{"));
+            output.emit(line, &format!("{indent}{} {{", condition.header()));
             all_return &= self.statement_body(output, block.nested())?;
             self.bindings.truncate(outer);
             let end_line = self.newlines.partition_point(|&n| n < self.token_end) + 1;
             output.emit(end_line, &format!("{indent}}}"));
-            if !conditional {
-                return Ok(all_return);
-            }
             if !self.take("else") {
                 if guarded {
                     return self
                         .error("add a final `else` block to handle a failed read or update");
                 }
-                return Ok(false);
+                all_return = false;
+                break end_line;
             }
+            // A subsequent if runs only on failure, even in chains that
+            // alternate ordinary tests with JSON matches.
+            let line = self.line();
+            let fallback = self.else_header(&condition)?;
+            output.emit(line, &format!("{indent}{fallback} {{"));
+            pending.push(format!("{indent}{}", condition.closing()));
             if self.at_word("if") {
                 block.depth += 1;
+                continue;
             }
-            first = false;
+            all_return &= self.statement_body(output, block.nested())?;
+            self.bindings.truncate(outer);
+            break self.newlines.partition_point(|&n| n < self.token_end) + 1;
+        };
+        for closing in pending.iter().rev() {
+            output.emit(closing_line, closing);
         }
+        Ok(all_return)
     }
 }
 
