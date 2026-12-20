@@ -6,9 +6,17 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check the two website drafts together
+
+On `7be0dace`, the [offline exercise](../../spec/README.md#check-both-website-rules-together) groups the cart and greeting drafts with a Node 24 helper. It uses the existing native command, fixed file paths and separately chosen browser and Worker targets. There is no new CLI flag or file format. The plans supply IDs without answers. Keep the checkout stable while checking reports. The two samples are synthetic. The [website tests](../../website/spec/) still measure each program separately.
+
+Run `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` from the repository root after building. All 41 tests passed on Linux with the source CLI. The reference suite without that variable passed its 37 tests. Both drafts were valid, with eight examples skipped until reports were supplied. The samples matched all eight. A run with just one sample passed four and skipped four (exit 2). Wrong totals and response codes failed the same IDs together and separately (4). A stale input, wrong target, unexpected command field or broken draft failed validation (1) without suppressing the other check.
+
+**Next for Blasto** — review the exit codes and how to represent a partial check before adding native grouping. **Next for AI and the website** — consider exporting the fresh test reports to an operator-selected directory for a grouped replay. Keep the video playback question open. A match covers only the examples supplied.
+
 ### Native command
 
-The [source build](../../spec/README.md) includes `blasto spec check`. Versions 1–4 share the same files with the reference checker. Coordinate any format change with the CLI owner in [src/spec](../../src/spec/). After building, run `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs`. The 37 tests passed on Linux. Keep a negative case for every new rule. An independent runner must still measure the app.
+The [source build](../../spec/README.md) includes `blasto spec check`. Versions 1–4 share the same files with the reference checker. Coordinate any format change with the CLI owner in [src/spec](../../src/spec/). Keep a negative case for every new rule. An independent runner must still measure the app.
 
 ### Reference checker from [PR #137](https://github.com/blasto333/blasto/pull/137)
 

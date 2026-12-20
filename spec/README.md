@@ -34,6 +34,32 @@ With the new executable on your PATH, use `blasto spec --help`. The native comma
 
 Exit 0 means valid or matched for the selected check. Exit 1 means invalid input, 3 means review needed and 4 means a mismatch. For an older version 1 ID-only report, omit `--target` and expect a warning. Prefer a measured report. Use a trusted baseline from a separate file and review changes before adopting them. On Windows, close other readers of the baseline so the checker can rule out hard links.
 
+## Check both website rules together
+
+Three $5 items should cost $15. A greeting request that tries to set the server clock should return 400. The [website drafts](../website/spec/) include these two cases and six more.
+
+With the source build above and Node 24, try this **offline experiment** from the repository root.
+
+```sh
+node spec/check-website.mjs
+node spec/check-website.mjs --cart spec/website/cart-results.json --greeting spec/website/greeting-results.json
+```
+
+The first command checks the files. Both are valid and all eight examples are **skipped** because there are no observations. The second compares two synthetic sample reports. All eight pass. For fresh measurements, run the [website tests](../website/spec/README.md#run-either-check-offline). The helper never runs the app.
+
+Try just `node spec/check-website.mjs --cart spec/website/cart-results.json`. Four cart cases pass and four greeting cases stay skipped. In a copy of the cart report, change the total for `free` to 1. Supply that copy alongside the greeting report. Only `free` should fail.
+
+The [Node helper](check-website.mjs) uses `blasto spec check` on two fixed files. It gets the example IDs from each plan and checks supplied reports against `blasto-browser` for the cart and `blasto-worker` for the greeting. Use a trusted checkout and leave files unchanged during the run. No spec or report chooses code, paths or targets. Each rule lists its own `passed`, `failed` and `skipped` IDs. An invalid report leaves that rule’s examples unchecked. The other check still runs.
+
+| Helper exit | Meaning |
+| --- | --- |
+| 0 | Both files are valid in file-only mode, or both reports matched |
+| 1 | Invalid input or checker error, even if another example failed |
+| 4 | At least one mismatch, even if the other report was omitted |
+| 2 | Only one report was supplied and it matched |
+
+This is a local preview for two drafts. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
+
 ## Check a saved result
 
 The examples below use the compiled checker. The separate Python and JavaScript tools that measure apps still need their own runtimes. Developers can run the same checks with the Node 24 reference implementation by replacing `target/release/blasto spec check` with `node spec/check.mjs`.

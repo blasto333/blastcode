@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "operation": "website.greeting.status.v1",
+  "revision": 1,
+  "target": "blasto-worker",
+  "inputs": { "request": { "min": 1, "max": 4, "unit": "request_id" } },
+  "output": { "min": 100, "max": 599, "unit": "http_status" },
+  "results": [
+    { "id": "visit", "inputs": { "request": 1 }, "actual": 200 },
+    { "id": "override", "inputs": { "request": 2 }, "actual": 400 },
+    { "id": "post", "inputs": { "request": 3 }, "actual": 405 },
+    { "id": "head", "inputs": { "request": 4 }, "actual": 405 }
+  ]
+}

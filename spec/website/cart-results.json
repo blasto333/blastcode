@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.cart.total.v1",
+  "revision": 1,
+  "target": "blasto-browser",
+  "inputs": {
+    "price": { "min": 0, "max": 65535, "unit": "dollars" },
+    "quantity": { "min": 0, "max": 65535, "unit": "items" }
+  },
+  "output": { "min": 0, "max": 4294967295, "unit": "dollars" },
+  "results": [
+    { "id": "three", "inputs": { "price": 5, "quantity": 3 }, "actual": 15 },
+    { "id": "empty", "inputs": { "price": 5, "quantity": 0 }, "actual": 0 },
+    { "id": "free", "inputs": { "price": 0, "quantity": 3 }, "actual": 0 },
+    { "id": "four", "inputs": { "price": 7, "quantity": 4 }, "actual": 28 }
+  ]
+}
