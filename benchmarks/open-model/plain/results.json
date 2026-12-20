@@ -1,18 +1,15 @@
 {
-  "pending": [
-    "llama1",
-    "llama3"
-  ],
+  "pending": [],
   "total": {
-    "requests": 896,
-    "unfinished": 39,
-    "prompt_tokens": 949483,
-    "completion_tokens": 41675,
-    "total_tokens": 991158,
-    "elapsed_ms": 1967044.57,
-    "median_ms": 1278.05,
-    "p95_ms": 6428.02,
-    "tokens_per_second": 21.19,
+    "requests": 1312,
+    "unfinished": 132,
+    "prompt_tokens": 1394371,
+    "completion_tokens": 89065,
+    "total_tokens": 1483436,
+    "elapsed_ms": 5114521.68,
+    "median_ms": 1642.0,
+    "p95_ms": 16609.1,
+    "tokens_per_second": 17.41,
     "read": {
       "adapter": {
         "requests": 32,
@@ -35,69 +32,69 @@
         }
       },
       "plain": {
-        "requests": 128,
-        "unfinished": 5,
-        "prompt_tokens": 15330,
-        "completion_tokens": 1103,
-        "total_tokens": 16433,
-        "elapsed_ms": 82450.89,
-        "median_ms": 536.58,
-        "p95_ms": 1183.32,
-        "tokens_per_second": 13.38,
-        "correct": 16,
-        "failed": 112,
+        "requests": 192,
+        "unfinished": 7,
+        "prompt_tokens": 23966,
+        "completion_tokens": 1563,
+        "total_tokens": 25529,
+        "elapsed_ms": 138926.86,
+        "median_ms": 572.465,
+        "p95_ms": 1448.77,
+        "tokens_per_second": 11.25,
+        "correct": 27,
+        "failed": 165,
         "vs_public": {
-          "paired": 128,
-          "baseline": 10,
-          "correct": 16,
-          "gained": 9,
-          "lost": 3
+          "paired": 192,
+          "baseline": 20,
+          "correct": 27,
+          "gained": 16,
+          "lost": 9
         },
         "non_loop": {
-          "requests": 96,
-          "unfinished": 2,
-          "prompt_tokens": 11444,
-          "completion_tokens": 729,
-          "total_tokens": 12173,
-          "elapsed_ms": 57252.27,
-          "median_ms": 540.74,
-          "p95_ms": 1126.58,
-          "tokens_per_second": 12.73,
-          "correct": 15,
-          "failed": 81
+          "requests": 144,
+          "unfinished": 3,
+          "prompt_tokens": 17882,
+          "completion_tokens": 1029,
+          "total_tokens": 18911,
+          "elapsed_ms": 98537.66,
+          "median_ms": 568.285,
+          "p95_ms": 1403.09,
+          "tokens_per_second": 10.44,
+          "correct": 25,
+          "failed": 119
         }
       },
       "public": {
-        "requests": 128,
-        "unfinished": 1,
-        "prompt_tokens": 372070,
-        "completion_tokens": 861,
-        "total_tokens": 372931,
-        "elapsed_ms": 280334.41,
-        "median_ms": 1179.52,
-        "p95_ms": 3963.53,
-        "tokens_per_second": 3.07,
-        "correct": 10,
-        "failed": 118
+        "requests": 192,
+        "unfinished": 3,
+        "prompt_tokens": 548250,
+        "completion_tokens": 1375,
+        "total_tokens": 549625,
+        "elapsed_ms": 448654.04,
+        "median_ms": 1236.7,
+        "p95_ms": 3579.41,
+        "tokens_per_second": 3.06,
+        "correct": 20,
+        "failed": 172
       },
       "typed": {
-        "requests": 96,
-        "unfinished": 2,
-        "prompt_tokens": 11464,
-        "completion_tokens": 608,
-        "total_tokens": 12072,
-        "elapsed_ms": 50752.26,
-        "median_ms": 459.365,
-        "p95_ms": 1104.28,
-        "tokens_per_second": 11.98,
-        "correct": 24,
-        "failed": 72,
+        "requests": 144,
+        "unfinished": 5,
+        "prompt_tokens": 17892,
+        "completion_tokens": 1021,
+        "total_tokens": 18913,
+        "elapsed_ms": 106098.29,
+        "median_ms": 536.16,
+        "p95_ms": 1924.33,
+        "tokens_per_second": 9.62,
+        "correct": 33,
+        "failed": 111,
         "vs_plain": {
-          "paired": 96,
-          "baseline": 15,
-          "correct": 24,
+          "paired": 144,
+          "baseline": 25,
+          "correct": 33,
           "gained": 10,
-          "lost": 1
+          "lost": 2
         }
       }
     },
@@ -219,124 +216,124 @@
         }
       },
       "cards": {
-        "requests": 128,
-        "unfinished": 10,
-        "prompt_tokens": 58924,
-        "completion_tokens": 10768,
-        "total_tokens": 69692,
-        "elapsed_ms": 371007.74,
-        "median_ms": 1940.495,
-        "p95_ms": 6619.04,
-        "tokens_per_second": 29.02,
-        "hash_literal": 22,
+        "requests": 192,
+        "unfinished": 37,
+        "prompt_tokens": 87260,
+        "completion_tokens": 24687,
+        "total_tokens": 111947,
+        "elapsed_ms": 1064854.77,
+        "median_ms": 3300.33,
+        "p95_ms": 20283.65,
+        "tokens_per_second": 23.18,
+        "hash_literal": 60,
         "first": {
-          "compiled": 55,
-          "types": 52,
-          "names": 40,
+          "compiled": 67,
+          "types": 64,
+          "names": 52,
           "failed_inline": 0,
-          "passed_cases": 92,
-          "total_cases": 640,
-          "behavior": 14,
-          "disagreements": 4,
+          "passed_cases": 102,
+          "total_cases": 960,
+          "behavior": 16,
+          "disagreements": 5,
           "errors": {
-            "compile": 20,
-            "parse": 43,
-            "unfinished": 10
+            "compile": 25,
+            "parse": 63,
+            "unfinished": 37
           },
-          "correct": 13,
-          "failed": 115,
+          "correct": 15,
+          "failed": 177,
           "vs_public": {
-            "paired": 128,
-            "baseline": 13,
-            "correct": 13,
-            "gained": 4,
-            "lost": 4
+            "paired": 192,
+            "baseline": 17,
+            "correct": 15,
+            "gained": 5,
+            "lost": 7
           }
         },
         "after": {
-          "compiled": 59,
-          "types": 56,
-          "names": 43,
+          "compiled": 71,
+          "types": 68,
+          "names": 55,
           "failed_inline": 0,
-          "passed_cases": 97,
-          "total_cases": 640,
-          "behavior": 15,
-          "disagreements": 4,
+          "passed_cases": 107,
+          "total_cases": 960,
+          "behavior": 17,
+          "disagreements": 5,
           "errors": {
-            "compile": 20,
-            "parse": 39,
-            "unfinished": 10
+            "compile": 25,
+            "parse": 59,
+            "unfinished": 37
           },
-          "correct": 14,
-          "failed": 114,
+          "correct": 16,
+          "failed": 176,
           "vs_public": {
-            "paired": 128,
-            "baseline": 15,
-            "correct": 14,
-            "gained": 4,
-            "lost": 5
+            "paired": 192,
+            "baseline": 20,
+            "correct": 16,
+            "gained": 5,
+            "lost": 9
           }
         },
         "edits": 4,
         "fixed": 1,
         "regressed": 0,
         "numbers": {
-          "requests": 32,
-          "unfinished": 4,
-          "prompt_tokens": 14812,
-          "completion_tokens": 3465,
-          "total_tokens": 18277,
-          "elapsed_ms": 94840.36,
-          "median_ms": 2815.115,
-          "p95_ms": 6428.6,
-          "tokens_per_second": 36.54,
-          "hash_literal": 8,
+          "requests": 48,
+          "unfinished": 9,
+          "prompt_tokens": 21926,
+          "completion_tokens": 6583,
+          "total_tokens": 28509,
+          "elapsed_ms": 252938.46,
+          "median_ms": 3809.92,
+          "p95_ms": 15069.88,
+          "tokens_per_second": 26.03,
+          "hash_literal": 17,
           "first": {
-            "compiled": 17,
-            "types": 17,
-            "names": 13,
+            "compiled": 20,
+            "types": 20,
+            "names": 16,
             "failed_inline": 0,
             "passed_cases": 20,
-            "total_cases": 160,
+            "total_cases": 240,
             "behavior": 4,
             "disagreements": 3,
             "errors": {
-              "parse": 8,
-              "unfinished": 4,
-              "compile": 3
+              "parse": 13,
+              "unfinished": 9,
+              "compile": 6
             },
             "correct": 4,
-            "failed": 28,
+            "failed": 44,
             "vs_public": {
-              "paired": 32,
-              "baseline": 4,
+              "paired": 48,
+              "baseline": 5,
               "correct": 4,
               "gained": 2,
-              "lost": 2
+              "lost": 3
             }
           },
           "after": {
-            "compiled": 18,
-            "types": 18,
-            "names": 13,
+            "compiled": 21,
+            "types": 21,
+            "names": 16,
             "failed_inline": 0,
             "passed_cases": 20,
-            "total_cases": 160,
+            "total_cases": 240,
             "behavior": 4,
             "disagreements": 3,
             "errors": {
-              "parse": 7,
-              "unfinished": 4,
-              "compile": 3
+              "parse": 12,
+              "unfinished": 9,
+              "compile": 6
             },
             "correct": 4,
-            "failed": 28,
+            "failed": 44,
             "vs_public": {
-              "paired": 32,
-              "baseline": 4,
+              "paired": 48,
+              "baseline": 5,
               "correct": 4,
               "gained": 2,
-              "lost": 2
+              "lost": 3
             }
           },
           "edits": 1,
@@ -345,200 +342,200 @@
         }
       },
       "plain": {
-        "requests": 128,
-        "unfinished": 7,
-        "prompt_tokens": 59244,
-        "completion_tokens": 9359,
-        "total_tokens": 68603,
-        "elapsed_ms": 302581.01,
-        "median_ms": 1767.53,
-        "p95_ms": 6180.42,
-        "tokens_per_second": 30.93,
+        "requests": 192,
+        "unfinished": 29,
+        "prompt_tokens": 87580,
+        "completion_tokens": 21150,
+        "total_tokens": 108730,
+        "elapsed_ms": 1218431.63,
+        "median_ms": 2644.085,
+        "p95_ms": 22048.15,
+        "tokens_per_second": 17.36,
         "hash_literal": 0,
         "first": {
-          "compiled": 62,
-          "types": 59,
-          "names": 46,
+          "compiled": 78,
+          "types": 74,
+          "names": 61,
           "failed_inline": 0,
-          "passed_cases": 125,
-          "total_cases": 640,
-          "behavior": 19,
+          "passed_cases": 145,
+          "total_cases": 960,
+          "behavior": 23,
           "disagreements": 1,
           "errors": {
-            "compile": 18,
-            "parse": 41,
-            "unfinished": 7
+            "compile": 20,
+            "parse": 65,
+            "unfinished": 29
           },
-          "correct": 18,
-          "failed": 110,
+          "correct": 22,
+          "failed": 170,
           "vs_public": {
-            "paired": 128,
-            "baseline": 13,
-            "correct": 18,
-            "gained": 9,
-            "lost": 4
+            "paired": 192,
+            "baseline": 17,
+            "correct": 22,
+            "gained": 11,
+            "lost": 6
           },
           "vs_cards": {
-            "paired": 128,
-            "baseline": 13,
-            "correct": 18,
-            "gained": 7,
+            "paired": 192,
+            "baseline": 15,
+            "correct": 22,
+            "gained": 9,
             "lost": 2
           }
         },
         "after": {
-          "compiled": 67,
-          "types": 64,
-          "names": 51,
+          "compiled": 86,
+          "types": 82,
+          "names": 69,
           "failed_inline": 0,
-          "passed_cases": 134,
-          "total_cases": 640,
-          "behavior": 20,
+          "passed_cases": 154,
+          "total_cases": 960,
+          "behavior": 24,
           "disagreements": 1,
           "errors": {
-            "compile": 17,
-            "parse": 37,
-            "unfinished": 7
+            "compile": 18,
+            "parse": 59,
+            "unfinished": 29
           },
-          "correct": 19,
-          "failed": 109,
+          "correct": 23,
+          "failed": 169,
           "vs_public": {
-            "paired": 128,
-            "baseline": 15,
-            "correct": 19,
-            "gained": 9,
-            "lost": 5
+            "paired": 192,
+            "baseline": 20,
+            "correct": 23,
+            "gained": 11,
+            "lost": 8
           },
           "vs_cards": {
-            "paired": 128,
-            "baseline": 14,
-            "correct": 19,
-            "gained": 7,
+            "paired": 192,
+            "baseline": 16,
+            "correct": 23,
+            "gained": 9,
             "lost": 2
           }
         },
-        "edits": 5,
+        "edits": 8,
         "fixed": 1,
         "regressed": 0,
         "non_loop": {
-          "requests": 96,
-          "unfinished": 3,
-          "prompt_tokens": 44312,
-          "completion_tokens": 6310,
-          "total_tokens": 50622,
-          "elapsed_ms": 203020.66,
-          "median_ms": 1706.39,
-          "p95_ms": 4810.86,
-          "tokens_per_second": 31.08,
+          "requests": 144,
+          "unfinished": 16,
+          "prompt_tokens": 65508,
+          "completion_tokens": 14070,
+          "total_tokens": 79578,
+          "elapsed_ms": 875630.71,
+          "median_ms": 2556.505,
+          "p95_ms": 22576.95,
+          "tokens_per_second": 16.07,
           "hash_literal": 0,
           "first": {
-            "compiled": 51,
-            "types": 49,
-            "names": 39,
+            "compiled": 65,
+            "types": 62,
+            "names": 52,
             "failed_inline": 0,
-            "passed_cases": 105,
-            "total_cases": 480,
-            "behavior": 16,
+            "passed_cases": 120,
+            "total_cases": 720,
+            "behavior": 19,
+            "disagreements": 1,
+            "errors": {
+              "compile": 15,
+              "parse": 48,
+              "unfinished": 16
+            },
+            "correct": 18,
+            "failed": 126
+          },
+          "after": {
+            "compiled": 68,
+            "types": 65,
+            "names": 55,
+            "failed_inline": 0,
+            "passed_cases": 121,
+            "total_cases": 720,
+            "behavior": 19,
             "disagreements": 1,
             "errors": {
               "compile": 14,
-              "parse": 28,
-              "unfinished": 3
+              "parse": 46,
+              "unfinished": 16
             },
-            "correct": 15,
-            "failed": 81
+            "correct": 18,
+            "failed": 126
           },
-          "after": {
-            "compiled": 53,
-            "types": 51,
-            "names": 41,
-            "failed_inline": 0,
-            "passed_cases": 106,
-            "total_cases": 480,
-            "behavior": 16,
-            "disagreements": 1,
-            "errors": {
-              "compile": 13,
-              "parse": 27,
-              "unfinished": 3
-            },
-            "correct": 15,
-            "failed": 81
-          },
-          "edits": 2,
+          "edits": 3,
           "fixed": 0,
           "regressed": 0
         },
         "numbers": {
-          "requests": 32,
-          "unfinished": 2,
-          "prompt_tokens": 14892,
-          "completion_tokens": 2414,
-          "total_tokens": 17306,
-          "elapsed_ms": 70958.06,
-          "median_ms": 1912.91,
-          "p95_ms": 6180.42,
-          "tokens_per_second": 34.02,
+          "requests": 48,
+          "unfinished": 7,
+          "prompt_tokens": 22006,
+          "completion_tokens": 5085,
+          "total_tokens": 27091,
+          "elapsed_ms": 304413.8,
+          "median_ms": 2667.265,
+          "p95_ms": 20630.69,
+          "tokens_per_second": 16.7,
           "hash_literal": 0,
           "first": {
-            "compiled": 24,
-            "types": 24,
-            "names": 18,
+            "compiled": 33,
+            "types": 32,
+            "names": 26,
             "failed_inline": 0,
-            "passed_cases": 36,
-            "total_cases": 160,
-            "behavior": 6,
+            "passed_cases": 41,
+            "total_cases": 240,
+            "behavior": 7,
             "disagreements": 1,
             "errors": {
-              "parse": 3,
+              "parse": 5,
               "compile": 3,
-              "unfinished": 2
+              "unfinished": 7
             },
-            "correct": 6,
-            "failed": 26,
+            "correct": 7,
+            "failed": 41,
             "vs_public": {
-              "paired": 32,
-              "baseline": 4,
-              "correct": 6,
-              "gained": 3,
-              "lost": 1
+              "paired": 48,
+              "baseline": 5,
+              "correct": 7,
+              "gained": 4,
+              "lost": 2
             },
             "vs_cards": {
-              "paired": 32,
+              "paired": 48,
               "baseline": 4,
-              "correct": 6,
-              "gained": 2,
+              "correct": 7,
+              "gained": 3,
               "lost": 0
             }
           },
           "after": {
-            "compiled": 24,
-            "types": 24,
-            "names": 18,
+            "compiled": 33,
+            "types": 32,
+            "names": 26,
             "failed_inline": 0,
-            "passed_cases": 36,
-            "total_cases": 160,
-            "behavior": 6,
+            "passed_cases": 41,
+            "total_cases": 240,
+            "behavior": 7,
             "disagreements": 1,
             "errors": {
-              "parse": 3,
+              "parse": 5,
               "compile": 3,
-              "unfinished": 2
+              "unfinished": 7
             },
-            "correct": 6,
-            "failed": 26,
+            "correct": 7,
+            "failed": 41,
             "vs_public": {
-              "paired": 32,
-              "baseline": 4,
-              "correct": 6,
-              "gained": 3,
-              "lost": 1
+              "paired": 48,
+              "baseline": 5,
+              "correct": 7,
+              "gained": 4,
+              "lost": 2
             },
             "vs_cards": {
-              "paired": 32,
+              "paired": 48,
               "baseline": 4,
-              "correct": 6,
-              "gained": 2,
+              "correct": 7,
+              "gained": 3,
               "lost": 0
             }
           },
@@ -548,97 +545,97 @@
         }
       },
       "public": {
-        "requests": 128,
-        "unfinished": 11,
-        "prompt_tokens": 370988,
-        "completion_tokens": 10733,
-        "total_tokens": 381721,
-        "elapsed_ms": 484027.16,
-        "median_ms": 2967.815,
-        "p95_ms": 9280.32,
-        "tokens_per_second": 22.17,
+        "requests": 192,
+        "unfinished": 27,
+        "prompt_tokens": 546908,
+        "completion_tokens": 20502,
+        "total_tokens": 567410,
+        "elapsed_ms": 1083578.12,
+        "median_ms": 3813.965,
+        "p95_ms": 16667.63,
+        "tokens_per_second": 18.92,
         "hash_literal": 0,
         "first": {
-          "compiled": 55,
-          "types": 40,
-          "names": 31,
+          "compiled": 72,
+          "types": 56,
+          "names": 47,
           "failed_inline": 0,
-          "passed_cases": 101,
-          "total_cases": 640,
-          "behavior": 16,
-          "disagreements": 1,
+          "passed_cases": 123,
+          "total_cases": 960,
+          "behavior": 20,
+          "disagreements": 2,
           "errors": {
-            "parse": 48,
-            "compile": 14,
-            "unfinished": 11
+            "parse": 74,
+            "compile": 19,
+            "unfinished": 27
           },
-          "correct": 13,
-          "failed": 115
+          "correct": 17,
+          "failed": 175
         },
         "after": {
-          "compiled": 59,
-          "types": 44,
-          "names": 35,
+          "compiled": 79,
+          "types": 62,
+          "names": 53,
           "failed_inline": 0,
-          "passed_cases": 114,
-          "total_cases": 640,
-          "behavior": 18,
-          "disagreements": 1,
+          "passed_cases": 141,
+          "total_cases": 960,
+          "behavior": 23,
+          "disagreements": 2,
           "errors": {
-            "parse": 44,
-            "compile": 14,
-            "unfinished": 11
+            "parse": 68,
+            "compile": 18,
+            "unfinished": 27
           },
-          "correct": 15,
-          "failed": 113
+          "correct": 20,
+          "failed": 172
         },
-        "edits": 4,
-        "fixed": 2,
+        "edits": 7,
+        "fixed": 3,
         "regressed": 0,
         "numbers": {
-          "requests": 32,
-          "unfinished": 2,
-          "prompt_tokens": 92828,
-          "completion_tokens": 2720,
-          "total_tokens": 95548,
-          "elapsed_ms": 129508.77,
-          "median_ms": 2965.56,
-          "p95_ms": 10935.13,
-          "tokens_per_second": 21.0,
+          "requests": 48,
+          "unfinished": 6,
+          "prompt_tokens": 136838,
+          "completion_tokens": 5164,
+          "total_tokens": 142002,
+          "elapsed_ms": 272021.64,
+          "median_ms": 4655.94,
+          "p95_ms": 14527.59,
+          "tokens_per_second": 18.98,
           "hash_literal": 0,
           "first": {
-            "compiled": 20,
-            "types": 15,
-            "names": 11,
+            "compiled": 28,
+            "types": 22,
+            "names": 18,
             "failed_inline": 0,
-            "passed_cases": 29,
-            "total_cases": 160,
-            "behavior": 5,
+            "passed_cases": 34,
+            "total_cases": 240,
+            "behavior": 6,
             "disagreements": 0,
             "errors": {
-              "parse": 9,
-              "unfinished": 2,
+              "parse": 13,
+              "unfinished": 6,
               "compile": 1
             },
-            "correct": 4,
-            "failed": 28
+            "correct": 5,
+            "failed": 43
           },
           "after": {
-            "compiled": 20,
-            "types": 15,
-            "names": 11,
+            "compiled": 28,
+            "types": 22,
+            "names": 18,
             "failed_inline": 0,
-            "passed_cases": 29,
-            "total_cases": 160,
-            "behavior": 5,
+            "passed_cases": 34,
+            "total_cases": 240,
+            "behavior": 6,
             "disagreements": 0,
             "errors": {
-              "parse": 9,
-              "unfinished": 2,
+              "parse": 13,
+              "unfinished": 6,
               "compile": 1
             },
-            "correct": 4,
-            "failed": 28
+            "correct": 5,
+            "failed": 43
           },
           "edits": 0,
           "fixed": 0,
@@ -646,70 +643,71 @@
         }
       },
       "typed": {
-        "requests": 96,
-        "unfinished": 3,
-        "prompt_tokens": 44072,
-        "completion_tokens": 6469,
-        "total_tokens": 50541,
-        "elapsed_ms": 297303.76,
-        "median_ms": 2294.415,
-        "p95_ms": 8748.83,
-        "tokens_per_second": 21.76,
+        "requests": 144,
+        "unfinished": 24,
+        "prompt_tokens": 65124,
+        "completion_tokens": 16993,
+        "total_tokens": 82117,
+        "elapsed_ms": 955390.63,
+        "median_ms": 4017.395,
+        "p95_ms": 17067.3,
+        "tokens_per_second": 17.79,
         "hash_literal": 0,
         "first": {
-          "compiled": 59,
-          "types": 52,
-          "names": 42,
+          "compiled": 70,
+          "types": 63,
+          "names": 53,
           "failed_inline": 0,
-          "passed_cases": 103,
-          "total_cases": 480,
-          "behavior": 15,
-          "disagreements": 5,
+          "passed_cases": 127,
+          "total_cases": 720,
+          "behavior": 19,
+          "disagreements": 6,
           "errors": {
-            "dialect": 34,
-            "unfinished": 3
+            "dialect": 48,
+            "unfinished": 24,
+            "compile": 2
           },
-          "correct": 14,
-          "failed": 82,
+          "correct": 18,
+          "failed": 126,
           "vs_plain": {
-            "paired": 96,
-            "baseline": 15,
-            "correct": 14,
-            "gained": 4,
-            "lost": 5
+            "paired": 144,
+            "baseline": 18,
+            "correct": 18,
+            "gained": 7,
+            "lost": 7
           }
         },
         "numbers": {
-          "requests": 32,
-          "unfinished": 1,
-          "prompt_tokens": 14812,
-          "completion_tokens": 2258,
-          "total_tokens": 17070,
-          "elapsed_ms": 107030.51,
-          "median_ms": 3271.9,
-          "p95_ms": 8748.83,
-          "tokens_per_second": 21.1,
+          "requests": 48,
+          "unfinished": 7,
+          "prompt_tokens": 21878,
+          "completion_tokens": 5296,
+          "total_tokens": 27174,
+          "elapsed_ms": 282161.33,
+          "median_ms": 4315.885,
+          "p95_ms": 14773.85,
+          "tokens_per_second": 18.77,
           "hash_literal": 0,
           "first": {
-            "compiled": 26,
-            "types": 23,
-            "names": 17,
+            "compiled": 33,
+            "types": 30,
+            "names": 24,
             "failed_inline": 0,
-            "passed_cases": 31,
-            "total_cases": 160,
-            "behavior": 5,
+            "passed_cases": 53,
+            "total_cases": 240,
+            "behavior": 9,
             "disagreements": 3,
             "errors": {
-              "dialect": 5,
-              "unfinished": 1
+              "dialect": 8,
+              "unfinished": 7
             },
-            "correct": 5,
-            "failed": 27,
+            "correct": 9,
+            "failed": 39,
             "vs_plain": {
-              "paired": 32,
-              "baseline": 6,
-              "correct": 5,
-              "gained": 1,
+              "paired": 48,
+              "baseline": 7,
+              "correct": 9,
+              "gained": 4,
               "lost": 2
             }
           }
@@ -718,6 +716,1132 @@
     }
   },
   "models": {
+    "llama1": {
+      "requests": 208,
+      "unfinished": 86,
+      "prompt_tokens": 222444,
+      "completion_tokens": 36977,
+      "total_tokens": 259421,
+      "elapsed_ms": 1599589.14,
+      "median_ms": 4771.215,
+      "p95_ms": 20671.29,
+      "tokens_per_second": 23.12,
+      "read": {
+        "plain": {
+          "requests": 32,
+          "unfinished": 2,
+          "prompt_tokens": 4318,
+          "completion_tokens": 347,
+          "total_tokens": 4665,
+          "elapsed_ms": 19461.92,
+          "median_ms": 465.555,
+          "p95_ms": 2019.01,
+          "tokens_per_second": 17.83,
+          "correct": 4,
+          "failed": 28,
+          "vs_public": {
+            "paired": 32,
+            "baseline": 1,
+            "correct": 4,
+            "gained": 4,
+            "lost": 1
+          },
+          "non_loop": {
+            "requests": 24,
+            "unfinished": 1,
+            "prompt_tokens": 3219,
+            "completion_tokens": 217,
+            "total_tokens": 3436,
+            "elapsed_ms": 13316.35,
+            "median_ms": 457.305,
+            "p95_ms": 881.66,
+            "tokens_per_second": 16.3,
+            "correct": 4,
+            "failed": 20
+          }
+        },
+        "public": {
+          "requests": 32,
+          "unfinished": 2,
+          "prompt_tokens": 88090,
+          "completion_tokens": 337,
+          "total_tokens": 88427,
+          "elapsed_ms": 48770.31,
+          "median_ms": 946.23,
+          "p95_ms": 3080.51,
+          "tokens_per_second": 6.91,
+          "correct": 1,
+          "failed": 31
+        },
+        "typed": {
+          "requests": 24,
+          "unfinished": 3,
+          "prompt_tokens": 3214,
+          "completion_tokens": 327,
+          "total_tokens": 3541,
+          "elapsed_ms": 14928.02,
+          "median_ms": 427.045,
+          "p95_ms": 1873.14,
+          "tokens_per_second": 21.91,
+          "correct": 3,
+          "failed": 21,
+          "vs_plain": {
+            "paired": 24,
+            "baseline": 4,
+            "correct": 3,
+            "gained": 0,
+            "lost": 1
+          }
+        }
+      },
+      "write": {
+        "cards": {
+          "requests": 32,
+          "unfinished": 24,
+          "prompt_tokens": 14168,
+          "completion_tokens": 10612,
+          "total_tokens": 24780,
+          "elapsed_ms": 405632.88,
+          "median_ms": 11427.21,
+          "p95_ms": 20780.79,
+          "tokens_per_second": 26.16,
+          "hash_literal": 22,
+          "first": {
+            "compiled": 0,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 24,
+              "parse": 7,
+              "compile": 1
+            },
+            "correct": 0,
+            "failed": 32,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "after": {
+            "compiled": 0,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 24,
+              "parse": 7,
+              "compile": 1
+            },
+            "correct": 0,
+            "failed": 32,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "edits": 0,
+          "fixed": 0,
+          "regressed": 0,
+          "numbers": {
+            "requests": 8,
+            "unfinished": 4,
+            "prompt_tokens": 3557,
+            "completion_tokens": 2197,
+            "total_tokens": 5754,
+            "elapsed_ms": 83007.01,
+            "median_ms": 8934.095,
+            "p95_ms": 20278.92,
+            "tokens_per_second": 26.47,
+            "hash_literal": 6,
+            "first": {
+              "compiled": 0,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "parse": 4,
+                "unfinished": 4
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "after": {
+              "compiled": 0,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "parse": 4,
+                "unfinished": 4
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "plain": {
+          "requests": 32,
+          "unfinished": 21,
+          "prompt_tokens": 14168,
+          "completion_tokens": 9709,
+          "total_tokens": 23877,
+          "elapsed_ms": 513308.87,
+          "median_ms": 18744.735,
+          "p95_ms": 23608.23,
+          "tokens_per_second": 18.91,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 1,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 21,
+              "parse": 10
+            },
+            "correct": 0,
+            "failed": 32,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "vs_cards": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "after": {
+            "compiled": 1,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 21,
+              "parse": 10
+            },
+            "correct": 0,
+            "failed": 32,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            },
+            "vs_cards": {
+              "paired": 32,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "edits": 0,
+          "fixed": 0,
+          "regressed": 0,
+          "non_loop": {
+            "requests": 24,
+            "unfinished": 13,
+            "prompt_tokens": 10598,
+            "completion_tokens": 6637,
+            "total_tokens": 17235,
+            "elapsed_ms": 354225.16,
+            "median_ms": 18305.38,
+            "p95_ms": 23608.23,
+            "tokens_per_second": 18.74,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 1,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 120,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 13,
+                "parse": 10
+              },
+              "correct": 0,
+              "failed": 24
+            },
+            "after": {
+              "compiled": 1,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 120,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 13,
+                "parse": 10
+              },
+              "correct": 0,
+              "failed": 24
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          },
+          "numbers": {
+            "requests": 8,
+            "unfinished": 5,
+            "prompt_tokens": 3557,
+            "completion_tokens": 2293,
+            "total_tokens": 5850,
+            "elapsed_ms": 120525.43,
+            "median_ms": 18848.08,
+            "p95_ms": 23608.23,
+            "tokens_per_second": 19.03,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 1,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 5,
+                "parse": 2
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              },
+              "vs_cards": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "after": {
+              "compiled": 1,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 5,
+                "parse": 2
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              },
+              "vs_cards": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              }
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "public": {
+          "requests": 32,
+          "unfinished": 16,
+          "prompt_tokens": 87960,
+          "completion_tokens": 7655,
+          "total_tokens": 95615,
+          "elapsed_ms": 336033.19,
+          "median_ms": 10716.715,
+          "p95_ms": 19997.64,
+          "tokens_per_second": 22.78,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 0,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 16,
+              "parse": 15,
+              "compile": 1
+            },
+            "correct": 0,
+            "failed": 32
+          },
+          "after": {
+            "compiled": 1,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 160,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 16,
+              "parse": 14,
+              "compile": 1
+            },
+            "correct": 0,
+            "failed": 32
+          },
+          "edits": 1,
+          "fixed": 0,
+          "regressed": 0,
+          "numbers": {
+            "requests": 8,
+            "unfinished": 4,
+            "prompt_tokens": 22005,
+            "completion_tokens": 1989,
+            "total_tokens": 23994,
+            "elapsed_ms": 85887.65,
+            "median_ms": 10716.715,
+            "p95_ms": 20006.99,
+            "tokens_per_second": 23.16,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 0,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 4,
+                "parse": 4
+              },
+              "correct": 0,
+              "failed": 8
+            },
+            "after": {
+              "compiled": 0,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 4,
+                "parse": 4
+              },
+              "correct": 0,
+              "failed": 8
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "typed": {
+          "requests": 24,
+          "unfinished": 18,
+          "prompt_tokens": 10526,
+          "completion_tokens": 7990,
+          "total_tokens": 18516,
+          "elapsed_ms": 261453.95,
+          "median_ms": 11438.015,
+          "p95_ms": 17067.3,
+          "tokens_per_second": 30.56,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 0,
+            "types": 0,
+            "names": 0,
+            "failed_inline": 0,
+            "passed_cases": 0,
+            "total_cases": 120,
+            "behavior": 0,
+            "disagreements": 0,
+            "errors": {
+              "unfinished": 18,
+              "dialect": 6
+            },
+            "correct": 0,
+            "failed": 24,
+            "vs_plain": {
+              "paired": 24,
+              "baseline": 0,
+              "correct": 0,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          "numbers": {
+            "requests": 8,
+            "unfinished": 6,
+            "prompt_tokens": 3533,
+            "completion_tokens": 2598,
+            "total_tokens": 6131,
+            "elapsed_ms": 82383.39,
+            "median_ms": 11684.71,
+            "p95_ms": 13926.98,
+            "tokens_per_second": 31.54,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 0,
+              "types": 0,
+              "names": 0,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "unfinished": 6,
+                "dialect": 2
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_plain": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 0,
+                "gained": 0,
+                "lost": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "llama3": {
+      "requests": 208,
+      "unfinished": 7,
+      "prompt_tokens": 222444,
+      "completion_tokens": 10413,
+      "total_tokens": 232857,
+      "elapsed_ms": 1547887.97,
+      "median_ms": 3932.94,
+      "p95_ms": 26935.83,
+      "tokens_per_second": 6.73,
+      "read": {
+        "plain": {
+          "requests": 32,
+          "unfinished": 0,
+          "prompt_tokens": 4318,
+          "completion_tokens": 113,
+          "total_tokens": 4431,
+          "elapsed_ms": 37014.05,
+          "median_ms": 1162.76,
+          "p95_ms": 1527.33,
+          "tokens_per_second": 3.05,
+          "correct": 7,
+          "failed": 25,
+          "vs_public": {
+            "paired": 32,
+            "baseline": 9,
+            "correct": 7,
+            "gained": 3,
+            "lost": 5
+          },
+          "non_loop": {
+            "requests": 24,
+            "unfinished": 0,
+            "prompt_tokens": 3219,
+            "completion_tokens": 83,
+            "total_tokens": 3302,
+            "elapsed_ms": 27969.04,
+            "median_ms": 1184.525,
+            "p95_ms": 1527.33,
+            "tokens_per_second": 2.97,
+            "correct": 6,
+            "failed": 18
+          }
+        },
+        "public": {
+          "requests": 32,
+          "unfinished": 0,
+          "prompt_tokens": 88090,
+          "completion_tokens": 177,
+          "total_tokens": 88267,
+          "elapsed_ms": 119549.32,
+          "median_ms": 2288.16,
+          "p95_ms": 3527.58,
+          "tokens_per_second": 1.48,
+          "correct": 9,
+          "failed": 23
+        },
+        "typed": {
+          "requests": 24,
+          "unfinished": 0,
+          "prompt_tokens": 3214,
+          "completion_tokens": 86,
+          "total_tokens": 3300,
+          "elapsed_ms": 40418.01,
+          "median_ms": 1613.06,
+          "p95_ms": 2438.84,
+          "tokens_per_second": 2.13,
+          "correct": 6,
+          "failed": 18,
+          "vs_plain": {
+            "paired": 24,
+            "baseline": 6,
+            "correct": 6,
+            "gained": 0,
+            "lost": 0
+          }
+        }
+      },
+      "write": {
+        "cards": {
+          "requests": 32,
+          "unfinished": 3,
+          "prompt_tokens": 14168,
+          "completion_tokens": 3307,
+          "total_tokens": 17475,
+          "elapsed_ms": 288214.15,
+          "median_ms": 5836.165,
+          "p95_ms": 29555.08,
+          "tokens_per_second": 11.47,
+          "hash_literal": 16,
+          "first": {
+            "compiled": 12,
+            "types": 12,
+            "names": 12,
+            "failed_inline": 0,
+            "passed_cases": 10,
+            "total_cases": 160,
+            "behavior": 2,
+            "disagreements": 1,
+            "errors": {
+              "parse": 13,
+              "compile": 4,
+              "unfinished": 3
+            },
+            "correct": 2,
+            "failed": 30,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 4,
+              "correct": 2,
+              "gained": 1,
+              "lost": 3
+            }
+          },
+          "after": {
+            "compiled": 12,
+            "types": 12,
+            "names": 12,
+            "failed_inline": 0,
+            "passed_cases": 10,
+            "total_cases": 160,
+            "behavior": 2,
+            "disagreements": 1,
+            "errors": {
+              "parse": 13,
+              "compile": 4,
+              "unfinished": 3
+            },
+            "correct": 2,
+            "failed": 30,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 5,
+              "correct": 2,
+              "gained": 1,
+              "lost": 4
+            }
+          },
+          "edits": 0,
+          "fixed": 0,
+          "regressed": 0,
+          "numbers": {
+            "requests": 8,
+            "unfinished": 1,
+            "prompt_tokens": 3557,
+            "completion_tokens": 921,
+            "total_tokens": 4478,
+            "elapsed_ms": 75091.09,
+            "median_ms": 5910.025,
+            "p95_ms": 29555.08,
+            "tokens_per_second": 12.27,
+            "hash_literal": 3,
+            "first": {
+              "compiled": 3,
+              "types": 3,
+              "names": 3,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "parse": 1,
+                "compile": 3,
+                "unfinished": 1
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 1,
+                "correct": 0,
+                "gained": 0,
+                "lost": 1
+              }
+            },
+            "after": {
+              "compiled": 3,
+              "types": 3,
+              "names": 3,
+              "failed_inline": 0,
+              "passed_cases": 0,
+              "total_cases": 40,
+              "behavior": 0,
+              "disagreements": 0,
+              "errors": {
+                "parse": 1,
+                "compile": 3,
+                "unfinished": 1
+              },
+              "correct": 0,
+              "failed": 8,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 1,
+                "correct": 0,
+                "gained": 0,
+                "lost": 1
+              }
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "plain": {
+          "requests": 32,
+          "unfinished": 1,
+          "prompt_tokens": 14168,
+          "completion_tokens": 2082,
+          "total_tokens": 16250,
+          "elapsed_ms": 402541.75,
+          "median_ms": 5791.25,
+          "p95_ms": 49531.95,
+          "tokens_per_second": 5.17,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 15,
+            "types": 15,
+            "names": 15,
+            "failed_inline": 0,
+            "passed_cases": 20,
+            "total_cases": 160,
+            "behavior": 4,
+            "disagreements": 0,
+            "errors": {
+              "parse": 14,
+              "unfinished": 1,
+              "compile": 2
+            },
+            "correct": 4,
+            "failed": 28,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 4,
+              "correct": 4,
+              "gained": 2,
+              "lost": 2
+            },
+            "vs_cards": {
+              "paired": 32,
+              "baseline": 2,
+              "correct": 4,
+              "gained": 2,
+              "lost": 0
+            }
+          },
+          "after": {
+            "compiled": 18,
+            "types": 18,
+            "names": 18,
+            "failed_inline": 0,
+            "passed_cases": 20,
+            "total_cases": 160,
+            "behavior": 4,
+            "disagreements": 0,
+            "errors": {
+              "parse": 12,
+              "unfinished": 1,
+              "compile": 1
+            },
+            "correct": 4,
+            "failed": 28,
+            "vs_public": {
+              "paired": 32,
+              "baseline": 5,
+              "correct": 4,
+              "gained": 2,
+              "lost": 3
+            },
+            "vs_cards": {
+              "paired": 32,
+              "baseline": 2,
+              "correct": 4,
+              "gained": 2,
+              "lost": 0
+            }
+          },
+          "edits": 3,
+          "fixed": 0,
+          "regressed": 0,
+          "non_loop": {
+            "requests": 24,
+            "unfinished": 0,
+            "prompt_tokens": 10598,
+            "completion_tokens": 1123,
+            "total_tokens": 11721,
+            "elapsed_ms": 318384.89,
+            "median_ms": 5398.16,
+            "p95_ms": 49531.95,
+            "tokens_per_second": 3.53,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 13,
+              "types": 13,
+              "names": 13,
+              "failed_inline": 0,
+              "passed_cases": 15,
+              "total_cases": 120,
+              "behavior": 3,
+              "disagreements": 0,
+              "errors": {
+                "parse": 10,
+                "compile": 1
+              },
+              "correct": 3,
+              "failed": 21
+            },
+            "after": {
+              "compiled": 14,
+              "types": 14,
+              "names": 14,
+              "failed_inline": 0,
+              "passed_cases": 15,
+              "total_cases": 120,
+              "behavior": 3,
+              "disagreements": 0,
+              "errors": {
+                "parse": 9,
+                "compile": 1
+              },
+              "correct": 3,
+              "failed": 21
+            },
+            "edits": 1,
+            "fixed": 0,
+            "regressed": 0
+          },
+          "numbers": {
+            "requests": 8,
+            "unfinished": 0,
+            "prompt_tokens": 3557,
+            "completion_tokens": 378,
+            "total_tokens": 3935,
+            "elapsed_ms": 112930.31,
+            "median_ms": 6673.16,
+            "p95_ms": 58067.26,
+            "tokens_per_second": 3.35,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 8,
+              "types": 8,
+              "names": 8,
+              "failed_inline": 0,
+              "passed_cases": 5,
+              "total_cases": 40,
+              "behavior": 1,
+              "disagreements": 0,
+              "errors": {},
+              "correct": 1,
+              "failed": 7,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 1,
+                "correct": 1,
+                "gained": 1,
+                "lost": 1
+              },
+              "vs_cards": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 1,
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "after": {
+              "compiled": 8,
+              "types": 8,
+              "names": 8,
+              "failed_inline": 0,
+              "passed_cases": 5,
+              "total_cases": 40,
+              "behavior": 1,
+              "disagreements": 0,
+              "errors": {},
+              "correct": 1,
+              "failed": 7,
+              "vs_public": {
+                "paired": 8,
+                "baseline": 1,
+                "correct": 1,
+                "gained": 1,
+                "lost": 1
+              },
+              "vs_cards": {
+                "paired": 8,
+                "baseline": 0,
+                "correct": 1,
+                "gained": 1,
+                "lost": 0
+              }
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "public": {
+          "requests": 32,
+          "unfinished": 0,
+          "prompt_tokens": 87960,
+          "completion_tokens": 2114,
+          "total_tokens": 90074,
+          "elapsed_ms": 263517.77,
+          "median_ms": 7570.34,
+          "p95_ms": 15698.66,
+          "tokens_per_second": 8.02,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 17,
+            "types": 16,
+            "names": 16,
+            "failed_inline": 0,
+            "passed_cases": 22,
+            "total_cases": 160,
+            "behavior": 4,
+            "disagreements": 1,
+            "errors": {
+              "parse": 11,
+              "compile": 4
+            },
+            "correct": 4,
+            "failed": 28
+          },
+          "after": {
+            "compiled": 19,
+            "types": 18,
+            "names": 18,
+            "failed_inline": 0,
+            "passed_cases": 27,
+            "total_cases": 160,
+            "behavior": 5,
+            "disagreements": 1,
+            "errors": {
+              "parse": 10,
+              "compile": 3
+            },
+            "correct": 5,
+            "failed": 27
+          },
+          "edits": 2,
+          "fixed": 1,
+          "regressed": 0,
+          "numbers": {
+            "requests": 8,
+            "unfinished": 0,
+            "prompt_tokens": 22005,
+            "completion_tokens": 455,
+            "total_tokens": 22460,
+            "elapsed_ms": 56625.22,
+            "median_ms": 7215.975,
+            "p95_ms": 8229.47,
+            "tokens_per_second": 8.04,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 8,
+              "types": 7,
+              "names": 7,
+              "failed_inline": 0,
+              "passed_cases": 5,
+              "total_cases": 40,
+              "behavior": 1,
+              "disagreements": 0,
+              "errors": {},
+              "correct": 1,
+              "failed": 7
+            },
+            "after": {
+              "compiled": 8,
+              "types": 7,
+              "names": 7,
+              "failed_inline": 0,
+              "passed_cases": 5,
+              "total_cases": 40,
+              "behavior": 1,
+              "disagreements": 0,
+              "errors": {},
+              "correct": 1,
+              "failed": 7
+            },
+            "edits": 0,
+            "fixed": 0,
+            "regressed": 0
+          }
+        },
+        "typed": {
+          "requests": 24,
+          "unfinished": 3,
+          "prompt_tokens": 10526,
+          "completion_tokens": 2534,
+          "total_tokens": 13060,
+          "elapsed_ms": 396632.92,
+          "median_ms": 7994.195,
+          "p95_ms": 31167.52,
+          "tokens_per_second": 6.39,
+          "hash_literal": 0,
+          "first": {
+            "compiled": 11,
+            "types": 11,
+            "names": 11,
+            "failed_inline": 0,
+            "passed_cases": 24,
+            "total_cases": 120,
+            "behavior": 4,
+            "disagreements": 1,
+            "errors": {
+              "dialect": 8,
+              "compile": 2,
+              "unfinished": 3
+            },
+            "correct": 4,
+            "failed": 20,
+            "vs_plain": {
+              "paired": 24,
+              "baseline": 3,
+              "correct": 4,
+              "gained": 3,
+              "lost": 2
+            }
+          },
+          "numbers": {
+            "requests": 8,
+            "unfinished": 0,
+            "prompt_tokens": 3533,
+            "completion_tokens": 440,
+            "total_tokens": 3973,
+            "elapsed_ms": 92747.43,
+            "median_ms": 9943.96,
+            "p95_ms": 26530.89,
+            "tokens_per_second": 4.74,
+            "hash_literal": 0,
+            "first": {
+              "compiled": 7,
+              "types": 7,
+              "names": 7,
+              "failed_inline": 0,
+              "passed_cases": 22,
+              "total_cases": 40,
+              "behavior": 4,
+              "disagreements": 0,
+              "errors": {
+                "dialect": 1
+              },
+              "correct": 4,
+              "failed": 4,
+              "vs_plain": {
+                "paired": 8,
+                "baseline": 1,
+                "correct": 4,
+                "gained": 3,
+                "lost": 0
+              }
+            }
+          }
+        }
+      }
+    },
     "qwen05": {
       "requests": 208,
       "unfinished": 10,

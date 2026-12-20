@@ -1,6 +1,6 @@
 # Should Blasto look more like TypeScript?
 
-**Experiment in progress.** These are two ways of spelling the same program. Both should print 12 when a box holds four pencils and you have three boxes.
+**Six-model experiment.** These are two ways of spelling the same program. Both should print 12 when a box holds four pencils and you have three boxes.
 
 Current Blasto takes a typed input and prints the answer.
 
@@ -26,9 +26,9 @@ function main(boxes: u32) {
 
 Both spellings use Blasto’s integer types, text functions and printing rules. The translator parses a small subset with TypeScript 5.9.3 and produces ordinary Blasto. The Blasto compiler checks types. No JavaScript from a model runs. The subset accepts typed functions, helpers with a final return, local variables, conditions and simple expressions. It leaves out loops, methods on values, modules and JavaScript coercions. A rejection can mean a valid TypeScript feature lies outside this subset.
 
-## Four models so far
+## What changed across six models?
 
-**The proposed spelling helped all four models read these short programs.** Together they predicted 24 of 96 outputs with the new spelling and 15 with current Blasto. Writing stayed close at 14 complete programs versus 15. Llama 3.2 1B and 3B are still pending.
+**Four models read more programs correctly with the proposed spelling. One tied and one slipped.** Across six models, predictions improved from 25 to 33 out of 144. Both spellings produced 18 working programs. We recommend keeping the current spelling while we test more kinds of programs.
 
 Each model saw the same 24 reading tasks and 24 writing tasks without loops. Reading requires exact output, allowing one final newline. A complete program must compile, use the requested input names and types in order, pass any inline tests and produce all five expected outputs with exit status zero on both native Linux and WASI. These scores use the first reply with no compiler help.
 
@@ -38,8 +38,11 @@ Each model saw the same 24 reading tasks and 24 writing tasks without loops. Rea
 | Qwen2.5-Coder 1.5B | 8 | 11 | 12 | 12 | 7 |
 | SmolLM2 360M | 1 | 2 | 0 | 0 | 13 |
 | SmolLM2 1.7B | 2 | 6 | 2 | 1 | 8 |
+| Llama 3.2 1B | 4 | 3 | 0 | 0 | 6 |
+| Llama 3.2 3B | 6 | 6 | 3 | 4 | 8 |
+| **Total** | **25** | **33** | **18** | **18** | **48** |
 
-Pairing each model's answers by task, the proposed spelling gained 10 reading answers and lost one. It gained four working programs and lost five. The translator rejected 34 writing replies, including uses of `.length` on strings. Three more replies were unfinished. All counted as failures. The small sample, limited translator and models' familiarity with each spelling leave the syntax decision open.
+Pairing each model's answers by task, the proposed spelling gained 10 reading answers and lost two. It gained seven working programs and lost seven. The translator rejected 48 writing replies, including uses of `.length` on strings. Another 24 writing replies for that spelling were unfinished, including 18 from Llama 1B. All counted as failures. The small sample, limited translator and models' familiarity with each spelling leave the syntax decision open.
 
 ## Which Blasto guide helped?
 
@@ -51,10 +54,13 @@ This comparison includes loops, giving each model 32 questions per skill. `publi
 | Qwen2.5-Coder 1.5B | 4 | 8 | 11 → 12 | 12 → 13 | 14 → 15 |
 | SmolLM2 360M | 0 | 1 | 0 → 0 | 0 → 0 | 0 → 0 |
 | SmolLM2 1.7B | 2 | 2 | 0 → 0 | 1 → 1 | 3 → 3 |
+| Llama 3.2 1B | 1 | 4 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Llama 3.2 3B | 9 | 7 | 4 → 5 | 2 → 2 | 4 → 4 |
+| **Total** | **20** | **27** | **17 → 20** | **15 → 16** | **22 → 23** |
 
-Short reading instructions with named inputs raised correct predictions from 10 to 16 out of 128, with nine gains and three losses. Revised writing examples raised complete first attempts from 13 to 18 out of 128 compared with the earlier examples, with seven gains and two losses. Of the 62 revised attempts that compiled, 19 produced every expected output and 18 passed all checks.
+Short reading instructions with named inputs raised correct predictions from 20 to 27 out of 192, with 16 gains and nine losses. Revised writing examples raised complete first attempts from 15 to 22 out of 192 compared with the earlier examples, with nine gains and two losses. Of the 78 revised attempts that compiled, 23 produced every expected output and 22 passed all checks.
 
-The unwanted literal `" #"` appeared in 22 replies with the earlier examples and none with the revision. The revised guide also changed wording and the list of text functions, so we cannot isolate which change helped. On the eight two-line number tasks per model, Qwen 1.5B rose from four complete programs to six. The other three models solved none with either set of examples.
+The unwanted literal `" #"` appeared in 60 replies with the earlier examples and none with the revision. The revised guide also changed wording and the list of text functions, so we cannot isolate which change helped. On the eight two-line number tasks per model, Qwen 1.5B rose from four complete programs to six. Llama 3B rose from zero to one. The other four models solved none with either set of examples.
 
 ## Separate reading adapter comparison
 
@@ -68,13 +74,13 @@ Five reading and ten writing references have 1–4 lines. The other 27 reading a
 
 ## Reading the saved results
 
-[results.json](results.json) lists pending models and gives scores by model, skill and guide. Use `plain.non_loop` for comparison with `typed`. The `numbers` section covers two-line number requests. The overall usage totals include 832 base requests and 64 adapter requests. Across those 896 replies, 39 were unfinished and counted as failures. Shared CPU time and prompt caching affect the recorded speeds.
+[results.json](results.json) gives scores by model, skill and guide. Use `plain.non_loop` for comparison with `typed`. The `numbers` section covers two-line number requests. The overall usage totals include 1,248 base requests and 64 adapter requests. Of those 1,312 replies, 132 were unfinished and counted as failures. Llama 1B alone left 86 unfinished. The run used 1,394,371 input tokens and 89,065 output tokens. Median response time was 1.64 seconds and 95% took at most 16.61 seconds. Shared CPU time and prompt caching affect these times.
 
-Eleven first attempts had a native/WASI disagreement. In all 20 affected cases the printed text matched across targets, but the failed runs returned 101 on native Linux and 1 on WASI. The [broader experiment](https://github.com/blasto333/blasto/pull/117) uses different tasks. Keep its scores separate.
+Fourteen first attempts had a native/WASI disagreement. In all 26 affected cases the printed text matched across targets, but the failed runs returned 101 on native Linux and 1 on WASI. The [broader experiment](https://github.com/blasto333/blasto/pull/117) uses different tasks. Keep its scores separate.
 
 ## What we checked before generation
 
-Three authors supplied 32 reading questions and 32 writing requests. One reading loop matched an existing training example after masking literals and identifiers, so we replaced it before freezing prompts. None of the 64 final references matched a masked source from the [508-program training pool](https://github.com/blasto333/blasto/pull/115). Similar algorithms are still possible. Keep these files out of training.
+Three authors supplied 32 reading questions and 32 writing requests. One reading loop matched an existing training example after masking literals and identifiers, so we replaced it before freezing prompts. None of the 64 final references matched a masked source from the [508-program training pool](https://github.com/blasto333/blasto/pull/115). A second screen against the [expanded set of 880](https://github.com/blasto333/blasto/pull/123) also found no matches. Similar algorithms are still possible. Keep these files out of training.
 
 All 192 reference cases in current Blasto and 144 cases in the TypeScript-style subset matched on native Linux and WASI. Only the 24 non-loop tasks per skill enter the direct syntax comparison. The [frozen requests](protocol.json) cover six small models plus a separate reading adapter comparison. Collection uses no hosted models.
 
