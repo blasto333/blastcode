@@ -2,6 +2,28 @@
 
 **What should the app show when all five seats are taken?** The class app says **Class full**. The teacher has only set rules for an empty room and two arrivals. The teacher might want a different message or a waiting list. Leave that choice open.
 
+## Rebuild and test a seat counter
+
+Two arrivals leave three seats. What about one arrival? A broken counter that only counts pairs would still show five seats. It passes both [saved examples](../spec/room.json). Try testing every possible guest count.
+
+From a trusted checkout with Node 24, Rust 1.88 and the WASI target installed, run the offline exercise.
+
+```sh
+cargo build --release --locked
+node ai/check-regeneration.mjs
+```
+
+The [exercise](check-regeneration.mjs) asks `blasto spec check --plan` for the class limits. A small builder gets just the interface and a [sample rule](room-build.json) that each guest takes one seat. It creates a new Blasto program in a temporary folder without reading the original code or the answers. No model or network call is needed for the exercise.
+
+| Program | Two examples in Spec | Extra checks for the sample rule |
+| --- | --- | --- |
+| Rebuilt counter | Both pass | All six counts pass |
+| Deliberately broken pair counter | Both pass | Fails at one, three and five guests |
+
+The exercise measures both programs on native and WASI builds, checks the two reports per program with the native Spec checker and rejects six guests. The extra checks use a separate table of expected results. They test an assumption. They do not approve new examples or decide [what the teacher wants at five arrivals](QUESTIONS.md).
+
+This builder understands one rule for one class. The rule file is separate from the Spec format. The checker itself never generates or runs code. [See the plan for rebuilding larger features.](../PLAN.md#rebuild-and-test-from-spec)
+
 ## Try the offline review
 
 Run from the repository root with Node 24. This source preview uses a [handwritten reply](room-reply.json). It makes no model requests, runs no app code and writes no files.

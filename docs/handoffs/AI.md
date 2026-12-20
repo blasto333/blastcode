@@ -8,6 +8,8 @@ Two people have arrived. The app says three seats left. You can already check th
 
 ### Current checkpoint
 
+On `2b600cd`, the [offline rebuild](../../ai/README.md#rebuild-and-test-a-seat-counter) uses the compiled Spec plan and a separate assumption. The builder sees no examples or old implementation. Native and WASI runs matched both saved cases even for a broken pair counter. The independent table caught counts 1, 3 and 5. No teacher decision changed. Run `node ai/check-regeneration.mjs` or the full workstream check. Next agree with Spec on a portable rule format and with Blasto on a second implementation and changed-capacity test. Keep checks independent of generation.
+
 On base `7be0dac`, the [offline evaluation](../../ai/README.md#when-should-the-assistant-stay-quiet) adds 12 synthetic tasks outside the original development set. Taking the first valid suggestion matched one. Local review showed four wanted questions and stayed quiet in all six cases that called for silence. It skipped one wanted reminder and put a full discount ahead of rounding once. The two teachers have identical inputs and different preferences. Keep the defaults until people weigh in. No model ran and no answer was approved.
 
 Node 24.22.3 passed `node ai/evaluate.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs` and `node ai/test-inspect.mjs` with the reference checker from the same base. The class, shop and catalog prompts used 463, 509 and 506 UTF-8 bytes including the final newline. A temporary local review omitted item 2 for two catalog tasks. The spec and prompt stayed unchanged. Malformed JSON, stale replies and approval fields failed separately, even after a valid reply.

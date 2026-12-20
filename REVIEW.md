@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Rebuild a seat counter and test it independently
+
+The [offline exercise](ai/README.md#rebuild-and-test-a-seat-counter) starts with the checked limits for a five-seat class and a separate assumption that each guest takes one seat. It builds a fresh Blasto program without reading the old source. The builder gets no test cases. The checker receives measured reports for native Linux and WASI. No model, service, teacher decision or Spec format change is involved.
+
+Both the rebuilt program and a deliberately broken program passed the two saved examples on both targets. A separate table for all six legal counts caught the broken program at one, three and five guests. Both programs rejected six guests with the expected message. The teacher’s question about five arrivals still needs review. The full check also rejects an unknown rule, a stale revision, changed limits and test cases passed to the builder.
+
+On base `2b600cd` the offline assistant checks, cross-project tests, 41 native-backed Spec tests, website demos and 64 guide programs passed. Chromium checked the new homepage text at five widths from 320 to 1440 pixels. The [next milestone](PLAN.md#rebuild-and-test-from-spec) is a portable rule understood by two builders. The current experiment covers one calculation and cannot regenerate a whole app.
+
 ## Blasto Vibe roadmap
 
 [Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Vibe from deploying an app. It puts Cloudflare and Docker first and treats Blasto Cloud as a possible hosted edition. Owners choose a model and permissions per project. The first proposed trial uses two local projects and saved replies to check that decisions follow a project and access stays separate.

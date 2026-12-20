@@ -1,0 +1,5 @@
+{
+  "operation": "room.seats.v1",
+  "revision": 1,
+  "rule": "one-seat-per-guest"
+}

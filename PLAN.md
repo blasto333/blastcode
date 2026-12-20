@@ -2,7 +2,7 @@
 
 **Keep the decisions that matter as the code changes.** [Our vision](GOALS.md) connects an optional assistant, a portable record of what the app should do and a fast programming language. A developer or someone vibe coding their first app should be able to hand a project to a different model, change the implementation and check the same promises.
 
-The next test of that vision is a complete change. Start with a missing decision, get an explicit answer from the owner, and check the resulting rule against two implementations. Show a failing change and a proposed repair on a copy. Require a separate review before changing the rule or shipping the code.
+**[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Make the intended behavior precise enough that someone can build the software again without the old code. Start with one rule and work toward whole applications. Require a separate review before changing a rule or shipping new code.
 
 **Language decision.** One Rust parser accepts one language in `.blasto` files. The earlier grammar is gone. There is no fallback parser, compatibility flag or optional TypeScript frontend. When adding a feature, start with how a TypeScript developer would write it. Keep Blasto’s precise integers, checked operations and explicit handling of missing values. The parser generates safe Rust and Rust builds native code or WebAssembly. Compiling a Blasto program requires no Node.js installation. We never execute model-generated JavaScript.
 
@@ -30,6 +30,19 @@ node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-re
 ```
 
 Expect a list with one question and no answer. In a local copy of the review file, add `{"guests": 5}` to `deferred`. Repeat with that copy and expect `[]`. The approved examples stay unchanged.
+
+### Rebuild and test from Spec
+
+**Goal.** A versioned, language-independent spec describes the inputs, allowed values, results, errors and changes to saved data. Include permissions and side effects where they matter. Separate required behavior from examples, open questions and implementation choices. A partial spec should identify exactly what it covers.
+
+1. **Define.** Ask the owner to settle missing or conflicting rules before generating the affected behavior. Preserve the previous approved revision. A working app can supply observations, never approval.
+2. **Build.** Give a builder the approved rules and interfaces. Start in an empty directory. A compiler can translate supported rules directly. An optional AI or developer could implement the rest. Report unsupported rules and leave the corresponding work incomplete.
+3. **Test independently.** Derive checks from the rules before inspecting the new implementation. Reserve separate examples, boundaries, failure cases and sequences of actions. Keep their expected results, the checking tools and the approved spec outside the builder’s control. Run freshly built code in isolation. Record the build, revision, target, actual inputs and outputs.
+4. **Compare.** Test each implementation against the approved behavior, even when both agree. Report failures, skipped checks and undecided cases separately. Reject changes that rewrite the tests to make a build pass. Review the result before replacing anything.
+
+**First evidence.** The [class experiment](ai/README.md#rebuild-and-test-a-seat-counter) combines a checked interface with one separate sample rule. Two saved examples miss a broken counter. Six independent checks catch it. This tests one small calculation. The rule is experimental and the current Spec file alone cannot generate the app.
+
+**Next milestone.** Define a portable rule format with Spec. Regenerate the same calculation in two languages without reading either implementation. Change the capacity in a separate trial revision, rebuild both and reject stale results. Then try a complete check-in and Undo sequence. Keep deployment, data migration and changes to approved behavior separate.
 
 ### From a question to a decision
 
