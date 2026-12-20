@@ -249,7 +249,7 @@ Both forms of `find` also work on a list you write directly or get from another 
 
 You can also guard a position or a character at the end of a chain, as in `if (const initial = name.trim().charAt(0))`. The `else` handles only the last lookup. In `names[0].charAt(0)`, a missing name still stops the program. If the list can be empty, check `names[0]` separately first.
 
-`some`, `every` and `find` work on lists of integers, strings, booleans or records. As with `filter`, give the arrow one item name and a check that returns a boolean.
+`some`, `every` and `find` work on lists of integers, strings, booleans or records. As with `filter`, use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean.
 
 ### Fixed lists
 
@@ -289,6 +289,41 @@ function main(): void {
 - Blasto passes a read-only view. The call does not copy the whole list. After the call, the original owner can still add, change or remove items in a growable list.
 - You can pass a list of strings, booleans or records. Write tests directly in the file. Automatic expression repair skips files with list parameters.
 - A helper can read a list internally even when your program starts in `main`, a web route or a JavaScript call. Those entry points still take individual values.
+
+### Reuse a helper on a list
+
+Print `Jo, Lee` on a guest list. [This example](https://github.com/blasto333/blasto/blob/main/examples/guest-names.blasto) trims extra spaces and skips a blank entry. Passing a helper by name is a **source preview after 0.5.0**.
+
+```blasto
+/// Remove spaces around a guest's name.
+function cleanName(name: string): string {
+    return name.trim();
+}
+
+/// Skip blank entries.
+function hasName(name: string): boolean {
+    return name !== "";
+}
+
+test(cleanName(" Jo ") === "Jo");
+test(hasName("") === false);
+
+function main(): void {
+    const guests = [" Jo ", "  ", "Lee"];
+    const names = guests.map(cleanName).filter(hasName);
+    console.log(names.join(", "));
+}
+```
+
+```output
+Jo, Lee
+```
+
+Write `.map(cleanName)` without calling `cleanName` yourself. Blasto calls it once per item. Then `.filter(hasName)` keeps each name for which `hasName` returns `true`. You can test each helper on its own.
+
+For a total, use a [namespaced helper](https://blasto.dev/docs/#group-helpers-with-namespaces) such as `function cart.add(total: u32, price: u32): u32 { return total + price; }`. With `prices.reduce(cart.add, 0)`, Blasto starts at zero and passes the running total first, then the next price. The helper returns the same type as the starting value.
+
+Blasto looks up the helper at compile time. Use a function defined in this file and keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
 
 ### Include the last number
 
@@ -1215,7 +1250,7 @@ side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
 fallback = lookup "??" compare
-lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "find" "(" arrow [ "," ] ")")
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "find" "(" callback [ "," ] ")")
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
 other   = "!==" | "<=" | ">=" | "<" | ">"
@@ -1224,10 +1259,12 @@ product = atom { ("*" | "/" | "%") atom }
 atom    = ("-" | "!") atom | chain
 chain   = primary { "[" expr "]" | "." member }
 member  = name | ordinary_method args | "toString" "(" ")"
-        | ("map" | "filter" | "some" | "every") "(" arrow [ "," ] ")"
-        | "reduce" "(" "(" arrow_item "," arrow_item ")" "=>" arrow_body "," expr [ "," ] ")"
+        | ("map" | "filter" | "some" | "every") "(" callback [ "," ] ")"
+        | "reduce" "(" reducer "," expr [ "," ] ")"
 ordinary_method = ? method name other than toString or an array callback method ?
 args    = "(" [ expr { "," expr } [ "," ] ] ")"
+callback = helper_name | arrow
+reducer = helper_name | "(" arrow_item "," arrow_item ")" "=>" arrow_body
 arrow   = (name | "(" arrow_item ")") "=>" arrow_body
 arrow_item = name [ ":" item ]
 arrow_body = expr | "{" "return" expr [ ";" ] "}"

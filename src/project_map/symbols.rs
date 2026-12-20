@@ -152,6 +152,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn named_helpers_lead_to_routes_and_tests_through_array_methods() {
+        let symbols = parse(concat!(
+            "function shop.open(seats: u32): boolean { return seats > 0; }\n",
+            "function available(): boolean { return [0, 2].some(shop.open); }\n",
+            "@GET(\"/seats\") function seats(): string { return available() ? \"Open\" : \"Full\"; }\n",
+            "test(available() === true);\n",
+            "test([0].every(shop.open) === false);\n",
+            "function main(): void {}",
+        ))
+        .unwrap();
+        assert_eq!(
+            symbols.related("shop.open"),
+            json!({"calls": [], "callers": ["available", "seats"], "tests": [4, 5], "routes": ["/seats"]})
+        );
+    }
+
+    #[test]
     fn follows_local_calls_through_cycles_and_test_ranges() {
         let symbols = parse(concat!(
             "function cart.total(n:u32):u32 { return next(n) + next(n); }\n",

@@ -445,17 +445,13 @@ impl<'a> Parser<'a> {
             return Ok(template.rust);
         }
         if builtin.is_none() {
-            self.helper_refs
-                .push((name.to_owned(), self.source.len() - start.len()));
+            self.note_helper(name, self.source.len() - start.len());
         }
-        if self.mode == Mode::Documentation && builtin.is_none() {
-            self.calls.push(name.to_owned());
-        }
-        let record_inputs = self.record_inputs.and_then(|all| all.get(name));
+        let signature = self.signatures.and_then(|all| all.get(name));
         let mut args = Vec::new();
         if !self.take(")") {
             loop {
-                let borrow = record_inputs.and_then(|inputs| inputs.get(args.len())) == Some(&true);
+                let borrow = signature.and_then(|sig| sig.borrow.get(args.len())) == Some(&true);
                 args.push(if borrow {
                     self.record_argument(depth + 1)?
                 } else {
@@ -569,16 +565,107 @@ impl<'a> Parser<'a> {
         ))
     }
 
+    fn note_helper(&mut self, name: &str, offset: usize) {
+        self.helper_refs.push((name.to_owned(), offset));
+        if self.mode == Mode::Documentation {
+            self.calls.push(name.to_owned());
+        }
+    }
+
+    // A callback name is a static call to a declared helper. Never resolve a
+    // local value or a method on an object as a function.
+    fn named_callback(&mut self, method: &str, arity: usize) -> Parsed<String> {
+        let start = self.rest;
+        let offset = self.offset();
+        let prefix = self.name()?;
+        if self.bindings.contains(&prefix) {
+            self.rest = start;
+            return self.error(format!(
+                "`{prefix}` is a local value here. Use a distinct helper name or an arrow"
+            ));
+        }
+        let name = if self.rest.starts_with('.') {
+            if crate::builtins::is_namespace(prefix) {
+                self.rest = start;
+                return self.error(
+                    "wrap a library function in an arrow, as in `numbers.map(n => Math.abs(n))`",
+                );
+            }
+            self.qualified_helper(prefix)?
+        } else {
+            prefix
+        };
+        if !self.rest.starts_with([',', ')']) {
+            self.rest = start;
+            return self.error(format!(
+                "pass `{name}` to `{method}` without calling it, or use an arrow"
+            ));
+        }
+        self.note_helper(name, offset);
+        let Some(helpers) = self.signatures else {
+            // Array callbacks always request the second pass. By then later
+            // declarations are known, including which arguments to borrow.
+            return Ok(rust_helper(name));
+        };
+        let Some(sig) = helpers.get(name) else {
+            self.rest = start;
+            return self.error(format!(
+                "unknown function `{name}`. Define it in this file or pass an arrow to `{method}`"
+            ));
+        };
+        if sig.borrow.len() != arity {
+            self.rest = start;
+            let expected = if arity == 2 {
+                "two parameters (total, item)"
+            } else {
+                "one parameter (item)"
+            };
+            return self.error(format!(
+                "`{method}` needs a helper with {expected}. Check `{name}`"
+            ));
+        }
+        if sig.takes_list {
+            self.rest = start;
+            return self.error(format!(
+                "`{name}` takes a list. Choose a helper that handles one item at a time for `{method}`"
+            ));
+        }
+        if matches!(method, "filter" | "some" | "every" | "find") && !sig.returns_boolean {
+            self.rest = start;
+            return self.error(format!(
+                "`{method}` needs a helper that returns boolean. Check `{name}`"
+            ));
+        }
+        let helper = rust_helper(name);
+        if !sig.borrow.contains(&true) {
+            return Ok(helper);
+        }
+        let params = &["blasto_arg0", "blasto_arg1"][..arity];
+        let args = params
+            .iter()
+            .zip(&sig.borrow)
+            .map(|(arg, borrow)| {
+                if *borrow {
+                    format!("&{arg}")
+                } else {
+                    arg.to_string()
+                }
+            })
+            .collect::<Vec<_>>();
+        Ok(format!(
+            "|{}| {helper}({})",
+            params.join(", "),
+            args.join(", ")
+        ))
+    }
+
     // Arrow bodies are ordinary checked expressions. The only generated closure
     // identifiers are prefixed, validated parameter names. A callback cannot
     // mutate a captured value, start a statement or run code supplied as data.
-    fn array_callback(&mut self, receiver: String, method: &str, depth: usize) -> Parsed<String> {
-        self.needs_text = true;
-        self.template_loops = true;
+    fn arrow_callback(&mut self, arity: usize, depth: usize) -> Parsed<String> {
         let parens = self.take("(");
         let mut names = Vec::new();
         let mut params = Vec::new();
-        let arity = if method == "reduce" { 2 } else { 1 };
         if !parens && arity == 2 {
             return self.error("use `items.reduce((sum, item) => sum + item, 0)`");
         }
@@ -614,7 +701,19 @@ impl<'a> Parser<'a> {
             self.expression(depth)?
         };
         self.bindings.truncate(outer);
-        let callback = format!("|{}| {body}", params.join(", "));
+        Ok(format!("|{}| {body}", params.join(", ")))
+    }
+
+    fn array_callback(&mut self, receiver: String, method: &str, depth: usize) -> Parsed<String> {
+        self.needs_text = true;
+        self.template_loops = true;
+        let arity = if method == "reduce" { 2 } else { 1 };
+        let mut probe = self.look_ahead();
+        let callback = if probe.ident().is_ok() && !probe.rest.starts_with("=>") {
+            self.named_callback(method, arity)?
+        } else {
+            self.arrow_callback(arity, depth)?
+        };
         // Charge the same budget used by for...of. Build bounded outputs via
         // BlastoList, and pass shared slices to subsequent operations.
         let items = format!("blasto_items({receiver})");
@@ -928,6 +1027,9 @@ function separator(): string { return ","; }"#;
             "name.charAt(0)",
             "items[0] ?? 0",
             "items.map(x => x)",
+            "items.map(double)",
+            "items.filter(shop.ready)",
+            "items.reduce(add, 0)",
             "items.some(x => x)",
             "items.every(x => x)",
             "items.find(x => x) ?? false",

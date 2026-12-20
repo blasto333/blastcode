@@ -1,0 +1,18 @@
+/// Remove spaces around a guest's name.
+function cleanName(name: string): string {
+    return name.trim();
+}
+
+/// Skip blank entries.
+function hasName(name: string): boolean {
+    return name !== "";
+}
+
+test(cleanName(" Jo ") === "Jo");
+test(hasName("") === false);
+
+function main(): void {
+    const guests = [" Jo ", "  ", "Lee"];
+    const names = guests.map(cleanName).filter(hasName);
+    console.log(names.join(", "));
+}

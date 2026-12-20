@@ -371,6 +371,45 @@
       ],
       "stdout": "7\n8\nInvalid seat\n",
       "tests": 0
+    },
+    {
+      "name": "guest-names",
+      "source": [
+        "/// Remove spaces around a guest's name.",
+        "function cleanName(name: string): string {",
+        "    return name.trim();",
+        "}",
+        "",
+        "/// Skip blank entries.",
+        "function hasName(name: string): boolean {",
+        "    return name !== \"\";",
+        "}",
+        "",
+        "test(cleanName(\" Jo \") === \"Jo\");",
+        "test(hasName(\"\") === false);",
+        "",
+        "function main(): void {",
+        "    const guests = [\" Jo \", \"  \", \"Lee\"];",
+        "    const names = guests.map(cleanName).filter(hasName);",
+        "    console.log(names.join(\", \"));",
+        "}"
+      ],
+      "stdout": "Jo, Lee\n",
+      "tests": 2
+    },
+    {
+      "name": "reduce-with-namespace",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 3, 2];",
+        "    console.log(prices.reduce(cart.add, 0));",
+        "    const free = prices.filter(price => price === 0);",
+        "    console.log(free.reduce(cart.add, 5));",
+        "}",
+        "function cart.add(total: u32, price: u32): u32 { return total + price; }"
+      ],
+      "stdout": "9\n5\n",
+      "tests": 0
     }
   ],
   "reject": [
@@ -704,6 +743,50 @@
       ],
       "line": 2,
       "code": "parse"
+    },
+    {
+      "name": "reject-shadowed-callback",
+      "source": [
+        "function double(n: u32): u32 { return n * 2; }",
+        "function main(): void {",
+        "    const double = 2;",
+        "    const counts = [1, 2].map(double);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
+      "name": "reject-builtin-callback",
+      "source": [
+        "function main(): void {",
+        "    const numbers: i64[] = [-2, 1];",
+        "    const sizes = numbers.map(Math.abs);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-invoked-callback",
+      "source": [
+        "function ready(n: u32): boolean { return n > 0; }",
+        "function main(): void {",
+        "    const orders = [1, 2].filter(ready(1));",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-anonymous-function-callback",
+      "source": [
+        "function main(): void {",
+        "    const counts = [1, 2].map(function (n: u32): u32 { return n * 2; });",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
     }
   ]
 }
