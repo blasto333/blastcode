@@ -25,7 +25,7 @@ Open [the local class](http://127.0.0.1:8040/). Stop the server with Ctrl+C. Pyt
 
 Both builds use the same page body and button code. [browser.mjs](browser.mjs) loads the styles, scripts and WebAssembly from separate files. [offline.mjs](offline.mjs) puts them all in one HTML file.
 
-The calculation also has a server route. The browser compiler rejects server routes, so [build.mjs](build.mjs) removes just the known `@GET` line in a temporary copy and exports only `remaining`. It stops if that line changes. Keep this example limited to the public calculation. A browser bundle can be inspected by anyone who downloads it.
+In this source preview, [build.mjs](build.mjs) passes the same `room.blasto` file to the compiler with `--emit=browser --function remaining --public-get`. The browser checks the five-guest limit from `@GET` before calling `remaining`. The Worker uses the same limit. Keep the entire calculation public and self-contained. Anyone who downloads the page can inspect its WebAssembly.
 
 ## Try the calculation from a terminal
 

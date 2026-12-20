@@ -146,6 +146,17 @@ pub fn translate_browser(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Browser)
 }
 
+/// The index comes from a checked documentation pass over the same source.
+pub fn translate_public_get(source: &str, index: usize) -> Result<Translation, Diagnostic> {
+    let mut code = program(source, Mode::PublicGet(index))?;
+    // Keep the selected signature and bound, never the HTTP dispatch table.
+    let public = code.declarations.swap_remove(index);
+    code.declarations.clear();
+    code.declarations.push(public);
+    code.routes.clear();
+    Ok(code)
+}
+
 pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Server)
 }
@@ -268,6 +279,7 @@ enum Mode {
     Tests { coverage: bool },
     Documentation,
     Browser,
+    PublicGet(usize),
     Server,
     Replacement,
 }
@@ -379,7 +391,23 @@ fn generate_with_text(
             let start = parser.offset();
             let index = output.functions.len();
             parser.collect_edits = mode == Mode::Edits;
+            let bytes = output.rust.len();
+            let lines = output.lines.len();
+            let declaration = output.declarations.len();
+            let calls = parser.helper_refs.len();
             parser.function(&mut output, replacement)?;
+            if let Mode::PublicGet(selected) = mode {
+                if declaration != selected {
+                    // Drop whole declarations before rustc, even in debug builds.
+                    output.rust.truncate(bytes);
+                    output.lines.truncate(lines);
+                } else if let Some((callee, offset)) = parser.helper_refs.get(calls) {
+                    parser.rest = &source[*offset..];
+                    return parser.error(format!(
+                        "a public GET calculation cannot call `{callee}`. Use a self-contained function"
+                    ));
+                }
+            }
             parser.collect_edits = false;
             if doc_tests {
                 let comments = parser.doc_lines(start, line);
@@ -506,6 +534,9 @@ fn generate_with_text(
             1,
             &format!("static BLASTO_CALLS: [std::sync::atomic::AtomicU64; {n}] = [const {{ std::sync::atomic::AtomicU64::new(0) }}; {n}];"),
         );
+    }
+    if matches!(mode, Mode::PublicGet(_)) {
+        comparisons.clear();
     }
     if run_tests || !comparisons.is_empty() {
         if run_tests {
@@ -1055,7 +1086,11 @@ impl<'a> Parser<'a> {
         {
             return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
         }
-        let documentation = matches!(self.mode, Mode::Documentation | Mode::Browser).then(|| {
+        let describe = matches!(
+            self.mode,
+            Mode::Documentation | Mode::Browser | Mode::PublicGet(_)
+        );
+        let documentation = describe.then(|| {
             let comments = self.doc_lines(self.offset(), self.line());
             let examples = comments
                 .iter()

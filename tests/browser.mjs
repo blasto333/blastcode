@@ -24,10 +24,10 @@ function run(args, expected = 0) {
 
 const flags = name => ['--emit=browser', '--function', name]
 let number = 0
-async function build(name, code) {
+async function build(name, code, options = []) {
   const dir = join(cwd, 'bundle ' + number++)
   writeFileSync(file, code)
-  run(['build', file, ...flags(name), '--release', '-o', dir])
+  run(['build', file, ...flags(name), ...options, '--release', '-o', dir])
   assert.deepEqual(readdirSync(dir).sort(), ['blasto.mjs', 'program.wasm'])
   const js = join(dir, 'blasto.mjs')
   const bytes = readFileSync(join(dir, 'program.wasm'))
@@ -160,8 +160,28 @@ function main(): void { console.log(fail(0)); }`)
   const grouped = source.replaceAll('extra(', 'guest.extra(')
   const wrapper = await build('seating', grouped)
   assert.equal(wrapper.api.seating(2), 3)
+  // A constant result makes the bound test independent of arithmetic overflow.
+  const shared = `function privateValue(): string { return "shop-example-private"; }
+@GET("/staff") function staff(): string { return privateValue(); }
+@GET("/value", "value", guests <= 5)
+function value(guests: u32): u32 { return 7; }
+test(privateValue() === "shop-example-test");
+function main(): void { console.log("shop-example-main"); }`
+  const { api: publicApi } = await build('value', shared, ['--public-get'])
+  assert.equal(readFileSync(file, 'utf8'), shared)
+  assert.equal(publicApi.value(5), 7)
+  assert.throws(() => publicApi.value(6))
+  assert.throws(() => publicApi.value())
+  assert.equal(publicApi.value(0), 7)
+
   const rejected = join(cwd, 'rejected')
   for (const [code, options] of [
+    [shared, flags('value')],
+    [shared, [...flags('privateValue'), '--public-get']],
+    [shared, [...flags('staff'), '--public-get']],
+    [shared, ['--public-get']],
+    [shared.replace('return 7;', 'return false;'), [...flags('value'), '--public-get']],
+    [shared.replace('console.log("shop-example-main");', 'console.log(value(false));'), [...flags('value'), '--public-get']],
     [grouped, flags('guest.extra')],
     [source, ['--emit=browser']], [source, ['--function', 'seating']],
     [source, [...flags('seating'), '--function', 'extra']],

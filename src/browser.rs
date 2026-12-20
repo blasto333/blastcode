@@ -9,6 +9,19 @@ use std::path::PathBuf;
 const ADAPTER: &str = include_str!("browser.mjs.template");
 const SECTION: &str = "blasto.browser.v1";
 
+pub fn public_get_index(code: &Translation, name: &str) -> Result<usize, Failure> {
+    if !code.records.is_empty() {
+        return Err(Failure::new(
+            "browser",
+            "keep interfaces out of a --public-get file",
+        ));
+    }
+    code.declarations
+        .iter()
+        .position(|item| item.name == name && item.pure && item.route.is_some())
+        .ok_or_else(|| Failure::new("browser", "--public-get requires an @GET function"))
+}
+
 fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
     if !code.routes.is_empty() {
         return Err(Failure::new(
@@ -74,6 +87,13 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         body.push(format!(
             r#"let p{i} = args.next().expect("missing argument"){parse};"#
         ));
+        if let Some(route) = &helper.route {
+            if let Some((param, limit)) = &route.bound {
+                if route.params[i].0 == *param {
+                    body.push(format!("assert!(p{i} <= {limit});"));
+                }
+            }
+        }
         args.push(if ty == "string" && !code.owned_text {
             format!("p{i}.as_str()")
         } else {
@@ -143,6 +163,32 @@ pub fn compile(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_get_omits_private_code_before_linking() {
+        let source = r#"function privateValue(): string { return "private-marker"; }
+            @GET("/staff") function staff(): string { return privateValue(); }
+            @GET("/count", "left", guests <= 5)
+            function seats(guests: u32): u32 { return 5 - guests; }
+            test(privateValue() === "test-marker");
+            function main(): void { console.log("main-marker"); }"#;
+        let full = crate::frontend::translate_docs(source).unwrap();
+        assert!(public_get_index(&full, "privateValue").is_err());
+        let index = public_get_index(&full, "seats").unwrap();
+        let mut code = crate::frontend::translate_public_get(source, index).unwrap();
+        dispatch(&mut code, "seats").unwrap();
+        assert!(code.rust.contains("fn f_seats("));
+        assert!(code.rust.contains("assert!(p0 <= 5);"));
+        assert!(!code.rust.contains("-marker"));
+        assert!(!code.rust.contains("f_privateValue"));
+        assert!(!code.rust.contains("f_staff"));
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+
+        let staff = public_get_index(&full, "staff").unwrap();
+        let error = crate::frontend::translate_public_get(source, staff).unwrap_err();
+        assert_eq!(error.line, 2);
+        assert!(error.message.contains("cannot call `privateValue`"));
+    }
 
     #[test]
     fn dispatch_exposes_only_the_requested_helper() {

@@ -92,7 +92,7 @@ Usage:
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [--save-as new-file] [-- args...]
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker] [--target triple]
-  blasto build [file] --emit=browser --function name [--release] [-o directory]
+  blasto build [file] --emit=browser --function name [--public-get] [--release] [-o directory]
     Call one pure helper from JavaScript with blasto.mjs and program.wasm.
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
@@ -180,6 +180,7 @@ struct Options {
     builtins: bool,
     emit: Emit,
     function: Option<String>,
+    public_get: bool,
     reply: Option<PathBuf>,
     request: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
@@ -373,6 +374,7 @@ impl Options {
                             .into(),
                     );
                 }
+                ("build", "--public-get") if !opt.public_get => opt.public_get = true,
                 ("build", "--emit=browser") => opt.emit = Emit::Browser,
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
                 ("build", "--emit=cgi") => opt.emit = Emit::Cgi,
@@ -550,6 +552,9 @@ impl Options {
         }
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
+        }
+        if opt.public_get && !matches!(opt.emit, Emit::Browser) {
+            return Err("use --public-get only with --emit=browser".into());
         }
         if command == "build" && matches!(opt.emit, Emit::Browser) != opt.function.is_some() {
             return Err("use --emit=browser and --function <name> together".into());
@@ -862,6 +867,13 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let source = fs::read_to_string(&opt.source)?;
     let mut code = if command == "doc" {
         frontend::translate_docs(&source)?
+    } else if opt.public_get {
+        // Check the complete file, including main and tests, before pruning it.
+        let full = frontend::translate_docs(&source)?;
+        let name = opt.function.as_deref().expect("browser function");
+        let selected = browser::public_get_index(&full, name)?;
+        compile(&Scratch::new(&env::temp_dir())?, &full, opt, true)?;
+        frontend::translate_public_get(&source, selected)?
     } else if matches!(opt.emit, Emit::Browser) {
         frontend::translate_browser(&source)?
     } else if matches!(opt.emit, Emit::Worker | Emit::Cgi) {
