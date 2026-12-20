@@ -131,6 +131,15 @@ impl<'a> Parser<'a> {
         let start = unit.start + unit.imports.last().map_or(0, |import| import.end);
         self.rest = &self.source[start..];
         self.unit = Some(unit);
+        // Resolve once per file. Hidden shapes must not affect inference
+        // or appear in suggestions for an unrelated object literal.
+        let last_line = self.newlines.partition_point(|&n| n < unit.end) + 1;
+        self.visible_records.clear();
+        self.visible_records
+            .extend(self.record_types.iter().filter(|r| {
+                (unit.line..=last_line).contains(&r.line)
+                    || (r.exported && unit.imports.iter().any(|i| i.names.contains(&r.name)))
+            }));
         self.skip();
     }
 

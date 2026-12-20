@@ -348,3 +348,20 @@ fn bad_import_names_point_to_the_name_inside_a_multiline_list() {
         .contains("does not export `hidden`"));
     assert!(error["docs"].as_str().unwrap().ends_with("#missing-import"));
 }
+
+#[test]
+fn object_errors_do_not_suggest_a_private_library_shape() {
+    let project = Project::new();
+    project.write(
+        "prices.blasto",
+        "interface Product { wholesale: u32; } export function one(): u32 { return 1; }",
+    );
+    let entry = r#"import { one } from "./prices.blasto";
+function main(): void { const item = { amount: 12 }; console.log(one()); }"#;
+    let error = project.reject(entry);
+    assert!(!error.to_string().contains("Product"), "{error}");
+    assert!(!error.to_string().contains("wholesale"), "{error}");
+    let typed = project.reject(&entry.replace("item =", "item: Product ="));
+    assert!(!typed.to_string().contains("wholesale"), "{typed}");
+    assert!(typed["docs"].as_str().unwrap().ends_with("#missing-import"));
+}

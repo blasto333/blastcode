@@ -355,6 +355,9 @@ fn generate_with_text(
     if let Some((records, inputs)) = known {
         parser.record_types = records;
         parser.signatures = Some(inputs);
+        if layout.files.is_empty() {
+            parser.visible_records.extend(records);
+        }
     }
     let mut output = Translation {
         owned_text: owned,
@@ -829,6 +832,7 @@ struct Parser<'a> {
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
+    visible_records: Vec<&'a Record>,
     owned: bool,
     needs_text: bool,
     has_addition: bool,
@@ -883,6 +887,7 @@ impl<'a> Parser<'a> {
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,
+            visible_records: Vec::new(),
             owned: false,
             needs_text: false,
             has_addition: false,

@@ -326,23 +326,24 @@ impl Parser<'_> {
             self.expect("}")?;
             return Ok(String::new());
         }
-        let records = self.record_types;
+        let records = self.visible_records.as_slice();
         let record = if let Some(name) = expected {
-            let Some(record) = records.iter().find(|r| r.name == name) else {
+            let Some(record) = records.iter().copied().find(|r| r.name == name) else {
                 self.rest = start;
+                if self.record_types.iter().any(|r| r.name == name) {
+                    return self.error_with_hint(
+                        format!("interface `{name}` is not in scope in this file"),
+                        Hint::MissingImport,
+                    );
+                }
                 return self.error(format!("expected `{name}`, found an object"));
             };
             record
         } else if let [only] = records {
-            only
+            *only
         } else {
-            // Two files may use identical shapes under different names.
-            // Only local and explicitly imported interfaces can participate.
-            let mut matches = records.iter().filter(|r| {
-                self.unit.is_none_or(|unit| {
-                    (r.line >= unit.line && (r.line == 1 || self.newlines[r.line - 2] < unit.end))
-                        || unit.imports.iter().any(|i| i.names.contains(&r.name))
-                }) && r.fields.len() == seen.len()
+            let mut matches = records.iter().copied().filter(|r| {
+                r.fields.len() == seen.len()
                     && r.fields.iter().all(|(key, _)| seen.contains(&key.as_str()))
             });
             let Some(record) = matches.next().filter(|_| matches.next().is_none()) else {
