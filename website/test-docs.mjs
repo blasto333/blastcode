@@ -152,14 +152,33 @@ try {
     assert.ok(rendered.includes(text) && read("README.md").includes(text));
   }
   const readme = read("README.md");
+  const film = rendered.match(/<figure [^>]*id="film"[\s\S]*?<\/figure>/)[0];
+  assert.ok(film.includes('src="/blasto.mp4"') && film.includes('poster="/blasto-film.jpg"'));
+  assert.ok(film.includes("32 sec") && readme.includes("32 seconds"));
+  assert.ok(film.includes('aria-describedby="film-description"'));
+  const description = film.match(/<span id="film-description" hidden>([^<]+)<\/span>/)[1];
+  assert.ok(read("GOALS.md").includes(description));
+  assert.ok(readme.includes('href="website/public/blasto.mp4"'));
+  assert.ok(readme.includes('src="docs/blasto-demo.webp"') && readme.includes("prefers-reduced-motion"));
   assert.ok(rendered.includes('href="#projects"'));
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
-  for (const name of ["Blasto AI", "Blasto Spec", "Blasto"]) {
-    assert.ok(projects.includes("<h3>" + name + "</h3>") && readme.includes(name));
-  }
+  const names = [...projects.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
+  assert.deepEqual(names, ["Blasto AI", "Blasto Spec", "Blasto"]);
+  for (const name of names) assert.ok(readme.includes(name) && description.includes(name));
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
+  assert.ok(projects.includes("Start with one rule.") && projects.includes("the whole app"));
+  assert.ok(projects.includes('href="#walkthrough"'));
+  assert.ok(projects.includes('href="#site-spec"'));
+  const siteSpec = rendered.match(/<aside id="site-spec"[\s\S]*?<\/aside>/)[0];
+  for (const path of ["", "/tree/main/website", "/tree/main/website/spec"]) {
+    assert.ok(siteSpec.includes('href="https://github.com/blasto333/blasto' + path + '"'));
+  }
+  assert.ok(asset("cloudflare/index.html").includes('href="https://github.com/blasto333/blasto/blob/main/website/spec/greeting.json"'));
+  assert.ok(readme.includes("website/spec/") && read("website/spec/README.md").includes("cart.json"));
+  assert.ok(projects.indexOf('<details id="class-example" hidden>') > projects.lastIndexOf("</h3>"));
   assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
-  assert.ok(projects.includes("After Undo, expect four."));
+  assert.ok(!projects.includes("Undo"), "The illustration has no Undo button");
+  assert.ok(read("GOALS.md").includes("After Undo there should be four seats left."));
   const snapshots = [...projects.matchAll(/<div data-action="([^"]+)"[^>]*>([\s\S]*?)<\/p>/g)];
   assert.deepEqual(snapshots.map(([, action]) => action), ["Check in two", "Check in three more", "Start over"]);
   for (const [index, guests] of [0, 2, 5].entries()) {
@@ -169,7 +188,7 @@ try {
     assert.ok(row.includes(guests + " of 5 checked in"));
     assert.ok(row.includes(guests === 5 ? "Class full" : (5 - guests) + " seats left"));
     assert.equal(row.includes("Matches"), guests !== 5);
-    assert.equal(row.includes("Counting pairs by mistake would show 4."), guests === 2);
+    assert.equal(row.includes("teacher’s rule in Blasto Spec"), guests === 2);
   }
   const proposals = JSON.parse(execFileSync(process.execPath,
     ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],

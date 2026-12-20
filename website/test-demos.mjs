@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
 import { runDemo } from "./public/runner.js";
+import { checkSiteSpec } from "./spec/check.mjs";
 
 // Adapt Node worker_threads to the browser's dedicated worker interface.
 globalThis.Worker = class extends Worker {
@@ -30,8 +31,22 @@ assert.equal(await runDemo("gate", ["Zoë Li", "4", "4"]), "Zoë Li\n");
 await assert.rejects(runDemo("gate", ["a\0b", "4", "3"]), /Invalid argument/);
 assert.deepEqual(examples.cart.args, ["5", "3"]);
 assert.equal(examples.cart.output, "15\n");
-assert.equal(await runDemo("cart", ["5", "0"]), "0\n");
-assert.equal(await runDemo("cart", ["7", "4"]), "28\n");
+const cart = [];
+for (const [id, price, quantity] of [
+  ["three", 5, 3], ["empty", 5, 0], ["free", 0, 3], ["four", 7, 4],
+]) {
+  const output = await runDemo("cart", [String(price), String(quantity)]);
+  assert.match(output, /^(0|[1-9]\d*)\n$/);
+  cart.push({ id, inputs: { price, quantity }, actual: Number(output) });
+}
+checkSiteSpec("cart", cart);
+// A correct answer for different inputs is not a match.
+const wrongInputs = structuredClone(cart);
+wrongInputs.find(row => row.id === "empty").inputs.price = 7;
+assert.throws(() => checkSiteSpec("cart", wrongInputs), /cart \/ empty/);
+const wrongPrice = structuredClone(cart);
+wrongPrice.find(row => row.id === "free").actual = 1;
+assert.throws(() => checkSiteSpec("cart", wrongPrice), /cart \/ free/);
 assert.equal(await runDemo("cart", ["65535", "65535"]), "4294836225\n");
 await assert.rejects(runDemo("unknown"), /Unknown demo/);
 

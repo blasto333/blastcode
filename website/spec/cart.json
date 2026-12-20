@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.cart.total.v1",
+  "revision": 1,
+  "purpose": "Show the total in whole dollars when a visitor runs the cart demo.",
+  "inputs": {
+    "price": { "min": 0, "max": 65535, "unit": "dollars" },
+    "quantity": { "min": 0, "max": 65535, "unit": "items" }
+  },
+  "output": { "min": 0, "max": 4294967295, "unit": "dollars" },
+  "examples": [
+    { "id": "three", "rule": "Three items at $5 each cost $15.", "inputs": { "price": 5, "quantity": 3 }, "expected": 15 },
+    { "id": "empty", "rule": "An empty cart costs nothing.", "inputs": { "price": 5, "quantity": 0 }, "expected": 0 },
+    { "id": "free", "rule": "Three free items still cost nothing.", "inputs": { "price": 0, "quantity": 3 }, "expected": 0 },
+    { "id": "four", "rule": "Four items at $7 each cost $28.", "inputs": { "price": 7, "quantity": 4 }, "expected": 28 }
+  ]
+}

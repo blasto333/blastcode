@@ -1,5 +1,15 @@
 # Blasto development review
 
+## One rule is enough to start
+
+The homepage, README and [32-second film](website/public/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
+
+The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). Keep the class illustration optional. It has no Undo button. The [full example](GOALS.md#three-projects-one-class) describes Undo. The separate five-step repair walkthrough still shows who reviews the proposed fix.
+
+The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The draft does not measure live Cloudflare availability or claim to cover the whole site.
+
+The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the AI branch. All 62 Spec and measurement tests passed. The joint guide ran 64 programs on native and WASI, including the language branch’s additions. On AI alone, 56 programs matched. Chromium checked six widths from 320 to 1440 pixels, the four cart results, keyboard controls, video playback and seeking. No deployment or package changes were made.
+
 ## Which question should the teacher see?
 
 The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview requires the exact class, shop or catalog purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review.
@@ -282,7 +292,7 @@ The immediate target is a useful language for everyday programs. Spend about 70%
 
 ## A short demo and Windows installation
 
-The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+The [earlier video](https://github.com/blasto333/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
 
 ## Try these first
 

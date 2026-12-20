@@ -6,10 +6,10 @@ const position = document.getElementById("step-count");
 let current = 0;
 
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#walkthrough") {
+  if (location.hash === "#projects" || location.hash === "#walkthrough") {
     document.querySelector("#film video").pause();
-    show(0);
   }
+  if (location.hash === "#walkthrough") show(0);
 });
 
 function show(index) {
@@ -57,4 +57,4 @@ advance.addEventListener("click", () => {
   showClass(snapshot);
 });
 showClass(0);
-tour.hidden = false;
+document.getElementById("class-example").hidden = false;

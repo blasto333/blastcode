@@ -1,5 +1,7 @@
 # Three projects, one app
 
+For a real project, start with the [draft spec for blasto.dev](../../website/spec/). It checks the cart in the browser and requests to the greeting service. [See the whole project](../../README.md) or [read the vision](../../GOALS.md). The class below is a small shared exercise.
+
 A teacher checks two people into a pottery class. The screen shows three seats left. A second tap by mistake? Tap **Undo**. Try five check-ins to fill the room. The count stays in your tab until you refresh.
 
 | Project | Its job | Initial branch and handoff |

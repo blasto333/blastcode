@@ -8,6 +8,10 @@ Two people have arrived. The app says three seats left. You can already check th
 
 ### Current checkpoint
 
+The [website spec](../../website/spec/) uses the same version 2 reporting format as Spec `6629f39`. Ran the joint checks with Blasto `1fe67ff` on main `e3b17d6` and the AI work on `ad53138`. All 62 Spec and measurement tests passed. Both targets matched four site examples each. Use `node website/test-edge.mjs` and `node website/test-demos.mjs` after building both. With Spec absent the logs explicitly identify the site-only comparison. When Spec lands remove the transitional path. For now the website draft is a review exercise. No answers are added to prompts.
+
+Keep the [vision](../../GOALS.md#how-the-three-projects-fit-together) and [film](../../website/public/blasto.mp4) aligned. The homepage introduces the assistant, the tests and the language before offering an optional check-in example. A spec may stay small. The next design question for Spec is how to group rules into features and apps while keeping open decisions and unchecked cases visible. The assistant must never assume a passing example covers a whole app.
+
 [PR #139](https://github.com/blasto333/blasto/pull/139) continues from `a2fd0ddcc0841efdae85b5187fb8f070cec0ba79` on base `33a5e4f`. Use the current PR head for this checkpoint. Keep [open decisions](../../ai/QUESTIONS.md) in the repository using synthetic examples only. No approvals or model calls.
 
 - [Inspect the class or shop](../../ai/README.md#inspect-an-existing-app) with the trusted Spec checkout. Check all reported observations and exact coverage before showing at most one question. A mismatch explains the failed example and holds the question. Bad input, stale reports or incomplete coverage give no output. Treat the entire result as local owner data.

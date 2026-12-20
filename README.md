@@ -1,4 +1,4 @@
-<p align="center"><a href="https://blasto.dev/"><img src="website/public/blasto-banner.png" alt="Blasto — Build with AI. Run fast." width="100%"></a></p>
+# <img src="website/public/mark.svg" alt="" width="34"> Blasto
 
 <p align="center">
   <strong><a href="https://blasto.dev/#examples">Try it in your browser</a></strong> ·
@@ -9,38 +9,38 @@
   <a href="#blasto-vs-rattle">Blasto vs. Rattle</a>
 </p>
 
-## Build fast apps. Spend less time fixing bugs.
+## Software that grows with you
 
-**Build a check-in app for a pottery class.** Tap **Check in one** twice and the teacher sees **3 seats left**. Tap **Undo** to correct a mistake.
+**AI is changing who can build software. What happens after the first version?**
 
-- **Blasto** runs the app. Write TypeScript-style code and compile it through safe Rust to a native app or WebAssembly. The app runs without AI.
-- **Blasto Spec** checks the result against the teacher’s examples. The class starts with five seats. Two arrivals leave three.
-- **Blasto AI** asks what the app should show when all five seats are taken. The teacher can decide later or supply a number. The assistant can [draft a specification](ai/README.md#draft-a-specification-from-decisions) from the teacher’s decisions.
+Whether you vibe coded your first app or wrote every line, you know what your users count on. Imagine handing the project to a new developer or a different AI model a year from now. They can see what you decided, why it matters, and whether their changes still work.
 
-The class app, Spec and AI are [separate source previews](docs/handoffs/README.md). [Try the assistant offline](ai/README.md) with a fixed class description and saved suggestions. It needs no student names and calls no model. [See how the three projects fit together](GOALS.md#three-projects-one-class).
-
-**Checking a change?** [Inspect the app](ai/README.md#inspect-an-existing-app) or [compare two reports](ai/README.md#explain-what-the-app-did) against the same rules. Counting pairs by mistake shows four seats left after two arrivals. The assistant explains that mismatch first. You can also [check each step](ai/README.md#check-each-step) to catch a broken Undo even if resetting the class makes the count look right again.
-
-When a test fails, you can also [ask AI for a fix](docs/language/fix.md). Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
-
-**Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
-
-**Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
+That’s [our vision](GOALS.md). **Blasto AI** asks what you mean. **Blasto Spec** turns your answers into tests. **Blasto** is the language you use to build the app. Start with one rule, cover a whole feature, or work toward a spec for the entire app. As the code changes, run those tests again to check that the app still does what you promised.
 
 <p align="center">
-  <a href="https://blasto.dev/#film">
+  <a href="website/public/blasto.mp4">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="website/public/blasto-film.jpg">
-      <img src="docs/blasto-demo.webp" width="100%" alt="Three guests take their seats. AI suggests counting the guide too. Blasto tests the change and opens a draft pull request for review.">
+      <img src="docs/blasto-demo.webp" width="100%" alt="Blasto AI asks what you mean. Blasto Spec turns answers into tests. Build a fast app in Blasto, test it as it changes and decide what ships.">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://blasto.dev/#film">▶ Watch with sound · 24 seconds</a></strong> ·
-  <a href="https://github.com/blasto333/blasto/raw/refs/heads/main/website/public/blasto.mp4">Download MP4</a> ·
-  <a href="https://blasto.dev/#walkthrough">Read the steps</a>
+  <strong><a href="website/public/blasto.mp4">▶ Watch with sound · 32 seconds</a></strong> ·
+  <a href="GOALS.md#the-film-in-words">Read the film</a> ·
+  <a href="https://blasto.dev/#walkthrough">See a repair step by step</a>
 </p>
+
+**Available today** · [Blasto 0.5.0](#get-blasto) · [Run your first file](#run-a-single-file) · [Language guide](docs/language/) · [Six small models tested](benchmarks/open-model/typescript/)
+
+Write TypeScript-style code. Blasto checks it and compiles it through safe Rust to native code or WebAssembly. Your app can run offline without a model. When a test fails, [ask AI for a fix](docs/language/fix.md). Blasto tests the change on a copy. **You decide what ships.**
+
+**In development** · Spec and the assistant are [optional source previews](docs/handoffs/README.md). [Try a saved suggestion offline](ai/README.md), [draft a rule](ai/README.md#draft-a-specification-from-decisions), or [compare two versions](ai/README.md#explain-what-the-app-did). The preview uses sample data and makes no model calls.
+
+**We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers what the cart should charge and which requests the greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
+
+**Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 
 ## Blasto vs. Rattle
 
