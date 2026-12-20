@@ -59,6 +59,30 @@ try {
   assert.throws(() => shop.seating(255)) // Valid input, but adding one overflows u8.
   assert.equal(shop.seating(2), 3)
 
+  // The selected export needs the imported record decoder and predicate.
+  // A separate public helper and the entry's other code must stay out.
+  writeFileSync(join(cwd, 'prices.blasto'), `
+export interface Price { cents: u32; }
+export function affordable(p: Price): boolean { return p.cents <= 125; }
+export function note(): string { return "unused-price-note"; }`)
+  const lookup = `import { Price, affordable } from "./prices.blasto";
+export function latest(saved: string): string {
+    if (const prices: Price[] = JSON.parse(saved)) {
+        if (const price = prices.findLast(affordable)) {
+            return price.cents.toString();
+        } else { return "missing"; }
+    } else { return "invalid"; }
+}
+function main(): void { console.log("shop-example-main"); }`
+  for (const options of [[], ['--release']]) {
+    const { api, bytes } = await build('latest', lookup, options)
+    assert.ok(!bytes.includes('unused-price-note'))
+    assert.equal(api.latest('[{"cents":100},{"cents":0},{"cents":500}]'), '0')
+    assert.equal(api.latest('[{"cents":200}]'), 'missing')
+    assert.equal(api.latest('[{}]'), 'invalid')
+    assert.equal(api.latest('[{"cents":125}]'), '125')
+  }
+
   // Resolve the file next to the generated JavaScript, even in a path with spaces.
   const sibling = pathToFileURL(join(dir, 'program.wasm'))
   for (const args of [[], ['/shop.wasm'], [sibling]]) {
