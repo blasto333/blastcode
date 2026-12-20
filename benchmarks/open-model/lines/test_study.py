@@ -16,6 +16,7 @@ import index
 import paired
 import results
 import study
+import writing
 from paired import bench
 from results import report
 from study import load
@@ -24,6 +25,12 @@ from study import load
 class Study(unittest.TestCase):
     def test_saved_trials(self):
         self.assertEqual(results.audit(HERE / "evidence"), load("results.json"))
+
+    def test_reviewed_writing(self):
+        report = writing.rebuild(HERE / "evidence/writing")
+        self.assertEqual(report, load("evidence/writing/results.json"))
+        self.assertEqual(report["0"]["header"]["after"]["vs_compact"],
+                         {"gained": ["score-slip"], "lost": ["lift-status"]})
 
     def test_reviewed_adapter_scores(self):
         evidence = HERE / "evidence"

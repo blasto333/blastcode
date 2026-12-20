@@ -73,6 +73,22 @@ On the public guide, two fewer programs compiled after training. On the four-exa
 
 [Full paired scores](evidence/paired.json) · [Replies by run](evidence/comparison/) · [Original observations](evidence/base-scores/) · [Adapter observations](evidence/adapter-scores/)
 
+## Does giving a larger model the first line help?
+
+We also asked untuned Qwen 1.5B to write the same 12 programs. The third prompt added the exact opening line for `main` to the four examples. Each number shows the first result and then the result after one reviewed compiler pass. We used both the original inputs and seed 42. Both sets produced the same counts on the same tasks.
+
+| Writing guide | Built with the right names and types | Passed all automatic checks | Complete after source review | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Public | 5 → 6 | 5 → 6 | 4 → 5 | 33,037 | 1,025 |
+| Four examples | 5 → 8 | 5 → 6 | 3 → 4 | 5,233 | 644 |
+| Four examples plus the first line | 6 → 9 | 5 → 6 | 3 → 4 | 5,460 | 647 |
+
+**The first line helped one more program compile.** It traded a working lift display for a working scoreboard after fixes. The complete count stayed at four. All three guides produced the correct age group for an audition but missed the request to write and call a helper. Only Public used a helper for pet sitting. Both loop tasks missed at least one output. One Public reply ran out of tokens and never went to the compiler.
+
+The seven suggestions made seven more programs build. Three of those met every requirement. The public guide finished one program ahead of the four examples here. Test the helper requirement on fresh questions before recommending either guide. These 12 tasks are the same ones used above, so this is a model comparison on a small sample.
+
+To repeat in **Benchmark Blasto models**, pick `qwen15`, suite `lines`, skill `write`, guide `all`, limit `all`, standard budget and one repeat. Review all writing replies and edits, then score with seeds `0` and `42` in separate runs. Review the loop and helper requirements separately. See the [saved replies](evidence/writing/answers.json), [source review](evidence/writing/review.json) and [results](evidence/writing/results.json). The [offline audit](writing.py) checks the request and review fingerprints, target outputs and scores.
+
 ## Run it in Actions
 
 After merge, use **Check Blasto reading and file choices** on `main`. Start with `controls` for the handwritten examples. Pick a single model or `local-six` for the seven settings above. Each job saves a report and the raw answers for 14 days. PRs audit the saved results and map without making model calls.
@@ -92,6 +108,7 @@ set -eu
 d=benchmarks/open-model/lines
 python3 -IB -m unittest discover -s "$d" -p 'test_*.py'
 python3 -IB "$d/results.py" "$d/evidence" | cmp - "$d/results.json"
+python3 -IB "$d/writing.py" | cmp - "$d/evidence/writing/results.json"
 python3 -IB "$d/compare_scores.py" "$d/evidence/comparison" "$d/evidence/base-scores" "$d/evidence/adapter-scores" | cmp - "$d/evidence/paired.json"
 ```
 

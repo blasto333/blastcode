@@ -8,6 +8,8 @@
 
 A [Qwen 0.5B adapter](benchmarks/open-model/lines/FIT.md) trained on 177 separate practice programs. Exact predictions rose from 1 to 4 of 24 with the public guide and 0 to 6 with the short guide. No complete writing answers passed with either guide, with or without training. Reviewing 14 compiler suggestions doubled the total that compiled from 14 to 28 of 48. Training lost two first-try builds with the public guide and gained two with the four examples. Keep the adapter optional and repeat on fresh problems.
 
+A [follow-up with untuned Qwen 1.5B](benchmarks/open-model/lines/#does-giving-a-larger-model-the-first-line-help) produced six automatic passes out of 12 with each guide after seven reviewed edits across 36 replies. Three edits fixed a task. Checking the required helper calls left five complete programs with the public guide and four with each short version. Seed 42 confirmed those results. Supplying the first line led to one more build and no net gain in complete solutions.
+
 [The recipes](benchmarks/open-model/RECIPES.md) separate test creation, manual model runs and review. We rebuilt 84 fixed inputs plus 60 each for seeds 40 and 42 on native Linux and WASI. We checked all 48 writing replies and their suggested copies on the fixed cases and seed 42. Saved reports rebuild offline. The new manual and scheduled workflows still need a run on GitHub after merge. Never use a public PR to start a model.
 
 ## Six local models and a manual benchmark

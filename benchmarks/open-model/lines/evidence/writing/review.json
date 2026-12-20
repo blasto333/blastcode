@@ -1,0 +1,22 @@
+{
+  "answers": "c5860da4f77c15f1bf3ab0fb3de599a1603933b779c6fc911ab00601d20f695e",
+  "edits": "9698fef2c620895d9882a23c00d6bc0b44909d69080c61da407b23a371fedcbd",
+  "observations": {
+    "0": "1804a5fefe2195e45a6a1bf05846c88519aa2051aecec3d4ae94e2f554c23e97",
+    "42": "40b1fa4b827cac8f6fef1520e1c944a567a26c7afe4681875066efae1348ca27"
+  },
+  "requirements": {
+    "public": {
+      "pet-sitting": true,
+      "audition-pass": false
+    },
+    "compact": {
+      "pet-sitting": false,
+      "audition-pass": false
+    },
+    "header": {
+      "pet-sitting": false,
+      "audition-pass": false
+    }
+  }
+}
