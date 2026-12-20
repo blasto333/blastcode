@@ -1,9 +1,11 @@
-// One hosted request. This process never compiles, runs or logs generated code.
+// At most four sequential requests. Never compile, run or log generated code.
 import { appendFile, readFile, readdir } from 'node:fs/promises'
+import { isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const limit = 64 * 1024
 const tokens = 4096
+const groupSize = 8
 const prompt = `Write diverse, small Blasto training examples for the supplied lessons.
 Return only JSON of the form {"programs":[{"id":"...","source":"..."}]}.
 Use each supplied id exactly once, in order. Solve its task with a complete
@@ -11,6 +13,8 @@ pure numeric helper. Copy header exactly as the first line, including {
 and put the closing } on its own line. Use LF line breaks and ASCII.
 No main, tests, comments, other functions, calls, Markdown or explanation.
 Use simple arithmetic, variables, conditions or bounded for loops as needed.
+Use separate let bindings for each step. Enclose each else value in braces.
+All tests use the input ranges in the task. Do not use while or external calls.
 u32 is nonnegative. Avoid underflow and division by zero. End let and
 assignment statements with a semicolon. End the function with the result
 expression, without return or a final semicolon. A range excludes its end.
@@ -132,17 +136,22 @@ function answer(provider, data) {
   })).text
 }
 
-async function select(count, read, list) {
-  const lessons = parse(await read(new URL('./lessons.json', import.meta.url), 'utf8'))
-  if (!Array.isArray(lessons) || !lessons.length) throw Error()
-  const generated = new Set(await list(new URL('./generated/', import.meta.url)).catch(error => {
+async function select(count, plan, read, list) {
+  // A supplied plan is the exact ordered selection. Never fall back if it is missing or invalid.
+  const planned = plan !== undefined
+  if (planned && !isAbsolute(plan)) throw Error()
+  const lessons = parse(await read(planned ? plan : new URL('./lessons.json', import.meta.url), 'utf8'))
+  if (!Array.isArray(lessons) || (planned ? lessons.length > count : !lessons.length)) throw Error()
+  const generated = new Set(planned ? [] : await list(new URL('./generated/', import.meta.url)).catch(error => {
     if (error.code === 'ENOENT') return []
     throw error
   }))
   const ids = new Set()
   const selected = []
-  for (const { id, task, header } of lessons) {
-    if (typeof id !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(id) || ids.has(id) ||
+  for (const lesson of lessons) {
+    const { id, task, header } = lesson
+    if ((planned && Object.keys(lesson).length !== 3) ||
+        typeof id !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(id) || ids.has(id) ||
         typeof task !== 'string' || !task.isWellFormed() || !task.trim() ||
         typeof header !== 'string' || !header.startsWith(`fn ${id}(`) ||
         !/^fn \w+\(\w+: u32(?:, \w+: u32)*\) -> u32 !pure \{$/.test(header)) throw Error()
@@ -152,17 +161,29 @@ async function select(count, read, list) {
   return selected
 }
 
+function prepare(lessons, provider, model, key) {
+  // Validate even the last group before paying for the first one.
+  const groups = []
+  for (let start = 0; start < lessons.length; start += groupSize) {
+    const group = lessons.slice(start, start + groupSize)
+    const { url, headers, payload } = request(provider, model, key, JSON.stringify(group))
+    const body = JSON.stringify(payload)
+    if (Buffer.byteLength(body) > limit || body.includes(key) || url.includes(key)) throw Error()
+    groups.push({ group, url, headers, body })
+  }
+  return groups
+}
+
 // Only screen the shape here. The separate review step owns correctness.
 function batch(raw, lessons, key) {
   if (typeof raw !== 'string') throw Error()
   const result = parse(raw)
   if (Object.keys(result).length !== 1 || !Array.isArray(result.programs) ||
       result.programs.length !== lessons.length) throw Error()
-  const remaining = new Map(lessons.map(item => [item.id, item.header]))
-  for (const item of result.programs) {
+  for (const [i, item] of result.programs.entries()) {
     const { id, source } = item
-    const header = remaining.get(id)
-    if (Object.keys(item).length !== 2 || !header || typeof source !== 'string' ||
+    const { header } = lessons[i]
+    if (Object.keys(item).length !== 2 || id !== lessons[i].id || typeof source !== 'string' ||
         Buffer.byteLength(source) > 2048 || !source.startsWith(header + '\n') ||
         !/\n}\n?$/.test(source)) throw Error()
     const body = source.slice(header.length, source.lastIndexOf('}'))
@@ -173,37 +194,48 @@ function batch(raw, lessons, key) {
       if (c === '}' && --depth < 0) throw Error()
     }
     if (depth !== 0) throw Error()
-    remaining.delete(id)
   }
   // Check after both layers of JSON decoding, before crossing the job boundary.
   const json = JSON.stringify(result)
-  const encoded = Buffer.from(json).toString('base64')
-  if (Buffer.byteLength(json) > 24 * 1024 || json.includes(key) || encoded.includes(key)) throw Error()
-  return 'batch=' + encoded + '\n'
+  if (Buffer.byteLength(json) > 24 * 1024 || json.includes(key) ||
+      Buffer.from(json).toString('base64').includes(key)) throw Error()
+  return result.programs
 }
 
-export async function run(env, { send = fetch, read = readFile, list = readdir, append = appendFile } = {}) {
+export async function run(env, {
+  send = fetch, read = readFile, list = readdir, append = appendFile, warn = console.warn
+} = {}) {
   let diagnostic = 'Invalid teacher configuration or lessons.'
   try {
     const { PROVIDER: provider, MODEL: model, COUNT: count, TEACHER_KEY: key, GITHUB_OUTPUT: output } = env
-    if (!['1', '4', '8'].includes(count) || !output || !model || model.length > 128 ||
+    if (!['1', '4', '8', '16', '32'].includes(count)) throw Error()
+    const lessons = await select(Number(count), env.LESSON_PLAN, read, list)
+    if (!lessons.length) return
+    if (!output || !model || model.length > 128 ||
         !/^[A-Za-z0-9][\w-]*(?:\.[\w-]+)*$/.test(model) || !key || !/^[\w.-]{1,1024}$/.test(key)) throw Error()
-    const lessons = await select(Number(count), read, list)
-    if (!lessons.length) {
-      diagnostic = 'All lessons already have generated candidates.'
-      throw Error()
-    }
-    const { url, headers, payload } = request(provider, model, key, JSON.stringify(lessons))
-    const body = JSON.stringify(payload)
-    if (Buffer.byteLength(body) > limit || body.includes(key) || url.includes(key)) throw Error()
+    const groups = prepare(lessons, provider, model, key)
     diagnostic = 'Teacher request failed or returned an invalid or incomplete response.'
-    const response = await send(url, {
-      method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(60000),
-      headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity', ...headers }, body
-    })
-    const line = batch(answer(provider, await readReply(response)), lessons, key)
+    let programs = [], encoded
+    for (const { group, url, headers, body } of groups) {
+      try {
+        const response = await send(url, {
+          method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(60000),
+          headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity', ...headers }, body
+        })
+        const next = programs.concat(batch(answer(provider, await readReply(response)), group, key))
+        // Keep each accepted prefix safe for a single environment variable.
+        const value = Buffer.from(JSON.stringify({ programs: next })).toString('base64')
+        if (value.length > 110_000 || value.includes(key)) throw Error()
+        programs = next
+        encoded = value
+      } catch {
+        if (!programs.length) throw Error()
+        warn(`::warning::Partial teacher batch. Kept ${programs.length} of ${lessons.length} programs. Stopped without retrying.`)
+        break
+      }
+    }
     diagnostic = 'Could not write the teacher batch.'
-    await append(output, line)
+    await append(output, 'batch=' + encoded + '\n')
   } catch {
     throw Error(diagnostic)
   }

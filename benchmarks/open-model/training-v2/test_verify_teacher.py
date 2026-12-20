@@ -44,6 +44,7 @@ class VerifyTeacher(unittest.TestCase):
         self.output = root / "output"
         self.enterContext(patch.dict(os.environ, {
             "BATCH": encoded({"programs": [PENCILS]}), "GITHUB_OUTPUT": str(self.output),
+            "GITHUB_STEP_SUMMARY": str(root / "summary"),
             "GH_TOKEN": "private", "TEACHER_KEY": "private",
         }))
         self.enterContext(patch.object(sys, "argv", ["verify_teacher.py", str(self.sdk)]))
@@ -75,6 +76,7 @@ class VerifyTeacher(unittest.TestCase):
         self.assertFalse(any(file.exists() for file in files))
         name, value = self.output.read_text().strip().split("=", 1)
         self.assertEqual(name, "verified")
+        self.assertIn("Verified 1 of 1", Path(os.environ["GITHUB_STEP_SUMMARY"]).read_text())
         self.assertEqual(teacher.validate_verified(value), [self.row])
         self.assertEqual(self.row["source"], source)
         self.assertEqual(self.row["cases"], [[list(map(str, args)), str(want)] for args, want in CASES])
@@ -128,6 +130,10 @@ class VerifyTeacher(unittest.TestCase):
 
     def test_writer_rebuilds_expected_rows_without_running_code(self):
         row = self.row
+        for items in ([], [PENCILS] * 2, [dict(PENCILS, cases=[])], [dict(PENCILS, task="other")],
+                      [dict(PENCILS, id="train_bus")], [dict(PENCILS, source=row["source"])]):
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                teacher.validate_verified(encoded({"verified": items}))
         args, want = row["cases"][0]
         for rows in ([], [row, row], [dict(row, id="train_bus")], [dict(row, task="other")],
                      [dict(row, cases=[[args, "999"], *row["cases"][1:]])],
@@ -147,7 +153,7 @@ class VerifyTeacher(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(teacher.verify(self.sdk, {"programs": [PENCILS]}), [])
                 with self.assertRaises(ValueError):
-                    teacher.validate_verified(encoded([self.row]))
+                    teacher.validate_verified(encoded({"verified": [PENCILS]}))
             path.unlink()
         self.run_sdk.assert_not_called()
 
@@ -158,9 +164,8 @@ class VerifyTeacher(unittest.TestCase):
         batch = {"programs": [invalid, PENCILS, duplicate, BUS]}
         self.assertEqual(teacher.verify(self.sdk, batch), [self.row])
         self.assertEqual(self.run_sdk.call_count, 4)
-        same_shape = teacher.prepare(duplicate["id"], duplicate["source"])
         with self.assertRaises(ValueError):
-            teacher.validate_verified(encoded([self.row, same_shape]))
+            teacher.validate_verified(encoded({"verified": [PENCILS, duplicate]}))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+ADJUSTMENT_CODE = {
+    "add": "result + bonus",
+    "copies": "result * copies",
+    "cap": "if result > limit { limit } else { result }",
+    "floor": "if result < minimum { minimum } else { result }",
+    "left": "if result >= used { result - used } else { 0 }",
+    "gap": "if result >= goal { result - goal } else { goal - result }",
+    "share": "result / (others + 1)",
+    "spare": "result % (partners + 1)",
+    "boxes": "if capacity > 0 { (result + capacity - 1) / capacity } else { 0 }",
+    "double": "if result > threshold { result + (result - threshold) } else { result }",
+    "round": "if step == 0 { result } else { (result + step - 1) / step * step }",
+    "mean": "(result + second) / 2",
+    "pairs": "result / 2 * rate + result % 2",
+    "charge": "if result > 0 { result + fee } else { 0 }",
+    "prize": "if result % 2 == 0 { result + prize * 2 } else { result + prize }",
+    "frame": "result + extra_width * 2",
+}

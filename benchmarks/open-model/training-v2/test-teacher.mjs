@@ -4,7 +4,7 @@ import test from 'node:test'
 import { run } from './teacher.mjs'
 
 const key = 'PRIVATE-fixture-key'
-const lessons = Array.from({ length: 9 }, (_, i) => ({
+const lessons = Array.from({ length: 32 }, (_, i) => ({
   id: 'train_' + i, task: 'Add ' + i + ' to n.', header: `fn train_${i}(n: u32) -> u32 !pure {`,
   cases: [['PRIVATE-input', 'PRIVATE-answer']], notes: 'PRIVATE-notes'
 }))
@@ -21,7 +21,7 @@ const gemini = text => ({ candidates: [{ finishReason: 'STOP', content: {
   role: 'model', parts: [{ text: 'PRIVATE', thought: true }, { text, thoughtSignature: 'PRIVATE' }]
 } }] })
 
-async function exercise({ config, rows = lessons, files = [], response = openai(raw), failure, expected }) {
+async function exercise({ config, rows = lessons, files = [], response = openai(raw), failure, expected, exhausted }) {
   const env = {
     PROVIDER: 'openai', MODEL: 'teacher-1.2', TEACHER_KEY: key, COUNT: '1',
     GITHUB_OUTPUT: 'mock-output', UNUSED: 'PRIVATE-value', ...config
@@ -54,6 +54,11 @@ async function exercise({ config, rows = lessons, files = [], response = openai(
       return true
     })
   } else await attempt
+  if (exhausted) {
+    assert.deepEqual(calls, [])
+    assert.deepEqual(writes, [])
+    return
+  }
   assert.equal(calls.length, failure === 'before' ? 0 : 1)
   if (failure && failure !== 'write') assert.deepEqual(writes, [])
   if (failure === 'before') return
@@ -99,7 +104,7 @@ for (const [provider, reply, count, endpoint, auth, credential] of [
 test('missing directory, partially filled and exhausted lesson sets', async () => {
   await exercise({ files: Object.assign(Error(), { code: 'ENOENT' }), expected: [programs[0]] })
   await exercise({ config: { COUNT: '8' }, rows: lessons.slice(0, 2), files: ['train_1.json'], expected: [programs[0]] })
-  await exercise({ files: lessons.map(item => item.id + '.json'), failure: 'before' })
+  await exercise({ files: lessons.map(item => item.id + '.json'), exhausted: true })
   await exercise({ files: Error('PRIVATE'), failure: 'before' })
 })
 
@@ -164,4 +169,122 @@ test('reject invalid batches, extra fields, repeated keys and reflected credenti
   ]) await exercise({ response: openai(text), failure: 'after' })
   const repeated = [...programs.slice(0, 3), programs[1]]
   await exercise({ config: { COUNT: '4' }, response: openai(JSON.stringify({ programs: repeated })), failure: 'after' })
+})
+
+const plan = lessons.map(({ id, task, header }) => ({ id, task, header }))
+const planFile = '/runner/temp/selected-lessons.json'
+
+// Inspect the entire sequence, including whether any paid call started early.
+async function planned({ rows = plan, count = '32', provider = 'openai', path = planFile,
+  respond = (_, group) => group, reject = false } = {}) {
+  const calls = [], writes = [], warnings = [], reads = []
+  let active = 0, peak = 0, listed = false
+  const attempt = run({
+    PROVIDER: provider, COUNT: count, MODEL: 'teacher-1.2', TEACHER_KEY: key,
+    LESSON_PLAN: path, GITHUB_OUTPUT: 'mock-output'
+  }, {
+    async read(file, encoding) {
+      reads.push([file, encoding])
+      if (rows instanceof Error) throw rows
+      return typeof rows === 'string' ? rows : JSON.stringify(rows)
+    },
+    async list() { listed = true; return [] },
+    async send(url, options) {
+      const body = JSON.parse(options.body)
+      const group = JSON.parse(body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text)
+      const index = calls.length
+      calls.push({ group, body, url })
+      peak = Math.max(peak, ++active)
+      await Promise.resolve()
+      active--
+      const replies = respond(index, group.map(({ id }) => programs.find(item => item.id === id)))
+      const packet = { openai, anthropic, gemini }[provider]
+      return Response.json(packet(JSON.stringify({ programs: replies })))
+    },
+    async append(output, line) { writes.push({ output, line }) },
+    warn(message) { warnings.push(message) }
+  })
+  if (reject) {
+    await assert.rejects(attempt, error => !/PRIVATE|train_|source|batch=|\n/.test(error.message))
+    assert.deepEqual(writes, [])
+    assert.deepEqual(warnings, [])
+  } else await attempt
+  assert.equal(listed, false)
+  if (path === planFile && ['1', '4', '8', '16', '32'].includes(count)) {
+    assert.deepEqual(reads, [[planFile, 'utf8']])
+  }
+  assert.ok(peak <= 1)
+  assert.ok(writes.length <= 1)
+  for (const { url, body, group } of calls) {
+    assert.doesNotMatch(url + JSON.stringify(body), /PRIVATE|cases|notes/)
+    assert.equal(body.max_output_tokens ?? body.max_tokens ?? body.generationConfig.maxOutputTokens, 4096)
+    assert.ok(group.length >= 1 && group.length <= 8)
+  }
+  let kept
+  if (writes.length) {
+    const [{ output, line }] = writes
+    assert.equal(output, 'mock-output')
+    assert.match(line, /^batch=[A-Za-z0-9+/]+=*\n$/)
+    const value = line.slice(6, -1)
+    assert.ok(value.length <= 110_000)
+    kept = JSON.parse(Buffer.from(value, 'base64').toString())
+    assert.deepEqual(Object.keys(kept), ['programs'])
+    assert.doesNotMatch(JSON.stringify(kept), /PRIVATE/)
+  }
+  assert.doesNotMatch(warnings.join(''), /PRIVATE|train_|batch=|source|\n/)
+  return { groups: calls.map(call => call.group), warnings, kept: kept?.programs }
+}
+
+test('respect the owner cap, plan order, token budgets and sequential request count', async () => {
+  for (const [provider, count, sizes] of [
+    ['openai', '1', [1]], ['anthropic', '4', [4]], ['gemini', '8', [8]],
+    ['openai', '16', [8, 8]], ['gemini', '32', [8, 8, 8, 8]], ['anthropic', '32', [8, 8, 3]]
+  ]) {
+    const n = sizes.reduce((sum, size) => sum + size, 0)
+    const rows = plan.slice(-n).reverse()
+    const { groups, warnings, kept } = await planned({ rows, provider, count })
+    assert.deepEqual(groups.map(group => group.length), sizes)
+    assert.deepEqual(groups.flat(), rows)
+    assert.deepEqual(warnings, [])
+    assert.deepEqual(kept, programs.slice(-n).reverse())
+  }
+  assert.deepEqual(await planned({ rows: [] }), { groups: [], warnings: [], kept: undefined })
+})
+
+test('reject a missing, duplicate, over-budget or unsafe plan before spending', async () => {
+  for (const options of [
+    { rows: Error('PRIVATE missing') }, { path: '' }, { path: 'relative.json' },
+    { path: 'https://example.invalid/' }, { count: '24' }, { count: '16' },
+    { rows: [...plan, plan[0]] }, { rows: [...plan.slice(0, 31), plan[0]] },
+    { rows: JSON.stringify(plan).replace('"id"', '"id":"wrong","\\u0069d"') },
+    ...[{ task: key }, { task: 'x'.repeat(65536) }, { header: 'fn main() {' },
+      { cases: ['PRIVATE'] }].map(change => ({ rows: [...plan.slice(0, 31), { ...plan[31], ...change }] }))
+  ]) assert.deepEqual((await planned({ ...options, reject: true })).groups, [])
+})
+
+test('stop on the first failed group, keep only complete prior groups and never retry', async () => {
+  for (const failure of [
+    () => { throw Error('PRIVATE transport') }, group => group.slice(1),
+    group => [programs[0], ...group.slice(1)], group => group.reverse(),
+    group => [{ ...group[0], source: group[0].source.replace('n + 8', key) }, ...group.slice(1)]
+  ]) {
+    const result = await planned({ respond: (i, group) => i === 1 ? failure(group) : group })
+    assert.equal(result.groups.length, 2)
+    assert.deepEqual(result.kept, programs.slice(0, 8))
+    assert.equal(result.warnings.length, 1)
+    assert.match(result.warnings[0], /Partial.*8 of 32/)
+  }
+  const first = await planned({ respond: () => [], reject: true })
+  assert.equal(first.groups.length, 1)
+})
+
+test('stop before exporting a combined batch too large for the next job', async () => {
+  // Each group fits the 24 KiB limit, but tab escaping expands the cumulative JSON.
+  const padded = programs.map(({ id, source }) => ({
+    id, source: source.replace('n +', '\t'.repeat(1350) + 'n +')
+  }))
+  const result = await planned({ respond: i => padded.slice(i * 8, i * 8 + 8) })
+  assert.equal(result.groups.length, 4)
+  assert.deepEqual(result.kept, padded.slice(0, 24))
+  assert.match(result.warnings[0], /Partial.*24 of 32/)
 })

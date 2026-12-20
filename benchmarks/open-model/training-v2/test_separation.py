@@ -37,7 +37,7 @@ class Separation(unittest.TestCase):
         }
         lessons = json.loads((HERE / "lessons.json").read_bytes())
         self.assertEqual(len(lessons), len(answers))
-        self.assertEqual(verify_teacher.LESSONS.keys(), answers.keys())
+        self.assertTrue(answers.keys() <= verify_teacher.LESSONS.keys())
         for lesson in lessons:
             key, cases = lesson["id"], lesson["cases"]
             self.assertGreaterEqual(len(cases), 5)

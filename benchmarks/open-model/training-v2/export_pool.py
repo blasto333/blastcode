@@ -20,6 +20,9 @@ def inputs(root):
     for name in diversity.EXTRA:
         yield "extra_v2", root / name
     yield "mixed", root / "training-v2/mixed/programs.json"
+    for name in ("short", "group_a", "group_b", "large_a", "large_b"):
+        yield "projects", root / f"training-v2/projects/{name}.json"
+    yield "composed", root / "training-v2/composed.json"
     generated = root / "training-v2/generated"
     check_links(generated)
     if generated.exists():

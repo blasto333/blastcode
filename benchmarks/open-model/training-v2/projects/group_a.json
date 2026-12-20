@@ -1,0 +1,521 @@
+[
+  {
+    "id": "train_app_a_ferry",
+    "kind": "write",
+    "task": "Write a ferry board for port (str), hour (u32, 0 to 23) and storm (bool). Print \"To \" and the trimmed port in ASCII capitals. Departures are at 7, 11, 14 and 19. A storm cancels only 11. Count departures at or after hour. If none remain print \"Closed\". Otherwise print \"Next H\" for the first remaining hour, then \"Board now\" if it is time or \"Wait N h\" for the hours to wait. Finish with \"Left N\" for the count. Use separate lines.",
+    "source": "record Board {\n    next_hour: u32,\n    left: u32\n}\n\nfn runs(hour: u32, storm: bool) -> bool !pure {\n    !storm || hour != 11\n}\n\nfn schedule(now: u32, storm: bool) -> Board !pure {\n    let mut count: u32 = 0;\n    let mut next_hour: u32 = 0;\n    let first: u32 = 7;\n    for hour in [first, 11, 14, 19] {\n        if hour >= now && runs(hour, storm) {\n            if count == 0 {\n                next_hour = hour;\n            }\n            count = count + 1;\n        }\n    }\n    Board(next_hour: next_hour, left: count)\n}\n\nfn destination(port: str) -> str {\n    let name = text.upper(text.trim(port));\n    text.join([\"To \", name])\n}\n\nfn main(port: str, hour: u32, storm: bool) {\n    let board = schedule(hour, storm);\n    print(destination(port));\n    if board.left == 0 {\n        print(\"Closed\");\n    } else {\n        print(\"Next \", board.next_hour);\n        if board.next_hour == hour {\n            print(\"Board now\");\n        } else {\n            print(\"Wait \", board.next_hour - hour, \" h\");\n        }\n    }\n    print(\"Left \", board.left)\n}\n",
+    "cases": [
+      [
+        [
+          "  Elm ",
+          "0",
+          "false"
+        ],
+        "To ELM\nNext 7\nWait 7 h\nLeft 4"
+      ],
+      [
+        [
+          "Bay",
+          "7",
+          "true"
+        ],
+        "To BAY\nNext 7\nBoard now\nLeft 3"
+      ],
+      [
+        [
+          "Tor",
+          "10",
+          "false"
+        ],
+        "To TOR\nNext 11\nWait 1 h\nLeft 3"
+      ],
+      [
+        [
+          "Tor",
+          "11",
+          "true"
+        ],
+        "To TOR\nNext 14\nWait 3 h\nLeft 2"
+      ],
+      [
+        [
+          "Reef",
+          "11",
+          "false"
+        ],
+        "To REEF\nNext 11\nBoard now\nLeft 3"
+      ],
+      [
+        [
+          "Sand Key",
+          "19",
+          "true"
+        ],
+        "To SAND KEY\nNext 19\nBoard now\nLeft 1"
+      ],
+      [
+        [
+          "Cove",
+          "23",
+          "false"
+        ],
+        "To COVE\nClosed\nLeft 0"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_quiz",
+    "kind": "write",
+    "task": "Use name (str) and first, second and third (u32 quiz marks from 0 to 10). Print the trimmed name or \"Student\" if blank. Drop one lowest mark, even in a tie, and print \"Drop N\" for that mark. Turn the sum of the other two marks out of 20 into a percentage and print \"Score N%\". Print \"Gold\" for at least 90%, \"Pass\" for 60% through 89%, otherwise \"Review\". Put each result on its own line.",
+    "source": "record Grade {\n    dropped: u32,\n    percent: u32\n}\n\nfn student(name: str) -> str {\n    let clean = text.trim(name);\n    if clean == \"\" { \"Student\" } else { clean }\n}\n\nfn lowest(marks: [u32]) -> u32 !pure {\n    let mut low: u32 = 10;\n    for mark in marks {\n        if mark < low {\n            low = mark;\n        }\n    }\n    low\n}\n\nfn grade(a: u32, b: u32, c: u32) -> Grade !pure {\n    let low = lowest([a, b, c]);\n    let kept = a + b + c - low;\n    Grade(dropped: low, percent: kept * 5)\n}\n\nfn award(percent: u32) -> str {\n    let result = if percent >= 60 { \"Pass\" } else { \"Review\" };\n    if percent >= 90 { \"Gold\" } else { result }\n}\n\nfn main(name: str, first: u32, second: u32, third: u32) {\n    let report = grade(first, second, third);\n    print(student(name));\n    print(\"Drop \", report.dropped);\n    print(\"Score \", report.percent, \"%\");\n    print(award(report.percent))\n}\n",
+    "cases": [
+      [
+        [
+          "  ",
+          "0",
+          "0",
+          "0"
+        ],
+        "Student\nDrop 0\nScore 0%\nReview"
+      ],
+      [
+        [
+          " Eli ",
+          "10",
+          "10",
+          "10"
+        ],
+        "Eli\nDrop 10\nScore 100%\nGold"
+      ],
+      [
+        [
+          "Mina",
+          "2",
+          "4",
+          "8"
+        ],
+        "Mina\nDrop 2\nScore 60%\nPass"
+      ],
+      [
+        [
+          "An",
+          "7",
+          "8",
+          "10"
+        ],
+        "An\nDrop 7\nScore 90%\nGold"
+      ],
+      [
+        [
+          "Noor",
+          "6",
+          "5",
+          "5"
+        ],
+        "Noor\nDrop 5\nScore 55%\nReview"
+      ],
+      [
+        [
+          "Mo",
+          "10",
+          "0",
+          "7"
+        ],
+        "Mo\nDrop 0\nScore 85%\nPass"
+      ],
+      [
+        [
+          "Zoë",
+          "3",
+          "3",
+          "9"
+        ],
+        "Zoë\nDrop 3\nScore 60%\nPass"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_bags",
+    "kind": "write",
+    "task": "Read plus (bool), hand and hold (u32 bag weights from 0 to 40 kg). Print \"Plus\" if plus is true or \"Basic\" otherwise. Move only the weight over 7 kg from hand luggage to the hold. Print \"Move N kg\" for the amount moved, then \"Check N kg\" for the new hold weight. If the new hold weight exceeds 30 kg print \"Repack\". Otherwise print \"Pay N\" at 4 per kg over the free allowance of 25 kg on Plus or 15 kg on Basic. Use separate lines.",
+    "source": "record Bags {\n    moved: u32,\n    checked: u32\n}\n\nfn excess(weight: u32, free: u32) -> u32 !pure {\n    if weight > free { weight - free } else { 0 }\n}\n\nfn pack(hand: u32, hold: u32) -> Bags !pure {\n    let moved = excess(hand, 7);\n    let weight = hold + moved;\n    Bags(moved: moved, checked: weight)\n}\n\nfn charge(bags: Bags, plus: bool) -> u32 !pure {\n    let free: u32 = if plus { 25 } else { 15 };\n    let kilos = excess(bags.checked, free);\n    kilos * 4\n}\n\nfn ticket(plus: bool) -> str {\n    if plus { \"Plus\" } else { \"Basic\" }\n}\n\nfn main(plus: bool, hand: u32, hold: u32) {\n    let bags = pack(hand, hold);\n    print(ticket(plus));\n    print(\"Move \", bags.moved, \" kg\");\n    print(\"Check \", bags.checked, \" kg\");\n    if bags.checked > 30 {\n        print(\"Repack\");\n    } else {\n        print(\"Pay \", charge(bags, plus));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "false",
+          "0",
+          "0"
+        ],
+        "Basic\nMove 0 kg\nCheck 0 kg\nPay 0"
+      ],
+      [
+        [
+          "false",
+          "7",
+          "15"
+        ],
+        "Basic\nMove 0 kg\nCheck 15 kg\nPay 0"
+      ],
+      [
+        [
+          "false",
+          "10",
+          "15"
+        ],
+        "Basic\nMove 3 kg\nCheck 18 kg\nPay 12"
+      ],
+      [
+        [
+          "true",
+          "9",
+          "23"
+        ],
+        "Plus\nMove 2 kg\nCheck 25 kg\nPay 0"
+      ],
+      [
+        [
+          "true",
+          "11",
+          "26"
+        ],
+        "Plus\nMove 4 kg\nCheck 30 kg\nPay 20"
+      ],
+      [
+        [
+          "true",
+          "8",
+          "30"
+        ],
+        "Plus\nMove 1 kg\nCheck 31 kg\nRepack"
+      ],
+      [
+        [
+          "false",
+          "40",
+          "40"
+        ],
+        "Basic\nMove 33 kg\nCheck 73 kg\nRepack"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_shows",
+    "kind": "write",
+    "task": "Plan planetarium shows from minutes (u32) and captions (bool). Visit Moon (8 min), Comets (12), Stars (5) and Mars (10) in that order. Skip Comets if captions are required. Skip any show that no longer fits and keep looking. Print each selected show as \"Title N min\", adding \" (CC)\" after the title for all shows except Comets. Print \"No shows\" if none fit. End with \"Used N min\" and \"Free N min\" for time spent and left. Print each item on its own line.",
+    "source": "record Show {\n    title: str,\n    length: u32,\n    captioned: bool\n}\n\nfn accessible(show: Show, captions: bool) -> bool !pure {\n    show.captioned || !captions\n}\n\nfn fits(show: Show, left: u32) -> bool !pure {\n    show.length <= left\n}\n\nfn label(show: Show) -> str !pure {\n    let caption = if show.captioned { \" (CC)\" } else { \"\" };\n    text.join([show.title, caption])\n}\n\nfn main(minutes: u32, captions: bool) {\n    let moon = Show(title: \"Moon\", length: 8, captioned: true);\n    let comets = Show(title: \"Comets\", length: 12, captioned: false);\n    let stars = Show(title: \"Stars\", length: 5, captioned: true);\n    let mars = Show(title: \"Mars\", length: 10, captioned: true);\n    let mut left = minutes;\n    for show in [moon, comets, stars, mars] {\n        if !accessible(show, captions) {\n            continue;\n        }\n        if fits(show, left) {\n            print(label(show), \" \", show.length, \" min\");\n            left = left - show.length;\n        }\n    }\n    if left == minutes {\n        print(\"No shows\");\n    }\n    print(\"Used \", minutes - left, \" min\");\n    print(\"Free \", left, \" min\")\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "false"
+        ],
+        "No shows\nUsed 0 min\nFree 0 min"
+      ],
+      [
+        [
+          "4",
+          "true"
+        ],
+        "No shows\nUsed 0 min\nFree 4 min"
+      ],
+      [
+        [
+          "5",
+          "false"
+        ],
+        "Stars (CC) 5 min\nUsed 5 min\nFree 0 min"
+      ],
+      [
+        [
+          "13",
+          "false"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nUsed 13 min\nFree 0 min"
+      ],
+      [
+        [
+          "20",
+          "true"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nUsed 13 min\nFree 7 min"
+      ],
+      [
+        [
+          "20",
+          "false"
+        ],
+        "Moon (CC) 8 min\nComets 12 min\nUsed 20 min\nFree 0 min"
+      ],
+      [
+        [
+          "35",
+          "false"
+        ],
+        "Moon (CC) 8 min\nComets 12 min\nStars (CC) 5 min\nMars (CC) 10 min\nUsed 35 min\nFree 0 min"
+      ],
+      [
+        [
+          "50",
+          "true"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nMars (CC) 10 min\nUsed 23 min\nFree 27 min"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_rhythm",
+    "kind": "write",
+    "task": "Use bars and beats (u32, each 0 to 4) and mute (bool) to print a drum exercise. If either count is zero print \"No music\". Otherwise print \"Bar N\" before each bar, numbering from 1. In each bar print \"BOOM\" on beat one and \"tap\" on later beats. If mute is true replace the last beat of each bar with \"rest\", even in a one-beat bar. Finally print \"Hits N\" counting all beats except rests. Use one line per item.",
+    "source": "fn sound(beat: u32, beats: u32, mute: bool) -> str {\n    let hit = if beat == 1 { \"BOOM\" } else { \"tap\" };\n    if mute && beat == beats {\n        \"rest\"\n    } else {\n        hit\n    }\n}\n\nfn hits_in_bar(beats: u32, mute: bool) -> u32 {\n    if mute && beats > 0 {\n        beats - 1\n    } else {\n        beats\n    }\n}\n\nfn empty(bars: u32, beats: u32) -> bool {\n    bars == 0 || beats == 0\n}\n\nfn main(bars: u32, beats: u32, mute: bool) {\n    let per_bar = hits_in_bar(beats, mute);\n    let mut hits: u32 = 0;\n    if empty(bars, beats) {\n        print(\"No music\");\n    } else {\n        for bar in 1..=bars {\n            print(\"Bar \", bar);\n            for beat in 1..=beats {\n                let cue = sound(beat, beats, mute);\n                print(cue);\n            }\n            hits = hits + per_bar;\n        }\n    }\n    print(\"Hits \", hits)\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "3",
+          "false"
+        ],
+        "No music\nHits 0"
+      ],
+      [
+        [
+          "2",
+          "0",
+          "true"
+        ],
+        "No music\nHits 0"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "true"
+        ],
+        "Bar 1\nrest\nHits 0"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "false"
+        ],
+        "Bar 1\nBOOM\nHits 1"
+      ],
+      [
+        [
+          "2",
+          "3",
+          "true"
+        ],
+        "Bar 1\nBOOM\ntap\nrest\nBar 2\nBOOM\ntap\nrest\nHits 4"
+      ],
+      [
+        [
+          "2",
+          "2",
+          "false"
+        ],
+        "Bar 1\nBOOM\ntap\nBar 2\nBOOM\ntap\nHits 4"
+      ],
+      [
+        [
+          "1",
+          "4",
+          "true"
+        ],
+        "Bar 1\nBOOM\ntap\ntap\nrest\nHits 3"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_badge",
+    "kind": "write",
+    "task": "Make a museum badge from given and family (str) and staff (bool). Trim both names. If either is empty print only \"Name needed\". Otherwise print \"Staff\" or \"Guest\", then the given and family names with one space between them. If that full name exceeds 12 characters, shorten only the given name to its first character and a period. On a third line print \"S-\" for staff or \"G-\" for guests followed immediately by the first given character and the first three family characters or all of them if shorter. Capitalize ASCII letters in the code.",
+    "source": "fn missing(given: str, family: str) -> bool {\n    given == \"\" || family == \"\"\n}\n\nfn badge_name(given: str, family: str) -> str {\n    let full = text.join([given, \" \", family]);\n    let first = text.slice(given, 0, 1);\n    let short = text.join([first, \". \", family]);\n    if text.chars(full) > 12 { short } else { full }\n}\n\nfn code(given: str, family: str, staff: bool) -> str {\n    let prefix = if staff { \"S-\" } else { \"G-\" };\n    let initial = text.slice(given, 0, 1);\n    let part = text.slice(family, 0, 3);\n    let key = text.join([prefix, initial, part]);\n    text.upper(key)\n}\n\nfn role(staff: bool) -> str {\n    if staff { \"Staff\" } else { \"Guest\" }\n}\n\nfn main(given: str, family: str, staff: bool) {\n    let first = text.trim(given);\n    let last = text.trim(family);\n    if missing(first, last) {\n        print(\"Name needed\");\n    } else {\n        print(role(staff));\n        print(badge_name(first, last));\n        print(code(first, last, staff));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "   ",
+          "Diaz",
+          "true"
+        ],
+        "Name needed"
+      ],
+      [
+        [
+          "Ava",
+          " ",
+          "false"
+        ],
+        "Name needed"
+      ],
+      [
+        [
+          " Kai ",
+          " Yu ",
+          "false"
+        ],
+        "Guest\nKai Yu\nG-KYU"
+      ],
+      [
+        [
+          "Nico",
+          "Freeman",
+          "true"
+        ],
+        "Staff\nNico Freeman\nS-NFRE"
+      ],
+      [
+        [
+          "Elise",
+          "Freeman",
+          "false"
+        ],
+        "Guest\nE. Freeman\nG-EFRE"
+      ],
+      [
+        [
+          "Éva",
+          "Fox",
+          "true"
+        ],
+        "Staff\nÉva Fox\nS-ÉFOX"
+      ],
+      [
+        [
+          "I",
+          "O",
+          "true"
+        ],
+        "Staff\nI O\nS-IO"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_weather",
+    "kind": "write",
+    "task": "Use place (str) and four temperatures dawn, noon, dusk and night (i64 from -40 to 50). Print the trimmed place, \"Low N\" for the lowest reading, \"High N\" for the highest and \"Fast N\" for the number of changes of at least 5 degrees in either direction between consecutive readings. End with \"Warmer\", \"Cooler\" or \"Same\" comparing night to dawn. Use separate lines.",
+    "source": "record Extremes {\n    low: i64,\n    high: i64\n}\n\nfn extremes(readings: [i64]) -> Extremes !pure {\n    let mut low = readings[0];\n    let mut high = readings[0];\n    for value in readings {\n        low = math.min(low, value);\n        high = math.max(high, value);\n    }\n    Extremes(low: low, high: high)\n}\n\nfn fast_changes(readings: [i64]) -> u32 !pure {\n    let mut count: u32 = 0;\n    for i in 1..len(readings) {\n        let change = readings[i] - readings[i - 1];\n        if math.abs(change) >= 5 {\n            count = count + 1;\n        }\n    }\n    count\n}\n\nfn trend(first: i64, last: i64) -> str {\n    let direction = if last > first { \"Warmer\" } else { \"Cooler\" };\n    if last == first { \"Same\" } else { direction }\n}\n\nfn main(place: str, dawn: i64, noon: i64, dusk: i64, night: i64) {\n    let readings = [dawn, noon, dusk, night];\n    let bounds = extremes(readings);\n    print(text.trim(place));\n    print(\"Low \", bounds.low);\n    print(\"High \", bounds.high);\n    print(\"Fast \", fast_changes(readings));\n    print(trend(dawn, night))\n}\n",
+    "cases": [
+      [
+        [
+          " Elm ",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "Elm\nLow 0\nHigh 0\nFast 0\nSame"
+      ],
+      [
+        [
+          "Coast",
+          "1",
+          "5",
+          "9",
+          "13"
+        ],
+        "Coast\nLow 1\nHigh 13\nFast 0\nWarmer"
+      ],
+      [
+        [
+          "Hill",
+          "-8",
+          "-3",
+          "2",
+          "-8"
+        ],
+        "Hill\nLow -8\nHigh 2\nFast 3\nSame"
+      ],
+      [
+        [
+          "South",
+          "4",
+          "10",
+          "6",
+          "0"
+        ],
+        "South\nLow 0\nHigh 10\nFast 2\nCooler"
+      ],
+      [
+        [
+          "Cabin",
+          "-10",
+          "-6",
+          "-3",
+          "-1"
+        ],
+        "Cabin\nLow -10\nHigh -1\nFast 0\nWarmer"
+      ],
+      [
+        [
+          "Lakes",
+          "50",
+          "-40",
+          "50",
+          "-40"
+        ],
+        "Lakes\nLow -40\nHigh 50\nFast 3\nCooler"
+      ],
+      [
+        [
+          "Cape",
+          "-2",
+          "2",
+          "-3",
+          "0"
+        ],
+        "Cape\nLow -3\nHigh 2\nFast 1\nWarmer"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_map",
+    "kind": "write",
+    "task": "Follow route (str, up to 100 parts) on a grid from home at (0, 0). Split at commas, trim each part and change ASCII letters to uppercase. E and W change the east coordinate by 1 and -1, N and S change the north coordinate by 1 and -1. Count all other parts as ignored, even blank ones. Print \"East X\", \"North Y\" and \"Ignored N\". Finish with \"Home\" at the origin or \"Walk N\" giving the fewest steps back without diagonals. Print each item on its own line.",
+    "source": "fn direction(part: str) -> str {\n    text.upper(text.trim(part))\n}\n\nfn shift(step: str, forward: str, backward: str) -> i64 {\n    let other: i64 = if step == backward { -1 } else { 0 };\n    if step == forward { 1 } else { other }\n}\n\nfn distance(east: i64, north: i64) -> i64 {\n    math.abs(east) + math.abs(north)\n}\n\nfn main(route: str) {\n    let mut steps: [str] = text.split(route, \",\");\n    let mut east: i64 = 0;\n    let mut north: i64 = 0;\n    let mut ignored = 0;\n    for part in steps {\n        let step = direction(part);\n        let x = shift(step, \"E\", \"W\");\n        let y = shift(step, \"N\", \"S\");\n        if x == 0 && y == 0 {\n            ignored = ignored + 1;\n        }\n        east = east + x;\n        north = north + y;\n    }\n    print(\"East \", east);\n    print(\"North \", north);\n    print(\"Ignored \", ignored);\n    let walk = distance(east, north);\n    if walk == 0 {\n        print(\"Home\");\n    } else {\n        print(\"Walk \", walk);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          " "
+        ],
+        "East 0\nNorth 0\nIgnored 1\nHome"
+      ],
+      [
+        [
+          "n, e ,s,W"
+        ],
+        "East 0\nNorth 0\nIgnored 0\nHome"
+      ],
+      [
+        [
+          "W,W,S"
+        ],
+        "East -2\nNorth -1\nIgnored 0\nWalk 3"
+      ],
+      [
+        [
+          " e, ,e,? ,n"
+        ],
+        "East 2\nNorth 1\nIgnored 2\nWalk 3"
+      ],
+      [
+        [
+          "N,,S,"
+        ],
+        "East 0\nNorth 0\nIgnored 2\nHome"
+      ],
+      [
+        [
+          "west,W, east,E"
+        ],
+        "East 0\nNorth 0\nIgnored 2\nHome"
+      ],
+      [
+        [
+          "s,s,E,n"
+        ],
+        "East 1\nNorth -1\nIgnored 0\nWalk 2"
+      ]
+    ]
+  }
+]

@@ -4,19 +4,26 @@ on:
   workflow_dispatch:
     inputs:
       provider:
-        description: Teacher for one paid request
+        description: Teacher model provider
         type: choice
         options: [openai, anthropic, gemini]
         default: openai
         required: true
+      model_id:
+        description: Optional model ID for this run. Leave blank for the selected provider's default.
+        type: string
       count:
-        description: Maximum number of new programs
+        description: Maximum programs (8 per API call, 16 takes 2 calls and 32 takes 4)
         type: choice
-        options: ['1', '4', '8']
+        options: ['1', '4', '8', '16', '32']
         default: '1'
         required: true
+      start:
+        description: Starting position in the lesson list (0 to 327, skips saved programs)
+        type: number
+        default: 0
       confirm_cost:
-        description: Allow one hosted API call (up to 4096 output tokens)
+        description: Allow paid calls (up to 4096 output tokens each). Leave off for a free preview.
         type: boolean
         default: false
 
@@ -33,10 +40,10 @@ jobs:
       github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
       github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
       github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
-      github.run_attempt == 1 && inputs.confirm_cost && contains(fromJSON('["openai","anthropic","gemini"]'), inputs.provider)
+      github.run_attempt == 1 && contains(fromJSON('["openai","anthropic","gemini"]'), inputs.provider)
     environment: blasto-models
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 10
     outputs:
       batch: ${{ steps.teacher.outputs.batch }}
     steps:
@@ -52,21 +59,31 @@ jobs:
         run: python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
       - name: Check the provider adapters offline
         run: node benchmarks/open-model/training-v2/test-teacher.mjs
+      - name: Count unsaved lessons and show the maximum cost in calls
+        id: plan
+        env:
+          COUNT: ${{ inputs.count }}
+          START: ${{ inputs.start }}
+        run: |
+          python3 -IB benchmarks/open-model/training-v2/curriculum.py --count "$COUNT" --start "$START" --out "$RUNNER_TEMP/lessons.json"
       - id: teacher
         name: Ask the selected model for numeric helpers
+        if: inputs.confirm_cost && steps.plan.outputs.selected != '0'
         env:
+          LESSON_PLAN: ${{ runner.temp }}/lessons.json
           PROVIDER: ${{ inputs.provider }}
           COUNT: ${{ inputs.count }}
-          MODEL: ${{ inputs.provider == 'openai' && vars.OPENAI_MODEL || inputs.provider == 'anthropic' && vars.ANTHROPIC_MODEL || inputs.provider == 'gemini' && vars.GEMINI_MODEL || '' }}
+          MODEL: ${{ inputs.model_id || inputs.provider == 'openai' && vars.OPENAI_MODEL || inputs.provider == 'anthropic' && vars.ANTHROPIC_MODEL || inputs.provider == 'gemini' && vars.GEMINI_MODEL || '' }}
           TEACHER_KEY: ${{ inputs.provider == 'openai' && secrets.OPENAI_API_KEY || inputs.provider == 'anthropic' && secrets.ANTHROPIC_API_KEY || inputs.provider == 'gemini' && secrets.GEMINI_API_KEY || '' }}
         run: node benchmarks/open-model/training-v2/teacher.mjs
 
   verify:
     needs: generate
     if: >-
+      inputs.confirm_cost && needs.generate.outputs.batch != '' &&
       github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     outputs:
       verified: ${{ steps.test.outputs.verified }}
     env:
@@ -91,12 +108,15 @@ jobs:
       - name: Verify trusted cases on native and WASI in separate offline containers
         id: test
         env:
+          LESSON_COUNT: ${{ inputs.count }}
+          LESSON_START: ${{ inputs.start }}
           BATCH: ${{ needs.generate.outputs.batch }}
         run: python3 -IB benchmarks/open-model/training-v2/verify_teacher.py "$RUNNER_TEMP/kit/bin/blasto"
 
   draft:
     needs: verify
     if: >-
+      inputs.confirm_cost && needs.verify.outputs.verified != '' &&
       github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

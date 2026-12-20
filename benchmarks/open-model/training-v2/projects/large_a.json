@@ -1,0 +1,228 @@
+[
+  {
+    "id": "train_large_a_cabins",
+    "kind": "write",
+    "task": "Assign cabins to groups arriving together for the same length of stay. Read camp (str), nights (u32, 1 to 7) and requests (str, up to 20 comma-separated entries). Print \"Camp NAME\" with the trimmed camp name or \"Visitors\" as the name if blank. Number all entries from 1, including blanks. Trim each entry. A valid entry uses decimal digits for 1 to 20 guests, optionally followed immediately by P or p for a pet. Leading zeros are fine. Each party needs its own cabin and stays together. In request order, give each valid party the smallest unused cabin with enough beds. For a party with a pet, consider only cabins that allow pets. The cabins and nightly prices are Fern (2 beds, 50), Birch (3, 65), Pine (4, 80) and Oak (6, 100). Fern and Pine are the only pet cabins. Add 5 per night for a party with a pet. Print \"Party I CABIN COST\" with the entry number, cabin name and cost for the stay. For a valid party with no suitable cabin print \"Party I wait\". For a bad entry print \"Party I invalid\". Finish with \"Cabins N\" for the number assigned, \"Guests N\" for people housed, \"Waiting N\" for people waiting, \"Invalid N\" for bad entries and \"Total N\" for all stay costs. Put every item on a separate line.",
+    "source": "record Cabin {\n    name: str,\n    beds: u32,\n    rate: u32,\n    pets: bool\n}\n\nrecord Party {\n    size: u32,\n    pet: bool\n}\n\nfn heading(camp: str) -> str {\n    let clean = text.trim(camp);\n    let name = if clean == \"\" { \"Visitors\" } else { clean };\n    text.join([\"Camp \", name])\n}\n\nfn read_party(raw: str) -> Party !pure {\n    let entry = text.upper(text.trim(raw));\n    let pet = text.ends_with(entry, \"P\");\n    let digits = text.strip_suffix(entry, \"P\");\n    let number = if let n = u32(digits) { n } else { 0 };\n    let size = if number <= 20 { number } else { 0 };\n    Party(size: size, pet: pet)\n}\n\nfn booked(taken: [u32], index: u32) -> bool !pure {\n    let mut found = false;\n    for slot in taken {\n        if slot == index {\n            found = true;\n            break;\n        }\n    }\n    found\n}\n\nfn fits(cabin: Cabin, party: Party) -> bool !pure {\n    let allowed = !party.pet || cabin.pets;\n    allowed && party.size <= cabin.beds\n}\n\nfn choose(cabins: [Cabin], taken: [u32], party: Party) -> u32 !pure {\n    let mut choice = len(cabins);\n    for index in 0..len(cabins) {\n        if booked(taken, index) {\n            continue;\n        }\n        let cabin = cabins[index];\n        if fits(cabin, party) {\n            choice = index;\n            break;\n        }\n    }\n    choice\n}\n\nfn cost(cabin: Cabin, party: Party, nights: u32) -> u32 !pure {\n    let nightly = if party.pet { cabin.rate + 5 } else { cabin.rate };\n    nightly * nights\n}\n\nfn main(camp: str, nights: u32, requests: str) {\n    let fern = Cabin(name: \"Fern\", beds: 2, rate: 50, pets: true);\n    let birch = Cabin(name: \"Birch\", beds: 3, rate: 65, pets: false);\n    let pine = Cabin(name: \"Pine\", beds: 4, rate: 80, pets: true);\n    let oak = Cabin(name: \"Oak\", beds: 6, rate: 100, pets: false);\n    let cabins = [fern, birch, pine, oak];\n    let mut entries: [str] = text.split(requests, \",\");\n    let mut taken: [u32] = [];\n    let mut guests: u32 = 0;\n    let mut waiting: u32 = 0;\n    let mut invalid: u32 = 0;\n    let mut total: u32 = 0;\n    print(heading(camp));\n    for i in 0..len(entries) {\n        let party = read_party(entries[i]);\n        let number = i + 1;\n        if party.size == 0 {\n            print(\"Party \", number, \" invalid\");\n            invalid = invalid + 1;\n            continue;\n        }\n        let index = choose(cabins, taken, party);\n        if let cabin = cabins[index] {\n            taken.push(index);\n            let price = cost(cabin, party, nights);\n            guests = guests + party.size;\n            total = total + price;\n            print(\"Party \", number, \" \", cabin.name, \" \", price);\n        } else {\n            waiting = waiting + party.size;\n            print(\"Party \", number, \" wait\");\n        }\n    }\n    print(\"Cabins \", len(taken));\n    print(\"Guests \", guests);\n    print(\"Waiting \", waiting);\n    print(\"Invalid \", invalid);\n    print(\"Total \", total)\n}\n",
+    "cases": [
+      [
+        [
+          " Valley ",
+          "1",
+          "2,3,4,6"
+        ],
+        "Camp Valley\nParty 1 Fern 50\nParty 2 Birch 65\nParty 3 Pine 80\nParty 4 Oak 100\nCabins 4\nGuests 15\nWaiting 0\nInvalid 0\nTotal 295"
+      ],
+      [
+        [
+          "Picnic",
+          "2",
+          "2p,2,3P,4"
+        ],
+        "Camp Picnic\nParty 1 Fern 110\nParty 2 Birch 130\nParty 3 Pine 170\nParty 4 Oak 200\nCabins 4\nGuests 11\nWaiting 0\nInvalid 0\nTotal 610"
+      ],
+      [
+        [
+          "  ",
+          "3",
+          " ,0,two,3PP,-1,04p"
+        ],
+        "Camp Visitors\nParty 1 invalid\nParty 2 invalid\nParty 3 invalid\nParty 4 invalid\nParty 5 invalid\nParty 6 Pine 255\nCabins 1\nGuests 4\nWaiting 0\nInvalid 5\nTotal 255"
+      ],
+      [
+        [
+          "Pond",
+          "5",
+          "4p,2P,1p,6,3"
+        ],
+        "Camp Pond\nParty 1 Pine 425\nParty 2 Fern 275\nParty 3 wait\nParty 4 Oak 500\nParty 5 Birch 325\nCabins 4\nGuests 15\nWaiting 1\nInvalid 0\nTotal 1525"
+      ],
+      [
+        [
+          "Lake",
+          "2",
+          "7,6P,20,1"
+        ],
+        "Camp Lake\nParty 1 wait\nParty 2 wait\nParty 3 wait\nParty 4 Fern 100\nCabins 1\nGuests 1\nWaiting 33\nInvalid 0\nTotal 100"
+      ],
+      [
+        [
+          "Reef",
+          "1",
+          "4,1,1,1,1"
+        ],
+        "Camp Reef\nParty 1 Pine 80\nParty 2 Fern 50\nParty 3 Birch 65\nParty 4 Oak 100\nParty 5 wait\nCabins 4\nGuests 7\nWaiting 1\nInvalid 0\nTotal 295"
+      ],
+      [
+        [
+          "Hill",
+          "7",
+          "2P, 0003 ,05p,,6,1P"
+        ],
+        "Camp Hill\nParty 1 Fern 385\nParty 2 Birch 455\nParty 3 wait\nParty 4 invalid\nParty 5 Oak 700\nParty 6 Pine 595\nCabins 4\nGuests 12\nWaiting 5\nInvalid 1\nTotal 2135"
+      ],
+      [
+        [
+          "Snow",
+          "1",
+          " "
+        ],
+        "Camp Snow\nParty 1 invalid\nCabins 0\nGuests 0\nWaiting 0\nInvalid 1\nTotal 0"
+      ],
+      [
+        [
+          "Storm",
+          "4",
+          "21,4294967296,+2,2 P,P,1p"
+        ],
+        "Camp Storm\nParty 1 invalid\nParty 2 invalid\nParty 3 invalid\nParty 4 invalid\nParty 5 invalid\nParty 6 Fern 220\nCabins 1\nGuests 1\nWaiting 0\nInvalid 5\nTotal 220"
+      ],
+      [
+        [
+          "Field",
+          "3",
+          "3,3p,3,2p,1,1p,6"
+        ],
+        "Camp Field\nParty 1 Birch 195\nParty 2 Pine 255\nParty 3 Oak 300\nParty 4 Fern 165\nParty 5 wait\nParty 6 wait\nParty 7 wait\nCabins 4\nGuests 11\nWaiting 8\nInvalid 0\nTotal 915"
+      ]
+    ]
+  },
+  {
+    "id": "train_large_a_reading",
+    "kind": "write",
+    "task": "Make a reading club report. Read title (str), pages (u32, 1 to 500), goal (u32, 1 to 100), then mon, tue, wed, thu and fri (u32 daily page counts, each 0 to 100). Print \"Book TITLE\" with the trimmed title, using \"Untitled\" if blank. Start at zero. Credit each day only up to the remaining pages and stop after the day the book is finished. For each day processed, print \"DAY +N total T hit\" using Mon, Tue, Wed, Thu or Fri, the pages credited that day and the running total. Replace \"hit\" with \"miss\" unless the day reaches the daily goal or finishes the book. Then print \"Progress T/P\" with final total and book length, \"Active N\" counting days with positive credit, and \"Streak N\" for the longest run of consecutive hits. Print \"Peak DAY N\" with the earliest day having the highest positive credit and that count, or \"Peak none\" if all are zero. End with \"Finished DAY\" if done. Otherwise print \"Days left N\" with remaining pages divided by goal and rounded up. Use a separate line for every item.",
+    "source": "record Day {\n    name: str,\n    credit: u32,\n    total: u32,\n    hit: bool\n}\n\nrecord Summary {\n    active: u32,\n    longest: u32,\n    peak: u32,\n    best: str\n}\n\nfn book_title(title: str) -> str {\n    let clean = text.trim(title);\n    if clean == \"\" { \"Untitled\" } else { clean }\n}\n\nfn log_day(name: str, count: u32, before: u32, pages: u32, goal: u32) -> Day !pure {\n    let remaining = pages - before;\n    let credit = if count > remaining { remaining } else { count };\n    let total = before + credit;\n    let hit = credit >= goal || total == pages;\n    Day(name: name, credit: credit, total: total, hit: hit)\n}\n\nfn verdict(day: Day) -> str !pure {\n    if day.hit { \"hit\" } else { \"miss\" }\n}\n\nfn longest_run(log: [Day]) -> u32 !pure {\n    let mut run: u32 = 0;\n    let mut longest: u32 = 0;\n    for day in log {\n        if day.hit {\n            run = run + 1;\n            if run > longest {\n                longest = run;\n            }\n        } else {\n            run = 0;\n        }\n    }\n    longest\n}\n\nfn summarize(log: [Day]) -> Summary !pure {\n    let mut active: u32 = 0;\n    let mut peak: u32 = 0;\n    let mut best = \"\";\n    for day in log {\n        if day.credit > 0 {\n            active = active + 1;\n        }\n        if day.credit > peak {\n            peak = day.credit;\n            best = day.name;\n        }\n    }\n    let longest = longest_run(log);\n    Summary(active: active, longest: longest, peak: peak, best: best)\n}\n\nfn days_left(pages: u32, total: u32, goal: u32) -> u32 {\n    let remaining = pages - total;\n    let full = remaining / goal;\n    if remaining % goal == 0 { full } else { full + 1 }\n}\n\nfn main(title: str, pages: u32, goal: u32, mon: u32, tue: u32, wed: u32, thu: u32, fri: u32) {\n    let names = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"];\n    let counts = [mon, tue, wed, thu, fri];\n    let mut log: [Day] = [];\n    let mut total: u32 = 0;\n    print(\"Book \", book_title(title));\n    for i in 0..len(names) {\n        let day = log_day(names[i], counts[i], total, pages, goal);\n        log.push(day);\n        total = day.total;\n        print(day.name, \" +\", day.credit, \" total \", total, \" \", verdict(day));\n        if total == pages {\n            break;\n        }\n    }\n    let stats = summarize(log);\n    print(\"Progress \", total, \"/\", pages);\n    print(\"Active \", stats.active);\n    print(\"Streak \", stats.longest);\n    if stats.peak == 0 {\n        print(\"Peak none\");\n    } else {\n        print(\"Peak \", stats.best, \" \", stats.peak);\n    }\n    if total == pages {\n        let last = log[len(log) - 1];\n        print(\"Finished \", last.name);\n    } else {\n        print(\"Days left \", days_left(pages, total, goal));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "  ",
+          "100",
+          "10",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "Book Untitled\nMon +0 total 0 miss\nTue +0 total 0 miss\nWed +0 total 0 miss\nThu +0 total 0 miss\nFri +0 total 0 miss\nProgress 0/100\nActive 0\nStreak 0\nPeak none\nDays left 10"
+      ],
+      [
+        [
+          "Tiny",
+          "1",
+          "15",
+          "50",
+          "10",
+          "0",
+          "0",
+          "0"
+        ],
+        "Book Tiny\nMon +1 total 1 hit\nProgress 1/1\nActive 1\nStreak 1\nPeak Mon 1\nFinished Mon"
+      ],
+      [
+        [
+          " North Star ",
+          "30",
+          "10",
+          "10",
+          "10",
+          "10",
+          "42",
+          "5"
+        ],
+        "Book North Star\nMon +10 total 10 hit\nTue +10 total 20 hit\nWed +10 total 30 hit\nProgress 30/30\nActive 3\nStreak 3\nPeak Mon 10\nFinished Wed"
+      ],
+      [
+        [
+          "Tracks",
+          "60",
+          "12",
+          "8",
+          "12",
+          "0",
+          "15",
+          "13"
+        ],
+        "Book Tracks\nMon +8 total 8 miss\nTue +12 total 20 hit\nWed +0 total 20 miss\nThu +15 total 35 hit\nFri +13 total 48 hit\nProgress 48/60\nActive 4\nStreak 2\nPeak Thu 15\nDays left 1"
+      ],
+      [
+        [
+          "River",
+          "70",
+          "20",
+          "25",
+          "25",
+          "10",
+          "9",
+          "99"
+        ],
+        "Book River\nMon +25 total 25 hit\nTue +25 total 50 hit\nWed +10 total 60 miss\nThu +9 total 69 miss\nFri +1 total 70 hit\nProgress 70/70\nActive 5\nStreak 2\nPeak Mon 25\nFinished Fri"
+      ],
+      [
+        [
+          "Sail",
+          "19",
+          "5",
+          "5",
+          "5",
+          "8",
+          "90",
+          "10"
+        ],
+        "Book Sail\nMon +5 total 5 hit\nTue +5 total 10 hit\nWed +8 total 18 hit\nThu +1 total 19 hit\nProgress 19/19\nActive 4\nStreak 4\nPeak Wed 8\nFinished Thu"
+      ],
+      [
+        [
+          "Hill",
+          "41",
+          "10",
+          "11",
+          "11",
+          "10",
+          "0",
+          "0"
+        ],
+        "Book Hill\nMon +11 total 11 hit\nTue +11 total 22 hit\nWed +10 total 32 hit\nThu +0 total 32 miss\nFri +0 total 32 miss\nProgress 32/41\nActive 3\nStreak 3\nPeak Mon 11\nDays left 1"
+      ],
+      [
+        [
+          "Oak",
+          "500",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100",
+          "100"
+        ],
+        "Book Oak\nMon +100 total 100 hit\nTue +100 total 200 hit\nWed +100 total 300 hit\nThu +100 total 400 hit\nFri +100 total 500 hit\nProgress 500/500\nActive 5\nStreak 5\nPeak Mon 100\nFinished Fri"
+      ],
+      [
+        [
+          "Map",
+          "90",
+          "10",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "Book Map\nMon +1 total 1 miss\nTue +1 total 2 miss\nWed +1 total 3 miss\nThu +1 total 4 miss\nFri +1 total 5 miss\nProgress 5/90\nActive 5\nStreak 0\nPeak Mon 1\nDays left 9"
+      ],
+      [
+        [
+          "Shelf",
+          "25",
+          "8",
+          "0",
+          "0",
+          "10",
+          "0",
+          "15"
+        ],
+        "Book Shelf\nMon +0 total 0 miss\nTue +0 total 0 miss\nWed +10 total 10 hit\nThu +0 total 10 miss\nFri +15 total 25 hit\nProgress 25/25\nActive 2\nStreak 1\nPeak Fri 15\nFinished Fri"
+      ]
+    ]
+  }
+]

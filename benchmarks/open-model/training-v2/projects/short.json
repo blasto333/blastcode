@@ -1,0 +1,326 @@
+[
+  {
+    "id": "train_mini_crates",
+    "kind": "write",
+    "task": "Read a crate label (str). Remove one opening [ from the start if present, then one closing ] from the end if present. Print what remains, keeping spaces.",
+    "source": "fn main(label: str) {\n    let inside = text.strip_prefix(label, \"[\");\n    print(text.strip_suffix(inside, \"]\"))\n}\n",
+    "cases": [
+      [["[Clay]"], "Clay"],
+      [["[[Blue]]"], "[Blue]"],
+      [["[New"], "New"],
+      [["Oak]"], "Oak"],
+      [[" [Tea] "], " [Tea] "],
+      [["[]"], ""]
+    ]
+  },
+  {
+    "id": "train_mini_private",
+    "kind": "write",
+    "task": "Read a short membership code (str). Print it with every character except the last three replaced by a star (*). Leave shorter codes alone. Count Unicode characters.",
+    "source": "fn main(code: str) {\n    let hidden = math.max(0, text.chars(code) - 3);\n    print(text.repeat(\"*\", hidden), text.slice(code, hidden, 3))\n}\n",
+    "cases": [
+      [["S47199"], "***199"],
+      [["AX3"], "AX3"],
+      [["42"], "42"],
+      [["雪人B7"], "*人B7"],
+      [["A B C"], "**B C"],
+      [[""], ""]
+    ]
+  },
+  {
+    "id": "train_mini_script",
+    "kind": "write",
+    "task": "Read an actor's name and a line of dialogue (both str). Put them in a two-item list in that order. Print the list as compact JSON.",
+    "source": "fn main(actor: str, line: str) {\n    let cue = [actor, line];\n    print(json.encode(cue))\n}\n",
+    "cases": [
+      [["Lee", "Hello!"], "[\"Lee\",\"Hello!\"]"],
+      [["Fox", "Say \"hi\""], "[\"Fox\",\"Say \\\"hi\\\"\"]"],
+      [["A", "One\nTwo"], "[\"A\",\"One\\nTwo\"]"],
+      [["", "Hush"], "[\"\",\"Hush\"]"],
+      [["Guest", ""], "[\"Guest\",\"\"]"],
+      [["Kay", "Left/right"], "[\"Kay\",\"Left\\/right\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_chalk",
+    "kind": "write",
+    "task": "Read a chalkboard menu line and a joining word (both str). The word contains letters only. Print the line with each + and each & replaced by the word, keeping the original spacing.",
+    "source": "fn main(line: str, word: str) {\n    let words = text.replace(line, \"+\", word);\n    print(text.replace(words, \"&\", word))\n}\n",
+    "cases": [
+      [["Pie + peas", "and"], "Pie and peas"],
+      [["Fish & chips", "with"], "Fish with chips"],
+      [["X&Y+Z", "or"], "XorYorZ"],
+      [["&&", "and"], "andand"],
+      [["Bread", "avec"], "Bread"]
+    ]
+  },
+  {
+    "id": "train_mini_storage",
+    "kind": "write",
+    "task": "Read a storage allowance in bytes (u8) and a note (str). Print the number of bytes left after storing the note in UTF-8. A negative number means the note is too long.",
+    "source": "fn main(allowance: u8, note: str) {\n    print(i64(allowance) - text.bytes(note))\n}\n",
+    "cases": [
+      [["10", "Hi"], "8"],
+      [["5", "Café"], "0"],
+      [["2", "猫"], "-1"],
+      [["0", ""], "0"],
+      [["1", "🙂"], "-3"],
+      [["4", " A "], "1"]
+    ]
+  },
+  {
+    "id": "train_mini_sections",
+    "kind": "write",
+    "task": "Read a short line and a divider (both str). Split at every exact divider and print the parts, including empty ones, as a compact JSON list. If the divider is empty, print 'Choose a divider'.",
+    "source": "fn main(line: str, divider: str) {\n    if let parts: [str] = text.split(line, divider) {\n        print(json.encode(parts))\n    } else {\n        print(\"Choose a divider\")\n    }\n}\n",
+    "cases": [
+      [["Pine::Oak::Elm", "::"], "[\"Pine\",\"Oak\",\"Elm\"]"],
+      [["a||b|", "|"], "[\"a\",\"\",\"b\",\"\"]"],
+      [["red", ","], "[\"red\"]"],
+      [["", ","], "[\"\"]"],
+      [["solo", ""], "Choose a divider"],
+      [["ababa", "ab"], "[\"\",\"\",\"a\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_gallery",
+    "kind": "write",
+    "task": "Read a gallery floor (u32). Look up the floor in a list starting at zero, with Prints, Glass and Wood in that order. Print its name or 'No gallery' for a missing floor.",
+    "source": "fn main(floor: u32) {\n    let galleries = [\"Prints\", \"Glass\", \"Wood\"];\n    if let name = galleries[floor] {\n        print(name)\n    } else {\n        print(\"No gallery\")\n    }\n}\n",
+    "cases": [
+      [["0"], "Prints"],
+      [["1"], "Glass"],
+      [["2"], "Wood"],
+      [["3"], "No gallery"],
+      [["12"], "No gallery"]
+    ]
+  },
+  {
+    "id": "train_mini_cancel",
+    "kind": "write",
+    "task": "Read up to 50 comma-separated seat names (str), then a position (u32) counting from zero. Remove that seat and print the remaining names as compact JSON. If the position is missing, print 'No seat'.",
+    "source": "fn main(names: str, position: u32) {\n    let mut seats: [str] = text.split(names, \",\");\n    if try seats.remove(position) {\n        print(json.encode(seats))\n    } else {\n        print(\"No seat\")\n    }\n}\n",
+    "cases": [
+      [["A,B,C", "0"], "[\"B\",\"C\"]"],
+      [["E,F,G", "1"], "[\"E\",\"G\"]"],
+      [["A,B,A", "2"], "[\"A\",\"B\"]"],
+      [["Z", "0"], "[]"],
+      [["East,West", "2"], "No seat"]
+    ]
+  },
+  {
+    "id": "train_mini_art",
+    "kind": "write",
+    "task": "Read three flags (bool) for paint, clay and paper in that order. Build a list by adding each chosen supply in input order. Print compact JSON using the lowercase supply names.",
+    "source": "fn main(paint: bool, clay: bool, paper: bool) {\n    let mut kit: [str] = [];\n    if paint {\n        kit.push(\"paint\");\n    }\n    if clay {\n        kit.push(\"clay\");\n    }\n    if paper {\n        kit.push(\"paper\");\n    }\n    print(json.encode(kit))\n}\n",
+    "cases": [
+      [["false", "false", "false"], "[]"],
+      [["true", "false", "true"], "[\"paint\",\"paper\"]"],
+      [["false", "true", "false"], "[\"clay\"]"],
+      [["false", "false", "true"], "[\"paper\"]"],
+      [["true", "true", "true"], "[\"paint\",\"clay\",\"paper\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_votes",
+    "kind": "write",
+    "task": "Read a short JSON list of votes as one string. Each vote must be a boolean. Count the true votes by converting each vote to a number. Print the count or 'Check votes' for invalid input.",
+    "source": "fn main(saved: str) {\n    if let votes: [bool] = json.decode(saved) {\n        let mut total: u32 = 0;\n        for vote in votes {\n            total = total + u32(vote);\n        }\n        print(total)\n    } else {\n        print(\"Check votes\")\n    }\n}\n",
+    "cases": [
+      [["[true,false,true]"], "2"],
+      [["[]"], "0"],
+      [["[false,false]"], "0"],
+      [["[true]"], "1"],
+      [["[true,1]"], "Check votes"],
+      [["["], "Check votes"]
+    ]
+  },
+  {
+    "id": "train_mini_nickname",
+    "kind": "write",
+    "task": "Read three possible nicknames (str) in preference order. Use a pure helper that takes a list to pick the shortest by Unicode character count. Keep the first on a tie. Print the chosen nickname.",
+    "source": "fn main(first: str, second: str, third: str) {\n    print(shortest([first, second, third]))\n}\n\nfn shortest(names: [str]) -> str !pure {\n    let mut best = names[0];\n    for name in names {\n        if text.chars(name) < text.chars(best) {\n            best = name;\n        }\n    }\n    best\n}\n",
+    "cases": [
+      [["Sam", "Samuel", "Sammy"], "Sam"],
+      [["Rose", "Ro", "Rosie"], "Ro"],
+      [["Kitty", "Kat", "K"], "K"],
+      [["River", "Jay", "Sky"], "Jay"],
+      [["Li", "李", "Lee"], "李"]
+    ]
+  },
+  {
+    "id": "train_mini_encore",
+    "kind": "write",
+    "task": "Read a short running order as a string containing a JSON list of song titles. Print a compact JSON list in reverse order for the encore. If the input is invalid, print 'Check songs'.",
+    "source": "fn main(saved: str) {\n    if let songs: [str] = json.decode(saved) {\n        let mut encore: [str] = [];\n        let mut i = len(songs);\n        while i > 0 {\n            i = i - 1;\n            encore.push(songs[i]);\n        }\n        print(json.encode(encore))\n    } else {\n        print(\"Check songs\")\n    }\n}\n",
+    "cases": [
+      [["[\"Sun\",\"Rain\",\"Moon\"]"], "[\"Moon\",\"Rain\",\"Sun\"]"],
+      [["[\"One\"]"], "[\"One\"]"],
+      [["[\"A\",\"A\",\"B\"]"], "[\"B\",\"A\",\"A\"]"],
+      [["[]"], "[]"],
+      [["[\"Song\",4]"], "Check songs"]
+    ]
+  },
+  {
+    "id": "train_mini_coupon",
+    "kind": "write",
+    "task": "Read paper, app and expired (all bool). Print true if exactly one of the two coupon formats is present and the coupon has not expired. Otherwise print false.",
+    "source": "fn main(paper: bool, app: bool, expired: bool) {\n    let one = paper != app;\n    print(one && !expired)\n}\n",
+    "cases": [
+      [["true", "false", "false"], "true"],
+      [["false", "true", "false"], "true"],
+      [["true", "true", "false"], "false"],
+      [["false", "false", "false"], "false"],
+      [["true", "false", "true"], "false"],
+      [["false", "true", "true"], "false"]
+    ]
+  },
+  {
+    "id": "train_mini_alerts",
+    "kind": "write",
+    "task": "Read an alert name (str), then its old and new settings (bool). A pure helper returns 'Same' if they match, 'On' if just enabled, or 'Off' if just disabled. Print the name, one space and the helper's answer.",
+    "source": "fn change(before: bool, after: bool) -> str !pure {\n    if before == after { \"Same\" } else { if after { \"On\" } else { \"Off\" } }\n}\n\nfn main(name: str, before: bool, after: bool) {\n    print(name, \" \", change(before, after))\n}\n",
+    "cases": [
+      [["Mail", "true", "true"], "Mail Same"],
+      [["Trips", "true", "false"], "Trips Off"],
+      [["News", "false", "true"], "News On"],
+      [["Music", "false", "false"], "Music Same"],
+      [["Rain warning", "false", "true"], "Rain warning On"]
+    ]
+  },
+  {
+    "id": "train_mini_price",
+    "kind": "write",
+    "task": "Read the price of a postcard in cents (u16). Print a dollar sign followed by the price in dollars with two digits after the decimal point, like $2.05. Use whole numbers only.",
+    "source": "fn main(cents: u16) {\n    let dollars = cents / 100;\n    let rest = cents % 100;\n    let zero = if rest < 10 { \"0\" } else { \"\" };\n    print(\"$\", dollars, \".\", zero, rest)\n}\n",
+    "cases": [
+      [["0"], "$0.00"],
+      [["9"], "$0.09"],
+      [["10"], "$0.10"],
+      [["199"], "$1.99"],
+      [["205"], "$2.05"],
+      [["1200"], "$12.00"]
+    ]
+  },
+  {
+    "id": "train_mini_biscuits",
+    "kind": "write",
+    "task": "Take the biscuit count (u8), grams per biscuit (u16) and weight of the empty tin in grams (u8). Convert to u32 before multiplying. Print the total weight in grams including the tin.",
+    "source": "fn main(count: u8, grams: u16, tin: u8) {\n    let food = u32(count) * u32(grams);\n    print(food + u32(tin))\n}\n",
+    "cases": [
+      [["6", "12", "40"], "112"],
+      [["0", "18", "15"], "15"],
+      [["3", "25", "0"], "75"],
+      [["1", "0", "2"], "2"],
+      [["200", "350", "50"], "70050"]
+    ]
+  },
+  {
+    "id": "train_mini_beacon",
+    "kind": "write",
+    "task": "Read a walker's position, a beacon's position (both i32) and a range (u16), all in meters along one path. Print true if the distance between them is at most the range, otherwise false.",
+    "source": "fn main(walker: i32, beacon: i32, radius: u16) {\n    let distance = math.abs(i64(walker) - i64(beacon));\n    print(distance <= i64(radius))\n}\n",
+    "cases": [
+      [["8", "12", "4"], "true"],
+      [["12", "8", "3"], "false"],
+      [["-5", "4", "8"], "false"],
+      [["-2", "-6", "6"], "true"],
+      [["0", "0", "0"], "true"]
+    ]
+  },
+  {
+    "id": "train_mini_camera",
+    "kind": "write",
+    "task": "Read a camera's current angle and the requested turn in degrees (both i16). Add them, then limit the angle to the range -90 through 90. Print the final angle.",
+    "source": "fn main(angle: i16, turn: i16) {\n    let wanted = i64(angle) + i64(turn);\n    print(math.clamp(wanted, -90, 90))\n}\n",
+    "cases": [
+      [["25", "-5"], "20"],
+      [["80", "25"], "90"],
+      [["-70", "-30"], "-90"],
+      [["-60", "150"], "90"],
+      [["0", "0"], "0"]
+    ]
+  },
+  {
+    "id": "train_mini_sensor",
+    "kind": "write",
+    "task": "Read a signed sensor reading (i16). If it fits in an i8, print 'Saved ' followed by the value. If the conversion fails, print 'Out of range'.",
+    "source": "fn main(reading: i16) {\n    if let value = i8(reading) {\n        print(\"Saved \", value)\n    } else {\n        print(\"Out of range\")\n    }\n}\n",
+    "cases": [
+      [["-129"], "Out of range"],
+      [["-128"], "Saved -128"],
+      [["0"], "Saved 0"],
+      [["127"], "Saved 127"],
+      [["128"], "Out of range"]
+    ]
+  },
+  {
+    "id": "train_mini_february",
+    "kind": "write",
+    "task": "Read a year (u16, 1 to 9999). Use a pure helper to test for a leap year. Multiples of 4 qualify except multiples of 100, unless also divisible by 400. Print the number of days in February.",
+    "source": "fn leap(year: u16) -> bool !pure {\n    year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)\n}\n\nfn main(year: u16) {\n    print(if leap(year) { 29 } else { 28 })\n}\n",
+    "cases": [
+      [["1999"], "28"],
+      [["2000"], "29"],
+      [["1900"], "28"],
+      [["2024"], "29"],
+      [["2100"], "28"],
+      [["4"], "29"]
+    ]
+  },
+  {
+    "id": "train_mini_negative",
+    "kind": "write",
+    "task": "Read one color channel as text (str). Trim both ends and accept only decimal digits representing 0 through 255. Print the negative image value, 255 minus the channel. Print 'Bad channel' for invalid text.",
+    "source": "fn main(channel: str) {\n    if let value = u8(text.trim(channel)) {\n        print(255 - value)\n    } else {\n        print(\"Bad channel\")\n    }\n}\n",
+    "cases": [
+      [[" 008 "], "247"],
+      [["255"], "0"],
+      [["0"], "255"],
+      [["256"], "Bad channel"],
+      [["-1"], "Bad channel"],
+      [["1.5"], "Bad channel"],
+      [[""], "Bad channel"]
+    ]
+  },
+  {
+    "id": "train_mini_playoffs",
+    "kind": "write",
+    "task": "Read the number of teams (u16). Each round, teams play in pairs and each winner advances. An unpaired team also advances. Use a while loop to count rounds until at most one team remains. Print the count.",
+    "source": "fn main(teams: u16) {\n    let mut left = u32(teams);\n    let mut rounds: u32 = 0;\n    while left > 1 {\n        left = (left + 1) / 2;\n        rounds = rounds + 1;\n    }\n    print(rounds)\n}\n",
+    "cases": [
+      [["0"], "0"],
+      [["1"], "0"],
+      [["2"], "1"],
+      [["3"], "2"],
+      [["8"], "3"],
+      [["9"], "4"]
+    ]
+  },
+  {
+    "id": "train_mini_doors",
+    "kind": "write",
+    "task": "Take the number of doors along a hall (u32, 0 to 12) and a closed door number (u32). Number doors from 1. Print each open door number on a line in order, skipping the closed door if present. Always end with 'Done' on its own line.",
+    "source": "fn main(doors: u32, closed: u32) {\n    for door in 1..=doors {\n        if door == closed {\n            continue;\n        }\n        print(door);\n    }\n    print(\"Done\")\n}\n",
+    "cases": [
+      [["0", "0"], "Done"],
+      [["1", "1"], "Done"],
+      [["3", "1"], "2\n3\nDone"],
+      [["4", "3"], "1\n2\n4\nDone"],
+      [["2", "7"], "1\n2\nDone"]
+    ]
+  },
+  {
+    "id": "train_mini_snack",
+    "kind": "write",
+    "task": "Read a snack name (str) then a flag for nuts (bool). Make a Snack record with those fields. Have a pure helper return the name followed by ' (nuts)' when the flag is true, or just the name otherwise. Print its result in main.",
+    "source": "record Snack { name: str, nuts: bool }\n\nfn label(item: Snack) -> str !pure {\n    if item.nuts { text.join([item.name, \" (nuts)\"]) } else { item.name }\n}\n\nfn main(name: str, nuts: bool) {\n    let snack = Snack(name: name, nuts: nuts);\n    print(label(snack))\n}\n",
+    "cases": [
+      [["Pesto", "true"], "Pesto (nuts)"],
+      [["Apple", "false"], "Apple"],
+      [["Energy bar", "true"], "Energy bar (nuts)"],
+      [["Peach tart", "false"], "Peach tart"],
+      [["Granola", "true"], "Granola (nuts)"]
+    ]
+  }
+]

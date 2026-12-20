@@ -118,7 +118,7 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 
 ## Generate training examples with a larger model
 
-Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Select a model supporting structured JSON, start with one program and confirm the API charge. Check provider terms before generating public training data.
+Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Use a model supporting structured JSON. An optional `model_id` selects a different model for one run. Choose up to 32 programs and leave **Allow paid calls** off to see how many lessons are left. For a first paid trial choose one, check the box and review the protected environment. Each call asks for up to eight programs. A full batch can cost four calls plus input tokens. Only merged files count as saved. Finish the current draft before starting the next batch. Check provider terms before generating public training data.
 
 A separate job verifies each helper against independent tests in offline containers. A final job can open a draft containing just the passing training files. Review them before merging. [Export the training set or see each step](../benchmarks/open-model/training-v2/). No models are trained automatically.
 
