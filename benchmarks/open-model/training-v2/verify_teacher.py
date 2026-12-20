@@ -11,8 +11,11 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import diversity
+from curriculum import COUNTS, LESSONS, plan
 
-LESSONS = {row["id"]: row for row in json.loads((HERE / "lessons.json").read_bytes())}
+# A single job output may re-enter the next job as one environment variable.
+# Only forward the accepted helper source. Recreate main and test cases locally.
+MAX_ENCODED = 32_768
 GENERATED = HERE / "generated"
 
 
@@ -28,13 +31,18 @@ def unique(items):
 
 
 def decode(encoded):
-    require(isinstance(encoded, str) and 0 < len(encoded) <= 65536)
+    require(isinstance(encoded, str) and 0 < len(encoded) <= MAX_ENCODED)
     return json.loads(base64.b64decode(encoded, validate=True).decode(), object_pairs_hook=unique)
 
 
 def prepare(key, helper):
     require(isinstance(key, str) and key in LESSONS)
-    lesson = LESSONS[key]
+    return training_row(LESSONS[key], helper)
+
+
+def training_row(lesson, helper):
+    """Combine a trusted lesson with a single checked function."""
+    key = lesson["id"]
     header = lesson["header"]
     require(isinstance(helper, str) and len(helper) <= 2048 and helper.isascii())
     helper = helper.removesuffix("\n")
@@ -62,8 +70,12 @@ def prepare(key, helper):
 
 def previous():
     rows = []
-    for name in diversity.PILOTS + diversity.EXTRA + ("training-v2/mixed/programs.json",):
-        rows.extend(diversity.load(diversity.ROOT / name, name))
+    from export_pool import check_links, inputs
+    for origin, path in inputs(diversity.ROOT):
+        if origin == "generated":
+            continue
+        check_links(path)
+        rows.extend(diversity.load(path, path.relative_to(diversity.ROOT).as_posix()))
     require(not GENERATED.is_symlink())
     for file in sorted(GENERATED.glob("*.json")):
         require(not file.is_symlink() and file.is_file())
@@ -80,13 +92,17 @@ def new_shape(row, seen):
 
 def validate_verified(encoded):
     """Recheck data without compiling or executing anything in the writer job."""
-    rows = decode(encoded)
-    require(isinstance(rows, list) and 1 <= len(rows) <= 8)
+    batch = decode(encoded)
+    require(isinstance(batch, dict) and batch.keys() == {"verified"})
+    helpers = batch["verified"]
+    require(isinstance(helpers, list) and 1 <= len(helpers) <= max(COUNTS))
+    rows = []
+    for item in helpers:
+        require(isinstance(item, dict) and item.keys() == {"id", "source"})
+        rows.append(prepare(item["id"], item["source"]))
     ids, seen = set(), previous()
     for row in rows:
-        require(isinstance(row, dict) and isinstance(row.get("source"), str))
-        helper = row["source"].partition("\n\nfunction main(")[0]
-        require(prepare(row.get("id"), helper) == row and row["id"] not in ids)
+        require(row["id"] not in ids)
         ids.add(row["id"])
         seen.add(new_shape(row, seen))
     return rows
@@ -118,13 +134,17 @@ def isolated(sdk, row):
 def verify(sdk, batch):
     require(isinstance(batch, dict) and batch.keys() == {"programs"})
     programs = batch["programs"]
-    require(isinstance(programs, list) and 1 <= len(programs) <= 8)
-    ids, seen, verified = set(), previous(), []
+    require(isinstance(programs, list) and 1 <= len(programs) <= max(COUNTS))
+    # Check the entire batch before starting a container.
+    declared = set()
     for item in programs:
         require(isinstance(item, dict) and item.keys() == {"id", "source"})
         key = item["id"]
-        require(isinstance(key, str) and key in LESSONS and key not in ids)
-        ids.add(key)
+        require(isinstance(key, str) and key in LESSONS and key not in declared)
+        declared.add(key)
+    seen, verified = previous(), []
+    for item in programs:
+        key = item["id"]
         try:
             row = prepare(key, item["source"])
             shape = new_shape(row, seen)
@@ -142,14 +162,27 @@ def verify(sdk, batch):
 
 def main():
     sdk = Path(sys.argv[1]).resolve(strict=True)
-    rows = verify(sdk, decode(os.environ["BATCH"]))
+    batch = decode(os.environ["BATCH"])
+    if "LESSON_COUNT" in os.environ:
+        selected, _ = plan(int(os.environ["LESSON_COUNT"]), int(os.environ["LESSON_START"]), GENERATED)
+        programs = batch.get("programs") if isinstance(batch, dict) else None
+        require(isinstance(programs, list) and all(isinstance(row, dict) for row in programs))
+        require(len(programs) == len(selected))
+        require([item.get("id") for item in programs] == [r["id"] for r in selected])
+    rows = verify(sdk, batch)
     if not rows:
         raise SystemExit("No usable training programs. Nothing will be saved.")
-    payload = json.dumps(rows, separators=(",", ":")).encode()
+    accepted = {row["id"] for row in rows}
+    helpers = [item for item in batch["programs"] if item["id"] in accepted]
+    payload = json.dumps({"verified": helpers}, separators=(",", ":")).encode()
     encoded = base64.b64encode(payload).decode()
     require(validate_verified(encoded) == rows)
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="ascii") as out:
         print("verified=" + encoded, file=out)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="ascii") as out:
+            print(f"Verified {len(rows)} of {len(batch['programs'])} proposed programs on both targets. "
+                  "Only passing programs go to the draft. No model was trained.", file=out)
 
 
 if __name__ == "__main__":

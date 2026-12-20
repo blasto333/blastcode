@@ -36,7 +36,7 @@ In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and 
 
 Can a model find a bug in a folder of files, predict what happens and fix just the broken function? [Test it with and without a project map](benchmarks/open-model/project-tasks/). Check the time and cost alongside the result.
 
-[Practice programs](benchmarks/open-model/training-v2/) need checked answers. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
+Give models [practice with checked answers](benchmarks/open-model/training-v2/), from a single calculation to a cabin booking report. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
 
 ## What happens when AI gets it wrong?
 

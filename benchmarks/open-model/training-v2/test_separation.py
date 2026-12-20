@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import diversity
 import export_pool
 import verify_teacher
 
@@ -51,6 +52,57 @@ class Separation(unittest.TestCase):
         for entry in export_pool.records():
             self.assertFalse(entry["row"]["source"].strip() in references, entry["row"]["id"])
 
+    def test_lines_and_project_references_are_separate(self):
+        # These files score model replies. Never expand the training allowlist
+        # to include a reference, even with new names or different constants.
+        root = HERE.parent
+        projects = root / "project-tasks"
+        references = []
+        for skill, expected in (("read", 24), ("write", 12)):
+            rows = json.loads((root / "lines" / f"{skill}.json").read_bytes())
+            self.assertEqual(len(rows), expected)
+            references.extend(rows)
+
+        builds = sorted((projects / "build").glob("*.json"))
+        fixtures = sorted((projects / "fixtures").rglob("*.blasto"))
+        self.assertEqual((len(builds), len(fixtures)), (3, 17))
+        references.extend(json.loads(p.read_bytes()) for p in builds)
+        references.extend({"source": p.read_text(encoding="utf-8")} for p in fixtures)
+
+        # Include the corrected projects as well as their deliberately broken inputs.
+        for size in ("small", "medium", "large"):
+            spec = json.loads((projects / "fixtures" / f"{size}.json").read_bytes())
+            original = (projects / "fixtures" / size / spec["entry"]).read_text(encoding="utf-8")
+            self.assertEqual(original.count(spec["before"]), 1)
+            references.append({"source": original.replace(spec["before"], spec["after"]),
+                               "task": spec["repair_task"]})
+            references.append({"source": original, "task": spec["read_task"]})
+
+        shapes = {diversity.shape(r["source"]) for r in references}
+        prompts = {r["task"].strip() for r in references if r.get("task")}
+        questions = json.loads((root / "lines" / "find.json").read_bytes())
+        self.assertEqual(len(questions), 24)
+        prompts.update(question.strip() for question in questions.values())
+        ids = {r["id"] for r in references if r.get("id")}
+        for lesson in verify_teacher.LESSONS.values():
+            self.assertNotIn(lesson["task"].strip(), prompts)
+            self.assertNotIn(lesson["id"], ids)
+        for item in export_pool.records():
+            row = item["row"]
+            self.assertNotIn(row["id"], ids)
+            self.assertNotIn(row["task"].strip(), prompts, row["id"])
+            self.assertFalse(diversity.shape(row["source"]) in shapes, row["id"])
+
+    def test_public_exercises_stay_out_of_the_export_and_teacher_lessons(self):
+        public = json.loads((HERE / "external/exercism.json").read_bytes())
+        self.assertEqual(sum(len(row["cases"]) for row in public), 22)
+        rows = [record["row"] for record in export_pool.records()]
+        for field in ("id", "task", "source"):
+            values = {row[field].strip() for row in public}
+            self.assertTrue(values.isdisjoint(row[field].strip() for row in rows))
+            if field != "source":
+                self.assertTrue(values.isdisjoint(row[field] for row in verify_teacher.LESSONS.values()))
+
     def test_lesson_inputs_and_independently_computed_answers(self):
         answers = {
             "train_pencils": lambda n, capacity: 0 if not capacity else len(range(0, n, capacity)),
@@ -65,7 +117,7 @@ class Separation(unittest.TestCase):
         }
         lessons = json.loads((HERE / "lessons.json").read_bytes())
         self.assertEqual(len(lessons), len(answers))
-        self.assertEqual(verify_teacher.LESSONS.keys(), answers.keys())
+        self.assertTrue(answers.keys() <= verify_teacher.LESSONS.keys())
         for lesson in lessons:
             key, cases = lesson["id"], lesson["cases"]
             self.assertGreaterEqual(len(cases), 5)

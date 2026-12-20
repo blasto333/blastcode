@@ -1,0 +1,67 @@
+name: Export Blasto practice examples
+run-name: Blasto practice · ${{ inputs.size }}
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: Program size for reading and writing examples. The archive always includes all sizes.
+        type: choice
+        options: [all, short, medium, long]
+        default: all
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'blasto333/blasto' && github.repository_id == '1502668050' &&
+      github.repository_owner_id == '2765230' && github.actor_id == '2765230' &&
+      github.actor == 'blasto333' && github.triggering_actor == 'blasto333' &&
+      github.run_attempt == 1 && contains(fromJSON('["all","short","medium","long"]'), inputs.size)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: benchmarks/open-model/training-v2
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Reproduce the saved exercises and test both exporters offline
+        run: |
+          python3 -IB compose.py > "$RUNNER_TEMP/composed.json"
+          cmp composed.json "$RUNNER_TEMP/composed.json"
+          python3 -IB test_export_pool.py
+          python3 -IB test_practice.py
+      - name: Export the full archive and selected chat pairs
+        env:
+          SIZE: ${{ inputs.size }}
+        run: |
+          out="$RUNNER_TEMP/practice"
+          mkdir "$out"
+          python3 -IB export_pool.py --out "$out/pool.jsonl"
+          python3 -IB practice.py --skill read --size "$SIZE" --out "$out/read.jsonl"
+          python3 -IB practice.py --skill write --size "$SIZE" --out "$out/write.jsonl"
+          python3 -IB practice.py --skill read --all-reading --size "$SIZE" --out "$out/read-all.jsonl"
+          cd "$out"
+          sha256sum pool.jsonl read.jsonl read-all.jsonl write.jsonl > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          {
+            echo "### Blasto practice · $SIZE"
+            echo "- Archive programs $(wc -l < pool.jsonl)"
+            echo "- Reading pairs $(wc -l < read.jsonl)"
+            echo "- Reading pairs across both kinds of programs $(wc -l < read-all.jsonl)"
+            echo "- Writing pairs $(wc -l < write.jsonl)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: blasto-practice-${{ inputs.size }}
+          path: ${{ runner.temp }}/practice/
+          if-no-files-found: error
+          retention-days: 14

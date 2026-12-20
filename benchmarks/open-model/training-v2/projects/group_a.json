@@ -1,0 +1,521 @@
+[
+  {
+    "id": "train_app_a_ferry",
+    "kind": "write",
+    "task": "Write a ferry board for port (string), hour (u32, 0 to 23) and storm (boolean). Print \"To \" and the trimmed port in ASCII capitals. Departures are at 7, 11, 14 and 19. A storm cancels only 11. Count departures at or after hour. If none remain print \"Closed\". Otherwise print \"Next H\" for the first remaining hour, then \"Board now\" if it is time or \"Wait N h\" for the hours to wait. Finish with \"Left N\" for the count. Use separate lines.",
+    "source": "interface Board {\n    next_hour: u32;\n    left: u32;\n}\n\nfunction runs(hour: u32, storm: boolean): boolean {\n    return !storm || hour !== 11;\n}\n\nfunction schedule(now: u32, storm: boolean): Board {\n    let count: u32 = 0;\n    let next_hour: u32 = 0;\n    const first: u32 = 7;\n    for (const hour of [first, 11, 14, 19]) {\n        if (hour >= now && runs(hour, storm)) {\n            if (count === 0) {\n                next_hour = hour;\n            }\n            count = count + 1;\n        }\n    }\n    return { next_hour: next_hour, left: count };\n}\n\nfunction destination(port: string): string {\n    const name = port.trim().toUpperCase();\n    return [\"To \", name].join(\"\");\n}\n\nfunction main(port: string, hour: u32, storm: boolean): void {\n    const board = schedule(hour, storm);\n    console.log(destination(port));\n    if (board.left === 0) {\n        console.log(\"Closed\");\n    } else {\n        console.log(\"Next \", board.next_hour);\n        if (board.next_hour === hour) {\n            console.log(\"Board now\");\n        } else {\n            console.log(\"Wait \", board.next_hour - hour, \" h\");\n        }\n    }\n    console.log(\"Left \", board.left);\n}\n",
+    "cases": [
+      [
+        [
+          "  Elm ",
+          "0",
+          "false"
+        ],
+        "To ELM\nNext 7\nWait 7 h\nLeft 4"
+      ],
+      [
+        [
+          "Bay",
+          "7",
+          "true"
+        ],
+        "To BAY\nNext 7\nBoard now\nLeft 3"
+      ],
+      [
+        [
+          "Tor",
+          "10",
+          "false"
+        ],
+        "To TOR\nNext 11\nWait 1 h\nLeft 3"
+      ],
+      [
+        [
+          "Tor",
+          "11",
+          "true"
+        ],
+        "To TOR\nNext 14\nWait 3 h\nLeft 2"
+      ],
+      [
+        [
+          "Reef",
+          "11",
+          "false"
+        ],
+        "To REEF\nNext 11\nBoard now\nLeft 3"
+      ],
+      [
+        [
+          "Sand Key",
+          "19",
+          "true"
+        ],
+        "To SAND KEY\nNext 19\nBoard now\nLeft 1"
+      ],
+      [
+        [
+          "Cove",
+          "23",
+          "false"
+        ],
+        "To COVE\nClosed\nLeft 0"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_quiz",
+    "kind": "write",
+    "task": "Use name (string) and first, second and third (u32 quiz marks from 0 to 10). Print the trimmed name or \"Student\" if blank. Drop one lowest mark, even in a tie, and print \"Drop N\" for that mark. Turn the sum of the other two marks out of 20 into a percentage and print \"Score N%\". Print \"Gold\" for at least 90%, \"Pass\" for 60% through 89%, otherwise \"Review\". Put each result on its own line.",
+    "source": "interface Grade {\n    dropped: u32;\n    percent: u32;\n}\n\nfunction student(name: string): string {\n    const clean = name.trim();\n    return clean === \"\" ? \"Student\" : clean;\n}\n\nfunction lowest(marks: u32[]): u32 {\n    let low: u32 = 10;\n    for (const mark of marks) {\n        if (mark < low) {\n            low = mark;\n        }\n    }\n    return low;\n}\n\nfunction grade(a: u32, b: u32, c: u32): Grade {\n    const low = lowest([a, b, c]);\n    const kept = a + b + c - low;\n    return { dropped: low, percent: kept * 5 };\n}\n\nfunction award(percent: u32): string {\n    const result = (percent >= 60 ? \"Pass\" : \"Review\");\n    return percent >= 90 ? \"Gold\" : result;\n}\n\nfunction main(name: string, first: u32, second: u32, third: u32): void {\n    const report = grade(first, second, third);\n    console.log(student(name));\n    console.log(\"Drop \", report.dropped);\n    console.log(\"Score \", report.percent, \"%\");\n    console.log(award(report.percent));\n}\n",
+    "cases": [
+      [
+        [
+          "  ",
+          "0",
+          "0",
+          "0"
+        ],
+        "Student\nDrop 0\nScore 0%\nReview"
+      ],
+      [
+        [
+          " Eli ",
+          "10",
+          "10",
+          "10"
+        ],
+        "Eli\nDrop 10\nScore 100%\nGold"
+      ],
+      [
+        [
+          "Mina",
+          "2",
+          "4",
+          "8"
+        ],
+        "Mina\nDrop 2\nScore 60%\nPass"
+      ],
+      [
+        [
+          "An",
+          "7",
+          "8",
+          "10"
+        ],
+        "An\nDrop 7\nScore 90%\nGold"
+      ],
+      [
+        [
+          "Noor",
+          "6",
+          "5",
+          "5"
+        ],
+        "Noor\nDrop 5\nScore 55%\nReview"
+      ],
+      [
+        [
+          "Mo",
+          "10",
+          "0",
+          "7"
+        ],
+        "Mo\nDrop 0\nScore 85%\nPass"
+      ],
+      [
+        [
+          "Zoë",
+          "3",
+          "3",
+          "9"
+        ],
+        "Zoë\nDrop 3\nScore 60%\nPass"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_bags",
+    "kind": "write",
+    "task": "Read plus (boolean), hand and hold (u32 bag weights from 0 to 40 kg). Print \"Plus\" if plus is true or \"Basic\" otherwise. Move only the weight over 7 kg from hand luggage to the hold. Print \"Move N kg\" for the amount moved, then \"Check N kg\" for the new hold weight. If the new hold weight exceeds 30 kg print \"Repack\". Otherwise print \"Pay N\" at 4 per kg over the free allowance of 25 kg on Plus or 15 kg on Basic. Use separate lines.",
+    "source": "interface Bags {\n    moved: u32;\n    checked: u32;\n}\n\nfunction excess(weight: u32, free: u32): u32 {\n    return weight > free ? weight - free : 0;\n}\n\nfunction pack(hand: u32, hold: u32): Bags {\n    const moved = excess(hand, 7);\n    const weight = hold + moved;\n    return { moved: moved, checked: weight };\n}\n\nfunction charge(bags: Bags, plus: boolean): u32 {\n    const free: u32 = (plus ? 25 : 15);\n    const kilos = excess(bags.checked, free);\n    return kilos * 4;\n}\n\nfunction ticket(plus: boolean): string {\n    return plus ? \"Plus\" : \"Basic\";\n}\n\nfunction main(plus: boolean, hand: u32, hold: u32): void {\n    const bags = pack(hand, hold);\n    console.log(ticket(plus));\n    console.log(\"Move \", bags.moved, \" kg\");\n    console.log(\"Check \", bags.checked, \" kg\");\n    if (bags.checked > 30) {\n        console.log(\"Repack\");\n    } else {\n        console.log(\"Pay \", charge(bags, plus));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "false",
+          "0",
+          "0"
+        ],
+        "Basic\nMove 0 kg\nCheck 0 kg\nPay 0"
+      ],
+      [
+        [
+          "false",
+          "7",
+          "15"
+        ],
+        "Basic\nMove 0 kg\nCheck 15 kg\nPay 0"
+      ],
+      [
+        [
+          "false",
+          "10",
+          "15"
+        ],
+        "Basic\nMove 3 kg\nCheck 18 kg\nPay 12"
+      ],
+      [
+        [
+          "true",
+          "9",
+          "23"
+        ],
+        "Plus\nMove 2 kg\nCheck 25 kg\nPay 0"
+      ],
+      [
+        [
+          "true",
+          "11",
+          "26"
+        ],
+        "Plus\nMove 4 kg\nCheck 30 kg\nPay 20"
+      ],
+      [
+        [
+          "true",
+          "8",
+          "30"
+        ],
+        "Plus\nMove 1 kg\nCheck 31 kg\nRepack"
+      ],
+      [
+        [
+          "false",
+          "40",
+          "40"
+        ],
+        "Basic\nMove 33 kg\nCheck 73 kg\nRepack"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_shows",
+    "kind": "write",
+    "task": "Plan planetarium shows from minutes (u32) and captions (boolean). Visit Moon (8 min), Comets (12), Stars (5) and Mars (10) in that order. Skip Comets if captions are required. Skip any show that no longer fits and keep looking. Print each selected show as \"Title N min\", adding \" (CC)\" after the title for all shows except Comets. Print \"No shows\" if none fit. End with \"Used N min\" and \"Free N min\" for time spent and left. Print each item on its own line.",
+    "source": "interface Show {\n    title: string;\n    length: u32;\n    captioned: boolean;\n}\n\nfunction accessible(show: Show, captions: boolean): boolean {\n    return show.captioned || !captions;\n}\n\nfunction fits(show: Show, left: u32): boolean {\n    return show.length <= left;\n}\n\nfunction label(show: Show): string {\n    const caption = (show.captioned ? \" (CC)\" : \"\");\n    return [show.title, caption].join(\"\");\n}\n\nfunction main(minutes: u32, captions: boolean): void {\n    const moon: Show = { title: \"Moon\", length: 8, captioned: true };\n    const comets: Show = { title: \"Comets\", length: 12, captioned: false };\n    const stars: Show = { title: \"Stars\", length: 5, captioned: true };\n    const mars: Show = { title: \"Mars\", length: 10, captioned: true };\n    let left = minutes;\n    for (const show of [moon, comets, stars, mars]) {\n        if (!accessible(show, captions)) {\n            continue;\n        }\n        if (fits(show, left)) {\n            console.log(label(show), \" \", show.length, \" min\");\n            left = left - show.length;\n        }\n    }\n    if (left === minutes) {\n        console.log(\"No shows\");\n    }\n    console.log(\"Used \", minutes - left, \" min\");\n    console.log(\"Free \", left, \" min\");\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "false"
+        ],
+        "No shows\nUsed 0 min\nFree 0 min"
+      ],
+      [
+        [
+          "4",
+          "true"
+        ],
+        "No shows\nUsed 0 min\nFree 4 min"
+      ],
+      [
+        [
+          "5",
+          "false"
+        ],
+        "Stars (CC) 5 min\nUsed 5 min\nFree 0 min"
+      ],
+      [
+        [
+          "13",
+          "false"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nUsed 13 min\nFree 0 min"
+      ],
+      [
+        [
+          "20",
+          "true"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nUsed 13 min\nFree 7 min"
+      ],
+      [
+        [
+          "20",
+          "false"
+        ],
+        "Moon (CC) 8 min\nComets 12 min\nUsed 20 min\nFree 0 min"
+      ],
+      [
+        [
+          "35",
+          "false"
+        ],
+        "Moon (CC) 8 min\nComets 12 min\nStars (CC) 5 min\nMars (CC) 10 min\nUsed 35 min\nFree 0 min"
+      ],
+      [
+        [
+          "50",
+          "true"
+        ],
+        "Moon (CC) 8 min\nStars (CC) 5 min\nMars (CC) 10 min\nUsed 23 min\nFree 27 min"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_rhythm",
+    "kind": "write",
+    "task": "Use bars and beats (u32, each 0 to 4) and mute (boolean) to print a drum exercise. If either count is zero print \"No music\". Otherwise print \"Bar N\" before each bar, numbering from 1. In each bar print \"BOOM\" on beat one and \"tap\" on later beats. If mute is true replace the last beat of each bar with \"rest\", even in a one-beat bar. Finally print \"Hits N\" counting all beats except rests. Use one line per item.",
+    "source": "function sound(beat: u32, beats: u32, mute: boolean): string {\n    const hit = (beat === 1 ? \"BOOM\" : \"tap\");\n    if (mute && beat === beats) {\n        return \"rest\";\n    } else {\n        return hit;\n    }\n}\n\nfunction hits_in_bar(beats: u32, mute: boolean): u32 {\n    if (mute && beats > 0) {\n        return beats - 1;\n    } else {\n        return beats;\n    }\n}\n\nfunction empty(bars: u32, beats: u32): boolean {\n    return bars === 0 || beats === 0;\n}\n\nfunction main(bars: u32, beats: u32, mute: boolean): void {\n    const per_bar = hits_in_bar(beats, mute);\n    let hits: u32 = 0;\n    if (empty(bars, beats)) {\n        console.log(\"No music\");\n    } else {\n        for (let bar = 1; bar <= bars; bar++) {\n            console.log(\"Bar \", bar);\n            for (let beat = 1; beat <= beats; beat++) {\n                const cue = sound(beat, beats, mute);\n                console.log(cue);\n            }\n            hits = hits + per_bar;\n        }\n    }\n    console.log(\"Hits \", hits);\n}\n",
+    "cases": [
+      [
+        [
+          "0",
+          "3",
+          "false"
+        ],
+        "No music\nHits 0"
+      ],
+      [
+        [
+          "2",
+          "0",
+          "true"
+        ],
+        "No music\nHits 0"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "true"
+        ],
+        "Bar 1\nrest\nHits 0"
+      ],
+      [
+        [
+          "1",
+          "1",
+          "false"
+        ],
+        "Bar 1\nBOOM\nHits 1"
+      ],
+      [
+        [
+          "2",
+          "3",
+          "true"
+        ],
+        "Bar 1\nBOOM\ntap\nrest\nBar 2\nBOOM\ntap\nrest\nHits 4"
+      ],
+      [
+        [
+          "2",
+          "2",
+          "false"
+        ],
+        "Bar 1\nBOOM\ntap\nBar 2\nBOOM\ntap\nHits 4"
+      ],
+      [
+        [
+          "1",
+          "4",
+          "true"
+        ],
+        "Bar 1\nBOOM\ntap\ntap\nrest\nHits 3"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_badge",
+    "kind": "write",
+    "task": "Make a museum badge from given and family (string) and staff (boolean). Trim both names. If either is empty print only \"Name needed\". Otherwise print \"Staff\" or \"Guest\", then the given and family names with one space between them. If that full name exceeds 12 characters, shorten only the given name to its first character and a period. On a third line print \"S-\" for staff or \"G-\" for guests followed immediately by the first given character and the first three family characters or all of them if shorter. Capitalize ASCII letters in the code.",
+    "source": "function missing(given: string, family: string): boolean {\n    return given === \"\" || family === \"\";\n}\n\nfunction badge_name(given: string, family: string): string {\n    const full = [given, \" \", family].join(\"\");\n    const first = given.substr(0, 1);\n    const short = [first, \". \", family].join(\"\");\n    return full.chars() > 12 ? short : full;\n}\n\nfunction code(given: string, family: string, staff: boolean): string {\n    const prefix = (staff ? \"S-\" : \"G-\");\n    const initial = given.substr(0, 1);\n    const part = family.substr(0, 3);\n    const key = [prefix, initial, part].join(\"\");\n    return key.toUpperCase();\n}\n\nfunction role(staff: boolean): string {\n    return staff ? \"Staff\" : \"Guest\";\n}\n\nfunction main(given: string, family: string, staff: boolean): void {\n    const first = given.trim();\n    const last = family.trim();\n    if (missing(first, last)) {\n        console.log(\"Name needed\");\n    } else {\n        console.log(role(staff));\n        console.log(badge_name(first, last));\n        console.log(code(first, last, staff));\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "   ",
+          "Diaz",
+          "true"
+        ],
+        "Name needed"
+      ],
+      [
+        [
+          "Ava",
+          " ",
+          "false"
+        ],
+        "Name needed"
+      ],
+      [
+        [
+          " Kai ",
+          " Yu ",
+          "false"
+        ],
+        "Guest\nKai Yu\nG-KYU"
+      ],
+      [
+        [
+          "Nico",
+          "Freeman",
+          "true"
+        ],
+        "Staff\nNico Freeman\nS-NFRE"
+      ],
+      [
+        [
+          "Elise",
+          "Freeman",
+          "false"
+        ],
+        "Guest\nE. Freeman\nG-EFRE"
+      ],
+      [
+        [
+          "Éva",
+          "Fox",
+          "true"
+        ],
+        "Staff\nÉva Fox\nS-ÉFOX"
+      ],
+      [
+        [
+          "I",
+          "O",
+          "true"
+        ],
+        "Staff\nI O\nS-IO"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_weather",
+    "kind": "write",
+    "task": "Use place (string) and four temperatures dawn, noon, dusk and night (i64 from -40 to 50). Print the trimmed place, \"Low N\" for the lowest reading, \"High N\" for the highest and \"Fast N\" for the number of changes of at least 5 degrees in either direction between consecutive readings. End with \"Warmer\", \"Cooler\" or \"Same\" comparing night to dawn. Use separate lines.",
+    "source": "interface Extremes {\n    low: i64;\n    high: i64;\n}\n\nfunction extremes(readings: i64[]): Extremes {\n    let low = readings[0];\n    let high = readings[0];\n    for (const value of readings) {\n        low = Math.min(low, value);\n        high = Math.max(high, value);\n    }\n    return { low: low, high: high };\n}\n\nfunction fast_changes(readings: i64[]): u32 {\n    let count: u32 = 0;\n    for (let i = 1; i < readings.length; i++) {\n        const change = readings[i] - readings[i - 1];\n        if (Math.abs(change) >= 5) {\n            count = count + 1;\n        }\n    }\n    return count;\n}\n\nfunction trend(first: i64, last: i64): string {\n    const direction = (last > first ? \"Warmer\" : \"Cooler\");\n    return last === first ? \"Same\" : direction;\n}\n\nfunction main(place: string, dawn: i64, noon: i64, dusk: i64, night: i64): void {\n    const readings = [dawn, noon, dusk, night];\n    const bounds = extremes(readings);\n    console.log(place.trim());\n    console.log(\"Low \", bounds.low);\n    console.log(\"High \", bounds.high);\n    console.log(\"Fast \", fast_changes(readings));\n    console.log(trend(dawn, night));\n}\n",
+    "cases": [
+      [
+        [
+          " Elm ",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "Elm\nLow 0\nHigh 0\nFast 0\nSame"
+      ],
+      [
+        [
+          "Coast",
+          "1",
+          "5",
+          "9",
+          "13"
+        ],
+        "Coast\nLow 1\nHigh 13\nFast 0\nWarmer"
+      ],
+      [
+        [
+          "Hill",
+          "-8",
+          "-3",
+          "2",
+          "-8"
+        ],
+        "Hill\nLow -8\nHigh 2\nFast 3\nSame"
+      ],
+      [
+        [
+          "South",
+          "4",
+          "10",
+          "6",
+          "0"
+        ],
+        "South\nLow 0\nHigh 10\nFast 2\nCooler"
+      ],
+      [
+        [
+          "Cabin",
+          "-10",
+          "-6",
+          "-3",
+          "-1"
+        ],
+        "Cabin\nLow -10\nHigh -1\nFast 0\nWarmer"
+      ],
+      [
+        [
+          "Lakes",
+          "50",
+          "-40",
+          "50",
+          "-40"
+        ],
+        "Lakes\nLow -40\nHigh 50\nFast 3\nCooler"
+      ],
+      [
+        [
+          "Cape",
+          "-2",
+          "2",
+          "-3",
+          "0"
+        ],
+        "Cape\nLow -3\nHigh 2\nFast 1\nWarmer"
+      ]
+    ]
+  },
+  {
+    "id": "train_app_a_map",
+    "kind": "write",
+    "task": "Follow route (string, up to 100 parts) on a grid from home at (0, 0). Split at commas, trim each part and change ASCII letters to uppercase. E and W change the east coordinate by 1 and -1, N and S change the north coordinate by 1 and -1. Count all other parts as ignored, even blank ones. Print \"East X\", \"North Y\" and \"Ignored N\". Finish with \"Home\" at the origin or \"Walk N\" giving the fewest steps back without diagonals. Print each item on its own line.",
+    "source": "function direction(part: string): string {\n    return part.trim().toUpperCase();\n}\n\nfunction shift(step: string, forward: string, backward: string): i64 {\n    const other: i64 = (step === backward ? -1 : 0);\n    return step === forward ? 1 : other;\n}\n\nfunction distance(east: i64, north: i64): i64 {\n    return Math.abs(east) + Math.abs(north);\n}\n\nfunction main(route: string): void {\n    let steps: string[] = route.split(\",\");\n    let east: i64 = 0;\n    let north: i64 = 0;\n    let ignored = 0;\n    for (const part of steps) {\n        const step = direction(part);\n        const x = shift(step, \"E\", \"W\");\n        const y = shift(step, \"N\", \"S\");\n        if (x === 0 && y === 0) {\n            ignored = ignored + 1;\n        }\n        east = east + x;\n        north = north + y;\n    }\n    console.log(\"East \", east);\n    console.log(\"North \", north);\n    console.log(\"Ignored \", ignored);\n    const walk = distance(east, north);\n    if (walk === 0) {\n        console.log(\"Home\");\n    } else {\n        console.log(\"Walk \", walk);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          " "
+        ],
+        "East 0\nNorth 0\nIgnored 1\nHome"
+      ],
+      [
+        [
+          "n, e ,s,W"
+        ],
+        "East 0\nNorth 0\nIgnored 0\nHome"
+      ],
+      [
+        [
+          "W,W,S"
+        ],
+        "East -2\nNorth -1\nIgnored 0\nWalk 3"
+      ],
+      [
+        [
+          " e, ,e,? ,n"
+        ],
+        "East 2\nNorth 1\nIgnored 2\nWalk 3"
+      ],
+      [
+        [
+          "N,,S,"
+        ],
+        "East 0\nNorth 0\nIgnored 2\nHome"
+      ],
+      [
+        [
+          "west,W, east,E"
+        ],
+        "East 0\nNorth 0\nIgnored 2\nHome"
+      ],
+      [
+        [
+          "s,s,E,n"
+        ],
+        "East 1\nNorth -1\nIgnored 0\nWalk 2"
+      ]
+    ]
+  }
+]

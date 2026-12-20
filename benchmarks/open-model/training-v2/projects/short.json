@@ -1,0 +1,326 @@
+[
+  {
+    "id": "train_mini_crates",
+    "kind": "write",
+    "task": "Read a crate label (string). Remove one opening [ from the start if present, then one closing ] from the end if present. Print what remains, keeping spaces.",
+    "source": "function main(label: string): void {\n    const inside = label.stripPrefix(\"[\");\n    console.log(inside.stripSuffix(\"]\"));\n}\n",
+    "cases": [
+      [["[Clay]"], "Clay"],
+      [["[[Blue]]"], "[Blue]"],
+      [["[New"], "New"],
+      [["Oak]"], "Oak"],
+      [[" [Tea] "], " [Tea] "],
+      [["[]"], ""]
+    ]
+  },
+  {
+    "id": "train_mini_private",
+    "kind": "write",
+    "task": "Read a short membership code (string). Print it with every character except the last three replaced by a star (*). Leave shorter codes alone. Count Unicode characters.",
+    "source": "function main(code: string): void {\n    const count = code.chars();\n    const hidden = count > 3 ? count - 3 : 0;\n    console.log(\"*\".repeat(hidden), code.substr(hidden, 3));\n}\n",
+    "cases": [
+      [["S47199"], "***199"],
+      [["AX3"], "AX3"],
+      [["42"], "42"],
+      [["雪人B7"], "*人B7"],
+      [["A B C"], "**B C"],
+      [[""], ""]
+    ]
+  },
+  {
+    "id": "train_mini_script",
+    "kind": "write",
+    "task": "Read an actor's name and a line of dialogue (both string). Put them in a two-item list in that order. Print the list as compact JSON.",
+    "source": "function main(actor: string, line: string): void {\n    const cue = [actor, line];\n    console.log(JSON.stringify(cue));\n}\n",
+    "cases": [
+      [["Lee", "Hello!"], "[\"Lee\",\"Hello!\"]"],
+      [["Fox", "Say \"hi\""], "[\"Fox\",\"Say \\\"hi\\\"\"]"],
+      [["A", "One\nTwo"], "[\"A\",\"One\\nTwo\"]"],
+      [["", "Hush"], "[\"\",\"Hush\"]"],
+      [["Guest", ""], "[\"Guest\",\"\"]"],
+      [["Kay", "Left/right"], "[\"Kay\",\"Left\\/right\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_chalk",
+    "kind": "write",
+    "task": "Read a chalkboard menu line and a joining word (both string). The word contains letters only. Print the line with each + and each & replaced by the word, keeping the original spacing.",
+    "source": "function main(line: string, word: string): void {\n    const words = line.replaceAll(\"+\", word);\n    console.log(words.replaceAll(\"&\", word));\n}\n",
+    "cases": [
+      [["Pie + peas", "and"], "Pie and peas"],
+      [["Fish & chips", "with"], "Fish with chips"],
+      [["X&Y+Z", "or"], "XorYorZ"],
+      [["&&", "and"], "andand"],
+      [["Bread", "avec"], "Bread"]
+    ]
+  },
+  {
+    "id": "train_mini_storage",
+    "kind": "write",
+    "task": "Read a storage allowance in bytes (u8) and a note (string). Print the number of bytes left after storing the note in UTF-8. A negative number means the note is too long.",
+    "source": "function main(allowance: u8, note: string): void {\n    console.log(i64(allowance) - note.bytes());\n}\n",
+    "cases": [
+      [["10", "Hi"], "8"],
+      [["5", "Café"], "0"],
+      [["2", "猫"], "-1"],
+      [["0", ""], "0"],
+      [["1", "🙂"], "-3"],
+      [["4", " A "], "1"]
+    ]
+  },
+  {
+    "id": "train_mini_sections",
+    "kind": "write",
+    "task": "Read a short line and a divider (both string). Split at every exact divider and print the parts, including empty ones, as a compact JSON list. If the divider is empty, print 'Choose a divider'.",
+    "source": "function main(line: string, divider: string): void {\n    if (const parts: string[] = line.split(divider)) {\n        console.log(JSON.stringify(parts));\n    } else {\n        console.log(\"Choose a divider\");\n    }\n}\n",
+    "cases": [
+      [["Pine::Oak::Elm", "::"], "[\"Pine\",\"Oak\",\"Elm\"]"],
+      [["a||b|", "|"], "[\"a\",\"\",\"b\",\"\"]"],
+      [["red", ","], "[\"red\"]"],
+      [["", ","], "[\"\"]"],
+      [["solo", ""], "Choose a divider"],
+      [["ababa", "ab"], "[\"\",\"\",\"a\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_gallery",
+    "kind": "write",
+    "task": "Read a gallery floor (u32). Look up the floor in a list starting at zero, with Prints, Glass and Wood in that order. Print its name or 'No gallery' for a missing floor.",
+    "source": "function main(floor: u32): void {\n    const galleries = [\"Prints\", \"Glass\", \"Wood\"];\n    if (const name = galleries[floor]) {\n        console.log(name);\n    } else {\n        console.log(\"No gallery\");\n    }\n}\n",
+    "cases": [
+      [["0"], "Prints"],
+      [["1"], "Glass"],
+      [["2"], "Wood"],
+      [["3"], "No gallery"],
+      [["12"], "No gallery"]
+    ]
+  },
+  {
+    "id": "train_mini_cancel",
+    "kind": "write",
+    "task": "Read up to 50 comma-separated seat names (string), then a position (u32) counting from zero. Remove that seat and print the remaining names as compact JSON. If the position is missing, print 'No seat'.",
+    "source": "function main(names: string, position: u32): void {\n    let seats: string[] = names.split(\",\");\n    if (seats.tryRemove(position)) {\n        console.log(JSON.stringify(seats));\n    } else {\n        console.log(\"No seat\");\n    }\n}\n",
+    "cases": [
+      [["A,B,C", "0"], "[\"B\",\"C\"]"],
+      [["E,F,G", "1"], "[\"E\",\"G\"]"],
+      [["A,B,A", "2"], "[\"A\",\"B\"]"],
+      [["Z", "0"], "[]"],
+      [["East,West", "2"], "No seat"]
+    ]
+  },
+  {
+    "id": "train_mini_art",
+    "kind": "write",
+    "task": "Read three flags (boolean) for paint, clay and paper in that order. Build a list by adding each chosen supply in input order. Print compact JSON using the lowercase supply names.",
+    "source": "function main(paint: boolean, clay: boolean, paper: boolean): void {\n    let kit: string[] = [];\n    if (paint) {\n        kit.push(\"paint\");\n    }\n    if (clay) {\n        kit.push(\"clay\");\n    }\n    if (paper) {\n        kit.push(\"paper\");\n    }\n    console.log(JSON.stringify(kit));\n}\n",
+    "cases": [
+      [["false", "false", "false"], "[]"],
+      [["true", "false", "true"], "[\"paint\",\"paper\"]"],
+      [["false", "true", "false"], "[\"clay\"]"],
+      [["false", "false", "true"], "[\"paper\"]"],
+      [["true", "true", "true"], "[\"paint\",\"clay\",\"paper\"]"]
+    ]
+  },
+  {
+    "id": "train_mini_votes",
+    "kind": "write",
+    "task": "Read a short JSON list of votes as one string. Each vote must be a boolean. Count the true votes by converting each vote to a number. Print the count or 'Check votes' for invalid input.",
+    "source": "function main(saved: string): void {\n    if (const votes: boolean[] = JSON.parse(saved)) {\n        let total: u32 = 0;\n        for (const vote of votes) {\n            total = total + u32(vote);\n        }\n        console.log(total);\n    } else {\n        console.log(\"Check votes\");\n    }\n}\n",
+    "cases": [
+      [["[true,false,true]"], "2"],
+      [["[]"], "0"],
+      [["[false,false]"], "0"],
+      [["[true]"], "1"],
+      [["[true,1]"], "Check votes"],
+      [["["], "Check votes"]
+    ]
+  },
+  {
+    "id": "train_mini_nickname",
+    "kind": "write",
+    "task": "Read three possible nicknames (string) in preference order. Use a pure helper that takes a list to pick the shortest by Unicode character count. Keep the first on a tie. Print the chosen nickname.",
+    "source": "function main(first: string, second: string, third: string): void {\n    console.log(shortest([first, second, third]));\n}\n\nfunction shortest(names: string[]): string {\n    let best = names[0];\n    for (const name of names) {\n        if (name.chars() < best.chars()) {\n            best = name;\n        }\n    }\n    return best;\n}\n",
+    "cases": [
+      [["Sam", "Samuel", "Sammy"], "Sam"],
+      [["Rose", "Ro", "Rosie"], "Ro"],
+      [["Kitty", "Kat", "K"], "K"],
+      [["River", "Jay", "Sky"], "Jay"],
+      [["Li", "李", "Lee"], "李"]
+    ]
+  },
+  {
+    "id": "train_mini_encore",
+    "kind": "write",
+    "task": "Read a short running order as a string containing a JSON list of song titles. Print a compact JSON list in reverse order for the encore. If the input is invalid, print 'Check songs'.",
+    "source": "function main(saved: string): void {\n    if (const songs: string[] = JSON.parse(saved)) {\n        let encore: string[] = [];\n        let i = songs.length;\n        while (i > 0) {\n            i = i - 1;\n            encore.push(songs[i]);\n        }\n        console.log(JSON.stringify(encore));\n    } else {\n        console.log(\"Check songs\");\n    }\n}\n",
+    "cases": [
+      [["[\"Sun\",\"Rain\",\"Moon\"]"], "[\"Moon\",\"Rain\",\"Sun\"]"],
+      [["[\"One\"]"], "[\"One\"]"],
+      [["[\"A\",\"A\",\"B\"]"], "[\"B\",\"A\",\"A\"]"],
+      [["[]"], "[]"],
+      [["[\"Song\",4]"], "Check songs"]
+    ]
+  },
+  {
+    "id": "train_mini_coupon",
+    "kind": "write",
+    "task": "Read paper, app and expired (all boolean). Print true if exactly one of the two coupon formats is present and the coupon has not expired. Otherwise print false.",
+    "source": "function main(paper: boolean, app: boolean, expired: boolean): void {\n    const one = paper !== app;\n    console.log(one && !expired);\n}\n",
+    "cases": [
+      [["true", "false", "false"], "true"],
+      [["false", "true", "false"], "true"],
+      [["true", "true", "false"], "false"],
+      [["false", "false", "false"], "false"],
+      [["true", "false", "true"], "false"],
+      [["false", "true", "true"], "false"]
+    ]
+  },
+  {
+    "id": "train_mini_alerts",
+    "kind": "write",
+    "task": "Read an alert name (string), then its old and new settings (boolean). A pure helper returns 'Same' if they match, 'On' if just enabled, or 'Off' if just disabled. Print the name, one space and the helper's answer.",
+    "source": "function change(before: boolean, after: boolean): string {\n    if (before === after) { return \"Same\"; } else { return after ? \"On\" : \"Off\"; }\n}\n\nfunction main(name: string, before: boolean, after: boolean): void {\n    console.log(name, \" \", change(before, after));\n}\n",
+    "cases": [
+      [["Mail", "true", "true"], "Mail Same"],
+      [["Trips", "true", "false"], "Trips Off"],
+      [["News", "false", "true"], "News On"],
+      [["Music", "false", "false"], "Music Same"],
+      [["Rain warning", "false", "true"], "Rain warning On"]
+    ]
+  },
+  {
+    "id": "train_mini_price",
+    "kind": "write",
+    "task": "Read the price of a postcard in cents (u16). Print a dollar sign followed by the price in dollars with two digits after the decimal point, like $2.05. Use whole numbers only.",
+    "source": "function main(cents: u16): void {\n    const dollars = cents / 100;\n    const rest = cents % 100;\n    const zero = (rest < 10 ? \"0\" : \"\");\n    console.log(\"$\", dollars, \".\", zero, rest);\n}\n",
+    "cases": [
+      [["0"], "$0.00"],
+      [["9"], "$0.09"],
+      [["10"], "$0.10"],
+      [["199"], "$1.99"],
+      [["205"], "$2.05"],
+      [["1200"], "$12.00"]
+    ]
+  },
+  {
+    "id": "train_mini_biscuits",
+    "kind": "write",
+    "task": "Take the biscuit count (u8), grams per biscuit (u16) and weight of the empty tin in grams (u8). Convert to u32 before multiplying. Print the total weight in grams including the tin.",
+    "source": "function main(count: u8, grams: u16, tin: u8): void {\n    const food = u32(count) * u32(grams);\n    console.log(food + u32(tin));\n}\n",
+    "cases": [
+      [["6", "12", "40"], "112"],
+      [["0", "18", "15"], "15"],
+      [["3", "25", "0"], "75"],
+      [["1", "0", "2"], "2"],
+      [["200", "350", "50"], "70050"]
+    ]
+  },
+  {
+    "id": "train_mini_beacon",
+    "kind": "write",
+    "task": "Read a walker's position, a beacon's position (both i32) and a range (u16), all in meters along one path. Print true if the distance between them is at most the range, otherwise false.",
+    "source": "function main(walker: i32, beacon: i32, radius: u16): void {\n    const distance = Math.abs(i64(walker) - i64(beacon));\n    console.log(distance <= i64(radius));\n}\n",
+    "cases": [
+      [["8", "12", "4"], "true"],
+      [["12", "8", "3"], "false"],
+      [["-5", "4", "8"], "false"],
+      [["-2", "-6", "6"], "true"],
+      [["0", "0", "0"], "true"]
+    ]
+  },
+  {
+    "id": "train_mini_camera",
+    "kind": "write",
+    "task": "Read a camera's current angle and the requested turn in degrees (both i16). Add them, then limit the angle to the range -90 through 90. Print the final angle.",
+    "source": "function main(angle: i16, turn: i16): void {\n    const wanted = i64(angle) + i64(turn);\n    console.log(Math.clamp(wanted, -90, 90));\n}\n",
+    "cases": [
+      [["25", "-5"], "20"],
+      [["80", "25"], "90"],
+      [["-70", "-30"], "-90"],
+      [["-60", "150"], "90"],
+      [["0", "0"], "0"]
+    ]
+  },
+  {
+    "id": "train_mini_sensor",
+    "kind": "write",
+    "task": "Read a signed sensor reading (i16). If it fits in an i8, print 'Saved ' followed by the value. If the conversion fails, print 'Out of range'.",
+    "source": "function main(reading: i16): void {\n    if (const value = i8(reading)) {\n        console.log(\"Saved \", value);\n    } else {\n        console.log(\"Out of range\");\n    }\n}\n",
+    "cases": [
+      [["-129"], "Out of range"],
+      [["-128"], "Saved -128"],
+      [["0"], "Saved 0"],
+      [["127"], "Saved 127"],
+      [["128"], "Out of range"]
+    ]
+  },
+  {
+    "id": "train_mini_february",
+    "kind": "write",
+    "task": "Read a year (u16, 1 to 9999). Use a pure helper to test for a leap year. Multiples of 4 qualify except multiples of 100, unless also divisible by 400. Print the number of days in February.",
+    "source": "function leap(year: u16): boolean {\n    return year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0);\n}\n\nfunction main(year: u16): void {\n    console.log((leap(year) ? 29 : 28));\n}\n",
+    "cases": [
+      [["1999"], "28"],
+      [["2000"], "29"],
+      [["1900"], "28"],
+      [["2024"], "29"],
+      [["2100"], "28"],
+      [["4"], "29"]
+    ]
+  },
+  {
+    "id": "train_mini_negative",
+    "kind": "write",
+    "task": "Read one color channel as text (string). Trim both ends and accept only decimal digits representing 0 through 255. Print the negative image value, 255 minus the channel. Print 'Bad channel' for invalid text.",
+    "source": "function main(channel: string): void {\n    if (const value = u8(channel.trim())) {\n        console.log(255 - value);\n    } else {\n        console.log(\"Bad channel\");\n    }\n}\n",
+    "cases": [
+      [[" 008 "], "247"],
+      [["255"], "0"],
+      [["0"], "255"],
+      [["256"], "Bad channel"],
+      [["-1"], "Bad channel"],
+      [["1.5"], "Bad channel"],
+      [[""], "Bad channel"]
+    ]
+  },
+  {
+    "id": "train_mini_playoffs",
+    "kind": "write",
+    "task": "Read the number of teams (u16). Each round, teams play in pairs and each winner advances. An unpaired team also advances. Use a while loop to count rounds until at most one team remains. Print the count.",
+    "source": "function main(teams: u16): void {\n    let left = u32(teams);\n    let rounds: u32 = 0;\n    while (left > 1) {\n        left = (left + 1) / 2;\n        rounds = rounds + 1;\n    }\n    console.log(rounds);\n}\n",
+    "cases": [
+      [["0"], "0"],
+      [["1"], "0"],
+      [["2"], "1"],
+      [["3"], "2"],
+      [["8"], "3"],
+      [["9"], "4"]
+    ]
+  },
+  {
+    "id": "train_mini_doors",
+    "kind": "write",
+    "task": "Take the number of doors along a hall (u32, 0 to 12) and a closed door number (u32). Number doors from 1. Print each open door number on a line in order, skipping the closed door if present. Always end with 'Done' on its own line.",
+    "source": "function main(doors: u32, closed: u32): void {\n    for (let door = 1; door <= doors; door++) {\n        if (door === closed) {\n            continue;\n        }\n        console.log(door);\n    }\n    console.log(\"Done\");\n}\n",
+    "cases": [
+      [["0", "0"], "Done"],
+      [["1", "1"], "Done"],
+      [["3", "1"], "2\n3\nDone"],
+      [["4", "3"], "1\n2\n4\nDone"],
+      [["2", "7"], "1\n2\nDone"]
+    ]
+  },
+  {
+    "id": "train_mini_snack",
+    "kind": "write",
+    "task": "Read a snack name (string) then a flag for nuts (boolean). Define a Snack interface with those fields and make a Snack. Have a pure helper return the name followed by ' (nuts)' when the flag is true, or just the name otherwise. Print its result in main.",
+    "source": "interface Snack {\n    name: string;\n    nuts: boolean;\n}\n\nfunction label(item: Snack): string {\n    return item.nuts ? [item.name, \" (nuts)\"].join(\"\") : item.name;\n}\n\nfunction main(name: string, nuts: boolean): void {\n    const snack: Snack = { name: name, nuts: nuts };\n    console.log(label(snack));\n}\n",
+    "cases": [
+      [["Pesto", "true"], "Pesto (nuts)"],
+      [["Apple", "false"], "Apple"],
+      [["Energy bar", "true"], "Energy bar (nuts)"],
+      [["Peach tart", "false"], "Peach tart"],
+      [["Granola", "true"], "Granola (nuts)"]
+    ]
+  }
+]
