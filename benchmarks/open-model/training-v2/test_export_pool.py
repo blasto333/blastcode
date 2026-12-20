@@ -13,7 +13,7 @@ import export_pool as pool
 
 
 def example(key):
-    return {"id": key, "task": "", "source": f'fn main() {{ print("{key}") }}\n',
+    return {"id": key, "task": "", "source": f'function main(): void {{ console.log("{key}"); }}\n',
             "cases": [[[], key]]}
 
 
@@ -57,7 +57,7 @@ class Export(unittest.TestCase):
         self.fixture()
         (self.root / "unrelated.json").write_text("invalid")
         (self.generated / "notes.txt").write_text("invalid")
-        row = dict(example("z"), task="Print the label.", source='fn main() { print("café") }\n',
+        row = dict(example("z"), task="Print the label.", source='function main(): void { console.log("café"); }\n',
                    cases=[[[], "café"]])
         (self.generated / "z.json").write_text(json.dumps([row]))
         (self.generated / "a.json").write_text(json.dumps([example("a")]))

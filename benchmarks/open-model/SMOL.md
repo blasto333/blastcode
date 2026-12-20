@@ -1,5 +1,7 @@
 # Do the short guides help a second model?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 **Yes, on these tasks.** Give a small model the [short guide](contexts/short-v3.txt) to write a program. When asking what one prints, use the [reading guide](contexts/reading.txt) and put each input beside its name. Then run trusted code to check the answer.
 
 For example, we asked for a lowercase recipe file name. After a compiler suggestion the model's program built and ran. It still made `Soup.txt` when we wanted `soup.txt`. Only one of five checks passed. Include a capital letter when testing a program that should change the case.

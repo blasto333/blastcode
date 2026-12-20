@@ -1,5 +1,7 @@
 # Can a small model handle a mix of everyday programs?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 Ask a model to print two lines. Does it know where one ends and the next begins? On one exercise it gave us a shopping count and the last item on the list. With named inputs it inserted one extra space before `figs`. That answer failed.
 
 We tried **32 new reading exercises** and **32 new writing requests**. The goal from the [plan](../../PLAN.md#development-priorities) is at least 80% on each skill. With 32 tasks that means 26 correct. We chose the guides and froze the compiler before seeing the new answers.

@@ -13,7 +13,7 @@ import verify_teacher
 class Separation(unittest.TestCase):
     def test_existing_reference_sources_do_not_appear_in_training(self):
         references = set()
-        for pattern in ("*reading.json", "*writing.json", "text-transfer.json",
+        for pattern in ("evaluation/*.json", "*reading.json", "*writing.json", "text-transfer.json",
                         "fresh-reading-v2/reading.json", "fresh-writing-v2/tasks.json"):
             for path in HERE.parent.glob(pattern):
                 for row in json.loads(path.read_bytes()):

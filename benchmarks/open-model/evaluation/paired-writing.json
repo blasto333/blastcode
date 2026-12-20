@@ -1,0 +1,1426 @@
+[
+  {
+    "id": "duet",
+    "task": "For a recital, have main take the first performer and second performer as two string arguments in that order. Print their names with \" & \" between them.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Mai",
+          "June"
+        ],
+        "Mai & June"
+      ],
+      [
+        [
+          "Lou Bell",
+          "Ty Day"
+        ],
+        "Lou Bell & Ty Day"
+      ],
+      [
+        [
+          "Ana",
+          "Ana"
+        ],
+        "Ana & Ana"
+      ],
+      [
+        [
+          "Léon",
+          "彤"
+        ],
+        "Léon & 彤"
+      ],
+      [
+        [
+          "P.J.",
+          "O'Hara"
+        ],
+        "P.J. & O'Hara"
+      ]
+    ],
+    "source": "function main(first: string, second: string): void {\n    console.log([first, \" & \", second].join(\"\"));\n}\n"
+  },
+  {
+    "id": "potluck",
+    "task": "In main, accept a guest name and then a dish, both string. Print the dish followed by \" from \" and the guest name.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Kim",
+          "rice"
+        ],
+        "rice from Kim"
+      ],
+      [
+        [
+          "Luna Hill",
+          "lemon pie"
+        ],
+        "lemon pie from Luna Hill"
+      ],
+      [
+        [
+          "Félix",
+          "crêpes"
+        ],
+        "crêpes from Félix"
+      ],
+      [
+        [
+          "Mo & Liz",
+          "bread"
+        ],
+        "bread from Mo & Liz"
+      ],
+      [
+        [
+          "Jo",
+          "soup from scratch"
+        ],
+        "soup from scratch from Jo"
+      ]
+    ],
+    "source": "function main(guest: string, dish: string): void {\n    console.log([dish, \" from \", guest].join(\"\"));\n}\n"
+  },
+  {
+    "id": "shuttle",
+    "task": "Make a shuttle sign. Give main three string arguments in order, the departure point, stop and destination. Print the three places in that order with \" -> \" between adjacent places.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Inn",
+          "Lake",
+          "Pier"
+        ],
+        "Inn -> Lake -> Pier"
+      ],
+      [
+        [
+          "Main St",
+          "Court",
+          "City Hall"
+        ],
+        "Main St -> Court -> City Hall"
+      ],
+      [
+        [
+          "A",
+          "B",
+          "A"
+        ],
+        "A -> B -> A"
+      ],
+      [
+        [
+          "Gate 2",
+          "P&R",
+          "Gate 4"
+        ],
+        "Gate 2 -> P&R -> Gate 4"
+      ],
+      [
+        [
+          "Café",
+          "Hôtel",
+          "Musée"
+        ],
+        "Café -> Hôtel -> Musée"
+      ]
+    ],
+    "source": "function main(origin: string, stop: string, destination: string): void {\n    console.log([origin, \" -> \", stop, \" -> \", destination].join(\"\"));\n}\n"
+  },
+  {
+    "id": "tub",
+    "task": "For a storage label, main takes a room (string) followed by a bin number (u16). Print the room, \" #\", and the number in decimal.",
+    "params": [
+      "string",
+      "u16"
+    ],
+    "cases": [
+      [
+        [
+          "Attic",
+          "1"
+        ],
+        "Attic #1"
+      ],
+      [
+        [
+          "Craft Room",
+          "12"
+        ],
+        "Craft Room #12"
+      ],
+      [
+        [
+          "Hall",
+          "0"
+        ],
+        "Hall #0"
+      ],
+      [
+        [
+          "Garage",
+          "256"
+        ],
+        "Garage #256"
+      ],
+      [
+        [
+          "B2",
+          "65535"
+        ],
+        "B2 #65535"
+      ]
+    ],
+    "source": "function main(room: string, bin: u16): void {\n    console.log([room, \" #\", JSON.stringify(bin)].join(\"\"));\n}\n"
+  },
+  {
+    "id": "huddle",
+    "task": "Write a cheer. In main take a team name of type string. Print the name twice with \", \" between copies and \"!\" at the end.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Owls"
+        ],
+        "Owls, Owls!"
+      ],
+      [
+        [
+          "Red Foxes"
+        ],
+        "Red Foxes, Red Foxes!"
+      ],
+      [
+        [
+          "X"
+        ],
+        "X, X!"
+      ],
+      [
+        [
+          "U-12"
+        ],
+        "U-12, U-12!"
+      ],
+      [
+        [
+          "Löwen"
+        ],
+        "Löwen, Löwen!"
+      ]
+    ],
+    "source": "function main(team: string): void {\n    console.log([team, \", \", team, \"!\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "divider",
+    "task": "For a notebook divider, main takes a heading (string) and then a border (string). Print the heading with the same border on each side. Add no spaces.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Math",
+          "**"
+        ],
+        "**Math**"
+      ],
+      [
+        [
+          "Page 4",
+          "|"
+        ],
+        "|Page 4|"
+      ],
+      [
+        [
+          "Home",
+          " * "
+        ],
+        " * Home * "
+      ],
+      [
+        [
+          "News",
+          ""
+        ],
+        "News"
+      ],
+      [
+        [
+          "",
+          "<>"
+        ],
+        "<><>"
+      ]
+    ],
+    "source": "function main(heading: string, border: string): void {\n    console.log([border, heading, border].join(\"\"));\n}\n"
+  },
+  {
+    "id": "bookmark",
+    "task": "Have main accept a book title and then an author as string arguments. Print the title in straight double quotes, followed by \" by \" and the unquoted author.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Daylight",
+          "K. Yu"
+        ],
+        "\"Daylight\" by K. Yu"
+      ],
+      [
+        [
+          "Night's End",
+          "Ari"
+        ],
+        "\"Night's End\" by Ari"
+      ],
+      [
+        [
+          "Midi",
+          "Léa"
+        ],
+        "\"Midi\" by Léa"
+      ],
+      [
+        [
+          "",
+          "Pat Doe"
+        ],
+        "\"\" by Pat Doe"
+      ],
+      [
+        [
+          "A \"New\" Day",
+          "Q"
+        ],
+        "\"A \"New\" Day\" by Q"
+      ]
+    ],
+    "source": "function main(title: string, author: string): void {\n    console.log([\"\\\"\", title, \"\\\" by \", author].join(\"\"));\n}\n"
+  },
+  {
+    "id": "repair",
+    "task": "For a repair ticket, main takes three string inputs in order, the item, owner and job. Print the owner and item separated by \" / \" on the first line and the job alone on the second.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "bike",
+          "Al",
+          "fix chain"
+        ],
+        "Al / bike\nfix chain"
+      ],
+      [
+        [
+          "radio",
+          "Mei Lee",
+          "clean"
+        ],
+        "Mei Lee / radio\nclean"
+      ],
+      [
+        [
+          "blue coat",
+          "T",
+          "sew on button"
+        ],
+        "T / blue coat\nsew on button"
+      ],
+      [
+        [
+          "E-bike",
+          "José",
+          "tune up"
+        ],
+        "José / E-bike\ntune up"
+      ],
+      [
+        [
+          "watch",
+          "Bo",
+          "replace A/B dial"
+        ],
+        "Bo / watch\nreplace A/B dial"
+      ]
+    ],
+    "source": "function main(item: string, owner: string, job: string): void {\n    console.log([owner, \" / \", item].join(\"\"));\n    console.log(job);\n}\n"
+  },
+  {
+    "id": "forecast",
+    "task": "In main, take one forecast of type string. Print \"umbrella\" if the lowercase sequence \"rain\" occurs anywhere in it, even inside a longer word. Otherwise print \"hat\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "rain"
+        ],
+        "umbrella"
+      ],
+      [
+        [
+          "light rain later"
+        ],
+        "umbrella"
+      ],
+      [
+        [
+          "rainy"
+        ],
+        "umbrella"
+      ],
+      [
+        [
+          "Rain"
+        ],
+        "hat"
+      ],
+      [
+        [
+          "clear"
+        ],
+        "hat"
+      ]
+    ],
+    "source": "function main(forecast: string): void {\n    console.log((forecast.includes(\"rain\") ? \"umbrella\" : \"hat\"));\n}\n"
+  },
+  {
+    "id": "locker",
+    "task": "Give main a locker label (string), then a section prefix (string). Print \"here\" if the label starts with that exact prefix and \"next aisle\" otherwise. Match case.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "E-003",
+          "E-"
+        ],
+        "here"
+      ],
+      [
+        [
+          "B-E-003",
+          "E-"
+        ],
+        "next aisle"
+      ],
+      [
+        [
+          "a9",
+          "A"
+        ],
+        "next aisle"
+      ],
+      [
+        [
+          "21",
+          "21"
+        ],
+        "here"
+      ],
+      [
+        [
+          "A",
+          "AB"
+        ],
+        "next aisle"
+      ]
+    ],
+    "source": "function main(locker: string, section: string): void {\n    console.log((locker.startsWith(section) ? \"here\" : \"next aisle\"));\n}\n"
+  },
+  {
+    "id": "response",
+    "task": "Have main read a chat message as one string argument. If the last character is a question mark, print \"reply\". In every other case print \"read\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Coming?"
+        ],
+        "reply"
+      ],
+      [
+        [
+          "?"
+        ],
+        "reply"
+      ],
+      [
+        [
+          "Who? Me."
+        ],
+        "read"
+      ],
+      [
+        [
+          "Ok? "
+        ],
+        "read"
+      ],
+      [
+        [
+          ""
+        ],
+        "read"
+      ]
+    ],
+    "source": "function main(message: string): void {\n    console.log((message.endsWith(\"?\") ? \"reply\" : \"read\"));\n}\n"
+  },
+  {
+    "id": "bus",
+    "task": "In main accept the bus route shown and the route needed, both string in that order. Print \"board\" if the strings match exactly. Otherwise print \"wait\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "9A",
+          "9A"
+        ],
+        "board"
+      ],
+      [
+        [
+          "07",
+          "7"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "Blue",
+          "blue"
+        ],
+        "wait"
+      ],
+      [
+        [
+          "Night Loop",
+          "Night Loop"
+        ],
+        "board"
+      ],
+      [
+        [
+          "C",
+          "C2"
+        ],
+        "wait"
+      ]
+    ],
+    "source": "function main(shown: string, needed: string): void {\n    console.log((shown === needed ? \"board\" : \"wait\"));\n}\n"
+  },
+  {
+    "id": "invitation",
+    "task": "Have main take a party reply as string. Print \"count me in\" for either \"yes\" or \"y\" exactly, with lowercase letters. Print \"pending\" for anything else.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "yes"
+        ],
+        "count me in"
+      ],
+      [
+        [
+          "y"
+        ],
+        "count me in"
+      ],
+      [
+        [
+          "YES"
+        ],
+        "pending"
+      ],
+      [
+        [
+          "yesterday"
+        ],
+        "pending"
+      ],
+      [
+        [
+          "no"
+        ],
+        "pending"
+      ]
+    ],
+    "source": "function main(reply: string): void {\n    console.log((reply === \"yes\" || reply === \"y\" ? \"count me in\" : \"pending\"));\n}\n"
+  },
+  {
+    "id": "errand",
+    "task": "Give main an errand note of type string. If it begins with \"[\" and ends with \"]\", print \"boxed\". Otherwise print \"plain\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "[visit bank]"
+        ],
+        "boxed"
+      ],
+      [
+        [
+          "[]"
+        ],
+        "boxed"
+      ],
+      [
+        [
+          "[call"
+        ],
+        "plain"
+      ],
+      [
+        [
+          "get mail]"
+        ],
+        "plain"
+      ],
+      [
+        [
+          "see [list] now"
+        ],
+        "plain"
+      ]
+    ],
+    "source": "function main(note: string): void {\n    const boxed = note.startsWith(\"[\") && note.endsWith(\"]\");\n    console.log((boxed ? \"boxed\" : \"plain\"));\n}\n"
+  },
+  {
+    "id": "shelf",
+    "task": "In main take a shelf label and then a search term, each string. Print the original label if it contains the term anywhere, respecting case. Otherwise print \"absent\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Baking supplies",
+          "ing"
+        ],
+        "Baking supplies"
+      ],
+      [
+        [
+          "Tins",
+          "tins"
+        ],
+        "absent"
+      ],
+      [
+        [
+          "Pasta",
+          "Pasta"
+        ],
+        "Pasta"
+      ],
+      [
+        [
+          "Oil",
+          "Oil cans"
+        ],
+        "absent"
+      ],
+      [
+        [
+          "Tea / coffee",
+          "coffee"
+        ],
+        "Tea / coffee"
+      ]
+    ],
+    "source": "function main(label: string, term: string): void {\n    console.log((label.includes(term) ? label : \"absent\"));\n}\n"
+  },
+  {
+    "id": "receipt",
+    "task": "Let main take a receipt code followed by a required ending, both string. Print \"check\" if the code lacks that exact case-sensitive ending. Otherwise print \"ok\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "6-BZ",
+          "BZ"
+        ],
+        "ok"
+      ],
+      [
+        [
+          "BZ-6",
+          "BZ"
+        ],
+        "check"
+      ],
+      [
+        [
+          "49x",
+          "X"
+        ],
+        "check"
+      ],
+      [
+        [
+          "16",
+          "016"
+        ],
+        "check"
+      ],
+      [
+        [
+          "Desk-A7",
+          "-A7"
+        ],
+        "ok"
+      ]
+    ],
+    "source": "function main(code: string, ending: string): void {\n    console.log((!code.endsWith(ending) ? \"check\" : \"ok\"));\n}\n"
+  },
+  {
+    "id": "pantry",
+    "task": "In main take a pantry list as string. Print it with each vertical bar replaced by a comma and one space. Keep all existing spaces.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "rice|oil|tea"
+        ],
+        "rice, oil, tea"
+      ],
+      [
+        [
+          "salt"
+        ],
+        "salt"
+      ],
+      [
+        [
+          "jam||figs"
+        ],
+        "jam, , figs"
+      ],
+      [
+        [
+          "milk| eggs"
+        ],
+        "milk,  eggs"
+      ],
+      [
+        [
+          "|oats"
+        ],
+        ", oats"
+      ]
+    ],
+    "source": "function main(pantry: string): void {\n    console.log(pantry.replaceAll(\"|\", \", \"));\n}\n"
+  },
+  {
+    "id": "contact",
+    "task": "Take one string argument containing a phone number. Replace each space with a dash and print it with the prefix \"Tel \". Keep existing dashes and repeated spaces as separate dashes.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "555 0130"
+        ],
+        "Tel 555-0130"
+      ],
+      [
+        [
+          "12-34 56"
+        ],
+        "Tel 12-34-56"
+      ],
+      [
+        [
+          "1  2"
+        ],
+        "Tel 1--2"
+      ],
+      [
+        [
+          ""
+        ],
+        "Tel "
+      ],
+      [
+        [
+          " 03 "
+        ],
+        "Tel -03-"
+      ]
+    ],
+    "source": "function main(phone: string): void {\n    const number = phone.replaceAll(\" \", \"-\");\n    console.log([\"Tel \", number].join(\"\"));\n}\n"
+  },
+  {
+    "id": "substitute",
+    "task": "Have main take three string arguments in order, a recipe, a search string and a substitute. If the recipe ends in an asterisk or the search is empty, print the original recipe. Otherwise replace every exact non-overlapping match from left to right and print the result.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "mix egg and egg",
+          "egg",
+          "tofu"
+        ],
+        "mix tofu and tofu"
+      ],
+      [
+        [
+          "Milk + milk*",
+          "milk",
+          "oats"
+        ],
+        "Milk + milk*"
+      ],
+      [
+        [
+          "*15 g salt",
+          " g",
+          ""
+        ],
+        "*15 salt"
+      ],
+      [
+        [
+          "banana",
+          "ana",
+          "X"
+        ],
+        "bXna"
+      ],
+      [
+        [
+          "add ice",
+          "",
+          "ice"
+        ],
+        "add ice"
+      ]
+    ],
+    "source": "function main(recipe: string, search: string, substitute: string): void {\n    const locked = recipe.endsWith(\"*\");\n    console.log((locked ? recipe : recipe.replaceAll(search, substitute)));\n}\n"
+  },
+  {
+    "id": "stadium",
+    "task": "For a sports banner, main takes a slogan as string. Convert ASCII letters to uppercase and append one exclamation mark only if the slogan does not already end with one. Print the result.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Go home team!"
+        ],
+        "GO HOME TEAM!"
+      ],
+      [
+        [
+          "WIN"
+        ],
+        "WIN!"
+      ],
+      [
+        [
+          "café 7"
+        ],
+        "CAFé 7!"
+      ],
+      [
+        [
+          "ßeta!!"
+        ],
+        "ßETA!!"
+      ],
+      [
+        [
+          "go! go"
+        ],
+        "GO! GO!"
+      ]
+    ],
+    "source": "function main(slogan: string): void {\n    const cheer = slogan.toUpperCase();\n    console.log((cheer.endsWith(\"!\") ? cheer : [cheer, \"!\"].join(\"\")));\n}\n"
+  },
+  {
+    "id": "nickname",
+    "task": "Let main take a nickname of type string. Print just its first four Unicode characters, or all of it if shorter, with ASCII letters in lowercase.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "FIZzY"
+        ],
+        "fizz"
+      ],
+      [
+        [
+          "Jo"
+        ],
+        "jo"
+      ],
+      [
+        [
+          "ÉTOILE"
+        ],
+        "Étoi"
+      ],
+      [
+        [
+          "solo"
+        ],
+        "solo"
+      ],
+      [
+        [
+          " Dr B "
+        ],
+        " dr "
+      ]
+    ],
+    "source": "function main(nickname: string): void {\n    console.log(nickname.substr(0, 4).toLowerCase());\n}\n"
+  },
+  {
+    "id": "postcard",
+    "task": "Pass a postcard greeting to main as string. Trim whitespace from both ends, preserve whitespace inside the greeting, then append \" <3\" including the leading space. Print the result.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  Hi! "
+        ],
+        "Hi! <3"
+      ],
+      [
+        [
+          "\tHello  Jo\t"
+        ],
+        "Hello  Jo <3"
+      ],
+      [
+        [
+          "Wish you were here"
+        ],
+        "Wish you were here <3"
+      ],
+      [
+        [
+          "   "
+        ],
+        " <3"
+      ],
+      [
+        [
+          "   Hola\tamiga"
+        ],
+        "Hola\tamiga <3"
+      ]
+    ],
+    "source": "function main(greeting: string): void {\n    console.log([greeting.trim(), \" <3\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "ticker",
+    "task": "For a small display, main takes a song title as string and then the display width as u8. Print up to that many Unicode characters from the start of the title, without padding.",
+    "params": [
+      "string",
+      "u8"
+    ],
+    "cases": [
+      [
+        [
+          "Green Hill",
+          "5"
+        ],
+        "Green"
+      ],
+      [
+        [
+          "Café Noir",
+          "4"
+        ],
+        "Café"
+      ],
+      [
+        [
+          "🎵Loop",
+          "2"
+        ],
+        "🎵L"
+      ],
+      [
+        [
+          "Tea",
+          "10"
+        ],
+        "Tea"
+      ],
+      [
+        [
+          "Rest",
+          "0"
+        ],
+        ""
+      ]
+    ],
+    "source": "function main(song: string, width: u8): void {\n    console.log(song.substr(0, i64(width)));\n}\n"
+  },
+  {
+    "id": "weave",
+    "task": "In main accept a short bracelet pattern (string) followed by a copy count (u8). Print that many copies without separators, enclosed together in one pair of square brackets. Keep the brackets even for zero copies.",
+    "params": [
+      "string",
+      "u8"
+    ],
+    "cases": [
+      [
+        [
+          "xo",
+          "3"
+        ],
+        "[xoxoxo]"
+      ],
+      [
+        [
+          "◇",
+          "4"
+        ],
+        "[◇◇◇◇]"
+      ],
+      [
+        [
+          "red blue",
+          "1"
+        ],
+        "[red blue]"
+      ],
+      [
+        [
+          "A-",
+          "2"
+        ],
+        "[A-A-]"
+      ],
+      [
+        [
+          "*",
+          "0"
+        ],
+        "[]"
+      ]
+    ],
+    "source": "function main(pattern: string, copies: u8): void {\n    const band = pattern.repeat(i64(copies));\n    console.log([\"[\", band, \"]\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "handle",
+    "task": "Have main take a club username as string. Trim outer whitespace and lowercase ASCII letters. Print the result with an @ added at the front only if it does not already start with @.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  Leo "
+        ],
+        "@leo"
+      ],
+      [
+        [
+          " @RIN "
+        ],
+        "@rin"
+      ],
+      [
+        [
+          "A@B"
+        ],
+        "@a@b"
+      ],
+      [
+        [
+          "@@Hill"
+        ],
+        "@@hill"
+      ],
+      [
+        [
+          "   "
+        ],
+        "@"
+      ]
+    ],
+    "source": "function main(username: string): void {\n    const user = username.trim().toLowerCase();\n    console.log((user.startsWith(\"@\") ? user : [\"@\", user].join(\"\")));\n}\n"
+  },
+  {
+    "id": "parcel",
+    "task": "In main accept the recipient and then delivery instructions, both string. Trim outer whitespace from the instructions. If they are now empty, print just the recipient. Otherwise print the recipient, \" / \", and the trimmed instructions.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Isa",
+          "  side door "
+        ],
+        "Isa / side door"
+      ],
+      [
+        [
+          "Mo",
+          "  "
+        ],
+        "Mo"
+      ],
+      [
+        [
+          "W. Wu",
+          ""
+        ],
+        "W. Wu"
+      ],
+      [
+        [
+          "Tina",
+          "use  bell"
+        ],
+        "Tina / use  bell"
+      ],
+      [
+        [
+          " Lee",
+          "flat 2"
+        ],
+        " Lee / flat 2"
+      ]
+    ],
+    "source": "function main(recipient: string, instructions: string): void {\n    const note = instructions.trim();\n    console.log((note === \"\" ? recipient : [recipient, \" / \", note].join(\"\")));\n}\n"
+  },
+  {
+    "id": "chores",
+    "task": "In main take a chore (string) followed by its status (string). Trim the status and compare it to \"done\" ignoring ASCII case. Print \"[x] \" for a match or \"[ ] \" otherwise, followed on that line by the original chore.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Dishes",
+          "done"
+        ],
+        "[x] Dishes"
+      ],
+      [
+        [
+          "Cat litter",
+          " DoNe "
+        ],
+        "[x] Cat litter"
+      ],
+      [
+        [
+          "Bins",
+          "undone"
+        ],
+        "[ ] Bins"
+      ],
+      [
+        [
+          "shop",
+          ""
+        ],
+        "[ ] shop"
+      ],
+      [
+        [
+          "Dust",
+          "DONE!"
+        ],
+        "[ ] Dust"
+      ]
+    ],
+    "source": "function main(chore: string, status: string): void {\n    const state = status.trim().toLowerCase();\n    const box = (state === \"done\" ? \"[x] \" : \"[ ] \");\n    console.log([box, chore].join(\"\"));\n}\n"
+  },
+  {
+    "id": "caption",
+    "task": "Give main a photo caption as string. Replace every underscore with one space and then trim outer whitespace. Print \"Untitled\" if nothing remains, or the cleaned caption otherwise.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "_Lake_View_"
+        ],
+        "Lake View"
+      ],
+      [
+        [
+          "__  _"
+        ],
+        "Untitled"
+      ],
+      [
+        [
+          "Sun__day"
+        ],
+        "Sun  day"
+      ],
+      [
+        [
+          " Café_3 "
+        ],
+        "Café 3"
+      ],
+      [
+        [
+          ""
+        ],
+        "Untitled"
+      ]
+    ],
+    "source": "function main(caption: string): void {\n    const clean = caption.replaceAll(\"_\", \" \").trim();\n    console.log((clean === \"\" ? \"Untitled\" : clean));\n}\n"
+  },
+  {
+    "id": "signoff",
+    "task": "For a short note, main takes the message and then the signer as string arguments. Trim the message. If it does not end with a period, append one. Print that result followed by \" - \" and the original signer.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  See you",
+          "Ali"
+        ],
+        "See you. - Ali"
+      ],
+      [
+        [
+          "Thanks.  ",
+          "Pat"
+        ],
+        "Thanks. - Pat"
+      ],
+      [
+        [
+          "Meet at 2.30",
+          "Li"
+        ],
+        "Meet at 2.30. - Li"
+      ],
+      [
+        [
+          "Hello!",
+          "Jay"
+        ],
+        "Hello!. - Jay"
+      ],
+      [
+        [
+          "Wait...",
+          "Bo"
+        ],
+        "Wait... - Bo"
+      ]
+    ],
+    "source": "function main(message: string, signer: string): void {\n    const line = message.trim();\n    const ending = (line.endsWith(\".\") ? \"\" : \".\");\n    console.log([line, ending, \" - \", signer].join(\"\"));\n}\n"
+  },
+  {
+    "id": "badge",
+    "task": "Have main take a first name and a surname as two string arguments in order. Print up to two characters from the start of the first name, a period, then the first character of the surname. Uppercase ASCII letters. Keep the period even if a name is empty.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "ravi",
+          "singh"
+        ],
+        "RA.S"
+      ],
+      [
+        [
+          "P",
+          "Jones"
+        ],
+        "P.J"
+      ],
+      [
+        [
+          "élise",
+          "quinn"
+        ],
+        "éL.Q"
+      ],
+      [
+        [
+          "",
+          "Flores"
+        ],
+        ".F"
+      ],
+      [
+        [
+          "kim",
+          ""
+        ],
+        "KI."
+      ]
+    ],
+    "source": "function main(given: string, family: string): void {\n    const tag = [given.substr(0, 2), \".\", family.substr(0, 1)].join(\"\");\n    console.log(tag.toUpperCase());\n}\n"
+  },
+  {
+    "id": "menu",
+    "task": "In main take a dish name, then a list of ingredients, then a nonempty ingredient to find, all string. Search the list for that substring ignoring ASCII case. Print \"Check \" followed by the original dish on a match, or \"Skip \" followed by the original dish otherwise.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Soup",
+          "MILK, water",
+          "milk"
+        ],
+        "Check Soup"
+      ],
+      [
+        [
+          "Cake",
+          "eggs flour",
+          "EGG"
+        ],
+        "Check Cake"
+      ],
+      [
+        [
+          "Toast",
+          "butter",
+          "nuts"
+        ],
+        "Skip Toast"
+      ],
+      [
+        [
+          "Fruit Mix",
+          "",
+          "apple"
+        ],
+        "Skip Fruit Mix"
+      ],
+      [
+        [
+          "Pesto",
+          "Pine Nuts, herbs",
+          "nUtS"
+        ],
+        "Check Pesto"
+      ]
+    ],
+    "source": "function main(dish: string, ingredients: string, wanted: string): void {\n    const found = ingredients.toLowerCase().includes(wanted.toLowerCase());\n    const action = (found ? \"Check \" : \"Skip \");\n    console.log([action, dish].join(\"\"));\n}\n"
+  },
+  {
+    "id": "cafe",
+    "task": "For a cafe queue, main takes an order number (u16) and then a customer name (string). Trim the name. If blank, print just the decimal number. Otherwise print the number, one space and the trimmed name in ASCII uppercase.",
+    "params": [
+      "u16",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "17",
+          " ana "
+        ],
+        "17 ANA"
+      ],
+      [
+        [
+          "0",
+          "New Guest"
+        ],
+        "0 NEW GUEST"
+      ],
+      [
+        [
+          "512",
+          "  "
+        ],
+        "512"
+      ],
+      [
+        [
+          "8",
+          ""
+        ],
+        "8"
+      ],
+      [
+        [
+          "65535",
+          "Léa"
+        ],
+        "65535 LéA"
+      ]
+    ],
+    "source": "function main(order: u16, customer: string): void {\n    const number = JSON.stringify(order);\n    const name = customer.trim();\n    console.log((name === \"\" ? number : [number, \" \", name.toUpperCase()].join(\"\")));\n}\n"
+  }
+]

@@ -1,5 +1,7 @@
 # Show the model where the space goes
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 Want `Cabin OAK`? Give the model the [text guide](contexts/text-v2.txt), then ask “Give main a cabin (str). Print one line with `"Cabin "`, then the cabin in uppercase.” The space before the closing quote matters.
 
 On the same 16 requests, the untuned model solved **3** when we described the space separately and **8** when we put it inside the quotes. One round of compiler suggestions on copies gave **4** and **13**. A later compiler change fixed two more known mistakes. We need fresh programs to see whether that change generalizes.

@@ -1,5 +1,7 @@
 # Can a small model put two pieces of text together?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A ferry sign should read `SANDY BAY at 9 AM`. The name arrives with extra spaces. The program needs to clean it up, put the name in capital letters and leave the time alone.
 
 With the public guide, Qwen wrote `port.trim().to_uppercase()`. That failed to build. With the text guide and the earlier text LoRA, it wrote `text.upper(text.trim(port))`. All five ferry signs came out right.

@@ -19,8 +19,8 @@ def proposal(key, body):
     return dict(id=key, source=teacher.LESSONS[key]["header"] + "\n    " + body + "\n}")
 
 
-PENCILS = proposal("train_pencils", "if capacity == 0 { 0 } else { (children + capacity - 1) / capacity }")
-BUS = proposal("train_bus", "let elapsed = minute % 15;\n    (15 - elapsed) % 15")
+PENCILS = proposal("train_pencils", "return capacity === 0 ? 0 : (children + capacity - 1) / capacity;")
+BUS = proposal("train_bus", "const elapsed = minute % 15;\n    return (15 - elapsed) % 15;")
 CASES = teacher.LESSONS[PENCILS["id"]]["cases"]
 PASS = dict(schema=1, ok=True, tests=len(CASES), failures=[])
 
@@ -53,9 +53,9 @@ class VerifyTeacher(unittest.TestCase):
         self.row = teacher.prepare(PENCILS["id"], PENCILS["source"])
 
     def test_only_trusted_tests_in_two_clean_isolated_runs(self):
-        source = (PENCILS["source"] + "\n\nfn main(children: u32, capacity: u32) {\n"
-                  "    print(train_pencils(children, capacity))\n}\n")
-        checks = "".join(f"test train_pencils({a}, {b}) == {want}\n" for (a, b), want in CASES)
+        source = (PENCILS["source"] + "\n\nfunction main(children: u32, capacity: u32): void {\n"
+                  "    console.log(train_pencils(children, capacity));\n}\n")
+        checks = "".join(f"test(train_pencils({a}, {b}) === {want});\n" for (a, b), want in CASES)
         targets = iter([[], ["--target", "wasm32-wasip1"]])
         files = []
 
@@ -100,11 +100,37 @@ class VerifyTeacher(unittest.TestCase):
                     teacher.main()
                 self.assertFalse(self.output.exists())
 
+    def test_saved_lessons_round_trip_through_the_current_writing_gate(self):
+        for file in sorted((teacher.HERE / "generated").glob("*.json")):
+            with self.subTest(file=file.name):
+                [row] = json.loads(file.read_bytes())
+                helper, separator, _ = row["source"].partition("\n\nfunction main(")
+                self.assertTrue(separator)
+                self.assertEqual(teacher.prepare(file.stem, helper), row)
+        self.run_sdk.assert_not_called()
+
+    def test_counted_loops_and_early_returns_are_permitted(self):
+        helper = proposal("train_laps", "if (laps === 0) return 0;\n"
+                         "    let count = 0;\n"
+                         "    for (let n = 1; n <= laps; n++) {\n"
+                         "        if (n % 3 === 0) count++;\n"
+                         "        if (n % 5 === 0) count++;\n"
+                         "    }\n    return count;")
+        row = teacher.prepare(helper["id"], helper["source"])
+        self.assertIn("console.log(train_laps(laps));", row["source"])
+        self.run_sdk.assert_not_called()
+
     def test_rejects_extra_code_before_sdk(self):
-        for body in ("", "0\n}\nfn other() -> u32 {\n 0", "0\n}\n{\n 1", "test x(2) == 5",
-                     "while true { }\n 0", "print(1)\n 0", "other(1)", "0 // answer", "0" * 2048):
+        for body in ("", "return 0;\n}\nfunction other(): u32 {\n return 0;", "return 0;\n}\n{\n return 1;",
+                     "test(x(2) === 5); return 1;", "while (true) { }\n return 0;",
+                     "console.log(1);\n return 0;", "return other(1);", "return 0; // answer",
+                     "return 0; /* answer */", "return 0; import code;", "return 0; interface A {}",
+                     "children + capacity", "return " + "0" * 2048 + ";"):
             with self.subTest(body=body), self.assertRaises(ValueError):
                 teacher.prepare(PENCILS["id"], proposal(PENCILS["id"], body)["source"])
+        old = "fn train_pencils(children: u32, capacity: u32) -> u32 !pure {\n    children\n}"
+        with self.assertRaises(ValueError):
+            teacher.prepare(PENCILS["id"], old)
         self.run_sdk.assert_not_called()
 
     def test_rejects_forged_inputs_and_ids(self):
@@ -121,7 +147,7 @@ class VerifyTeacher(unittest.TestCase):
         self.run_sdk.assert_not_called()
 
     def test_duplicate_lesson_id_prevents_output_even_after_verification(self):
-        os.environ["BATCH"] = encoded({"programs": [PENCILS, proposal("train_pencils", "children")]})
+        os.environ["BATCH"] = encoded({"programs": [PENCILS, proposal("train_pencils", "return children;")]})
         with self.assertRaises(ValueError):
             teacher.main()
         self.assertFalse(self.output.exists())
@@ -132,8 +158,8 @@ class VerifyTeacher(unittest.TestCase):
         for rows in ([], [row, row], [dict(row, id="train_bus")], [dict(row, task="other")],
                      [dict(row, cases=[[args, "999"], *row["cases"][1:]])],
                      [dict(row, cases=[[["99", "99"], want], *row["cases"][1:]])],
-                     [dict(row, source=row["source"].replace("print(train_pencils(children, capacity))",
-                                                             "print(999)"))]):
+                     [dict(row, source=row["source"].replace("console.log(train_pencils(children, capacity));",
+                                                             "console.log(999);"))]):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 teacher.validate_verified(encoded(rows))
         self.run_sdk.assert_not_called()
@@ -152,8 +178,8 @@ class VerifyTeacher(unittest.TestCase):
         self.run_sdk.assert_not_called()
 
     def test_partial_batch_keeps_only_distinct_verified_rows(self):
-        duplicate = proposal("train_shelf", "if donated == 0 { 0 } else { (books + donated - 1) / donated }")
-        invalid = proposal("train_laps", "print(laps)")
+        duplicate = proposal("train_shelf", "return donated === 0 ? 0 : (books + donated - 1) / donated;")
+        invalid = proposal("train_laps", "console.log(laps); return 0;")
         self.run_sdk.side_effect = [reply(), reply(), reply(), reply(dict(PASS, ok=False), status=1)]
         batch = {"programs": [invalid, PENCILS, duplicate, BUS]}
         self.assertEqual(teacher.verify(self.sdk, batch), [self.row])

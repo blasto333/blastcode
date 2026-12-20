@@ -1,0 +1,306 @@
+[
+  {
+    "id": "banner",
+    "source": "function main(team: string, wins: u32): void {\n    const cheer = team.toUpperCase();\n    console.log(\"GO \", cheer, \" x\", wins, \"!\");\n}\n",
+    "args": [
+      "Falcons",
+      "3"
+    ],
+    "expected": "GO FALCONS x3!",
+    "group": "words"
+  },
+  {
+    "id": "tower",
+    "source": "function main(word: string): void {\n    const end = word.substr(3, 4);\n    console.log(end.toUpperCase());\n}\n",
+    "args": [
+      "sunrise"
+    ],
+    "expected": "RISE",
+    "group": "words"
+  },
+  {
+    "id": "stickers",
+    "source": "function main(label: string, color: string): void {\n    console.log(label.replaceAll(\"red\", color));\n}\n",
+    "args": [
+      "red fox red",
+      "blue"
+    ],
+    "expected": "blue fox blue",
+    "group": "words"
+  },
+  {
+    "id": "song",
+    "source": "function main(sound: string): void {\n    const beat = sound.repeat(3);\n    console.log(beat, \"!\");\n}\n",
+    "args": [
+      "ha"
+    ],
+    "expected": "hahaha!",
+    "group": "words"
+  },
+  {
+    "id": "postcard",
+    "source": "function main(sender: string, town: string): void {\n    console.log(\"To \", town);\n    console.log(\"From \", sender);\n}\n",
+    "args": [
+      "Lena",
+      "Cedar Bay"
+    ],
+    "expected": "To Cedar Bay\nFrom Lena",
+    "group": "words"
+  },
+  {
+    "id": "berries",
+    "source": "function main(fruit: string): void {\n    let basket: string[] = fruit.split(\",\");\n    console.log(basket[1]);\n    console.log(basket.length);\n}\n",
+    "args": [
+      "plum,pear,kiwi"
+    ],
+    "expected": "pear\n3",
+    "group": "words"
+  },
+  {
+    "id": "track",
+    "source": "function main(title: string): void {\n    const file = title.toLowerCase().replaceAll(\" \", \"_\");\n    console.log(file);\n    console.log(title);\n}\n",
+    "args": [
+      "Day Trip"
+    ],
+    "expected": "day_trip\nDay Trip",
+    "group": "words"
+  },
+  {
+    "id": "badge",
+    "source": "function main(first: string, last: string): void {\n    const tag = [first.substr(0, 2), last.substr(0, 2)].join(\"\");\n    console.log(tag);\n    console.log(tag.chars());\n}\n",
+    "args": [
+      "Milo",
+      "Moon"
+    ],
+    "expected": "MiMo\n4",
+    "group": "words"
+  },
+  {
+    "id": "pool",
+    "source": "function main(height: u32, limit: u32): void {\n    if (height < limit) {\n        console.log(\"Too short\");\n    } else {\n        console.log(\"Welcome\");\n    }\n}\n",
+    "args": [
+      "120",
+      "120"
+    ],
+    "expected": "Welcome",
+    "group": "choices"
+  },
+  {
+    "id": "laundry",
+    "source": "function main(socks: u32): void {\n    const paired = socks % 2 === 0;\n    console.log((paired ? \"All paired\" : \"One sock left\"));\n}\n",
+    "args": [
+      "13"
+    ],
+    "expected": "One sock left",
+    "group": "choices"
+  },
+  {
+    "id": "delivery",
+    "source": "function main(ride: string, blocks: u32): void {\n    if (ride === \"bus\") {\n        console.log(\"Wait here\");\n    } else if (ride === \"bike\" && blocks > 5) {\n        console.log(\"Ride\");\n    } else {\n        console.log(\"Walk\");\n    }\n}\n",
+    "args": [
+      "bike",
+      "5"
+    ],
+    "expected": "Walk",
+    "group": "choices"
+  },
+  {
+    "id": "trail",
+    "source": "function main(stop: u32): void {\n    const places = [\"Pond\", \"Hill\", \"Barn\", \"Mill\"];\n    if (const place = places[stop]) {\n        console.log(place);\n    } else {\n        console.log(\"End of trail\");\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "End of trail",
+    "group": "choices"
+  },
+  {
+    "id": "cinema",
+    "source": "function main(age: u32, tickets: u32): void {\n    const child = age < 12;\n    const price = (child ? 4 : 7);\n    console.log((child ? \"Child\" : \"Adult\"));\n    console.log(tickets * price);\n}\n",
+    "args": [
+      "11",
+      "2"
+    ],
+    "expected": "Child\n8",
+    "group": "choices"
+  },
+  {
+    "id": "closet",
+    "source": "function main(item: string): void {\n    const exact = item.includes(\"rain\");\n    console.log(exact);\n    if (item.toLowerCase().includes(\"rain\")) {\n        console.log(\"Wear it\");\n    } else {\n        console.log(\"Leave it\");\n    }\n}\n",
+    "args": [
+      "Raincoat"
+    ],
+    "expected": "false\nWear it",
+    "group": "choices"
+  },
+  {
+    "id": "jars",
+    "source": "function main(jars: u32, lids: u32): void {\n    if (jars >= lids) {\n        console.log(\"Enough jars\");\n    } else {\n        console.log(\"Need \", lids - jars, \" more\");\n    }\n    console.log(jars === lids);\n}\n",
+    "args": [
+      "6",
+      "9"
+    ],
+    "expected": "Need 3 more\nfalse",
+    "group": "choices"
+  },
+  {
+    "id": "scorecard",
+    "source": "function main(score: string, bonus: u32): void {\n    if (const points = u32(score)) {\n        console.log(points);\n        const total = points + bonus;\n        console.log((total >= 10 ? \"Goal met\" : \"Keep going\"));\n    } else {\n        console.log(\"Check score\");\n    }\n}\n",
+    "args": [
+      "008",
+      "2"
+    ],
+    "expected": "8\nGoal met",
+    "group": "choices"
+  },
+  {
+    "id": "garden",
+    "source": "function border(width: u32, length: u32): u32 {\n    return (width + length) * 2;\n}\n\nfunction main(width: u32, length: u32): void {\n    const fence = border(width, length);\n    console.log(fence + 3);\n}\n",
+    "args": [
+      "3",
+      "5"
+    ],
+    "expected": "19",
+    "group": "helpers"
+  },
+  {
+    "id": "nickname",
+    "source": "function nickname(name: string): string {\n    return [name.toLowerCase(), \"my\"].join(\"\");\n}\n\nfunction main(name: string): void {\n    console.log(\"[\", nickname(name), \"]\");\n}\n",
+    "args": [
+      "Tom"
+    ],
+    "expected": "[tommy]",
+    "group": "helpers"
+  },
+  {
+    "id": "race",
+    "source": "function gap(red: u32, blue: u32): u32 {\n    return red > blue ? red - blue : blue - red;\n}\n\nfunction main(red: u32, blue: u32): void {\n    console.log(gap(red, blue), \" seconds\");\n}\n",
+    "args": [
+      "9",
+      "12"
+    ],
+    "expected": "3 seconds",
+    "group": "helpers"
+  },
+  {
+    "id": "shelves",
+    "source": "function row(books: u32): u32 {\n    return books + 1;\n}\n\nfunction shelf(books: u32): u32 {\n    return row(books) * 4;\n}\n\nfunction main(books: u32): void {\n    console.log(shelf(books));\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "24",
+    "group": "helpers"
+  },
+  {
+    "id": "relay",
+    "source": "function order(first: string, next: string): string {\n    return [first, \" then \", next].join(\"\");\n}\n\nfunction main(red: string, blue: string): void {\n    console.log(order(blue, red));\n    console.log(order(red, blue));\n}\n",
+    "args": [
+      "Bea",
+      "Omar"
+    ],
+    "expected": "Omar then Bea\nBea then Omar",
+    "group": "helpers"
+  },
+  {
+    "id": "packing",
+    "source": "function full(count: u32, size: u32): u32 {\n    return count / size;\n}\n\nfunction main(toys: u32, size: u32): void {\n    const boxes = full(toys, size);\n    console.log(boxes, \" boxes\");\n    console.log(toys - boxes * size, \" spare\");\n}\n",
+    "args": [
+      "17",
+      "5"
+    ],
+    "expected": "3 boxes\n2 spare",
+    "group": "helpers"
+  },
+  {
+    "id": "concert",
+    "source": "function free(tickets: u32): boolean {\n    return tickets >= 5;\n}\n\nfunction main(tickets: u32): void {\n    console.log(free(tickets));\n    console.log(free(tickets + 1));\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "false\ntrue",
+    "group": "helpers"
+  },
+  {
+    "id": "podium",
+    "source": "function place(names: string[], rank: u32): string {\n    return names[rank - 1];\n}\n\nfunction main(name: string, rank: u32): void {\n    const runners = [\"Nia\", name, \"Paz\"];\n    console.log(\"1. \", place(runners, 1));\n    console.log(rank, \". \", place(runners, rank));\n}\n",
+    "args": [
+      "Ari",
+      "2"
+    ],
+    "expected": "1. Nia\n2. Ari",
+    "group": "helpers"
+  },
+  {
+    "id": "savings",
+    "source": "function main(days: u32): void {\n    let coins = 0;\n    for (let day = 1; day <= days; day++) {\n        coins = coins + day;\n    }\n    console.log(coins, \" coins\");\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "10 coins",
+    "group": "loops"
+  },
+  {
+    "id": "bus",
+    "source": "function main(stop: u32): void {\n    let riders = 2;\n    for (const group of [3, stop, 0, 5]) {\n        if (group === 0) {\n            break;\n        }\n        riders = riders + group;\n    }\n    console.log(riders);\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "9",
+    "group": "loops"
+  },
+  {
+    "id": "piles",
+    "source": "function main(start: u32): void {\n    let pile = start;\n    while (pile < 10) {\n        pile = pile * 2;\n    }\n    console.log(pile);\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "12",
+    "group": "loops"
+  },
+  {
+    "id": "kites",
+    "source": "function main(color: string): void {\n    let count = 0;\n    for (const kite of [\"blue\", \"green\", \"Blue\", color]) {\n        if (kite === color) {\n            count = count + 1;\n        }\n    }\n    console.log(count, \" match\");\n}\n",
+    "args": [
+      "blue"
+    ],
+    "expected": "2 match",
+    "group": "loops"
+  },
+  {
+    "id": "photos",
+    "source": "function main(start: u32, end: u32): void {\n    for (let number = start; number < end; number++) {\n        console.log(\"Photo \", number);\n    }\n}\n",
+    "args": [
+      "2",
+      "4"
+    ],
+    "expected": "Photo 2\nPhoto 3",
+    "group": "loops"
+  },
+  {
+    "id": "market",
+    "source": "function main(limit: u32): void {\n    let items = 0;\n    let spent = 0;\n    for (const price of [3, 8, 5, 6]) {\n        if (price > limit) {\n            continue;\n        }\n        items = items + 1;\n        spent = spent + price;\n    }\n    console.log(items, \" items\");\n    console.log(spent, \" spent\");\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "2 items\n8 spent",
+    "group": "loops"
+  },
+  {
+    "id": "mail",
+    "source": "function main(skip: string): void {\n    const names = [\"Jo\", \"Kai\", \"Luz\"];\n    for (let i = 0; i < names.length; i++) {\n        if (names[i] !== skip) {\n            console.log(names[i]);\n        }\n    }\n}\n",
+    "args": [
+      "Kai"
+    ],
+    "expected": "Jo\nLuz",
+    "group": "loops"
+  },
+  {
+    "id": "steps",
+    "source": "function main(distance: u32, jump: u32): void {\n    let left = distance;\n    let jumps = 0;\n    while (left >= jump && jump > 0) {\n        left = left - jump;\n        jumps = jumps + 1;\n    }\n    console.log(jumps, \" jumps\");\n    console.log(left, \" steps left\");\n}\n",
+    "args": [
+      "8",
+      "3"
+    ],
+    "expected": "2 jumps\n2 steps left",
+    "group": "loops"
+  }
+]

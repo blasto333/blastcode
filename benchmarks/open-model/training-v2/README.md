@@ -4,6 +4,8 @@ A small model should learn to count bus stops, skip blank names and handle a bus
 
 ## Use the saved examples
 
+The current export has **516 TypeScript-style Blasto programs** and **1,322 inputs**. It includes 354 reading and 162 writing programs. Eight [generated programs](generated/) added 50 inputs to the initial count below. We ran all 1,322 cases on Linux and WebAssembly. The [benchmark questions](../evaluation/) and [TypeScript comparison](../typescript/) are evaluation data. Keep them out of all training and teacher prompts.
+
 From the repository root with Python 3.12 or newer, choose a new output file.
 
 ```sh
@@ -19,7 +21,7 @@ Each line contains a program's original `file`, its `origin` and one `row` with 
 | [Mixed writing](mixed/programs.json) | 12 | 47 |
 | Total | 508 | 1,272 |
 
-These are 354 reading programs and 154 writing programs. The [192-program set](../FOCUS.md) was one of the four experiments. Its 48 patterns each had four variations. We have not trained one model on the full pool. The original `train.py` still uses its pinned files. This export is for a future training run after checking lengths, coverage, data rights and the evaluation split.
+The first export included 354 reading programs and 154 writing programs. The [192-program set](../FOCUS.md) was one of the four experiments. Its 48 patterns each had four variations. We have not trained one model on the full pool. The original `train.py` still uses its pinned files. This export is for a future training run after checking lengths, coverage, data rights and the evaluation split.
 
 ## Generate a new batch
 

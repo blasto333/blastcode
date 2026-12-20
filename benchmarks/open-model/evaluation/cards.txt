@@ -1,0 +1,42 @@
+# Write one .blasto file
+
+Write the complete program. Copy the exact parameter names, types and order from the request. Include function main. Output code only.
+
+Use a template string for one line with several pieces.
+
+```blasto
+function main(shop: string, code: string): void {
+    console.log(`${shop.trim()} #${code.toUpperCase()}`);
+}
+```
+
+Use two console.log calls for two lines.
+
+```blasto
+function main(word: string, total: u32): void {
+    console.log(`Name ${word.toLowerCase()}`);
+    console.log(`Count ${total}`);
+}
+```
+
+Choose between two results.
+
+```blasto
+function main(level: u32): void {
+    console.log(level >= 3 ? "Open" : "Closed");
+}
+```
+
+Call a typed helper from main.
+
+```blasto
+function pages(books: u32): u32 {
+    return books * 20;
+}
+
+function main(title: string, books: u32): void {
+    console.log(`${title} ${pages(books)}`);
+}
+```
+
+Compare with ===. Use s.trim(), s.includes("x"), s.replaceAll("x", "y"), s.startsWith("a") and s.endsWith("b"). Save a value with const clean = s.trim();

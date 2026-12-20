@@ -3,7 +3,7 @@
     "id": "train_groups",
     "kind": "write",
     "task": "Read children, adults in order as u32. Write and call train_groups from main. Children form groups of three. An adult can supervise up to two complete groups. Return the number of children who can join supervised complete groups. Each input is 0 to 100. Print only the result.",
-    "source": "fn train_groups(children: u32, adults: u32) -> u32 !pure {\n    let full_groups = children / 3;\n    let capacity = adults * 2;\n    let mut groups = full_groups;\n    if capacity < full_groups {\n        groups = capacity;\n    }\n    groups * 3\n}\n\nfn main(children: u32, adults: u32) {\n    print(train_groups(children, adults))\n}\n",
+    "source": "function train_groups(children: u32, adults: u32): u32 {\n    const full_groups = children / 3;\n    const capacity = adults * 2;\n    let groups = full_groups;\n    if (capacity < full_groups) {\n        groups = capacity;\n    }\n    return groups * 3;\n}\n\nfunction main(children: u32, adults: u32): void {\n    console.log(train_groups(children, adults));\n}\n",
     "cases": [
       [
         [

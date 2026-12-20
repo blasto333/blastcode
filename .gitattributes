@@ -15,3 +15,8 @@ benchmarks/open-model/*.jsonl text eol=lf
 # Keep the example map and source revision identical on all platforms.
 examples/shopping/*.blasto text eol=lf
 examples/shopping/blasto-map.json text eol=lf
+
+# Current model prompts, frozen suites and source snapshots.
+src/agent/*.txt text eol=lf
+benchmarks/open-model/evaluation/* text eol=lf
+benchmarks/open-model/compact/*.json text eol=lf
