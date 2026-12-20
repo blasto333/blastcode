@@ -158,8 +158,8 @@ test("proposals cannot provide answers, change examples or count as results", ()
   assert.deepEqual(read("proposal.json"), proposal);
 });
 
-function measure(plan, status = 0) {
-  const result = spawnSync("python3", ["-I", "measure.py"], {
+function measure(plan, status = 0, ...args) {
+  const result = spawnSync("python3", ["-I", "measure.py", ...args], {
     cwd: here, encoding: "utf8", timeout: 5000,
     input: typeof plan === "string" ? plan : JSON.stringify(plan),
   });
@@ -391,4 +391,59 @@ test("an explicit missing result is covered, while half-cent rounding remains op
   assert.deepEqual(run(3, "shop.json", "--proposal", "rounding-proposal.json"),
     { state: "review-needed", scenario: "rounding", changes: [] });
   run(1, "shop.json", "--results", "rounding-proposal.json");
+});
+
+test("a migration checks two independent lookups including the latest zero price", () => {
+  const plan = run(0, "catalog.json", "--plan");
+  const sqlite = measure(plan, 0, "--sqlite");
+  const python = measure(plan);
+  assert.equal(sqlite.target, "sqlite");
+  assert.deepEqual(sqlite.results.map(row => row.actual), [500, 0, { missing: true }]);
+  sqlite.results.reverse();
+  const source = write(sqlite, "sqlite.json");
+  const candidate = write(python, "python.json");
+  const args = ["--compare", "sqlite", source, "python", candidate];
+  assert.deepEqual(run(0, "catalog.json", ...args),
+    { state: "examples-match", sourceTarget: "sqlite", candidateTarget: "python", examples: 3 });
+  for (const bad of [run(0, "room.json", "--plan"), { ...plan, revision: 2 },
+    { ...plan, cases: [...plan.cases, { id: "bad", inputs: { item: 4 } }] }]) {
+    measure(bad, 1, "--sqlite");
+  }
+  measure(plan, 1, "--sqlite", "untrusted.db");
+
+  // An earlier price, a new bug, and a mistake shared by both programs.
+  sqlite.results[1].actual = 200;
+  python.results[2].actual = 0;
+  sqlite.results[2].actual = python.results[0].actual = 400;
+  write(sqlite, "sqlite.json");
+  write(python, "python.json");
+  assert.deepEqual(run(4, "catalog.json", ...args).mismatches, [
+    { id: "item-1", inputs: { item: 1 }, expected: 500, source: 400, candidate: 400 },
+    { id: "item-2", inputs: { item: 2 }, expected: 0, source: 200, candidate: 0 },
+    { id: "item-3", inputs: { item: 3 }, expected: { missing: true }, source: { missing: true }, candidate: 0 },
+  ]);
+});
+
+test("both measurements must be valid before showing any migration results", () => {
+  const old = structuredClone(measured);
+  old.target = "legacy";
+  old.results[1].actual = 4;
+  const source = write(old, "legacy.json");
+  const pair = ["--compare", "legacy", source, "python", "room-results-v2.json"];
+  assert.deepEqual(run(4, "room.json", ...pair).mismatches, [
+    { id: "two", inputs: { guests: 2 }, expected: 3, source: 4, candidate: 3 },
+  ]);
+  const stale = structuredClone(measured);
+  stale.results[1].inputs.guests = 3;
+  const invalid = run(1, "room.json", ...pair.slice(0, -1), write(stale));
+  assert.deepEqual(Object.keys(invalid).sort(), ["message", "state"]);
+  assert.match(invalid.message, /Different inputs/);
+  for (const args of [
+    pair.slice(0, -1), [...pair, "--plan"], [...pair, "--target", "python"],
+    [...pair, "--results", "room-results-v2.json"], [...pair, ...pair],
+    ["--compare", "python", source, "legacy", "room-results-v2.json"],
+    ["--compare", "legacy", source, "legacy", source],
+    ["--compare", "legacy", source, "python", "room-results.json"],
+  ]) run(1, "room.json", ...args);
+  assert.equal(run(3, "room-candidate.json", "--against", "room.json", ...pair).state, "review-needed");
 });

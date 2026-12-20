@@ -15,7 +15,7 @@ The first command reports `valid` for the file alone. The second checks the [sam
 
 ## Measure a program
 
-Here is a [Python example](measure.py). Use Python 3.11+ for this exercise and the tests. The checker and the runner are separate programs. The checker never runs code from a file it checks.
+Here is a [Python example](measure.py). Use Python 3.11+ for this exercise. The migration example and tests also use Python’s standard `sqlite3` module. The checker and the runner are separate programs. The checker never runs code from a file it checks.
 
 ```sh
 work=$(mktemp -d)
@@ -109,22 +109,44 @@ Expect three matches. In your copy of the [report](catalog-results.json), replac
 
 A missing price is a result in its own right. A timeout, a failed query or an unsupported operation must stop the runner without a report. Keep a failed call separate from a successful lookup that found nothing.
 
+## Check a migration
+
+The studio is moving from a price history in SQLite to a Python lookup. The glaze sample once cost 200 cents and is now free. Both programs must still return zero for item 2 and a missing price for item 3. The SQLite example builds a synthetic history in memory, then switches to read-only queries. It opens no external database.
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/catalog.json --plan > "$work/plan.json"
+python3 -I spec/measure.py --sqlite < "$work/plan.json" > "$work/old.json"
+python3 -I spec/measure.py < "$work/plan.json" > "$work/new.json"
+node spec/check.mjs spec/catalog.json --compare sqlite "$work/old.json" python "$work/new.json"
+```
+
+Expect `examples-match` for three items. To see a migration mistake, change the result for item 2 in the new report to 200. The comparison returns exit 4 and shows this row in `mismatches`.
+
+```json
+{"id":"item-2","inputs":{"item":2},"expected":0,"source":0,"candidate":200}
+```
+
+If both reports say 200, the check still fails. If only the old program is wrong, the difference is visible for review too. Keep these observations local. A difference tells you which decision to revisit. It cannot approve a change or tell you what a customer saw on a screen.
+
+Use `--compare` with two distinct target IDs, each followed by its report file. Choose the targets yourself. Check against the same trusted spec and use `--against BASE` if that spec may have changed. Both reports must pass validation before any results are displayed. A target name alone cannot prove which program ran.
+
 ## File format
 
 - `version` describes each file's format. Use the same `operation` and positive `revision` across a decision, its plan, report and any draft. Keep the operation ID stable when adding examples. Use a new ID for an incompatible interface.
 - A spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each range has inclusive `min` and `max` between 0 and 4,294,967,295. Version 2 and 3 specs require a `unit` ID in every range. Version 1 specs omit units. No implicit conversions.
 - An example has a unique `id`, a plain-language `rule`, exact named `inputs` and one `expected` result. The checker compares values. It cannot infer rules from prose.
-- A plan carries the input and output ranges plus `cases` with just `id` and `inputs`. A measured report carries the ranges, a `target` ID and `results` with `id`, `inputs` and `actual` for every case. It requires `--target`. Ranges and arguments must match exactly.
+- A plan carries the input and output ranges plus `cases` with just `id` and `inputs`. A measured report carries the ranges, a `target` ID and `results` with `id`, `inputs` and `actual` for every case. Use `--target` for one report or `--compare` for two. Ranges and arguments must match exactly.
 - Spec versions 1 and 2 use version 2 plans and measured reports. Their results are integers. A version 3 spec uses a version 3 plan and report. All three files require a boolean `allowMissing` on the output range only. When true, `expected` and `actual` may also be exactly `{"missing":true}`. Null, an omitted value or a marker with extra fields is invalid. Inputs remain integers.
 - During migration, version 1 specs still accept [older reports](room-results.json) without `--target`. These check answers by ID alone and warn on stderr. **They cannot detect stale arguments.** Use `--target` to require measured inputs and reject older reports.
 - A proposal uses the spec's version, a new `scenario` ID, new `inputs` and a `question`. No answer or approval fields.
 - Use UTF-8 JSON files up to 64 KiB. Keep text to one line and 240 characters. Names and IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and repeated example inputs fail.
 
-Choose at most one of `--plan`, `--results REPORT` and `--proposal DRAFT`. Without `--against BASE`, the checker trusts the current spec.
+Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT` and `--proposal DRAFT`. Without `--against BASE`, the checker trusts the current spec.
 
 | Exit | Meaning |
 | --- | --- |
 | 0 | Valid spec, plan ready or matching answers, depending on the command |
 | 1 | Invalid data, incompatible report or command usage |
 | 3 | A decision changed or a question is pending |
-| 4 | Valid report with wrong answers. See the failed example IDs. |
+| 4 | One or both valid reports disagree with a saved answer. See `failed` for one report or `mismatches` for two. |

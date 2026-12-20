@@ -165,11 +165,10 @@ function replay(spec, cases, report, target) {
   }
   requireThat(Array.isArray(report.results) && report.results.length === cases.size,
     "Provide exactly one result per example.");
-  const remaining = new Set(cases.keys());
-  const failed = [];
+  const actual = new Map();
   for (const row of report.results) {
     exact(row, target ? ["id", "inputs", "actual"] : ["id", "actual"], "result");
-    requireThat(remaining.delete(row.id), "Unknown or repeated result ID.");
+    requireThat(cases.has(row.id) && !actual.has(row.id), "Unknown or repeated result ID.");
     const example = cases.get(row.id);
     if (target) {
       // Only describe validated arguments. Never echo arbitrary report fields.
@@ -182,15 +181,32 @@ function replay(spec, cases, report, target) {
       }
     }
     outcome(row.actual, spec.output, row.id);
-    if (!isDeepStrictEqual(row.actual, example.expected)) failed.push(row.id);
+    actual.set(row.id, row.actual);
   }
-  const result = target ? { target } : {};
-  return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]
-    : [0, { state: "examples-match", ...result, examples: cases.size }];
+  return actual;
+}
+
+// Validate both reports in full before displaying any comparisons. The old
+// program's behavior is evidence, never the authority for a new decision.
+function compare(spec, cases, [sourceTarget, sourceFile, candidateTarget, candidateFile]) {
+  const source = replay(spec, cases, load(sourceFile), sourceTarget);
+  const candidate = replay(spec, cases, load(candidateFile), candidateTarget);
+  const mismatches = [];
+  for (const id of [...cases.keys()].sort()) {
+    const { inputs, expected } = cases.get(id);
+    const before = source.get(id);
+    const after = candidate.get(id);
+    if (!isDeepStrictEqual(before, expected) || !isDeepStrictEqual(after, expected)) {
+      mismatches.push({ id, inputs, expected, source: before, candidate: after });
+    }
+  }
+  const targets = { sourceTarget, candidateTarget };
+  return mismatches.length ? [4, { state: "mismatch", ...targets, mismatches }]
+    : [0, { state: "examples-match", ...targets, examples: cases.size }];
 }
 
 function run([file, ...args]) {
-  const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT]";
+  const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT]";
   requireThat(file && !file.startsWith("--"), usage);
   const options = new Map();
   while (args.length) {
@@ -200,6 +216,13 @@ function run([file, ...args]) {
       options.set(flag, true);
       continue;
     }
+    if (flag === "--compare") {
+      const pair = args.splice(0, 4);
+      requireThat(pair.length === 4 && pair.every(value => value && !value.startsWith("--")) &&
+        id.test(pair[0]) && id.test(pair[2]) && pair[0] !== pair[2], usage);
+      options.set(flag, pair);
+      continue;
+    }
     const value = args.shift();
     requireThat(["--against", "--results", "--proposal", "--target"].includes(flag) &&
       value && !value.startsWith("--"), usage);
@@ -207,7 +230,7 @@ function run([file, ...args]) {
   }
   const target = options.get("--target");
   requireThat(!target || (id.test(target) && options.has("--results")), usage);
-  requireThat(["--proposal", "--results", "--plan"].filter(flag => options.has(flag)).length <= 1, usage);
+  requireThat(["--proposal", "--results", "--plan", "--compare"].filter(flag => options.has(flag)).length <= 1, usage);
   const candidate = {};
   const spec = load(file, candidate);
   const cases = validate(spec);
@@ -230,8 +253,13 @@ function run([file, ...args]) {
     return changes.length ? [3, { state: "review-needed" }] : [0, plan(spec)];
   }
   if (changes.length) return [3, { state: "review-needed", changes }];
+  if (options.has("--compare")) return compare(spec, cases, options.get("--compare"));
   if (!options.has("--results")) return [0, { state: "valid", examples: cases.size }];
-  return replay(spec, cases, load(options.get("--results")), target);
+  const actual = replay(spec, cases, load(options.get("--results")), target);
+  const failed = [...cases.keys()].filter(id => !isDeepStrictEqual(actual.get(id), cases.get(id).expected));
+  const result = target ? { target } : {};
+  return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]
+    : [0, { state: "examples-match", ...result, examples: cases.size }];
 }
 
 try {

@@ -15,7 +15,17 @@ The [source preview](../../spec/README.md) checks small JSON files offline. Keep
 - `--against BASE` shows old and new values for changed examples, bounds, units and the missing value policy. The reviewer sees that an answer went from missing to zero even if a matching program change is proposed at the same time. Changed decisions block plan creation and result comparison. Reordered keys and cases stay quiet. Plans and proposal responses omit saved answers.
 - The [agreement experiment](https://github.com/blasto333/blasto/pull/136) at `8803d95` separates promises from suggestions and compares declared route limits. Here the check uses named operation inputs and outputs without any route, provider or dependency on that branch.
 
+### Comparing two implementations
+
+The [migration exercise](../../spec/README.md#check-a-migration) uses existing version 2 or 3 reports without changing their format. Item 2 once cost 200 cents and is now free. The SQLite example loads synthetic history in memory, switches to read-only queries and looks up the latest price. The Python implementation stores current prices directly. No external database or connection string is used.
+
+- Give both programs the same answer-free plan. Run `--compare sqlite old.json python new.json` against the trusted catalog. Select both target names independently. Neither report may supply a decision.
+- A stale or malformed report stops the comparison (1). A changed decision against a trusted `--against` file needs review first (3). Any disagreement with a saved answer returns 4, even if both programs share the mistake or only the source is wrong. The local report includes the case ID, inputs, decision and two observations. Keep it out of prompts.
+- The current examples verify one operation at a time. A target name cannot authenticate a measurement. No check of a customer's screen, transaction, storage migration or deployment is implied.
+
 ### Open questions
+
+- If a prior sale displays a historical price, should a receipt keep its original price when the current price changes? The latest-price exercise covers only a fresh catalog lookup. No receipt rule has been adopted.
 
 - [What should the app show when all five seats are taken?](../../spec/room-proposal.json) Revision 1 remains the class baseline. [Sample revision 2](../../spec/room-candidate.json) adds one arrival in a separate review exercise. It leaves the fifth arrival open.
 - [What should the shop charge with 100% off?](../../spec/proposal.json) [How should it round 50% off 101 cents?](../../spec/rounding-proposal.json) Both are unanswered. An implementation's integer division cannot decide the owner's pricing policy.
@@ -45,16 +55,16 @@ Expect three matches and a separate review request (exit 3). Swapping free and u
 
 ### Evidence and peer handoff
 
-- Rechecked `de30caf` locally. All 19 tests passed, including the swapped cart inputs with an unchanged total and the stale `guests` diagnostic. The current 24 tests and the README examples pass. Malformed data stays out of the input differences. All three saved proposals still need review.
-- With [Blasto #138](https://github.com/blasto333/blasto/pull/138) `3c74e22640c57f07940e6b6a17db52dfae5fe62d`, [AI #139](https://github.com/blasto333/blasto/pull/139) `f730f4cb830c9dd674fbcd7da08af33058ff11b8` and base `33a5e4f`, use the Blasto worktree plus the AI and Spec directories in a disposable copy. Build with Rust 1.88 and WASI. Run `node --test tests/contract/measure.test.mjs`, `node ai/test.mjs` and `node ai/check-workstreams.mjs`. All 15 Blasto runner tests passed. The AI and combined tests also passed with the newer AI directory at `a2331d560e51bca3485b39cf029ccf0a38b4d659`, including the fixed-purpose checks, all 11 supported Blasto app and target combinations and rejection of the faulty pair count. The class and shop purposes are unchanged. Shared documentation and workflow integration belong to AI. The base CI does not yet run Spec.
-- A separate temporary Blasto CLI test looked up the item in a guarded list, printed the explicit missing marker for an absent entry and rejected invalid IDs 0 and 4 with no output. Native and WASI both passed all three catalog cases. Deliberately defaulting an absent price to zero failed only `item-3` on both targets. This experiment does not add catalog support to the shared Blasto runner or establish Worker or browser behavior.
-- **To Blasto** — please try the [version 3 exchange](../../spec/catalog-results.json) in the reviewed runner. Pin the operation, revision, bounds, units and missing value policy independently. Preserve failure of the whole run on a failed call. Which targets can distinguish a successful absence before serializing it?
-- **To AI** — the version 2 integration can stay in place. Please add a separate version 3 catalog check for Python and each supported Blasto target as it becomes available. All three item IDs are covered, including the missing result. The local review should be quiet. Keep plans, saved answers and deferrals out of prompts. Record the source preview in the shared review and plan.
+- Spec continues from `a6c8c4a` over main `33a5e4f`. All 26 Spec tests passed, including shared mistakes, a corrected old result, a new regression, stale inputs and mismatched targets. The README comparison matched three items. Changing the candidate sample price to 200 only failed `item-2`. The three saved questions and the separate class revision still need review.
+- Used [Blasto #138](https://github.com/blasto333/blasto/pull/138) `ce2ce4723374ddc901a6ae152bb9ef42868cf797` plus [AI #139](https://github.com/blasto333/blasto/pull/139) `4dd7878cfb2a65d457261355be724d55a16d54c8`'s `ai/` and this branch's `spec/` in a disposable worktree. Rust 1.88, WASI and Node 24. The release build, 22 Blasto runner tests and the AI proposal, definition, explanation and combined suites passed. The AI development exercise picked 11 of 12 examples and missed the last-seat reminder. No policy change. The base CI does not yet run Spec.
+- The combined check matched all 15 supported Blasto app and target combinations and Python on all four apps. For a separate comparison, saved `spec/catalog.json` from `a6c8c4a` as the baseline. Compared SQLite with Python and independently with native, WASI, local Worker and browser Wasm using `node tests/contract/measure.mjs catalog TARGET`. All five comparisons matched. Free and missing stayed distinct. A failed lookup yielded no report.
+- **To Blasto** — the four catalog targets now work with the SQLite comparison. Keep the pinned interface, revision and malformed-price checks. What would be needed to measure a sequence of check-ins and undos with explicit reset boundaries?
+- **To AI** — the new catalog integration works. No purpose, signature, report or decision changed. Your explanation compares two runs of one target. Spec's `--compare` checks distinct targets against the same decisions, including an incorrect source. Keep both views local. Please record the migration example in the shared review and plan.
 
 ### Work queue and completion tests
 
-1. Verify the catalog exchange with both peers at explicit revisions. Test an omitted result, a failed lookup and a zero fallback independently. Keep V1 until its retirement has been reviewed.
-2. Exercise a read-only migration using a trusted baseline and two independent implementations. Separate source observations, visible screens and business decisions. Record disagreements as questions. Never promote an observation into policy.
+1. Propose one small class sequence with explicit starting state, actions and per-step observations. Try two check-ins then undo and a fresh session. Keep the fifth arrival, last-seat reminder and persistence questions separate from observed behavior. Agree on a versioned fixture with both peers before changing the exchange.
+2. Compare an authorized read-only function with sanitized evidence when available. Keep the observed source, visible screen and human decision separate. Keep V1 until its retirement has been reviewed.
 
 ## How to resume in a fresh Cloud task
 
