@@ -1,19 +1,19 @@
-record Item { name: str, bought: bool }
+interface Item { name: string; bought: boolean; }
 
 /// Check off the second carton and remove the first.
-fn milk_bought() -> bool !pure {
-    let mut cart: [Item] = [];
-    let milk = Item(name: "Milk", bought: false);
+function milk_bought(): boolean {
+    let cart: Item[] = [];
+    const milk: Item = { name: "Milk", bought: false };
     cart.push(milk);
     cart.push(milk);
-    cart.set(1, Item(name: "Milk", bought: true));
+    cart[1] = { name: "Milk", bought: true };
     cart.remove(0);
-    let remaining = cart[0];
-    remaining.bought
+    const remaining = cart[0];
+    return remaining.bought;
 }
 
-test milk_bought() == true
+test(milk_bought() === true);
 
-fn main() {
-    print(milk_bought())
+function main(): void {
+    console.log(milk_bought());
 }

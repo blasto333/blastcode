@@ -1,5 +1,5 @@
 {
   "id": "seats.body",
-  "rev": "c3c618fce7148cb5159ef09663039b4ba7631efd83fded0eafd6ebcd4f03d1a5",
+  "rev": "5edd91ace81f044179e3d431a32095fcbf1bdf5c4e6b77bbe349e5142051fc3b",
   "replace": "guests + staff"
 }

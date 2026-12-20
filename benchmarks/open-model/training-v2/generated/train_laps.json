@@ -3,7 +3,7 @@
     "id": "train_laps",
     "kind": "write",
     "task": "Read laps in order as u32. Write and call train_laps from main. A runner completes one lap each minute. Every third lap earns one sticker, and every fifth lap earns one more sticker. Return total stickers after 0 to 100 laps. Print only the result.",
-    "source": "fn train_laps(laps: u32) -> u32 !pure {\n    let threes = laps / 3;\n    let fives = laps / 5;\n    threes + fives\n}\n\nfn main(laps: u32) {\n    print(train_laps(laps))\n}\n",
+    "source": "function train_laps(laps: u32): u32 {\n    const threes = laps / 3;\n    const fives = laps / 5;\n    return threes + fives;\n}\n\nfunction main(laps: u32): void {\n    console.log(train_laps(laps));\n}\n",
     "cases": [
       [
         [

@@ -62,7 +62,9 @@ def _wait_ready(process):
 
 
 @contextmanager
-def running(model):
+def running(model, *, threads=4):
+    if threads not in (1, 4):
+        raise ValueError("Expected one or four CPU threads")
     if model not in MODELS:
         raise ValueError("Unknown model")
     spec = MODELS[model]
@@ -77,7 +79,7 @@ def running(model):
             package.extractall(root, filter="data")
         binaries = root / "llama-b8076"
         command = [binaries / "llama-server", "-m", weights, "-c", "4096", "-np", "1",
-                   "-t", "4", "-ngl", "0", "--host", HOST, "--port", str(PORT),
+                   "-t", str(threads), "-ngl", "0", "--host", HOST, "--port", str(PORT),
                    "--no-webui", "--alias", model]
         # Refuse to send prompts to an existing listener on the study's port.
         with socket.socket() as probe:

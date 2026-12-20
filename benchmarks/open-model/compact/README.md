@@ -1,5 +1,7 @@
 # How much can a small model do with a short guide?
 
+> Historical study using earlier syntax. See the [current language comparison](../typescript/) and [current examples](../evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 **Four examples saved 84% of the input tokens for writing. Both guides led to six working programs in 48 attempts.** The shorter guide solved five problems that the public guide missed and lost five others. Choose it to save space. Keep testing what the program actually does.
 
 [Run a benchmark in GitHub Actions](ACTIONS.md) · [Repeat the 16 syntax experiments](SYNTAX.md) · [View scores by task](results.json)
@@ -58,26 +60,8 @@ cmp results.json /tmp/compact-report.json
 
 The audit checks the [304 replies](records.jsonl), request hashes, coverage, timings, [reference observations](controls.jsonl), output checks and paired changes. It cannot prove that an operator used the claimed model or recorded the right process statuses. All reference outputs were checked on both targets. We checked for repeated sources in the training files. An additional comparison with the [508-program pool](https://github.com/blasto333/blasto/pull/115) found no matching token sequences after masking names and literals. Similar algorithms can still occur.
 
-## Repeat the frozen experiment locally
+## Run a new experiment
 
-Use the [benchmark setup](../README.md#how-to-repeat-the-run) and [exact model pins](models.json). Check each license. Use a disposable Linux environment with no secrets. Collection uses llama.cpp b8076 on loopback, one reply per request, temperature zero and seed 42. Run one server at a time. For example, set `weights` to the verified Qwen 0.5B file.
+Use [the manual workflow](ACTIONS.md) with the [current files](../evaluation/). The archived collection script now only verifies the original 304 requests. The request audit uses the original training digest from commit `2c0977c`. The live training file has changed.
 
-```sh
-llama-server -m "$weights" -c 4096 -np 1 -t 4 -ngl 0 --host 127.0.0.1 --port 18437 --no-webui --alias qwen05
-```
-
-In another terminal run `python3 -IB infer.py --model qwen05 --out /tmp/qwen05.jsonl`. Repeat for the other aliases. For the adapter, follow [the original training steps](../FOCUS.md), restart `qwen15` with `--lora /path/to/focus.gguf` and use `--model qwen15 --adapter`. Reproducing the original adapter requires the SHA-256 in the protocol. Keep new runs separate. The collection script checks request hashes. Verify the actual weight files yourself.
-
-**Review every writing reply before replay.** The measured replay used the compiler at [8d1fbf5](https://github.com/blasto333/blasto/commit/8d1fbf5b86cc426e110ddeefd00122e376e91b3b), Rust 1.88 with `wasm32-wasip1`, Node 24.22.3 and Bubblewrap. The worker has no external network or credentials. It runs in a fresh namespace with resource limits. Set `cli` to the absolute path of the release build. After review, use the digest of the exact reviewed file as `answers`.
-
-```sh
-python3 -IB replay.py --blasto "$cli" --references
-python3 -IB replay.py --blasto "$cli" --reviewed records.jsonl --sha256 "$answers" --suggestions-only > /tmp/edits.jsonl
-```
-
-Review every proposed edit too. Compare both fingerprints with [the review record](reviewed.sha256). Set `edits` to the reviewed edit digest. A second replay of the same 152 replies and two suggested copies produced byte-identical observations.
-
-```sh
-python3 -IB replay.py --blasto "$cli" --reviewed records.jsonl --sha256 "$answers" --edits-sha256 "$edits" > /tmp/runs.jsonl
-cmp runs.jsonl /tmp/runs.jsonl
-```
+To test the current reference solutions in disposable Linux namespaces, set `cli` to the full path of a source build and run `python3 -IB replay.py --blasto "$cli" --references`. This requires Bubblewrap, Rust with `wasm32-wasip1` and Node.js 22 or newer. Review model answers and proposed edits separately before any execution.

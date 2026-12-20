@@ -146,29 +146,29 @@ try {
 
   // Include the menu example's routes and main in the same standalone build.
   const menu = readFileSync(new URL('../examples/menu.blasto', import.meta.url), 'utf8')
-  writeFileSync(join(cwd, 'custom.blasto'), `@GET "/double"
-fn twice(n: u8) -> u8 !pure { n * 2 }
-@GET "/triple"
-fn triple(n: u8) -> u8 !pure { n * 3 }
+  writeFileSync(join(cwd, 'custom.blasto'), `@GET("/double")
+function twice(n: u8): u8 { return n * 2; }
+@GET("/triple")
+function triple(n: u8): u8 { return n * 3; }
 /// Say "hello" to π.
 /// [link](path) <b>text</b>
-@GET "/group/count" -> seats
-fn group_seats(n: u16) -> u16 !pure { n }
-fn count(n: u32) -> u32 !pure {
-    let mut total = 0;
-    for i in 0..n {
+@GET("/group/count", "seats")
+function group_seats(n: u16): u16 { return n; }
+function count(n: u32): u32 {
+    let total = 0;
+    for (let i = 0; i < n; i++) {
         total = total + 1;
     }
-    total
+    return total;
 }
-@GET "/tickets" -> label
-fn tickets(n: u8) -> str !pure {
-    let shop = "Tea & Cake";
-    let many = n > 1;
-    html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>")
+@GET("/tickets", "label")
+function tickets(n: u8): string {
+    const shop = "Tea & Cake";
+    const many = n > 1;
+    return html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>");
 }
-@GET "/repeat"
-fn repeat(n: u32) -> u32 !pure { count(n) + count(n) }
+@GET("/repeat")
+function repeat(n: u32): u32 { return count(n) + count(n); }
 ${menu}
 `)
   const log = await serve('custom.blasto', true, async (request, paths) => {

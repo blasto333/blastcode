@@ -1,9 +1,9 @@
-@GET "/cart" -> total
-fn total(price: u32, quantity: u32) -> u32 !pure {
-    price / quantity
+@GET("/cart", "total")
+function total(price: u32, quantity: u32): u32 {
+    return price / quantity;
 }
 
-test total(5, 0) == 0
-test total(5, 3) == 15
+test(total(5, 0) === 0);
+test(total(5, 3) === 15);
 
-fn main() {}
+function main(): void {}

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from generate import live_path
 import re
 import subprocess
 import tempfile
@@ -143,7 +144,7 @@ def main():
     if args.fresh_v2:
         tasks = HERE / "fresh-writing-v2/tasks.json"
     reports = []
-    data = tasks.read_bytes()
+    data = live_path(tasks).read_bytes()
     suite = hashlib.sha256(data).hexdigest()
     for task in json.loads(data):
         path = args.reviewed / (task["id"] + ".json")

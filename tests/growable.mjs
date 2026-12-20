@@ -10,58 +10,57 @@ const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto groceries-'))
 const native = join(cwd, process.platform === 'win32' ? 'cart.exe' : 'cart')
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
-const source = `record Item { name: str, bought: bool }
+const source = `interface Item { name: string; bought: boolean; }
 
-fn edit(name: str, count: u32, check: u32, remove: u32) -> str !pure {
-    let mut cart: [Item] = [];
-    for i in 0..count {
-        cart.push(Item(name: name, bought: false));
+function edit(name: string, count: u32, check: u32, remove: u32): string {
+    let cart: Item[] = [];
+    for (let i = 0; i < count; i++) {
+        cart.push({ name: name, bought: false });
     }
-    cart.set(check, Item(name: name, bought: true));
+    cart.set(check, { name: name, bought: true });
     cart.remove(remove);
-    json.encode(cart)
+    return JSON.stringify(cart);
 }
 
-fn lookup(count: u32, position: i64, strict: bool) -> str !pure {
-    let mut items: [str] = [];
-    for i in 0..count { items.push(json.encode(i)); }
-    if strict {
-        items[u32(position)]
+function lookup(count: u32, position: i64, strict: boolean): string {
+    let items: string[] = [];
+    for (let i = 0; i < count; i++) { items.push(JSON.stringify(i)); }
+    if (strict) {
+        return items[u32(position)];
     } else {
-        if let index = u32(position) {
-            if let item = items[index] { item } else { "Missing" }
+        if (const index = u32(position)) {
+            if (const item = items[index]) { return item; } else { return "Missing"; }
         } else {
-            "Invalid position"
+            return "Invalid position";
         }
     }
 }
 
-fn update(name: str, count: u32, position: u32, remove: u32) -> str !pure {
-    let mut items: [str] = [];
-    for i in 0..count { items.push(name); }
-    let mut added = false;
-    let mut changed = false;
-    let mut removed = false;
-    if try items.push("Tea") { added = true; } else {}
-    if try items.set(position, text.join([name, "!"])) { changed = true; } else {}
-    if try items.remove(remove) {
+function update(name: string, count: u32, position: u32, remove: u32): string {
+    let items: string[] = [];
+    for (let i = 0; i < count; i++) { items.push(name); }
+    let added = false;
+    let changed = false;
+    let removed = false;
+    if (items.tryPush("Tea")) { added = true; } else {}
+    if (items.trySet(position, [name, "!"].join(""))) { changed = true; } else {}
+    if (items.tryRemove(remove)) {
         removed = true;
         items.push(name);
     } else {}
-    let status = json.encode([added, changed, removed]);
-    text.join([status, " ", json.encode(len(items)), " ", items[0]])
+    const status = JSON.stringify([added, changed, removed]);
+    return [status, " ", JSON.stringify(items.length), " ", items[0]].join("");
 }
 
-fn shop(mode: str, name: str, count: u32, position: i64, remove: u32) -> str !pure {
-    if mode == "edit" { edit(name, count, u32(position), remove) }
+function shop(mode: string, name: string, count: u32, position: i64, remove: u32): string {
+    if (mode === "edit") { return edit(name, count, u32(position), remove); }
     else {
-        if mode == "update" { update(name, count, u32(position), remove) }
-        else { lookup(count, position, mode == "strict") }
+        return mode === "update" ? update(name, count, u32(position), remove) : lookup(count, position, mode === "strict");
     }
 }
 
-fn main(mode: str, name: str, count: u32, position: i64, remove: u32) {
-    print(shop(mode, name, count, position, remove))
+function main(mode: string, name: string, count: u32, position: i64, remove: u32): void {
+    console.log(shop(mode, name, count, position, remove));
 }`
 
 function build(output, ...options) {

@@ -1,4 +1,4 @@
-//! Lower a PHP function to straight-line bindings and a final Blasto expression.
+//! Lower a PHP function to straight-line bindings and explicit returns.
 use crate::import_expr::expression;
 use crate::import_php::{children, error, field, variable, Context, Ty};
 use std::fmt::Write;
@@ -8,6 +8,7 @@ pub(crate) fn body(ctx: &mut Context<'_>, node: Node<'_>, expected: Ty) -> Resul
     let statements = children(node);
     let mut rest = statements.as_slice();
     let mut output = String::new();
+    let mut revision = 0;
     while let Some((stmt, tail)) = rest.split_first() {
         if stmt.kind() != "expression_statement" {
             break;
@@ -25,7 +26,7 @@ pub(crate) fn body(ctx: &mut Context<'_>, node: Node<'_>, expected: Ty) -> Resul
         let left = field(*assignment, "left")?;
         let name = variable(ctx, left)?;
         // Evaluate against the old bindings. PHP's $x = $x + 1 then has
-        // the same meaning as a fresh Blasto let shadowing the previous x.
+        // the same meaning in a fresh immutable local, including parameters.
         let value = expression(ctx, field(*assignment, "right")?)?;
         if ctx.vars.get(&name).is_some_and(|ty| *ty != value.ty) {
             return Err(error(
@@ -33,7 +34,20 @@ pub(crate) fn body(ctx: &mut Context<'_>, node: Node<'_>, expected: Ty) -> Resul
                 format!("reassignment changes the type of {name}"),
             ));
         }
-        writeln!(output, "let {name} = {};", value.text).unwrap();
+        let binding = if ctx.vars.contains_key(&name) {
+            // Never collide with a PHP parameter or a user-defined variable.
+            loop {
+                revision += 1;
+                let alias = format!("{name}_{revision}");
+                if !ctx.source.contains(&alias) {
+                    ctx.bindings.insert(name.clone(), alias.clone());
+                    break alias;
+                }
+            }
+        } else {
+            name.clone()
+        };
+        writeln!(output, "const {binding} = {};", value.text).unwrap();
         ctx.vars.insert(name, value.ty);
         rest = tail;
     }
@@ -70,7 +84,7 @@ impl Lower<'_, '_> {
                 ),
             ));
         }
-        Ok(result.text)
+        Ok(format!("return {};", result.text))
     }
 
     fn sequence(
@@ -203,7 +217,7 @@ impl Lower<'_, '_> {
         for (condition, yes) in arms.into_iter().rev() {
             let yes = yes.replace('\n', "\n    ");
             let no = result.replace('\n', "\n    ");
-            result = format!("if {condition} {{\n    {yes}\n}} else {{\n    {no}\n}}");
+            result = format!("if ({condition}) {{\n    {yes}\n}} else {{\n    {no}\n}}");
         }
         Ok(result)
     }
@@ -227,10 +241,10 @@ mod tests {
         )
         .unwrap();
         assert!(
-            output.contains("let left = n;\n    let left = left + 1;"),
+            output.contains("const left = n;\n    const left_1 = left + 1;"),
             "{output}"
         );
-        assert!(output.contains("let small = ") && output.contains("if small {"));
+        assert!(output.contains("const small = ") && output.contains("if (small) {"));
         assert!(translate("$left = $left + 1; return $left;").is_err());
         assert!(translate("$n = false; return 0;").is_err());
     }
@@ -247,12 +261,20 @@ mod tests {
         let values = output
             .lines()
             .map(str::trim)
-            .filter_map(|s| s.parse::<u8>().ok())
+            .filter_map(|s| {
+                s.strip_prefix("return ")?
+                    .strip_suffix(';')?
+                    .parse::<u8>()
+                    .ok()
+            })
             .collect::<Vec<_>>();
         assert_eq!(values, [1, 2, 3, 4, 5]);
 
         let shared = translate("if ($n < 4) { if ($n > 1) return 1; } return 2;").unwrap();
-        assert_eq!(shared.lines().filter(|s| s.trim() == "2").count(), 2);
+        assert_eq!(
+            shared.lines().filter(|s| s.trim() == "return 2;").count(),
+            2
+        );
     }
 
     #[test]
@@ -271,15 +293,15 @@ mod tests {
         for (body, expected) in [
             (
                 "if ($a) { if ($b) return 1; else return 2; } return 3;",
-                "if a { if b { 1 } else { 2 } } else { 3 }",
+                "if (a) { if (b) { return 1; } else { return 2; } } else { return 3; }",
             ),
             (
                 "if ($a) { if ($b) return 1; } else return 2; return 3;",
-                "if a { if b { 1 } else { 3 } } else { 2 }",
+                "if (a) { if (b) { return 1; } else { return 3; } } else { return 2; }",
             ),
             (
                 "if ($a) return 1; else if ($b) return 2; else return 3;",
-                "if a { 1 } else { if b { 2 } else { 3 } }",
+                "if (a) { return 1; } else { if (b) { return 2; } else { return 3; } }",
             ),
         ] {
             let source = convert(body)
@@ -295,7 +317,10 @@ mod tests {
     fn shared_fallback_grows_linearly_and_locals_share_the_term_limit() {
         let nested = "if ($n < 1) { ".repeat(20) + "return 1;" + &" }".repeat(20) + " return 2;";
         let output = translate(&nested).unwrap();
-        assert_eq!(output.lines().filter(|s| s.trim() == "2").count(), 20);
+        assert_eq!(
+            output.lines().filter(|s| s.trim() == "return 2;").count(),
+            20
+        );
 
         // Each initializer consumes at least one of the function's 128 terms.
         let locals = (0..127).map(|i| format!("$v{i} = $n;")).collect::<String>();

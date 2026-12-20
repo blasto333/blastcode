@@ -10,7 +10,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 WASI_RUNNER = (HERE / "../../../tests/wasi.mjs").resolve()
-LOAN_TEST = "test days(2) == 14"
+LOAN_TEST = "test(days(2) === 14);"
 
 
 def examples(guide):
@@ -75,16 +75,38 @@ def verify(cli, heading, inputs, code, output):
         print(f"{name} passed on native and WASI")
 
 
+def check_typescript(tsc):
+    """Only type-check the four comparison snippets. Never emit or execute JavaScript."""
+    text = (HERE / "typescript.md").read_text(encoding="utf-8")
+    samples = re.findall(r"^```typescript\n(.*?)^```$", text, re.MULTILINE | re.DOTALL)
+    if len(samples) != 4:
+        raise SystemExit("Expected four TypeScript comparisons")
+    with tempfile.TemporaryDirectory() as folder:
+        files = []
+        for number, code in enumerate(samples):
+            path = Path(folder) / f"sample{number}.ts"
+            path.write_text(code, encoding="utf-8")
+            files.append(path)
+        # Treat snippets as separate modules so each can declare main.
+        subprocess.run([tsc, "--strict", "--noEmit", "--target", "ES2022",
+                        "--moduleDetection", "force", *files], cwd=folder, check=True, timeout=60)
+    print("Four TypeScript examples passed static checking")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, default=Path("target/release/blasto"))
-    cli = parser.parse_args().blasto.resolve()
+    parser.add_argument("--tsc", type=Path, help="also check TypeScript with a local tsc executable")
+    args = parser.parse_args()
+    cli = args.blasto.resolve()
     intro, programs = examples("direct")
     if (intro, programs) != examples("typescript"):
         raise SystemExit("The guides must match in instructions, goals, arguments, Blasto and output")
     _, _, loan_code, _ = programs[2]
     if LOAN_TEST not in loan_code.splitlines():
         raise SystemExit(f"The loan example must include `{LOAN_TEST}`")
+    if args.tsc:
+        check_typescript(args.tsc.resolve())
     for example in programs:
         verify(cli, *example)
 

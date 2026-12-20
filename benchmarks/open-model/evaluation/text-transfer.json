@@ -1,0 +1,666 @@
+[
+  {
+    "id": "gate",
+    "task": "Take one command-line argument, a gate code (string). Print \"Gate \" followed by the code exactly as entered.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "B7"
+        ],
+        "Gate B7"
+      ],
+      [
+        [
+          "03"
+        ],
+        "Gate 03"
+      ],
+      [
+        [
+          "west"
+        ],
+        "Gate west"
+      ],
+      [
+        [
+          "A 12"
+        ],
+        "Gate A 12"
+      ],
+      [
+        [
+          "6-C"
+        ],
+        "Gate 6-C"
+      ]
+    ],
+    "source": "function main(code: string): void {\n    console.log([\"Gate \", code].join(\"\"));\n}\n"
+  },
+  {
+    "id": "backup",
+    "task": "Take one command-line argument, a filename (string). Print the filename with \".bak\" added at the end, even if it already has that ending.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "todo"
+        ],
+        "todo.bak"
+      ],
+      [
+        [
+          "map.v2.svg"
+        ],
+        "map.v2.svg.bak"
+      ],
+      [
+        [
+          "draft 4.bak"
+        ],
+        "draft 4.bak.bak"
+      ],
+      [
+        [
+          ".settings"
+        ],
+        ".settings.bak"
+      ],
+      [
+        [
+          "Été.csv"
+        ],
+        "Été.csv.bak"
+      ]
+    ],
+    "source": "function main(filename: string): void {\n    console.log([filename, \".bak\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "dial",
+    "task": "Take one command-line argument, a phone number (string). Print the number with every hyphen removed. Keep all other characters.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "017-25-310"
+        ],
+        "01725310"
+      ],
+      [
+        [
+          "+45 88-17"
+        ],
+        "+45 8817"
+      ],
+      [
+        [
+          "1234"
+        ],
+        "1234"
+      ],
+      [
+        [
+          "5--99"
+        ],
+        "599"
+      ],
+      [
+        [
+          "(212)-888-0010"
+        ],
+        "(212)8880010"
+      ]
+    ],
+    "source": "function main(number: string): void {\n    console.log(number.replaceAll(\"-\", \"\"));\n}\n"
+  },
+  {
+    "id": "border",
+    "task": "Take two command-line arguments in order, a border pattern (string) and a copy count (u8). Print that many copies of the pattern side by side without a separator.",
+    "params": [
+      "string",
+      "u8"
+    ],
+    "cases": [
+      [
+        [
+          "<>",
+          "3"
+        ],
+        "<><><>"
+      ],
+      [
+        [
+          "o",
+          "1"
+        ],
+        "o"
+      ],
+      [
+        [
+          "+ =",
+          "2"
+        ],
+        "+ =+ ="
+      ],
+      [
+        [
+          "星",
+          "4"
+        ],
+        "星星星星"
+      ],
+      [
+        [
+          "x",
+          "0"
+        ],
+        ""
+      ]
+    ],
+    "source": "function main(pattern: string, count: u8): void {\n    console.log(pattern.repeat(i64(count)));\n}\n"
+  },
+  {
+    "id": "pathcode",
+    "task": "Take one command-line argument, a path (string). Print the path with each slash changed to two consecutive colons.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "a/b"
+        ],
+        "a::b"
+      ],
+      [
+        [
+          "/root/bin/"
+        ],
+        "::root::bin::"
+      ],
+      [
+        [
+          "lib//net"
+        ],
+        "lib::::net"
+      ],
+      [
+        [
+          "home"
+        ],
+        "home"
+      ],
+      [
+        [
+          "四/é/5"
+        ],
+        "四::é::5"
+      ]
+    ],
+    "source": "function main(path: string): void {\n    console.log(path.replaceAll(\"/\", \"::\"));\n}\n"
+  },
+  {
+    "id": "datestamp",
+    "task": "Take three command-line arguments in order, day (string), month (string) and year (string). Print the year, month and day in that order with a single hyphen between fields. Keep the fields exactly as supplied.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "09",
+          "11",
+          "2027"
+        ],
+        "2027-11-09"
+      ],
+      [
+        [
+          "4",
+          "7",
+          "89"
+        ],
+        "89-7-4"
+      ],
+      [
+        [
+          "31",
+          "Dec",
+          "2025"
+        ],
+        "2025-Dec-31"
+      ],
+      [
+        [
+          "15",
+          "03",
+          "0012"
+        ],
+        "0012-03-15"
+      ],
+      [
+        [
+          "6",
+          "MAY",
+          "24"
+        ],
+        "24-MAY-6"
+      ]
+    ],
+    "source": "function main(day: string, month: string, year: string): void {\n    console.log([year, \"-\", month, \"-\", day].join(\"\"));\n}\n"
+  },
+  {
+    "id": "bin",
+    "task": "Take one command-line argument, a single-line bin code (string). Remove spaces and tabs from both ends, then print the code in ASCII capitals. Keep internal spaces.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  b37  "
+        ],
+        "B37"
+      ],
+      [
+        [
+          "a Z\t"
+        ],
+        "A Z"
+      ],
+      [
+        [
+          "\tN-00"
+        ],
+        "N-00"
+      ],
+      [
+        [
+          "q4r"
+        ],
+        "Q4R"
+      ],
+      [
+        [
+          "  éf  2\t"
+        ],
+        "éF  2"
+      ]
+    ],
+    "source": "function main(code: string): void {\n    console.log(code.trim().toUpperCase());\n}\n"
+  },
+  {
+    "id": "initial",
+    "task": "Take one command-line argument, a nonempty first name (string). Print just the first character followed by a period. Keep its original case.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Sven"
+        ],
+        "S."
+      ],
+      [
+        [
+          "jo"
+        ],
+        "j."
+      ],
+      [
+        [
+          "Élaine"
+        ],
+        "É."
+      ],
+      [
+        [
+          "X"
+        ],
+        "X."
+      ],
+      [
+        [
+          "李明"
+        ],
+        "李."
+      ]
+    ],
+    "source": "function main(name: string): void {\n    console.log([name.substr(0, 1), \".\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "mailbox",
+    "task": "Take one command-line argument, a mailbox name (string). Print it with ASCII letters in lowercase and each space changed to a dot.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Shipping Desk"
+        ],
+        "shipping.desk"
+      ],
+      [
+        [
+          "AREA  3"
+        ],
+        "area..3"
+      ],
+      [
+        [
+          "Alerts"
+        ],
+        "alerts"
+      ],
+      [
+        [
+          "ÉTAGE A"
+        ],
+        "Étage.a"
+      ],
+      [
+        [
+          "Lab-5 Night Team"
+        ],
+        "lab-5.night.team"
+      ]
+    ],
+    "source": "function main(name: string): void {\n    console.log(name.toLowerCase().replaceAll(\" \", \".\"));\n}\n"
+  },
+  {
+    "id": "lettering",
+    "task": "Take one command-line argument, a sign inscription (string). Remove every ordinary space and print the number of remaining Unicode scalar values. Count punctuation and tabs.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "East Gate"
+        ],
+        "8"
+      ],
+      [
+        [
+          "  A  7 "
+        ],
+        "2"
+      ],
+      [
+        [
+          "🚲 été!"
+        ],
+        "5"
+      ],
+      [
+        [
+          "   "
+        ],
+        "0"
+      ],
+      [
+        [
+          "A\tB C"
+        ],
+        "4"
+      ]
+    ],
+    "source": "function main(inscription: string): void {\n    console.log(inscription.replaceAll(\" \", \"\").chars());\n}\n"
+  },
+  {
+    "id": "topic",
+    "task": "Take one command-line argument, a topic (string). Print a \"#\" immediately followed by the topic with all ASCII letters in lowercase. Keep any punctuation.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "MiniGolf"
+        ],
+        "#minigolf"
+      ],
+      [
+        [
+          "B2B"
+        ],
+        "#b2b"
+      ],
+      [
+        [
+          "bike-lane"
+        ],
+        "#bike-lane"
+      ],
+      [
+        [
+          "Hôtel!"
+        ],
+        "#hôtel!"
+      ],
+      [
+        [
+          "#SALE"
+        ],
+        "##sale"
+      ]
+    ],
+    "source": "function main(topic: string): void {\n    console.log([\"#\", topic.toLowerCase()].join(\"\"));\n}\n"
+  },
+  {
+    "id": "weight",
+    "task": "Take one command-line argument, a single-line weight reading (string). Remove spaces and tabs from both ends and print the remaining text followed by one space and \"kg\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  4.50 "
+        ],
+        "4.50 kg"
+      ],
+      [
+        [
+          "7"
+        ],
+        "7 kg"
+      ],
+      [
+        [
+          "\t002"
+        ],
+        "002 kg"
+      ],
+      [
+        [
+          "1 250\t "
+        ],
+        "1 250 kg"
+      ],
+      [
+        [
+          " 0\t"
+        ],
+        "0 kg"
+      ]
+    ],
+    "source": "function main(reading: string): void {\n    console.log([reading.trim(), \" kg\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "parcel",
+    "task": "Take two command-line arguments in order, the expected parcel code (string) and the scanned code (string). Print \"release\" if the codes match exactly, otherwise print \"hold\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "A-88",
+          "A-88"
+        ],
+        "release"
+      ],
+      [
+        [
+          "Box",
+          "BOX"
+        ],
+        "hold"
+      ],
+      [
+        [
+          "007",
+          "7"
+        ],
+        "hold"
+      ],
+      [
+        [
+          "red tag",
+          "red tag"
+        ],
+        "release"
+      ],
+      [
+        [
+          "P44",
+          "P440"
+        ],
+        "hold"
+      ]
+    ],
+    "source": "function main(expected: string, scanned: string): void {\n    console.log((expected === scanned ? \"release\" : \"hold\"));\n}\n"
+  },
+  {
+    "id": "route",
+    "task": "Take one command-line argument, a route code (string). Print \"express\" if its first two characters are exactly \"X-\", otherwise print \"local\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "X-19"
+        ],
+        "express"
+      ],
+      [
+        [
+          "BX-8"
+        ],
+        "local"
+      ],
+      [
+        [
+          "x-05"
+        ],
+        "local"
+      ],
+      [
+        [
+          "X-"
+        ],
+        "express"
+      ],
+      [
+        [
+          "X"
+        ],
+        "local"
+      ]
+    ],
+    "source": "function main(code: string): void {\n    console.log((code.startsWith(\"X-\") ? \"express\" : \"local\"));\n}\n"
+  },
+  {
+    "id": "audit",
+    "task": "Take one command-line argument, a log line (string). Print \"review\" if the exact sequence \"WARN\" appears anywhere in the line, otherwise print \"pass\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "23 [WARN] slow"
+        ],
+        "review"
+      ],
+      [
+        [
+          "WARNING"
+        ],
+        "review"
+      ],
+      [
+        [
+          "warn"
+        ],
+        "pass"
+      ],
+      [
+        [
+          "WAR N"
+        ],
+        "pass"
+      ],
+      [
+        [
+          "disk WARN"
+        ],
+        "review"
+      ]
+    ],
+    "source": "function main(line: string): void {\n    console.log((line.includes(\"WARN\") ? \"review\" : \"pass\"));\n}\n"
+  },
+  {
+    "id": "proof",
+    "task": "Take one command-line argument, a document name (string). Print \"draft\" if its last four characters are exactly \".tmp\", otherwise print \"ready\".",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "notes.tmp"
+        ],
+        "draft"
+      ],
+      [
+        [
+          "notes.tmp.pdf"
+        ],
+        "ready"
+      ],
+      [
+        [
+          ".tmp"
+        ],
+        "draft"
+      ],
+      [
+        [
+          "notes.TMP"
+        ],
+        "ready"
+      ],
+      [
+        [
+          "tempxtmp"
+        ],
+        "ready"
+      ]
+    ],
+    "source": "function main(name: string): void {\n    console.log((name.endsWith(\".tmp\") ? \"draft\" : \"ready\"));\n}\n"
+  }
+]

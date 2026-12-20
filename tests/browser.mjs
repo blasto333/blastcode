@@ -12,9 +12,9 @@ const file = join(cwd, 'shop.blasto')
 const originalFetch = globalThis.fetch
 const noNetwork = () => assert.fail('Loading a compiled module or calling a helper must not use fetch')
 const source = `// Source marker: shop-example
-fn extra(guests: u8) -> u8 !pure { guests + 1 }
-fn seating(guests: u8) -> u8 !pure { extra(guests) }
-fn main(guests: u8) { print(seating(guests)) }`
+function extra(guests: u8): u8 { return guests + 1; }
+function seating(guests: u8): u8 { return extra(guests); }
+function main(guests: u8): void { console.log(seating(guests)); }`
 
 function run(args, expected = 0) {
   const result = spawnSync(cli, args, { cwd, encoding: 'utf8', timeout: 30000 })
@@ -32,7 +32,7 @@ async function build(name, code) {
   const js = join(dir, 'blasto.mjs')
   const bytes = readFileSync(join(dir, 'program.wasm'))
   for (const artifact of [bytes, readFileSync(js)]) {
-    assert.ok(!artifact.includes('shop-example') && !artifact.includes('fn main('))
+    assert.ok(!artifact.includes('shop-example') && !artifact.includes('function main('))
   }
   const program = new WebAssembly.Module(bytes)
   const { Blasto } = await import(pathToFileURL(js).href)
@@ -82,9 +82,9 @@ try {
   }
 
   // The original entry point would trap. Calling the selected helper must never run it.
-  const yes = await build('open', `fn open(flag: bool) -> bool !pure { flag }
-fn fail(n: u32) -> u32 { 1 / n }
-fn main() { print(fail(0)) }`)
+  const yes = await build('open', `function open(flag: boolean): boolean { return flag; }
+function fail(n: u32): u32 { return 1 / n; }
+function main(): void { console.log(fail(0)); }`)
   assert.equal(yes.api.open(false), false)
   assert.equal(yes.api.open(true), true)
   for (const value of [0, 'false', 1, null]) assert.throws(() => yes.api.open(value))
@@ -96,35 +96,35 @@ fn main() { print(fail(0)) }`)
     ['i16', -32768, 32767], ['i32', -2147483648, 2147483647],
     ['u64', 0n, 18446744073709551615n], ['i64', -9223372036854775808n, 9223372036854775807n],
   ]) {
-    const { api } = await build('echo', `fn echo(n: ${type}) -> ${type} !pure { n } fn main() {}`)
+    const { api } = await build('echo', `function echo(n: ${type}): ${type} { return n; } function main(): void {}`)
     const one = typeof max === 'bigint' ? 1n : 1
     assert.equal(api.echo(min), min)
     assert.equal(api.echo(max), max)
     for (const bad of [min - one, max + one, one === 1n ? 1 : 1n, '1']) assert.throws(() => api.echo(bad))
   }
 
-  const { api: greeting } = await build('hello', 'fn hello() -> str !pure { "Welcome!" } fn main() {}')
+  const { api: greeting } = await build('hello', 'function hello(): string { return "Welcome!"; } function main(): void {}')
   assert.equal(greeting.hello(), 'Welcome!')
   assert.throws(() => greeting.hello(0))
 
-  const { api: text } = await build('label', `fn label(name: str, show: bool) -> str !pure {
-    if show { name } else { "" }
+  const { api: text } = await build('label', `function label(name: string, show: boolean): string {
+    return show ? name : "";
   }
-  fn main() {}`)
+  function main(): void {}`)
   const full = '🪑'.repeat(1024)
   for (const value of ['', 'Tea & Cake', '\uFEFFZoë\r\n東京\n', full]) assert.equal(text.label(value, true), value)
   for (const value of [null, 1, 'a\0b', '\uD800', '\uDC00', full + '!']) assert.throws(() => text.label(value, true))
   assert.equal(text.label('Tea', false), '')
 
   // The same helper works in JavaScript, a CGI response and a Worker's WASI module.
-  const label = `fn tickets(n: u8) -> str !pure {
-    let shop = "Tea & Cake";
-    let many = n > 1;
-    html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>")
+  const label = `function tickets(n: u8): string {
+    const shop = "Tea & Cake";
+    const many = n > 1;
+    return html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>");
   }
-  fn main() {}`
+  function main(): void {}`
   const { api: desk } = await build('tickets', label)
-  writeFileSync(file, '@GET "/tickets" -> label\n' + label)
+  writeFileSync(file, '@GET("/tickets", "label")\n' + label)
   const cgi = join(cwd, 'desk.cgi' + (process.platform === 'win32' ? '.exe' : ''))
   run(['build', file, '--emit=cgi', '-o', cgi])
   run(['build', file, '--emit=worker', '-o', 'worker'])
@@ -143,17 +143,17 @@ fn main() { print(fail(0)) }`)
     assert.equal(worker.stdout, expected + '\n')
   }
 
-  const { api: page } = await build('repeat', `fn repeat(line: str, extra: bool) -> str !pure {
-    let mut output = line;
-    for i in 0..8 { output = text.join([output, output]); }
-    if extra { text.join([output, "!"]) } else { output }
+  const { api: page } = await build('repeat', `function repeat(line: string, extra: boolean): string {
+    let output = line;
+    for (let i = 0; i < 8; i++) { output = [output, output].join(""); }
+    return extra ? [output, "!"].join("") : output;
   }
-  fn main() {}`)
+  function main(): void {}`)
   assert.equal(page.repeat(full, false), full.repeat(256))
   assert.throws(() => page.repeat(full, true))
   assert.equal(page.repeat('', true), '!')
 
-  const many = n => `fn total(${Array.from({ length: n }, (_, i) => 'v' + i + ': u8').join(', ')}) -> u8 !pure { v0 + v31 } fn main() {}`
+  const many = n => `function total(${Array.from({ length: n }, (_, i) => 'v' + i + ': u8').join(', ')}): u8 { return v0 + v31; } function main(): void {}`
   const { api } = await build('total', many(32))
   assert.equal(api.total(...Array.from({ length: 32 }, (_, i) => i + 1)), 33)
 
@@ -168,11 +168,11 @@ fn main() { print(fail(0)) }`)
     [source, [...flags('seating'), '--emit=rust']],
     [source, [...flags('seating'), '--target', 'x86_64-unknown-linux-gnu']],
     [source, flags('missing')], [source, flags('main')],
-    [source.replace('seating(guests: u8) -> u8 !pure', 'seating(guests: u8) -> u8'), flags('seating')],
+    [source.replace('function seating(guests: u8): u8 { return extra(guests); }', 'function seating(guests: u8): void { console.log(extra(guests)); }'), flags('seating')],
     [source.replaceAll('seating', 'then'), flags('then')],
-    [source.replace('fn extra', '@GET "/extra" fn extra'), flags('seating')],
-    [source.split('fn main')[0], flags('seating')],
-    [source.replace('print(seating(guests))', 'print(seating(false))'), flags('seating')],
+    [source.replace('function extra', '@GET("/extra") function extra'), flags('seating')],
+    [source.split('function main')[0], flags('seating')],
+    [source.replace('console.log(seating(guests));', 'console.log(seating(false));'), flags('seating')],
     [many(33), flags('total')],
   ]) {
     writeFileSync(file, code)

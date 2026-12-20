@@ -1,18 +1,18 @@
 /// Show the first item, or explain why there is none.
-fn first_item(saved: str) -> str !pure {
-    if let items: [str] = json.decode(saved) {
-        if let first = items[0] { first } else { "Your list is empty." }
+function first_item(saved: string): string {
+    if (const items: string[] = JSON.parse(saved)) {
+        if (const first = items[0]) { return first; } else { return "Your list is empty."; }
     } else {
-        "Check your list."
+        return "Check your list.";
     }
 }
 
-test first_item("""["Milk","Bread"]""") == "Milk"
-test first_item("[]") == "Your list is empty."
-test first_item("[") == "Check your list."
+test(first_item(`["Milk","Bread"]`) === "Milk");
+test(first_item("[]") === "Your list is empty.");
+test(first_item("[") === "Check your list.");
 
-fn main() {
-    print(first_item("""["Milk","Bread"]"""));
-    print(first_item("[]"));
-    print(first_item("["))
+function main(): void {
+    console.log(first_item(`["Milk","Bread"]`));
+    console.log(first_item("[]"));
+    console.log(first_item("["));
 }

@@ -45,7 +45,7 @@ fn check(source: &str, valid: bool) -> Value {
 
 #[test]
 fn missing_values_have_a_working_example_in_declaration_order() {
-    let source = "fn main() { let tea = Product(id: 4\n); }\nrecord Product { name: str, id: u8, sale: bool, price: i32 }";
+    let source = "function main(): void { const tea: Product = { id: 4\n}; }\ninterface Product { name: string; id: u8; sale: boolean; price: i32; }";
     let error = check(source, false);
     assert_eq!(error["line"], 2);
     assert_eq!(error["column"], 1);
@@ -65,18 +65,18 @@ fn missing_values_have_a_working_example_in_declaration_order() {
 
 #[test]
 fn duplicate_points_at_the_repeated_name_and_leaves_out_values() {
-    let source = r#"record Item { name: str }
-fn main() {
-    let tea = Item(name: "Tea",
+    let source = r#"interface Item { name: string; }
+function main(): void {
+    const tea: Item = { name: "Tea",
         name // private comment
-        : "private value");
+        : "private value" };
 }"#;
     let error = check(source, false);
     assert_eq!(error["line"], 4);
     assert_eq!(error["column"], 9);
     assert_eq!(
         error["message"],
-        "duplicate field `name` in `Item`. Remove the repeated field and its value."
+        "duplicate field `name`. Remove the repeated field and its value."
     );
     assert!(!error.to_string().contains("private"));
 }
@@ -84,7 +84,7 @@ fn main() {
 #[test]
 fn typo_points_at_the_name_and_suggests_one_unused_spelling() {
     for typo in ["prcie", "prce", "pricee", "prize", "PRICE"] {
-        let source = format!("fn main() {{ let tea = Item(\n    {typo} // private\n    : 4); }}\nrecord Item {{ price: u32 }}");
+        let source = format!("function main(): void {{ const tea: Item = {{\n    {typo} // private\n    : 4 }}; }}\ninterface Item {{ price: u32; }}");
         let error = check(&source, false);
         assert_eq!(error["line"], 2);
         assert_eq!(error["column"], 5);
@@ -107,7 +107,7 @@ fn no_guess_for_ties_unrelated_names_or_fields_used_before_or_after() {
         "cot: 1, cut: 2, cat: 3",
     ] {
         let source = format!(
-            "record Pair {{ cut: u8, cat: u8 }} fn main() {{ let pair = Pair({fields}); }}"
+            "interface Pair {{ cut: u8; cat: u8; }} function main(): void {{ const pair: Pair = {{ {fields} }}; }}"
         );
         let error = check(&source, false);
         let message = error["message"].as_str().unwrap();
@@ -118,10 +118,10 @@ fn no_guess_for_ties_unrelated_names_or_fields_used_before_or_after() {
 
 #[test]
 fn a_later_field_can_narrow_the_choice_to_one_spelling() {
-    let source = r#"fn main() {
-    let seats = [Row(end: 4, stat: 1, state: true)];
+    let source = r#"function main(): void {
+    const seat: Row = { end: 4, stat: 1, state: true };
 }
-record Row { start: u32, state: bool, end: u32 }"#;
+interface Row { start: u32; state: boolean; end: u32; }"#;
     let error = check(source, false);
     assert_eq!(
         error["message"],

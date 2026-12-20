@@ -1,5 +1,7 @@
 # Blasto registry copy
 
+**Development preview.** The source examples use TypeScript-style Blasto and compile through safe Rust. Public 0.4.0 packages use earlier syntax. For these examples, [build the compiler from source](https://github.com/blasto333/blasto#install-from-source) and use `target/release/blasto` instead of the installed `blasto`.
+
 ## Project overview
 
 Blasto is a programming language for building native applications and WebAssembly programs. Its compiler is written in Rust.
@@ -10,7 +12,7 @@ The preview accepts single-file `.blasto` programs. Use `blasto check` for diagn
 
 ### GitHub About
 
-A typed programming language for AI-assisted development. Compile to native code and WebAssembly, then test AI-generated fixes on both targets.
+Write Blasto with TypeScript-style syntax. Compile through safe Rust to native code or WebAssembly. Test AI suggestions on both targets before you keep them.
 
 **Website** [blasto.dev](https://blasto.dev)
 

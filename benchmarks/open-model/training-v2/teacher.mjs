@@ -6,28 +6,28 @@ const limit = 64 * 1024
 const tokens = 4096
 const prompt = `Write diverse, small Blasto training examples for the supplied lessons.
 Return only JSON of the form {"programs":[{"id":"...","source":"..."}]}.
-Use each supplied id exactly once, in order. Solve its task with a complete
-pure numeric helper. Copy header exactly as the first line, including {
+Use each supplied id exactly once, in order. Write one numeric helper in
+TypeScript-style Blasto. Copy the supplied header as the first line including {
 and put the closing } on its own line. Use LF line breaks and ASCII.
-No main, tests, comments, other functions, calls, Markdown or explanation.
-Use simple arithmetic, variables, conditions or bounded for loops as needed.
-u32 is nonnegative. Avoid underflow and division by zero. End let and
-assignment statements with a semicolon. End the function with the result
-expression, without return or a final semicolon. A range excludes its end.
+No main, tests, comments, extra functions, calls, Markdown or explanation.
+Use const for fixed values and let for counters. Use === or !== for equality.
+End each declaration, assignment and return with a semicolon. Use simple
+arithmetic, conditions or bounded counted loops. u32 is nonnegative. Avoid
+underflow, overflow and division by zero. Return a u32 on every path.
 
-fn tickets(adults: u32, kids: u32) -> u32 !pure {
-    let full = adults * 5;
-    full + kids * 2
+function tickets(adults: u32, kids: u32): u32 {
+    const full = adults * 5;
+    return full + kids * 2;
 }
 
-fn count_above(n: u32, cutoff: u32) -> u32 !pure {
-    let mut count = 0;
-    for i in 0..n {
-        if i > cutoff {
-            count = count + 1;
+function count_above(n: u32, cutoff: u32): u32 {
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+        if (i > cutoff) {
+            count++;
         }
     }
-    count
+    return count;
 }`
 
 const object = properties => ({
@@ -144,8 +144,8 @@ async function select(count, read, list) {
   for (const { id, task, header } of lessons) {
     if (typeof id !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(id) || ids.has(id) ||
         typeof task !== 'string' || !task.isWellFormed() || !task.trim() ||
-        typeof header !== 'string' || !header.startsWith(`fn ${id}(`) ||
-        !/^fn \w+\(\w+: u32(?:, \w+: u32)*\) -> u32 !pure \{$/.test(header)) throw Error()
+        typeof header !== 'string' || !header.startsWith(`function ${id}(`) ||
+        !/^function \w+\([a-zA-Z_]\w*: u32(?:, [a-zA-Z_]\w*: u32)*\): u32 \{$/.test(header)) throw Error()
     ids.add(id)
     if (selected.length < count && !generated.has(id + '.json')) selected.push({ id, task, header })
   }
@@ -166,7 +166,8 @@ function batch(raw, lessons, key) {
         Buffer.byteLength(source) > 2048 || !source.startsWith(header + '\n') ||
         !/\n}\n?$/.test(source)) throw Error()
     const body = source.slice(header.length, source.lastIndexOf('}'))
-    if (!body.trim() || /[^\w \t\n()+*\/%!<>=&|.:;,{}-]|\/\/|\b(?:fn|main|test|print|fail)\b/.test(body)) throw Error()
+    if (!/\breturn\b/.test(body) || /[^\w \t\n()+*\/%!<>=&|?:;,{}-]|\/[/*]|::/.test(body) ||
+        /\b(?:fn|function|interface|main|record|test|print|fail|while|stdin|import|console)\b/.test(body)) throw Error()
     let depth = 0
     for (const c of body) {
       if (c === '{') depth++

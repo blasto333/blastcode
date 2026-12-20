@@ -2,8 +2,8 @@
   {
     "id": "helppurepoints",
     "kind": "write",
-    "task": "A team earns 3 points per win and 1 per draw. Read wins (u8) then draws (u8). In main, call a !pure helper named points and print the team's total as a u16.",
-    "source": "fn points(wins: u8, draws: u8) -> u16 !pure {\n    u16(wins) * 3 + u16(draws)\n}\n\nfn main(wins: u8, draws: u8) {\n    print(points(wins, draws))\n}\n",
+    "task": "A team earns 3 points per win and 1 per draw. Read wins (u8) then draws (u8). In main, call a helper named points and print the team's total as a u16.",
+    "source": "function points(wins: u8, draws: u8): u16 {\n    return u16(wins) * 3 + u16(draws);\n}\n\nfunction main(wins: u8, draws: u8): void {\n    console.log(points(wins, draws));\n}\n",
     "cases": [
       [
         [
@@ -31,8 +31,8 @@
   {
     "id": "helppurechange",
     "kind": "write",
-    "task": "Read the morning and evening temperatures in that order, both i16. Write a !pure helper named change that subtracts the morning reading from the evening reading as i32 values. Call it from main and print the signed change.",
-    "source": "fn change(morning: i16, evening: i16) -> i32 !pure {\n    i32(evening) - i32(morning)\n}\n\nfn main(morning: i16, evening: i16) {\n    let difference = change(morning, evening);\n    print(difference)\n}\n",
+    "task": "Read the morning and evening temperatures in that order, both i16. Write a helper named change that subtracts the morning reading from the evening reading as i32 values. Call it from main and print the signed change.",
+    "source": "function change(morning: i16, evening: i16): i32 {\n    return i32(evening) - i32(morning);\n}\n\nfunction main(morning: i16, evening: i16): void {\n    const difference = change(morning, evening);\n    console.log(difference);\n}\n",
     "cases": [
       [
         [
@@ -60,8 +60,8 @@
   {
     "id": "helppureframe",
     "kind": "write",
-    "task": "Read a rectangular photo's width (u32) then height (u32) in centimeters, each from 1 to 100. Call a !pure helper named border from main to calculate the distance around the photo. Print the number of centimeters.",
-    "source": "fn border(width: u32, height: u32) -> u32 !pure {\n    2 * (width + height)\n}\n\nfn main(width: u32, height: u32) {\n    print(border(width, height))\n}\n",
+    "task": "Read a rectangular photo's width (u32) then height (u32) in centimeters, each from 1 to 100. Call a helper named border from main to calculate the distance around the photo. Print the number of centimeters.",
+    "source": "function border(width: u32, height: u32): u32 {\n    return 2 * (width + height);\n}\n\nfunction main(width: u32, height: u32): void {\n    console.log(border(width, height));\n}\n",
     "cases": [
       [
         [
@@ -89,8 +89,8 @@
   {
     "id": "helppuresteps",
     "kind": "write",
-    "task": "A staircase has one block in its top row, two in the next and so on. Read the row count (u32, 0 to 20). From main call a !pure helper named blocks that adds the numbers from 1 through the row count in a loop. Print the total number of blocks.",
-    "source": "fn blocks(rows: u32) -> u32 !pure {\n    let mut total = 0;\n    for row in 1..=rows {\n        total = total + row;\n    }\n    total\n}\n\nfn main(rows: u32) {\n    print(blocks(rows))\n}\n",
+    "task": "A staircase has one block in its top row, two in the next and so on. Read the row count (u32, 0 to 20). From main call a helper named blocks that adds the numbers from 1 through the row count in a loop. Print the total number of blocks.",
+    "source": "function blocks(rows: u32): u32 {\n    let total = 0;\n    for (let row = 1; row <= rows; row++) {\n        total = total + row;\n    }\n    return total;\n}\n\nfunction main(rows: u32): void {\n    console.log(blocks(rows));\n}\n",
     "cases": [
       [
         [
@@ -115,8 +115,8 @@
   {
     "id": "helppurealbum",
     "kind": "write",
-    "task": "Each album page holds up to 6 photos. Take a photo count (u16) and call a !pure helper named pages from main. Print the fewest pages needed as a u32, counting a partly filled page.",
-    "source": "fn pages(photos: u16) -> u32 !pure {\n    (u32(photos) + 5) / 6\n}\n\nfn main(photos: u16) {\n    print(pages(photos))\n}\n",
+    "task": "Each album page holds up to 6 photos. Take a photo count (u16) and call a helper named pages from main. Print the fewest pages needed as a u32, counting a partly filled page.",
+    "source": "function pages(photos: u16): u32 {\n    return (u32(photos) + 5) / 6;\n}\n\nfunction main(photos: u16): void {\n    console.log(pages(photos));\n}\n",
     "cases": [
       [
         [
@@ -141,8 +141,8 @@
   {
     "id": "helppuregarden",
     "kind": "write",
-    "task": "Two square garden beds have side lengths first (u8) and second (u8) in meters. Read them in that order. In main, call a !pure helper named area once for each bed. Print the sum of their areas in square meters as a u32.",
-    "source": "fn area(side: u8) -> u32 !pure {\n    let meters = u32(side);\n    meters * meters\n}\n\nfn main(first: u8, second: u8) {\n    let total = area(first) + area(second);\n    print(total)\n}\n",
+    "task": "Two square garden beds have side lengths first (u8) and second (u8) in meters. Read them in that order. In main, call a helper named area once for each bed. Print the sum of their areas in square meters as a u32.",
+    "source": "function area(side: u8): u32 {\n    const meters = u32(side);\n    return meters * meters;\n}\n\nfunction main(first: u8, second: u8): void {\n    const total = area(first) + area(second);\n    console.log(total);\n}\n",
     "cases": [
       [
         [
@@ -170,8 +170,8 @@
   {
     "id": "helppuredigits",
     "kind": "write",
-    "task": "Read two digits (u8, u8), each from 0 to 9. Write a !pure helper named number that takes the tens digit then the ones digit and returns their value as a u8. In main call number with the digits in input order and again in reverse. Print the two numbers on separate lines without leading zeros.",
-    "source": "fn number(tens: u8, ones: u8) -> u8 !pure {\n    tens * 10 + ones\n}\n\nfn main(first: u8, second: u8) {\n    print(number(first, second));\n    print(number(second, first))\n}\n",
+    "task": "Read two digits (u8, u8), each from 0 to 9. Write a helper named number that takes the tens digit then the ones digit and returns their value as a u8. In main call number with the digits in input order and again in reverse. Print the two numbers on separate lines without leading zeros.",
+    "source": "function number(tens: u8, ones: u8): u8 {\n    return tens * 10 + ones;\n}\n\nfunction main(first: u8, second: u8): void {\n    console.log(number(first, second));\n    console.log(number(second, first));\n}\n",
     "cases": [
       [
         [
@@ -199,8 +199,8 @@
   {
     "id": "helppureflour",
     "kind": "write",
-    "task": "Read full and empty bag weights in grams, then the baker count, all u32. The full weight is at least the empty weight. There is at least one baker. In main, call the !pure helper net to subtract the empty weight. Pass the result to the !pure helper share and print the whole grams of flour per baker, rounded down.",
-    "source": "fn net(full: u32, empty: u32) -> u32 !pure {\n    full - empty\n}\n\nfn share(grams: u32, bakers: u32) -> u32 !pure {\n    grams / bakers\n}\n\nfn main(full: u32, empty: u32, bakers: u32) {\n    print(share(net(full, empty), bakers))\n}\n",
+    "task": "Read full and empty bag weights in grams, then the baker count, all u32. The full weight is at least the empty weight. There is at least one baker. In main, call the helper net to subtract the empty weight. Pass the result to the helper share and print the whole grams of flour per baker, rounded down.",
+    "source": "function net(full: u32, empty: u32): u32 {\n    return full - empty;\n}\n\nfunction share(grams: u32, bakers: u32): u32 {\n    return grams / bakers;\n}\n\nfunction main(full: u32, empty: u32, bakers: u32): void {\n    console.log(share(net(full, empty), bakers));\n}\n",
     "cases": [
       [
         [
@@ -231,8 +231,8 @@
   {
     "id": "helppuremean",
     "kind": "write",
-    "task": "Read three quiz scores in order, each a u32 from 0 to 100. From main, call a !pure helper named mean with the scores in one list. Have it sum the scores in a loop and divide by the list length. Print the average rounded down.",
-    "source": "fn mean(scores: [u32]) -> u32 !pure {\n    let mut sum = 0;\n    for score in scores {\n        sum = sum + score;\n    }\n    sum / len(scores)\n}\n\nfn main(first: u32, second: u32, third: u32) {\n    print(mean([first, second, third]))\n}\n",
+    "task": "Read three quiz scores in order, each a u32 from 0 to 100. From main, call a helper named mean with the scores in one list. Have it sum the scores in a loop and divide by the list length. Print the average rounded down.",
+    "source": "function mean(scores: u32[]): u32 {\n    let sum = 0;\n    for (const score of scores) {\n        sum = sum + score;\n    }\n    return sum / scores.length;\n}\n\nfunction main(first: u32, second: u32, third: u32): void {\n    console.log(mean([first, second, third]));\n}\n",
     "cases": [
       [
         [
@@ -263,8 +263,8 @@
   {
     "id": "helppurepaper",
     "kind": "write",
-    "task": "Each fold of a sheet of paper doubles the number of layers. Read a fold count (u32 from 0 to 10). Write a !pure helper named layers that starts at one layer and doubles it in a loop. Call it from main and print the final count.",
-    "source": "fn layers(folds: u32) -> u32 !pure {\n    let mut count = 1;\n    for fold in 0..folds {\n        count = count * 2;\n    }\n    count\n}\n\nfn main(folds: u32) {\n    print(layers(folds))\n}\n",
+    "task": "Each fold of a sheet of paper doubles the number of layers. Read a fold count (u32 from 0 to 10). Write a helper named layers that starts at one layer and doubles it in a loop. Call it from main and print the final count.",
+    "source": "function layers(folds: u32): u32 {\n    let count = 1;\n    for (let fold = 0; fold < folds; fold++) {\n        count = count * 2;\n    }\n    return count;\n}\n\nfunction main(folds: u32): void {\n    console.log(layers(folds));\n}\n",
     "cases": [
       [
         [
@@ -289,8 +289,8 @@
   {
     "id": "helppuremirror",
     "kind": "write",
-    "task": "Read a point's x and y coordinates, both i16, in that order. Define a !pure helper named mirror that negates an i16 as an i32. Call it from main to reflect the point across the y-axis. Print the new x and the unchanged y on separate lines.",
-    "source": "fn mirror(x: i16) -> i32 !pure {\n    -i32(x)\n}\n\nfn main(x: i16, y: i16) {\n    print(mirror(x));\n    print(y)\n}\n",
+    "task": "Read a point's x and y coordinates, both i16, in that order. Define a helper named mirror that negates an i16 as an i32. Call it from main to reflect the point across the y-axis. Print the new x and the unchanged y on separate lines.",
+    "source": "function mirror(x: i16): i32 {\n    return -i32(x);\n}\n\nfunction main(x: i16, y: i16): void {\n    console.log(mirror(x));\n    console.log(y);\n}\n",
     "cases": [
       [
         [
@@ -318,8 +318,8 @@
   {
     "id": "helppuresale",
     "kind": "write",
-    "task": "Read a price in cents (u32). A shop takes one quarter off, rounding the discount down to whole cents. In main, call a !pure helper named saving once. Print the discount, then the price after subtracting that same discount on the next line.",
-    "source": "fn saving(price: u32) -> u32 !pure {\n    price / 4\n}\n\nfn main(price: u32) {\n    let discount = saving(price);\n    print(discount);\n    print(price - discount)\n}\n",
+    "task": "Read a price in cents (u32). A shop takes one quarter off, rounding the discount down to whole cents. In main, call a helper named saving once. Print the discount, then the price after subtracting that same discount on the next line.",
+    "source": "function saving(price: u32): u32 {\n    return price / 4;\n}\n\nfunction main(price: u32): void {\n    const discount = saving(price);\n    console.log(discount);\n    console.log(price - discount);\n}\n",
     "cases": [
       [
         [

@@ -53,13 +53,13 @@ def cases():
     for name, params, correct, mistakes, answers in TASKS:
         signature = ", ".join(f"{param}: u32" for param in params.split())
         calls = [f"{name}({', '.join(map(str, row[:-1]))})" for row in answers]
-        tests = [f"test {call} == {row[-1]}\n" for call, row in zip(calls, answers)]
+        tests = [f"test({call} === {row[-1]});\n" for call, row in zip(calls, answers)]
         if len(mistakes) != len(BUGS):
             raise ValueError(f"Missing bug category for {name}")
         for category, mistake in zip(BUGS, mistakes):
             source = (
-                f"fn {name}({signature}) -> u32 !pure {{\n    {mistake}\n}}\n\n"
-                f"{tests[0]}\nfn main() {{ print({calls[0]}) }}\n"
+                f"function {name}({signature}): u32 {{\n    return {mistake};\n}}\n\n"
+                f"{tests[0]}\nfunction main(): void {{ console.log({calls[0]}); }}\n"
             )
             yield {
                 # A folder name must not tell an agent which operator is wrong.

@@ -54,7 +54,7 @@ class PromptTests(unittest.TestCase):
             shutil.copy(HERE / "verify.py", folder)
             for file in ("direct.md", "typescript.md"):
                 text = (HERE / file).read_text(encoding="utf-8")
-                changed = text.replace("test days(2) == 14\n", "")
+                changed = text.replace("test(days(2) === 14);\n", "")
                 self.assertNotEqual(changed, text)
                 (Path(folder) / file).write_text(changed, encoding="utf-8")
             result = subprocess.run(
@@ -62,7 +62,7 @@ class PromptTests(unittest.TestCase):
                 cwd=folder, capture_output=True, timeout=10,
             )
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn(b"test days(2) == 14", result.stderr)
+            self.assertIn(b"test(days(2) === 14);", result.stderr)
 
     def test_loan_example_requires_one_passing_test(self):
         verifier = runpy.run_path(str(HERE / "verify.py"))
@@ -82,12 +82,24 @@ class PromptTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     verifier["verify"]("blasto", *loan)
 
+    def test_typescript_comparisons_are_only_checked_statically(self):
+        verifier = runpy.run_path(str(HERE / "verify.py"))
+        with patch.object(subprocess, "run") as run, patch("builtins.print"):
+            verifier["check_typescript"]("local-tsc")
+        run.assert_called_once()
+        command = run.call_args.args[0]
+        self.assertEqual(command[0], "local-tsc")
+        self.assertIn("--noEmit", command)
+        self.assertIn("--strict", command)
+        self.assertEqual(sum(str(arg).endswith(".ts") for arg in command), 4)
+        self.assertTrue(run.call_args.kwargs["check"])
+
     def test_drift_stops_before_compiling(self):
         text = (HERE / "typescript.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as folder:
             for file in ("verify.py", "direct.md"):
                 shutil.copy(HERE / file, folder)
-            for fragment in ("Write only Blasto", "[0]", "weeks * 7\n", "On loan\n"):
+            for fragment in ("Write only Blasto", "[0]", "days(weeks: u32): u32", "On loan\n"):
                 with self.subTest(fragment=fragment):
                     changed = text.replace(fragment, "x" + fragment, 1)
                     self.assertNotEqual(changed, text)

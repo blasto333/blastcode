@@ -2,8 +2,8 @@
   {
     "id": "txtparcel",
     "kind": "write",
-    "task": "Read a parcel label (str) and a bin name (str). Print the label trimmed on both ends, a slash, then the trimmed bin name.",
-    "source": "fn main(label: str, bin: str) {\n    print(text.join([text.trim(label), \"/\", text.trim(bin)]))\n}\n",
+    "task": "Read a parcel label (string) and a bin name (string). Print the label trimmed on both ends, a slash, then the trimmed bin name.",
+    "source": "function main(label: string, bin: string): void {\n    console.log([label.trim(), \"/\", bin.trim()].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -31,8 +31,8 @@
   {
     "id": "txtstation",
     "kind": "write",
-    "task": "Take command-line arguments station (str) then platform (str). Print the station in ASCII uppercase, a slash and the trimmed platform on one line.",
-    "source": "fn main(station: str, platform: str) {\n    let place = text.upper(station);\n    print(text.join([place, \"/\", text.trim(platform)]))\n}\n",
+    "task": "Take command-line arguments station (string) then platform (string). Print the station in ASCII uppercase, a slash and the trimmed platform on one line.",
+    "source": "function main(station: string, platform: string): void {\n    const place = station.toUpperCase();\n    console.log([place, \"/\", platform.trim()].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -53,8 +53,8 @@
   {
     "id": "txtalias",
     "kind": "write",
-    "task": "Read a chat alias (str) from the command line. Print it with only ASCII capitals changed to lowercase.",
-    "source": "fn main(alias: str) {\n    print(text.lower(alias))\n}\n",
+    "task": "Read a chat alias (string) from the command line. Print it with only ASCII capitals changed to lowercase.",
+    "source": "function main(alias: string): void {\n    console.log(alias.toLowerCase());\n}\n",
     "cases": [
       [
         [
@@ -73,8 +73,8 @@
   {
     "id": "txtticket",
     "kind": "write",
-    "task": "Read a ticket (str) and a required length (u8) from the command line in order. Remove all dashes. Print valid if the remaining character count matches that length, otherwise print retry.",
-    "source": "fn main(ticket: str, length: u8) {\n    let code = text.replace(ticket, \"-\", \"\");\n    print(if text.chars(code) == i64(length) { \"valid\" } else { \"retry\" })\n}\n",
+    "task": "Read a ticket (string) and a required length (u8) from the command line in order. Remove all dashes. Print valid if the remaining character count matches that length, otherwise print retry.",
+    "source": "function main(ticket: string, length: u8): void {\n    const code = ticket.replaceAll(\"-\", \"\");\n    console.log((code.chars() === i64(length) ? \"valid\" : \"retry\"));\n}\n",
     "cases": [
       [
         [
@@ -102,8 +102,8 @@
   {
     "id": "txtsize",
     "kind": "write",
-    "task": "Take a message (str) on the command line. Print how many UTF-8 bytes trimming the message removes.",
-    "source": "fn main(message: str) {\n    let clean = text.trim(message);\n    print(text.bytes(message) - text.bytes(clean))\n}\n",
+    "task": "Take a message (string) on the command line. Print how many UTF-8 bytes trimming the message removes.",
+    "source": "function main(message: string): void {\n    const clean = message.trim();\n    console.log(message.bytes() - clean.bytes());\n}\n",
     "cases": [
       [
         [
@@ -128,8 +128,8 @@
   {
     "id": "txtinitial",
     "kind": "write",
-    "task": "Read a product code (str) from the command line. Skip its first two characters and print up to four more characters in ASCII lowercase.",
-    "source": "fn main(code: str) {\n    let model = text.slice(code, 2, 4);\n    print(text.lower(model))\n}\n",
+    "task": "Read a product code (string) from the command line. Skip its first two characters and print up to four more characters in ASCII lowercase.",
+    "source": "function main(code: string): void {\n    const model = code.substr(2, 4);\n    console.log(model.toLowerCase());\n}\n",
     "cases": [
       [
         [
@@ -148,8 +148,8 @@
   {
     "id": "txtapplause",
     "kind": "write",
-    "task": "Take a cheer (str) then a count (u8) on the command line. Trim the cheer and add an exclamation mark. Print count copies of that result with no separator.",
-    "source": "fn main(cheer: str, count: u8) {\n    let shout = text.join([text.trim(cheer), \"!\"]);\n    print(text.repeat(shout, i64(count)))\n}\n",
+    "task": "Take a cheer (string) then a count (u8) on the command line. Trim the cheer and add an exclamation mark. Print count copies of that result with no separator.",
+    "source": "function main(cheer: string, count: u8): void {\n    const shout = [cheer.trim(), \"!\"].join(\"\");\n    console.log(shout.repeat(i64(count)));\n}\n",
     "cases": [
       [
         [
@@ -170,8 +170,8 @@
   {
     "id": "txtdate",
     "kind": "write",
-    "task": "Take a date (str) from the command line. Print it with every slash replaced by a dash.",
-    "source": "fn main(date: str) {\n    print(text.replace(date, \"/\", \"-\"))\n}\n",
+    "task": "Take a date (string) from the command line. Print it with every slash replaced by a dash.",
+    "source": "function main(date: string): void {\n    console.log(date.replaceAll(\"/\", \"-\"));\n}\n",
     "cases": [
       [
         [
@@ -190,8 +190,8 @@
   {
     "id": "txtsearch",
     "kind": "write",
-    "task": "Read subject (str), body (str) and phrase (str) from the command line in order. Print true if both subject and body contain the exact phrase, false otherwise.",
-    "source": "fn main(subject: str, body: str, phrase: str) {\n    let in_subject = text.contains(subject, phrase);\n    print(in_subject && text.contains(body, phrase))\n}\n",
+    "task": "Read subject (string), body (string) and phrase (string) from the command line in order. Print true if both subject and body contain the exact phrase, false otherwise.",
+    "source": "function main(subject: string, body: string, phrase: string): void {\n    const in_subject = subject.includes(phrase);\n    console.log(in_subject && body.includes(phrase));\n}\n",
     "cases": [
       [
         [
@@ -222,8 +222,8 @@
   {
     "id": "txtroute",
     "kind": "write",
-    "task": "Take route (str) then prefix (str) as command-line arguments. If the route begins with that exact prefix, print the number of characters after the prefix. Otherwise print unknown.",
-    "source": "fn main(route: str, prefix: str) {\n    if text.starts_with(route, prefix) {\n        print(text.chars(route) - text.chars(prefix))\n    } else {\n        print(\"unknown\")\n    }\n}\n",
+    "task": "Take route (string) then prefix (string) as command-line arguments. If the route begins with that exact prefix, print the number of characters after the prefix. Otherwise print unknown.",
+    "source": "function main(route: string, prefix: string): void {\n    if (route.startsWith(prefix)) {\n        console.log(route.chars() - prefix.chars());\n    } else {\n        console.log(\"unknown\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -251,8 +251,8 @@
   {
     "id": "txtreceipt",
     "kind": "write",
-    "task": "Accept a filename (str) as a command-line argument. Print true if it ends in lowercase .pdf, false otherwise.",
-    "source": "fn main(filename: str) {\n    print(text.ends_with(filename, \".pdf\"))\n}\n",
+    "task": "Accept a filename (string) as a command-line argument. Print true if it ends in lowercase .pdf, false otherwise.",
+    "source": "function main(filename: string): void {\n    console.log(filename.endsWith(\".pdf\"));\n}\n",
     "cases": [
       [
         [
@@ -277,8 +277,8 @@
   {
     "id": "txtupdate",
     "kind": "write",
-    "task": "Read template (str) then customer (str) from the command line. Trim the customer name and print the template with each literal {name} replaced by that name.",
-    "source": "fn main(template: str, customer: str) {\n    let name = text.trim(customer);\n    print(text.replace(template, \"{name}\", name))\n}\n",
+    "task": "Read template (string) then customer (string) from the command line. Trim the customer name and print the template with each literal {name} replaced by that name.",
+    "source": "function main(template: string, customer: string): void {\n    const name = customer.trim();\n    console.log(template.replaceAll(\"{name}\", name));\n}\n",
     "cases": [
       [
         [
@@ -306,8 +306,8 @@
   {
     "id": "txtwindow",
     "kind": "write",
-    "task": "Read a message (str), start (i64) and count (i64) from the command line. Both numbers are nonnegative. Print up to count characters from zero-based start.",
-    "source": "fn main(message: str, start: i64, count: i64) {\n    print(text.slice(message, start, count))\n}\n",
+    "task": "Read a message (string), start (i64) and count (i64) from the command line. Both numbers are nonnegative. Print up to count characters from zero-based start.",
+    "source": "function main(message: string, start: i64, count: i64): void {\n    console.log(message.substr(start, count));\n}\n",
     "cases": [
       [
         [
@@ -338,8 +338,8 @@
   {
     "id": "txtsender",
     "kind": "write",
-    "task": "Use command-line arguments last name (str) then first name (str). Print the first name, a space and the last name on one line.",
-    "source": "fn main(last: str, first: str) {\n    print(text.join([first, \" \", last]))\n}\n",
+    "task": "Use command-line arguments last name (string) then first name (string). Print the first name, a space and the last name on one line.",
+    "source": "function main(last: string, first: string): void {\n    console.log([first, \" \", last].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -360,8 +360,8 @@
   {
     "id": "txtsandwich",
     "kind": "write",
-    "task": "Take a command-line argument filling (str). Print it between square brackets with no added spaces.",
-    "source": "fn main(filling: str) {\n    print(text.join([\"[\", filling, \"]\"]))\n}\n",
+    "task": "Take a command-line argument filling (string). Print it between square brackets with no added spaces.",
+    "source": "function main(filling: string): void {\n    console.log([\"[\", filling, \"]\"].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -380,8 +380,8 @@
   {
     "id": "txtflight",
     "kind": "write",
-    "task": "Read origin (str), destination (str) and separator (str) as command-line arguments in that order. Print the two cities in order with just that separator between them.",
-    "source": "fn main(origin: str, destination: str, separator: str) {\n    print(text.join([origin, separator, destination]))\n}\n",
+    "task": "Read origin (string), destination (string) and separator (string) as command-line arguments in that order. Print the two cities in order with just that separator between them.",
+    "source": "function main(origin: string, destination: string, separator: string): void {\n    console.log([origin, separator, destination].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -404,8 +404,8 @@
   {
     "id": "txtreply",
     "kind": "write",
-    "task": "Read a reply (str) from the command line. Trim it and print true if it equals yes ignoring ASCII case, false otherwise.",
-    "source": "fn main(reply: str) {\n    let answer = text.lower(text.trim(reply));\n    print(answer == \"yes\")\n}\n",
+    "task": "Read a reply (string) from the command line. Trim it and print true if it equals yes ignoring ASCII case, false otherwise.",
+    "source": "function main(reply: string): void {\n    const answer = reply.trim().toLowerCase();\n    console.log(answer === \"yes\");\n}\n",
     "cases": [
       [
         [
@@ -430,8 +430,8 @@
   {
     "id": "txtlost",
     "kind": "write",
-    "task": "Take a notice (str) as a command-line argument. Print FOUND if it contains missing anywhere, ignoring ASCII case. Otherwise print CLEAR.",
-    "source": "fn main(notice: str) {\n    let found = text.contains(text.lower(notice), \"missing\");\n    print(if found { \"FOUND\" } else { \"CLEAR\" })\n}\n",
+    "task": "Take a notice (string) as a command-line argument. Print FOUND if it contains missing anywhere, ignoring ASCII case. Otherwise print CLEAR.",
+    "source": "function main(notice: string): void {\n    const found = notice.toLowerCase().includes(\"missing\");\n    console.log((found ? \"FOUND\" : \"CLEAR\"));\n}\n",
     "cases": [
       [
         [
@@ -450,8 +450,8 @@
   {
     "id": "txtphoto",
     "kind": "write",
-    "task": "Read a filename (str) from the command line. Print true if it ends with .png or .jpg ignoring ASCII case, false otherwise.",
-    "source": "fn main(filename: str) {\n    let name = text.lower(filename);\n    print(text.ends_with(name, \".png\") || text.ends_with(name, \".jpg\"))\n}\n",
+    "task": "Read a filename (string) from the command line. Print true if it ends with .png or .jpg ignoring ASCII case, false otherwise.",
+    "source": "function main(filename: string): void {\n    const name = filename.toLowerCase();\n    console.log(name.endsWith(\".png\") || name.endsWith(\".jpg\"));\n}\n",
     "cases": [
       [
         [
@@ -476,8 +476,8 @@
   {
     "id": "txtquote",
     "kind": "write",
-    "task": "Take a command-line argument line (str). After trimming, print true if it starts and ends with a double quote and has at least two characters. Otherwise print false.",
-    "source": "fn main(line: str) {\n    let s = text.trim(line);\n    print(text.chars(s) >= 2 && text.starts_with(s, \"\\\"\") && text.ends_with(s, \"\\\"\"))\n}\n",
+    "task": "Take a command-line argument line (string). After trimming, print true if it starts and ends with a double quote and has at least two characters. Otherwise print false.",
+    "source": "function main(line: string): void {\n    const s = line.trim();\n    console.log(s.chars() >= 2 && s.startsWith(\"\\\"\") && s.endsWith(\"\\\"\"));\n}\n",
     "cases": [
       [
         [
@@ -502,8 +502,8 @@
   {
     "id": "txtseats",
     "kind": "write",
-    "task": "Use a seat code (str) then a row (str) as command-line arguments. Print IN if the code starts with that exact row followed by a dash. Otherwise print OUT.",
-    "source": "fn main(code: str, row: str) {\n    let prefix = text.join([row, \"-\"]);\n    print(if text.starts_with(code, prefix) { \"IN\" } else { \"OUT\" })\n}\n",
+    "task": "Use a seat code (string) then a row (string) as command-line arguments. Print IN if the code starts with that exact row followed by a dash. Otherwise print OUT.",
+    "source": "function main(code: string, row: string): void {\n    const prefix = [row, \"-\"].join(\"\");\n    console.log((code.startsWith(prefix) ? \"IN\" : \"OUT\"));\n}\n",
     "cases": [
       [
         [
@@ -531,8 +531,8 @@
   {
     "id": "txtblank",
     "kind": "write",
-    "task": "Read a nickname (str) then a fallback (str) from the command line. Print the trimmed nickname or, if blank, the fallback unchanged.",
-    "source": "fn main(nickname: str, fallback: str) {\n    let name = text.trim(nickname);\n    print(if name == \"\" { fallback } else { name })\n}\n",
+    "task": "Read a nickname (string) then a fallback (string) from the command line. Print the trimmed nickname or, if blank, the fallback unchanged.",
+    "source": "function main(nickname: string, fallback: string): void {\n    const name = nickname.trim();\n    console.log((name === \"\" ? fallback : name));\n}\n",
     "cases": [
       [
         [
@@ -553,8 +553,8 @@
   {
     "id": "txtkey",
     "kind": "write",
-    "task": "Read two command-line arguments, left (str) then right (str). Print true if they match after trimming both and ignoring ASCII case, false otherwise.",
-    "source": "fn main(left: str, right: str) {\n    let a = text.lower(text.trim(left));\n    let b = text.lower(text.trim(right));\n    print(a == b)\n}\n",
+    "task": "Read two command-line arguments, left (string) then right (string). Print true if they match after trimming both and ignoring ASCII case, false otherwise.",
+    "source": "function main(left: string, right: string): void {\n    const a = left.trim().toLowerCase();\n    const b = right.trim().toLowerCase();\n    console.log(a === b);\n}\n",
     "cases": [
       [
         [
@@ -582,8 +582,8 @@
   {
     "id": "txthandle",
     "kind": "write",
-    "task": "Take a username (str) from the command line. Trim it. Print true if the result has 3 to 12 characters inclusive and contains no space, false otherwise.",
-    "source": "fn main(username: str) {\n    let name = text.trim(username);\n    let n = text.chars(name);\n    print(n >= 3 && n <= 12 && !text.contains(name, \" \"))\n}\n",
+    "task": "Take a username (string) from the command line. Trim it. Print true if the result has 3 to 12 characters inclusive and contains no space, false otherwise.",
+    "source": "function main(username: string): void {\n    const name = username.trim();\n    const n = name.chars();\n    console.log(n >= 3 && n <= 12 && !name.includes(\" \"));\n}\n",
     "cases": [
       [
         [
@@ -620,8 +620,8 @@
   {
     "id": "txtslug",
     "kind": "write",
-    "task": "Read an account (str) then a domain (str) as command-line arguments. Remove every space from the account. Print it followed by @ and the ASCII lowercase domain.",
-    "source": "fn main(account: str, domain: str) {\n    let user = text.replace(account, \" \", \"\");\n    print(text.join([user, \"@\", text.lower(domain)]))\n}\n",
+    "task": "Read an account (string) then a domain (string) as command-line arguments. Remove every space from the account. Print it followed by @ and the ASCII lowercase domain.",
+    "source": "function main(account: string, domain: string): void {\n    const user = account.replaceAll(\" \", \"\");\n    console.log([user, \"@\", domain.toLowerCase()].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -642,8 +642,8 @@
   {
     "id": "txtbadge",
     "kind": "write",
-    "task": "Read a badge (str) then a department (str) from the command line. Print true if the first two badge characters equal the whole department ignoring ASCII case, false otherwise.",
-    "source": "fn main(badge: str, department: str) {\n    let code = text.slice(badge, 0, 2);\n    print(text.upper(code) == text.upper(department))\n}\n",
+    "task": "Read a badge (string) then a department (string) from the command line. Print true if the first two badge characters equal the whole department ignoring ASCII case, false otherwise.",
+    "source": "function main(badge: string, department: string): void {\n    const code = badge.substr(0, 2);\n    console.log(code.toUpperCase() === department.toUpperCase());\n}\n",
     "cases": [
       [
         [
@@ -671,8 +671,8 @@
   {
     "id": "txtphone",
     "kind": "write",
-    "task": "Take a phone number (str) as a command-line argument. Print it with all spaces and dashes removed. Keep other punctuation.",
-    "source": "fn main(phone: str) {\n    let compact = text.replace(phone, \" \", \"\");\n    print(text.replace(compact, \"-\", \"\"))\n}\n",
+    "task": "Take a phone number (string) as a command-line argument. Print it with all spaces and dashes removed. Keep other punctuation.",
+    "source": "function main(phone: string): void {\n    const compact = phone.replaceAll(\" \", \"\");\n    console.log(compact.replaceAll(\"-\", \"\"));\n}\n",
     "cases": [
       [
         [
@@ -691,8 +691,8 @@
   {
     "id": "txtinvite",
     "kind": "write",
-    "task": "Read a guest (str) and a venue (str) in that order from the command line. Trim both and print 'Meet GUEST at VENUE.' with the two values filled in.",
-    "source": "fn main(guest: str, venue: str) {\n    let who = text.trim(guest);\n    let where = text.trim(venue);\n    print(text.join([\"Meet \", who, \" at \", where, \".\"]))\n}\n",
+    "task": "Read a guest (string) and a venue (string) in that order from the command line. Trim both and print 'Meet GUEST at VENUE.' with the two values filled in.",
+    "source": "function main(guest: string, venue: string): void {\n    const who = guest.trim();\n    const where = venue.trim();\n    console.log([\"Meet \", who, \" at \", where, \".\"].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -713,8 +713,8 @@
   {
     "id": "txttheme",
     "kind": "write",
-    "task": "Take name (str) then loud (bool) from the command line. Print the name in ASCII uppercase if loud is true, otherwise in ASCII lowercase.",
-    "source": "fn main(name: str, loud: bool) {\n    print(if loud { text.upper(name) } else { text.lower(name) })\n}\n",
+    "task": "Take name (string) then loud (boolean) from the command line. Print the name in ASCII uppercase if loud is true, otherwise in ASCII lowercase.",
+    "source": "function main(name: string, loud: boolean): void {\n    console.log((loud ? name.toUpperCase() : name.toLowerCase()));\n}\n",
     "cases": [
       [
         [
@@ -735,8 +735,8 @@
   {
     "id": "txtdot",
     "kind": "write",
-    "task": "Accept a sentence (str) on the command line. Trim it, append a period unless it already ends in one, then print the result.",
-    "source": "fn main(sentence: str) {\n    let s = text.trim(sentence);\n    print(if text.ends_with(s, \".\") { s } else { text.join([s, \".\"]) })\n}\n",
+    "task": "Accept a sentence (string) on the command line. Trim it, append a period unless it already ends in one, then print the result.",
+    "source": "function main(sentence: string): void {\n    const s = sentence.trim();\n    console.log((s.endsWith(\".\") ? s : [s, \".\"].join(\"\")));\n}\n",
     "cases": [
       [
         [
@@ -761,8 +761,8 @@
   {
     "id": "txtfiletag",
     "kind": "write",
-    "task": "Read a filename (str) from the command line. Print it after removing a single leading 'tmp_' if present. Match case exactly.",
-    "source": "fn main(filename: str) {\n    if text.starts_with(filename, \"tmp_\") {\n        print(text.slice(filename, 4, text.chars(filename)))\n    } else {\n        print(filename)\n    }\n}\n",
+    "task": "Read a filename (string) from the command line. Print it after removing a single leading 'tmp_' if present. Match case exactly.",
+    "source": "function main(filename: string): void {\n    if (filename.startsWith(\"tmp_\")) {\n        console.log(filename.substr(4, filename.chars()));\n    } else {\n        console.log(filename);\n    }\n}\n",
     "cases": [
       [
         [
@@ -787,8 +787,8 @@
   {
     "id": "txtrename",
     "kind": "write",
-    "task": "Take a name (str) and extension (str) as command-line arguments in order. Print the trimmed name, a dot, then the ASCII lowercase extension without trimming it, all on one line.",
-    "source": "fn main(name: str, extension: str) {\n    let parts = [text.trim(name), \".\", text.lower(extension)];\n    print(text.join(parts))\n}\n",
+    "task": "Take a name (string) and extension (string) as command-line arguments in order. Print the trimmed name, a dot, then the ASCII lowercase extension without trimming it, all on one line.",
+    "source": "function main(name: string, extension: string): void {\n    const parts = [name.trim(), \".\", extension.toLowerCase()];\n    console.log(parts.join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -809,8 +809,8 @@
   {
     "id": "txtcaption",
     "kind": "write",
-    "task": "Use a command-line argument caption (str). Print its character count, then its UTF-8 byte count on a new line.",
-    "source": "fn main(caption: str) {\n    print(text.chars(caption));\n    print(text.bytes(caption))\n}\n",
+    "task": "Use a command-line argument caption (string). Print its character count, then its UTF-8 byte count on a new line.",
+    "source": "function main(caption: string): void {\n    console.log(caption.chars());\n    console.log(caption.bytes());\n}\n",
     "cases": [
       [
         [
@@ -835,8 +835,8 @@
   {
     "id": "txtbudget",
     "kind": "write",
-    "task": "Read a note (str) then a nonnegative byte limit (i64) from the command line. Print the number of UTF-8 bytes left, negative if over the limit.",
-    "source": "fn main(note: str, limit: i64) {\n    print(limit - text.bytes(note))\n}\n",
+    "task": "Read a note (string) then a nonnegative byte limit (i64) from the command line. Print the number of UTF-8 bytes left, negative if over the limit.",
+    "source": "function main(note: string, limit: i64): void {\n    console.log(limit - note.bytes());\n}\n",
     "cases": [
       [
         [
@@ -864,8 +864,8 @@
   {
     "id": "txtspaces",
     "kind": "write",
-    "task": "Accept a command-line argument address (str). Print how many ordinary spaces it contains, counting leading and trailing spaces too.",
-    "source": "fn main(address: str) {\n    let packed = text.replace(address, \" \", \"\");\n    print(text.chars(address) - text.chars(packed))\n}\n",
+    "task": "Accept a command-line argument address (string). Print how many ordinary spaces it contains, counting leading and trailing spaces too.",
+    "source": "function main(address: string): void {\n    const packed = address.replaceAll(\" \", \"\");\n    console.log(address.chars() - packed.chars());\n}\n",
     "cases": [
       [
         [
@@ -884,8 +884,8 @@
   {
     "id": "txtlonger",
     "kind": "write",
-    "task": "Take two command-line arguments, first (str) then second (str). Print whichever has more characters. Print the first on a tie.",
-    "source": "fn main(first: str, second: str) {\n    let keep = text.chars(first) >= text.chars(second);\n    print(if keep { first } else { second })\n}\n",
+    "task": "Take two command-line arguments, first (string) then second (string). Print whichever has more characters. Print the first on a tie.",
+    "source": "function main(first: string, second: string): void {\n    const keep = first.chars() >= second.chars();\n    console.log((keep ? first : second));\n}\n",
     "cases": [
       [
         [
@@ -913,8 +913,8 @@
   {
     "id": "txtlatin",
     "kind": "write",
-    "task": "Read a word (str) from the command line. Print true if all its characters are ASCII, false otherwise.",
-    "source": "fn main(word: str) {\n    print(text.bytes(word) == text.chars(word))\n}\n",
+    "task": "Read a word (string) from the command line. Print true if all its characters are ASCII, false otherwise.",
+    "source": "function main(word: string): void {\n    console.log(word.bytes() === word.chars());\n}\n",
     "cases": [
       [
         [
@@ -939,8 +939,8 @@
   {
     "id": "txtdots",
     "kind": "write",
-    "task": "Take a code (str) as a command-line argument. Print one dot per character after trimming the code.",
-    "source": "fn main(code: str) {\n    let count = text.chars(text.trim(code));\n    print(text.repeat(\".\", count))\n}\n",
+    "task": "Take a code (string) as a command-line argument. Print one dot per character after trimming the code.",
+    "source": "function main(code: string): void {\n    const count = code.trim().chars();\n    console.log(\".\".repeat(count));\n}\n",
     "cases": [
       [
         [
@@ -959,8 +959,8 @@
   {
     "id": "txtbanner",
     "kind": "write",
-    "task": "Use command-line arguments title (str) then mark (str). Print the title, then on the next line repeat the mark once per character in the title.",
-    "source": "fn main(title: str, mark: str) {\n    print(title);\n    print(text.repeat(mark, text.chars(title)))\n}\n",
+    "task": "Use command-line arguments title (string) then mark (string). Print the title, then on the next line repeat the mark once per character in the title.",
+    "source": "function main(title: string, mark: string): void {\n    console.log(title);\n    console.log(mark.repeat(title.chars()));\n}\n",
     "cases": [
       [
         [
@@ -981,8 +981,8 @@
   {
     "id": "txtpostage",
     "kind": "write",
-    "task": "Read two command-line arguments, message (str) then capacity (u16). Print fits if the trimmed message uses at most capacity UTF-8 bytes, otherwise print big.",
-    "source": "fn main(message: str, capacity: u16) {\n    let size = text.bytes(text.trim(message));\n    print(if size <= i64(capacity) { \"fits\" } else { \"big\" })\n}\n",
+    "task": "Read two command-line arguments, message (string) then capacity (u16). Print fits if the trimmed message uses at most capacity UTF-8 bytes, otherwise print big.",
+    "source": "function main(message: string, capacity: u16): void {\n    const size = message.trim().bytes();\n    console.log((size <= i64(capacity) ? \"fits\" : \"big\"));\n}\n",
     "cases": [
       [
         [
@@ -1010,8 +1010,8 @@
   {
     "id": "txttail",
     "kind": "write",
-    "task": "Take a tracking code (str) then a nonnegative length (i64) from the command line. Print that many characters from the end, or the whole code if shorter.",
-    "source": "fn main(code: str, length: i64) {\n    let start = math.max(0, text.chars(code) - length);\n    print(text.slice(code, start, length))\n}\n",
+    "task": "Take a tracking code (string) then a nonnegative length (i64) from the command line. Print that many characters from the end, or the whole code if shorter.",
+    "source": "function main(code: string, length: i64): void {\n    const start = Math.max(0, code.chars() - length);\n    console.log(code.substr(start, length));\n}\n",
     "cases": [
       [
         [
@@ -1032,8 +1032,8 @@
   {
     "id": "txttrimend",
     "kind": "write",
-    "task": "Read a word (str) from the command line. Print it without its last character. An empty word stays empty.",
-    "source": "fn main(word: str) {\n    let count = math.max(0, text.chars(word) - 1);\n    print(text.slice(word, 0, count))\n}\n",
+    "task": "Read a word (string) from the command line. Print it without its last character. An empty word stays empty.",
+    "source": "function main(word: string): void {\n    const count = Math.max(0, word.chars() - 1);\n    console.log(word.substr(0, count));\n}\n",
     "cases": [
       [
         [
@@ -1058,8 +1058,8 @@
   {
     "id": "txtrotate",
     "kind": "write",
-    "task": "Take a trail code (str) of at least two characters on the command line. Print it with a slash inserted before its last two characters.",
-    "source": "fn main(code: str) {\n    let cut = text.chars(code) - 2;\n    let path = text.slice(code, 0, cut);\n    let zone = text.slice(code, cut, 2);\n    print(text.join([path, \"/\", zone]))\n}\n",
+    "task": "Take a trail code (string) of at least two characters on the command line. Print it with a slash inserted before its last two characters.",
+    "source": "function main(code: string): void {\n    const cut = code.chars() - 2;\n    const path = code.substr(0, cut);\n    const zone = code.substr(cut, 2);\n    console.log([path, \"/\", zone].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1084,8 +1084,8 @@
   {
     "id": "txtpreview",
     "kind": "write",
-    "task": "Take headline (str) then limit (nonnegative i64) as command-line arguments. Print the first limit characters followed by three dots if the headline exceeds that length. Otherwise print it unchanged.",
-    "source": "fn main(headline: str, limit: i64) {\n    if text.chars(headline) > limit {\n        let part = text.slice(headline, 0, limit);\n        print(text.join([part, \"...\"]))\n    } else {\n        print(headline)\n    }\n}\n",
+    "task": "Take headline (string) then limit (nonnegative i64) as command-line arguments. Print the first limit characters followed by three dots if the headline exceeds that length. Otherwise print it unchanged.",
+    "source": "function main(headline: string, limit: i64): void {\n    if (headline.chars() > limit) {\n        const part = headline.substr(0, limit);\n        console.log([part, \"...\"].join(\"\"));\n    } else {\n        console.log(headline);\n    }\n}\n",
     "cases": [
       [
         [
@@ -1113,8 +1113,8 @@
   {
     "id": "txtcenter",
     "kind": "write",
-    "task": "Read a nonempty word (str) as a command-line argument. Print its middle character, choosing the one on the right for even lengths.",
-    "source": "fn main(word: str) {\n    let middle = text.chars(word) / 2;\n    print(text.slice(word, middle, 1))\n}\n",
+    "task": "Read a nonempty word (string) as a command-line argument. Print its middle character, choosing the one on the right for even lengths.",
+    "source": "function main(word: string): void {\n    const middle = word.chars() / 2;\n    console.log(word.substr(middle, 1));\n}\n",
     "cases": [
       [
         [
@@ -1139,8 +1139,8 @@
   {
     "id": "txtpad",
     "kind": "write",
-    "task": "Take a room code (str) and width (u8) in order from the command line. Print the code padded on the left with zeros to at least width characters.",
-    "source": "fn main(room: str, width: u8) {\n    let missing = math.max(0, i64(width) - text.chars(room));\n    print(text.join([text.repeat(\"0\", missing), room]))\n}\n",
+    "task": "Take a room code (string) and width (u8) in order from the command line. Print the code padded on the left with zeros to at least width characters.",
+    "source": "function main(room: string, width: u8): void {\n    const missing = Math.max(0, i64(width) - room.chars());\n    console.log([\"0\".repeat(missing), room].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1169,7 +1169,7 @@
     "id": "txtmeter",
     "kind": "write",
     "task": "Read score (i64, 0 through 10) on the command line. Print a ten-character bar of score hash marks followed by dots.",
-    "source": "fn main(score: i64) {\n    let full = text.repeat(\"#\", score);\n    let empty = text.repeat(\".\", 10 - score);\n    print(text.join([full, empty]))\n}\n",
+    "source": "function main(score: i64): void {\n    const full = \"#\".repeat(score);\n    const empty = \".\".repeat(10 - score);\n    console.log([full, empty].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1194,8 +1194,8 @@
   {
     "id": "txtcover",
     "kind": "write",
-    "task": "Read a name (str) from the command line. Print the first character followed by one star for each remaining character. An empty string stays empty.",
-    "source": "fn main(name: str) {\n    let head = text.slice(name, 0, 1);\n    let rest = math.max(0, text.chars(name) - 1);\n    print(text.join([head, text.repeat(\"*\", rest)]))\n}\n",
+    "task": "Read a name (string) from the command line. Print the first character followed by one star for each remaining character. An empty string stays empty.",
+    "source": "function main(name: string): void {\n    const head = name.substr(0, 1);\n    const rest = Math.max(0, name.chars() - 1);\n    console.log([head, \"*\".repeat(rest)].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1220,8 +1220,8 @@
   {
     "id": "txtstops",
     "kind": "write",
-    "task": "Take a route (str) on the command line. Split it at each slash and print the number of parts, counting empty parts.",
-    "source": "fn main(route: str) {\n    let mut stops: [str] = text.split(route, \"/\");\n    print(len(stops))\n}\n",
+    "task": "Take a route (string) on the command line. Split it at each slash and print the number of parts, counting empty parts.",
+    "source": "function main(route: string): void {\n    let stops: string[] = route.split(\"/\");\n    console.log(stops.length);\n}\n",
     "cases": [
       [
         [
@@ -1246,8 +1246,8 @@
   {
     "id": "txthost",
     "kind": "write",
-    "task": "Read an address (str) from the command line. Print the text before the first colon or the whole address if there is no colon.",
-    "source": "fn main(address: str) {\n    let mut parts: [str] = text.split(address, \":\");\n    print(parts[0])\n}\n",
+    "task": "Read an address (string) from the command line. Print the text before the first colon or the whole address if there is no colon.",
+    "source": "function main(address: string): void {\n    let parts: string[] = address.split(\":\");\n    console.log(parts[0]);\n}\n",
     "cases": [
       [
         [
@@ -1272,8 +1272,8 @@
   {
     "id": "txtlast",
     "kind": "write",
-    "task": "Take a list of names separated by commas (str) on the command line. Print the trimmed last name in the list.",
-    "source": "fn main(names: str) {\n    let mut parts: [str] = text.split(names, \",\");\n    let last = parts[len(parts) - 1];\n    print(text.trim(last))\n}\n",
+    "task": "Take a list of names separated by commas (string) on the command line. Print the trimmed last name in the list.",
+    "source": "function main(names: string): void {\n    let parts: string[] = names.split(\",\");\n    const last = parts[parts.length - 1];\n    console.log(last.trim());\n}\n",
     "cases": [
       [
         [
@@ -1292,8 +1292,8 @@
   {
     "id": "txtfield",
     "kind": "write",
-    "task": "Read a row (str) and position (u32) in order from the command line. Print the field at that zero-based position, splitting on pipes. Print missing if out of range.",
-    "source": "fn main(row: str, position: u32) {\n    let mut fields: [str] = text.split(row, \"|\");\n    if let field = fields[position] {\n        print(field)\n    } else {\n        print(\"missing\")\n    }\n}\n",
+    "task": "Read a row (string) and position (u32) in order from the command line. Print the field at that zero-based position, splitting on pipes. Print missing if out of range.",
+    "source": "function main(row: string, position: u32): void {\n    let fields: string[] = row.split(\"|\");\n    if (const field = fields[position]) {\n        console.log(field);\n    } else {\n        console.log(\"missing\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1321,8 +1321,8 @@
   {
     "id": "txtcount",
     "kind": "write",
-    "task": "Take a line (str) and separator (str) from the command line, in order. Print the number of fields including empty ones. Print error if splitting fails, including for an empty separator.",
-    "source": "fn main(line: str, separator: str) {\n    if let fields: [str] = text.split(line, separator) {\n        print(len(fields))\n    } else {\n        print(\"error\")\n    }\n}\n",
+    "task": "Take a line (string) and separator (string) from the command line, in order. Print the number of fields including empty ones. Print error if splitting fails, including for an empty separator.",
+    "source": "function main(line: string, separator: string): void {\n    if (const fields: string[] = line.split(separator)) {\n        console.log(fields.length);\n    } else {\n        console.log(\"error\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1350,8 +1350,8 @@
   {
     "id": "txtweld",
     "kind": "write",
-    "task": "Read a chain (str) of short codes separated by plus signs from the command line. Split it on plus signs and print the codes joined without gaps.",
-    "source": "fn main(chain: str) {\n    let mut codes: [str] = text.split(chain, \"+\");\n    print(text.join(codes))\n}\n",
+    "task": "Read a chain (string) of short codes separated by plus signs from the command line. Split it on plus signs and print the codes joined without gaps.",
+    "source": "function main(chain: string): void {\n    let codes: string[] = chain.split(\"+\");\n    console.log(codes.join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1376,8 +1376,8 @@
   {
     "id": "txtchecklist",
     "kind": "write",
-    "task": "Take a semicolon-separated list (str) on the command line. Print how many entries remain after trimming each and dropping blank entries.",
-    "source": "fn main(list: str) {\n    let mut entries: [str] = text.split(list, \";\");\n    let mut count = 0;\n    for item in entries {\n        if text.trim(item) != \"\" {\n            count = count + 1;\n        }\n    }\n    print(count)\n}\n",
+    "task": "Take a semicolon-separated list (string) on the command line. Print how many entries remain after trimming each and dropping blank entries.",
+    "source": "function main(list: string): void {\n    let entries: string[] = list.split(\";\");\n    let count = 0;\n    for (const item of entries) {\n        if (item.trim() !== \"\") {\n            count = count + 1;\n        }\n    }\n    console.log(count);\n}\n",
     "cases": [
       [
         [
@@ -1402,8 +1402,8 @@
   {
     "id": "txtunpack",
     "kind": "write",
-    "task": "Read a comma-separated row (str) from the command line. Print its fields as a compact JSON array of strings, keeping empty fields and spaces.",
-    "source": "fn main(row: str) {\n    let mut fields: [str] = text.split(row, \",\");\n    print(json.encode(fields))\n}\n",
+    "task": "Read a comma-separated row (string) from the command line. Print its fields as a compact JSON array of strings, keeping empty fields and spaces.",
+    "source": "function main(row: string): void {\n    let fields: string[] = row.split(\",\");\n    console.log(JSON.stringify(fields));\n}\n",
     "cases": [
       [
         [
@@ -1428,8 +1428,8 @@
   {
     "id": "txtcopies",
     "kind": "write",
-    "task": "Read a count (str) then a mark (str) from the command line. Trim the count and parse it as a u8. Print that many copies of the mark together, or invalid if parsing fails.",
-    "source": "fn main(count: str, mark: str) {\n    if let n = u8(text.trim(count)) {\n        print(text.repeat(mark, i64(n)))\n    } else {\n        print(\"invalid\")\n    }\n}\n",
+    "task": "Read a count (string) then a mark (string) from the command line. Trim the count and parse it as a u8. Print that many copies of the mark together, or invalid if parsing fails.",
+    "source": "function main(count: string, mark: string): void {\n    if (const n = u8(count.trim())) {\n        console.log(mark.repeat(i64(n)));\n    } else {\n        console.log(\"invalid\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1457,8 +1457,8 @@
   {
     "id": "txtqueue",
     "kind": "write",
-    "task": "Take a ticket (str) on the command line. Trim it, parse it as a u16, then print the next number. Print bad if parsing fails.",
-    "source": "fn main(ticket: str) {\n    if let number = u16(text.trim(ticket)) {\n        print(u32(number) + 1)\n    } else {\n        print(\"bad\")\n    }\n}\n",
+    "task": "Take a ticket (string) on the command line. Trim it, parse it as a u16, then print the next number. Print bad if parsing fails.",
+    "source": "function main(ticket: string): void {\n    if (const number = u16(ticket.trim())) {\n        console.log(u32(number) + 1);\n    } else {\n        console.log(\"bad\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1483,8 +1483,8 @@
   {
     "id": "txtpairs",
     "kind": "write",
-    "task": "Read a player (str) and points (u16) in order. Print the name, a colon and a space, then the score as a number.",
-    "source": "fn main(player: str, points: u16) {\n    let digits = json.encode(points);\n    print(text.join([player, \": \", digits]))\n}\n",
+    "task": "Read a player (string) and points (u16) in order. Print the name, a colon and a space, then the score as a number.",
+    "source": "function main(player: string, points: u16): void {\n    const digits = JSON.stringify(points);\n    console.log([player, \": \", digits].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1512,8 +1512,8 @@
   {
     "id": "txtcost",
     "kind": "write",
-    "task": "Take a product (str) then a price (u32) as command-line arguments. Print the trimmed product, a space, a dollar sign and the price on one line.",
-    "source": "fn main(product: str, price: u32) {\n    print(text.join([text.trim(product), \" $\", json.encode(price)]))\n}\n",
+    "task": "Take a product (string) then a price (u32) as command-line arguments. Print the trimmed product, a space, a dollar sign and the price on one line.",
+    "source": "function main(product: string, price: u32): void {\n    console.log([product.trim(), \" $\", JSON.stringify(price)].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -1534,8 +1534,8 @@
   {
     "id": "txtspell",
     "kind": "write",
-    "task": "Take a nonempty word (str) on the command line. Print each character on its own line in order.",
-    "source": "fn main(word: str) {\n    let n = text.chars(word);\n    for i in 0..n {\n        print(text.slice(word, i, 1));\n    }\n}\n",
+    "task": "Take a nonempty word (string) on the command line. Print each character on its own line in order.",
+    "source": "function main(word: string): void {\n    const n = word.chars();\n    for (let i = 0; i < n; i++) {\n        console.log(word.substr(i, 1));\n    }\n}\n",
     "cases": [
       [
         [
@@ -1554,8 +1554,8 @@
   {
     "id": "txtecho",
     "kind": "write",
-    "task": "Read a sound (str) and height (u8, 1 to 20) in order on the command line. Print a line with one copy of the sound, then two together, and so on through height copies.",
-    "source": "fn main(sound: str, height: u8) {\n    for n in 1..=height {\n        print(text.repeat(sound, i64(n)));\n    }\n}\n",
+    "task": "Read a sound (string) and height (u8, 1 to 20) in order on the command line. Print a line with one copy of the sound, then two together, and so on through height copies.",
+    "source": "function main(sound: string, height: u8): void {\n    for (let n = 1; n <= height; n++) {\n        console.log(sound.repeat(i64(n)));\n    }\n}\n",
     "cases": [
       [
         [
@@ -1576,8 +1576,8 @@
   {
     "id": "txtstaff",
     "kind": "write",
-    "task": "Read comma-separated names (str) then a prefix (str) from the command line. Print the first trimmed name starting with that exact prefix, or none if absent.",
-    "source": "fn main(names: str, prefix: str) {\n    let mut staff: [str] = text.split(names, \",\");\n    let mut result = \"none\";\n    for raw in staff {\n        let name = text.trim(raw);\n        if text.starts_with(name, prefix) {\n            result = name;\n            break;\n        }\n    }\n    print(result)\n}\n",
+    "task": "Read comma-separated names (string) then a prefix (string) from the command line. Print the first trimmed name starting with that exact prefix, or none if absent.",
+    "source": "function main(names: string, prefix: string): void {\n    let staff: string[] = names.split(\",\");\n    let result = \"none\";\n    for (const raw of staff) {\n        const name = raw.trim();\n        if (name.startsWith(prefix)) {\n            result = name;\n            break;\n        }\n    }\n    console.log(result);\n}\n",
     "cases": [
       [
         [
@@ -1598,8 +1598,8 @@
   {
     "id": "txtvowels",
     "kind": "write",
-    "task": "Read a word (str) from the command line. Print how many letters are a, e, i, o or u ignoring ASCII case.",
-    "source": "fn main(word: str) {\n    let s = text.lower(word);\n    let mut total = 0;\n    for i in 0..text.chars(s) {\n        let letter = text.slice(s, i, 1);\n        if text.contains(\"aeiou\", letter) {\n            total = total + 1;\n        }\n    }\n    print(total)\n}\n",
+    "task": "Read a word (string) from the command line. Print how many letters are a, e, i, o or u ignoring ASCII case.",
+    "source": "function main(word: string): void {\n    const s = word.toLowerCase();\n    let total = 0;\n    for (let i = 0; i < s.chars(); i++) {\n        const letter = s.substr(i, 1);\n        if (\"aeiou\".includes(letter)) {\n            total = total + 1;\n        }\n    }\n    console.log(total);\n}\n",
     "cases": [
       [
         [

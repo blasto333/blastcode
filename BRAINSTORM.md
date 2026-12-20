@@ -8,26 +8,28 @@ This is a design notebook for review. The [language guide](docs/language/) cover
 
 ## Where we stand
 
-This snapshot describes the [reviewed 0.4.0 source](https://github.com/blasto333/blasto/pull/20). Check the [installation guide](README.md#get-blasto) for the version on each channel.
+**Decision for this checkout.** Use TypeScript-style syntax for all Blasto programs. A single parser written in Rust reads `.blasto` files and generates safe Rust. Rust builds native programs or WebAssembly. The compiler needs no Node.js installation. [Build from source](README.md#install-from-source) to try it. Published 0.4.0 packages used the earlier syntax. This compiler has no compatibility mode.
+
+[PR #117](https://github.com/blasto333/blasto/pull/117) found that familiar calls helped small models finish more programs. In [a new study](benchmarks/open-model/typescript/), supporting string addition helped six more answers compile. All six still failed some tests. An agent can pick familiar words and still put the wrong label on the wrong value. Show the expected output and let the compiler check an example.
 
 | Stage | What that means |
 | --- | --- |
-| In 0.4.0 source | Typed functions, conditions, integer calculations, tests, helper coverage, AI test suggestions, local or hosted model choices, saved replies, browser test example and owner-controlled draft repairs. |
-| In 0.4.0 source, with setup | A native server can report selected problems. A separate receiver can save a small alert. Sample adapters read selected cloud records. Real provider accounts still need field and permission checks. |
-| Experiments after 0.4.0 | [List and range loops, bounded `while`, `if` blocks](docs/language/syntax.md#check-each-price), boolean operators, examples as tests, related tests, change reports, small counterexamples, recovery hints, generated OpenAPI and a Cloudflare Workers check. Try these after the corresponding changes reach your checkout. |
+| In this checkout | Typed functions, interfaces, arrays, tests, helper coverage, [generated docs and project lookup](docs/language/documentation.md), saved model replies, a browser test example and owner-controlled draft repairs. |
+| With setup | A native server can report selected problems. A separate receiver can save a small alert. Sample adapters read selected cloud records. Real provider accounts still need field and permission checks. |
+| Ready to test | [Array methods and loops](docs/language/syntax.md#check-each-price), checked numbers, early returns, examples as tests, related tests, change reports, small counterexamples, compiler suggestions, generated OpenAPI and a Cloudflare Workers check. |
 | Design ideas | Multi-file imports, nested records, traits, exact money, general packages, a local agent server, automatic grouping of support questions, direct vendor sign-in and a managed receiver. |
 
 **Our working definition of self-improvement** is that a verified lesson survives the original conversation. It might become a test, a clearer error, a better example, a smaller program or a reviewed code change. There is no requirement to train a model on customer data. Most finished apps should need no model to run.
 
 ## A small language that can grow
 
-Keep one obvious spelling for common operations. Avoid silent conversion, hidden variables and multiple meanings for a condition. A first program should need one file. An agent should be able to ask the compiler about a symbol instead of guessing.
+When adding a feature, start with how a TypeScript developer would write it. Keep one obvious spelling for common operations. Require booleans in conditions and explicit conversions between types. A first program should need one file. An agent should be able to ask the compiler about a symbol instead of guessing.
 
 | Design idea | Everyday example | Test before adopting it |
 | --- | --- | --- |
-| Functions and local values | Give the number of seats a name. Mark a running total as changeable only when needed. | Assigning to a read-only value fails at its source line. |
-| Conditions and loops | Check that tickets are available and paid for. Walk through a cart once. | A skipped condition cannot trigger an error. An empty range does no work. A long loop has a clear limit. |
-| Lists and records | In the latest source, [give each product a name and price](examples/products.blasto), [pass a product to a helper](examples/tea.blasto), [edit the second carton of milk](examples/groceries.blasto) and [read a saved list](examples/reload.blasto). | Reject mixed element types, missing fields and out-of-range access. Check native and WebAssembly results. |
+| Functions and local values | Give the number of seats a name with `const`. Use `let` for a running total. | Reassigning a fixed name fails at its source line. |
+| Conditions and loops | Check that tickets are available and paid for. Walk through a cart with `for (const item of cart)`. | A skipped condition cannot trigger an error. An empty array does no work. A long loop has a clear limit. |
+| Arrays and interfaces | [Give each product a name and price](examples/products.blasto), [pass a product to a helper](examples/tea.blasto), [edit the second carton of milk](examples/groceries.blasto) and [read a saved list](examples/reload.blasto). | Reject mixed element types, missing fields and out-of-range access. Check native and WebAssembly results. |
 | [Single-file namespaces](examples/totals.blasto) in the latest source | `cart.total` and `invoice.total` make it clear which rule the caller uses. | Allow the same short name in both places. Resolve it without guessing or searching the whole machine. |
 | Traits | Let a delivery company and an offline test double both implement one shipping quote operation. | Run one set of tests on both. Report a missing operation before execution. |
 | Money | Three items at $4.99 cost $14.97. | Specify currency and rounding. Reject accidental mixing of currencies and check overflow. |
@@ -36,7 +38,7 @@ Keep one obvious spelling for common operations. Avoid silent conversion, hidden
 
 ### Why namespaces and traits belong together
 
-A **namespace** answers “where does this name belong?” A **trait** answers “what must this service be able to do?” A **record** answers “what information travels together?” Keep these concepts separate. A short program should be able to ignore all three.
+A **namespace** answers “where does this name belong?” An **interface** describes what information travels together. A proposed **trait** answers “what must this service be able to do?” A short program can ignore all three.
 
 Here is how a checkout could work.
 
@@ -45,7 +47,7 @@ Here is how a checkout could work.
 3. The real provider asks a carrier. A test provider always returns $5. Both satisfy the same trait.
 4. A $20 cart with the test provider must total $25. The test uses no network. Another test checks what the app does when the carrier is unavailable.
 
-Start with explicit names and implementations that the compiler can resolve ahead of time. Defer inheritance, automatic conversions, wildcard imports and overloaded operators until a real example justifies the extra rules. The source preview puts a prefix on each grouped helper, as in `fn cart.total`. Visibility across files and how a caller selects a trait implementation remain open.
+Start with explicit names and implementations that the compiler can resolve ahead of time. Defer inheritance, automatic conversions, wildcard imports and overloaded operators until a real example justifies the extra rules. The source preview puts a prefix on each grouped helper, as in `function cart.total(books: u32): u32`. Visibility across files and how a caller selects a trait implementation remain open.
 
 ## What an agent should be able to ask
 
@@ -115,7 +117,7 @@ I read the [Restless overview](https://www.restless.ai/) and the linked public p
 
 **Start small.** An empty order crashes the cart. The handler name and deployed version tell us where to look. A programmer writes a test with an invented empty order. No customer's actual order is needed.
 
-| Source | Path today in the 0.4.0 checkout | Next useful check |
+| Source | Path in this checkout | Next useful check |
 | --- | --- | --- |
 | Blasto compiler and tests | [CLI diagnostics](docs/language/cli.md), a failing test or a checked arithmetic crash. | Give known errors a precise hint. Keep type errors and broken builds separate from deployed incidents. |
 | Blasto server | [Server watch](docs/language/web.md#spot-a-server-problem) can report a panic, three consecutive HTTP 500 replies or a slow calculation. | Verify the event belongs to the current deployment. A slow response needs a timing test. |
@@ -176,11 +178,11 @@ Run this first with a saved answer and simulated services. Then test one real se
 
 ### Recommended sequence
 
-1. **Make small programs useful.** Finish loops, lists, boolean conditions and understandable compiler errors. Use a shopping list to check how the pieces fit together.
+1. **Make small programs useful.** Use a shopping list to exercise loops, arrays, conditions and understandable compiler errors. Confirm the same behavior on native Linux and WASI. Check a model’s reading, writing and repair attempts separately.
 2. **Make the result inspectable.** Show related tests, example failures, a small counterexample and a change report. Make each tool work from a terminal and return structured output for agents.
 3. **Protect one real workflow.** Follow the cart demonstration above from a separate receiver to one draft. Repeat the same alert many times. Prove the operator can stop it.
 4. **Capture useful answers.** Let an owner convert a resolved question into a regression test or documentation PR. Generate examples, Markdown, the agent index and API reference from the approved source. Check that stale examples fail CI.
-5. **Grow the language carefully.** Build on namespaced calls with a product record and the shipping trait. Ask a human and a coding agent to build the same checkout. Count the decisions and unfamiliar syntax each needs.
+5. **Grow the language carefully.** Ask a human and a coding agent to build the same checkout with a product interface and namespaced calls. Count the decisions and unfamiliar syntax each needs. Try a shipping trait when two providers need it.
 6. **Broaden integration.** Check each provider with one narrow connection. Add local, read-only MCP tools only after the CLI behavior is stable. Keep changing settings and opening drafts separate from reading docs.
 
 ### Related goals to keep in view
@@ -205,7 +207,7 @@ Record the number of distinct incidents, repeated alerts suppressed, reports rep
 | How much can run automatically? | Collect only approved events. Preview by default. Allow one draft attempt only for a trusted, reproducible case. |
 | What becomes permanent? | A small reviewed test, rule, example or error hint. Keep raw logs and unresolved guesses out of the public repository. |
 | Where should knowledge live? | Put reusable rules in versioned project files. Keep deployment settings and credentials private. |
-| Which language feature comes first? | Finish loops and lists together. Then try explicit namespaces, records and one testable shipping trait. |
+| Which language feature comes first? | Keep the TypeScript-style grammar and familiar APIs. Prioritize observed errors in real programs. Verify fixes with new examples that never enter training. |
 | What should a first-time user see? | One clear example they can run. Make advanced provider and automation settings optional. |
 
 For the current delivery record, see [REVIEW.md](REVIEW.md). For the complete engineering roadmap, see [PLAN.md](PLAN.md).

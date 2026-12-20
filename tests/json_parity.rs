@@ -106,8 +106,8 @@ fn compare(target: &str) {
     for &input in LISTS {
         let actual = run("decode", input);
         let expected = [
-            ("str", decode::<String>(input)),
-            ("bool", decode::<bool>(input)),
+            ("string", decode::<String>(input)),
+            ("boolean", decode::<bool>(input)),
             ("i8", decode::<i8>(input)),
             ("i16", decode::<i16>(input)),
             ("i32", decode::<i32>(input)),
