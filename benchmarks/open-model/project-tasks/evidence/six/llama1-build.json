@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "llama1",
+  "model": "llama1",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 7793,
+          "text": "```blasto\nimport sys\n\ndef choose_notice(town: str, wind: u32, rain: u32) -> str:\n    if wind >= 40:\n        return \"Stay inside\"\n    elif rain >= 60:\n        return \"Pack a coat\"\n    else:\n        return \"Go walking\"\n\ndef main():\n    town = input(\"Enter town: \")\n    wind = int(input(\"Enter wind (km/h): \"))\n    rain = int(input(\"Enter rain chance (0-100): \"))\n\n    notice = choose_notice(town, wind, rain)\n    print(town)\n    print(notice)\n\nif __name__ == \"__main__\":\n    main()\n```\n\nThis program prompts the user to input the town, wind speed, and rain chance. It then calls the `choose_notice` function to determine the weather notice and prints the town unchanged followed by the notice.",
+          "finish": "stop",
+          "prompt_tokens": 487,
+          "completion_tokens": 182
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 22303,
+          "text": "```blasto\nimport std.stdio;\nimport std.stdiskio;\n\nvoid main(string[] args) {\n    string name;\n    u32 reading, writing, speaking, attended;\n    u32 score1, score2, score3;\n\n    // Read command-line inputs\n    if (args.length > 0 && args[0] == \"-n\") {\n        name = args[1];\n    } else if (args.length > 0 && args[0] == \"-r\") {\n        reading = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-w\") {\n        writing = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-s\") {\n        speaking = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-a\") {\n        attended = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-t\") {\n        if (attended < 0 || attended > 8) {\n            std.error(\"Invalid attended value\");\n        } else {\n            attended = u32.fromStr(args[1]);\n        }\n    } else if (args.length > 0 && args[0] == \"-s\") {\n        score1 = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-w\") {\n        score2 = u32.fromStr(args[1]);\n    } else if (args.length > 0 && args[0] == \"-s\") {\n        score3 = u32.fromStr(args[1]);\n    } else {\n        std.error(\"Invalid score value\");\n    }\n\n    // Calculate scores\n    score1 = (reading / 100.0) * 80.0;\n    score2 = (writing / 100.0) * 80.0;\n    score3 = (speaking / 100.0) * 80.0;\n\n    // Determine group\n    if (score1 >= 80.0) {\n        group = \"Advanced\";\n    } else if (score1 >= 40.0) {\n        group = \"Review\";\n    } else {\n        group = \"Standard\";\n    }\n\n    if (score2 >= 80.0) {\n        group = \"Advanced\";\n    } else if (score2 >= 40.0) {\n        group = \"Review\";\n    } else {\n        group = \"Standard\";\n    }\n\n    if (score3 >= 80.0) {\n        group = \"Advanced\";\n    } else if (score3 >= 40.0) {\n        group = \"Review\";\n    } else {\n        group = \"Standard\";\n    }\n\n    // Print output\n    std.error(\"Mean: $score1\");\n    std.error(\"Lowest: $score2\");\n    std.error(\"Group: $group\");\n    std.error(\"\\n\");\n}\n```\n\nThis program reads five command-line inputs in order, name, reading, writing, speaking, and attended. It calculates the scores based on the input values and determines the group based on the scores. The output is then printed in order, with the mean, lowest score, and group.",
+          "finish": "stop",
+          "prompt_tokens": 544,
+          "completion_tokens": 691
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 45165,
+          "text": "```blasto\n\nimport sys\n\n# Define record types\nclass Card:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nclass Mug:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nclass Bag:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nclass Receipt:\n    def __init__(self):\n        self.cards = []\n        self.mugs = []\n        self.bags = []\n        self.member = False\n        self.total_cards = 0\n        self.total_mugs = 0\n        self.total_bags = 0\n        self.total_member = 0\n        self.total_discount = 0\n        self.total_subtotal = 0\n        self.total_items = 0\n        self.top_product = None\n\n    def add_card(self, name, price):\n        self.cards.append(Card(name, price))\n        self.total_cards += 1\n\n    def add_mug(self, name, price):\n        self.mugs.append(Mug(name, price))\n        self.total_mugs += 1\n\n    def add_bag(self, name, price):\n        self.bags.append(Bag(name, price))\n        self.total_bags += 1\n\n    def add_member(self, name, price):\n        self.member = True\n        self.total_member += 1\n\n    def calculate_discount(self):\n        total = self.total_cards + self.total_mugs + self.total_bags\n        if total == 0:\n            return 0\n        elif total == 1:\n            return 10\n        elif total == 2:\n            return 5\n        elif total == 3:\n            return 0\n        elif total == 4:\n            return 10\n        elif total == 5:\n            return 5\n        elif total == 6:\n            return 0\n        elif total == 7:\n            return 10\n        elif total == 8:\n            return 5\n        elif total == 9:\n            return 0\n        elif total == 10:\n            return 10\n        elif total == 11:\n            return 5\n        elif total == 12:\n            return 0\n        elif total == 13:\n            return 10\n        elif total == 14:\n            return 5\n        elif total == 15:\n            return 0\n        elif total == 16:\n            return 10\n        elif total == 17:\n            return 5\n        elif total == 18:\n            return 0\n        elif total == 19:\n            return 10\n        elif total == 20:\n            return 5\n        elif total == 21:\n            return 0\n        elif total == 22:\n            return 10\n        elif total == 23:\n            return 5\n        elif total == 24:\n            return 0\n        elif total == 25:\n            return 10\n        elif total == 26:\n            return 5\n        elif total == 27:\n            return 0\n        elif total == 28:\n            return 10\n        elif total == 29:\n            return 5\n        elif total == 30:\n            return 10\n\n    def calculate_subtotal(self):\n        self.total_subtotal = self.total_cards + self.total_mugs + self.total_bags\n\n    def calculate_items(self):\n        self.total_items = self.total_cards + self.total_mugs + self.total_bags\n\n    def calculate_discounted_subtotal(self):\n        self.calculate_subtotal()\n        self.calculate_discount()\n        self.calculate_items()\n        return self.total_subtotal - self.total_discount\n\n    def calculate_top_product(self):\n        if self.total_cards == 0:\n            return None\n        elif self.total_cards == 1:\n            return self.cards[0]\n        elif self.total_cards == 2:\n            return self.cards[0]\n        elif self.total_cards == 3:\n            return self.cards[0]\n        elif self.total_cards == 4:\n            return self.cards[0]\n        elif self.total_cards == 5:\n            return self.cards[0]\n        elif self.total_cards == 6:\n            return self.cards[0]\n        elif self.total_cards == 7:\n            return self.cards[0]\n        elif self.total_cards == 8:\n            return self.cards[0]\n\n    def print_receipt(self):\n        print(\"Cards\", self.total_cards, \"None\", self.cards[0].price)\n        print(\"Mugs\", self.total_mugs, \"None\", self.mugs[0].price)\n        print(\"Bags\", self.total_bags, \"None\", self.bags[0].price)\n        print(\"Member\", self.member, \"None\", self.calculate_discount())\n        print(\"Items\", self.total_items, \"None\", self.calculate_items())\n        print(\"Discount\", self.calculate_discounted_subtotal(), \"None\", self.calculate_top_product())\n        print(\"Top\", self.calculate_top_product(), \"None\", None)\n\ndef main():\n    receipt = Receipt()\n    receipt.add_card(\"Card 1\", 3)\n    receipt.add_card(\"Card 2\", 3)\n    receipt.add_card(\"Card 3\", 3)\n    receipt.add_mug(\"Mug 1\", 6)\n    receipt.add_mug(\"Mug 2\", 6)\n    receipt.add_mug(\"Mug 3\", 6)\n    receipt.add_bag(\"Bag 1\", 9)\n    receipt.add_bag(\"Bag 2\", 9)\n    receipt.add_bag(\"Bag 3\", 9)\n    receipt.add_member(\"Member 1\", 30)\n    receipt.add_member(\"Member 2\", 30)\n    receipt.add_member(\"Member 3\", 30)\n    receipt.calculate_discount()\n    receipt.calculate_subtotal()\n    receipt.calculate_items()\n    receipt.calculate_discounted_subtotal()\n    receipt.print_receipt()\n\nif __name__ == \"__main__\":\n    main()\n```\n\nThis program defines record types for `Card`, `Mug`, and `Bag`, and a `Receipt` class to manage the receipt. The `main` function creates a `Receipt` object and adds the requested items. It then calculates the discount, subtotal, and items, and prints the receipt.",
+          "finish": "stop",
+          "prompt_tokens": 664,
+          "completion_tokens": 1329
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import context
 import metrics
+import summary
 import scoring
 import hosted
 import infer
@@ -44,7 +45,8 @@ def cells(config):
                               {"size", "skill", "mode", "repeats", "reading"}))
     require(config.get("reading", "helper") in ("helper", "output"))
     require(type(config["repeats"]) is int and 1 <= config["repeats"] <= 3)
-    modes = select(config["mode"], MODES)
+    # Preserve the three-way lookup comparison, including archived requests.
+    modes = ("direct",) if config["mode"] == "direct" else select(config["mode"], MODES)
     for repeat in range(1, config["repeats"] + 1):
         for size in select(config["size"], SIZES):
             for skill in select(config["skill"], SKILLS):
@@ -53,6 +55,10 @@ def cells(config):
                     if skill == "read" and config.get("reading") == "output":
                         cell["reading"] = "output"
                     yield cell
+
+
+def steps(cell):
+    return (cell["skill"],) if cell["mode"] in ("direct", "none") else ("locate", cell["skill"])
 
 
 def configuration(env):
@@ -64,7 +70,7 @@ def configuration(env):
     config = dict(size=env["SIZE"], skill=env["SKILL"], mode=env["MODE"], repeats=int(env["REPEATS"]))
     if "READING" in env:
         config["reading"] = env["READING"]
-    count = sum(1 if c["skill"] == "build" else 2 for c in cells(config))
+    count = sum(len(steps(c)) for c in cells(config))
     if choice in HOSTED and count > 39:
         raise ValueError("Limit hosted runs to 39 requests. Use one repeat or fewer tasks.")
     return GROUPS.get(choice, [choice]), config
@@ -72,19 +78,18 @@ def configuration(env):
 
 def plan(env):
     models, config = configuration(env)
-    jobs = [step for c in cells(config) for step in
-            (("build",) if c["skill"] == "build" else ("locate", c["skill"]))]
-    summary = (f"{len(models)} model(s), {len(jobs)} requests per model at most. "
-               f"Up to {sum(BUDGET[step] for step in jobs)} output tokens per model. "
-               "Hosted providers may also bill for input. No automatic retries.")
-    print(summary)
+    jobs = [step for c in cells(config) for step in steps(c)]
+    budget = (f"{len(models)} model(s), {len(jobs)} requests per model at most. "
+              f"Up to {sum(BUDGET[step] for step in jobs)} output tokens per model. "
+              "Hosted providers may also bill for input. No automatic retries.")
+    print(budget)
     if env.get("GITHUB_OUTPUT"):
         with open(env["GITHUB_OUTPUT"], "a", encoding="ascii") as out:
             print("models=" + json.dumps(models), file=out)
             print("paid=" + str(models[0] in HOSTED).lower(), file=out)
     if env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="ascii") as out:
-            print(summary, file=out)
+            print(budget, file=out)
 
 
 def digest(data):
@@ -132,18 +137,21 @@ def attempt(cell, cli, ask):
 
     question = task[skill + "_task"]
     start = time.perf_counter_ns()
-    listing = context.index(root, mode, cli)
-    row["context_ms"] = elapsed(start)
-    lookup = call("locate", messages(
-        "Select the one file needed for this request. Return only its filename including .blasto.",
-        question + "\n\nAvailable files\n" + listing))
-    if lookup["finish"] != "stop":
-        return row
-    start = time.perf_counter_ns()
-    name = lookup["text"].strip()
-    if name not in context.index(root, "files").splitlines():
-        row["context_ms"] += elapsed(start)
-        return row
+    if mode == "direct":
+        name = task["entry"]
+    else:
+        listing = context.index(root, mode, cli)
+        row["context_ms"] = elapsed(start)
+        lookup = call("locate", messages(
+            "Select the one file needed for this request. Return only its filename including .blasto.",
+            question + "\n\nAvailable files\n" + listing))
+        if lookup["finish"] != "stop":
+            return row
+        start = time.perf_counter_ns()
+        name = lookup["text"].strip()
+        if name not in context.index(root, "files").splitlines():
+            row["context_ms"] += elapsed(start)
+            return row
     source = context.open_file(root, name)
     row["context_ms"] += elapsed(start)
     system = ("The file has been selected. Give only the helper name on line one. "
@@ -233,25 +241,35 @@ def checked(raw, reviewed, cli):
     return data
 
 
-def score(data, command, seed=0):
+def scored_rows(data, command, seed=0):
     rows = []
     for row in data["rows"]:
         turns = row["turns"]
         answer = turns[-1]
         finish = answer["finish"]
-        if row["skill"] != "build" and len(turns) == 1 and finish == "stop":
+        lookup = row["mode"] in MODES
+        if lookup and len(turns) == 1 and finish == "stop":
             finish = "selection"
-        result = scoring.score(row["size"], row["skill"], turns[0]["text"] if len(turns) == 2 else "",
-                               answer["text"], finish, command, output_only=row.get("reading") == "output", seed=seed)
+        selection = turns[0]["text"] if len(turns) == 2 else ""
+        result = scoring.score(row["size"], row["skill"], selection, answer["text"], finish, command,
+                               direct=row["mode"] == "direct", output_only=row.get("reading") == "output",
+                               seed=seed)
         costs = {k: sum(t[k] for t in turns) for k in ("elapsed_ms", "prompt_tokens", "completion_tokens")}
+        entry = scoring._task(row["size"], "read")["entry"] if lookup else ""
         rows.append(dict(model=data["model"], size=row["size"], skill=row["skill"], mode=row["mode"],
+                         selection=turns[0]["text"] if lookup else "", entry=entry,
                          context_ms=row["context_ms"], finish=finish, **costs, **result))
+    return rows
+
+
+def score(data, command, seed=0):
+    rows = scored_rows(data, command, seed)
     reading = data["config"].get("reading", "helper")
     note = ("Reading requires exact output" + (" and the helper name." if reading == "helper" else " only.")
             + "\n\n") if data["config"]["skill"] in ("all", "read") else ""
     inputs = (f"Fixed cases plus eight extra per build and repair task using seed {seed}."
               if seed else "Fixed cases only.")
-    return note + inputs + "\n\n" + metrics.report(rows)
+    return note + inputs + "\n\n" + summary.report(rows) + "\n\n" + metrics.report(rows)
 
 
 def main():

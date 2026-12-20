@@ -2,6 +2,8 @@
 
 A play starts at 7. It runs for exactly 90 minutes. Should the playbill show a break? The [theater policy](fixtures/small.json) says yes. The [current program](fixtures/small/main.blasto) says no. Can a model tell us what it prints today, then fix the rule without breaking shorter plays?
 
+[See the six-model results](#six-model-results) · [Add a suite](#add-more-cases-or-another-suite)
+
 ## Pick a recipe
 
 Use **Actions** on `main` after this change lands. These workflows require the repository owner for a manual run. Start with a small local model. No API key is needed for the six local choices.
@@ -10,6 +12,7 @@ Use **Actions** on `main` after this change lands. These workflows require the r
 | --- | --- | --- |
 | Check the examples before spending anything | [Check Blasto project controls](../../../.github/workflows/project-controls.yml) | Run on `main`. Also runs Mondays at 05:23 UTC. |
 | Try a small reading task | [Collect Blasto project answers](../../../.github/workflows/project-benchmark.yml) | `qwen15`, `small`, `read`, `files`, `output`, 1 repeat |
+| Supply the right file first | Same collection action | `local-six`, `all` sizes, `read`, `direct`, `output`, 1 repeat |
 | See whether a map helps | Same collection action | `local-three`, `all` sizes, `read`, `all` modes, `output`, 1 repeat |
 | Test whether the model can also name the function | Same reading recipe | Change just `reading` to `helper` |
 | Build something new | Same collection action | `local-six`, `all` sizes, `build`, 1 repeat. No project lookup. |
@@ -39,6 +42,9 @@ Both line counts exclude blank lines. The folders contain related standalone pro
 - **Files.** The model sees filenames and chooses one. The runner opens that file.
 - **Saved.** The same list includes helper signatures from `blasto-map.json`. A file-only assistant can use this without a terminal.
 - **CLI.** The runner calls `blasto map` and builds the same list from the live result. Map checks verify the saved and live lists agree. The model gets no shell access. The two lists should give the same prompt. Differences in time can come from lookup, caching or shared CPU load.
+- **Direct.** Choose this separately when you want to supply the right file. It skips selection and sends exactly the question and code the model would see after a successful lookup. This takes one request per reading or repair task. The three-way `all` setting still compares files, saved and CLI.
+
+Suppose the model replies “The file is main.blasto.” The report counts a **mention** of the name. Only `main.blasto` alone can open that file and count as **located**. The extra count helps us spot problems with the requested answer format. It cannot change the score or choose a file. Direct runs have no selection score.
 
 A wrong filename counts as a miss. An invented name never opens a file. For reading, we compare exact output allowing one final newline. In `helper` mode the first line must be the helper name. For repair, we request a whole function. Only a single expression inside the original signature can change. We reject additions to the tests, comments, extra declarations and statements. For building, the model sees the [four-example guide](../contexts/cards.txt) and the task. It must return one complete file.
 
@@ -48,9 +54,9 @@ The behavior score checks input names, types and order for new programs, compila
 
 `local-three` selects Qwen2.5-Coder 1.5B, SmolLM2 1.7B and Llama 3.2 3B. `local-six` adds Qwen 0.5B, SmolLM2 360M and Llama 1B. [Pinned weights](../compact/models.json) run on CPU with a 4,096-token context, temperature zero and seed 42. Each request starts a fresh chat. No automatic retries.
 
-Each size takes one request to build, up to two to read and up to two to repair per navigation mode. All sizes, modes and skills make 21 attempts and at most 39 requests per model per repeat. Hosted runs are limited to 39 requests. The planning job lists the maximum output budget. Inputs can also incur charges. A repeat measures timing variation on the same cases. It does not add independent questions.
+Each size takes one request to build, up to two to read and up to two to repair per navigation mode. All sizes and skills with the three lookup modes make 21 attempts and at most 39 requests per model per repeat. Hosted runs are limited to 39 requests. The planning job lists the maximum output budget. Inputs can also incur charges. A repeat measures timing variation on the same cases. It does not add independent questions.
 
-Compare accuracy first. Report lookup successes, actual compilations, correct behavior, prompt and answer tokens, navigation time, model time and verification time. Native and WASI times include process startup for every input and exclude compilation. Node starts for each WASI case. They measure the test setup and include startup costs. Use the [performance benchmark](../../) for repeated calculations. A p95 from one to three observations is just the slowest observation.
+Compare accuracy first. Each score report groups attempts by model, lookup method and project size. Check lookup successes, actual compilations, correct behavior, prompt and answer tokens, navigation time, model time and verification time. Native and WASI times include process startup for every input and exclude compilation. Node starts for each WASI case. They measure the test setup and include startup costs. Use the [performance benchmark](../../) for repeated calculations. A p95 from one to three observations is just the slowest observation.
 
 ## Add more cases or another suite
 
@@ -75,3 +81,23 @@ For reviewed references on Linux with Rust 1.88, `wasm32-wasip1`, Node 22+ and w
 [Saved answers and digests](evidence/) from Qwen2.5-Coder 1.5B show seven correct file selections in nine reading attempts. None gave the required helper name and output. A simpler follow-up asked for output alone. The model again found seven files and got zero complete outputs. It sometimes omitted a line. For repair it located four files in nine attempts and produced zero accepted fixes. Its one weather program failed compilation.
 
 We used the pinned local weights, three inference threads and one repeat. An extra helper run repeated the original instructions because the local harness omitted the new setting. We saved it separately and excluded it from the comparison. The follow-up used the explicit `output` setting. Shared CPU time and prompt caching make the timings unsuitable for ranking. These are three projects, with the same requests repeated across navigation modes. They cannot establish which model or lookup method is best.
+
+## Six-model results
+
+The model that wrote a runnable [weather notice](evidence/six/smol17-build.json) forgot to check the wind. Its code ran. It could still send people out for a walk on a dangerously windy day. That is why the benchmark checks the program's answers.
+
+| Task | Attempts | Right file selected | Passed every check |
+| --- | ---: | ---: | ---: |
+| Predict what the program prints | 54 | 13 | 0 |
+| Fix one helper | 54 | 15 | 0 |
+| Write a program from scratch | 18 | No lookup | 0 |
+| Predict output with the right file supplied separately | 18 | No lookup | 0 |
+
+- **Finding a file.** For reading, filenames alone worked 5/18 times. The saved and live maps each worked 4/18 times. For repair the counts were 7/18, 4/18 and 4/18. Giving every helper signature used more tokens in these trials. We have no evidence of a map advantage here. Try a shorter list on more projects.
+- **Following instructions.** Llama 3B mentioned only the correct filename in all nine reading attempts. It added other words each time. None opened a file. Try a separate experiment with a choice from a fixed list.
+- **Understanding a program.** We added the direct comparison after seeing missed lookups. On the playbill, some models predicted only the title and others only the break notice. Next, test named inputs and an example showing how two print calls produce two lines.
+- **Editing and writing.** No proposed repair reached compilation. Some repeated the bug and included extra functions. For building, three answers ran out of space. One of the other 15 compiled. It missed the wind rule and the requested helper.
+
+[See results by model, method and size](evidence/six/). The 144 attempts used 183 model requests. These are three existing projects and three build tasks. We used the six pinned local models with four CPU threads and one repeat. For each skill separately, choose `local-six`, all sizes, all lookup modes and `output`. For the separate reading comparison change the mode to `direct`. Use scoring seed 42 for the same 145 build and repair inputs. The original references passed on both targets. Every rejected or unfinished answer counts as a miss. The CPU was shared and we paused one local collector during another run. The measured times include contention and are unsuitable for ranking.
+
+To rebuild the tables without running code from a model, run `python3 -IB archive_report.py` in this directory. This checks file digests and reconstructs the requests using the saved maps. It recomputes reading and repair outcomes, which required no compilations in this trial. It reads the saved build observations. The offline check cannot independently verify a compiler run. Keep this public study and its answers out of training.

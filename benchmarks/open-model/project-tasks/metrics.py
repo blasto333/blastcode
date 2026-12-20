@@ -7,7 +7,7 @@ from statistics import median
 
 SIZES = ("small", "medium", "large")
 SKILLS = ("read", "build", "repair")
-MODES = ("files", "saved", "cli", "none")
+MODES = ("files", "saved", "cli", "direct", "none")
 COUNTS = ("elapsed_ms", "context_ms", "verify_ms", "prompt_tokens", "completion_tokens")
 
 
@@ -23,19 +23,29 @@ def _time(group, field):
     return f"{median(times)} / {times[ceil(.95 * len(times)) - 1]}"
 
 
+def label(model):
+    # Keep model labels in a single Markdown cell.
+    return re.sub(r"[\\|`&<>!\[\]*]", lambda m: f"&#{ord(m[0])};", " ".join(model.splitlines()))
+
+
+def validate(r):
+    runs = (r.get("native_ms"), r.get("wasi_ms"))
+    if (r["size"] not in SIZES or r["skill"] not in SKILLS or r["mode"] not in MODES
+            or not isinstance(r["model"], str) or not r["model"].strip()
+            or not isinstance(r["finish"], str) or not r["finish"]
+            or type(r["correct"]) is not bool
+            or any(r[k] is not None and type(r[k]) is not bool for k in ("located", "compiled"))
+            or (r["located"] is None) != (r["skill"] == "build" or r["mode"] == "direct")
+            or (runs != (None, None) and (r["compiled"] is not True
+                                          or any(type(t) is not int or t < 0 for t in runs)))
+            or any(type(r[k]) is not int or r[k] < 0 for k in COUNTS)):
+        raise ValueError("Invalid project attempt")
+
+
 def report(rows) -> str:
     groups = defaultdict(list)
     for r in rows:
-        runs = (r.get("native_ms"), r.get("wasi_ms"))
-        if (not isinstance(r["model"], str) or not r["model"].strip()
-                or not isinstance(r["finish"], str) or not r["finish"]
-                or type(r["correct"]) is not bool
-                or any(r[k] is not None and type(r[k]) is not bool for k in ("located", "compiled"))
-                or (r["located"] is None) != (r["skill"] == "build")
-                or (runs != (None, None) and (r["compiled"] is not True
-                                              or any(type(t) is not int or t < 0 for t in runs)))
-                or any(type(r[k]) is not int or r[k] < 0 for k in COUNTS)):
-            raise ValueError("Invalid project attempt")
+        validate(r)
         key = (r["model"], SIZES.index(r["size"]), SKILLS.index(r["skill"]), MODES.index(r["mode"]))
         groups[key].append(r)
     if not groups:
@@ -50,11 +60,9 @@ def report(rows) -> str:
         "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for (model, size, skill, mode), group in sorted(groups.items()):
-        # Keep model labels in a single Markdown cell.
-        label = re.sub(r"[\\|`&<>!\[\]*]", lambda m: f"&#{ord(m[0])};", " ".join(model.splitlines()))
         other = sum(r["finish"] != "stop" for r in group)
         lines.append(
-            f"| {label} | {SIZES[size]} | {SKILLS[skill]} | {MODES[mode]} | "
+            f"| {label(model)} | {SIZES[size]} | {SKILLS[skill]} | {MODES[mode]} | "
             f"{_rate(group, 'located')} | {_rate(group, 'correct')} | {_rate(group, 'compiled')} | "
             f"{other}/{len(group)} | {_time(group, 'context_ms')} | {_time(group, 'elapsed_ms')} | "
             f"{_time(group, 'verify_ms')} | {_time(group, 'native_ms')} | {_time(group, 'wasi_ms')} | "

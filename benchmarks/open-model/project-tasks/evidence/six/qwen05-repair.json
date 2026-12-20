@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "repair",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen05",
+  "model": "qwen05",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 4,
+      "turns": [
+        {
+          "request": "d851c928234816e0b0836feb84b900273c0c3caaaf902e0a71935d331fad0cc9",
+          "elapsed_ms": 1279,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 76,
+          "completion_tokens": 5
+        },
+        {
+          "request": "1487293a50ba2c9f470afbf4dfbb4e9d20c79b803c83a542c6f3ff4c39650d7b",
+          "elapsed_ms": 4254,
+          "text": "fn intermission(minutes: u32) -> str !pure {\n    if minutes > 90 { \"With a break\" } else { \"No break\" }\n}\n\ntest intermission(60) == \"No break\"\ntest intermission(105) == \"With a break\"\n\nfn main(title: str, minutes: u32) {\n    let name = text.trim(title);\n    let message = intermission(minutes);\n    print(name, \" (\", minutes, \" min)\");\n    print(message)\n}",
+          "finish": "stop",
+          "prompt_tokens": 213,
+          "completion_tokens": 109
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 175,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 5
+        },
+        {
+          "request": "1487293a50ba2c9f470afbf4dfbb4e9d20c79b803c83a542c6f3ff4c39650d7b",
+          "elapsed_ms": 2517,
+          "text": "fn intermission(minutes: u32) -> str !pure {\n    if minutes > 90 { \"With a break\" } else { \"No break\" }\n}\n\ntest intermission(60) == \"No break\"\ntest intermission(105) == \"With a break\"\n\nfn main(title: str, minutes: u32) {\n    let name = text.trim(title);\n    let message = intermission(minutes);\n    print(name, \" (\", minutes, \" min)\");\n    print(message)\n}",
+          "finish": "stop",
+          "prompt_tokens": 213,
+          "completion_tokens": 109
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 11,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 101,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 5
+        },
+        {
+          "request": "1487293a50ba2c9f470afbf4dfbb4e9d20c79b803c83a542c6f3ff4c39650d7b",
+          "elapsed_ms": 3166,
+          "text": "fn intermission(minutes: u32) -> str !pure {\n    if minutes > 90 { \"With a break\" } else { \"No break\" }\n}\n\ntest intermission(60) == \"No break\"\ntest intermission(105) == \"With a break\"\n\nfn main(title: str, minutes: u32) {\n    let name = text.trim(title);\n    let message = intermission(minutes);\n    print(name, \" (\", minutes, \" min)\");\n    print(message)\n}",
+          "finish": "stop",
+          "prompt_tokens": 213,
+          "completion_tokens": 109
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 3,
+      "turns": [
+        {
+          "request": "11b7acb7062043dcdf00f026a59e1e458b9a4dbd5d90158d3c52c623517f9518",
+          "elapsed_ms": 4194,
+          "text": "timing.blasto",
+          "finish": "stop",
+          "prompt_tokens": 104,
+          "completion_tokens": 5
+        },
+        {
+          "request": "d1a13c78b4ab10bade9745a960e38d4293a5489ed852702c32ccd7cc40f992f4",
+          "elapsed_ms": 100104,
+          "text": "fn silence(parts: u32, pause: u32) -> u32 !pure {\n    if parts == 0 { 0 } else { parts * pause }\n}\n\nfn running_time(parts: u32, seconds: u32, pause: u32) -> u32 !pure {\n    let audio = parts * seconds;\n    audio + silence(parts, pause)\n}\n\ntest silence(0, 3) == 0\ntest silence(4, 0) == 0\ntest running_time(3, 20, 0) == 60\ntest running_time(0, 30, 2) == 0\n\nfn main(parts: u32, seconds: u32, pause: u32) {\n    let total = running_time(parts, seconds, pause);\n    print(\"Silence \", silence(parts, pause), \" s\");\n    print(\"Episode \", total, \" s\")\n}",
+          "finish": "stop",
+          "prompt_tokens": 317,
+          "completion_tokens": 201
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 815,
+          "text": "archive.blasto",
+          "finish": "stop",
+          "prompt_tokens": 256,
+          "completion_tokens": 5
+        },
+        {
+          "request": "3549812306b9f6e523c224da2027a92095bc26e920675667d2be652336f2e2c7",
+          "elapsed_ms": 5066,
+          "text": "fn file_stem(title: str) -> str !pure {\n    let clean = text.lower(text.trim(title));\n    text.replace(clean, \" \", \"-\")\n}\n\nfn audio_file(title: str, preview: bool) -> str !pure {\n    let stem = file_stem(title);\n    let ending = if preview { \"-clip.mp3\" } else { \".mp3\" };\n    text.join([stem, ending])\n}\n\ntest file_stem(\" The River \") == \"the-river\"\ntest audio_file(\"Waves\", true) == \"waves-clip.mp3\"\ntest audio_file(\"Blue Moon\", false) == \"blue-moon.mp3\"\n\nfn main(title: str, preview: bool) {\n    let file = audio_file(title, preview);\n    print(\"Save \", file)\n}",
+          "finish": "stop",
+          "prompt_tokens": 281,
+          "completion_tokens": 165
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 179,
+          "text": "archive.blasto",
+          "finish": "stop",
+          "prompt_tokens": 256,
+          "completion_tokens": 5
+        },
+        {
+          "request": "3549812306b9f6e523c224da2027a92095bc26e920675667d2be652336f2e2c7",
+          "elapsed_ms": 4302,
+          "text": "fn file_stem(title: str) -> str !pure {\n    let clean = text.lower(text.trim(title));\n    text.replace(clean, \" \", \"-\")\n}\n\nfn audio_file(title: str, preview: bool) -> str !pure {\n    let stem = file_stem(title);\n    let ending = if preview { \"-clip.mp3\" } else { \".mp3\" };\n    text.join([stem, ending])\n}\n\ntest file_stem(\" The River \") == \"the-river\"\ntest audio_file(\"Waves\", true) == \"waves-clip.mp3\"\ntest audio_file(\"Blue Moon\", false) == \"blue-moon.mp3\"\n\nfn main(title: str, preview: bool) {\n    let file = audio_file(title, preview);\n    print(\"Save \", file)\n}",
+          "finish": "stop",
+          "prompt_tokens": 281,
+          "completion_tokens": 165
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "5b5fe0e18d69beeb428461f1b6e1eea730e261980eed1e437c51c9ff7e8088ca",
+          "elapsed_ms": 985,
+          "text": "tickets.blasto",
+          "finish": "stop",
+          "prompt_tokens": 170,
+          "completion_tokens": 5
+        },
+        {
+          "request": "25bd083f55a972bd8bf7f7401eedc780eaf1e8fd96e75f965910031ba2226ee2",
+          "elapsed_ms": 8325,
+          "text": "```blasto\nfn single_fare(child: bool) -> u32 !pure {\n    if child { 2 } else { 4 }\n}\n\nfn fare_choice(rides: u32) -> str !pure {\n    let mut kind = \"Singles\";\n    if rides == 0 {\n        kind = \"No ticket\";\n    } else if rides >= 3 {\n        kind = \"Day pass\";\n    }\n    kind\n}\n\ntest single_fare(false) == 4\ntest single_fare(true) == 2\ntest fare_choice(0) == \"No ticket\"\ntest fare_choice(2) == \"Singles\"\ntest fare_choice(3) == \"Day pass\"\n\nfn main(rides: u32, child: bool, credit: u32) {\n    let fare = single_fare(child);\n    let paid_rides = if rides > 3 { 3 } else { rides };\n    let cost = paid_rides * fare;\n    print(fare_choice(rides));\n    print(\"Price $\", cost);\n    if cost > credit {\n        print(\"Add $\", cost - credit)\n    } else {\n        print(\"Remaining credit $\", credit - cost)\n    }\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 394,
+          "completion_tokens": 255
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 2,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 2570,
+          "text": "announcements.blasto",
+          "finish": "stop",
+          "prompt_tokens": 624,
+          "completion_tokens": 6
+        },
+        {
+          "request": "e41c4ae3c00cfeb27f182f94605862b96f80e5e21975a0c79f3fc14993fc9223",
+          "elapsed_ms": 7125,
+          "text": "```blasto\nfn line_name(route: str) -> str !pure {\n    let code = text.upper(text.trim(route));\n    let mut line = \"\";\n    if code == \"G\" || code == \"GREEN\" {\n        line = \"Green\";\n    } else if code == \"R\" || code == \"RED\" {\n        line = \"Red\";\n    } else if code == \"B\" || code == \"BLUE\" {\n        line = \"Blue\";\n    }\n    line\n}\n\ntest line_name(\" b \") == \"Blue\"\ntest line_name(\"Green\") == \"Green\"\ntest line_name(\"X\") == \"\"\n\nfn main(route: str, destination: str, express: bool) {\n    let line = line_name(route);\n    let stop = text.trim(destination);\n    if line == \"\" || stop == \"\" {\n        print(\"Check the route and destination\")\n    } else {\n        print(line, \" line to \", stop);\n        if express {\n            print(\"Express service\")\n        } else {\n            print(\"Stops at every station\")\n        }\n    }\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 363,
+          "completion_tokens": 224
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 7,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 167,
+          "text": "bicycles.blasto",
+          "finish": "stop",
+          "prompt_tokens": 624,
+          "completion_tokens": 7
+        },
+        {
+          "request": "d158f4263d233463c9cb9eaec257034c3a9fef1911d58656f6364568b27e9cfc",
+          "elapsed_ms": 6373,
+          "text": "```blasto\nfn cycle_hooks(cars: u32) -> u32 !pure {\n    let mut hooks = 0;\n    if cars == 1 {\n        hooks = 4;\n    } else if cars >= 2 {\n        hooks = 8;\n    }\n    hooks\n}\n\ntest cycle_hooks(0) == 0\ntest cycle_hooks(1) == 4\ntest cycle_hooks(6) == 8\n\nfn main(cars: u32, booked: u32, waiting: u32) {\n    let capacity = cycle_hooks(cars);\n    let free = if booked < capacity { capacity - booked } else { 0 };\n    let riding = if free < waiting { free } else { waiting };\n    print!(\"Bikes boarding \", riding);\n    print!(\"Bikes waiting \", waiting - riding);\n    if free > riding {\n        print!(\"Unused hooks \", free - riding)\n    }\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 338,
+          "completion_tokens": 198
+        }
+      ]
+    }
+  ]
+}

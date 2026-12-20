@@ -84,9 +84,9 @@ def _verify(command, task, code):
     return run
 
 
-def score(size, skill, selection, answer, finish, command, *, output_only=False, seed=0):
+def score(size, skill, selection, answer, finish, command, *, output_only=False, seed=0, direct=False):
     task = _task(size, skill, seed)
-    located = None if skill == "build" else selection.strip() == task["entry"]
+    located = None if skill == "build" or direct else selection.strip() == task["entry"]
     result = dict(located=located, compiled=None, correct=False, verify_ms=0,
                   native_ms=None, wasi_ms=None)
     if finish != "stop" or located is False:

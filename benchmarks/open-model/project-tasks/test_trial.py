@@ -43,6 +43,11 @@ class Experiment(unittest.TestCase):
             with patch.object(trial.context, "index", side_effect=snapshot):
                 trial.checked(raw, digest, None)
 
+    def test_six_model_archive(self):
+        import archive_report
+        self.assertEqual(archive_report.rebuild(),
+                         (archive_report.FOLDER / "README.md").read_text(encoding="utf8"))
+
     def test_grid_and_cost(self):
         models, config = trial.configuration(dict(ENV, CHOICE="local-six", SIZE="all", MODE="all", SKILL="all"))
         self.assertEqual(set(models), set(trial.infer.MODELS))
