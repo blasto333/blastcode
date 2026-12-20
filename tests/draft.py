@@ -75,7 +75,7 @@ def terminal(folder, env, command, case):
                         assert b"- price + quantity" in output and b"+ price * quantity" in output
                         assert not (folder / "calls").exists()
                         if case == "changed":
-                            (folder / "hidden").write_text("test total(1, 1) == 1")
+                            (folder / "hidden").write_text("test(total(1, 1) === 1);")
                         os.write(master, b"\n" if case == "cancel" else (REPO + "\n").encode())
                 assert (child.wait(timeout=5) == 0) == (case == "ok"), output
             finally:
@@ -107,7 +107,7 @@ else:
     subprocess.check_call([cli, "connect", "ai", "ollama", "fixture"], cwd=folder, env=env)
     command = [cli, "fix", FILE, "--hidden-tests", "hidden", "--configured", "--auto-pr", REPO]
     calls = folder / "calls"
-    (folder / "hidden").write_text("test total(77, 13) == 1001")
+    (folder / "hidden").write_text("test(total(77, 13) === 1001);")
 
     def attempt(case, expected, **variables):
         calls.unlink(missing_ok=True)
@@ -156,7 +156,7 @@ def check_cart_rule(cli, folder, env, git, original):
     # but charges $1 for an empty cart when the price is zero.
     shortcut = "price * quantity + (price + 1) % 3"
     command = [cli, "fix", FILE, "--reply", "reply", "--hidden-tests", "hidden"]
-    (folder / "hidden").write_text("test total(5, 4) == 20\ntest total(77, 13) == 1001\n")
+    (folder / "hidden").write_text("test(total(5, 4) === 20);\ntest(total(77, 13) === 1001);\n")
     calls = folder / "calls"
     calls.unlink(missing_ok=True)
 
@@ -170,7 +170,7 @@ def check_cart_rule(cli, folder, env, git, original):
     assert baseline["status"] == "verified" and baseline["hidden_tests"] == 2 and baseline["tests"] == 3
     assert not baseline["applied"] and not baseline["model_called"]
 
-    guarded = original + b"\ntest for price in 0..16 { total(price, 0) == 0 }\n"
+    guarded = original + b"\ntest.each(0, 16, price => total(price, 0) === 0);\n"
     (folder / FILE).write_bytes(guarded)
     git("add", FILE)
     git("-c", "user.email=fixture@example.invalid", "-c", "user.name=Fixture", "commit", "-qm", "cart rule")
@@ -228,8 +228,8 @@ def run(cli, folder):
     for case, expected in cases.items():
         calls.unlink(missing_ok=True)
         (folder / "mock.json").write_text(json.dumps(dict(state, case=case)))
-        extra = {"repeat": "test total(05,3) == 15", "regression": "test total(77, 13) == 999"}
-        (folder / "hidden").write_text(extra.get(case, "test total(77, 13) == 1001"))
+        extra = {"repeat": "test(total(05,3) === 15);", "regression": "test(total(77, 13) === 999);"}
+        (folder / "hidden").write_text(extra.get(case, "test(total(77, 13) === 1001);"))
         if case == "staged":
             (folder / FILE).write_bytes(original + b"\n")
             git("add", FILE)
