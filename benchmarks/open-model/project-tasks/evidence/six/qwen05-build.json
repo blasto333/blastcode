@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen05",
+  "model": "qwen05",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 4134,
+          "text": "```blasto\nfn main(town: str, wind: u32, rain: u32) {\n    let clean = wind.trim(s);\n    if clean >= 40 {\n        print(town, \"Stay inside\");\n    } else if rain >= 60 {\n        print(town, \"Go walking\");\n    } else {\n        print(town, \"Pack a coat\");\n    }\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 477,
+          "completion_tokens": 87
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "a38ac914282b824d2fbaba5cd8c92a755ce46e3d299a59264f9079fe8ecadd72",
+          "elapsed_ms": 2844,
+          "text": "```blasto\nfn main(name: str, reading: u32, writing: u32, speaking: u32, attended: u32) {\n    let clean = name.trim();\n    let mean = (reading + writing + speaking) / 3;\n    let lowest = reading.min(writing).min(speaking);\n    let group = attended;\n\n    print(clean, \"Mean \", mean, \"Lowest \", lowest, \"Group \", group);\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 536,
+          "completion_tokens": 100
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "035c27d5c1730cc7d4dd7a75b9d1c757afdf944da7de49cf047cf83dc634c4a7",
+          "elapsed_ms": 35514,
+          "text": "```blasto\nfn main(cards: u32, mugs: u32, bags: u32, member: bool) {\n    let mut total_cards = cards;\n    let mut total_mugs = mugs;\n    let mut total_bags = bags;\n    let mut total_missing = 0;\n    let mut total_cost = 0;\n\n    if member {\n        total_cards -= 3;\n        total_mugs -= 6;\n        total_bags -= 9;\n    }\n\n    let mut cards_list = vec![total_cards, total_mugs, total_bags];\n    let mut mugs_list = vec![total_cards, total_mugs, total_bags];\n    let mut bags_list = vec![total_cards, total_mugs, total_bags];\n\n    let mut cards_list = cards_list.sort_unstable();\n    let mut mugs_list = mugs_list.sort_unstable();\n    let mut bags_list = bags_list.sort_unstable();\n\n    let mut cards_list = cards_list.iter().take(8).collect();\n    let mut mugs_list = mugs_list.iter().take(8).collect();\n    let mut bags_list = bags_list.iter().take(8).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags_list.iter().map(|&count| count.to_string()).collect();\n\n    let mut cards_list = cards_list.iter().map(|&count| count.to_string()).collect();\n    let mut mugs_list = mugs_list.iter().map(|&count| count.to_string()).collect();\n    let mut bags_list = bags",
+          "finish": "length",
+          "prompt_tokens": 655,
+          "completion_tokens": 1536
+        }
+      ]
+    }
+  ]
+}

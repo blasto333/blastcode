@@ -1,0 +1,33 @@
+/// A day pass costs the price of three single rides.
+function single_fare(child: boolean): u32 {
+    return child ? 2 : 4;
+}
+
+function fare_choice(rides: u32): string {
+    let kind = "Singles";
+    if (rides === 0) {
+        kind = "No ticket";
+    } else if (rides >= 3) {
+        kind = "Day pass";
+    }
+    return kind;
+}
+
+test(single_fare(false) === 4);
+test(single_fare(true) === 2);
+test(fare_choice(0) === "No ticket");
+test(fare_choice(2) === "Singles");
+test(fare_choice(3) === "Day pass");
+
+function main(rides: u32, child: boolean, credit: u32): void {
+    const fare = single_fare(child);
+    const paid_rides = rides > 3 ? 3 : rides;
+    const cost = paid_rides * fare;
+    console.log(fare_choice(rides));
+    console.log(`Price $${cost}`);
+    if (cost > credit) {
+        console.log(`Add $${cost - credit}`);
+    } else {
+        console.log(`Remaining credit $${credit - cost}`);
+    }
+}

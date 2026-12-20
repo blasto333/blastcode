@@ -1,0 +1,18 @@
+function has_title(title: string): boolean {
+    return title.trim() !== "";
+}
+
+function ready(title: string, transcript: boolean, approved: boolean): boolean {
+    return has_title(title) && transcript && approved;
+}
+
+test(has_title("  ") === false);
+test(ready("The River", true, true) === true);
+test(ready("The River", false, true) === false);
+test(ready("The River", true, false) === false);
+
+function main(title: string, transcript: boolean, approved: boolean): void {
+    const publish = ready(title, transcript, approved);
+    console.log("Podcast release");
+    console.log(publish ? "Ready" : "Hold");
+}

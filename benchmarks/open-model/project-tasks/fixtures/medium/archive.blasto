@@ -1,0 +1,19 @@
+function file_stem(title: string): string {
+    const clean = title.trim().toLowerCase();
+    return clean.replaceAll(" ", "-");
+}
+
+function audio_file(title: string, preview: boolean): string {
+    const stem = file_stem(title);
+    const ending = preview ? "-clip.mp3" : ".mp3";
+    return stem + ending;
+}
+
+test(file_stem(" The River ") === "the-river");
+test(audio_file("Waves", true) === "waves-clip.mp3");
+test(audio_file("Blue Moon", false) === "blue-moon.mp3");
+
+function main(title: string, preview: boolean): void {
+    const file = audio_file(title, preview);
+    console.log(`Save ${file}`);
+}

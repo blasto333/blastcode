@@ -157,6 +157,8 @@ Start with the plain model. In [a small experiment](https://github.com/blasto333
 
 ## Ask what a program prints
 
+Can your assistant find the right file first? Try the [project benchmark](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/project-tasks). One project has 12 files. Compare filenames, a saved map for an assistant without a terminal and a fresh map made by the CLI. Choose `direct` to check the prediction with the right file already open.
+
 Will a group of four get in when only three seats are left? Prepare the question for your coding assistant, then check the answer by running the [ticket desk](https://github.com/blasto333/blasto/blob/main/examples/gate.blasto).
 
 ```sh

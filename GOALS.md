@@ -32,6 +32,8 @@ A coding assistant should recognize familiar names, get a short [language guide]
 
 In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.
 
+Can a model find a bug in a folder of files, predict what happens and fix just the broken function? [Test it with and without a project map](benchmarks/open-model/project-tasks/). Check the time and cost alongside the result.
+
 [Practice programs](benchmarks/open-model/training-v2/) need checked answers. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
 
 ## What happens when AI gets it wrong?

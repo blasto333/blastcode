@@ -1,0 +1,30 @@
+/// The station cart gives a dollar off each coffee and bun pair.
+function pairs(coffees: u32, buns: u32): u32 {
+    return coffees < buns ? coffees : buns;
+}
+
+test(pairs(2, 5) === 2);
+test(pairs(3, 1) === 1);
+test(pairs(2, 0) === 0);
+
+function cart_price(coffees: u32, buns: u32): u32 {
+    const regular = coffees * 3 + buns * 2;
+    return regular - pairs(coffees, buns);
+}
+
+test(cart_price(1, 1) === 4);
+test(cart_price(2, 3) === 10);
+test(cart_price(0, 1) === 2);
+
+function main(coffees: u32, buns: u32): void {
+    if (coffees > 12 || buns > 12) {
+        console.log("Place a group order at the counter");
+    } else {
+        const deals = pairs(coffees, buns);
+        if (deals > 0) {
+            console.log(`Pairs ${deals}`);
+            console.log(`Saved $${deals}`);
+        }
+        console.log(`Total $${cart_price(coffees, buns)}`);
+    }
+}

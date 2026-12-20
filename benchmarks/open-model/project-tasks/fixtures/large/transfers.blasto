@@ -1,0 +1,95 @@
+/// The station has platforms 1 to 12.
+function valid_platform(number: u32): boolean {
+    return number >= 1 && number <= 12;
+}
+
+test(valid_platform(0) === false);
+test(valid_platform(1) === true);
+test(valid_platform(12) === true);
+test(valid_platform(13) === false);
+
+/// Count the gaps along the concourse in either direction.
+function platform_gaps(arrival: u32, departure: u32): u32 {
+    if (arrival > departure) {
+        return arrival - departure;
+    } else {
+        return departure - arrival;
+    }
+}
+
+test(platform_gaps(1, 4) === 3);
+test(platform_gaps(9, 7) === 2);
+test(platform_gaps(5, 5) === 0);
+
+/// Give the passenger a direction to follow on the platform signs.
+function directions(arrival: u32, departure: u32): string {
+    let sign = "Stay here";
+    if (departure > arrival) {
+        sign = "Higher numbers";
+    } else if (departure < arrival) {
+        sign = "Lower numbers";
+    }
+    return sign;
+}
+
+test(directions(1, 3) === "Higher numbers");
+test(directions(10, 6) === "Lower numbers");
+test(directions(4, 4) === "Stay here");
+
+/// Time spent getting from one platform to the other.
+function crossing_minutes(gaps: u32): u32 {
+    return gaps * 2;
+}
+
+/// Allow extra time to lift a suitcase onto the train.
+function boarding_minutes(suitcase: boolean): u32 {
+    return suitcase ? 3 : 1;
+}
+
+test(boarding_minutes(true) === 3);
+test(boarding_minutes(false) === 1);
+
+/// The sign shows the size of the time difference without a minus sign.
+function time_margin(wait: u32, needed: u32): u32 {
+    return wait > needed ? wait - needed : needed - wait;
+}
+
+test(time_margin(8, 5) === 3);
+test(time_margin(2, 6) === 4);
+
+function timing_label(wait: u32, needed: u32): string {
+    let label = "Just enough time";
+    if (wait > needed) {
+        label = "Spare";
+    } else if (wait < needed) {
+        label = "Short";
+    }
+    return label;
+}
+
+test(timing_label(8, 8) === "Just enough time");
+test(timing_label(2, 6) === "Short");
+
+/// The wait is the number of minutes between the two trains.
+function main(arrival: u32, departure: u32, wait: u32, suitcase: boolean): void {
+    if (!valid_platform(arrival) || !valid_platform(departure)) {
+        console.log("Check the platform");
+    } else {
+        const gaps = platform_gaps(arrival, departure);
+        const walk = crossing_minutes(gaps);
+        const boarding = boarding_minutes(suitcase);
+        const needed = walk + boarding;
+
+        console.log(`Platform ${arrival} to ${departure}`);
+        console.log(directions(arrival, departure));
+        console.log(`Allow ${needed} min`);
+
+        const margin = time_margin(wait, needed);
+        const label = timing_label(wait, needed);
+        if (margin === 0) {
+            console.log(label);
+        } else {
+            console.log(`${label} ${margin} min`);
+        }
+    }
+}

@@ -1,0 +1,237 @@
+{
+  "checksum": "760010425aea52a4",
+  "files": 4,
+  "generated_by": "blasto map --save",
+  "matches": [
+    {
+      "file": "archive.blasto",
+      "kind": "function",
+      "line": 1,
+      "name": "file_stem",
+      "related": {
+        "callers": [
+          "audio_file",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          12,
+          13,
+          14
+        ]
+      },
+      "signature": "function file_stem(title: string): string"
+    },
+    {
+      "file": "archive.blasto",
+      "kind": "function",
+      "line": 6,
+      "name": "audio_file",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "file_stem"
+        ],
+        "routes": [],
+        "tests": [
+          13,
+          14
+        ]
+      },
+      "signature": "function audio_file(title: string, preview: boolean): string"
+    },
+    {
+      "file": "archive.blasto",
+      "kind": "function",
+      "line": 16,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "audio_file"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(title: string, preview: boolean): void"
+    },
+    {
+      "file": "main.blasto",
+      "kind": "function",
+      "line": 1,
+      "name": "has_title",
+      "related": {
+        "callers": [
+          "ready",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "signature": "function has_title(title: string): boolean"
+    },
+    {
+      "file": "main.blasto",
+      "kind": "function",
+      "line": 5,
+      "name": "ready",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "has_title"
+        ],
+        "routes": [],
+        "tests": [
+          10,
+          11,
+          12
+        ]
+      },
+      "signature": "function ready(title: string, transcript: boolean, approved: boolean): boolean"
+    },
+    {
+      "file": "main.blasto",
+      "kind": "function",
+      "line": 14,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "ready"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(title: string, transcript: boolean, approved: boolean): void"
+    },
+    {
+      "file": "sponsors.blasto",
+      "kind": "function",
+      "line": 1,
+      "name": "remaining",
+      "related": {
+        "callers": [
+          "campaign_status",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "signature": "function remaining(promised: u32, aired: u32): u32"
+    },
+    {
+      "file": "sponsors.blasto",
+      "kind": "function",
+      "line": 5,
+      "name": "campaign_status",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "remaining"
+        ],
+        "routes": [],
+        "tests": [
+          12,
+          13
+        ]
+      },
+      "signature": "function campaign_status(promised: u32, aired: u32): string"
+    },
+    {
+      "file": "sponsors.blasto",
+      "kind": "function",
+      "line": 15,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "campaign_status",
+          "remaining"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(sponsor: string, promised: u32, aired: u32): void"
+    },
+    {
+      "file": "timing.blasto",
+      "kind": "function",
+      "line": 1,
+      "name": "silence",
+      "related": {
+        "callers": [
+          "running_time",
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "signature": "function silence(parts: u32, pause: u32): u32"
+    },
+    {
+      "file": "timing.blasto",
+      "kind": "function",
+      "line": 5,
+      "name": "running_time",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [
+          "silence"
+        ],
+        "routes": [],
+        "tests": [
+          12,
+          13
+        ]
+      },
+      "signature": "function running_time(parts: u32, seconds: u32, pause: u32): u32"
+    },
+    {
+      "file": "timing.blasto",
+      "kind": "function",
+      "line": 15,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "running_time",
+          "silence"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(parts: u32, seconds: u32, pause: u32): void"
+    }
+  ],
+  "ok": true,
+  "revision": "4db877acf2354886",
+  "schema": "blasto.map.v1",
+  "skipped": []
+}

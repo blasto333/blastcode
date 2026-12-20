@@ -1,0 +1,4 @@
+# Saved map checksums and evidence hashes cover the original bytes.
+*.blasto text eol=lf
+*.json text eol=lf
+SHA256SUMS text eol=lf

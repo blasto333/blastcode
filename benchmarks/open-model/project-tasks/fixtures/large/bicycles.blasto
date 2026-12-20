@@ -1,0 +1,25 @@
+/// The first and last cars have four cycle hooks apiece.
+function cycle_hooks(cars: u32): u32 {
+    let hooks = 0;
+    if (cars === 1) {
+        hooks = 4;
+    } else if (cars >= 2) {
+        hooks = 8;
+    }
+    return hooks;
+}
+
+test(cycle_hooks(0) === 0);
+test(cycle_hooks(1) === 4);
+test(cycle_hooks(6) === 8);
+
+function main(cars: u32, booked: u32, waiting: u32): void {
+    const capacity = cycle_hooks(cars);
+    const free = booked < capacity ? capacity - booked : 0;
+    const riding = free < waiting ? free : waiting;
+    console.log(`Bikes boarding ${riding}`);
+    console.log(`Bikes waiting ${waiting - riding}`);
+    if (free > riding) {
+        console.log(`Unused hooks ${free - riding}`);
+    }
+}

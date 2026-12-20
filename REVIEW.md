@@ -31,6 +31,14 @@ In a follow-up with the same six models, showing one separate failing example he
 
 The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
 
+### Can an assistant find the right file and fix it?
+
+[Three project recipes](benchmarks/open-model/project-tasks/) use 1, 4 and 12 files. The current projects and build references use TypeScript-style Blasto, the current four-example guide and regenerated maps. A repair must keep the signature and supply one return expression. The scorer preserves the original function header, tests and surrounding source. Schema 2 keeps new collections separate from the earlier study.
+
+Owner-only workflows collect and score separately. Use `direct` to skip lookup. The report distinguishes mentioning a filename from selecting it. Weekly checks replay trusted references without a model. The fixed suite has 50 build and 47 repair cases. Each seed adds eight cases to each of six tasks. Reuse the seed for a fair comparison. Docker execution in Actions needs confirmation after merge. The [quiet decision review](BRAINSTORM.md#quiet-checks-for-decisions-a-test-might-miss) remains an idea.
+
+All 17 original programs, three read outputs, three build references and three intended fixes passed the isolated controls on Linux and WASI. Each original bug failed an independent case. Seed 0 covered 97 build and repair cases and seed 42 covered 145. Saved and live map listings matched. The 60 project tests include a fix for valid single-quoted messages that previously failed the repair scorer. The 35 compact tests, three workflow lint checks and 55 documented programs passed before integration. The updated guide rendered at phone and desktop widths. We made no model calls for this port. New model results are still needed.
+
 ### Earlier development notes
 
 The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
@@ -40,6 +48,10 @@ The sections below record previous decisions and measurements at the time of eac
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.
 
 The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model requests from execution. A fresh owner dispatch must select paid providers explicitly. Review answers and suggested copies by digest. Local checks covered a live Qwen request pair, the scoring path in a network-disabled Docker container and offline mock responses from GPT, Claude and Gemini. The hosted services and GitHub-hosted dispatch still need a live check. Keep provider keys in the protected environment only.
+
+## Earlier project benchmark results
+
+With the earlier syntax, the first local Qwen 1.5B trial found 7 of 9 files for reading but got no exact outputs, even with simpler instructions. It located 4 of 9 files for repair and returned no usable edits. Its weather program failed compilation. The [saved answers](benchmarks/open-model/project-tasks/evidence/) preserve failures and a separate accidental repeat. The [six-model trial](benchmarks/open-model/project-tasks/#six-model-results) records 126 attempts and a separate 18 with the right file supplied. No attempt passed end to end. The models selected the right file 13/54 times for reading and 15/54 for repair. One of 15 complete build submissions compiled and missed the wind rule. Three more replies were unfinished. Repeated tasks and shared CPU time limit interpretation. The offline audit uses frozen inputs to check the original requests and rebuild the report without executing model replies. Keep the projects and results out of training.
 
 ## Check the compiled cart on Linux
 

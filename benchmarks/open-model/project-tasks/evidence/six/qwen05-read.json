@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "read",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen05",
+  "model": "qwen05",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "5e540b6eeb83649df580a259f15fd7af7b1ff327bd97475f63288b8a000468e5",
+          "elapsed_ms": 282,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 76,
+          "completion_tokens": 5
+        },
+        {
+          "request": "f7c01c6337bc2dedf82f1d806a022665ed256bf508eb195bed0135e5044213e2",
+          "elapsed_ms": 513,
+          "text": "No break (90 min)",
+          "finish": "stop",
+          "prompt_tokens": 152,
+          "completion_tokens": 8
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "28d1293eb330e91a6ca059281ed910398059ff7c80db85025a4c20979bcd0b2f",
+          "elapsed_ms": 125,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 5
+        },
+        {
+          "request": "f7c01c6337bc2dedf82f1d806a022665ed256bf508eb195bed0135e5044213e2",
+          "elapsed_ms": 118,
+          "text": "No break (90 min)",
+          "finish": "stop",
+          "prompt_tokens": 152,
+          "completion_tokens": 8
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 9,
+      "turns": [
+        {
+          "request": "28d1293eb330e91a6ca059281ed910398059ff7c80db85025a4c20979bcd0b2f",
+          "elapsed_ms": 78,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 5
+        },
+        {
+          "request": "f7c01c6337bc2dedf82f1d806a022665ed256bf508eb195bed0135e5044213e2",
+          "elapsed_ms": 135,
+          "text": "No break (90 min)",
+          "finish": "stop",
+          "prompt_tokens": 152,
+          "completion_tokens": 8
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 1,
+      "turns": [
+        {
+          "request": "1271a457ed070b4c503fd4d4380570048c207aa26102f34b21c7cd14a0750e5b",
+          "elapsed_ms": 767,
+          "text": "timing.blasto",
+          "finish": "stop",
+          "prompt_tokens": 94,
+          "completion_tokens": 5
+        },
+        {
+          "request": "2cd97a7274971209a22cbe108f5f5365e41cb9e065a61e6b118bf3d3744e0b68",
+          "elapsed_ms": 838,
+          "text": "Silence 0 s Episode 60 s",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 11
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "8505d6191d31bbfe06caff037e553d906856431a8887db815c19f2f34f391ffa",
+          "elapsed_ms": 537,
+          "text": "timing.blasto",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 5
+        },
+        {
+          "request": "2cd97a7274971209a22cbe108f5f5365e41cb9e065a61e6b118bf3d3744e0b68",
+          "elapsed_ms": 170,
+          "text": "Silence 0 s Episode 60 s",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 11
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 11,
+      "turns": [
+        {
+          "request": "8505d6191d31bbfe06caff037e553d906856431a8887db815c19f2f34f391ffa",
+          "elapsed_ms": 88,
+          "text": "timing.blasto",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 5
+        },
+        {
+          "request": "2cd97a7274971209a22cbe108f5f5365e41cb9e065a61e6b118bf3d3744e0b68",
+          "elapsed_ms": 638,
+          "text": "Silence 0 s Episode 60 s",
+          "finish": "stop",
+          "prompt_tokens": 246,
+          "completion_tokens": 11
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "files",
+      "reading": "output",
+      "context_ms": 2,
+      "turns": [
+        {
+          "request": "e91d784fd18d995f6aa2c6bddcc3bd02e044c4bf83a246c432c21f5c3de53ee8",
+          "elapsed_ms": 472,
+          "text": "bicycles.blasto",
+          "finish": "stop",
+          "prompt_tokens": 155,
+          "completion_tokens": 7
+        },
+        {
+          "request": "f00438d1995cf07a565d1b207dc00fd11aac43d2c77a78528437026e42899b61",
+          "elapsed_ms": 844,
+          "text": "Bikes boarding 5\nBikes waiting 5\nUnused hooks 5",
+          "finish": "stop",
+          "prompt_tokens": 254,
+          "completion_tokens": 17
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "saved",
+      "reading": "output",
+      "context_ms": 4,
+      "turns": [
+        {
+          "request": "1c62044abfd626d2551a739510e110e3d2bef0fab91461291a8e9d8382d3f7ab",
+          "elapsed_ms": 1811,
+          "text": "bicycles.blasto",
+          "finish": "stop",
+          "prompt_tokens": 609,
+          "completion_tokens": 7
+        },
+        {
+          "request": "f00438d1995cf07a565d1b207dc00fd11aac43d2c77a78528437026e42899b61",
+          "elapsed_ms": 285,
+          "text": "Bikes boarding 5\nBikes waiting 5\nUnused hooks 5",
+          "finish": "stop",
+          "prompt_tokens": 254,
+          "completion_tokens": 17
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "read",
+      "mode": "cli",
+      "reading": "output",
+      "context_ms": 13,
+      "turns": [
+        {
+          "request": "1c62044abfd626d2551a739510e110e3d2bef0fab91461291a8e9d8382d3f7ab",
+          "elapsed_ms": 129,
+          "text": "bicycles.blasto",
+          "finish": "stop",
+          "prompt_tokens": 609,
+          "completion_tokens": 7
+        },
+        {
+          "request": "f00438d1995cf07a565d1b207dc00fd11aac43d2c77a78528437026e42899b61",
+          "elapsed_ms": 314,
+          "text": "Bikes boarding 5\nBikes waiting 5\nUnused hooks 5",
+          "finish": "stop",
+          "prompt_tokens": 254,
+          "completion_tokens": 17
+        }
+      ]
+    }
+  ]
+}
