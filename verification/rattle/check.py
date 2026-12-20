@@ -15,7 +15,8 @@ PRICES = [*range(17), 65_535, 2_147_483_648, 4_294_967_295]
 THEOREMS = ("same_product", "empty_cart", "one_item", "empty_fits", "one_fits",
             "product_fits", "product_overflows", "split_product", "lower_fits",
             "upper_fits", "branch_agrees", "unsigned_base", "price_in_range",
-            "safe_prices", "higher_prices", "guard_agrees", "u32_rule")
+            "safe_prices", "higher_prices", "guard_agrees", "u32_rule",
+            "wide_exact", "wide_u32_rule")
 # Only a single expression using both u32 parameters in declaration order.
 # The two recognizers bind their own operand names. Only the Blasto side requires a return statement.
 IDENT = r"[A-Za-z_][A-Za-z_0-9]*"
@@ -111,6 +112,7 @@ from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-
 from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
 from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
 from std.Nat use two, ◌^◌, pred, suc-pred-eq_of_pos, one-le-pow, max, div-le_self, div-one, le-pred_of_lt
+from std.Nat use le_of_lt, lt_of_lt_of_le, pow-add
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price {source} quantity
@@ -253,6 +255,26 @@ u32_rule price quantity hp =
       (sym (unsigned_base 32))
     ∙ branch_agrees price quantity (unsigned_max 32)
     ∙ sym (guard_agrees 32 price quantity (le-pred_of_lt hp))
+
+-- Keep exactly twice the input width before testing the high part.
+abbrev pub wide : ℕ → ℕ → ℕ → ℕ
+wide bits price quantity = lowered price quantity % (two ^ (bits + bits))
+
+pub wide_exact : (bits price quantity : ℕ) → price < two ^ bits → quantity < two ^ bits →
+    wide bits price quantity ≡ lowered price quantity
+wide_exact bits price quantity hp hq =
+    mod-eq_of_lt (lt_of_lt_of_le
+      (lt_of_le_of_lt (mul-le-mul_left price (le_of_lt hq))
+        (mul-lt-mul_of_pos_right hp (one-le-pow bits two (zero-lt-suc one))))
+      (le_of_eq (sym (pow-add two bits bits))))
+
+pub wide_u32_rule : (price quantity : ℕ) → price < two ^ 32 → quantity < two ^ 32 →
+    branch (wide 32 price quantity / (two ^ 32)) (wide 32 price quantity % (two ^ 32))
+      ≡ guarded 32 price quantity
+wide_u32_rule price quantity hp hq =
+    ap (λ (n : ℕ). branch (n / (two ^ 32)) (n % (two ^ 32)))
+      (wide_exact 32 price quantity hp hq)
+    ∙ u32_rule price quantity hp
 """
 
 
@@ -293,6 +315,12 @@ def safe_price(bits, quantity):
 
 
 def check_products(command):
+    def overflow(price, quantity):
+        bad = subprocess.run([*command, str(price), str(quantity)], capture_output=True, timeout=30)
+        require(bad.returncode > 0 and bad.stdout == b""
+                and b"attempt to multiply with overflow" in bad.stderr,
+                f"Expected checked overflow at price {price}, quantity {quantity}.")
+
     # Each pair straddles the largest fitting product for this quantity.
     limit = (1 << 32) - 1
     for q in (0, 1, 2, 3, 65_535, 65_536, limit):
@@ -301,10 +329,9 @@ def check_products(command):
         require((good.returncode, good.stdout, good.stderr) == (0, f"{price * q}\n".encode(), b""),
                 f"Wrong product at price {price}, quantity {q}.")
         if price < limit:
-            bad = subprocess.run([*command, str(price + 1), str(q)], capture_output=True, timeout=30)
-            require(bad.returncode > 0 and bad.stdout == b""
-                    and b"attempt to multiply with overflow" in bad.stderr,
-                    f"Expected checked overflow at price {price + 1}, quantity {q}.")
+            overflow(price + 1, q)
+    # The full product needs all 64 bits. Keeping only the low 32 would print 1.
+    overflow(limit, limit)
     for args, error in [
         (["4294967296", "0"], b"expected argument price: u32\n"),
         (["1", "-1"], b"expected argument quantity: u32\n"),
@@ -379,7 +406,7 @@ def check_program(cli, work):
         require((result.returncode, result.stdout, result.stderr) == (0, b"0\n", b""),
                 "The original empty cart must print exactly 0 and a newline.")
         check_products(check_release(cli, work, dynamic, target, inspected))
-        print("Runtime arguments passed 7 products, 5 overflows and 3 invalid inputs.")
+        print("Runtime arguments passed 7 products, 6 overflows and 3 invalid inputs.")
         check_boundary(cli, work, source, target)
         print(f"{target[-1] if target else 'native'} passed {count} calls to total "
               "with the expected demo output and both release overflow checks.")
@@ -410,6 +437,7 @@ def negative_models(model, wrong_lowering):
          ("price_in_range", "safe_prices", "higher_prices")),
         ("zero-divisor", change(boundary, "unsigned_max bits / quantity"),
          ("price_in_range", "higher_prices")),
+        ("narrow-product", change("two ^ (bits + bits)", "two ^ bits"), ("wide_exact",)),
     ]
 
 
