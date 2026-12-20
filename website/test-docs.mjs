@@ -151,9 +151,6 @@ try {
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
   assert.ok(rendered.includes("github.com/blasto333/blasto/blob/main/website/home.blasto"));
   assert.deepEqual(JSON.parse(blasto("test", home, "--json")).ok, true);
-  for (const text of ["Blasto vs. Rattle", "https://github.com/anthropics/rattle#overview"]) {
-    assert.ok(rendered.includes(text) && read("README.md").includes(text));
-  }
   const readme = read("README.md");
   const film = rendered.match(/<figure [^>]*id="film"[\s\S]*?<\/figure>/)[0];
   assert.ok(film.includes('src="/blasto.mp4"') && film.includes('poster="/blasto-film.jpg"'));
@@ -216,28 +213,18 @@ try {
       ["ai/define.mjs", "ai/room-context.json", notes], { ...options, cwd: root }));
     assert.equal(candidate.examples[0].rule, "After 5 arrivals, show " + label + ".");
   }
-  assert.ok(readme.includes('href="#blasto-vs-rattle"') && readme.includes("## Blasto vs. Rattle"));
-  assert.ok(rendered.includes('href="#rattle"') && rendered.includes('id="rattle"'));
-  const comparison = rendered.match(/<section [^>]*id="rattle"[\s\S]*?<\/section>/)[0];
-  const comparisonRows = readme.split("## Blasto vs. Rattle\n")[1].split("\n## ")[0].split("\n")
-    .filter(line => line.startsWith("| ")).slice(2);
-  assert.equal(comparisonRows.length, 4);
-  for (const row of comparisonRows) {
-    const [topic, rattle, blasto] = row.split("|").slice(1, -1).map(cell => cell.trim());
-    const start = comparison.indexOf('<th scope="row">' + topic + '</th>');
-    assert.ok(start >= 0, topic);
-    const answers = comparison.slice(start, comparison.indexOf("</tr>", start));
-    assert.ok(answers.indexOf(rattle) >= 0 && answers.indexOf(blasto) > answers.indexOf(rattle), topic);
+  // Every local link on the homepage should still lead to an existing section.
+  for (const [, anchor] of rendered.matchAll(/<a [^>]*href="#([^"]+)"/g)) {
+    assert.ok(rendered.includes('id="' + anchor + '"'), "Missing homepage anchor " + anchor);
   }
+  assert.ok(readme.includes('href="GOALS.md"') && readme.includes('href="#get-blasto"'));
+  assert.ok(readme.includes("## Get Blasto"));
   assert.ok(rendered.includes('href="https://github.com/blasto333/blasto/blob/main/GOALS.md"'));
   assert.ok(full.includes("GOALS.md#one-codebase-optimized-for-each-target"));
   for (const section of ["test-a-rule-across-several-prices", "keep-a-rule-during-a-fix", "check-the-cart-with-rattle"]) {
-    assert.ok(rendered.includes('href="/docs/#' + section + '"'));
     assert.ok(full.toLowerCase().replaceAll(" ", "-").includes("##-" + section + "\n"));
   }
-  for (const page of [rendered, readme, full]) {
-    assert.ok(page.includes("https://github.com/blasto333/blasto/actions/workflows/rattle.yml"));
-  }
+  assert.ok(full.includes("https://github.com/blasto333/blasto/actions/workflows/rattle.yml"));
   assert.ok(full.includes("### Put a price in a table"));
   assert.ok(rendered.includes('href="/cloudflare/"'));
   // Keep the same links, order and GitHub button on every page with a main menu.

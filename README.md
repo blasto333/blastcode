@@ -5,8 +5,7 @@
   <a href="#get-blasto">Install Blasto</a> ·
   <a href="https://blasto.dev/docs/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
-  <a href="GOALS.md">Our vision</a> ·
-  <a href="#blasto-vs-rattle">Blasto vs. Rattle</a>
+  <a href="GOALS.md">Our vision</a>
 </p>
 
 ## Software that grows with you
@@ -41,28 +40,6 @@ Write TypeScript-style code. Blasto checks it and compiles it through safe Rust 
 **We use it here.** Read [the first spec for blasto.dev](website/spec/). It covers what the cart should charge and which requests the greeting service should accept. [Explore the whole website](website/) or [see how the three projects fit together](GOALS.md#how-the-three-projects-fit-together).
 
 **Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
-
-## Blasto vs. Rattle
-
-**Rattle helps you prove code is correct.**<br>
-**Blasto helps you find a bug, test an AI fix and decide whether to ship it.**
-
-| | [Anthropic’s Rattle](https://github.com/anthropics/rattle#overview) | [Blasto](https://blasto.dev/#rattle) |
-| --- | --- | --- |
-| Best fit today | Research into high-performance systems software | Small apps and tools with AI-assisted bug fixes |
-| What AI does | Can help write mathematical proofs | Suggests a fix that Blasto tests on a copy |
-| What a pass means | A proven rule holds under its stated assumptions | The fix passed the tests you ran. Other inputs may still fail. |
-| Where it runs | Its verified compiler targets x86-64 Linux | Native apps on Linux, macOS and Windows, plus WebAssembly |
-
-**An empty cart should always cost $0.** Rattle inspired us to put rules like this right next to the code. In [Blasto 0.5.0](docs/language/syntax.md#test-a-rule-across-several-prices), one line checks every whole-dollar price from $0 through $15. If any price fails, Blasto blocks the fix before it opens a draft PR.
-
-```text
-test.each(0, 16, price => total(price, 0) === 0);
-```
-
-[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly and [inspect the Linux instructions](verification/rattle/README.md#check-the-linux-instructions) that catch a total too large for a 32-bit number. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
-
-[Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
 ## Get Blasto
 

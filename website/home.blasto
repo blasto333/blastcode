@@ -15,7 +15,6 @@ function main(): void {
     console.log(projects());
     console.log(examples());
     console.log(repair());
-    console.log(compare_rattle());
     console.log(hosted_models());
     console.log(server());
     console.log(install(github, cargo, npm, homebrew, docker));
@@ -106,7 +105,6 @@ function hero(): string {
           <a class="button primary" href="#examples">Try in browser <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#install">Install Blasto</a>
         </div>
-        <a class="textlink compare-link" href="#rattle">Blasto vs. Rattle <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="film" id="film">
         <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="The Blasto vision" aria-describedby="film-description">
@@ -374,40 +372,6 @@ function repair(): string {
         <p>After <a href="/docs/#try-it-without-installing-a-model">setup</a>, this command checks a saved suggestion offline. Add <code>--apply</code> to back up your file and save the fix only after all checks pass.</p>
       </div>
     </section>`;
-}
-
-function compare_rattle(): string {
-    return [
-        `    <section class="wrap comparison" id="rattle" aria-labelledby="rattle-title">
-      <h2 id="rattle-title">Blasto vs. Rattle</h2>
-      <p class="comparison-lead">Rattle helps you prove code is correct.<br>
-        <strong>Blasto helps you find a bug, test an AI fix and decide whether to ship it.</strong></p>
-      <table aria-labelledby="rattle-title">
-        <thead>
-          <tr><td></td><th scope="col">Rattle</th><th scope="col">Blasto</th></tr>
-        </thead>
-        <tbody>
-`,
-        compare_row("Best fit today", "Research into high-performance systems software", "Small apps and tools with AI-assisted bug fixes"),
-        compare_row("What AI does", "Can help write mathematical proofs", "Suggests a fix that Blasto tests on a copy"),
-        compare_row("What a pass means", "A proven rule holds under its stated assumptions", "The fix passed the tests you ran. Other inputs may still fail."),
-        compare_row("Where it runs", "Its verified compiler targets x86-64 Linux", "Native apps on Linux, macOS and Windows, plus WebAssembly"),
-        `        </tbody>
-      </table>
-      <p><strong>An empty cart should always cost $0.</strong> <a href="https://github.com/anthropics/rattle#overview">Anthropic’s Rattle</a> inspired us to put rules like this right next to the code. Blasto 0.5.0 checks every whole-dollar price from $0 through $15. If any price fails, it <a href="/docs/#keep-a-rule-during-a-fix">blocks the fix</a> before it opens a draft PR.</p>
-      <p>Does a $5 mug still cost $5 after Blasto turns your code into Rust? We use Rattle to <a href="/docs/#check-the-cart-with-rattle">check that the math agrees</a>. We also run the cart on Linux and WebAssembly. Even with the largest price and quantity, the program must flag a total that is too big. See the results in <a href="https://github.com/blasto333/blasto/actions/workflows/rattle.yml">GitHub Actions</a>. Our long-term goal is a <a href="https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md">fully verified Blasto compiler in Rattle</a>.</p>
-      <a class="textlink" href="/docs/#test-a-rule-across-several-prices">Try the empty cart rule <span aria-hidden="true">→</span></a>
-    </section>`
-    ].join("");
-}
-
-function compare_row(topic: string, rattle: string, blasto: string): string {
-    return html.template(`          <tr>
-            <th scope="row">{{ topic }}</th>
-            <td><span aria-hidden="true">Rattle</span>{{ rattle }}</td>
-            <td><span aria-hidden="true">Blasto</span>{{ blasto }}</td>
-          </tr>
-`);
 }
 
 function provider(name: string, key_name: string, flag: string): string {
