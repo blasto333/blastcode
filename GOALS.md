@@ -16,6 +16,16 @@ Together, these projects point toward **self-healing software you control**. A f
 
 Today you can use the language independently and [test a proposed repair](docs/language/fix.md) on a copy. Spec and the assistant are early source previews. They work with a few small examples and saved suggestions. A passing example covers the case you checked. It cannot guarantee every future change.
 
+### Blasto Vibe
+
+**Bring your own AI. Build and manage your apps in one place.** [Blasto Vibe](PLAN.md#blasto-vibe) is our plan for a private control plane for AI-built software. Open one dashboard to see what’s running, what changed and what’s ready to ship across all your projects.
+
+Imagine opening a browser and picking up any app you’ve built, even a year after the last chat. If you’re vibe coding, describe a change and try it in a private preview. If you’re a developer, open the same project, edit the source, run the tests and review the pull request. Switch between the two whenever you like.
+
+Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Your next change could build on everything you’ve already decided, even if you switch AI models or bring in a developer. You decide what goes live.
+
+Run Vibe in your own account, starting with Cloudflare or Docker and later AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts, choose your own AI for each project and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone.
+
 ### How much of the app needs a spec?
 
 You choose. Start with one rule, such as how many seats are left. Cover a whole feature by checking what happens when people arrive, cancel or come back. Our goal is to let you connect those features into a spec for the entire app. You can also stop at one rule and keep using it for years.

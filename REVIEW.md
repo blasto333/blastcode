@@ -1,5 +1,11 @@
 # Blasto development review
 
+## Blasto Vibe roadmap
+
+[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Vibe from deploying an app. It puts Cloudflare and Docker first and treats Blasto Cloud as a possible hosted edition. Owners choose a model and permissions per project. The first proposed trial uses two local projects and saved replies to check that decisions follow a project and access stays separate.
+
+Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. The Vibe installer, provider connections, isolation and recovery tests remain future work.
+
 ## One place to change the four goals
 
 The [workstream priorities](docs/handoffs/PRIORITIES.md) separate language, Spec, AI and coordination. Each points to current evidence. A scheduled coordinator reads the reviewed copy on main. Pausing work, merges, the site or packages is independent. The file cannot grant permissions. The limits apply to coordinator decisions. Manual workflows retain their own checks.
