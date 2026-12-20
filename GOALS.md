@@ -4,6 +4,18 @@
 
 Blasto is a **general-purpose programming language**. We want you to be able to build anything from a command-line tool or a website running in Docker to a phone app or the software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
 
+## Three projects, one class
+
+Imagine you teach a class with five seats. Tap **Check in** as each person arrives. Tap **Undo** if you counted someone twice. After two arrivals you should see three seats left. What should happen when the room fills up? Our goal is to keep your answer clear even when the code, model or hosting changes.
+
+| Project | Job | What you can try |
+| --- | --- | --- |
+| **Blasto** | Run the calculation safely and quickly. | Write and test a typed program, then compile it for a computer or WebAssembly. |
+| **Blasto Spec** | Keep a record of what you promised and why. | A source prototype compares exact examples against a result file. We want other languages to supply results too. |
+| **Blasto AI** | Help you discover missing rules and fix mistakes. | The [interview prototype](ai/) turns a saved suggestion into a question. Existing Blasto tools can also test a proposed code fix on a copy. |
+
+You could use just the compiler, keep a spec with an existing app, or ask an assistant for help. A spec is data. It cannot run your app or grant new permissions. A passing example tells you what happened for those inputs. Important exceptions need their own checks.
+
 ## What you can try today
 
 Three items at $5 each cost $15. Save this as `main.blasto`.

@@ -1,0 +1,56 @@
+# Three projects, one app
+
+A teacher checks two people into a pottery class. The screen shows three seats left. A second tap by mistake? Tap **Undo**. Try five check-ins to fill the room. The count stays in your tab until you refresh.
+
+| Project | Its job | Initial branch and handoff |
+| --- | --- | --- |
+| Blasto | Runs the app. The same seat calculation works on a computer, a Worker and in a browser. | [Blasto PR #138](https://github.com/blasto333/blasto/pull/138) · [Language handoff](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/docs/handoffs/BLASTO.md) |
+| Blasto Spec | Checks that zero arrivals leave five seats and two arrivals leave three. | [Spec PR #137](https://github.com/blasto333/blasto/pull/137) · [Spec handoff](https://github.com/blasto333/blasto/blob/8f1a9dc106c8de95ba5c8b913d771c5858139bc0/docs/handoffs/SPEC.md) |
+| Blasto AI | Asks about a full class. Only the teacher can decide whether to make the answer a rule. | [AI handoff](AI.md) · [Saved reply](../../ai/room-reply.json) |
+
+[Try the class](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) from the language branch. No model, server or account is required to open a built offline file. The teacher's decision, the app's current behavior and a possible change stay separate. The three projects can ship independently.
+
+## Working together
+
+All three branches start from the same `main`. Each worktree owns one branch and one handoff. No two writers should check out the same branch to make concurrent changes. Keep the latest checkpoint in GitHub so work can resume without the original chat. The initial links above preserve the starting point. For current work, read all three files on main and look for newer updates in the associated PRs.
+
+- Blasto owns the compiler, CLI, runtime, adapters and real examples. Spec owns `spec/`. AI owns `ai/`, integration, this index, the website and overall vision across README, GOALS, PLAN and REVIEW. Each updates its own technical docs. Agree on shared changes before editing the same file.
+- Start with open review feedback. Pick one available job from your handoff. When a peer is blocked, keep working against the reviewed example data. A PR or branch is a record of work, not a signal that a chat is running.
+- For each handoff, record the base, goal, changes, exact tests, outcomes, gaps, next step and questions for each peer. Cite the peer commits actually tested. Link your PR. Never commit secrets, owner information or private app data.
+- Keep each PR reviewable against main. Test a combined copy separately. A clean integration run cannot replace review of each head. After an authorized merge, fetch the new base, check for conflicts, repeat the checks and seek review of any changed head. No automatic merges, releases or deployments.
+
+## Check all three together
+
+The existing Linux build runs the assistant test and checks the other workstreams as they land. Once both directories exist, it runs the combined comparison. A green check before then only covers the parts present. After all three PRs land, make the full comparison unconditional.
+
+Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88 and Node 24. For the initial exercise, start from the AI head and copy only the reviewed `examples/check-in/` and `tests/contract/` from Blasto and `spec/` from Spec into that temporary checkout. Only do this when the destination paths are absent and all three share the same base. For later overlapping changes, reconcile the branches in a temporary integration worktree first. Never push the combined checkout.
+
+```sh
+rustup target add wasm32-wasip1
+cargo build --release --locked
+node --test spec/test.mjs
+node ai/test.mjs
+node ai/check-workstreams.mjs
+```
+
+Expect a successful match for the class and the shop. The check rejects a proposal used as a result. It also verifies that changing an upper bound requires review even when the usual answers still match. The Node runners use fixed, reviewed source files. They never take commands from the spec or the proposal. Try changing the guest count in one spec example in your disposable copy. The runner must reject the mismatch.
+
+### First combined check
+
+The initial base was `33a5e4f`. The class and shop passed locally with the Blasto files from `ffa5199c4c` and the Spec files from `8f1a9dc106`. The new questions stayed open. The integration check can only establish agreement on these measured cases. It cannot prove the whole program correct.
+
+## Launch prompts
+
+Use these only when a matching task is not already working on the same change.
+
+### Blasto
+
+Work in blasto333/blasto on the Blasto workstream. Read AGENTS.md and docs/handoffs/BLASTO.md on the latest codex/stream-blasto PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own compiler, CLI, adapters, language reference, examples and tests and your handoff. Advance the checked TypeScript-style .blasto language and its native, WASI, Worker and browser programs. Start with a compiler-supported way for a public calculation to serve the pottery class page and Worker without editing source during packaging. Run the compiler, syntax, affected target tests and both example runners. Preserve isolation and explicit missing values. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
+
+### Blasto Spec
+
+Work in blasto333/blasto on the Blasto Spec workstream. Read AGENTS.md and docs/handoffs/SPEC.md on the latest codex/stream-spec PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own spec/** and its own fixtures and validation tests and your handoff. Advance the language-independent rules and examples in spec/. Make mismatched inputs or stale results visible and keep human decisions independent of observed behavior. Use the five-seat pottery class first. Run node --test spec/test.mjs and check example reports, baseline changes and pending proposals offline. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.
+
+### Blasto AI
+
+Work in blasto333/blasto on the Blasto AI workstream. Read AGENTS.md and docs/handoffs/AI.md on the latest codex/stream-ai PR or main after it lands. Check all three handoffs and existing PRs first. Use a separate worktree. Own ai/**, the shared integration check, website, README, GOALS, PLAN and REVIEW and your handoff. Advance the assistant and the overall vision across the website and guides. Help the class teacher spot one unanswered question while keeping answers and private data out of prompts. Use local saved replies only. Run node ai/test.mjs, verify the three reviewed heads together with node ai/check-workstreams.mjs and check site docs and demos for affected changes. Continue one useful milestone. Record results, limits, dependencies and next steps in your handoff. Open or update a focused PR toward main, address reviews and check CI. Do not merge, deploy, publish, use secrets, make paid calls or create schedules.

@@ -12,6 +12,7 @@ function main(): void {
     console.log("  <main>");
     console.log(hero());
     console.log(walkthrough());
+    console.log(projects());
     console.log(examples());
     console.log(repair());
     console.log(compare_rattle());
@@ -116,6 +117,28 @@ function hero(): string {
         <span id="film-description" hidden>Music and sound effects accompany a ticket app that misses the guide's seat. AI suggests adding staff to the count. Blasto tests the change and opens a draft on GitHub. A person reviews it and decides what to release.</span>
       </figure>
     </section>`;
+}
+
+function project(name: string, stage: string, detail: string): string {
+    return html.template(`<li><small>{{ stage }}</small><h3>{{ name }}</h3><p>{{ detail }}</p></li>`);
+}
+
+test(project("A & B", "In progress", "Save <one> rule").includes("A &amp; B") === true);
+test(project("Blasto", "Today", "Save <one> rule").includes("&lt;one&gt;") === true);
+
+function projects(): string {
+    return [
+        `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
+      <div class="eyebrow"><i></i> Three projects, one app</div>
+      <h2 id="projects-title">Five seats. Two people check in.</h2>
+      <ol>`,
+        project("Blasto", "Language · Available now", "Build a check-in app for your class. Tap once for each arrival. The app counts how many seats are left."),
+        project("Blasto Spec", "Rules · Prototype", "Save an example. After two people arrive, you have three open seats. If the app says four, the check fails."),
+        project("Blasto AI", "Assistant · Prototype", "The assistant asks what the app should show when the class fills up. You decide whether to turn that answer into a new rule."),
+        `</ol>
+      <p>This preview uses a saved suggestion. The app runs without AI. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
+    </section>`
+    ].join("");
 }
 
 function step(number: string, panel: string, label: string): string {

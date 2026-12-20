@@ -6,6 +6,8 @@ The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick
 
 ## The homepage is a Blasto program
 
+The [three projects](../GOALS.md#three-projects-one-class) share one class check-in example in the homepage section `#projects`. Keep the language distinct from the optional Spec and AI prototypes. Update the release labels only when the relevant feature ships.
+
 Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.

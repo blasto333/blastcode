@@ -15,6 +15,8 @@
 
 When a test fails, ask AI for a fix. Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
 
+**Three projects, one simple app.** Build a class check-in app with **Blasto**. Use **Blasto Spec** to check that two arrivals leave three of five seats open. Ask **Blasto AI** to spot a missing decision, like what to do when the class fills up. The language is available today. The assistant and spec examples are source prototypes. [See how they fit together](GOALS.md#three-projects-one-class).
+
 **Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
 
 **Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.

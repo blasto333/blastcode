@@ -2,6 +2,10 @@
 
 **[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
+## First three-project exercise
+
+The [assistant prototype](ai/) asks what happens when a class fills up. It validates one saved suggestion and uses a fixed question template. The draft has no expected answer and no approval mechanism. The [integration check](docs/handoffs/README.md) compares program results and checks the new question separately. The language and Spec files are in independent PRs. The shop case remains a regression test. No model call, package or live service changes.
+
 ## Blasto 0.5.0
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.

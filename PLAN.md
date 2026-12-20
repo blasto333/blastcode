@@ -6,6 +6,16 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+## Three independent projects
+
+See the [workstream handoffs](docs/handoffs/README.md) for ownership, launch prompts and the combined checks.
+
+1. **Blasto** owns the compiler, runtime and adapters for running trusted programs. Preserve TypeScript-style syntax and matching results across targets. Extend the existing language one usable feature at a time.
+2. **Blasto Spec** owns the language-independent record of intent. Start with named operations, bounds, examples and comparison to a saved baseline. Next check a second language and explain how each changed rule affects customers.
+3. **Blasto AI** owns the optional assistant and the shared product story. Start with [one focused question](ai/) and no answer in the prompt. Measure the relevance of questions before expanding model access or the scope of repairs.
+
+Each project works against a saved example while its peers evolve. Start with a class of five. Check in two people, fill the room, then undo one arrival. Confirm that the teacher sees the right number at every step. Require an independent human decision before adding an AI suggestion to the spec. Keep cloud infrastructure plans separate from business rules.
+
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
 The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.

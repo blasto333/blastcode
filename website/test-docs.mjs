@@ -152,6 +152,12 @@ try {
     assert.ok(rendered.includes(text) && read("README.md").includes(text));
   }
   const readme = read("README.md");
+  const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
+  for (const name of ["Blasto AI", "Blasto Spec", "Blasto"]) {
+    assert.ok(projects.includes("<h3>" + name + "</h3>") && readme.includes(name));
+  }
+  assert.equal(projects.match(/· Prototype/g)?.length, 2);
+  assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
   assert.ok(readme.includes('href="#blasto-vs-rattle"') && readme.includes("## Blasto vs. Rattle"));
   assert.ok(rendered.includes('href="#rattle"') && rendered.includes('id="rattle"'));
   const comparison = rendered.match(/<section [^>]*id="rattle"[\s\S]*?<\/section>/)[0];

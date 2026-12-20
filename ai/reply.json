@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "revision": 1,
+  "scenario": "full",
+  "inputs": { "cents": 500, "pct": 100 }
+}

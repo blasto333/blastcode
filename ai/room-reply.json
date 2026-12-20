@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "operation": "room.seats.v1",
+  "revision": 1,
+  "scenario": "full",
+  "inputs": { "guests": 5 }
+}

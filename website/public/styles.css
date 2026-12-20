@@ -39,6 +39,12 @@ p{margin:0;color:var(--muted);letter-spacing:-.016em}
 .film figcaption>span{color:var(--muted);font:550 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .film figcaption a:hover{text-decoration:underline}
 .block{border-top:1px solid var(--line);padding-block:65px 80px}
+.projects ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;gap:32px;margin:36px 0 24px}
+.projects li{border-top:2px solid var(--ink);padding:18px 0 0}
+.projects small{color:#a33510;text-transform:uppercase;letter-spacing:.065em;font:600 12px var(--mono)}
+.projects h3{font:700 28px/1.2 Space,Arial,sans-serif;margin:12px 0 8px;letter-spacing:-.04em}
+.projects>p{max-width:75ch}
+@media(max-width:800px){.projects ol{grid-template-columns:1fr;gap:24px}}
 .section-heading{justify-content:space-between;gap:28px;align-items:end;margin-bottom:32px}
 h2{font-size:clamp(34px,3.35vw,51px);line-height:1.09;letter-spacing:-.061em;margin:15px 0 0}
 .section-heading p{max-width:385px;line-height:1.55}

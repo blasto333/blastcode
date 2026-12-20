@@ -10,6 +10,8 @@
 
 ## Run independent work in parallel
 
+For [Blasto, Spec and AI](docs/handoffs/README.md), check the current handoffs on main and open PR heads before choosing a task. Keep one worktree, branch and checkpoint per workstream. AI coordinates shared docs, the website and cross-project checks. Record the reviewed inputs and results. A shared test does not authorize a merge.
+
 - When parallel work will save time, use available subagents for focused work in this session. Launch separate Cloud tasks for independent work that benefits from another workspace, such as preparing unseen tests while training an adapter. Check active tasks first to avoid duplicates. Keep dependent steps together.
 - Give each task a distinct branch from current `main`, a narrow set of files, a result to deliver and checks to run. Assign one person or agent to combine shared documentation and verify the combined result. Keep training and evaluation authors separate.
 - Confirm each Cloud task actually started. Share its link or ID when available. A branch, worktree or PR does not create a session or increase its agent limit.
