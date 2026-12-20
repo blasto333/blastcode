@@ -6,6 +6,7 @@ from std.Nat use suc, ◌+◌, ◌/◌, ◌%◌, div-add-mod, mod-lt, le_of_suc-
 from std.Nat use div-lt_iff_lt-mul, lt_of_le_of_lt, mul-le-mul_left, le_step, mul-lt-mul_of_pos_right
 from std.Nat use suc-le-suc, div-eq_of_lt, mod-eq_of_lt, le-div_iff_mul-le, one-mul, lt_of_not-le
 from std.Nat use two, ◌^◌, pred, suc-pred-eq_of_pos, one-le-pow, max, div-le_self, div-one, le-pred_of_lt
+from std.Nat use le_of_lt, lt_of_lt_of_le, pow-add
 
 abbrev pub total : ℕ → ℕ → ℕ
 total price quantity = price * quantity
@@ -148,3 +149,23 @@ u32_rule price quantity hp =
       (sym (unsigned_base 32))
     ∙ branch_agrees price quantity (unsigned_max 32)
     ∙ sym (guard_agrees 32 price quantity (le-pred_of_lt hp))
+
+-- Keep exactly twice the input width before testing the high part.
+abbrev pub wide : ℕ → ℕ → ℕ → ℕ
+wide bits price quantity = lowered price quantity % (two ^ (bits + bits))
+
+pub wide_exact : (bits price quantity : ℕ) → price < two ^ bits → quantity < two ^ bits →
+    wide bits price quantity ≡ lowered price quantity
+wide_exact bits price quantity hp hq =
+    mod-eq_of_lt (lt_of_lt_of_le
+      (lt_of_le_of_lt (mul-le-mul_left price (le_of_lt hq))
+        (mul-lt-mul_of_pos_right hp (one-le-pow bits two (zero-lt-suc one))))
+      (le_of_eq (sym (pow-add two bits bits))))
+
+pub wide_u32_rule : (price quantity : ℕ) → price < two ^ 32 → quantity < two ^ 32 →
+    branch (wide 32 price quantity / (two ^ 32)) (wide 32 price quantity % (two ^ 32))
+      ≡ guarded 32 price quantity
+wide_u32_rule price quantity hp hq =
+    ap (λ (n : ℕ). branch (n / (two ^ 32)) (n % (two ^ 32)))
+      (wide_exact 32 price quantity hp hq)
+    ∙ u32_rule price quantity hp

@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "repair",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "llama1",
+  "model": "llama1",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "d851c928234816e0b0836feb84b900273c0c3caaaf902e0a71935d331fad0cc9",
+          "elapsed_ms": 2048,
+          "text": "Based on the provided information, I will create a new file named \"short.blasto\" to accommodate the theater's policy.\n\nmain.blasto\nTheater Schedules\nBreak for Plays Lasting 90 Minutes or More\n\nShort Plays\n----------------\n\n| Play Title | Length (minutes) |\n| --- |",
+          "finish": "length",
+          "prompt_tokens": 97,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 414,
+          "text": "The file needed for this request is: main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 110,
+          "completion_tokens": 13
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 357,
+          "text": "The file needed for this request is: main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 110,
+          "completion_tokens": 13
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "11b7acb7062043dcdf00f026a59e1e458b9a4dbd5d90158d3c52c623517f9518",
+          "elapsed_ms": 2162,
+          "text": "To insert pauses between each pair of neighboring segments, you can use the following code:\n\n```python\nimport time\n\ndef insert_pause(file_name):\n    with open(file_name, 'r') as f:\n        lines = f.readlines()\n    \n    segment_length = 0\n    pause_length = 0\n    \n    for",
+          "finish": "length",
+          "prompt_tokens": 126,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 2510,
+          "text": "To insert pauses between each pair of neighboring segments, you can use the following code:\n\n```python\nimport time\n\ndef podcast_episode(archive, fn, main, sponsors, timing, silence):\n    episode = archive.blasto\n    fn_file_stem = fn.file_stem\n    main_file_stem =",
+          "finish": "length",
+          "prompt_tokens": 266,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 1718,
+          "text": "To insert pauses between each pair of neighboring segments, you can use the following code:\n\n```python\nimport time\n\ndef podcast_episode(episode):\n    # ... existing code ...\n\n    # Insert pauses between segments\n    for i in range(1, len(episode) - 1):\n        print(f\"{episode[i",
+          "finish": "length",
+          "prompt_tokens": 266,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "5b5fe0e18d69beeb428461f1b6e1eea730e261980eed1e437c51c9ff7e8088ca",
+          "elapsed_ms": 2332,
+          "text": "To calculate the total time spent at the concourse gate, we need to consider the time spent walking between platforms and the time spent at the gate once per journey.\n\nLet's assume there are 'n' platforms.\n\n- Time spent walking between platforms: 2 minutes per gap\n- Time spent at the gate once per",
+          "finish": "length",
+          "prompt_tokens": 192,
+          "completion_tokens": 64
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 2755,
+          "text": "The file needed for this request is `announcements.blasto`.",
+          "finish": "stop",
+          "prompt_tokens": 599,
+          "completion_tokens": 15
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 7,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 411,
+          "text": "The file needed for this request is `announcements.blasto`.",
+          "finish": "stop",
+          "prompt_tokens": 599,
+          "completion_tokens": 15
+        }
+      ]
+    }
+  ]
+}

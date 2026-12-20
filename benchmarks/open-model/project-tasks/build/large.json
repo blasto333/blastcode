@@ -1,0 +1,108 @@
+{
+  "task": "Write a Blasto program that prints a craft fair receipt. The command-line inputs in order are cards (u32), mugs (u32), bags (u32) and member (boolean). Each count is a request for 0 to 100 items. Use at least two interfaces, an array, a loop and five or more helpers. Each order starts with 8 Cards at 3 dollars each, 5 Mugs at 6 dollars each and 4 Bags at 9 dollars each. Fill as many requests for each product as stock allows, with no substitutions. Count any unfilled units as missing. Charge only for filled units. Members with a subtotal of at least 30 dollars get 10 percent off the subtotal, rounding the discount down to a whole dollar. All others get zero discount. The top product has the highest cost before discounts. Break ties in receipt order and use \"None\" when no units were filled. Print exactly eight lines. First print one line per product in the order Cards, Mugs, Bags, even for zero counts. Each line has the form \"<product> <filled> <missing> <cost>\". Then print \"Items <total filled>\", \"Missing <total missing>\", \"Discount <discount>\", \"Due <subtotal minus discount>\" and \"Top <product or None>\", each on its own line. Replace each placeholder including its angle brackets with its value. Use single spaces and whole numbers without currency signs.",
+  "source": "interface Stock { name: string; available: u32; price: u32; }\ninterface Sale { name: string; filled: u32; missing: u32; cost: u32; }\n\nfunction fill(stock: Stock, requested: u32): Sale {\n    const count = requested > stock.available ? stock.available : requested;\n    return { name: stock.name, filled: count, missing: requested - count, cost: count * stock.price };\n}\n\nfunction items(sales: Sale[]): u32 {\n    let count = 0;\n    for (const sale of sales) {\n        count = count + sale.filled;\n    }\n    return count;\n}\n\nfunction missing(sales: Sale[]): u32 {\n    let count = 0;\n    for (const sale of sales) {\n        count = count + sale.missing;\n    }\n    return count;\n}\n\nfunction subtotal(sales: Sale[]): u32 {\n    let total = 0;\n    for (const sale of sales) {\n        total = total + sale.cost;\n    }\n    return total;\n}\n\nfunction discount(total: u32, member: boolean): u32 {\n    return member && total >= 30 ? total / 10 : 0;\n}\n\nfunction top(sales: Sale[]): string {\n    let highest: u32 = 0;\n    let name = \"None\";\n    for (const sale of sales) {\n        if (sale.cost > highest) {\n            highest = sale.cost;\n            name = sale.name;\n        }\n    }\n    return name;\n}\n\nfunction main(cards: u32, mugs: u32, bags: u32, member: boolean): void {\n    const card: Stock = { name: \"Cards\", available: 8, price: 3 };\n    const mug: Stock = { name: \"Mugs\", available: 5, price: 6 };\n    const bag: Stock = { name: \"Bags\", available: 4, price: 9 };\n    const sales = [fill(card, cards), fill(mug, mugs), fill(bag, bags)];\n    const total = subtotal(sales);\n    const savings = discount(total, member);\n    for (const sale of sales) {\n        console.log(`${sale.name} ${sale.filled} ${sale.missing} ${sale.cost}`);\n    }\n    console.log(`Items ${items(sales)}`);\n    console.log(`Missing ${missing(sales)}`);\n    console.log(`Discount ${savings}`);\n    console.log(`Due ${total - savings}`);\n    console.log(`Top ${top(sales)}`);\n}\n",
+  "cases": [
+    [
+      [
+        "0",
+        "0",
+        "0",
+        "true"
+      ],
+      "Cards 0 0 0\nMugs 0 0 0\nBags 0 0 0\nItems 0\nMissing 0\nDiscount 0\nDue 0\nTop None"
+    ],
+    [
+      [
+        "1",
+        "1",
+        "2",
+        "true"
+      ],
+      "Cards 1 0 3\nMugs 1 0 6\nBags 2 0 18\nItems 4\nMissing 0\nDiscount 0\nDue 27\nTop Bags"
+    ],
+    [
+      [
+        "0",
+        "5",
+        "0",
+        "true"
+      ],
+      "Cards 0 0 0\nMugs 5 0 30\nBags 0 0 0\nItems 5\nMissing 0\nDiscount 3\nDue 27\nTop Mugs"
+    ],
+    [
+      [
+        "8",
+        "0",
+        "1",
+        "true"
+      ],
+      "Cards 8 0 24\nMugs 0 0 0\nBags 1 0 9\nItems 9\nMissing 0\nDiscount 3\nDue 30\nTop Cards"
+    ],
+    [
+      [
+        "8",
+        "5",
+        "4",
+        "false"
+      ],
+      "Cards 8 0 24\nMugs 5 0 30\nBags 4 0 36\nItems 17\nMissing 0\nDiscount 0\nDue 90\nTop Bags"
+    ],
+    [
+      [
+        "100",
+        "100",
+        "100",
+        "true"
+      ],
+      "Cards 8 92 24\nMugs 5 95 30\nBags 4 96 36\nItems 17\nMissing 283\nDiscount 9\nDue 81\nTop Bags"
+    ],
+    [
+      [
+        "6",
+        "3",
+        "2",
+        "true"
+      ],
+      "Cards 6 0 18\nMugs 3 0 18\nBags 2 0 18\nItems 11\nMissing 0\nDiscount 5\nDue 49\nTop Cards"
+    ],
+    [
+      [
+        "0",
+        "3",
+        "2",
+        "false"
+      ],
+      "Cards 0 0 0\nMugs 3 0 18\nBags 2 0 18\nItems 5\nMissing 0\nDiscount 0\nDue 36\nTop Mugs"
+    ],
+    [
+      [
+        "11",
+        "0",
+        "0",
+        "true"
+      ],
+      "Cards 8 3 24\nMugs 0 0 0\nBags 0 0 0\nItems 8\nMissing 3\nDiscount 0\nDue 24\nTop Cards"
+    ],
+    [
+      [
+        "5",
+        "6",
+        "2",
+        "true"
+      ],
+      "Cards 5 0 15\nMugs 5 1 30\nBags 2 0 18\nItems 12\nMissing 1\nDiscount 6\nDue 57\nTop Mugs"
+    ]
+  ],
+  "names": [
+    "cards",
+    "mugs",
+    "bags",
+    "member"
+  ],
+  "params": [
+    "u32",
+    "u32",
+    "u32",
+    "boolean"
+  ]
+}

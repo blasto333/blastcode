@@ -1,0 +1,44 @@
+{
+  "checksum": "75dbdc7fe8040052",
+  "files": 1,
+  "generated_by": "blasto map --save",
+  "matches": [
+    {
+      "file": "main.blasto",
+      "kind": "function",
+      "line": 1,
+      "name": "intermission",
+      "related": {
+        "callers": [
+          "main"
+        ],
+        "calls": [],
+        "routes": [],
+        "tests": [
+          5,
+          6
+        ]
+      },
+      "signature": "function intermission(minutes: u32): string"
+    },
+    {
+      "file": "main.blasto",
+      "kind": "function",
+      "line": 8,
+      "name": "main",
+      "related": {
+        "callers": [],
+        "calls": [
+          "intermission"
+        ],
+        "routes": [],
+        "tests": []
+      },
+      "signature": "function main(title: string, minutes: u32): void"
+    }
+  ],
+  "ok": true,
+  "revision": "c44307495f9d3229",
+  "schema": "blasto.map.v1",
+  "skipped": []
+}

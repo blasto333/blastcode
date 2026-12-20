@@ -87,11 +87,13 @@ What if the compiler adds the numbers by mistake? We change the Rust calculation
 
 What if the total gets too large? The math model returns the exact total up to the limit and no answer above it. Trying to return zero instead fails a proof. Imagine a display that can show only one digit. Four $3 mugs cost $12. Showing just the last digit would charge $2. The model detects the extra digit and reports that the total is too large. We proved this check agrees with comparing the full price against the display limit.
 
+How much room do we need to check the answer? For two one-digit numbers, the largest product is 9 times 9. That’s 81, so two digits always work. We proved the same idea in binary. A 64-bit calculation can hold the full product of two unsigned 32-bit numbers. Keeping only the last 32 bits too early could hide an overflow.
+
 Can we tell before multiplying? With four mugs and a display that stops at $9, each mug can cost at most $2. At $3 each, the total no longer fits. We proved that checking the price this way gives the same answer as checking the total for 32-bit inputs in the model.
 
 For the real program, we check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
 
-A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
+A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. For the Linux x86-64 copy, we also inspect the instructions that multiply the numbers. If the answer is too big, the program must jump to the error handler. Otherwise it prints the total. This checks one build. Proving the compiler works for every program is still a long-term goal. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
 
 ## Fix a bug with a local model
 

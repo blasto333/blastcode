@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "all",
+    "skill": "repair",
+    "mode": "all",
+    "repeats": 1,
+    "reading": "output"
+  },
+  "label": "qwen15",
+  "model": "qwen15",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "d851c928234816e0b0836feb84b900273c0c3caaaf902e0a71935d331fad0cc9",
+          "elapsed_ms": 719,
+          "text": "main.blasto",
+          "finish": "stop",
+          "prompt_tokens": 76,
+          "completion_tokens": 5
+        },
+        {
+          "request": "1487293a50ba2c9f470afbf4dfbb4e9d20c79b803c83a542c6f3ff4c39650d7b",
+          "elapsed_ms": 2887,
+          "text": "fn main(title: str, minutes: u32) {\n    let name = text.trim(title);\n    let message = intermission(minutes);\n    print(name, \" (\", minutes, \" min)\");\n    print(message)\n}",
+          "finish": "stop",
+          "prompt_tokens": 213,
+          "completion_tokens": 47
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 617,
+          "text": "fn intermission(minutes: u32) -> str !pure",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 14
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 4,
+      "turns": [
+        {
+          "request": "fe71435d3791de2ef6dc04aa1de191f8d33a40e023444866606564d83ad977f5",
+          "elapsed_ms": 575,
+          "text": "fn intermission(minutes: u32) -> str !pure",
+          "finish": "stop",
+          "prompt_tokens": 90,
+          "completion_tokens": 14
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "11b7acb7062043dcdf00f026a59e1e458b9a4dbd5d90158d3c52c623517f9518",
+          "elapsed_ms": 687,
+          "text": "archive.blasto",
+          "finish": "stop",
+          "prompt_tokens": 104,
+          "completion_tokens": 5
+        },
+        {
+          "request": "3549812306b9f6e523c224da2027a92095bc26e920675667d2be652336f2e2c7",
+          "elapsed_ms": 2916,
+          "text": "fn main(title: str, preview: bool) {\n    let file = audio_file(title, preview);\n    print(\"Save \", file)\n}",
+          "finish": "stop",
+          "prompt_tokens": 281,
+          "completion_tokens": 30
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 1344,
+          "text": "podcast_duration.blasto",
+          "finish": "stop",
+          "prompt_tokens": 256,
+          "completion_tokens": 7
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "medium",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 4,
+      "turns": [
+        {
+          "request": "eecd570f06117e1435e67e38731a8129398df22dcac712d330035a0b4a1edeaa",
+          "elapsed_ms": 235,
+          "text": "podcast_duration.blasto",
+          "finish": "stop",
+          "prompt_tokens": 256,
+          "completion_tokens": 7
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "files",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "5b5fe0e18d69beeb428461f1b6e1eea730e261980eed1e437c51c9ff7e8088ca",
+          "elapsed_ms": 1065,
+          "text": "transfers.blasto",
+          "finish": "stop",
+          "prompt_tokens": 170,
+          "completion_tokens": 6
+        },
+        {
+          "request": "ea2cb988b1a344855169f769a70b2942e7633e129df0f48f77350d725c8b2bcf",
+          "elapsed_ms": 12618,
+          "text": "fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool) {\n    if !valid_platform(arrival) || !valid_platform(departure) {\n        print(\"Check the platform\")\n    } else {\n        let gaps = platform_gaps(arrival, departure);\n        let walk = crossing_minutes(gaps);\n        let boarding = boarding_minutes(suitcase);\n        let needed = walk + boarding;\n\n        print(\"Platform \", arrival, \" to \", departure);\n        print(directions(arrival, departure));\n        print(\"Allow \", needed, \" min\");\n\n        let margin = time_margin(wait, needed);\n        let label = timing_label(wait, needed);\n        if margin == 0 {\n            print(label)\n        } else {\n            print(label, \" \", margin, \" min\")\n        }\n    }\n}",
+          "finish": "stop",
+          "prompt_tokens": 880,
+          "completion_tokens": 176
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "saved",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 3617,
+          "text": "transfers.blasto",
+          "finish": "stop",
+          "prompt_tokens": 624,
+          "completion_tokens": 6
+        },
+        {
+          "request": "ea2cb988b1a344855169f769a70b2942e7633e129df0f48f77350d725c8b2bcf",
+          "elapsed_ms": 6008,
+          "text": "fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool) {\n    if !valid_platform(arrival) || !valid_platform(departure) {\n        print(\"Check the platform\")\n    } else {\n        let gaps = platform_gaps(arrival, departure);\n        let walk = crossing_minutes(gaps);\n        let boarding = boarding_minutes(suitcase);\n        let needed = walk + boarding;\n\n        print(\"Platform \", arrival, \" to \", departure);\n        print(directions(arrival, departure));\n        print(\"Allow \", needed, \" min\");\n\n        let margin = time_margin(wait, needed);\n        let label = timing_label(wait, needed);\n        if margin == 0 {\n            print(label)\n        } else {\n            print(label, \" \", margin, \" min\")\n        }\n    }\n}",
+          "finish": "stop",
+          "prompt_tokens": 880,
+          "completion_tokens": 176
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "size": "large",
+      "skill": "repair",
+      "mode": "cli",
+      "context_ms": 6,
+      "turns": [
+        {
+          "request": "e285e3912b8846444a72fa276a296b12a3201e56b897eb761d523aa182cabc6f",
+          "elapsed_ms": 256,
+          "text": "transfers.blasto",
+          "finish": "stop",
+          "prompt_tokens": 624,
+          "completion_tokens": 6
+        },
+        {
+          "request": "ea2cb988b1a344855169f769a70b2942e7633e129df0f48f77350d725c8b2bcf",
+          "elapsed_ms": 6240,
+          "text": "fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool) {\n    if !valid_platform(arrival) || !valid_platform(departure) {\n        print(\"Check the platform\")\n    } else {\n        let gaps = platform_gaps(arrival, departure);\n        let walk = crossing_minutes(gaps);\n        let boarding = boarding_minutes(suitcase);\n        let needed = walk + boarding;\n\n        print(\"Platform \", arrival, \" to \", departure);\n        print(directions(arrival, departure));\n        print(\"Allow \", needed, \" min\");\n\n        let margin = time_margin(wait, needed);\n        let label = timing_label(wait, needed);\n        if margin == 0 {\n            print(label)\n        } else {\n            print(label, \" \", margin, \" min\")\n        }\n    }\n}",
+          "finish": "stop",
+          "prompt_tokens": 880,
+          "completion_tokens": 176
+        }
+      ]
+    }
+  ]
+}

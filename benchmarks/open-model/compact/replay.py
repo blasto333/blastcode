@@ -74,8 +74,11 @@ def run(command, task, code, mode):
     raw = subprocess.check_output(command, input=payload, timeout=120,
                                   stderr=subprocess.PIPE, env={"PATH": "/usr/bin:/bin"})
     result = json.loads(raw)
+    timing = {}
+    if mode == "measure":
+        timing = {key: result[key] for key in ("native_ms", "wasi_ms")}
     if result["error"]:
-        return rejected(result["error"]), result.get("edits")
+        return {**rejected(result["error"]), **timing}, result.get("edits")
     if mode == "suggest":
         return None, None
     native, wasi = result["native"], result["wasi"]
@@ -84,7 +87,7 @@ def run(command, task, code, mode):
     return dict(compiled=True, params="params" not in task or result["params"] == task["params"],
                 names="names" not in task or result["names"] == task["names"],
                 tests=result["tests"], passed=passed, disagreement=native != wasi,
-                error=None, native=native, wasi=wasi), None
+                error=None, native=native, wasi=wasi, **timing), None
 
 
 def replay(command, tasks, rows, args):

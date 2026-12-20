@@ -24,16 +24,18 @@ impl Parser<'_> {
         Ok(format!("BlastoList::<{ty}>::from_items({value})"))
     }
 
-    pub(super) fn guarded_list(&mut self, item: &str, depth: usize) -> Parsed<String> {
+    // Only a direct JSON read can bind a failure reason. The program-wide
+    // decodes_json flag also includes earlier reads and unrelated helpers.
+    pub(super) fn guarded_list(&mut self, item: &str, depth: usize) -> Parsed<(String, bool)> {
         self.needs_text = true;
         if self.take("JSON.parse") {
             self.decodes_json = true;
             self.expect("(")?;
             let text = self.expression(depth)?;
             self.expect(")")?;
-            return Ok(format!(
-                "blasto_try_decode::<{}>({text})",
-                rust_type(item, true)
+            return Ok((
+                format!("blasto_try_decode::<{}>({text})", rust_type(item, true)),
+                true,
             ));
         }
         if item != "str" {
@@ -41,7 +43,7 @@ impl Parser<'_> {
                 "use JSON.parse(saved) to read a typed array, or give split the type string[]",
             );
         }
-        self.guarded_split(depth)
+        Ok((self.guarded_split(depth)?, false))
     }
 
     pub(super) fn list_update(&mut self, output: &mut Translation, indent: &str) -> Parsed<bool> {
@@ -192,14 +194,17 @@ mod reader_limits {
             blasto_try_decode::<String>(input.clone()).unwrap()[0],
             value
         );
-        assert!(blasto_try_decode::<String>(input.clone() + " ").is_none());
+        assert!(matches!(
+            blasto_try_decode::<String>(input.clone() + " "),
+            Err(true)
+        ));
         assert!(std::panic::catch_unwind(|| blasto_json_decode::<String>(input + " ")).is_err());
     }
 
     #[test]
     fn nested_arrays_do_not_recurse() {
         let text = "[".repeat(100_000);
-        assert!(blasto_try_decode::<u32>(text).is_none());
+        assert!(matches!(blasto_try_decode::<u32>(text), Err(false)));
     }
 }
 
@@ -301,8 +306,12 @@ function main(): void { console.log(count()); }"#,
         for _ in 0..70 {
             input = format!("({input})");
         }
-        let error = translate(&format!("function main(): void {{ if (const x: string[] = JSON.parse({input})) {{}} else {{}} }}")).unwrap_err();
-        assert!(error.message.contains("expression too complex"));
+        for binding in ["", " (const big)"] {
+            let error = translate(&format!(
+                "function main(): void {{ if (const x: string[] = JSON.parse({input})) {{}} else{binding} {{}} }}"
+            )).unwrap_err();
+            assert!(error.message.contains("expression too complex"));
+        }
     }
 
     #[test]

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "config": {
+    "size": "small",
+    "skill": "build",
+    "mode": "all",
+    "repeats": 1
+  },
+  "label": "qwen15",
+  "model": "qwen15",
+  "rows": [
+    {
+      "repeat": 1,
+      "size": "small",
+      "skill": "build",
+      "mode": "none",
+      "context_ms": 0,
+      "turns": [
+        {
+          "request": "046019ea2db4958bd59c468b9a1bb55282140425c2b85ea8ea5a6f200159371b",
+          "elapsed_ms": 38140,
+          "text": "```blasto\nfn main(town: str, wind: u32, rain: u32) {\n    let notice = if wind >= 40 {\n        \"Stay inside\"\n    } else if rain >= 60 {\n        \"Pack a coat\"\n    } else {\n        \"Go walking\"\n    }\n    print(town, \" \", notice)\n}\n```",
+          "finish": "stop",
+          "prompt_tokens": 477,
+          "completion_tokens": 79
+        }
+      ]
+    }
+  ]
+}

@@ -239,6 +239,8 @@ try {
   assert.ok(grammar.includes('print   = "console.log" "(" expr { "," expr } ")"'));
   assert.ok(asset("llms.txt").includes('console.log("Stop ", number)'));
   assert.ok(grammar.includes('range_test = "test.each"'));
+  assert.ok(grammar.includes('limit_name = "(" "const" name ")"'));
+  assert.ok(asset("llms.txt").includes("else (const tooBig)"));
   for (const guide of ["llms.txt", "llms-short.txt"]) assert.ok(asset(guide).includes("for (let i = 0; i < "));
   assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
   assert.ok(asset("index.html").includes('href="/docs/#read-a-number-from-text"'));
@@ -264,6 +266,11 @@ try {
   assert.equal(broken.stderr.trim(), "Check your list.");
   assert.equal(broken.stdout, "");
   assert.ok(asset("docs/cli.md").includes(broken.stderr.trim()));
+  const large = spawnSync(compiler, checkList, { ...options, input: JSON.stringify(Array(1025).fill("Milk")) });
+  assert.equal(large.status, 1);
+  assert.equal(large.stderr.trim(), "Try a smaller list.");
+  assert.equal(large.stdout, "");
+  assert.ok(asset("docs/cli.md").includes(large.stderr.trim()));
   execFileSync(compiler, checkList, { ...options, input: "[]" });
   assert.equal(readFileSync(join(cwd, "checked.json"), "utf8"), "[]\n");
   const shopping = join(root, "examples/shopping/list.blasto");

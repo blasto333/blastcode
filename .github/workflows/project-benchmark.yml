@@ -1,0 +1,156 @@
+name: Collect Blasto project answers
+run-name: Blasto projects · ${{ inputs.model }} · ${{ inputs.size }} · ${{ inputs.skill }} · ${{ inputs.mode }}
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Local CPU model, local group or one hosted provider
+        type: choice
+        required: true
+        default: qwen15
+        options: [qwen05, qwen15, smol036, smol17, llama1, llama3, local-three, local-six, gemini, openai, anthropic]
+      size:
+        description: Project size
+        type: choice
+        required: true
+        default: small
+        options: [small, medium, large, all]
+      skill:
+        description: Collect predictions or code for later review
+        type: choice
+        required: true
+        default: read
+        options: [read, build, repair, all]
+      mode:
+        description: Choose all three lookup methods, one method, or direct to supply the right file (ignored for build)
+        type: choice
+        required: true
+        default: files
+        options: [files, saved, cli, all, direct]
+      reading:
+        description: After finding the file, predict output alone or also name the helper
+        type: choice
+        required: true
+        default: output
+        options: [output, helper]
+      repeats:
+        description: Attempts per prompt
+        type: choice
+        required: true
+        default: '1'
+        options: ['1', '2', '3']
+      confirm_cost:
+        description: Allow paid API calls to the selected hosted provider
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: blasto-project-benchmark
+  cancel-in-progress: false
+env:
+  CHOICE: ${{ inputs.model }}
+  SIZE: ${{ inputs.size }}
+  SKILL: ${{ inputs.skill }}
+  MODE: ${{ inputs.mode }}
+  CONFIRM_COST: ${{ inputs.confirm_cost }}
+  REPEATS: ${{ inputs.repeats }}
+  READING: ${{ inputs.reading }}
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'blasto333/blasto' &&
+      github.repository_id == '1502668050' && github.repository_owner_id == '2765230' &&
+      github.actor == 'blasto333' && github.actor_id == '2765230' &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.plan.outputs.models }}
+      paid: ${{ steps.plan.outputs.paid }}
+    steps:
+      - &source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Check project tasks offline
+        run: python3 -IB -m unittest discover -s benchmarks/open-model/project-tasks -p 'test_*.py'
+      - id: plan
+        name: Validate the selection before collecting answers
+        run: python3 -IB benchmarks/open-model/project-tasks/trial.py plan
+
+  local:
+    name: Collect ${{ matrix.model }} on CPU
+    needs: plan
+    if: >-
+      needs.plan.outputs.paid == 'false' && github.run_attempt == 1 &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        model: ${{ fromJSON(needs.plan.outputs.models) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - *source
+      - &compiler
+        name: Build the Blasto CLI with Rust 1.88.0
+        env:
+          RUSTUP_TOOLCHAIN: 1.88.0
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo build --release --locked
+      - name: Collect local answers for review
+        env:
+          LABEL: ${{ matrix.model }}
+        run: python3 -IB benchmarks/open-model/project-tasks/trial.py collect --blasto target/release/blasto --out project.json
+      - &archive
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: project-${{ matrix.model }}
+          path: project.json
+          if-no-files-found: error
+          retention-days: 14
+
+  hosted:
+    name: Collect ${{ matrix.model }} answers
+    needs: plan
+    if: >-
+      needs.plan.outputs.paid == 'true' && inputs.confirm_cost && github.run_attempt == 1 &&
+      github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main' &&
+      (inputs.model == 'gemini' || inputs.model == 'openai' || inputs.model == 'anthropic')
+    environment: blasto-models
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(needs.plan.outputs.models) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - *source
+      - *compiler
+      - name: Collect answers from the selected provider for review
+        if: matrix.model == inputs.model
+        env:
+          LABEL: ${{ matrix.model }}
+          MODEL_ID: >-
+            ${{ (matrix.model == 'openai' && vars.OPENAI_MODEL) ||
+            (matrix.model == 'anthropic' && vars.ANTHROPIC_MODEL) ||
+            (matrix.model == 'gemini' && vars.GEMINI_MODEL) || '' }}
+          PROVIDER_KEY: >-
+            ${{ (matrix.model == 'openai' && secrets.OPENAI_API_KEY) ||
+            (matrix.model == 'anthropic' && secrets.ANTHROPIC_API_KEY) ||
+            (matrix.model == 'gemini' && secrets.GEMINI_API_KEY) || '' }}
+        run: python3 -IB benchmarks/open-model/project-tasks/trial.py collect --blasto target/release/blasto --out project.json
+      - *archive
+      - name: Keep completed attempts if a later hosted call failed
+        if: failure() && hashFiles('project.partial.json') != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: incomplete-project-${{ matrix.model }}
+          path: project.partial.json
+          retention-days: 14
