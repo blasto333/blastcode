@@ -481,6 +481,7 @@ No price
 
 - `findLast` starts at the end of the list. Use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean. The search stops as soon as the check returns `true`.
 - Use an `if` binding with `else` to handle an empty list or a search with no match. Zero, `false` and empty text all count as values.
+- After `find` or `findLast`, Blasto points to `?.` if you try optional chaining. Read `price.cents` inside the `if` block as shown above. Using zero for a missing price would make coffee look free.
 - For a fallback of the same type, write `[4, 0, 6].findLast(price => price <= 5) ?? 5`. The answer is `0`. Blasto evaluates the fallback only when nothing matches.
 - You can search a list returned by another method, as in `names.map(n => n.trim()).findLast(n => n.startsWith("J")) ?? "Guest"`. The fallback covers only the final search. An error in an earlier step still stops the calculation.
 
