@@ -39,4 +39,5 @@ function main(limit: u32): void {
 For limit 6 this prints 8. Use const for fixed values and let for counters. Keep parentheses around conditions, as in `if (ready)` and `while (total < limit) { total++; }`. Positions start at 0. A counted loop looks like `for (let i = 0; i < values.length; i++) { console.log(values[i]); }`.
 A missing item stops the program. To choose a fallback, write `const first = values[0] ?? 1;`. For separate actions use `if (const item = values[i]) { console.log(item); } else { console.log("None"); }`. Use JSON.stringify(values) for JSON.
 Declare `interface Car { name: string; seats: u32; }` before using `const car: Car = { name: "Van", seats: 5 };`. Read car.seats.
+In source builds after 0.5.0, use values.some(n => n > 0) for any match or values.every(n => n > 0) for all. Handle a miss with names.find(n => n.startsWith("J")) ?? "Guest" or an if binding with else. Convert a number or boolean with value.toString().
 Use name.trim(), name.toUpperCase() and name.includes("a"). Check signatures with blasto doc --builtins and verify the file with blasto check.

@@ -1,10 +1,14 @@
 # Core syntax v2
 
-The [programs in v2](v2.json) show the TypeScript-style syntax that Blasto 0.5.0 accepts. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
+The [programs in v2](v2.json) show Blasto’s TypeScript-style syntax. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
+
+Use a current source build for the full suite. Source previews after 0.5.0 include [checking prices](../../docs/language/syntax.md#check-some-or-all-prices) with `some` and `every`, [picking a snack](../../examples/pick-snack.blasto) with `find` and [turning a number into text](../../docs/language/syntax.md#turn-a-number-into-text) with `toString`.
 
 ## What the examples protect
 
 Each accepted program must print the same answer on native Linux and WebAssembly (WASI). The checks cover typed inputs, functions, booleans, strings, arithmetic, namespaces, tests, interfaces, arrays, conditions, assignments and loops. They include early returns, string interpolation and array methods. In the greeting example a missing guest becomes `friend` because the program supplies that fallback. Mixing text and a number with `+` must fail. Rejected programs must fail `check` with the expected error category and source line. Diagnostic wording can improve.
+
+The search cases cover empty lists, the first matching item and what happens when nothing matches. One case puts a zero after the answer. If the search keeps dividing after it knows the result, the program fails. Another checks that a matching `false` counts as a real value.
 
 ## Update existing code
 

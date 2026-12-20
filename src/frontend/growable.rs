@@ -43,7 +43,10 @@ impl Parser<'_> {
                 "use JSON.parse(saved) to read a typed array, or give split the type string[]",
             );
         }
-        Ok((self.guarded_split(depth)?, false))
+        Ok((
+            self.guarded_read(depth, super::expressions::Guard::Split)?,
+            false,
+        ))
     }
 
     pub(super) fn list_update(&mut self, output: &mut Translation, indent: &str) -> Parsed<bool> {

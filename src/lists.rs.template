@@ -181,6 +181,15 @@ fn blasto_map<T: BlastoItem, U: BlastoItem>(
     result
 }
 
+// Borrow the array for the search. Only the matching item needs a second
+// copy, since a callback consumes its argument and the result is owned.
+fn blasto_find<'a, T: BlastoItem + 'a>(
+    mut items: impl Iterator<Item = &'a T>,
+    callback: impl Fn(T) -> bool,
+) -> Option<T> {
+    items.find(|&item| callback(item.clone())).cloned()
+}
+
 fn blasto_filter<T: BlastoItem>(
     items: impl Iterator<Item = T>,
     callback: impl Fn(T) -> bool,

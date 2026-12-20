@@ -147,7 +147,7 @@ docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:0.5.0 run mai
 
 ## Build a program with lists and functions
 
-The remaining examples use files from the repository. If you installed 0.5.0, substitute `blasto` for `target/release/blasto` in the commands below.
+The remaining examples use files from the repository. With 0.5.0 installed, substitute `blasto` for `target/release/blasto` except where an example calls for a newer source build.
 
 [Count the guests](examples/guests.blasto) from a line of text or [add up prices](examples/prices.blasto) with one reusable function. These commands print `3` and `9`.
 
@@ -176,6 +176,8 @@ The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list
 **What if two fixes pass the same tests?** Blasto can [find an example where they disagree](docs/EXPLORE.md#compare-two-answers). You choose the right answer and [save it as a test](docs/EXPLORE.md#keep-the-example-as-a-test) so the bug is easier to catch next time. These checks work without AI.
 
 Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for (const price of prices)` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
+
+**Source preview after 0.5.0.** [Pick a snack](examples/pick-snack.blasto) with `menu.find(item => item.price <= budget)`. Run `target/release/blasto examples/pick-snack.blasto` with a [fresh source build](#install-from-source). You’ll see `Apple` for $3 and `No match` for $1. [See how to handle a missing match](docs/language/syntax.md#find-a-snack-within-budget).
 
 In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`. Try to [remove an item that’s already gone](docs/language/syntax.md#keep-the-list-after-a-failed-edit). Or [add bread to a saved list](examples/reload.blasto) with `JSON.parse`. The [pantry guide](docs/language/cli.md#read-a-grocery-list-from-a-file) uses a real file and shows how to [find a bad item](docs/language/cli.md#find-the-bad-item).
 

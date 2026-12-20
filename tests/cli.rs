@@ -814,6 +814,7 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
             "missing-semicolon",
         ),
         ("a.blasto", "test(1 = 1); function main(): void{}", "test-equality"),
+        ("a.blasto", "function main(): void{const secret=[2]; console.log(secret.find(n => n > 3));}", "missing-match"),
         ("a.blasto", "function main(): void{break;}", "loop-control"),
         ("a.blasto", "interface Product { price: u8; } function main(): void{ const tea: Product = { price: 4 }; console.log(tea.cost); }", "unknown-field"),
         ("a.blasto", "function main(): void{for (const secret [1, 2]) {}}", "missing-of"),

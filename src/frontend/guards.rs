@@ -1,5 +1,5 @@
 //! Branch-local bindings for a checked operation.
-use super::{conversion, ident_start, reserved, Parsed, Parser};
+use super::{expressions::Guard, Parsed, Parser};
 
 // Match the result of a JSON read once. The array and the failure reason
 // live in separate arms. Other checks carry no failure value.
@@ -42,7 +42,7 @@ impl Parser<'_> {
             self.guarded_list(item, depth)?
         } else {
             self.expect("=")?;
-            (self.guarded_value(depth)?, false)
+            (self.guarded_read(depth, Guard::Lookup)?, false)
         };
         self.bindings.push(name);
         self.handles_failure = true;
@@ -79,39 +79,6 @@ impl Parser<'_> {
         }
         self.bindings.push(name);
         Ok(format!("Err(v_{name}) =>"))
-    }
-
-    fn guarded_value(&mut self, depth: usize) -> Parsed<String> {
-        if self.at_word("JSON.parse") {
-            return self.error(
-                "give the array a type, as in `if (const items: string[] = JSON.parse(saved))`",
-            );
-        }
-        const EXPECTED: &str = "try `if (const item = items[i])` or `if (const count = u8(value))`";
-        if !self.rest.starts_with(ident_start) {
-            return self.error(EXPECTED);
-        }
-        let head = self.ident()?;
-        if let Some(ty) = conversion(head) {
-            let converted = self.integer_conversion(ty, depth)?;
-            return Ok(format!("{converted}.ok()"));
-        }
-        if !reserved(head) && self.take(".") {
-            self.expect("charAt")?;
-            self.expect("(")?;
-            let index = self.expression(depth)?;
-            self.expect(")")?;
-            self.needs_text = true;
-            return Ok(format!("blasto_char_at(&v_{head}, {index})"));
-        }
-        if reserved(head) || !self.take("[") {
-            return self.error(EXPECTED);
-        }
-        self.list_ops = true;
-        let index = self.expression(depth)?;
-        self.expect("]")?;
-        let items = self.variable(head);
-        Ok(format!("blasto_try_at({items}, {index})"))
     }
 }
 

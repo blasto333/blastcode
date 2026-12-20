@@ -2,6 +2,14 @@
 
 **[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
+## Source preview after 0.5.0
+
+[Pick a snack](examples/pick-snack.blasto) checks the first affordable item and the case where nothing qualifies. A missing `.find()` handler gets a [local hint](docs/ERROR_HELP.md#missing-match) in the terminal and JSON. No automatic fix can choose the right fallback for the user.
+
+- `some`, `every` and `find` reuse typed callbacks and the shared loop budget. Searches stop as soon as the answer is known and never build a filtered list. The guard checks the last lookup in a chain. Earlier reads keep their usual checks.
+- `.toString()` uses the same bounded text writer as interpolation. It accepts integers, booleans and strings. Mixed addition stays a type error. These changes address familiar coding patterns. Their effect on model scores is unmeasured.
+- The [library checks](tests/functions.mjs) cover empty lists, short-circuiting, first matches, lazy fallbacks, loop limits and integer bounds. Check [syntax v2](verification/syntax/) on Linux and WASI, including invalid inputs. Keep the repair parser restricted to its existing arithmetic expressions.
+
 ## Blasto 0.5.0
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.
