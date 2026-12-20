@@ -2,7 +2,7 @@
     "name": "typescript-blasto",
     "private": true,
     "scripts": {
-        "test": "node --test test.mjs"
+        "test": "node --test test.mjs expanded.test.mjs study/test-static.mjs"
     },
     "dependencies": {
         "typescript": "5.9.3"

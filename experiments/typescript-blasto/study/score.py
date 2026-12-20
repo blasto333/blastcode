@@ -28,7 +28,8 @@ const answers = JSON.parse(readFileSync(0, 'utf8'))
 console.log(JSON.stringify(answers.map(([source, arm]) => {
   if (!source || arm === 'current') return { code: source }
   try {
-    return { code: lower(source, 'answer.ts', arm).code }
+    const expanded = arm === 'expanded'
+    return { code: lower(source, 'answer.ts', expanded ? 'familiar' : arm, expanded).code }
   } catch (error) {
     if (error.constructor !== Error) throw error
     return { error: error.message }
@@ -52,11 +53,13 @@ def proposal(row, task):
     return None
 
 
-def replies(paths, suite):
+def replies(paths, suite, saved=False):
     stamp = collect.verify(HERE / "manifest.json")
     for path in paths:
         for line in path.read_bytes().splitlines():
             row = json.loads(line)
+            if saved:
+                row = {k: row[k] for k in FIELDS}
             if row.keys() != FIELDS or not isinstance(row["reply"], str):
                 raise ValueError(f"Expected raw collector rows in {path}")
             task = suite[row["id"]]
