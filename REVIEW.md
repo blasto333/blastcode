@@ -30,6 +30,8 @@ The [ticket reader](examples/read-ticket.blasto) uses the declared interface to 
 
 On Linux with Rust 1.88 and Node 24, native, WASI, local Worker and browser results agreed for all six counts. The browser tests checked private text in debug and release artifacts, mismatched limits, and valid calls after errors. The syntax suite passed 15 programs and 31 rejections. The guide checks ran 57 programs. This covers one file at a time. Cross-file imports and deployment remain separate work.
 
+The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-the-answer) adds per-target reports while preserving the original results. The class and shop matched on four targets, the migration cart on three. Changing a count without changing the example ID rejected the earlier report. A fresh run exposed the stale answer. This exercise used Spec `4b3df1c` and AI `2261ea3` locally. Missing values and expected errors still need a separate agreement.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.
