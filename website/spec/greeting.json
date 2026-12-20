@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "operation": "website.greeting.status.v1",
+  "revision": 1,
+  "purpose": "Let visitors request a greeting. Only the server chooses the hour.",
+  "inputs": {
+    "request": { "min": 1, "max": 4, "unit": "request_id" }
+  },
+  "output": { "min": 100, "max": 599, "unit": "http_status" },
+  "examples": [
+    { "id": "visit", "rule": "A normal GET request succeeds.", "inputs": { "request": 1 }, "expected": 200 },
+    { "id": "override", "rule": "Reject a visitor trying to set the hour to noon.", "inputs": { "request": 2 }, "expected": 400 },
+    { "id": "post", "rule": "Reject a POST request.", "inputs": { "request": 3 }, "expected": 405 },
+    { "id": "head", "rule": "Reject a HEAD request.", "inputs": { "request": 4 }, "expected": 405 }
+  ]
+}

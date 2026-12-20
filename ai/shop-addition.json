@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "baseRevision": 1,
+  "decisions": [
+    { "id": "half", "cents": 100, "pct": 50, "totalCents": 50 }
+  ]
+}

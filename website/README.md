@@ -6,6 +6,18 @@ The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick
 
 ## The homepage is a Blasto program
 
+Start with the [draft spec for blasto.dev](spec/). The homepage links to it at `#site-spec`, just below the examples. The regular demo and Worker tests check four cart totals and four greeting requests against these drafts. Use the [full project](../README.md) to follow the language, Spec and AI work together.
+
+Introduce [the three projects](../GOALS.md#how-the-three-projects-fit-together) in the same order as the film. Blasto AI asks what you mean. Blasto Spec turns answers into tests. Blasto is the language for building the app. Keep both prototypes labeled. A spec can start with one rule. Checking a whole app is a goal.
+
+Under `#projects`, expand **See how they work together in a check-in app**. Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. Open **Review question**. The counter starts blank. Pick a number to preview a rule while the app’s current message stays visible. **Decide later** clears the choice and closes the question. **Start over** resets the illustration. Try Tab, Enter and the arrow keys on a phone-sized and a desktop screen.
+
+Keep the illustration separate from the [assistant’s prompt preview](../ai/README.md). Run `node ai/propose.mjs ai/room-context.json` from the repository root. Look for the fixed class description and seat limits. The screen labels, teacher’s examples and saved question belong outside that prompt.
+
+Try the [local comparison](../ai/README.md#explain-what-the-app-did) to see a bug that counts pairs instead of people on native and WASI. The [inspection command](../ai/README.md#inspect-an-existing-app) shows a wrong count before asking about the full class. The website uses the saved example. It never runs the faulty program.
+
+[The homepage](home.blasto) draws three snapshots at build time. [The walkthrough script](public/walkthrough.js) switches between them. The buttons make no requests or saved changes. This page illustrates the [check-in app](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) and [offline assistant](../ai/README.md). It runs neither tool. The docs test compares the question with the one selected by the offline assistant and checks all six count labels against the draft command.
+
 Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
@@ -18,7 +30,7 @@ Build the development CLI first. Run `target/release/blasto website/home.blasto`
 
 The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The documentation reader and contact page remain separate static pages.
 
-The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
+The README uses the site’s logo and a preview of the film. The separate banner and 1200 × 630 social card are also available for sharing. Keep the image descriptions and site metadata current. The deploy check compares both PNGs with the tested files.
 
 ## Run Blasto on Cloudflare
 
@@ -28,15 +40,15 @@ The README banner and 1200 × 630 social card use the site’s logo, type and pr
 
 Cloudflare Workers Static Assets serves [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
 
-The [24-second video](https://blasto.dev/#film) is the only illustration beside the headline. Its poster shows the missing seat. It plays on demand with original music and sound effects and includes a text description. **Read the steps** opens the optional walkthrough at `#walkthrough`. Returning to the video hides the steps. Keep the poster, video and description in sync. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
+The [32-second film](public/blasto.mp4) plays on demand with original music and sound effects. The words appear on screen. Keep the poster, video description and [text version](../GOALS.md#the-film-in-words) in sync. **Meet the three projects** pauses the film and jumps to `#projects`. From there **See how AI helps fix a bug** opens a separate walkthrough. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
 
-GitHub shows a short, silent animation from the same video. Its reduced-motion alternative uses the poster. Keep links to the full player and the [original MP4](public/blasto.mp4) next to the animation.
+GitHub shows a [short, silent preview](../docs/blasto-demo.webp) from the same film. Its reduced-motion alternative uses the poster. Keep links to the MP4 and the text version next to the animation.
 
 Use the [design notebook](../BRAINSTORM.md) for ideas and research. Check each feature against the released CLI before adding it to the homepage. Keep the proposed features in the roadmap until visitors can actually try them.
 
 ## A fix in five steps
 
-The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about a missing seat. Visitors can step through the story without a GitHub account. This illustration cannot run user code, request a model, start Actions or change a repository. The final decision to release is separate from a merge. Keep the [README animation](../docs/blasto-demo.webp), the labels in [the workflow](../.github/workflows/repair.yml) and the illustrated draft consistent. Check the walkthrough at phone and desktop widths with the keyboard as well as a pointer.
+The [walkthrough](https://blasto.dev/#walkthrough) uses five static panels about a missing seat. Visitors can step through the story without a GitHub account. This illustration cannot run user code, request a model, start Actions or change a repository. The final decision to release is separate from a merge. Keep the labels in [the workflow](../.github/workflows/repair.yml) and the illustrated draft consistent. Check the walkthrough at phone and desktop widths with the keyboard as well as a pointer.
 
 The [guide](https://blasto.dev/cloudflare/#browser-example) also shows how to call `shop.seating(5)` in a separate [ticket desk example](../examples/browser/). The development build generates the JavaScript and WebAssembly files for that example. The guide displays the code as text and preserves the three fixed demos on blasto.dev.
 

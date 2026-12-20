@@ -4,6 +4,8 @@
 
 Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. Use [a 0.5.0 package](https://github.com/blasto333/blasto#get-blasto) or [build from source](https://github.com/blasto333/blasto#install-from-source).
 
+You can use the **Blasto** language on its own. Two optional source previews show [how the three projects fit together](https://github.com/blasto333/blasto/blob/main/GOALS.md#how-the-three-projects-fit-together). **Blasto AI** uses saved suggestions to ask about a missing case. **Blasto Spec** checks examples you choose. Start with one rule or check several actions in order. A passing example only covers that case.
+
 Buy three tickets at $5 each. Save this program as `main.blasto`. You give it the price and how many tickets you want. It prints the total.
 
 ```blasto

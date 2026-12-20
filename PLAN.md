@@ -1,10 +1,53 @@
-# Blasto · Language and compiler plan
+# Blasto · Language, Spec and AI plan
 
-**Write Blasto with TypeScript-style syntax and compile it through safe Rust.** Our goal is for developers and small coding models to build fast programs, test changes and catch mistakes early. A finished app runs independently of the model. Read [Why Blasto?](GOALS.md) for the high-level design.
+**Keep the decisions that matter as the code changes.** [Our vision](GOALS.md) connects an optional assistant, a portable record of what the app should do and a fast programming language. A developer or someone vibe coding their first app should be able to hand a project to a different model, change the implementation and check the same promises.
+
+The next test of that vision is a complete change. Start with a missing decision, get an explicit answer from the owner, and check the resulting rule against two implementations. Show a failing change and a proposed repair on a copy. Require a separate review before changing the rule or shipping the code.
 
 **Language decision.** One Rust parser accepts one language in `.blasto` files. The earlier grammar is gone. There is no fallback parser, compatibility flag or optional TypeScript frontend. When adding a feature, start with how a TypeScript developer would write it. Keep Blasto’s precise integers, checked operations and explicit handling of missing values. The parser generates safe Rust and Rust builds native code or WebAssembly. Compiling a Blasto program requires no Node.js installation. We never execute model-generated JavaScript.
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
+
+## Three independent projects
+
+Keep the language useful on its own. Let people check apps written in different languages against the same specification and choose whether to involve an assistant. The [class app, Spec and AI](docs/handoffs/README.md) are separate source previews. Each can run against saved examples while the others change.
+
+**Let the owner choose the scope.** A single rule should stay useful on its own. The preview checks individual operations and short sequences. Next, let a feature group related rules, then let an app combine those groups without copying them. Run one rule, one feature or the full set. A rule must give the same result alone and in a group with the same inputs and starting state. Report passed, failed and unchecked cases separately. Keep open decisions visible. Never count a skipped case or an unanswered question as a pass. App-wide coverage is a goal and cannot establish that every possible behavior is correct.
+
+**Use blasto.dev as a real project.** The [first website spec](website/spec/) checks four cart totals in whole dollars and four greeting request outcomes. Keep each runnable separately. Report the difference between the site tests and a run with the full Spec checker. Keep the video player, navigation and remaining pages visible as separate review work. After Spec lands, require its checker on both paths.
+
+1. **Blasto** runs the seat calculation. Check all six counts from zero through five on native, WASI, a local Worker and the browser module. At five arrivals the sample app should block another check-in. **Undo** should free one seat. The [compiler preview](https://github.com/blasto333/blasto/pull/138) uses `export function` to share the public calculation between a Worker and the browser. Keep private helpers out of the bundle and enforce the guest limit on both targets.
+2. **Blasto Spec** compares measured results with the two approved examples. Check that zero arrivals leave five seats and two leave three. Changing the maximum from five to four must still require review even when both examples pass.
+   The [Spec preview](https://github.com/blasto333/blasto/pull/137) can send just the calls and limits to Blasto and Python programs. Check each version 2 report against the chosen target, exact inputs and units. Keep checking the older version 1 input mapping separately until both projects agree to retire it.
+3. **Blasto AI** ranks [saved suggestions](ai/README.md) locally. Check that it picks at most one question, skips covered or deferred inputs even under another name and stays quiet when nothing needs review. Keep approved answers and app results out of the prompt. Append a synthetic private note to the class purpose and try the shop description in its place. Both must fail with empty output and no copy of the text in the error. Measure whether a question helped the owner separately from whether its format was valid.
+
+From the repository root, use Node 24 to ask about the fifth guest without calling a model.
+
+```sh
+node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json
+```
+
+Expect a list with one question and no answer. In a local copy of the review file, add `{"guests": 5}` to `deferred`. Repeat with that copy and expect `[]`. The approved examples stay unchanged.
+
+### From a question to a decision
+
+The [offline draft command](ai/README.md#draft-a-specification-from-decisions) takes separate owner decisions for the class or shop. Check the resulting examples against independently written Spec fixtures. Adding one arrival must preserve the previous cases, advance the revision and require review. Reject stale revisions, duplicate inputs, model replies and measured reports. Leave the counter at five arrivals, the wording and any waiting list [open for the teacher](ai/QUESTIONS.md).
+
+The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) distinguishes a free item from an item with no known price. Check the three lookups on Python and each of the [four Blasto targets](https://github.com/blasto333/blasto/pull/138). Reject a zero substituted for a missing price. A failed query must produce no report. The assistant should stay quiet for all three covered inputs.
+
+The [local explanation](ai/README.md#explain-what-the-app-did) compares reports for one target with the same trusted decisions. Require the exact inputs, operation, revision and bounds. Check each direction. Counting pairs and then counting people should show a correction for two arrivals. Reversing the reports should reveal a new failure. A bad second report must suppress the whole explanation. Keep it out of model requests.
+
+The [inspection command](ai/README.md#inspect-an-existing-app) joins a checked report with the local review. Require exact agreement on covered IDs and inputs regardless of order. If a known example fails, explain it and withhold the next question. Try the class and shop candidates separately. A 50-cent charge for half of 100 cents leaves the 101-cent rounding rule open.
+
+For a migration, compare the latest price in Spec’s read-only SQLite example with Python and each Blasto target. Pin the source and destination separately. Spec’s `--compare` must flag an old price of 200 cents when the current price is zero, even when only the source is wrong. Ask separately what an existing receipt should show.
+
+For [ordered actions](ai/README.md#check-each-step), start each scenario fresh. Check the starting display and both the saved values and display after each action. A broken Undo must fail before Reset. Losing two free items must fail even at zero cents. Reject changed starting values, step order or arguments. The version 4 preview explains these reports locally. Before asking questions about a sequence, agree with Spec on how to match the entire history through a step and how to represent an unavailable action.
+
+### Next steps for the assistant
+
+1. **Understand one task.** For a new app, ask who needs it and what they should see. For an existing app, start with one example the owner permits us to inspect. Remove private details first. Record what the app did separately from what the owner wants.
+2. **Test the questions with people.** Compare the current priorities with new, independently labeled tasks. Count missed questions, repeats and interruptions. Ask a teacher whether a reminder with one seat left is helpful. Test wording and buttons separately from numbers.
+3. **Verify a proposed change.** Keep the approved revision and tests outside the edit. Have an independent runner record the exact inputs, target and results for both versions. Show a wrong calculation failing and a narrow fix passing the same cases. Reject stale results and changes to protected tests. Review the change separately from any decision to release it.
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 
@@ -27,7 +70,7 @@ Keep the [native and WASI cases](verification/syntax/v2.json) aligned, including
 - [Connect AI and GitHub](docs/language/connect.md). The CLI stores a provider and model outside the project and uses GitHub CLI for sign-in. A local owner can confirm a draft with `--pr` or preselect an exact repository with `--auto-pr`. The automatic path needs a reproduced arithmetic crash, independent tests and a matching personal repository on `main`. One attempt per repository and commit. Neither path merges or deploys.
 - [Collect filtered cloud events](examples/alerts/CLOUD.md) using signed-in Cloudflare, AWS, Azure or Google Cloud tools. Keep the receiver away from the serving process. [Preview the queue](examples/alerts/QUEUE.md) first. Only an explicitly enabled worker gets model and GitHub access. The alert carries no input values. The owner must provide a reproducing test.
 - Next, test each sender on a real account with synthetic incidents and verify rate limits and deletion. Explore vendor sign-in where a registered application can request narrow read access. Before expanding automatic triggers, verify that the test reproduces the reported incident, keep the owner's cost cap and stop if deployment or branch has changed.
-- [Watch a 24-second demo](https://blasto.dev/#film) or [see how a fix reaches review](https://blasto.dev/#walkthrough) in a five-step illustration. It uses a saved example. The page cannot start a workflow, contact a model or change the repository.
+- [Watch the 32-second vision film](website/public/blasto.mp4) or [see how a fix reaches review](https://blasto.dev/#walkthrough) in a separate five-step illustration. It uses a saved example. The page cannot start a workflow, contact a model or change the repository.
 - [Test the project examples in CI](docs/GITHUB_ACTIONS.md#from-ci-to-a-reviewed-fix) on each PR and push to `main`. Only a push to `main` with an eligible failure gets a manual repair link. The owner starts a new run against current source without importing any PR artifacts. A separate choice enables one repair attempt after a failed test. The default is a runner-local Qwen model, with optional Anthropic, OpenAI or Gemini access through the `blasto-models` environment. The [setup helper](.github/Blasto-Models.py) checks required review and branch restrictions before saving keys. The default run only tests. When the owner selects **Try a fix**, [Auto PR](docs/GITHUB_ACTIONS.md#open-a-draft-pr-for-a-real-regression) defaults to a draft for a verified real failure. Clear Auto PR for a patch only. A separate read-only job rechecks the exact reply on a fresh checkout. Only the final job can write one calculation on a new branch. Real regressions stay red. The demo cannot open a PR. Live changes require independent opt-in. Human approval is required for sensitive behavior such as authentication, payments and permissions.
 - [Fill a missing calculation](docs/language/generation.md) with `blasto generate`. Mark one expression `?body`, supply expected answers and verify the result before inserting it.
 - [Import one typed PHP function](docs/language/migration.md). The compiler reads a small subset of PHP as text. Unsupported code produces an error.

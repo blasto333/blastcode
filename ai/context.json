@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "revision": 1,
+  "purpose": "Calculate the discounted price in whole cents.",
+  "inputs": {
+    "cents": { "min": 0, "max": 4294967295 },
+    "pct": { "min": 0, "max": 100 }
+  },
+  "output": { "min": 0, "max": 4294967295 }
+}

@@ -1,5 +1,43 @@
 # Blasto development review
 
+## One rule is enough to start
+
+The homepage, README and [32-second film](website/public/blasto.mp4) tell one story. An assistant asks what you mean, a spec records answers as tests, and the language builds an app you can change and check again. The language is available today. The assistant and Spec are optional prototypes. The [plan](PLAN.md#three-independent-projects) keeps app-wide checks separate from the small examples we can verify now.
+
+The film uses original instrumental music and on-screen text. The homepage offers a description and GitHub has a silent preview, a reduced-motion poster and a [text version](GOALS.md#the-film-in-words). Keep the class illustration optional. It has no Undo button. The [full example](GOALS.md#three-projects-one-class) describes Undo. The separate five-step repair walkthrough still shows who reviews the proposed fix.
+
+The [website spec](website/spec/) records four browser cart totals in whole dollars and four HTTP response codes. The site tests use fixed calls. They always compare the results locally. With [Spec](https://github.com/blasto333/blasto/pull/137) present, the build also checks two fresh reports. The draft does not measure live Cloudflare availability or claim to cover the whole site.
+
+The first combined Linux run paired Spec `6629f39` and Blasto `1fe67ff` with the AI branch. All 62 Spec and measurement tests passed. The joint guide ran 64 programs on native and WASI, including the language branch’s additions. On AI alone, 56 programs matched. Chromium checked six widths from 320 to 1440 pixels, the four cart results, keyboard controls, video playback and seeking. No deployment or package changes were made.
+
+## Which question should the teacher see?
+
+The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview requires the exact class, shop or catalog purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review.
+
+On [12 synthetic tasks](ai/evaluate.mjs), taking the first valid suggestion matched 4. Reviewing the suggestions matched 10 before we added questions about fractions of a cent and 11 afterward. The assistant asked six requested questions and stayed quiet on five tasks. It missed a [last-seat reminder](ai/QUESTIONS.md). Three invalid replies were rejected separately. These examples guided development. We still need independent tasks and feedback from people.
+
+The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. The [local explanation](ai/README.md#explain-what-the-app-did) showed which case improved. Reversing the reports showed a new mismatch and exit 4. Swapped row order made no difference. A stale input in the second report withheld both. The fifth arrival remains open even though the app already says **Class full**.
+
+The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The same checks passed for all 11 Blasto combinations for those three apps. The version 1 reports still need a separate input mapping check.
+
+The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
+
+The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blasto333/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](website/home.blasto) lets the teacher preview any of six possible counts without saving a decision.
+
+The [version 3 catalog check](ai/check-catalog.mjs) matched all three lookups on Python and the four Blasto targets. Swapping a free item with a missing price failed two cases. Substituting zero for missing failed one. A failed run produced no report. AI asked about an item only after removing it from a temporary copy.
+
+The [inspection command](ai/inspect.mjs) checks exact coverage along with the report. Reordered cases passed. Changed IDs, missing rows and swapped inputs stopped inspection. A mismatch showed the observations and held back new questions. The [shop rehearsal](ai/check-shop.mjs) added half of 100 cents in a separate candidate. Python measured 50 cents. A simulated result of 51 cents failed that example and the two pricing questions stayed open. Both the class and shop candidates still required independent review.
+
+For [Spec’s migration exercise](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), the in-memory SQLite history matched Python and the four Blasto targets. A copy with the old 200-cent price for the free item failed all five comparisons. This checks the latest catalog price only. How to display an earlier receipt remains open.
+
+The [step explanations](ai/steps.mjs) show the expected and reported values after each action. In offline Chromium a temporary class page ignored Undo. Only morning step 3 failed. Reset restored the correct count. A cart report lost two free samples while the total stayed at zero. The [sequence tests](ai/test-steps.mjs) caught both kinds of mismatch and rejected changes to the starting values, action order, quantities and units. Whether an accidental refresh should clear the count remains [open](ai/QUESTIONS.md).
+
+Offline AI tests, 37 Spec tests and 22 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide included 58 programs. These fixtures give no evidence about live model quality. No models, packages or live services changed.
+
+## First three-project exercise
+
+The [assistant prototype](ai/) asks what happens when a class fills up. It validates one saved suggestion and uses a fixed question template. The draft has no expected answer and no approval mechanism. The [integration check](docs/handoffs/README.md) compares program results and checks the new question separately. The language and Spec files are in independent PRs. The shop case remains a regression test. No model call, package or live service changes.
+
 **[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
 ## Source preview after 0.5.0
@@ -298,7 +336,7 @@ The immediate target is a useful language for everyday programs. Spend about 70%
 
 ## A short demo and Windows installation
 
-The [video](https://blasto.dev/#film) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
+The [earlier video](https://github.com/blasto333/blasto/blob/ad53138f5ffd7c9cd23da57736f7ec270f4b1cb4/website/public/blasto.mp4) illustrates the owner's decision to request a fix and review a one-line draft. It plays on demand with a text description and no external player. The homepage uses the video in place of a separate graphic and keeps the written steps behind one link. Check the poster, playback and WinGet copy button at desktop and phone widths. [Microsoft's first WinGet review](https://github.com/microsoft/winget-pkgs/pull/511276) is still open. Keep the signed MSI as the Windows download until the package appears in the catalog.
 
 ## Try these first
 

@@ -4,7 +4,7 @@ Build fast apps and check AI suggestions before you keep them. Blasto is a progr
 
 **Blasto 0.5.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples).
 
-[Watch a fix in 24 seconds](https://blasto.dev/#film) · [Try Blasto in your browser](https://blasto.dev/#examples) · [Language guide](https://blasto.dev/docs/) · [For coding agents](https://blasto.dev/llms.txt)
+[Watch the Blasto vision in 32 seconds](https://blasto.dev/#film) · [Try Blasto in your browser](https://blasto.dev/#examples) · [Language guide](https://blasto.dev/docs/) · [For coding agents](https://blasto.dev/llms.txt)
 
 ## Install with Cargo
 

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "operation": "room.seats.v1",
+  "baseRevision": 1,
+  "decisions": [
+    { "id": "one", "guests": 1, "seatsLeft": 4 }
+  ]
+}

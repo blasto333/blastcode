@@ -74,6 +74,29 @@ jobs:
           rustup target add wasm32-wasip1
           "$CLI" build examples/hello.blasto --target wasm32-wasip1 --release -o target/hello.wasm
           node tests/wasi.mjs target/hello.wasm | grep -Fx 'Hello, Blasto!'
+      - name: Check the class assistant and available project examples offline
+        if: runner.os == 'Linux'
+        run: |
+          node ai/test.mjs
+          node ai/test-define.mjs
+          node ai/evaluate.mjs
+          # The Spec and Blasto examples land in independent PRs.
+          if [[ -d spec ]]; then
+            node --test spec/test.mjs
+            node ai/test-explain.mjs
+            node ai/test-inspect.mjs
+            if [[ -f spec/class-flow.json ]]; then
+              node ai/test-steps.mjs
+            fi
+          fi
+          if [[ -d examples/check-in && -d spec ]]; then
+            node ai/check-workstreams.mjs
+          elif [[ -d examples/check-in ]]; then
+            node examples/check-in/check.mjs
+            node tests/contract/check.mjs
+          else
+            echo "Combined check awaits the Blasto example PR."
+          fi
       - name: Run reassembled x64 programs and inspect ARM64 and RISC-V listings
         if: runner.os == 'Linux'
         run: |

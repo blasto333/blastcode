@@ -1,8 +1,46 @@
-# Blasto · An AI-native language built for speed
+# Blasto · Software that grows with you
 
-**Write Blasto with TypeScript-style syntax. Compile it to safe Rust.** Rust builds the final program for your computer or WebAssembly. The Blasto compiler itself is written in Rust. Your program can run offline without Node.js, an AI model or an API key.
+**AI is changing who can build software. Blasto is reimagining what that software can become.**
 
-Blasto is a **general-purpose programming language**. We want you to be able to build anything from a command-line tool or a website running in Docker to a phone app or the software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
+You can start with a conversation. You can also start with a codebase that took years to build. Either way, the real investment is everything you’ve learned about the people who use it. We want those decisions to outlast the chat, the model and even the code itself.
+
+## How the three projects fit together
+
+**Blasto AI** helps you work out what you mean. Imagine an assistant that notices a choice you haven’t made yet, shows why it matters and asks before guessing. As you change the app, it can help you understand what changed and suggest a fix.
+
+**Blasto Spec** gives those decisions a life beyond one implementation. Write down what people should be able to do and why. Turn those promises into examples you can check again, even in a different programming language. When your priorities change, you decide which promises to revise.
+
+**Blasto** is a general-purpose programming language for building fast apps. We’re designing it for developers and small AI models to read, write and repair. Its TypeScript-style syntax compiles through safe Rust to native code or WebAssembly. The finished app can run offline without a model or an API key. [See where it runs and what’s planned.](#one-codebase-optimized-for-each-target)
+
+Together, these projects point toward **self-healing software you control**. A failure could lead to a proposed fix, a replay of the original problem and a review showing which promises still hold. You could change the code, the model or the entire technology behind your product without starting over. Whether you vibe code or build software for a living, you decide what ships.
+
+Today you can use the language independently and [test a proposed repair](docs/language/fix.md) on a copy. Spec and the assistant are early source previews. They work with a few small examples and saved suggestions. A passing example covers the case you checked. It cannot guarantee every future change.
+
+### How much of the app needs a spec?
+
+You choose. Start with one rule, such as how many seats are left. Cover a whole feature by checking what happens when people arrive, cancel or come back. Our goal is to let you connect those features into a spec for the entire app. You can also stop at one rule and keep using it for years.
+
+The preview checks individual operations and short sequences of actions. Even a whole-app spec would only check what you put in it. We want a report that tells you what passed, what failed and what you haven’t checked yet. An unanswered question stays open until you decide.
+
+We started with [two parts of our own website](website/spec/). A browser should show $15 for three $5 items. A visitor should be able to ask the server for a greeting, but only the server gets to set the clock. You can check either feature on its own.
+
+### The film in words
+
+[Watch the 32-second film](website/public/blasto.mp4). A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.
+
+## Three projects, one class
+
+“I teach pottery. I want to see how many seats are left as people arrive.” Start with one example a teacher can check. In a class of five, two arrivals should leave **three seats**.
+
+| Project | What the [source previews](docs/handoffs/README.md) show |
+| --- | --- |
+| **Blasto** | Tap **Check in one** twice. The app shows **3 seats left**. Tap **Undo** to free a seat. |
+| **Blasto Spec** | Check the teacher’s examples [step by step](ai/README.md#check-each-step). After Undo there should be four seats left. Another language can use the same examples. |
+| **Blasto AI** | [Review one question offline](ai/README.md). Start with a fixed description and saved suggestions. Skip cases already covered or set aside. Draft examples from the teacher’s answers. |
+
+**What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two baseline examples cover an empty room and two arrivals.
+
+Our goal is to help you build a new app or improve one you already use. Start with a [report from the app](ai/README.md#inspect-an-existing-app). If a count is wrong, the assistant points it out first. When the examples pass, it can ask about a missing case. For the class and shop, it can [draft a specification](ai/README.md#draft-a-specification-from-decisions) from your answers. Compare the next version with the same rules. Keep [undecided questions](ai/QUESTIONS.md) open. [See the plan](PLAN.md#three-independent-projects).
 
 ## What you can try today
 
@@ -18,7 +56,11 @@ function main(price: u32, quantity: u32): void {
 }
 ```
 
-[Install Blasto 0.5.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3`. It prints `15`. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
+```output
+15
+```
+
+[Install Blasto 0.5.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3` to see that total. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
 
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 

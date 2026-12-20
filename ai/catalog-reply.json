@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "operation": "catalog.price.v1",
+  "revision": 1,
+  "scenario": "lookup",
+  "inputs": { "item": 3 }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 3,
+  "operation": "catalog.price.v1",
+  "revision": 1,
+  "purpose": "Look up an item's price in cents.",
+  "inputs": {
+    "item": { "min": 1, "max": 3, "unit": "item-id" }
+  },
+  "output": { "min": 0, "max": 4294967295, "unit": "cents", "allowMissing": true }
+}

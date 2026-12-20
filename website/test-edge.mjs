@@ -2,6 +2,7 @@
 // Cloudflare's request metadata and asset binding need stand-ins.
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
+import { checkSiteSpec } from "./spec/check.mjs";
 
 const wasm = new URL("./generated/greeting/program.wasm", import.meta.url).href;
 const hooks = registerHooks({
@@ -52,9 +53,19 @@ for (const [colo, expected] of [["IAD", "IAD"], ["ABCX", null], ["x7!", null], [
   assert.ok(before <= date.getTime() && date.getTime() <= Date.now());
   assert.deepEqual(body, { greeting: greeting(date.getUTCHours()), utc: date.toISOString(), colo: expected });
 }
-await check(new Request(url + "?hour=12"), 400);
-await check(new Request(url, { method: "POST", body: "input" }), 405);
-await check(new Request(url, { method: "HEAD" }), 405);
+// Fixed request IDs are part of the site contract. Never fetch a URL from a spec.
+const greetingRequests = [
+  ["visit", 1, new Request(url), 200],
+  ["override", 2, new Request(url + "?hour=12"), 400],
+  ["post", 3, new Request(url, { method: "POST", body: "input" }), 405],
+  ["head", 4, new Request(url, { method: "HEAD" }), 405],
+];
+const statuses = [];
+for (const [id, request, input, status] of greetingRequests) {
+  const response = await check(input, status);
+  statuses.push({ id, inputs: { request }, actual: response.status });
+}
+checkSiteSpec("greeting", statuses);
 // Node's Request constructor forbids GET bodies. Model one explicitly.
 await check({ method: "GET", url, body: new ReadableStream() }, 400);
 

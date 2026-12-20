@@ -12,6 +12,7 @@ function main(): void {
     console.log("  <main>");
     console.log(hero());
     console.log(walkthrough());
+    console.log(projects());
     console.log(examples());
     console.log(repair());
     console.log(compare_rattle());
@@ -29,13 +30,13 @@ function page_head(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
-  <title>Blasto — Build with AI. Run fast.</title>
-  <meta name="description" content="Use TypeScript-style syntax to build native apps and WebAssembly. Try Blasto in your browser and see how it checks an AI fix.">
+  <title>Blasto — Software that grows with you</title>
+  <meta name="description" content="Build fast apps with a TypeScript-style language. See how Blasto AI, Blasto Spec and Blasto can keep your decisions intact as the code changes.">
   <meta property="og:site_name" content="Blasto">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://blasto.dev/">
-  <meta property="og:title" content="Blasto — Build with AI. Run fast.">
-  <meta property="og:description" content="Use TypeScript-style syntax to build native apps and WebAssembly. Try Blasto in your browser and see how it checks an AI fix.">
+  <meta property="og:title" content="Blasto — Software that grows with you">
+  <meta property="og:description" content="Build fast apps with a TypeScript-style language. See how Blasto AI, Blasto Spec and Blasto can keep your decisions intact as the code changes.">
   <meta property="og:image" content="https://blasto.dev/blasto-social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -99,8 +100,8 @@ function hero(): string {
     return `    <section class="wrap hero" aria-labelledby="title">
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
-        <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
-        <p>Write Blasto with TypeScript-style syntax. Build a native app or run it in your browser. When a test fails, Blasto can ask AI for a fix and check it on a copy. You decide what to keep.</p>
+        <h1 id="title">Software that<br><em>grows with you.</em></h1>
+        <p>Vibe code your first app or write it line by line. Blasto is a programming language for building fast apps with AI. Your finished app can run anywhere from a laptop to a browser, even offline.</p>
         <div class="actions">
           <a class="button primary" href="#examples">Try in browser <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#install">Install Blasto</a>
@@ -108,14 +109,92 @@ function hero(): string {
         <a class="textlink compare-link" href="#rattle">Blasto vs. Rattle <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="film" id="film">
-        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="How Blasto fixes a missing seat" aria-describedby="film-description">
+        <video width="1280" height="720" preload="none" controls playsinline poster="/blasto-film.jpg" aria-label="The Blasto vision" aria-describedby="film-description">
           <source src="/blasto.mp4" type="video/mp4">
           <a href="/blasto.mp4">Download the video</a>
         </video>
-        <figcaption><span>Demo · 24 sec</span><a href="#walkthrough">Read the steps <span aria-hidden="true">↓</span></a></figcaption>
-        <span id="film-description" hidden>Music and sound effects accompany a ticket app that misses the guide's seat. AI suggests adding staff to the count. Blasto tests the change and opens a draft on GitHub. A person reviews it and decides what to release.</span>
+        <figcaption><span>Our vision · 32 sec</span><a href="#projects">Meet the three projects <span aria-hidden="true">↓</span></a></figcaption>
+        <span id="film-description" hidden>A light bulb appears to an instrumental beat. Start with an idea. Code by hand or vibe code. Blasto AI asks what you mean. Your answers become tests in Blasto Spec. Build a fast app in Blasto for native code or WebAssembly. Change it. Test it again. You decide what ships.</span>
       </figure>
     </section>`;
+}
+
+function project(name: string, stage: string, detail: string): string {
+    return html.template(`<li><small>{{ stage }}</small><h3>{{ name }}</h3><p>{{ detail }}</p></li>`);
+}
+
+test(project("A & B", "In progress", "Save <one> rule").includes("A &amp; B") === true);
+test(project("Blasto", "Today", "Save <one> rule").includes("&lt;one&gt;") === true);
+
+// Three snapshots of the example app. The site never runs a visitor's code.
+function class_snapshot(guests: u32, display: string, check: string): string {
+    const seats = [guests > 0, guests > 1, guests > 2, guests > 3, guests > 4];
+    return html.template(`<div class="class-seats" aria-hidden="true">
+            {% for taken in seats %}{% if taken %}<span class="taken">✓</span>{% else %}<span></span>{% endif %}{% endfor %}
+          </div>
+          <div>
+            <strong>{{ display }}</strong>
+            <p>{{ guests }} of 5 checked in. {{ check }}</p>
+          </div>`);
+}
+
+test(class_snapshot(0, "A & B", "<check>").includes("A &amp; B") === true);
+test(class_snapshot(2, "Class", "<check>").includes("&lt;check&gt;") === true);
+
+function projects(): string {
+    return [
+        `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
+      <div class="eyebrow"><i></i> Three projects, one vision</div>
+      <h2 id="projects-title">What happens after the first version?</h2>
+      <p class="vision-intro">A year from now, a new team or a different AI model might rewrite every line. Imagine being able to check that the new app still does what you promised.</p>
+      <ol>`,
+        project("Blasto AI", "01 / Assistant · Prototype", "Describe your idea. When a choice is unclear, the assistant asks what you mean."),
+        project("Blasto Spec", "02 / Rules · Prototype", "Turn your answers into tests. Start with one rule. Our goal is to let you cover a feature or the whole app."),
+        project("Blasto", "03 / Language · Available now", "Build a fast app with familiar TypeScript-style code. Run it on your computer or in a browser without an AI account."),
+        `</ol>
+      <p class="vision-close">Change the app. Run the same tests again. <strong>You decide what ships.</strong></p>
+      <div class="vision-links">
+        <a class="textlink" href="#site-spec">See this site’s spec <span aria-hidden="true">↓</span></a>
+        <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read our vision <span aria-hidden="true">→</span></a>
+        <a class="textlink" href="#walkthrough">See how AI helps fix a bug <span aria-hidden="true">→</span></a>
+      </div>
+      <details id="class-example" hidden>
+        <summary>Try a class check-in example</summary>
+        <div id="class-tour">
+        <p class="class-note">Five seats. Two arrivals should leave three open seats. Check everyone in to see what the assistant asks.</p>
+        <div role="status" aria-atomic="true">
+          <div data-action="Check in two">`,
+        class_snapshot(0, "5 seats left", "Matches the first example in Blasto Spec."),
+        `</div>
+          <div data-action="Check in three more" hidden>`,
+        class_snapshot(2, "3 seats left", "Matches the teacher’s rule in Blasto Spec."),
+        `</div>
+          <div data-action="Start over" hidden>`,
+        class_snapshot(5, "Class full", "The teacher hasn’t set a rule for this yet."),
+        `</div>
+        </div>
+        <button type="button" class="button primary"></button>
+        <details hidden>
+          <summary><span>Review question</span><span>Decide later</span></summary>
+          <p><strong>Blasto AI</strong> · What should the app show when all five seats are taken?</p>
+          <label for="class-left">Seats left after five arrivals</label>
+          <select id="class-left" autocomplete="off">
+            <option value="">Choose a number</option>
+            <option>0 seats left</option>
+            <option>1 seat left</option>
+            <option>2 seats left</option>
+            <option>3 seats left</option>
+            <option>4 seats left</option>
+            <option>5 seats left</option>
+          </select>
+          <output for="class-left" id="class-draft"></output>
+          <p>The teacher decides separately what the message says and whether to offer a waiting list.</p>
+        </details>
+        <p class="class-note">This illustration uses a saved suggestion. It runs no model and saves no answers.</p>
+        </div>
+      </details>
+    </section>`
+    ].join("");
 }
 
 function step(number: string, panel: string, label: string): string {
@@ -244,6 +323,17 @@ function examples(): string {
           </div>
         </div>
       </form>
+      <aside id="site-spec" aria-labelledby="site-spec-title">
+        <div class="eyebrow"><i></i> Blasto Spec <span>/</span> Draft</div>
+        <h3 id="site-spec-title">This site has a spec.</h3>
+        <p>A spec says what should happen. Try <strong>cart.blasto</strong> above. Three $5 items should cost <strong>$15</strong>. An empty cart should cost <strong>$0</strong>.</p>
+        <p>We check the cart and the <a href="/cloudflare/">Cloudflare greeting</a> when we build this site. Those checks cover just two parts of the site.</p>
+        <div class="vision-links">
+          <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website/spec">Read the site spec <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blasto333/blasto/tree/main/website">Website source <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="https://github.com/blasto333/blasto">Full project on GitHub <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
       <p>Building from source? <a href="/docs/#count-a-guest-list">Count guests</a>, <a href="/docs/#read-a-number-from-text">add up expenses</a> or <a href="/docs/#look-up-library-functions">browse built-in functions</a>. In the preview after 0.5.0, <a href="/docs/#find-a-snack-within-budget">find a snack for $3</a>.</p>
     </section>`;

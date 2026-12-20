@@ -34,7 +34,7 @@ function main(): void {
 
 Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. Add `--release` for an optimized build.
 
-[Watch the demo](https://blasto.dev/#film) · [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
+[Watch the Blasto vision in 32 seconds](https://blasto.dev/#film) · [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 
 ## Windows x64 without npm
 

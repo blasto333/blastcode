@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "operation": "room.seats.v1",
+  "revision": 1,
+  "covered": [
+    { "id": "start", "inputs": { "guests": 0 } },
+    { "id": "two", "inputs": { "guests": 2 } }
+  ],
+  "deferred": []
+}
