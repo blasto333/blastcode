@@ -146,6 +146,101 @@
       "tests": 0
     },
     {
+      "name": "pick-snack",
+      "source": [
+        "interface Snack { name: string; price: u32; }",
+        "",
+        "/// Pick the first snack we can afford.",
+        "function pickSnack(budget: u32): string {",
+        "    const toast: Snack = { name: \"Toast\", price: 4 };",
+        "    const apple: Snack = { name: \"Apple\", price: 2 };",
+        "    const menu = [toast, apple];",
+        "    if (const snack = menu.find(item => item.price <= budget)) {",
+        "        return snack.name;",
+        "    } else {",
+        "        return \"No match\";",
+        "    }",
+        "}",
+        "",
+        "test(pickSnack(4) === \"Toast\");",
+        "test(pickSnack(2) === \"Apple\");",
+        "test(pickSnack(1) === \"No match\");",
+        "",
+        "function main(): void {",
+        "    console.log(pickSnack(3));",
+        "    console.log(pickSnack(1));",
+        "}"
+      ],
+      "stdout": "Apple\nNo match\n",
+      "tests": 3
+    },
+    {
+      "name": "array-search",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    console.log(prices.some(price => price <= 3));",
+        "    console.log(prices.every(price => price <= 3));",
+        "    const names = [\"Mia\", \" Jo \", \"Jay\"];",
+        "    console.log(names.map(name => name.trim()).find(name => name.startsWith(\"J\")) ?? \"Guest\");",
+        "    console.log(names.find(name => name.startsWith(\"Z\")) ?? \"Guest\");",
+        "    const flags = [true, false];",
+        "    console.log(flags.find(flag => !flag) ?? true);",
+        "    const empty: string[] = [];",
+        "    console.log(empty.some(name => name === \"\"));",
+        "    console.log(empty.every(name => name === \"\"));",
+        "    console.log(empty.find(name => name === \"\") ?? \"Nobody\");",
+        "}"
+      ],
+      "stdout": "true\nfalse\nJo\nGuest\nfalse\nfalse\ntrue\nNobody\n",
+      "tests": 0
+    },
+    {
+      "name": "stop-search",
+      "source": [
+        "function main(): void {",
+        "    const sizes: u32[] = [6, 3, 0];",
+        "    console.log(sizes.some(n => 12 / n === 4));",
+        "    console.log(sizes.every(n => 12 / n === 2));",
+        "    console.log(sizes.find(n => 12 / n === 4) ?? sizes[3]);",
+        "}"
+      ],
+      "stdout": "true\nfalse\n3\n",
+      "tests": 0
+    },
+    {
+      "name": "guarded-chain",
+      "source": [
+        "function main(): void {",
+        "    const names = [\" Jo \", \"Sam\"];",
+        "    if (const name = names.map(n => n.trim()).find(n => n === \"Jo\")) {",
+        "        console.log(name);",
+        "    } else { console.log(\"No match\"); }",
+        "    if (const name = names.filter(n => n === \"Lee\")[0]) {",
+        "        console.log(name);",
+        "    } else { console.log(\"No guests\"); }",
+        "    if (const initial = names[0].trim().charAt(0)) {",
+        "        console.log(initial);",
+        "    } else { console.log(\"No initial\"); }",
+        "}"
+      ],
+      "stdout": "Jo\nNo guests\nJ\n",
+      "tests": 0
+    },
+    {
+      "name": "seat-label",
+      "source": [
+        "function label(seat: u32): string { return \"Seat \" + seat.toString(); }",
+        "test(label(7) === \"Seat 7\");",
+        "test((-3).toString() === \"-3\");",
+        "test(false.toString() === \"false\");",
+        "test(\"07\".toString() === \"07\");",
+        "function main(): void { console.log(label(7)); }"
+      ],
+      "stdout": "Seat 7\n",
+      "tests": 4
+    },
+    {
       "name": "greeting",
       "source": [
         "function greet(index: u32): string {",
@@ -235,6 +330,83 @@
     }
   ],
   "reject": [
+    {
+      "name": "reject-find-without-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    const match = prices.find(price => price <= 3);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-find-wrong-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    const match = prices.find(price => price <= 3) ?? \"Missing\";",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-find-null",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    const match = prices.find(price => price <= 3) ?? null;",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-find-no-else",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    if (const match = prices.find(price => price <= 3)) { console.log(match); }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
+      "name": "reject-some-number",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    console.log(prices.some(price => price));",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-every-two-parameters",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 2];",
+        "    console.log(prices.every((price, index) => price > index));",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-to-string-argument",
+      "source": [
+        "function main(): void {",
+        "    const seat = 7;",
+        "    console.log(seat.toString(16));",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
     {
       "name": "reject-limit-name-after-split",
       "source": [

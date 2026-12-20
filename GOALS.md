@@ -26,6 +26,8 @@ Here `u32` means a whole number from 0 through 4,294,967,295. If the total is to
 - [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto), [check a saved list](examples/first-item.blasto) or [ask for a smaller list](examples/check-list.blasto). [Try the browser version](examples/shopping/).
 - [Start a web server](docs/language/web.md), [import a PHP function](docs/language/migration.md) or [test a saved AI suggestion](docs/language/fix.md).
 
+**In the source preview after 0.5.0**, [pick a snack within your budget](examples/pick-snack.blasto). The compiler asks what to do if nothing matches. A free snack and an empty shelf should give different answers.
+
 ## Help small models get the right answer
 
 An assistant should find the right file, explain what happens and fix a mistake without breaking another feature. [Try each step separately](benchmarks/open-model/RECIPES.md) to see where it needs help.

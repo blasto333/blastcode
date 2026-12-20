@@ -96,6 +96,24 @@ function main(): void {
 4
 ```
 
+## Missing match
+
+**Source preview after 0.5.0.** A search can come up empty. If no name starts with J, this program prints `Guest`.
+
+```blasto
+function main(): void {
+    const names = ["Sam", "Lee"];
+    const guest = names.find(name => name.startsWith("J")) ?? "Guest";
+    console.log(guest);
+}
+```
+
+```output
+Guest
+```
+
+When you need to take a different action, use [an if binding with an else branch](https://blasto.dev/docs/#find-a-snack-within-budget). Blasto asks you to choose how to handle a missing result.
+
 ## Text functions
 
 Count the letters in `"Café"` and you get four. Storing that word takes five bytes in UTF-8. Use `word.chars()` to count Unicode scalar values and `word.bytes()` to count bytes.

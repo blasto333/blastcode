@@ -245,7 +245,7 @@ function examples(): string {
         </div>
       </form>
       <noscript>Enable JavaScript to run the examples, or install Blasto below.</noscript>
-      <p>Building from source? <a href="/docs/#count-a-guest-list">Count guests</a>, <a href="/docs/#read-a-number-from-text">add up expenses</a> or <a href="/docs/#look-up-library-functions">browse built-in functions</a>.</p>
+      <p>Building from source? <a href="/docs/#count-a-guest-list">Count guests</a>, <a href="/docs/#read-a-number-from-text">add up expenses</a> or <a href="/docs/#look-up-library-functions">browse built-in functions</a>. In the preview after 0.5.0, <a href="/docs/#find-a-snack-within-budget">find a snack for $3</a>.</p>
     </section>`;
 }
 

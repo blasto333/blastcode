@@ -10,6 +10,12 @@
 
 The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless research notes](BRAINSTORM.md#notes-from-restless) and [error sources](BRAINSTORM.md#where-errors-come-from). Track proposed features separately from verified behavior.
 
+## Source preview after 0.5.0
+
+[Search a list](docs/language/syntax.md#check-some-or-all-prices) with `some`, `every` or `find`. Each callback must answer true or false. The first decisive answer stops the search. The full list length still counts toward the loop limit. Require an explicit fallback or an `else` branch for `find`. Guard only the last lookup in a chain. Use `.toString()` for explicit conversion of integers, booleans or strings.
+
+Keep the [native and WASI cases](verification/syntax/v2.json) aligned, including empty lists, zero, false, early matches and rejected calls. On fresh model tasks, measure how often a program gives the intended answer separately from how often it compiles.
+
 ## What works in Blasto 0.5.0
 
 [Build from this checkout](#11-installation-and-package-manager-rollout) with `cargo build --release --locked`. Use `target/release/blasto` wherever an example says `blasto`. For an installed CLI, use [Blasto 0.5.0](README.md#get-blasto). See [the language guide](docs/language/), [package status](README.md#get-blasto) and [decisions to review](REVIEW.md).

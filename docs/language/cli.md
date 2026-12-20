@@ -230,6 +230,8 @@ target/release/blasto doc --builtins --json
 
 The [online catalog](https://blasto.dev/docs/builtins.json) lists the available functions. Use the local command to see exactly what your build supports. It works offline without a project, source file or AI model.
 
+For the source preview after 0.5.0, look for `array.some`, `array.every`, `array.find` and `scalar.toString`. The [snack example](https://blasto.dev/docs/#find-a-snack-within-budget) shows how to handle a missing match.
+
 For agents, check `ok` and the schema `blasto.builtins.v1`. Look up a `name` in `functions` and read `inputs`, `result`, `description` and `example`. The examples for `JSON.parse` and `.split()` include the required list declaration. `T[]` means a list whose items share a type. `value` stands for any input supported by `JSON.stringify`.
 
 ## Check a change before sharing it

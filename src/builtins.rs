@@ -245,11 +245,17 @@ pub(crate) fn method(name: &str) -> Option<&'static Builtin> {
         .find(|entry| entry.public.strip_prefix("string.") == Some(name))
 }
 
-pub(crate) fn is_method(name: &str) -> bool {
+pub(crate) fn is_array_callback(name: &str) -> bool {
     matches!(
         name,
-        "map" | "filter" | "reduce" | "length" | "join" | "split" | "charAt"
-    ) || method(name).is_some()
+        "map" | "filter" | "reduce" | "some" | "every" | "find"
+    )
+}
+
+pub(crate) fn is_method(name: &str) -> bool {
+    is_array_callback(name)
+        || matches!(name, "length" | "join" | "split" | "charAt" | "toString")
+        || method(name).is_some()
 }
 
 #[derive(serde::Serialize)]
@@ -290,6 +296,13 @@ fn catalog() -> Vec<Entry> {
             description: "Count the items in an array.",
         },
         Entry {
+            name: "scalar.toString",
+            inputs: vec!["integer | boolean | string".into()],
+            result: "string".into(),
+            example: "(42).toString()",
+            description: "Write an integer in decimal, a boolean as true or false, or keep a string unchanged.",
+        },
+        Entry {
             name: "string.charAt",
             inputs: vec!["string".into(), "u32".into()],
             result: "string".into(),
@@ -323,6 +336,27 @@ fn catalog() -> Vec<Entry> {
             result: "T[]".into(),
             example: "JSON.stringify([1, 2, 3].filter(n => n > 1))",
             description: "Keep only the items that pass the callback.",
+        },
+        Entry {
+            name: "array.some",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].some(n => n > 1)",
+            description: "Stop at the first match. An empty array gives false.",
+        },
+        Entry {
+            name: "array.every",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "boolean".into(),
+            example: "[1, 2, 3].every(n => n > 1)",
+            description: "Stop at the first item that fails the check. An empty array gives true.",
+        },
+        Entry {
+            name: "array.find",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "T".into(),
+            example: "[1, 2, 3].find(n => n > 1) ?? 0",
+            description: "Get the first match. Handle a missing match with ?? or if (const item = items.find(...)).",
         },
         Entry {
             name: "array.reduce",
@@ -370,7 +404,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 9);
+        assert_eq!(entries.len(), TABLE.len() + 13);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {
@@ -381,7 +415,11 @@ mod tests {
                     entry.name.starts_with("array.")
                         || matches!(
                             entry.name,
-                            "string.charAt" | "string.length" | "string.split" | "JSON.parse"
+                            "string.charAt"
+                                | "string.length"
+                                | "string.split"
+                                | "JSON.parse"
+                                | "scalar.toString"
                         )
                 );
             }

@@ -19,7 +19,7 @@ function main(): void {
 
 `function` defines a function. The two inputs and the result after `):` are `u32`, a type for whole numbers starting at zero. `const` gives the result a name. `main` runs first.
 
-Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax. The 0.4.0 compiler uses earlier syntax and cannot run these examples. Blasto checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
+Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax. The 0.4.0 compiler uses earlier syntax and cannot run these examples. For examples marked **Source preview**, build the current checkout with `cargo build --release --locked`. Blasto checks the source and produces safe Rust for native and WebAssembly builds. It never runs your file as JavaScript.
 
 ## Declarations and statements
 
@@ -187,6 +187,70 @@ function main(): void {
 
 `filter` keeps selected items, `map` produces a value for each one, and `reduce` combines the results starting at zero. The word before `=>` names the current item. The first argument to the `reduce` function holds the running total.
 
+### Check some or all prices
+
+**Source preview after 0.5.0.** Can you buy a snack for $3 or less? Yes, the apple costs $2. Does every snack fit your budget? No, the toast costs $4.
+
+```blasto
+function main(): void {
+    const prices = [4, 2];
+    console.log(prices.some(price => price <= 3));
+    console.log(prices.every(price => price <= 3));
+}
+```
+
+```output
+true
+false
+```
+
+- `some` stops at the first match and returns `true`. An empty list has no match, so it returns `false`.
+- `every` stops at the first item that fails the check and returns `false`. On an empty list, nothing fails, so it returns `true`.
+
+### Find a snack within budget
+
+**Source preview after 0.5.0.** With $3, [this program](https://github.com/blasto333/blasto/blob/main/examples/pick-snack.blasto) picks the apple. With $1, it prints `No match`. If you have $4, both snacks qualify and the toast comes first.
+
+```blasto
+interface Snack { name: string; price: u32; }
+
+/// Pick the first snack we can afford.
+function pickSnack(budget: u32): string {
+    const toast: Snack = { name: "Toast", price: 4 };
+    const apple: Snack = { name: "Apple", price: 2 };
+    const menu = [toast, apple];
+    if (const snack = menu.find(item => item.price <= budget)) {
+        return snack.name;
+    } else {
+        return "No match";
+    }
+}
+
+test(pickSnack(4) === "Toast");
+test(pickSnack(2) === "Apple");
+test(pickSnack(1) === "No match");
+
+function main(): void {
+    console.log(pickSnack(3));
+    console.log(pickSnack(1));
+}
+```
+
+```output
+Apple
+No match
+```
+
+`find` stops at the first match. Use the match inside the `if` block and handle a missing match in `else`.
+
+For a one-line choice, write `const guest = names.find(name => name.startsWith("J")) ?? "Guest";`. Blasto uses the fallback only when nothing matches. A matching `0`, `false` or empty string still counts. The fallback must have the same type as an item. A plain `.find(...)` without either choice is an error. Blasto never fills in `null` or guesses a value.
+
+Both forms of `find` also work on a list you write directly or get from another method. To trim names before searching, use `names.map(name => name.trim()).find(name => name.startsWith("J")) ?? "Guest"`.
+
+You can also guard a position or a character at the end of a chain, as in `if (const initial = name.trim().charAt(0))`. The `else` handles only the last lookup. In `names[0].charAt(0)`, a missing name still stops the program. If the list can be empty, check `names[0]` separately first.
+
+`some`, `every` and `find` work on lists of integers, strings, booleans or records. As with `filter`, give the arrow one item name and a check that returns a boolean.
+
 ### Fixed lists
 
 A fixed list such as `const prices = [4, 5, 6];` holds 1 to 64 values of the same type. A file can use up to 1,024 items across all fixed list literals. Use a fixed list when the items stay the same. For a list that starts empty, see **Grow a shopping list** below.
@@ -256,6 +320,7 @@ Run `target/release/blasto examples/seat-numbers.blasto`. Change the condition t
 ### Loop limits
 
 - Each run, test or web request gets 1,000,000 iterations across loops and helper calls. A counted loop or `while` uses one iteration each time its condition is true. Exceeding the limit stops the calculation. A web handler returns HTTP 500.
+- Like `map`, the source preview methods `some`, `every` and `find` count the full list length toward this limit, even when the first item decides the answer.
 - You can nest statement blocks 32 levels deep, including up to 16 loops. Each `else if` counts as another level.
 - Files with loops or mutable locals support tests and coverage. The current `fix`, `replay`, `generate` and live hotfix commands reject them.
 
@@ -612,6 +677,24 @@ function main(): void {
 ```
 
 `u32(delivery)` and `checked_u32(delivery)` both check that the value fits. For example, converting a negative number to `u32` fails. Overflow, division or remainder by zero, and invalid conversions can stop compilation or execution even with `--release`.
+
+### Turn a number into text
+
+**Source preview after 0.5.0.** Turn seat number 7 into the text `"7"` so you can add it to a label.
+
+```blasto
+function main(): void {
+    const seat: u32 = 7;
+    const label = "Seat " + seat.toString();
+    console.log(label);
+}
+```
+
+```output
+Seat 7
+```
+
+Call `.toString()` with no arguments. Integers use decimal digits, booleans become `"true"` or `"false"`, and strings keep their text. The original value stays the same. Adding text and a number directly still fails.
 
 ### Read a number from text
 
@@ -1073,11 +1156,14 @@ assign  = update | name "[" expr "]" "=" expr
 update  = name ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr
         | name step | step name
 step    = "++" | "--"
-branch  = "if" "(" (expr | guard) ")" body [ "else" body ]
+branch  = "if" "(" expr ")" body [ "else" body ]
+        | "if" "(" guard ")" body "else" body
         | "if" "(" json_guard ")" body "else" limit_name block
 json_guard = declaration name ":" item "[" "]" "=" "JSON.parse" "(" expr ")"
 limit_name = "(" "const" name ")"
-guard   = declaration name [ ":" item "[" "]" ] "=" expr
+guard   = declaration name "=" (lookup | conversion "(" expr ")")
+        | declaration name ":" "string" "[" "]" "=" chain "." "split" "(" expr [ "," ] ")"
+        | json_guard
         | name "." ("tryPush" | "trySet" | "tryRemove") args
 loop    = "for" "(" (declaration name "of" expr | counted) ")" body
         | "while" "(" expr ")" body
@@ -1087,27 +1173,35 @@ print   = "console.log" "(" expr { "," expr } ")"
 test    = "test" "(" side "===" expr ")" ";" | range_test
 range_test = "test.each" "(" decimal "," decimal "," name "=>" helper_name "(" value { "," value } ")" "===" value ")" ";"
 value   = name | decimal | "true" | "false" | string
-side    = side_and { "||" side_and }
+side    = side_and { "||" side_and } | lookup "??" side_cmp
 side_and = side_cmp { "&&" side_cmp }
 side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
-fallback = atom "??" compare
+fallback = lookup "??" compare
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "find" "(" arrow [ "," ] ")")
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
 other   = "!==" | "<=" | ">=" | "<" | ">"
 sum     = product { ("+" | "-") product }
 product = atom { ("*" | "/" | "%") atom }
-atom    = ("-" | "!") atom | primary { "[" expr "]" | "." name [ args ] }
-args    = "(" [ (expr | arrow) { "," expr } ] ")"
-arrow   = (name | "(" name [ "," name ] ")") "=>" expr
+atom    = ("-" | "!") atom | chain
+chain   = primary { "[" expr "]" | "." member }
+member  = name | ordinary_method args | "toString" "(" ")"
+        | ("map" | "filter" | "some" | "every") "(" arrow [ "," ] ")"
+        | "reduce" "(" "(" arrow_item "," arrow_item ")" "=>" arrow_body "," expr [ "," ] ")"
+ordinary_method = ? method name other than toString or an array callback method ?
+args    = "(" [ expr { "," expr } [ "," ] ] ")"
+arrow   = (name | "(" arrow_item ")") "=>" arrow_body
+arrow_item = name [ ":" item ]
+arrow_body = expr | "{" "return" expr [ ";" ] "}"
 list    = "[" [ expr { "," expr } [ "," ] ] "]"
 call    = helper_name args
 primary = decimal | string | template | "true" | "false" | name | list | "(" expr ")"
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()` and `JSON.parse`. A guarded read or update needs a final `else`. Use `??` immediately after an index or a character lookup. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()` and `JSON.parse`. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()` or `.find()`. The grammar includes the source previews `some`, `every`, `find` and `toString`. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

@@ -1,5 +1,11 @@
 use super::*;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Guard {
+    Lookup,
+    Split,
+}
+
 impl<'a> Parser<'a> {
     pub(super) fn expression(&mut self, depth: usize) -> Parsed<String> {
         let condition = self.logical(depth, true)?;
@@ -132,26 +138,44 @@ impl<'a> Parser<'a> {
     }
 
     fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
-        self.postfix(depth, fallback, false)
+        self.postfix(depth, fallback, None)
     }
 
-    pub(super) fn guarded_split(&mut self, depth: usize) -> Parsed<String> {
+    pub(super) fn guarded_read(&mut self, depth: usize, guard: Guard) -> Parsed<String> {
         if depth == 0 {
             self.terms = 0;
         }
-        self.postfix(depth, None, true)
+        self.postfix(depth, None, Some(guard))
     }
 
-    // A guarded split accepts the same receiver as a normal split. Walk its
-    // fields, subscripts and method calls once, preserving their own checks.
+    // Only the final operation can select the else branch. Parse the
+    // receiver once and preserve strict checks on all earlier reads.
     fn postfix(
         &mut self,
         depth: usize,
         fallback: Option<bool>,
-        guarded_split: bool,
+        guard: Option<Guard>,
     ) -> Parsed<String> {
         self.term(depth)?;
-        let mut value = self.primary(depth)?;
+        let mut value = if guard == Some(Guard::Lookup) {
+            if self.at_word("JSON.parse") {
+                return self.error(
+                    "give the array a type, as in `if (const items: string[] = JSON.parse(saved))`",
+                );
+            }
+            if let Some(ty) = self.look_ahead().ident().ok().and_then(conversion) {
+                self.ident()?;
+                let converted = self.integer_conversion(ty, depth + 1)?;
+                if self.rest.starts_with(')') {
+                    return Ok(format!("{converted}.ok()"));
+                }
+                Self::require_integer(ty, &converted)
+            } else {
+                self.primary(depth)?
+            }
+        } else {
+            self.primary(depth)?
+        };
         if self.mode == Mode::Replacement {
             return Ok(value);
         }
@@ -161,6 +185,9 @@ impl<'a> Parser<'a> {
                 self.list_ops = true;
                 let index = self.expression(depth + 1)?;
                 self.expect("]")?;
+                if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                    return Ok(format!("blasto_try_at({value}, {index})"));
+                }
                 if self.rest.starts_with("??") {
                     let read = format!("blasto_try_at({value}, {index})");
                     return self.fallback(read, depth, fallback);
@@ -171,23 +198,36 @@ impl<'a> Parser<'a> {
                 let start = self.rest;
                 let property = self.ident()?;
                 if self.take("(") {
-                    if property == "split" && guarded_split {
+                    if property == "split" && guard == Some(Guard::Split) {
                         let separator = self.expression(depth + 1)?;
                         self.take(",");
                         self.expect(")")?;
                         let split = format!("blasto_text_split({value}, {separator})");
-                        // Only the final call selects the failure branch. An
-                        // earlier split in e.g. lines.split(";")[0].split(",")
-                        // is still a strict read, as in any other expression.
-                        if !self.rest.starts_with(['.', '[']) {
+                        if self.rest.starts_with(')') {
                             return Ok(format!("{split}.ok()"));
                         }
                         value = format!("&(blasto_require({split}))[..]");
+                    } else if property == "find" {
+                        let read = self.array_callback(value, property, depth + 1)?;
+                        if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                            return Ok(read);
+                        }
+                        if self.rest.starts_with("??") {
+                            return self.fallback(read, depth, fallback);
+                        }
+                        self.rest = start;
+                        return self.error_with_hint(
+                            "handle a missing .find() match with `??` or `if (const item = ...)`",
+                            Hint::MissingMatch,
+                        );
                     } else if property == "charAt" {
                         self.needs_text = true;
                         let index = self.expression(depth + 1)?;
                         self.expect(")")?;
                         let read = format!("blasto_char_at(&({value}), {index})");
+                        if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
+                            return Ok(read);
+                        }
                         if self.rest.starts_with("??") {
                             return self.fallback(read, depth, fallback);
                         }
@@ -203,10 +243,14 @@ impl<'a> Parser<'a> {
                 }
             }
         }
-        if guarded_split {
-            return self.error("finish the guarded array read with `.split(separator)`");
+        match guard {
+            Some(Guard::Split) => {
+                self.error("finish the guarded array read with `.split(separator)`")
+            }
+            Some(Guard::Lookup) => self
+                .error("use an index, .charAt(), .find() or an integer conversion in this guard"),
+            None => Ok(value),
         }
-        Ok(value)
     }
 
     // Only the first operand of a comparison may start a fallback. A
@@ -244,7 +288,11 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub(super) fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
+    fn require_integer(ty: &str, converted: &str) -> String {
+        format!("{converted}.expect(\"invalid decimal or integer out of range for {ty}\")")
+    }
+
+    fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
         self.expect("(")?;
         let mut value = self.expression(argument_depth)?;
         self.expect(")")?;
@@ -322,9 +370,7 @@ impl<'a> Parser<'a> {
         let name = self.ident()?;
         if let Some(ty) = conversion(name) {
             let converted = self.integer_conversion(ty, depth + 1)?;
-            return Ok(format!(
-                "{converted}.expect(\"invalid decimal or integer out of range for {ty}\")"
-            ));
+            return Ok(Self::require_integer(ty, &converted));
         }
         if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
             return Ok(name.to_owned());
@@ -339,8 +385,8 @@ impl<'a> Parser<'a> {
             let mut probe = self.look_ahead();
             probe.expect(".")?;
             let member = probe.ident()?;
-            let qualified = format!("{name}.{member}");
             if crate::builtins::is_namespace(name) {
+                let qualified = format!("{name}.{member}");
                 self.expect(".")?;
                 self.ident()?;
                 if qualified == "JSON.parse" {
@@ -361,10 +407,10 @@ impl<'a> Parser<'a> {
             {
                 return self.error("use a guarded array update only in an if condition");
             } else if crate::builtins::is_method(member)
+                // Without a local receiver menu.find(id) is a helper, even
+                // before its declaration. Don't try to parse it as an arrow.
+                && self.bindings.contains(&name)
                 && !(self.collect_edits && member == "length")
-                && !self.record_inputs.is_some_and(|helpers| {
-                    helpers.contains_key(&qualified) && !self.bindings.contains(&name)
-                })
             {
                 return Ok(self.variable(name));
             } else {
@@ -458,7 +504,7 @@ impl<'a> Parser<'a> {
         start: &'a str,
     ) -> Parsed<String> {
         self.needs_text = true;
-        if matches!(method, "map" | "filter" | "reduce") {
+        if crate::builtins::is_array_callback(method) {
             return self.array_callback(receiver, method, depth);
         }
         let mut args = Vec::new();
@@ -481,15 +527,18 @@ impl<'a> Parser<'a> {
         if method == "includes" && args.len() == 1 {
             return Ok(format!("({receiver}).blasto_includes({})", args[0]));
         }
+        if method == "toString" {
+            if !args.is_empty() {
+                self.rest = start;
+                return self.error("use `.toString()` without arguments");
+            }
+            self.builtins = true;
+            return Ok(format!("blasto_to_string(&({receiver}))"));
+        }
         if method == "join" && args.len() <= 1 {
             self.builtins = true;
             let separator = args.first().map_or("String::from(\",\")", String::as_str);
             return Ok(format!("blasto_text_join({receiver}, {separator})"));
-        }
-        if !self.owned {
-            // A forward declaration can turn a method-shaped call into a
-            // namespaced helper. Only the second pass knows every helper.
-            return Ok(String::new());
         }
         if method == "length" {
             self.rest = start;
@@ -524,6 +573,7 @@ impl<'a> Parser<'a> {
     // identifiers are prefixed, validated parameter names. A callback cannot
     // mutate a captured value, start a statement or run code supplied as data.
     fn array_callback(&mut self, receiver: String, method: &str, depth: usize) -> Parsed<String> {
+        self.needs_text = true;
         self.template_loops = true;
         let parens = self.take("(");
         let mut names = Vec::new();
@@ -567,15 +617,19 @@ impl<'a> Parser<'a> {
         let callback = format!("|{}| {body}", params.join(", "));
         // Charge the same budget used by for...of. Build bounded outputs via
         // BlastoList, and pass shared slices to subsequent operations.
-        let items = format!("blasto_items({receiver}).cloned()");
-        let result = if method == "reduce" {
-            if !self.take(",") {
-                return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");
+        let items = format!("blasto_items({receiver})");
+        let result = match method {
+            "some" => format!("{items}.cloned().any({callback})"),
+            "every" => format!("{items}.cloned().all({callback})"),
+            "find" => format!("blasto_find({items}, {callback})"),
+            "reduce" => {
+                if !self.take(",") {
+                    return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");
+                }
+                let initial = self.expression(depth)?;
+                format!("{items}.cloned().fold({initial}, {callback})")
             }
-            let initial = self.expression(depth)?;
-            format!("{items}.fold({initial}, {callback})")
-        } else {
-            format!("&(blasto_{method}({items}, {callback}))[..]")
+            _ => format!("&(blasto_{method}({items}.cloned(), {callback}))[..]"),
         };
         self.take(",");
         self.expect(")")?;
@@ -690,6 +744,52 @@ function main(): void { console.log(show([3, 4])); }"#;
         );
         assert_eq!(code.rust.matches("blasto_items(").count(), 3);
         assert!(crate::replay::require_expression_scope(&code).is_err());
+    }
+
+    #[test]
+    fn searches_keep_calls_scoped_and_evaluate_the_receiver_once() {
+        let code = translate_docs(
+            r#"function main(): void {
+    console.log(menu.find(3).toString());
+    if (true) {
+        const menu = [2, 4];
+        if (const found = menu.map(n => double(n)).find(n => ok(n))) {
+            console.log(found);
+        } else { console.log("None"); }
+    }
+    console.log(menu.every());
+}
+function menu.find(id: u32): u32 { return id; }
+function menu.every(): boolean { return true; }
+function double(n: u32): u32 { return n * 2; }
+function ok(n: u32): boolean { return n > 4; }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            code.declarations[0].calls,
+            ["menu.find", "double", "ok", "menu.every"]
+        );
+        assert_eq!(code.rust.matches("blasto_items(").count(), 2);
+        assert!(code.has_loops && code.handles_failure);
+        assert!(crate::replay::require_expression_scope(&code).is_err());
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn method_names_do_not_restrict_namespace_arity_or_void_calls() {
+        let code = translate_docs(
+            r#"function main(): void {
+    console.log(menu.toString(1, 2, 3));
+    display.toString();
+}
+function menu.toString(a: u32, b: u32, c: u32): u32 { return a + b + c; }
+function display.toString(): void { console.log("done"); }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            code.declarations[0].calls,
+            ["menu.toString", "display.toString"]
+        );
     }
 
     #[test]
@@ -828,6 +928,10 @@ function separator(): string { return ","; }"#;
             "name.charAt(0)",
             "items[0] ?? 0",
             "items.map(x => x)",
+            "items.some(x => x)",
+            "items.every(x => x)",
+            "items.find(x => x) ?? false",
+            "item.toString()",
             "`${test()}`",
             "a ? b : c",
             "++x",

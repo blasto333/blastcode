@@ -26,6 +26,8 @@ try {
     'html.escape': 'Tea &amp; milk', 'html.template': '<p>Tea</p>',
     'JSON.parse': '3', 'JSON.stringify': '[4,3,2]', 'array.length': '3',
     'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
+    'array.some': 'true', 'array.every': 'false', 'array.find': '2',
+    'scalar.toString': '42',
     'string.length': '4', 'string.charAt': 'é', 'string.substr': 'fé',
     'Math.abs': '3', 'Math.clamp': '10', 'Math.max': '7', 'Math.min': '4',
     'string.bytes': '5', 'string.chars': '4', 'string.includes': 'true', 'string.endsWith': 'true',
@@ -153,10 +155,83 @@ test("a".repeat(524288).replaceAll("a", "é").bytes() === 1048576);
 test(Math.clamp(-8, 0, 10) === 0);
 test(Math.clamp(2, 0, 10) === 2);
 test(Math.clamp(12, 0, 10) === 10);
+test(u8(255).toString() === "255");
+test(u16(65535).toString() === "65535");
+test(u32(4294967295).toString() === "4294967295");
+test(u64(18446744073709551615).toString() === "18446744073709551615");
+test(i8(-128).toString() === "-128");
+test(i16(-32768).toString() === "-32768");
+test(i32(-2147483648).toString() === "-2147483648");
+test(i64(-9223372036854775808).toString() === "-9223372036854775808");
+test(true.toString() === "true");
+test(false.toString() === "false");
+test("🍵 01".toString() === "🍵 01");
+test([2, 5].map(n => n.toString()).join(", ") === "2, 5");
+function digit(n: u32): string {
+    if (const c = u32(n).toString().charAt(1)) {
+        return c;
+    } else { return "Missing"; }
+}
+test(digit(12) === "2");
+test(digit(9) === "Missing");
 
 function main(): void {}`)
+
+  // Each search reserves the whole array but stops evaluating the predicate early.
+  const searches = `function budget(turns: u32): boolean {
+    for (let i = 0; i < turns; i++) {}
+    const items = [1, 2];
+    const any = items.some(n => n === 1);
+    const all = items.every(n => n === 2);
+    const first = items.find(n => n === 1) ?? 0;
+    return any && !all && first === 1;
+}`
+  source('predicates.blasto', `interface Product { name: string; price: u32; }
+${searches}
+function firstChoice(max: u32): string {
+    const menu: Product[] = [{ name: "Tea", price: 4 }, { name: "Milk", price: 2 }];
+    if (const found = menu.find((item: Product) => { return item.price <= max; })) {
+        // A found record stays usable after removal.
+        menu.remove(0);
+        return found.name;
+    } else {
+        return "Sold out";
+    }
+}
+function label(names: string[], prefix: string): string {
+    if (const match = names.map(s => s.trim()).find(s => s.startsWith(prefix))) {
+        return match;
+    } else {
+        return "Unknown";
+    }
+}
+function emptyList(): boolean {
+    const empty: u32[] = [];
+    const any = empty.some(n => n > 0);
+    const all = empty.every(n => n > 0);
+    const first = empty.find(n => n > 0) ?? 7;
+    return !any && all && first === 7;
+}
+test(firstChoice(4) === "Tea");
+test(firstChoice(2) === "Milk");
+test(firstChoice(1) === "Sold out");
+test(label([" Lee ", " Zoë "], "Z") === "Zoë");
+test(emptyList() === true);
+test([1, 2, 3].filter(n => n > 1).every(n => n >= 2) === true);
+test([1, 2].some(n => n > 2) === false);
+test([1, 2].map(n => n * 2).find(n => n > 4) ?? 1 + 2 === 3);
+test([false, true].find(flag => !flag) ?? true === false);
+test([0, 1].find(n => n === 0) ?? [9][8] === 0);
+test([2, 0].some(n => 6 / n === 3) === true);
+test([2, 0].every(n => 6 / n === 1) === false);
+test([2, 0].find(n => 6 / n === 3) ?? 0 === 2);
+test(budget(999994) === true);
+function main(): void {}`)
+
   const targets = [[], ['--target', 'wasm32-wasip1']]
-  for (const [file, tests] of [[sample, 23], [example('prices'), 2], [example('guests'), 3]]) {
+  for (const [file, tests] of [
+    [sample, 37], ['predicates.blasto', 14], [example('prices'), 2], [example('guests'), 3],
+  ]) {
     let first
     for (const target of targets) {
       const report = JSON.parse(run(['test', file, '--release', '--coverage', '--json', ...target]))
@@ -165,6 +240,14 @@ function main(): void {}`)
       if (first) assert.deepEqual(report, first)
       first = report
     }
+  }
+  source('budget.blasto', `${searches}
+test(budget(999995) === true);
+function main(): void {}`)
+  for (const target of targets) {
+    const report = JSON.parse(run(['test', 'budget.blasto', '--release', '--json', ...target], false))
+    assert.equal(report.code, 'runtime')
+    assert.match(report.message, /loop limit exceeded/)
   }
   assert.equal(run(['run', example('guests')], true, 'Sam, Lee, Jo\n'), '3\n')
   const docs = JSON.parse(run(['doc', sample, '--json']))
@@ -190,6 +273,7 @@ function main(): void {}`)
     'const s = "".charAt(0);',
     'const s = "x".repeat(1048576) + "!";',
     'const s = [1, 2].map(n => "a".repeat(524289));',
+    'const reachedZero = [2, 0].some(n => 6 / n === 1);',
   ]) {
     source('bad.blasto', `function check(): boolean { ${statement} return true; }
 test(check() === true);
@@ -209,6 +293,7 @@ function main(): void {}`)
     'function read(): u32 { const v = "a".split(","); return v[0]; }',
     'function read(): string { return "a".repeat(); }',
     'function read(): string { return "a".replaceAll(1, "b"); }',
+    'interface Item { id: u32; } function read(item: Item): string { return item.toString(); }',
   ]) {
     source('bad.blasto', body + '\nfunction main(): void {}')
     const report = JSON.parse(run(['check', 'bad.blasto', '--json'], false))
@@ -261,12 +346,24 @@ function main(): void {}`)
     '[1, 2].map(n => { console.log(n); return n; })',
     '[1, 2].filter(n => n + 1)', '[1, 2].reduce((a, b) => a + b)',
     '[1, 2].reduce((x, x) => x, 0)', '[1, 2].length()',
+    '[1, 2].some(n => n)', '[1, 2].every((n, i) => n === i)',
+    '[1, 2].find(n => n + 1) ?? 0', '[1, 2].find(n => n > 0) ?? false',
+    '[1, 2].some(n => { n++; return true; })',
+    '[1, 2].toString()', '(42).toString(16)',
     'html.template(`<p>${1}</p>`)', '"x" === 1',
   ]) {
     source('bad.blasto', 'function main(): void { const result = ' + expr + '; }')
     const report = JSON.parse(run(['check', 'bad.blasto', '--json'], false))
     assert.ok(['parse', 'compile'].includes(report.code), expr)
   }
+  source('bad.blasto', `function main(): void {
+    const items = [1, 2];
+    const missing = items.find(n => n > 2);
+}`)
+  const unguarded = JSON.parse(run(['check', 'bad.blasto', '--json'], false))
+  assert.equal(unguarded.line, 3)
+  assert.equal(unguarded.column, 27)
+  assert.match(unguarded.message, /\?\?/)
 
   console.log('List arguments, Rust text and math, browser calls and rejected inputs passed.')
 } finally {

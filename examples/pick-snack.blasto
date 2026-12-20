@@ -1,0 +1,22 @@
+interface Snack { name: string; price: u32; }
+
+/// Pick the first snack we can afford.
+function pickSnack(budget: u32): string {
+    const toast: Snack = { name: "Toast", price: 4 };
+    const apple: Snack = { name: "Apple", price: 2 };
+    const menu = [toast, apple];
+    if (const snack = menu.find(item => item.price <= budget)) {
+        return snack.name;
+    } else {
+        return "No match";
+    }
+}
+
+test(pickSnack(4) === "Toast");
+test(pickSnack(2) === "Apple");
+test(pickSnack(1) === "No match");
+
+function main(): void {
+    console.log(pickSnack(3));
+    console.log(pickSnack(1));
+}
