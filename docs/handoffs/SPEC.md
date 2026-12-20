@@ -55,9 +55,9 @@ node spec/check.mjs spec/room.json --plan | node tests/contract/measure.mjs room
 node spec/check.mjs spec/room.json --results "$work/native.json" --target blasto-native
 ```
 
-### Next proposal for Blasto and AI
+### Price lookup proposal for Blasto and AI
 
-**For discussion only.** Try a read-only price lookup, `catalog.price.v1`, revision 1, with a single integer `item` from 1 through 3. In a future version 3 exchange allow a cents output range to declare `"allowMissing": true`. Keep named inputs, IDs and target checks. These are synthetic examples to agree on before implementation.
+The [version 3 example](../../spec/catalog.json) and [sample report](../../spec/catalog-results.json) spell out the proposed synthetic lookup from `ba82b37`. This is a source experiment. The input is an item ID from 1 through 3. A version 3 output declares a boolean `allowMissing`. Only true permits the exact marker below. Case IDs are neutral so the plan does not label the answer. Keep the current version 2 exchange unchanged for class, shop and cart.
 
 | Case | Input | Proposed expected or actual value |
 | --- | --- | --- |
