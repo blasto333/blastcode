@@ -42,6 +42,7 @@ jobs:
       - name: Check training data tools offline
         if: runner.os == 'Linux'
         run: |
+          python3 -IB benchmarks/open-model/typescript/test_measure.py
           node benchmarks/open-model/training-v2/test-teacher.mjs
           python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
       - name: Install compiler toolchain
