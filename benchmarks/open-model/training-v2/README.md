@@ -9,6 +9,7 @@ Run these commands from the repository root with Python 3.12 or newer. Choose ne
 ```sh
 python3 -IB benchmarks/open-model/training-v2/export_pool.py --out pool.jsonl
 python3 -IB benchmarks/open-model/training-v2/practice.py --skill read --out read.jsonl
+python3 -IB benchmarks/open-model/training-v2/practice.py --skill read --all-reading --out read-all.jsonl
 python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --out write.jsonl
 python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --size long --out apps.jsonl
 ```
@@ -30,7 +31,7 @@ python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --size l
 | [Two-step calculations](composed.json) | 320 | 4,800 |
 | **Total** | **880** | **6,413** |
 
-The 354 reading programs give 834 reading examples. The other 526 programs teach writing. Four are 93–95 nonblank lines. We still need longer reading programs and multi-file apps. [Two public exercises](external/) are separate from this pool.
+The 354 reading programs give 834 reading examples. The other 526 programs teach writing. Four are 93–95 nonblank lines. Use `read-all.jsonl` to turn every verified input into a reading exercise, including the writing programs. It contains 6,413 predictions, with 39 from the four longest apps. This includes the 834 original reading pairs. Pick one reading file to avoid duplicates. Sample across families so the 4,800 calculation pairs do not dominate. We still need more long programs and multi-file apps. [Two public exercises](external/) are separate from this pool.
 
 A new practice set does not change an existing model. The [192-program trial](../FOCUS.md) used 48 patterns with four variations each. The original `train.py` still uses its pinned inputs. The full pool has not been used to train an adapter. Before doing so, check the rights for the intended model, group related exercises together and balance skills. Start with the untuned model and keep the same independent exam after training.
 
@@ -71,9 +72,9 @@ The [duplicate screen](diversity.py) ignores names, literal values and comments 
 
 1. The repository owner can open **Actions → [Export Blasto practice examples](https://github.com/blasto333/blasto/actions/workflows/practice.yml) → Run workflow** on `main`. Choose `all`, `short`, `medium` or `long` for the chat files. Start a fresh run for each export.
 2. Check the counts in the run summary. The workflow reproduces `composed.json` and tests both exporters offline. It needs no model keys and never runs the Blasto programs, calls a model or trains one.
-3. Under **Artifacts**, download `blasto-practice-<size>` within 14 days and unzip it. Every download includes the full `pool.jsonl` archive. The size choice filters `read.jsonl` and `write.jsonl`. A chat file can be empty. For example, the first expansion has four long writing examples and no long reading examples.
+3. Under **Artifacts**, download `blasto-practice-<size>` within 14 days and unzip it. Every download includes the full `pool.jsonl` archive. The size choice filters `read.jsonl`, `read-all.jsonl` and `write.jsonl`. Choose `long` for four writing examples and 39 predictions in `read-all.jsonl`. The original reading-only file is empty for that size.
 
-From the extracted folder, check all three files against the included manifest.
+From the extracted folder, check all four files against the included manifest.
 
 ```sh
 sha256sum --check SHA256SUMS

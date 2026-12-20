@@ -48,13 +48,15 @@ jobs:
           python3 -IB export_pool.py --out "$out/pool.jsonl"
           python3 -IB practice.py --skill read --size "$SIZE" --out "$out/read.jsonl"
           python3 -IB practice.py --skill write --size "$SIZE" --out "$out/write.jsonl"
+          python3 -IB practice.py --skill read --all-reading --size "$SIZE" --out "$out/read-all.jsonl"
           cd "$out"
-          sha256sum pool.jsonl read.jsonl write.jsonl > SHA256SUMS
+          sha256sum pool.jsonl read.jsonl read-all.jsonl write.jsonl > SHA256SUMS
           sha256sum --check SHA256SUMS
           {
             echo "### Blasto practice · $SIZE"
             echo "- Archive programs $(wc -l < pool.jsonl)"
             echo "- Reading pairs $(wc -l < read.jsonl)"
+            echo "- Reading pairs across both kinds of programs $(wc -l < read-all.jsonl)"
             echo "- Writing pairs $(wc -l < write.jsonl)"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

@@ -53,6 +53,19 @@ class Practice(unittest.TestCase):
             self.assertEqual(programs, len(selected))
             self.assertEqual(grouped, Counter(out.read_bytes().splitlines()))
 
+    def test_read_all_includes_the_large_writing_programs(self):
+        with self.assertRaises(ValueError):
+            practice.export(self.out, "write", all_reading=True)
+        rows = [entry["row"] for entry in practice.export_pool.records()]
+        self.assertEqual(practice.export(self.out, "read", all_reading=True),
+                         (len(rows), sum(len(r["cases"]) for r in rows)))
+        out = self.root / "long.jsonl"
+        self.assertEqual(practice.export(out, "read", "long", all_reading=True), (4, 39))
+        messages = pairs(out)
+        self.assertIn("fn main(", messages[0][0]["content"])
+        self.assertNotIn("Assign cabins to groups", messages[0][0]["content"])
+        self.assertIn("Guests 15", messages[0][1]["content"])
+
     def test_named_inputs_and_exact_answers(self):
         source = "fn main(label: str, show: bool, n: i8, k: u64) {\n    print(label)\n}\n"
         label = 'Café "line"\n  '

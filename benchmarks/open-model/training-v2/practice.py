@@ -59,17 +59,18 @@ def examples(row):
         yield bound_prompt(source, args), answer
 
 
-def export(out, skill, size="all"):
-    if skill not in SKILLS or size not in SIZES:
+def export(out, skill, size="all", *, all_reading=False):
+    if skill not in SKILLS or size not in SIZES or (all_reading and skill != "read"):
         raise ValueError("Unknown skill or size")
     export_pool.check_links(out)
     programs, lines = 0, []
     for record in export_pool.records():
         row = record["row"]
-        if row["kind"] != skill or (size != "all" and program_size(row["source"]) != size):
+        if (row["kind"] != skill and not all_reading) or (size != "all" and program_size(row["source"]) != size):
             continue
         programs += 1
-        for prompt, answer in examples(row):
+        # A verified writing reference can also teach prediction. Never send its task or checks.
+        for prompt, answer in examples(dict(row, kind=skill)):
             messages = [{"role": "user", "content": prompt}, {"role": "assistant", "content": answer}]
             line = json.dumps({"messages": messages}, ensure_ascii=False, separators=(",", ":"))
             lines.append((line + "\n").encode())
@@ -84,10 +85,12 @@ def main():
     parser.add_argument("--skill", choices=SKILLS, required=True)
     parser.add_argument("--size", choices=SIZES, default="all",
                         help="Nonblank source lines: short 1–12, medium 13–49, long 50+ (default all)")
+    parser.add_argument("--all-reading", action="store_true",
+                        help="For read only, include predictions from the writing programs too")
     parser.add_argument("--out", type=Path, required=True, help="New JSONL file")
     args = parser.parse_args()
     try:
-        programs, pairs = export(args.out, args.skill, args.size)
+        programs, pairs = export(args.out, args.skill, args.size, all_reading=args.all_reading)
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))
     print(f"Exported {pairs} {args.skill} examples from {programs} programs to {args.out}")
