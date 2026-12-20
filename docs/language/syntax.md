@@ -955,7 +955,7 @@ Sam
 
 Use a nonempty separator. Each match ends one part. Two commas in a row leave an empty part. Splitting an empty string gives one empty part. The [guest list program](https://github.com/blasto333/blasto/blob/main/examples/guests.blasto) trims spaces and skips blank names.
 
-Use `if (const …)` if the separator comes from a person. An empty separator or a result over the [list limits](https://blasto.dev/docs/#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
+Use `if (const …)` if the separator comes from a person. You can clean the text first with `saved.trim().split(separator)`. Only the final split uses the fallback. An empty separator or a result over the [list limits](https://blasto.dev/docs/#growable-list-limits) takes the `else` branch. The plain declaration above stops the calculation in either case.
 
 ```blasto
 function main(): void {

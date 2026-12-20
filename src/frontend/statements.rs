@@ -458,6 +458,63 @@ mod tests {
     }
 
     #[test]
+    fn namespace_calls_named_like_array_updates_are_still_helpers() {
+        let source = "
+            function main(): void {
+                menu.push(3);
+                menu.set(4);
+                menu.remove();
+                if (menu.tryPush()) console.log(1);
+                if (menu.trySet()) console.log(2);
+                if (menu.tryRemove()) console.log(3);
+            }
+            function menu.push(n: u32): void { console.log(n); }
+            function menu.set(n: u32): void { console.log(n); }
+            function menu.remove(): void { console.log(0); }
+            function menu.tryPush(): boolean { return true; }
+            function menu.trySet(): boolean { return false; }
+            function menu.tryRemove(): boolean { return true; }";
+        let code = translate_docs(source).unwrap();
+        assert_eq!(
+            code.declarations[0].calls,
+            [
+                "menu.push",
+                "menu.set",
+                "menu.remove",
+                "menu.tryPush",
+                "menu.trySet",
+                "menu.tryRemove",
+            ]
+        );
+        assert!(!code.has_mutation && !code.handles_failure);
+        assert!(code.rust.contains("let (): () = ns_4_menu_push(3);"));
+        assert!(!code.rust.contains("v_menu."));
+        let invalid = format!("{source} function bad(): u32 {{ menu.push(1); return 2; }}");
+        assert!(translate(&invalid).is_err());
+    }
+
+    #[test]
+    fn local_array_updates_shadow_helpers_only_within_the_binding_scope() {
+        let source = "
+            function menu.push(n: u32): void { console.log(n); }
+            function menu.tryPush(): boolean { return true; }
+            function main(): void {
+                if (true) {
+                    let menu: u32[] = [];
+                    menu.push(3);
+                    if (menu.tryPush(5)) {} else {}
+                }
+                if (menu.tryPush()) menu.push(4);
+            }";
+        let code = translate_docs(source).unwrap();
+        assert_eq!(code.declarations[2].calls, ["menu.tryPush", "menu.push"]);
+        assert!(code.has_mutation && code.handles_failure);
+        assert!(code.rust.contains("v_menu.blasto_push(3);"));
+        assert!(code.rust.contains("v_menu.try_push(5).is_ok()"));
+        assert!(code.rust.contains("let (): () = ns_4_menu_push(4);"));
+    }
+
+    #[test]
     fn void_calls_are_statements_even_with_forward_declarations() {
         let helpers = "
             function show(n: u32): void { console.log(n); }

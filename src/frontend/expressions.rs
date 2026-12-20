@@ -132,6 +132,24 @@ impl<'a> Parser<'a> {
     }
 
     fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
+        self.postfix(depth, fallback, false)
+    }
+
+    pub(super) fn guarded_split(&mut self, depth: usize) -> Parsed<String> {
+        if depth == 0 {
+            self.terms = 0;
+        }
+        self.postfix(depth, None, true)
+    }
+
+    // A guarded split accepts the same receiver as a normal split. Walk its
+    // fields, subscripts and method calls once, preserving their own checks.
+    fn postfix(
+        &mut self,
+        depth: usize,
+        fallback: Option<bool>,
+        guarded_split: bool,
+    ) -> Parsed<String> {
         self.term(depth)?;
         let mut value = self.primary(depth)?;
         if self.mode == Mode::Replacement {
@@ -153,7 +171,19 @@ impl<'a> Parser<'a> {
                 let start = self.rest;
                 let property = self.ident()?;
                 if self.take("(") {
-                    if property == "charAt" {
+                    if property == "split" && guarded_split {
+                        let separator = self.expression(depth + 1)?;
+                        self.take(",");
+                        self.expect(")")?;
+                        let split = format!("blasto_text_split({value}, {separator})");
+                        // Only the final call selects the failure branch. An
+                        // earlier split in e.g. lines.split(";")[0].split(",")
+                        // is still a strict read, as in any other expression.
+                        if !self.rest.starts_with(['.', '[']) {
+                            return Ok(format!("{split}.ok()"));
+                        }
+                        value = format!("&(blasto_require({split}))[..]");
+                    } else if property == "charAt" {
                         self.needs_text = true;
                         let index = self.expression(depth + 1)?;
                         self.expect(")")?;
@@ -172,6 +202,9 @@ impl<'a> Parser<'a> {
                     value = format!("Clone::clone(&({value}).field_{property})");
                 }
             }
+        }
+        if guarded_split {
+            return self.error("finish the guarded array read with `.split(separator)`");
         }
         Ok(value)
     }
@@ -323,7 +356,9 @@ impl<'a> Parser<'a> {
                 self.needs_text |= name != "Math";
                 self.expect("(")?;
                 (entry.name, Some(entry))
-            } else if matches!(member, "trySet" | "tryPush" | "tryRemove") {
+            } else if matches!(member, "trySet" | "tryPush" | "tryRemove")
+                && self.bindings.contains(&name)
+            {
                 return self.error("use a guarded array update only in an if condition");
             } else if crate::builtins::is_method(member)
                 && !(self.collect_edits && member == "length")
@@ -733,6 +768,58 @@ function position(): u32 { return 0; }"#,
             let bad = format!("function main(): void {{ console.log({expr}); }}");
             assert!(translate(&bad).is_err(), "{expr}");
         }
+    }
+
+    #[test]
+    fn guarded_split_walks_the_whole_receiver_and_only_guards_the_last_call() {
+        let source = r#"interface Receipt { saved: string; }
+function main(saved: string): void {
+    const receipt: Receipt = { saved };
+    const lines = [saved];
+    if (const parts: string[] = saved.trim().split(',')) {} else {}
+    if (const parts: string[] = lines[position()].split(separator())) {} else {}
+    if (const parts: string[] = receipt.saved.trim().toLowerCase().split(',')) {} else {}
+    if (const parts: string[] = saved.split(';')[0].split(',')) {} else {}
+}
+function position(): u32 { return 0; }
+function separator(): string { return ","; }"#;
+        let code = translate_docs(source).unwrap();
+        assert!(code.handles_failure);
+        assert_eq!(code.declarations[0].calls, ["position", "separator"]);
+        let guards: Vec<_> = code
+            .rust
+            .lines()
+            .filter(|line| line.contains("if let Some(ref mut v_parts)"))
+            .collect();
+        assert_eq!(guards.len(), 4);
+        assert!(guards
+            .iter()
+            .all(|line| line.contains(" = blasto_text_split(") && line.ends_with(".ok() {")));
+        assert!(guards[0].contains("blasto_text_trim(v_saved.blasto_read())"));
+        assert!(guards[1].contains("blasto_at(v_lines.blasto_read(), f_position())"));
+        assert!(guards[2].contains("blasto_text_lower(blasto_text_trim("));
+        assert!(guards[2].contains(".field_saved"));
+        assert!(guards[3].contains("blasto_require(blasto_text_split("));
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+    }
+
+    #[test]
+    fn guarded_split_requires_the_outer_call_and_the_normal_depth_budget() {
+        for receiver in [
+            "saved.trim()",
+            "saved.split(',').join('')",
+            "saved.trim().split()",
+            "saved.trim().split(',', 'extra')",
+            "saved.split(',')[0]",
+        ] {
+            let source = format!("function main(saved: string): void {{ if (const parts: string[] = {receiver}) {{}} else {{}} }}");
+            assert!(translate(&source).is_err(), "{receiver}");
+        }
+        let source = format!("function main(saved: string): void {{ if (const parts: string[] = saved{}.split(',')) {{}} else {{}} }}", ".trim()".repeat(260));
+        assert!(translate(&source)
+            .unwrap_err()
+            .message
+            .contains("expression too complex"));
     }
 
     #[test]

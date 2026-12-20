@@ -175,6 +175,46 @@
       ],
       "stdout": "Tea short\nCoffee long\n4\n",
       "tests": 0
+    },
+    {
+      "name": "namespace-updates",
+      "source": [
+        "function main(): void {",
+        "    menu.push(3);",
+        "    menu.set(4);",
+        "    menu.remove(5);",
+        "    let menu: u32[] = [];",
+        "    menu.push(9);",
+        "    console.log(menu[0]);",
+        "}",
+        "function menu.push(n: u32): void { console.log(n); }",
+        "function menu.set(n: u32): void { console.log(n); }",
+        "function menu.remove(n: u32): void { console.log(n); }"
+      ],
+      "stdout": "3\n4\n5\n9\n",
+      "tests": 0
+    },
+    {
+      "name": "guarded-split",
+      "source": [
+        "interface Card { names: string; }",
+        "function main(): void {",
+        "    const saved = \"  Sam,Jo \";",
+        "    const card: Card = { names: saved };",
+        "    const lines = [saved];",
+        "    if (const items: string[] = saved.trim().split(\",\")) {",
+        "        console.log(items[0]);",
+        "    } else { console.log(\"missing\"); }",
+        "    if (const items: string[] = lines[0].split(\",\")) {",
+        "        console.log(items[1].trim());",
+        "    } else { console.log(\"missing\"); }",
+        "    if (const items: string[] = card.names.trim().split(\"\")) {",
+        "        console.log(items[0]);",
+        "    } else { console.log(\"empty separator\"); }",
+        "}"
+      ],
+      "stdout": "Sam\nJo\nempty separator\n",
+      "tests": 0
     }
   ],
   "reject": [

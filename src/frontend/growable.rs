@@ -41,13 +41,7 @@ impl Parser<'_> {
                 "use JSON.parse(saved) to read a typed array, or give split the type string[]",
             );
         }
-        let source = self.primary(depth)?;
-        self.expect(".")?;
-        self.expect("split")?;
-        self.expect("(")?;
-        let separator = self.expression(depth)?;
-        self.expect(")")?;
-        Ok(format!("blasto_text_split({source}, {separator}).ok()"))
+        self.guarded_split(depth)
     }
 
     pub(super) fn list_update(&mut self, output: &mut Translation, indent: &str) -> Parsed<bool> {
@@ -55,7 +49,9 @@ impl Parser<'_> {
         let Ok(name) = probe.name() else {
             return Ok(false);
         };
-        if !probe.rest.starts_with('.') {
+        // Without a local receiver, menu.push(...) can name a void helper,
+        // including one declared later in the file.
+        if !self.bindings.contains(&name) || !probe.rest.starts_with('.') {
             return Ok(false);
         }
         let Ok(path) = probe.qualified_helper(name) else {
@@ -79,7 +75,7 @@ impl Parser<'_> {
 
     pub(super) fn starts_guarded_update(&self) -> bool {
         let mut probe = self.look_ahead();
-        probe.name().is_ok()
+        probe.name().is_ok_and(|name| self.bindings.contains(&name))
             && probe.take(".")
             && matches!(probe.ident(), Ok("tryPush" | "trySet" | "tryRemove"))
             && probe.rest.starts_with('(')
@@ -263,9 +259,10 @@ function main(): void {
             let source = format!("function main(): void {{ let cart: u8[] = []; {statement} }}");
             assert!(translate(&source).is_err(), "{statement}");
         }
-        let error =
-            translate("function main(): void { const result = cart.tryRemove(0) ? 1 : 0; }")
-                .unwrap_err();
+        let error = translate(
+            "function main(): void { const cart: u8[] = []; const result = cart.tryRemove(0) ? 1 : 0; }",
+        )
+        .unwrap_err();
         assert!(error.message.contains("condition"));
     }
 
