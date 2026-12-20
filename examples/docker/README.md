@@ -1,6 +1,6 @@
 # One application image for two architectures
 
-The [Dockerfile](Dockerfile) builds [hello.blasto](../hello.blasto) with a pinned, multi-platform Blasto compiler image. The final Debian image contains the executable, license and base system libraries. It runs as a non-root user without the compiler or Rust toolchain.
+The [Dockerfile](Dockerfile) builds [hello.blasto](../hello.blasto) using the compiler from this checkout. It builds Blasto in a pinned multi-platform Rust image. Published Blasto 0.4.0 packages use earlier syntax. The final Debian image contains the executable, license and base system libraries. It runs as a non-root user without the compiler or Rust toolchain.
 
 From the repository root, build and run for the current Docker host.
 
@@ -9,7 +9,7 @@ docker build -f examples/docker/Dockerfile -t blasto-hello:local .
 docker run --rm --network none --read-only --cap-drop ALL blasto-hello:local
 ```
 
-Expect `Hello, Blasto!`. Check the public compiler's platforms with `docker buildx imagetools inspect blasto333/blasto:0.2.0`.
+Expect `Hello, Blasto!`. The first build fetches the locked Rust dependencies.
 
 ## Publish an application you own
 

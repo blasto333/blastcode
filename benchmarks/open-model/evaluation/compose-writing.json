@@ -1,0 +1,818 @@
+[
+  {
+    "id": "ferrysign",
+    "group": "clean",
+    "task": "Make a ferry departure sign. The function main takes two string inputs in order, port and time. Remove spaces from both ends of port and make its letters uppercase. Print the cleaned port, \" at \" and the unchanged time on one line.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "port",
+      "time"
+    ],
+    "source": "function main(port: string, time: string): void {\n    console.log(port.trim().toUpperCase(), \" at \", time);\n}\n",
+    "cases": [
+      [
+        [
+          "  Sandy Bay ",
+          "9 AM"
+        ],
+        "SANDY BAY at 9 AM"
+      ],
+      [
+        [
+          "Milford  ",
+          "noon"
+        ],
+        "MILFORD at noon"
+      ],
+      [
+        [
+          "  North Point",
+          "4 pm"
+        ],
+        "NORTH POINT at 4 pm"
+      ],
+      [
+        [
+          "Dover",
+          "08h30"
+        ],
+        "DOVER at 08h30"
+      ],
+      [
+        [
+          " East  Bank ",
+          "6 AM"
+        ],
+        "EAST  BANK at 6 AM"
+      ]
+    ]
+  },
+  {
+    "id": "yarnbin",
+    "group": "clean",
+    "task": "Label a yarn bin. Give main two inputs in this order, color as a string and fiber as a string. Trim spaces from both ends of fiber and change its letters to lowercase. Print color unchanged, one space and the cleaned fiber on one line.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "color",
+      "fiber"
+    ],
+    "source": "function main(color: string, fiber: string): void {\n    console.log(color, \" \", fiber.trim().toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "Teal",
+          "  WOOL "
+        ],
+        "Teal wool"
+      ],
+      [
+        [
+          "Ice Blue",
+          "Cotton  "
+        ],
+        "Ice Blue cotton"
+      ],
+      [
+        [
+          "RED",
+          "  Merino Blend"
+        ],
+        "RED merino blend"
+      ],
+      [
+        [
+          "Plum",
+          "Silk"
+        ],
+        "Plum silk"
+      ],
+      [
+        [
+          "Sea Green",
+          "  NYLON-6  "
+        ],
+        "Sea Green nylon-6"
+      ]
+    ]
+  },
+  {
+    "id": "mailbox",
+    "group": "clean",
+    "task": "Show the email address for a volunteer team. Let main take domain first and team second, both of type string. Remove spaces from the start and end of team and make its letters lowercase. On one line print the cleaned team, \"@\" and the original domain with no extra spaces.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "domain",
+      "team"
+    ],
+    "source": "function main(domain: string, team: string): void {\n    console.log(team.trim().toLowerCase(), \"@\", domain);\n}\n",
+    "cases": [
+      [
+        [
+          "Helpers.org",
+          "  Music "
+        ],
+        "music@Helpers.org"
+      ],
+      [
+        [
+          "town.example",
+          "FIRST.AID  "
+        ],
+        "first.aid@town.example"
+      ],
+      [
+        [
+          "North.ORG",
+          "  Desk"
+        ],
+        "desk@North.ORG"
+      ],
+      [
+        [
+          "camp.example",
+          "Crew2"
+        ],
+        "crew2@camp.example"
+      ],
+      [
+        [
+          "Museum.org",
+          "  Set-Up  "
+        ],
+        "set-up@Museum.org"
+      ]
+    ]
+  },
+  {
+    "id": "radiocall",
+    "group": "clean",
+    "task": "Prepare a radio station listing. The function main receives station as a string followed by city as a string. Trim spaces from both ends of station and convert its letters to uppercase. Print city unchanged, \" - \" and the cleaned station on a single line.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "station",
+      "city"
+    ],
+    "source": "function main(station: string, city: string): void {\n    console.log(city, \" - \", station.trim().toUpperCase());\n}\n",
+    "cases": [
+      [
+        [
+          "  kzm  ",
+          "Oak Hill"
+        ],
+        "Oak Hill - KZM"
+      ],
+      [
+        [
+          "wave 7 ",
+          "New Port"
+        ],
+        "New Port - WAVE 7"
+      ],
+      [
+        [
+          "   wPqr",
+          "Newton"
+        ],
+        "Newton - WPQR"
+      ],
+      [
+        [
+          "fm10",
+          "Elm"
+        ],
+        "Elm - FM10"
+      ],
+      [
+        [
+          " Radio  One ",
+          "Fox Lake"
+        ],
+        "Fox Lake - RADIO  ONE"
+      ]
+    ]
+  },
+  {
+    "id": "fixtures",
+    "group": "join",
+    "task": "Announce a chess match. Give main two string inputs, white first and black second. Print white, \" vs. \" and black on one line, keeping both names as given.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "white",
+      "black"
+    ],
+    "source": "function main(white: string, black: string): void {\n    console.log(white, \" vs. \", black);\n}\n",
+    "cases": [
+      [
+        [
+          "Pia",
+          "Amal"
+        ],
+        "Pia vs. Amal"
+      ],
+      [
+        [
+          "Lee Wu",
+          "T Rose"
+        ],
+        "Lee Wu vs. T Rose"
+      ],
+      [
+        [
+          "M.K.",
+          "Al"
+        ],
+        "M.K. vs. Al"
+      ],
+      [
+        [
+          "Zed",
+          "Flo R."
+        ],
+        "Zed vs. Flo R."
+      ],
+      [
+        [
+          "Club A",
+          "Club B"
+        ],
+        "Club A vs. Club B"
+      ]
+    ]
+  },
+  {
+    "id": "artcredit",
+    "group": "join",
+    "task": "Write a gallery credit. The function main should accept artist and then title, both of type string. On one line print the title followed by \" (\" then the artist and finally \")\". Preserve both inputs exactly.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "artist",
+      "title"
+    ],
+    "source": "function main(artist: string, title: string): void {\n    console.log(title, \" (\", artist, \")\");\n}\n",
+    "cases": [
+      [
+        [
+          "Mo",
+          "North"
+        ],
+        "North (Mo)"
+      ],
+      [
+        [
+          "Jan Li",
+          "Morning Fog"
+        ],
+        "Morning Fog (Jan Li)"
+      ],
+      [
+        [
+          "I. Banks",
+          "Plate 4"
+        ],
+        "Plate 4 (I. Banks)"
+      ],
+      [
+        [
+          "AJ",
+          "Rise & Fall"
+        ],
+        "Rise & Fall (AJ)"
+      ],
+      [
+        [
+          "Mira K",
+          "Clouds!"
+        ],
+        "Clouds! (Mira K)"
+      ]
+    ]
+  },
+  {
+    "id": "duets",
+    "group": "join",
+    "task": "Put two performers on a concert poster. The function main takes lead as a string and then guest as a string. Print their names unchanged in that order on one line with \" + \" between them.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "lead",
+      "guest"
+    ],
+    "source": "function main(lead: string, guest: string): void {\n    console.log(lead, \" + \", guest);\n}\n",
+    "cases": [
+      [
+        [
+          "Lou",
+          "Ray"
+        ],
+        "Lou + Ray"
+      ],
+      [
+        [
+          "Two Birds",
+          "Lila Kay"
+        ],
+        "Two Birds + Lila Kay"
+      ],
+      [
+        [
+          "Q",
+          "r"
+        ],
+        "Q + r"
+      ],
+      [
+        [
+          "Alice M.",
+          "The Works"
+        ],
+        "Alice M. + The Works"
+      ],
+      [
+        [
+          "Lo-Fi",
+          "DJ Kit"
+        ],
+        "Lo-Fi + DJ Kit"
+      ]
+    ]
+  },
+  {
+    "id": "campusroom",
+    "group": "join",
+    "task": "Print a campus room code. Let main accept two string inputs in order, building and room. Print building followed by \"/\" and room, all on one line with no added spaces. Keep both inputs unchanged.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "building",
+      "room"
+    ],
+    "source": "function main(building: string, room: string): void {\n    console.log(building, \"/\", room);\n}\n",
+    "cases": [
+      [
+        [
+          "C",
+          "104"
+        ],
+        "C/104"
+      ],
+      [
+        [
+          "West Wing",
+          "B-7"
+        ],
+        "West Wing/B-7"
+      ],
+      [
+        [
+          "Arts",
+          "007"
+        ],
+        "Arts/007"
+      ],
+      [
+        [
+          "E4",
+          "Lab A"
+        ],
+        "E4/Lab A"
+      ],
+      [
+        [
+          "Library",
+          "G"
+        ],
+        "Library/G"
+      ]
+    ]
+  },
+  {
+    "id": "bakerylist",
+    "group": "replace",
+    "task": "Format a bakery item for a price list. The function main takes item as a string, then price as a string. Replace every \"_\" in item with one space. Print the updated item, \" - \" and the unchanged price on a single line.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "item",
+      "price"
+    ],
+    "source": "function main(item: string, price: string): void {\n    console.log(item.replaceAll(\"_\", \" \"), \" - \", price);\n}\n",
+    "cases": [
+      [
+        [
+          "lemon_tart",
+          "3.50"
+        ],
+        "lemon tart - 3.50"
+      ],
+      [
+        [
+          "Rye",
+          "2"
+        ],
+        "Rye - 2"
+      ],
+      [
+        [
+          "Whole_Wheat_Roll",
+          "1.20"
+        ],
+        "Whole Wheat Roll - 1.20"
+      ],
+      [
+        [
+          "Tea__Cake",
+          "5"
+        ],
+        "Tea  Cake - 5"
+      ],
+      [
+        [
+          "Scone_Box",
+          "4 for 6"
+        ],
+        "Scone Box - 4 for 6"
+      ]
+    ]
+  },
+  {
+    "id": "callbook",
+    "group": "replace",
+    "task": "Create a phone directory entry. Give main two string parameters in order, person and phone. Remove every \"-\" from phone. Print person unchanged, \" / \" and the resulting phone number on one line.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "person",
+      "phone"
+    ],
+    "source": "function main(person: string, phone: string): void {\n    console.log(person, \" / \", phone.replaceAll(\"-\", \"\"));\n}\n",
+    "cases": [
+      [
+        [
+          "Lee",
+          "555-0181"
+        ],
+        "Lee / 5550181"
+      ],
+      [
+        [
+          "Anne-Marie",
+          "1-555-0124"
+        ],
+        "Anne-Marie / 15550124"
+      ],
+      [
+        [
+          "Pat",
+          "5550199"
+        ],
+        "Pat / 5550199"
+      ],
+      [
+        [
+          "Tim Bo",
+          "02-51-04"
+        ],
+        "Tim Bo / 025104"
+      ],
+      [
+        [
+          "Zoe",
+          "555 01-41"
+        ],
+        "Zoe / 555 0141"
+      ]
+    ]
+  },
+  {
+    "id": "diarydate",
+    "group": "replace",
+    "task": "Write a diary heading. Let main take event first and date second, both of type string. Change each \".\" in date to \"/\". On one line print the new date, \" | \" and the original event.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "event",
+      "date"
+    ],
+    "source": "function main(event: string, date: string): void {\n    console.log(date.replaceAll(\".\", \"/\"), \" | \", event);\n}\n",
+    "cases": [
+      [
+        [
+          "Picnic",
+          "05.02.26"
+        ],
+        "05/02/26 | Picnic"
+      ],
+      [
+        [
+          "Art class",
+          "12.09"
+        ],
+        "12/09 | Art class"
+      ],
+      [
+        [
+          "Meet Dr. Wu",
+          "01.12.25"
+        ],
+        "01/12/25 | Meet Dr. Wu"
+      ],
+      [
+        [
+          "School fair",
+          "Saturday"
+        ],
+        "Saturday | School fair"
+      ],
+      [
+        [
+          "Show",
+          "2026.3.8"
+        ],
+        "2026/3/8 | Show"
+      ]
+    ]
+  },
+  {
+    "id": "postertags",
+    "group": "replace",
+    "task": "Format a list of topics for a workshop poster. The function main takes topics as a string followed by host as a string. In topics replace each \"|\" with \", \". On a single line print host unchanged, \" presents \" and the updated topics.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "topics",
+      "host"
+    ],
+    "source": "function main(topics: string, host: string): void {\n    console.log(host, \" presents \", topics.replaceAll(\"|\", \", \"));\n}\n",
+    "cases": [
+      [
+        [
+          "Ink|Paper",
+          "Eva"
+        ],
+        "Eva presents Ink, Paper"
+      ],
+      [
+        [
+          "Stitching",
+          "Lin"
+        ],
+        "Lin presents Stitching"
+      ],
+      [
+        [
+          "Maps|Signs|Type",
+          "Studio 9"
+        ],
+        "Studio 9 presents Maps, Signs, Type"
+      ],
+      [
+        [
+          "Clay|Wood|Metal|Glass",
+          "Tao"
+        ],
+        "Tao presents Clay, Wood, Metal, Glass"
+      ],
+      [
+        [
+          "Oil Paint|Brushes",
+          "C. Hope"
+        ],
+        "C. Hope presents Oil Paint, Brushes"
+      ]
+    ]
+  },
+  {
+    "id": "flowercard",
+    "group": "lines",
+    "task": "Make a two-line card for a bouquet. Give main two string inputs, recipient first and message second. Print the recipient in uppercase on the first line and the unchanged message on the second line. Add no labels.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "recipient",
+      "message"
+    ],
+    "source": "function main(recipient: string, message: string): void {\n    console.log(recipient.toUpperCase());\n    console.log(message);\n}\n",
+    "cases": [
+      [
+        [
+          "Jo",
+          "Thank you!"
+        ],
+        "JO\nThank you!"
+      ],
+      [
+        [
+          "Mama",
+          "Love, Ben"
+        ],
+        "MAMA\nLove, Ben"
+      ],
+      [
+        [
+          "Sam Li",
+          "Enjoy your day"
+        ],
+        "SAM LI\nEnjoy your day"
+      ],
+      [
+        [
+          "J.T.",
+          "Welcome back"
+        ],
+        "J.T.\nWelcome back"
+      ],
+      [
+        [
+          "Ali-May",
+          "Happy birthday!"
+        ],
+        "ALI-MAY\nHappy birthday!"
+      ]
+    ]
+  },
+  {
+    "id": "lunchcard",
+    "group": "lines",
+    "task": "Write a two-line lunch special. The function main should take soup and then sandwich, both of type string. Print sandwich as given on the first line. On the second line print soup with spaces removed from both ends. Keep all spaces between words.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "soup",
+      "sandwich"
+    ],
+    "source": "function main(soup: string, sandwich: string): void {\n    console.log(sandwich);\n    console.log(soup.trim());\n}\n",
+    "cases": [
+      [
+        [
+          "  Carrot  ",
+          "Club"
+        ],
+        "Club\nCarrot"
+      ],
+      [
+        [
+          "Pea ",
+          "Cheese Melt"
+        ],
+        "Cheese Melt\nPea"
+      ],
+      [
+        [
+          "  Bean Stew",
+          "Egg Salad"
+        ],
+        "Egg Salad\nBean Stew"
+      ],
+      [
+        [
+          "Tomato",
+          "BLT"
+        ],
+        "BLT\nTomato"
+      ],
+      [
+        [
+          "  Wild  Rice ",
+          "Ham & Brie"
+        ],
+        "Ham & Brie\nWild  Rice"
+      ]
+    ]
+  },
+  {
+    "id": "plantnotes",
+    "group": "lines",
+    "task": "Create a two-line plant marker. The function main takes plant as a string followed by care as a string. Print plant unchanged on the first line. Print care in lowercase on the second line, with no added text.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "plant",
+      "care"
+    ],
+    "source": "function main(plant: string, care: string): void {\n    console.log(plant);\n    console.log(care.toLowerCase());\n}\n",
+    "cases": [
+      [
+        [
+          "Basil",
+          "Full Sun"
+        ],
+        "Basil\nfull sun"
+      ],
+      [
+        [
+          "Rose",
+          "WATER DAILY"
+        ],
+        "Rose\nwater daily"
+      ],
+      [
+        [
+          "Mint",
+          "keep moist"
+        ],
+        "Mint\nkeep moist"
+      ],
+      [
+        [
+          "Aloe Vera",
+          "Water 2x Monthly"
+        ],
+        "Aloe Vera\nwater 2x monthly"
+      ],
+      [
+        [
+          "Fern",
+          "SHADE!"
+        ],
+        "Fern\nshade!"
+      ]
+    ]
+  },
+  {
+    "id": "parcelcard",
+    "group": "lines",
+    "task": "Prepare a two-line parcel card. Let main take address first and name second, both of type string. Print the name unchanged on the first line. On the second line print the address with every \"+\" replaced by a space.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "names": [
+      "address",
+      "name"
+    ],
+    "source": "function main(address: string, name: string): void {\n    console.log(name);\n    console.log(address.replaceAll(\"+\", \" \"));\n}\n",
+    "cases": [
+      [
+        [
+          "2+Park+Ave",
+          "Ed"
+        ],
+        "Ed\n2 Park Ave"
+      ],
+      [
+        [
+          "Pier+3",
+          "Kai Wu"
+        ],
+        "Kai Wu\nPier 3"
+      ],
+      [
+        [
+          "Garden House",
+          "Kim"
+        ],
+        "Kim\nGarden House"
+      ],
+      [
+        [
+          "4+South+Oak+Road",
+          "Lee + Jo"
+        ],
+        "Lee + Jo\n4 South Oak Road"
+      ],
+      [
+        [
+          "Flat+2B,+Birch+Lane",
+          "Ana"
+        ],
+        "Ana\nFlat 2B, Birch Lane"
+      ]
+    ]
+  }
+]

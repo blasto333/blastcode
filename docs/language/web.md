@@ -4,13 +4,13 @@ Serve a greeting from your computer. Save this as `greeting.blasto` in the [Blas
 
 ```blasto
 /// Return the greeting for the home page.
-@GET "/" -> message
-fn hello() -> str !pure {
-    "Hello, Blasto!"
+@GET("/", "message")
+function hello(): string {
+    return "Hello, Blasto!";
 }
 
-fn main() {
-    print(hello())
+function main(): void {
+    console.log(hello());
 }
 ```
 
@@ -22,7 +22,7 @@ Running the program calls `main` and prints the greeting. Serving it calls `hell
 
 ## Start the server
 
-Use **Blasto 0.4.0** with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
+Use the Blasto source preview with Rust 1.88+, Cargo and a native linker. The first server build downloads any missing HTTP libraries. From the repository root, run these commands.
 
 ```sh
 cargo build --release --locked
@@ -46,23 +46,23 @@ Stop the server with Ctrl+C.
 
 ## Find a menu item
 
-**Source preview after 0.4.0.** The [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) has tea and soup. Ask for a third item and the app says `No item here.` The next person can still look up the soup.
+The [menu](https://github.com/blasto333/blasto/blob/main/examples/menu.blasto) has tea and soup. Ask for a third item and the app says `No item here.` The next person can still look up the soup.
 
 ```blasto
 /// Look up a menu item by position, starting at zero.
-@GET "/menu" -> item
-fn menu(position: u32) -> str !pure {
-    let names = ["Tea", "Soup"];
-    if let name = names[position] { name } else { "No item here." }
+@GET("/menu", "item")
+function menu(position: u32): string {
+    const names = ["Tea", "Soup"];
+    if (const name = names[position]) { return name; } else { return "No item here."; }
 }
 
-test menu(0) == "Tea"
-test menu(1) == "Soup"
-test menu(2) == "No item here."
+test(menu(0) === "Tea");
+test(menu(1) === "Soup");
+test(menu(2) === "No item here.");
 
-fn main() {
-    print(menu(1));
-    print(menu(2))
+function main(): void {
+    console.log(menu(1));
+    console.log(menu(2));
 }
 ```
 
@@ -71,7 +71,7 @@ Soup
 No item here.
 ```
 
-The first position is `0`. The `if let` line looks up one item. If it exists, `name` holds that item. Otherwise the `else` block gives the reply.
+The first position is `0`. The `if (const …)` line looks up one item. If it exists, `name` holds that item. Otherwise the `else` block gives the reply.
 
 From a fresh checkout, start the server.
 
@@ -123,7 +123,7 @@ Follow the [Apache and Nginx examples](https://github.com/blasto333/blasto/tree/
 
 ## Use CGI on shared hosting
 
-**Latest source after 0.4.0 only.** A shared host can run the same ticket price route without root access or a server process you manage. With CGI, the host starts the program for one request and the program exits after sending its answer. FastCGI is unsupported.
+A shared host can run the same ticket price route without root access or a server process you manage. With CGI, the host starts the program for one request and the program exits after sending its answer. FastCGI is unsupported.
 
 Ask your provider whether your plan allows native CGI programs and passes `PATH_INFO` to them. A cPanel account alone does not guarantee either feature.
 
@@ -133,7 +133,7 @@ Ask your provider whether your plan allows native CGI programs and passes `PATH_
 
 ## Spot a server problem
 
-**In Blasto 0.4.0.** Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.
+Ask the server to tell you when a calculation takes more than half a second. A fast greeting produces no alert.
 
 ```sh
 target/release/blasto serve examples/web.blasto --watch-ms 500
@@ -147,7 +147,7 @@ Use a positive whole number of milliseconds. The same flag works when starting a
 
 ## Try a fix on your computer
 
-**Local experiment in Blasto 0.4.0.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
+**Local experiment in the source preview.** Use a real terminal on Linux, Node.js 22+, Rust with `wasm32-wasip1` and the current checkout. Use only trusted examples with made-up data. This is a separate local server. It cannot update an existing service.
 
 Three guests and one staff member need four seats. The [example](https://github.com/blasto333/blasto/blob/main/examples/repair/seats.blasto) counts only the guests. A saved reply suggests `guests + staff`. Start the experiment from the repository root.
 
@@ -183,7 +183,7 @@ Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `he
   "method": "GET",
   "path": "/",
   "field": "message",
-  "result": "str",
+  "result": "string",
   "params": []
 }
 ```
@@ -193,13 +193,13 @@ Ordinary functions and `main` omit `route`. The [repository example](https://git
 ## Route reference
 
 ```text
-route = "@GET" path [ "(" parameter "<=" decimal ")" ] [ "->" field ]
+route = "@GET" "(" path [ "," field [ "," parameter "<=" decimal ] ] ")"
 ```
 
-- Put `///` comments above `@GET`. Place the annotation immediately before a helper marked `!pure`. Keep one `main`. Serving skips `main` and the tests.
+- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. Keep one `main`. Serving skips `main` and the tests.
 - Use a unique double-quoted path. Start with `/` and separate segments with slashes. Each segment must match `[A-Za-z0-9_-]+`. Only the root path can end in a slash.
 - Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding. The optional bound limits one named parameter.
-- Return `u8`, `u16`, `u32` or `str`. The function's `->` gives the type. The annotation's `->` names the single response field, which defaults to `result`.
+- Return `u8`, `u16`, `u32` or `string`. Write the return type after `):`. The second argument to `@GET` names the response field. It defaults to `result`. For example, `@GET("/price", "cents", pct <= 100)` puts the answer in `cents` and limits `pct` to 100.
 
 ## Request failures and limits
 

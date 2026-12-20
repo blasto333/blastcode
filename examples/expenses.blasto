@@ -1,17 +1,17 @@
 /// Add whole-dollar amounts from a file, one amount per line.
-fn main(@stdin saved: str) {
-    let mut lines: [str] = text.split(saved, "\n");
-    let mut total = u64(0);
-    for line in lines {
-        let amount = text.trim(line);
-        if amount == "" {
+function main(@stdin saved: string): void {
+    let lines: string[] = saved.split("\n");
+    let total = u64(0);
+    for (const line of lines) {
+        const amount = line.trim();
+        if (amount === "") {
             continue;
         }
-        if let dollars = u32(amount) {
+        if (const dollars = u32(amount)) {
             total = total + u64(dollars);
         } else {
             fail("Check the amount on each line.");
         }
     }
-    print(total)
+    console.log(total);
 }

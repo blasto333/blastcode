@@ -62,12 +62,12 @@ class Practice(unittest.TestCase):
         out = self.root / "long.jsonl"
         self.assertEqual(practice.export(out, "read", "long", all_reading=True), (4, 39))
         messages = pairs(out)
-        self.assertIn("fn main(", messages[0][0]["content"])
+        self.assertIn("function main(", messages[0][0]["content"])
         self.assertNotIn("Assign cabins to groups", messages[0][0]["content"])
         self.assertIn("Guests 15", messages[0][1]["content"])
 
     def test_named_inputs_and_exact_answers(self):
-        source = "fn main(label: str, show: bool, n: i8, k: u64) {\n    print(label)\n}\n"
+        source = "function main(label: string, show: boolean, n: i8, k: u64): void {\n    console.log(label);\n}\n"
         label = 'Café "line"\n  '
         row = dict(id="text", kind="read", source=source, task="", cases=[
             [[label, "false", "-128", "18446744073709551615"], "  hidden\n\nanswer \r\n"],
@@ -83,7 +83,7 @@ class Practice(unittest.TestCase):
         self.assertEqual(second[1]["content"], "")
 
     def test_one_complete_writing_answer_without_cases(self):
-        source = 'fn main(s: str) {\n' + '    print(s)\n' * 100 + '}\n\n'
+        source = 'function main(s: string): void {\n' + '    console.log(s);\n' * 100 + '}\n\n'
         row = dict(id="long", kind="write", source=source, task="Repeat the input.",
                    cases=[[["secret A"], "hidden A"], [["secret B"], "hidden B"]])
         with patch.object(practice.export_pool, "records", return_value=[{"row": row}]):
@@ -95,16 +95,17 @@ class Practice(unittest.TestCase):
     def test_size_boundaries_ignore_blank_lines(self):
         for size, lengths in (("short", (1, 12)), ("medium", (13, 49)), ("long", (50, 100))):
             for length in lengths:
-                self.assertEqual(practice.program_size("print(1)\n \t\n\n" * length), size)
+                self.assertEqual(practice.program_size("console.log(1);\n \t\n\n" * length), size)
 
     def test_bad_bindings_leave_no_file(self):
-        good = dict(id="one", kind="read", source="fn main() { print(1) }", task="", cases=[[[], "1"]])
+        good = dict(id="one", kind="read", source="function main(): void { console.log(1); }", task="", cases=[[[], "1"]])
         self.assertEqual(list(practice.examples(good)), [(good["source"] + "\n\nOutput:", "1")])
-        for fields, args in (("x: str", []), ("", ["unexpected"]), ("x: str @stdin", ["a"]),
-                             ("x: u8, x: str", ["1", "b"]), ("x: bool", ["True"]),
+        for fields, args in (("x: str", ["a"]), ("x: bool", ["true"]),
+                             ("x: string", []), ("", ["unexpected"]), ("x: string @stdin", ["a"]),
+                             ("x: u8, x: string", ["1", "b"]), ("x: boolean", ["True"]),
                              ("x: u8", ["-1"]), ("x: u8", ["256"]), ("x: i8", ["-129"]),
                              ("x: i64", ["3\nOutput:"]), ("x: unknown", ["value"])):
-            bad = dict(good, id="bad", source=f"fn main({fields}) {{ print(2) }}", cases=[[args, "2"]])
+            bad = dict(good, id="bad", source=f"function main({fields}): void {{ console.log(2); }}", cases=[[args, "2"]])
             with self.subTest(fields=fields, args=args), patch.object(
                     practice.export_pool, "records", return_value=[{"row": good}, {"row": bad}]):
                 with self.assertRaisesRegex(ValueError, "bad"):

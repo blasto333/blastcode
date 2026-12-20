@@ -38,7 +38,7 @@ if actual != 4:
 assert actual == 4
 ```
 
-Use public examples only. A report can contain exactly one function name, one to eight inputs, the expected answer and the observed answer. All numbers are whole numbers from 0 through 4294967295. The program must be a regular file up to 64 KiB. Reports are limited to 2 KiB. Choose a helper marked `!pure` with `--function`. The browser cannot select another helper or a command. Never run a program from an untrusted PR with this tool.
+Use public examples only. A report can contain exactly one function name, one to eight inputs, the expected answer and the observed answer. All numbers are whole numbers from 0 through 4294967295. The program must be a regular file up to 64 KiB. Reports are limited to 2 KiB. Choose a helper that returns a single calculation with `--function`. The browser cannot select another helper or a command. Never run a program from an untrusted PR with this tool.
 
 ## Run the checks
 

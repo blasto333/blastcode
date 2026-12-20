@@ -3,7 +3,7 @@
     "id": "public_raindrops",
     "kind": "write",
     "task": "Read number (u32). Print Pling if divisible by 3, Plang if divisible by 5 and Plong if divisible by 7. Join all matching words in that order. If none match, print the number.",
-    "source": "fn main(number: u32) {\n    let three = if number % 3 == 0 { \"Pling\" } else { \"\" };\n    let five = if number % 5 == 0 { \"Plang\" } else { \"\" };\n    let seven = if number % 7 == 0 { \"Plong\" } else { \"\" };\n    let sound = text.join([three, five, seven]);\n    if sound == \"\" {\n        print(number);\n    } else {\n        print(sound);\n    }\n}\n",
+    "source": "function main(number: u32): void {\n    const three = (number % 3 === 0 ? \"Pling\" : \"\");\n    const five = (number % 5 === 0 ? \"Plang\" : \"\");\n    const seven = (number % 7 === 0 ? \"Plong\" : \"\");\n    const sound = [three, five, seven].join(\"\");\n    if (sound === \"\") {\n        console.log(number);\n    } else {\n        console.log(sound);\n    }\n}\n",
     "cases": [
       [
         [
@@ -119,7 +119,7 @@
     "id": "public_eggs",
     "kind": "write",
     "task": "Read number (u32). Count how many ones appear when the number is written in binary. Print the count as an ordinary number.",
-    "source": "fn main(number: u32) {\n    let mut rest = number;\n    let mut count: u32 = 0;\n    while rest > 0 {\n        count = count + rest % 2;\n        rest = rest / 2;\n    }\n    print(count)\n}\n",
+    "source": "function main(number: u32): void {\n    let rest = number;\n    let count: u32 = 0;\n    while (rest > 0) {\n        count = count + rest % 2;\n        rest = rest / 2;\n    }\n    console.log(count);\n}\n",
     "cases": [
       [
         [

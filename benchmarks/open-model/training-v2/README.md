@@ -4,7 +4,9 @@ Start with a [crate label](projects/short.json). Try a [ferry timetable](project
 
 ## Use the saved examples
 
-Run these commands from the repository root with Python 3.12 or newer. Choose new filenames each time.
+The archive has **880 TypeScript-style Blasto programs** and **6,413 test inputs**. Use [the compiler from this checkout](../../../README.md#install-from-source) to run these programs. The published 0.4.0 packages use the earlier syntax. Keep the [benchmark questions](../evaluation/) and [TypeScript comparison](../typescript/) out of all training and teacher prompts.
+
+Run these offline exports from the repository root with Python 3.12 or newer. Choose new filenames each time.
 
 ```sh
 python3 -IB benchmarks/open-model/training-v2/export_pool.py --out pool.jsonl
@@ -31,9 +33,15 @@ python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --size l
 | [Two-step calculations](composed.json) | 320 | 4,800 |
 | **Total** | **880** | **6,413** |
 
-The 354 reading programs give 834 reading examples. The other 526 programs teach writing. Four are 93–95 nonblank lines. Use `read-all.jsonl` to turn every verified input into a reading exercise, including the writing programs. It contains 6,413 predictions, with 39 from the four longest apps. This includes the 834 original reading pairs. Pick one reading file to avoid duplicates. Sample across families so the 4,800 calculation pairs do not dominate. We still need more long programs and multi-file apps. [Two public exercises](external/) are separate from this pool.
+The 354 reading programs give 834 reading examples. The other 526 programs teach writing. Four are 93–96 nonblank lines. Use `read-all.jsonl` to turn every verified input into a reading exercise, including the writing programs. It contains 6,413 predictions, with 39 from the four longest apps. This includes the 834 original reading pairs. Pick one reading file to avoid duplicates. Sample across families so the 4,800 calculation pairs do not dominate. We still need more long programs and multi-file apps. [Two public exercises](external/) are separate from this pool.
 
 A new practice set does not change an existing model. The [192-program trial](../FOCUS.md) used 48 patterns with four variations each. The original `train.py` still uses its pinned inputs. The full pool has not been used to train an adapter. Before doing so, check the rights for the intended model, group related exercises together and balance skills. Start with the untuned model and keep the same independent exam after training.
+
+### Check the pilot adapter inputs
+
+The optional `train.py --focus` run uses only the public [reading guide](../evaluation/reading.txt) shared with the untuned comparison and the 192 verified training programs. It reads no evaluation questions or answers. The guide is frozen so a later change to CLI help cannot invalidate an experiment.
+
+With the local Qwen2.5-Coder 1.5B chat tokenizer, the 576 complete reading pairs used 233 to 299 tokens. The old 256-token limit would reject 397 pairs. We allow 320 for this run and keep the other pilots at 256. Training stops if any answer would be cut off. This was a tokenizer check, with no adapter training.
 
 ## Generate a new batch
 
@@ -50,10 +58,10 @@ To add a skill, add a new calculation, matching Blasto source and independent ch
 
 ### With GPT, Claude or Gemini
 
-1. On `main` open **Actions → [Generate Blasto training programs](https://github.com/blasto333/blasto/actions/workflows/training.yml) → Run workflow**. Only the owner can request a batch. Choose a provider and 1, 4, 8, 16 or 32 programs. Leave **Allow paid calls** off for a preview. The summary shows the number left and maximum request count.
+1. On `main` open **Actions → [Generate Blasto training programs](https://github.com/blasto333/blasto/actions/workflows/training.yml) → Run workflow**. Only the owner can request a batch. Choose a provider and 1, 4 or 8 programs. Leave **Allow one paid call** off for a preview. The summary shows the number left and maximum request count.
 2. Pick a model supporting structured JSON. Leave `model_id` blank for your [environment default](../../../docs/GITHUB_ACTIONS.md#set-up-claude-openai-or-gemini-manually) or supply a model ID for this run. Check the provider's terms on training and publication. To spend money, start with one, check the cost box and approve the protected environment if prompted.
-3. The teacher gets a guide and up to eight numeric exercises per request. It sees names, tasks and function headers. Tests and answers stay private to the verifier. A batch of 32 allows four sequential calls of up to 4,096 output tokens each, with 60 seconds per request. Input tokens may also cost money. There are no automatic retries. Complete earlier groups can survive a later request failure.
-4. A separate job without a model key checks the structure, supplies `main` and tests the proposed helpers on native Linux and WASI in isolated Docker containers. Failed or duplicate helpers are dropped. If none pass, no PR opens.
+3. The teacher gets a guide and up to eight numeric exercises. It sees names, tasks and function headers. Tests and answers stay private to the verifier. A confirmed run allows one request with up to 4,096 output tokens and a 60-second timeout. Input tokens may also cost money. There are no automatic retries. A rerun cannot make another call.
+4. A separate job without a model key checks the structure, supplies `main` and tests the proposed helpers on native Linux and WASI in isolated Docker containers. The job stops if isolation fails. Failed or duplicate helpers are dropped. If none pass, no PR opens.
 5. A writer without model credentials reconstructs the accepted rows and opens a draft with new `generated/train_*.json` files. It never executes the proposed code. Review for hardcoded answers and repeated ideas. Finish or close the draft before starting another batch. Only files already on `main` are skipped. The owner must permit Actions to create PRs in **Settings → Actions → General → Workflow permissions**.
 
 The first eight [lessons](lessons.json) are saved. There are 320 further prompts using [different follow-up steps](teacher_steps.py). `start` is a zero-based position in the full list of 328. Leave it at 0 or choose a later starting point to skip a difficult group. The search wraps around. If all lessons are saved, the action makes no request. Add new rules through review.
@@ -61,7 +69,7 @@ The first eight [lessons](lessons.json) are saved. There are 320 further prompts
 ## Check variety before training
 
 ```sh
-python3 -IB benchmarks/open-model/training-v2/curriculum.py --count 32
+python3 -IB benchmarks/open-model/training-v2/curriculum.py --count 8
 python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
 node benchmarks/open-model/training-v2/test-teacher.mjs
 ```

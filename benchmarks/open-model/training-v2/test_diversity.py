@@ -19,24 +19,24 @@ def cli(*args):
 
 
 def candidate(key, divisor):
-    source = f"fn main(n: u32) {{ print((n % {divisor}) + 3); print(n / {divisor}) }}"
+    source = f"function main(n: u32): void {{ console.log((n % {divisor}) + 3); console.log(n / {divisor}); }}"
     task = f"Read a u32. Print its remainder after division by {divisor} plus 3, then the quotient."
     return dict(id=key, source=source, task=task, cases=[[["5"], "8\n0"]])
 
 
 class Diversity(unittest.TestCase):
     def test_identifier_reuse_literals_comments_and_order(self):
-        first = 'fn main(day: u32, hour: u32) { print("day // ", day * 24 + hour) }'
+        first = 'function main(day: u32, hour: u32): void { console.log("day // ", day * 24 + hour); }'
         renamed = r'''// New units and label
-            fn main(boxes:u32, loose:u32){
-                print("say \"//\" now", boxes*12+loose) // ignore print(99)
+            function main(boxes:u32, loose:u32):void{
+                console.log("say \"//\" now", boxes*12+loose); // ignore console.log(99)
             }'''
         self.assertEqual(shape(first), shape(renamed))
-        self.assertEqual(shape('print("""raw //\n"quotes" """)'), shape('print("label")'))
-        self.assertEqual(shape("print(true)"), shape("print(false)"))
+        self.assertEqual(shape('console.log(`raw //\n"quotes" `)'), shape('console.log("label")'))
+        self.assertEqual(shape("console.log(true)"), shape("console.log(false)"))
         self.assertNotEqual(shape(first), shape(first.replace("day * 24 + hour", "hour * 24 + day")))
         self.assertNotEqual(shape(first), shape(first.replace("+ hour", "+ day")))
-        self.assertNotEqual(shape("text.lower(name)"), shape("text.upper(name)"))
+        self.assertNotEqual(shape("name.toLowerCase()"), shape("name.toUpperCase()"))
         self.assertNotEqual(shape("price / 2"), shape("price % 2"))
 
     def test_baseline_cli(self):

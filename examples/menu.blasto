@@ -1,15 +1,15 @@
 /// Look up a menu item by position, starting at zero.
-@GET "/menu" -> item
-fn menu(position: u32) -> str !pure {
-    let names = ["Tea", "Soup"];
-    if let name = names[position] { name } else { "No item here." }
+@GET("/menu", "item")
+function menu(position: u32): string {
+    const names = ["Tea", "Soup"];
+    if (const name = names[position]) { return name; } else { return "No item here."; }
 }
 
-test menu(0) == "Tea"
-test menu(1) == "Soup"
-test menu(2) == "No item here."
+test(menu(0) === "Tea");
+test(menu(1) === "Soup");
+test(menu(2) === "No item here.");
 
-fn main() {
-    print(menu(1));
-    print(menu(2))
+function main(): void {
+    console.log(menu(1));
+    console.log(menu(2));
 }

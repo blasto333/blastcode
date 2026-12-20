@@ -1,6 +1,6 @@
 # Import and compare PHP functions
 
-Try the [addition example](add.php) with **Blasto 0.4.0** or a newer checkout. Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ tools to build Tree-sitter and its PHP grammar. Cargo fetches these dependencies on the first build. Start at the repository root.
+Try the [addition example](add.php) with the current Blasto checkout. Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ tools to build Tree-sitter and its PHP grammar. Cargo fetches these dependencies on the first build. Start at the repository root.
 
 ```sh
 cargo build --locked --release

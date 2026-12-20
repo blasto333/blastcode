@@ -19,6 +19,6 @@ cargo build --release --locked
 python3 -I benchmarks/open-model/training-v2/helpers/verify.py
 ```
 
-The [offline verifier](verify.py) reads only the four training files. It checks that each program defines a helper, that each helper is `!pure` and named in the request, and that `blasto doc --affected` lists `main` as a direct caller. It then uses the [common execution checks](../../verify_data.py) to compare exact output on both targets. To use an existing compiler, pass `--blasto path/to/blasto` to the verifier.
+The [offline verifier](verify.py) reads only the four training files. It checks that each program defines a helper, that each helper returns a value without side effects and is named in the request, and that `blasto doc --affected` lists `main` as a direct caller. It then uses the [common execution checks](../../verify_data.py) to compare exact output on both targets. To use an existing compiler, pass `--blasto path/to/blasto` to the verifier.
 
 These files are training inputs only. Training, checking for overlap with evaluation data and measuring model performance remain separate work.

@@ -8,14 +8,29 @@ import re
 
 BENCH = Path(__file__).resolve().parents[1]
 LEGACY = {"results.json", "compiler-trial.json", "text-trial.json", "text-adapter.json"}
+GUIDES = BENCH.parents[1] / "src/agent"
+# Compare current guides with archived prose without invoking either compiler.
+MAIN = re.compile(r"^\s*(?:function|fn)\s+main\s*\(", re.M)
+LOG = r"\b(?:console\.log|print)\s*\("
 FEATURES = {
-    "text": r"\btext\.\w+\s*\(",
-    "multiple_prints": r"\bprint\s*\([\s\S]*\bprint\s*\(",
+    "text": (r"(?:\btext\.\w+|\.(?:trim|toLowerCase|toUpperCase|startsWith|endsWith|includes|"
+             r"repeat|replaceAll|split|substr|stripPrefix|stripSuffix|chars|bytes))\s*\("),
+    "multiple_prints": LOG + r"[\s\S]*" + LOG,
     "if": r"\bif\b",
     "loop": r"\b(?:for|while)\b",
-    "helper": r"^\s*fn\s+(?!main\b)\w+(?:\.\w+)?\s*\(",
-    "test": r"^\s*test\s+",
+    "helper": r"^\s*(?:function|fn)\s+(?!main\b)\w+(?:\.\w+)?\s*\(",
+    "test": r"^\s*test(?:\s+|(?:\.each(?:Inclusive)?)?\()",
 }
+QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|`(?:\\.|[^`\\])*`')
+
+
+def code_only(match):
+    """Keep simple substitutions in templates, ignore literal labels and comments."""
+    value = match.group()
+    if value.startswith("`"):
+        expressions = re.findall(r"(?<!\\)\$\{([^{}]*)\}", value)
+        return " " + " ".join(QUOTED.sub(" ", expr) for expr in expressions) + " "
+    return " "
 
 
 def examples(text):
@@ -42,7 +57,7 @@ def examples(text):
                         outputs += 1
                     break
                 block.append(part)
-        elif tag == "Example:" and index + 1 < len(source) and source[index + 1].startswith("fn main("):
+        elif tag == "Example:" and index + 1 < len(source) and MAIN.match(source[index + 1]):
             # reading.txt has a program, named inputs and output in one paragraph.
             block = []
             for _, part in lines:
@@ -56,8 +71,8 @@ def examples(text):
                     outputs += 1
 
     # Ignore words in quoted strings and line comments, including example output labels.
-    code = [re.sub(r'"(?:\\.|[^"\\])*"|//[^\n]*', " ", program) for program in programs]
-    code = [program for program in code if re.search(r"^\s*fn\s+main\s*\(", program, re.M)]
+    code = [QUOTED.sub(code_only, program) for program in programs]
+    code = [program for program in code if MAIN.search(program)]
     coverage = {key: sum(bool(re.search(pattern, program, re.M)) for program in code)
                 for key, pattern in FEATURES.items()}
     return {"examples": len(code), "outputs": outputs, "library_snippets": snippets,
@@ -124,8 +139,7 @@ def archived_runs(bench):
 def compare(paths, bench=BENCH):
     archive = archived_runs(bench)
     guides = []
-    contexts = bench / "contexts"
-    files = paths or sorted(contexts.glob("*.txt"))
+    files = paths or sorted(GUIDES.glob("*.txt"))
     distinct_names = len({p.name for p in files}) == len(files)
     for path in files:
         raw = path.read_bytes()
@@ -136,7 +150,7 @@ def compare(paths, bench=BENCH):
                        "lines": len(text.splitlines()), **examples(text),
                        "runs": archive.get(digest, [])})
     if not guides:
-        raise ValueError(f"No guides found in {contexts}")
+        raise ValueError(f"No guides found in {GUIDES}")
     return sorted(guides, key=lambda guide: (guide["bytes"], guide["guide"]))
 
 
@@ -167,7 +181,7 @@ def report(guides):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("guides", nargs="*", type=Path, help="UTF-8 files (default: all contexts/*.txt)")
+    parser.add_argument("guides", nargs="*", type=Path, help="UTF-8 files (default: src/agent/*.txt)")
     parser.add_argument("--json", action="store_true", help="print guide metrics with matching runs as JSON")
     args = parser.parse_args()
     try:

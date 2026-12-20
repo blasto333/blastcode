@@ -1,5 +1,7 @@
 # Run Blasto tests on GitHub
 
+Use the workflow, compiler, examples and saved replies from the same commit. This checkout uses TypeScript-style Blasto. A reply made for an older source revision fails the revision check.
+
 **Start without an API key.** In [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
@@ -116,11 +118,15 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
 - **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
 
+## Benchmark model behavior
+
+[Benchmark Blasto models](../.github/workflows/benchmark.yml) lets the owner choose the model, tasks, guide and limits. For a local comparison on the runner, use the same tasks and limits for each model. Check reading accuracy, compilation and correct output separately. A successful type check can still give the wrong answer. Compare results from the same syntax revision, keep benchmark prompts and expected outputs out of training, and get permission before selecting a paid model. See the [benchmark instructions](../benchmarks/open-model/compact/ACTIONS.md).
+
 ## Generate training examples with a larger model
 
 To download the existing programs without a model, run [Export Blasto practice examples](../.github/workflows/practice.yml). Choose the size for the reading and writing pairs. Every download includes the complete archive and its checksums. For reading practice with longer programs, use `read-all.jsonl`. It also includes the original reading pairs.
 
-Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Use a model supporting structured JSON. An optional `model_id` selects a different model for one run. Choose up to 32 programs and leave **Allow paid calls** off to see how many lessons are left. For a first paid trial choose one, check the box and review the protected environment. Each call asks for up to eight programs. A full batch can cost four calls plus input tokens. Only merged files count as saved. Finish the current draft before starting the next batch. Check provider terms before generating public training data.
+Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Use a model supporting structured JSON. An optional `model_id` selects a different model for one run. Choose 1, 4 or 8 programs and leave **Allow one paid call** off to see how many lessons are left. For a first paid trial choose one, check the box and review the protected environment. A confirmed run allows one request with up to 4,096 output tokens. Input tokens can also cost money. Only merged files count as saved. Finish the current draft before starting the next batch. Check provider terms before generating public training data.
 
 A separate job verifies each helper against independent tests in offline containers. A final job can open a draft containing just the passing training files. Review them before merging. [Export the training set or see each step](../benchmarks/open-model/training-v2/). No models are trained automatically.
 

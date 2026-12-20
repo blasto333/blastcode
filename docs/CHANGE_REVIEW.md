@@ -6,7 +6,7 @@ Use `blasto diff before.blasto after.blasto` to compare two files. It reads and 
 
 ## Try it on a copy
 
-**Source preview after 0.4.0.** Use Rust 1.88+ and Cargo from the [project checkout](https://github.com/blasto333/blasto). The saved fix also needs Node.js 22+ and the Rust `wasm32-wasip1` target. These commands use a temporary folder in Bash.
+Use Rust 1.88+ and Cargo from the [project checkout](https://github.com/blasto333/blasto). The saved fix also needs Node.js 22+ and the Rust `wasm32-wasip1` target. These commands use a temporary folder in Bash.
 
 ```sh
 cargo build --release --locked
@@ -30,7 +30,7 @@ Try changing `"/seats"` to `"/guestlist"` in the copy. Run the last command agai
 
 ## Review a record
 
-**Latest source after 0.4.0.** Save a copy of [products.blasto](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) as `copy.blasto` in the project root. In the copy, change `record Product { name: str, price: u32 }` to `record Product { price: u32, name: str }`. Compare the two files.
+Save a copy of [products.blasto](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) as `copy.blasto` in the project root. In the copy, change `interface Product { name: string; price: u32; }` to `interface Product { price: u32; name: string; }`. Compare the two files.
 
 ```sh
 target/release/blasto diff examples/products.blasto copy.blasto
@@ -40,12 +40,12 @@ You should see `Record Product changed`. Blasto checks the field names, types an
 
 ## Check an AI suggestion
 
-The ordinary comparison succeeds when both files can be checked, even if the changes are extensive. Use `--only-body seats` when an agent may change exactly one calculation. Both files must have the same `!pure` helper. As with AI repairs, `--only-body` rejects files containing loops, mutable locals or records. The final expression must differ and the new expression must meet the [repair rules](language/fix.md). Every byte outside that expression must match, including comments, spaces, line endings, earlier `let` statements, other functions and tests. A missing helper or an unchanged file fails this check.
+The ordinary comparison succeeds when both files can be checked, even if the changes are extensive. Use `--only-body seats` when an agent may change exactly one calculation. Both files must have the same value-returning helper. As with AI repairs, `--only-body` rejects files containing loops, mutable locals or records. The final expression must differ and the new expression must meet the [repair rules](language/fix.md). Every byte outside that expression must match, including comments, spaces, line endings, earlier declarations, other functions and tests. A missing helper or an unchanged file fails this check.
 
 For automation, add `--json`. Require exit status zero, `ok: true`, schema `blasto.diff.v1` and the intended `only_body` name. The report includes the following fields.
 
 - `source_changed` compares the complete files.
-- `api_changed` covers record changes, added or removed functions, parameter names and types, return types, `!pure` and GET contracts. Blasto treats every declared function, including `main`, as visible for this comparison.
+- `api_changed` covers record changes, added or removed functions, parameter names and types, return types and GET contracts. Blasto treats every declared function, including `main`, as visible for this comparison.
 - When either file declares records, `records` lists changes in name order. Each entry gives only the record `name` and its `kind` of change (`added`, `removed` or `changed`). An empty list means the records match.
 - `get_added` and `get_removed` list paths. The per-function `before` and `after` entries show changed response fields and effective query limits even when the path stays the same.
 - `tests_changed` compares the ordered test expressions and expected answers. Moving a test down by a line alone has no effect. `tests_before` and `tests_after` count cases.

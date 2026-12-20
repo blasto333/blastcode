@@ -12,7 +12,7 @@ from activities import ACTIVITIES
 from teacher_steps import TEACHER_STEPS
 from amounts import AMOUNTS
 
-COUNTS = (1, 4, 8, 16, 32)
+COUNTS = (1, 4, 8)
 GENERATED = HERE / "generated"
 BASE = json.loads((HERE / "lessons.json").read_bytes())
 
@@ -24,7 +24,7 @@ def combine(activity, adjustment):
     key = f"train_{name}_{slug}"
     if len(set(fields)) != len(fields):
         raise ValueError(f"Duplicate parameter for {key}")
-    header = f"fn {key}(" + ", ".join(f"{v}: u32" for v in fields) + ") -> u32 !pure {"
+    header = f"function {key}(" + ", ".join(f"{v}: u32" for v in fields) + "): u32 {"
     task = f"All inputs are 0 to 20 inclusive. First find a result. {first} Then adjust that result. {second} Return only the adjusted number."
     # Include extremes, unequal pairs, small numbers and a range of divisors.
     inputs = [(0, 0, 0), (20, 20, 20), (1, 0, 2), (0, 5, 3), (3, 2, 0),
@@ -80,13 +80,12 @@ def main():
     parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--out", type=Path, help="Create a new file containing prompts only")
     args = parser.parse_args()
-    rows, available = plan(args.count, args.start)
+    rows, available = plan(args.count, args.start, GENERATED)
     if args.out:
         with args.out.open("x", encoding="utf8") as out:
             json.dump(rows, out, separators=(",", ":"))
-    calls = (len(rows) + 7) // 8
     message = (f"{available} of {len(LESSONS)} lessons remain. Selected {len(rows)} programs. "
-               f"Maximum {calls} paid requests, up to {calls * 4096} output tokens in total."
+               "Maximum one paid request, up to 4096 output tokens."
                if rows else "All lessons are saved. No model request is needed. Add a new rule to expand the catalog.")
     print(message)
     if args.out and os.environ.get("GITHUB_OUTPUT"):

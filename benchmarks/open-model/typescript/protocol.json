@@ -1,0 +1,18 @@
+{
+  "models": "b1fa9f7c05d47bc2f68634ff38b576d438243bffccb1fdf430719f7e1feab450",
+  "tasks": "18eaea20f81b59b2674fe711f5847394f0be88acd685956148e51be5ab53c856",
+  "runtime": "76ea35f22639c3bdf4524f0e1248d6bad0b2e758c0f898bc29611b9bdcc73e44",
+  "budgets": {
+    "read": 64,
+    "write": 256,
+    "repair": 192
+  },
+  "requests": {
+    "qwen05": "9e9a85b30d4bd2e77833780cd90e30b6b1d7c0e177bf10bb4733c8fc825115bf",
+    "smol036": "241a43bf05ee1b0a8edd45e04bf15db48733500f5996ed825ea66b2acc7ad92a",
+    "llama1": "485bafe322adf02be0ed87ecb9ca714083abb7f1a26e123b0b65b0deb2569646",
+    "llama3": "ce0840ca4e1bf15e9f429125fc2f3e244b5a5efffbc96ffbcb0f8c812260f507",
+    "qwen15": "80667a24aa038156afea40a408f802fc15fa6c97a04ae9797aae3310825596b1",
+    "smol17": "7a75eac23e6a1e170f2cd8348595aa6273660270d0a00776a55501efd90da73a"
+  }
+}

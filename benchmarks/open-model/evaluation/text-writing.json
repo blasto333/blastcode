@@ -1,0 +1,678 @@
+[
+  {
+    "id": "payload",
+    "task": "Read one command-line argument of type string containing a message. Print the number of bytes in its UTF-8 representation.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "drift"
+        ],
+        "5"
+      ],
+      [
+        [
+          "cœur"
+        ],
+        "5"
+      ],
+      [
+        [
+          "京都"
+        ],
+        "6"
+      ],
+      [
+        [
+          "🛶!"
+        ],
+        "5"
+      ],
+      [
+        [
+          "a b 9"
+        ],
+        "5"
+      ]
+    ],
+    "source": "function main(message: string): void {\n    console.log(message.bytes());\n}\n"
+  },
+  {
+    "id": "caption",
+    "task": "Read one command-line argument of type string containing a caption. Print its length in Unicode scalar values, counting spaces and punctuation.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "orbit"
+        ],
+        "5"
+      ],
+      [
+        [
+          "a b!"
+        ],
+        "4"
+      ],
+      [
+        [
+          "朝の光"
+        ],
+        "3"
+      ],
+      [
+        [
+          "é"
+        ],
+        "2"
+      ],
+      [
+        [
+          "🦋9"
+        ],
+        "2"
+      ]
+    ],
+    "source": "function main(caption: string): void {\n    console.log(caption.chars());\n}\n"
+  },
+  {
+    "id": "banner",
+    "task": "Read one command-line argument of type string containing a banner. Print it with all ASCII letters capitalized. Leave every other character unchanged.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "north gate"
+        ],
+        "NORTH GATE"
+      ],
+      [
+        [
+          "B-12c"
+        ],
+        "B-12C"
+      ],
+      [
+        [
+          "déjà Vu"
+        ],
+        "DéJà VU"
+      ],
+      [
+        [
+          "LOUD!"
+        ],
+        "LOUD!"
+      ],
+      [
+        [
+          "ñoño"
+        ],
+        "ñOñO"
+      ]
+    ],
+    "source": "function main(banner: string): void {\n    console.log(banner.toUpperCase());\n}\n"
+  },
+  {
+    "id": "padding",
+    "task": "Read one command-line argument of type string containing a label. Print it without leading or trailing spaces and tabs, preserving all characters between the first and last nonblank characters. An entirely blank label produces an empty line.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  Kite"
+        ],
+        "Kite"
+      ],
+      [
+        [
+          "Hill\t  "
+        ],
+        "Hill"
+      ],
+      [
+        [
+          "\t lake  view \t"
+        ],
+        "lake  view"
+      ],
+      [
+        [
+          "a\tb"
+        ],
+        "a\tb"
+      ],
+      [
+        [
+          "   "
+        ],
+        ""
+      ]
+    ],
+    "source": "function main(label: string): void {\n    console.log(label.trim());\n}\n"
+  },
+  {
+    "id": "ticker",
+    "task": "Read one command-line argument of type string containing a short ticker symbol. Print three consecutive copies of the symbol on one line with no separator.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Q"
+        ],
+        "QQQ"
+      ],
+      [
+        [
+          "Ab"
+        ],
+        "AbAbAb"
+      ],
+      [
+        [
+          "71!"
+        ],
+        "71!71!71!"
+      ],
+      [
+        [
+          "→"
+        ],
+        "→→→"
+      ],
+      [
+        [
+          "x y"
+        ],
+        "x yx yx y"
+      ]
+    ],
+    "source": "function main(symbol: string): void {\n    console.log(symbol.repeat(3));\n}\n"
+  },
+  {
+    "id": "preview",
+    "task": "Read one command-line argument of type string containing a title. Print the first four Unicode scalar values of the title, or the whole title if it is shorter.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Windmill"
+        ],
+        "Wind"
+      ],
+      [
+        [
+          "Oz"
+        ],
+        "Oz"
+      ],
+      [
+        [
+          "bolt"
+        ],
+        "bolt"
+      ],
+      [
+        [
+          "💧池43zero"
+        ],
+        "💧池43"
+      ],
+      [
+        [
+          "a bc df"
+        ],
+        "a bc"
+      ]
+    ],
+    "source": "function main(title: string): void {\n    console.log(title.substr(0, 4));\n}\n"
+  },
+  {
+    "id": "route",
+    "task": "Read two command-line arguments of type string in order, a route and a prefix. Print true if the route begins with that exact prefix and false otherwise. Matching is case-sensitive.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "west/bay",
+          "west"
+        ],
+        "true"
+      ],
+      [
+        [
+          "xwest",
+          "west"
+        ],
+        "false"
+      ],
+      [
+        [
+          "Bay",
+          "bay"
+        ],
+        "false"
+      ],
+      [
+        [
+          "east",
+          "east"
+        ],
+        "true"
+      ],
+      [
+        [
+          "hi",
+          "hill"
+        ],
+        "false"
+      ]
+    ],
+    "source": "function main(route: string, prefix: string): void {\n    console.log(route.startsWith(prefix));\n}\n"
+  },
+  {
+    "id": "lookup",
+    "task": "Read two command-line arguments of type string in order, a message and a nonempty search term. Print true if the term occurs anywhere in the message as a contiguous sequence and false otherwise. Matching is case-sensitive.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "birdsong",
+          "ird"
+        ],
+        "true"
+      ],
+      [
+        [
+          "frost",
+          "ost"
+        ],
+        "true"
+      ],
+      [
+        [
+          "stair",
+          "Sta"
+        ],
+        "false"
+      ],
+      [
+        [
+          "slate",
+          "sat"
+        ],
+        "false"
+      ],
+      [
+        [
+          "åβc",
+          "åβ"
+        ],
+        "true"
+      ]
+    ],
+    "source": "function main(message: string, term: string): void {\n    console.log(message.includes(term));\n}\n"
+  },
+  {
+    "id": "substitution",
+    "task": "Read three command-line arguments of type string in order, a phrase, a nonempty target and a replacement. Print the phrase after substituting the replacement for every non-overlapping occurrence of the target, working from left to right with exact case-sensitive matches.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "pop pop",
+          "pop",
+          "go"
+        ],
+        "go go"
+      ],
+      [
+        [
+          "aaaaa",
+          "aa",
+          "Z"
+        ],
+        "ZZa"
+      ],
+      [
+        [
+          "Tree",
+          "tree",
+          "fern"
+        ],
+        "Tree"
+      ],
+      [
+        [
+          "abc",
+          "b",
+          "bb"
+        ],
+        "abbc"
+      ],
+      [
+        [
+          "no.on",
+          ".",
+          " / "
+        ],
+        "no / on"
+      ]
+    ],
+    "source": "function main(phrase: string, target: string, replacement: string): void {\n    console.log(phrase.replaceAll(target, replacement));\n}\n"
+  },
+  {
+    "id": "directory",
+    "task": "Read two command-line arguments of type string in order, a given name and a family name. Print the family name followed by a comma, one space and the given name.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Ada",
+          "Ng"
+        ],
+        "Ng, Ada"
+      ],
+      [
+        [
+          "Jean Luc",
+          "Roy"
+        ],
+        "Roy, Jean Luc"
+      ],
+      [
+        [
+          "Sofía",
+          "de Lara"
+        ],
+        "de Lara, Sofía"
+      ],
+      [
+        [
+          "Eli",
+          "O'Neil"
+        ],
+        "O'Neil, Eli"
+      ],
+      [
+        [
+          "Jo",
+          "Park-Jin"
+        ],
+        "Park-Jin, Jo"
+      ]
+    ],
+    "source": "function main(given: string, family: string): void {\n    console.log([family, \", \", given].join(\"\"));\n}\n"
+  },
+  {
+    "id": "archive",
+    "task": "Read one command-line argument of type string containing an ASCII filename. Print true if the filename ends in \".zip\" regardless of letter case and false otherwise.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "parts.zip"
+        ],
+        "true"
+      ],
+      [
+        [
+          "V1.ZiP"
+        ],
+        "true"
+      ],
+      [
+        [
+          "kit.zip.old"
+        ],
+        "false"
+      ],
+      [
+        [
+          "notzip"
+        ],
+        "false"
+      ],
+      [
+        [
+          "zip.ZIP "
+        ],
+        "false"
+      ]
+    ],
+    "source": "function main(filename: string): void {\n    console.log(filename.toLowerCase().endsWith(\".zip\"));\n}\n"
+  },
+  {
+    "id": "alias",
+    "task": "Read one command-line argument of type string containing an ASCII display name. Print a username with any surrounding spaces and tabs removed, all letters in lowercase and each remaining space converted to an underscore. Keep consecutive underscores.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          " Jean Roy "
+        ],
+        "jean_roy"
+      ],
+      [
+        [
+          "KL-19"
+        ],
+        "kl-19"
+      ],
+      [
+        [
+          "A  B C"
+        ],
+        "a__b_c"
+      ],
+      [
+        [
+          "\tSkY  Blue\t"
+        ],
+        "sky__blue"
+      ],
+      [
+        [
+          "a_b  X"
+        ],
+        "a_b__x"
+      ]
+    ],
+    "source": "function main(name: string): void {\n    console.log(name.trim().toLowerCase().replaceAll(\" \", \"_\"));\n}\n"
+  },
+  {
+    "id": "initials",
+    "task": "Read two command-line arguments of type string in order, a first name and a last name. Each consists of one or more ASCII letters. Print their two initials in uppercase in the same order without punctuation or spaces.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "sam",
+          "nash"
+        ],
+        "SN"
+      ],
+      [
+        [
+          "Wen",
+          "Chu"
+        ],
+        "WC"
+      ],
+      [
+        [
+          "a",
+          "Z"
+        ],
+        "AZ"
+      ],
+      [
+        [
+          "jules",
+          "Baker"
+        ],
+        "JB"
+      ],
+      [
+        [
+          "May",
+          "mont"
+        ],
+        "MM"
+      ]
+    ],
+    "source": "function main(first: string, last: string): void {\n    console.log([first.substr(0, 1), last.substr(0, 1)].join(\"\").toUpperCase());\n}\n"
+  },
+  {
+    "id": "mask",
+    "task": "Read one command-line argument of type string containing a passphrase. Print one asterisk for each Unicode scalar value in the passphrase, including spaces.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "j"
+        ],
+        "*"
+      ],
+      [
+        [
+          "58!"
+        ],
+        "***"
+      ],
+      [
+        [
+          "ice tea"
+        ],
+        "*******"
+      ],
+      [
+        [
+          "🔒猫"
+        ],
+        "**"
+      ],
+      [
+        [
+          "x́É7"
+        ],
+        "****"
+      ]
+    ],
+    "source": "function main(phrase: string): void {\n    console.log(\"*\".repeat(phrase.chars()));\n}\n"
+  },
+  {
+    "id": "overhead",
+    "task": "Read one command-line argument of type string containing a note. Print how many more UTF-8 bytes the note occupies than the number of Unicode scalar values it contains.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "ascii only"
+        ],
+        "0"
+      ],
+      [
+        [
+          "é"
+        ],
+        "1"
+      ],
+      [
+        [
+          "狼🌙"
+        ],
+        "5"
+      ],
+      [
+        [
+          "münchen 東京"
+        ],
+        "5"
+      ],
+      [
+        [
+          "😺😺"
+        ],
+        "6"
+      ]
+    ],
+    "source": "function main(note: string): void {\n    console.log(note.bytes() - note.chars());\n}\n"
+  },
+  {
+    "id": "rotation",
+    "task": "Read one command-line argument of type string containing a nonempty code. Print the code with its first Unicode scalar value moved to the end, keeping the remaining characters in order.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "amber"
+        ],
+        "mbera"
+      ],
+      [
+        [
+          "F"
+        ],
+        "F"
+      ],
+      [
+        [
+          "Δ45"
+        ],
+        "45Δ"
+      ],
+      [
+        [
+          "🍓πw"
+        ],
+        "πw🍓"
+      ],
+      [
+        [
+          "8*"
+        ],
+        "*8"
+      ]
+    ],
+    "source": "function main(code: string): void {\n    console.log([code.substr(1, code.chars()), code.substr(0, 1)].join(\"\"));\n}\n"
+  }
+]

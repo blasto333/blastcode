@@ -13,9 +13,9 @@ on:
         description: Optional model ID for this run. Leave blank for the selected provider's default.
         type: string
       count:
-        description: Maximum programs (8 per API call, 16 takes 2 calls and 32 takes 4)
+        description: Maximum programs for one request
         type: choice
-        options: ['1', '4', '8', '16', '32']
+        options: ['1', '4', '8']
         default: '1'
         required: true
       start:
@@ -23,7 +23,7 @@ on:
         type: number
         default: 0
       confirm_cost:
-        description: Allow paid calls (up to 4096 output tokens each). Leave off for a free preview.
+        description: Allow one paid call (up to 4096 output tokens). Leave off for a free preview.
         type: boolean
         default: false
 
@@ -43,7 +43,7 @@ jobs:
       github.run_attempt == 1 && contains(fromJSON('["openai","anthropic","gemini"]'), inputs.provider)
     environment: blasto-models
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
     outputs:
       batch: ${{ steps.teacher.outputs.batch }}
     steps:
@@ -83,7 +83,7 @@ jobs:
       inputs.confirm_cost && needs.generate.outputs.batch != '' &&
       github.triggering_actor == 'blasto333' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     outputs:
       verified: ${{ steps.test.outputs.verified }}
     env:

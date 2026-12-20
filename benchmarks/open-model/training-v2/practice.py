@@ -22,9 +22,9 @@ def program_size(source):
 
 
 def valid_argument(value, ty):
-    if ty == "str":
+    if ty == "string":
         return "\0" not in value
-    if ty == "bool":
+    if ty == "boolean":
         return value in ("true", "false")
     signed = ty.startswith("i")
     if not re.fullmatch(r"[+-]?[0-9]+" if signed else r"\+?[0-9]+", value):
@@ -41,13 +41,13 @@ def examples(row):
 
     # bound_prompt assumes a single, simple main with positional arguments.
     source = row["source"]
-    header = re.search(r"(?m)^[ \t]*fn main\(([^()]*)\)\s*\{", source)
-    if not header or source.count("fn main(") != 1:
+    header = re.search(r"(?m)^[ \t]*function main\(([^()]*)\)\s*:\s*void\s*\{", source)
+    if not header or source.count("function main(") != 1:
         raise ValueError(f"{row['id']}: expected one simple main signature")
     fields = header[1].strip()
     params = {}
     for field in fields.split(",") if fields else []:
-        param = re.fullmatch(r"([A-Za-z_][A-Za-z_0-9]*)\s*:\s*(str|bool|[iu](?:8|16|32|64))",
+        param = re.fullmatch(r"([A-Za-z_][A-Za-z_0-9]*)\s*:\s*(string|boolean|[iu](?:8|16|32|64))",
                              field.strip())
         if not param or param[1] in params:
             raise ValueError(f"{row['id']}: expected distinct typed arguments")
@@ -69,7 +69,7 @@ def export(out, skill, size="all", *, all_reading=False):
         if (row["kind"] != skill and not all_reading) or (size != "all" and program_size(row["source"]) != size):
             continue
         programs += 1
-        # A verified writing reference can also teach prediction. Never send its task or checks.
+        # Reading prompts use the program and named inputs, keeping task and case answers separate.
         for prompt, answer in examples(dict(row, kind=skill)):
             messages = [{"role": "user", "content": prompt}, {"role": "assistant", "content": answer}]
             line = json.dumps({"messages": messages}, ensure_ascii=False, separators=(",", ":"))

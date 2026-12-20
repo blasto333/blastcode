@@ -3,17 +3,45 @@ from pathlib import Path
 import json
 import sys
 import unittest
+from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import export_pool
 import verify_teacher
 
+sys.path.insert(0, str(HERE.parent))
+import train
+
 
 class Separation(unittest.TestCase):
+    def test_focused_training_pairs_use_the_frozen_public_guide(self):
+        rows = json.loads((HERE.parent / "focus-train.json").read_bytes())
+        pairs = list(train.focus_pairs(rows))
+        self.assertEqual(len(pairs), 576)
+        guide = (HERE.parent / "evaluation/reading.txt").read_bytes().decode()
+        self.assertIn("function main(", guide)
+        for system, prompt, answer in pairs:
+            self.assertEqual(system, {"role": "system", "content": guide})
+            self.assertIn("function main(", prompt["content"])
+            self.assertEqual(answer["role"], "assistant")
+
+    def test_focused_token_budget_keeps_answers_complete(self):
+        def encode(width, focus):
+            tokenizer = Mock()
+            tokenizer.apply_chat_template.side_effect = [[1, 2], [1, 2] + [3] * (width - 2)]
+            return train.encode_pair(tokenizer, ["prompt", "answer"], focus=focus)
+        for focus, limit in ((True, 320), (False, 256)):
+            tokens, labels = encode(limit, focus)
+            self.assertEqual(labels, [-100, -100] + tokens[2:])
+            with self.assertRaises(ValueError):
+                encode(limit + 1, focus)
+            with self.assertRaises(ValueError):
+                encode(2, focus)
+
     def test_existing_reference_sources_do_not_appear_in_training(self):
         references = set()
-        for pattern in ("*reading.json", "*writing.json", "text-transfer.json",
+        for pattern in ("evaluation/*.json", "*reading.json", "*writing.json", "text-transfer.json",
                         "fresh-reading-v2/reading.json", "fresh-writing-v2/tasks.json"):
             for path in HERE.parent.glob(pattern):
                 for row in json.loads(path.read_bytes()):
@@ -22,6 +50,16 @@ class Separation(unittest.TestCase):
         self.assertGreater(len(references), 100)
         for entry in export_pool.records():
             self.assertFalse(entry["row"]["source"].strip() in references, entry["row"]["id"])
+
+    def test_public_exercises_stay_out_of_the_export_and_teacher_lessons(self):
+        public = json.loads((HERE / "external/exercism.json").read_bytes())
+        self.assertEqual(sum(len(row["cases"]) for row in public), 22)
+        rows = [record["row"] for record in export_pool.records()]
+        for field in ("id", "task", "source"):
+            values = {row[field].strip() for row in public}
+            self.assertTrue(values.isdisjoint(row[field].strip() for row in rows))
+            if field != "source":
+                self.assertTrue(values.isdisjoint(row[field] for row in verify_teacher.LESSONS.values()))
 
     def test_lesson_inputs_and_independently_computed_answers(self):
         answers = {

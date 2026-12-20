@@ -19,7 +19,7 @@ def programs():
     for activity in AMOUNTS + ACTIVITIES:
         for adjustment in ADJUSTMENTS:
             lesson = combine(activity, adjustment)
-            body = steps[activity[0]] + "\n" + ADJUSTMENT_CODE[adjustment[0]]
+            body = steps[activity[0]] + "\nreturn " + ADJUSTMENT_CODE[adjustment[0]] + ";"
             helper = lesson["header"] + "\n" + textwrap.indent(body, "    ") + "\n}"
             yield training_row(lesson, helper)
 

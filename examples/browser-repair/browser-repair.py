@@ -79,7 +79,7 @@ def main():
     expr, got, want = assertion(report, name)
     cli = args.blasto.resolve(strict=True)
     original = read(args.source, 65536)
-    case = f"\ntest {expr} == {want}\n".encode()
+    case = f"\ntest({expr} === {want});\n".encode()
     revision = sha256(original + case).hexdigest()
 
     def unchanged():

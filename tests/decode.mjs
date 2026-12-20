@@ -10,40 +10,40 @@ const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto reload-'))
 const native = join(cwd, process.platform === 'win32' ? 'cart.exe' : 'cart')
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
-const source = `record Item { name: str, bought: bool }
+const source = `interface Item { name: string; bought: boolean; }
 
-fn buy(saved: str) -> str !pure {
-    let mut cart: [Item] = json.decode(saved);
-    if len(cart) > 1 {
-        let second = cart[1];
-        cart.set(1, Item(name: second.name, bought: true));
+function buy(saved: string): string {
+    let cart: Item[] = JSON.parse(saved);
+    if (cart.length > 1) {
+        const second = cart[1];
+        cart.set(1, { name: second.name, bought: true });
     }
-    json.encode(cart)
+    return JSON.stringify(cart);
 }
 
-fn quantities(saved: str) -> str !pure {
-    let mut counts: [u8] = json.decode(saved);
-    json.encode(counts)
+function quantities(saved: string): string {
+    let counts: u8[] = JSON.parse(saved);
+    return JSON.stringify(counts);
 }
 
-fn reload(saved: str, mode: str) -> str !pure {
-    if mode == "guard" {
-        if let counts: [u8] = json.decode(saved) { json.encode(counts) } else { "null" }
+function reload(saved: string, mode: string): string {
+    if (mode === "guard") {
+        if (const counts: u8[] = JSON.parse(saved)) { return JSON.stringify(counts); } else { return "null"; }
     } else {
-        if mode == "numbers" { quantities(saved) } else { buy(saved) }
+        return mode === "numbers" ? quantities(saved) : buy(saved);
     }
 }
 
-fn main(saved: str, mode: str) {
-    if mode == "append" {
-        if let mut cart: [Item] = json.decode(saved) {
-            cart.push(Item(name: "Milk", bought: false));
-            print(json.encode(cart))
+function main(saved: string, mode: string): void {
+    if (mode === "append") {
+        if (let cart: Item[] = JSON.parse(saved)) {
+            cart.push({ name: "Milk", bought: false });
+            console.log(JSON.stringify(cart));
         } else {
             fail("Check the list.");
         }
     } else {
-        print(reload(saved, mode))
+        console.log(reload(saved, mode));
     }
 }`
 

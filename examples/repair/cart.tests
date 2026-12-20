@@ -1,1 +1,1 @@
-test total(5, 4) == 20
+test(total(5, 4) === 20);

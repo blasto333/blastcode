@@ -49,6 +49,21 @@ try {
   check('new', 'hello')
   assert.equal(check('run', 'hello/src/main.blasto'), 'Hello, Blasto!')
   assert.equal(check('hello/src/main.blasto'), 'Hello, Blasto!')
+  // A successful launcher must use the current compiler, even when a
+  // previous package is already on the machine.
+  writeFileSync(join(cwd, 'cart.blasto'), `function total(price: u32, quantity: u32): u32 {
+    return price * quantity;
+}
+
+function main(price: u32, quantity: u32): void {
+    console.log(total(price, quantity));
+}
+`)
+  assert.equal(check('cart.blasto', '--', '5', '3'), '15')
+  writeFileSync(join(cwd, 'old.blasto'), 'fn main() { print(15) }')
+  const old = run('check', 'old.blasto', '--json')
+  assert.equal(old.status, 1, old.output)
+  assert.equal(JSON.parse(old.output).code, 'parse')
   assert.equal(run('unknown-command').status, 1)
 
   if (!standalone) {

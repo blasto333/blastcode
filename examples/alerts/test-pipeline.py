@@ -22,7 +22,7 @@ FIXTURE = runpy.run_path(str(DRAFT))
 FILE, REPO = FIXTURE["FILE"], FIXTURE["REPO"]
 SOURCE = (HERE / "empty-cart.blasto").read_text()
 REPLY = HERE / "empty-cart-reply.json"
-EXTRA = "test total(77, 13) == 1001\n"
+EXTRA = "test(total(77, 13) === 1001);\n"
 EMPTY = "/cart?price=41377&quantity=0"
 
 
@@ -179,7 +179,7 @@ def exercise(cli, root, model):
         assert prompt["model"] == "fixture"
         evidence = json.loads(prompt["messages"][1]["content"])
         assert evidence == {
-            "signature": "fn total(price: u32, quantity: u32) -> u32 !pure",
+            "signature": "function total(price: u32, quantity: u32): u32",
             "expression": "price / quantity",
             "failure": replay["crash"],
         }

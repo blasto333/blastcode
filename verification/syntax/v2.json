@@ -1,0 +1,434 @@
+{
+  "schema": "blasto.syntax.v2",
+  "accept": [
+    {
+      "name": "guest",
+      "source": [
+        "function welcome(name: string, invited: boolean, seats: u8): string {",
+        "    const allowed = invited && seats > 0;",
+        "    return allowed ? name : \"Waitlist\";",
+        "}",
+        "test(welcome(\"Sam\", true, 0) === \"Waitlist\");",
+        "test(welcome(\"Jo\", false, 2) === \"Waitlist\");",
+        "function main(name: string, invited: boolean, seats: u8): void {",
+        "    console.log(welcome(name, invited, seats));",
+        "}"
+      ],
+      "args": [
+        "Zoë",
+        "true",
+        "2"
+      ],
+      "stdout": "Zoë\n",
+      "tests": 2
+    },
+    {
+      "name": "prices",
+      "source": [
+        "function lunch(): u32 {",
+        "    const prices = [4, 3, 2];",
+        "    let total = 0;",
+        "    for (const price of prices) {",
+        "        total = total + price;",
+        "    }",
+        "    return total;",
+        "}",
+        "test(lunch() === 9);",
+        "function main(): void { console.log(lunch()); }"
+      ],
+      "stdout": "9\n",
+      "tests": 1
+    },
+    {
+      "name": "books",
+      "source": [
+        "function cart.total(books: u32): u32 { return books * 5; }",
+        "function invoice.total(books: u32): u32 { return 2 + books * 5; }",
+        "test(cart.total(2) === 10);",
+        "test(invoice.total(2) === 12);",
+        "function main(): void {",
+        "    console.log(cart.total(2));",
+        "    console.log(invoice.total(2));",
+        "}"
+      ],
+      "stdout": "10\n12\n",
+      "tests": 2
+    },
+    {
+      "name": "countdown",
+      "source": [
+        "function main(): void {",
+        "    let left = 3;",
+        "    while (left > 0) {",
+        "        console.log(left);",
+        "        left = left - 1;",
+        "    }",
+        "    console.log(\"Go!\");",
+        "}"
+      ],
+      "stdout": "3\n2\n1\nGo!\n",
+      "tests": 0
+    },
+    {
+      "name": "menu",
+      "source": [
+        "interface Item { name: string; price: u32; }",
+        "function main(): void {",
+        "    const tea: Item = { name: \"Tea\", price: 4 };",
+        "    console.log(tea.name);",
+        "    console.log(tea.price);",
+        "}"
+      ],
+      "stdout": "Tea\n4\n",
+      "tests": 0
+    },
+    {
+      "name": "first-two",
+      "source": [
+        "function main(): void {",
+        "    const fruit = [\"Apple\", \"Pear\", \"Plum\"];",
+        "    for (let i = 0; i < fruit.length; i++) {",
+        "        if (i === 2) { break; }",
+        "        console.log(fruit[i]);",
+        "    }",
+        "}"
+      ],
+      "stdout": "Apple\nPear\n",
+      "tests": 0
+    },
+    {
+      "name": "total",
+      "source": [
+        "function total(price: u32, quantity: u32): u32 {",
+        "    return price * quantity;",
+        "}",
+        "",
+        "function main(price: u32, quantity: u32): void {",
+        "    console.log(total(price, quantity));",
+        "}"
+      ],
+      "stdout": "15\n",
+      "args": [
+        "5",
+        "3"
+      ],
+      "tests": 0
+    },
+    {
+      "name": "concert",
+      "source": [
+        "function admit(name: string, ready: boolean): string {",
+        "    if (!ready) { return \"Waitlist\"; }",
+        "    return `Welcome, ${name.trim()}!`;",
+        "}",
+        "test(admit(\"Sam\", false) === \"Waitlist\");",
+        "function main(): void {",
+        "    console.log(admit(\" Sam \", true));",
+        "}"
+      ],
+      "stdout": "Welcome, Sam!\n",
+      "args": [],
+      "tests": 1
+    },
+    {
+      "name": "array-helpers",
+      "source": [
+        "function main(): void {",
+        "    const prices: u32[] = [1, 2, 3, 4];",
+        "    const small = prices.filter(price => price <= 3);",
+        "    const doubles = small.map(price => price * 2);",
+        "    console.log(doubles.reduce((sum, price) => sum + price, 0));",
+        "    console.log(prices.includes(3));",
+        "}"
+      ],
+      "stdout": "12\ntrue\n",
+      "args": [],
+      "tests": 0
+    },
+    {
+      "name": "greeting",
+      "source": [
+        "function greet(index: u32): string {",
+        "    const guests = [\"Sam\", \"Jo\"];",
+        "    const name = guests[index] ?? \"friend\";",
+        "    return \"Hello, \" + name + \"!\";",
+        "}",
+        "test(greet(1) === \"Hello, Jo!\");",
+        "test(greet(2) === \"Hello, friend!\");",
+        "function main(): void { console.log(greet(0)); }"
+      ],
+      "stdout": "Hello, Sam!\n",
+      "tests": 2
+    },
+    {
+      "name": "swap-order",
+      "source": [
+        "interface Order { name: string; length: string; }",
+        "function main(): void {",
+        "    const tea: Order = { name: \"Tea\", length: \"short\" };",
+        "    let order = tea;",
+        "    order = { name: \"Coffee\", length: \"long\" };",
+        "    console.log(tea.name, \" \", tea.length);",
+        "    console.log(order.name, \" \", order.length);",
+        "    console.log(order.length.length);",
+        "}"
+      ],
+      "stdout": "Tea short\nCoffee long\n4\n",
+      "tests": 0
+    },
+    {
+      "name": "namespace-updates",
+      "source": [
+        "function main(): void {",
+        "    menu.push(3);",
+        "    menu.set(4);",
+        "    menu.remove(5);",
+        "    let menu: u32[] = [];",
+        "    menu.push(9);",
+        "    console.log(menu[0]);",
+        "}",
+        "function menu.push(n: u32): void { console.log(n); }",
+        "function menu.set(n: u32): void { console.log(n); }",
+        "function menu.remove(n: u32): void { console.log(n); }"
+      ],
+      "stdout": "3\n4\n5\n9\n",
+      "tests": 0
+    },
+    {
+      "name": "guarded-split",
+      "source": [
+        "interface Card { names: string; }",
+        "function main(): void {",
+        "    const saved = \"  Sam,Jo \";",
+        "    const card: Card = { names: saved };",
+        "    const lines = [saved];",
+        "    if (const items: string[] = saved.trim().split(\",\")) {",
+        "        console.log(items[0]);",
+        "    } else { console.log(\"missing\"); }",
+        "    if (const items: string[] = lines[0].split(\",\")) {",
+        "        console.log(items[1].trim());",
+        "    } else { console.log(\"missing\"); }",
+        "    if (const items: string[] = card.names.trim().split(\"\")) {",
+        "        console.log(items[0]);",
+        "    } else { console.log(\"empty separator\"); }",
+        "}"
+      ],
+      "stdout": "Sam\nJo\nempty separator\n",
+      "tests": 0
+    }
+  ],
+  "reject": [
+    {
+      "name": "missing-semicolon",
+      "source": [
+        "function main(): void {",
+        "    const name = \"Sam\"",
+        "    console.log(name);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "missing-comparison",
+      "source": [
+        "function main(): void {}",
+        "test(true = true);"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "break-outside-loop",
+      "source": [
+        "function main(): void {",
+        "    break;",
+        "}"
+      ],
+      "code": "parse",
+      "line": 2
+    },
+    {
+      "name": "numeric-condition",
+      "source": [
+        "function main(): void {",
+        "    if (1) { console.log(\"Yes\"); }",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "immutable-assignment",
+      "source": [
+        "function main(): void {",
+        "    const count = 1;",
+        "    count = 2;",
+        "    console.log(count);",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "mixed-list",
+      "source": [
+        "function main(): void {",
+        "    const items = [1, \"Tea\"];",
+        "    console.log(items[0]);",
+        "}"
+      ],
+      "code": "compile",
+      "line": 2
+    },
+    {
+      "name": "reject-entry",
+      "source": [
+        "fn main() { print(1) }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-return-arrow",
+      "source": [
+        "function total() -> u32 { return 1; }",
+        "function main(): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-marker",
+      "source": [
+        "function total(): u32 !pure { return 1; }",
+        "function main(): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-implicit-return",
+      "source": [
+        "function total(): u32 { 1 }",
+        "function main(): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-type",
+      "source": [
+        "function main(name: str): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-condition",
+      "source": [
+        "function main(): void { if true { console.log(1); } }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-range",
+      "source": [
+        "function main(): void { for i in 0..3 {} }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-record",
+      "source": [
+        "record Item { price: u32 }",
+        "function main(): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-mut",
+      "source": [
+        "function main(): void { let mut total = 0; }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-test",
+      "source": [
+        "test true == true",
+        "function main(): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-any",
+      "source": [
+        "function main(name: any): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "reject-equality",
+      "source": [
+        "function main(): void { console.log(1 == 1); }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "mixed-addition",
+      "source": [
+        "function main(): void { console.log(\"Price \" + 3); }"
+      ],
+      "line": 1,
+      "code": "compile"
+    },
+    {
+      "name": "legacy-boolean",
+      "source": [
+        "function main(ready: bool): void {}"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "legacy-print",
+      "source": [
+        "function main(): void { print(1); }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "legacy-array",
+      "source": [
+        "function main(): void { const sizes: [u32] = [1, 2]; }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "legacy-condition",
+      "source": [
+        "function main(): void { console.log(if true { 1 } else { 0 }); }"
+      ],
+      "line": 1,
+      "code": "parse"
+    },
+    {
+      "name": "legacy-for",
+      "source": [
+        "function main(): void { for (const x in [1, 2]) {} }"
+      ],
+      "line": 1,
+      "code": "parse"
+    }
+  ]
+}

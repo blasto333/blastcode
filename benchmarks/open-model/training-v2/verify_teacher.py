@@ -15,7 +15,7 @@ from curriculum import COUNTS, LESSONS, plan
 
 # A single job output may re-enter the next job as one environment variable.
 # Only forward the accepted helper source. Recreate main and test cases locally.
-MAX_ENCODED = 110_000
+MAX_ENCODED = 32_768
 GENERATED = HERE / "generated"
 
 
@@ -48,10 +48,10 @@ def training_row(lesson, helper):
     helper = helper.removesuffix("\n")
     require(helper.startswith(header + "\n") and helper.endswith("\n}"))
     body = helper[len(header):-1]
-    require(body.strip() and re.fullmatch(r"[a-zA-Z0-9_ \n\t+*/%<>=!&|.:;,(){}-]+", body))
+    require(re.search(r"\breturn\b", body) and re.fullmatch(r"[a-zA-Z0-9_ \n\t+*/%<>=!&|?:;,(){}-]+", body))
     require("//" not in body and "/*" not in body and "::" not in body)
-    require(not re.search(r"\b(fn|test|main|record|print|fail|while|stdin|import)\b", body))
-    require(not (set(re.findall(r"(\w+)\s*\(", body)) - {"if", "in", "else"}))
+    require(not re.search(r"\b(fn|function|interface|test|main|record|print|fail|while|stdin|import|console)\b", body))
+    require(not (set(re.findall(r"(\w+)\s*\(", body)) - {"if", "for", "return"}))
     depth = 0
     for ch in body:
         depth += (ch == "{") - (ch == "}")
@@ -60,7 +60,7 @@ def training_row(lesson, helper):
     # A proposal can supply only the helper. Everything else is reconstructed.
     params = header.split("(", 1)[1].split(")")[0]
     names = [p.split(":")[0] for p in params.split(", ")]
-    main = f"fn main({params}) {{\n    print({key}({', '.join(names)}))\n}}\n"
+    main = f"function main({params}): void {{\n    console.log({key}({', '.join(names)}));\n}}\n"
     cases = [([str(v) for v in inputs], str(answer)) for inputs, answer in lesson["cases"]]
     task = (f"Read {', '.join(names)} in order as u32. Write and call {key} from main. "
             + lesson["task"] + " Print only the result.")
@@ -70,12 +70,12 @@ def training_row(lesson, helper):
 
 def previous():
     rows = []
-    from export_pool import inputs
+    from export_pool import check_links, inputs
     for origin, path in inputs(diversity.ROOT):
         if origin == "generated":
             continue
-        name = path.relative_to(diversity.ROOT).as_posix()
-        rows.extend(diversity.load(diversity.ROOT / name, name))
+        check_links(path)
+        rows.extend(diversity.load(path, path.relative_to(diversity.ROOT).as_posix()))
     require(not GENERATED.is_symlink())
     for file in sorted(GENERATED.glob("*.json")):
         require(not file.is_symlink() and file.is_file())
@@ -109,7 +109,7 @@ def validate_verified(encoded):
 
 
 def isolated(sdk, row):
-    calls = "".join(f"test {row['id']}({', '.join(args)}) == {want}\n"
+    calls = "".join(f"test({row['id']}({', '.join(args)}) === {want});\n"
                     for args, want in row["cases"])
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "training.blasto"
@@ -167,8 +167,8 @@ def main():
         selected, _ = plan(int(os.environ["LESSON_COUNT"]), int(os.environ["LESSON_START"]), GENERATED)
         programs = batch.get("programs") if isinstance(batch, dict) else None
         require(isinstance(programs, list) and all(isinstance(row, dict) for row in programs))
-        require(len(programs) == len(selected) or 0 < len(programs) < len(selected) and len(programs) % 8 == 0)
-        require([item.get("id") for item in programs] == [r["id"] for r in selected[:len(programs)]])
+        require(len(programs) == len(selected))
+        require([item.get("id") for item in programs] == [r["id"] for r in selected])
     rows = verify(sdk, batch)
     if not rows:
         raise SystemExit("No usable training programs. Nothing will be saved.")

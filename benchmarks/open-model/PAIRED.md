@@ -1,5 +1,7 @@
 # What helped a small model read and write Blasto?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 Give the model a short guide for the job. When asking what code prints, put each input next to its name. When asking for text code, check the answer and review the compiler's suggestions on a copy.
 
 One example explains the reading change. A gardener has four trays of six plants and three loose plants. With the public guide and inputs in order, the model predicted `18`. With the reading guide and `trays = 4` and `loose = 3` below the program, it predicted the right answer, `27`.

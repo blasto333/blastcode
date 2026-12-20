@@ -2,6 +2,49 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## TypeScript-style Blasto is the only source language
+
+Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
+
+This source preview breaks compatibility with 0.4.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/). The version label is unchanged. No packages or website have been published as part of this migration.
+
+### Design and review
+
+- [PR #117](https://github.com/blasto333/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
+- [Syntax and tests](verification/syntax/) cover typed declarations, interfaces, object literals, typed arrays, conditionals, early returns, counted loops, iteration, checked indexing, text and exact output. Integer types remain precise, including `u64` and `i64`. Overflow stops execution. Integers and strings never implicitly convert to one another.
+- This is a deliberately bounded language. Use explicit function signatures, flat objects and array callbacks that return one expression. String indexing counts Unicode scalar values. Reading a missing element stops the program unless the code handles the missing value. [See examples and limits](docs/language/syntax.md).
+- The [agent guides](src/agent/) and diagnostics use the same grammar as the compiler. A model can return a whole function for a supported repair. The tool checks the requested identity, revision and scope, then tests the permitted expression on a copy. Tests can miss a mistake. Keep sensitive edits and deployment under human control.
+- Review caught two more cases. A call like `menu.push(3)` can reach a namespace helper before a local array named `menu` comes into scope. A guarded split can now start from trimmed text, an array item or an object field. The native and WASI tests check both cases.
+
+### What we measured
+
+- The exact `total(5, 3)` example printed `15` on Linux and WASI. We ran the reference examples, command tests, generated HTML, local HTTP routes, browser and Worker demos, PHP parity, replay and simulated repair checks. The npm smoke test also rejects earlier source syntax.
+- [Training](benchmarks/open-model/training-v2/) stays separate from [evaluation](benchmarks/open-model/evaluation/). The initial migration tested 516 training programs with 1,322 inputs and 600 reference programs with 1,931 inputs per target. Fixing a counted loop required using the initial ticket count throughout. Rechecking against the original outputs caught the difference. We preserved the earlier study records for offline audits.
+- In a [new paired study](benchmarks/open-model/typescript/) with three local model families and two sizes each, both languages got 11 of 48 reading questions right. Blasto passed 30 of 48 static writing checks initially and 37 on replay after two text changes. The same 13 programs passed behavior tests both times. TypeScript passed 47 static checks and 46 full signatures. We never executed TypeScript answers. One of 11 successful Blasto repairs failed an extra boundary check. Keep the frozen result separate from the 10 that survived the added checks.
+- On the earlier PR #117 data, the Rust frontend checked three extra writing responses and matched the previous 11 working programs out of 192. The extra three had the wrong signatures. The new questions became development data once we studied the answers. Assess the next guide or compiler change on fresh questions before claiming a gain.
+
+In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
+
+### Review checks
+
+[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+
+The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
+
+### Practice with 880 TypeScript-style programs
+
+The [training archive](benchmarks/open-model/training-v2/) started with 508 programs and 1,272 input cases. The [first teacher batch](https://github.com/blasto333/blasto/pull/120) saved eight more. The [next run](https://github.com/blasto333/blasto/actions/runs/50553823194) found no remaining lessons. It stopped before a paid call.
+
+We added 44 programs ranging from short helpers to four apps of 93–96 nonblank lines, and 320 combinations of 20 calculations with 16 independent follow-up steps. We ported the generators, practice apps, teacher checks and reading prompts to TypeScript-style Blasto. All 6,413 cases, including the 5,091 new ones, passed on both native Linux and WASI in offline sandboxes. The 880 programs have 673 distinct patterns according to the duplicate screen. We also checked [two public exercises](benchmarks/open-model/training-v2/external/) on 22 cases outside the pool.
+
+The [practice export action](.github/workflows/practice.yml) packages the full archive and a choice of chat examples. Local checks of all four size settings produced 834 reading examples and 526 writing examples in total across the three disjoint length groups. An expanded reading export covers all 6,413 saved cases, including 39 from long projects. It overlaps the smaller reading pool. No new adapter was trained and no benchmark score is implied.
+
+The [owner workflow](.github/workflows/training.yml) has 320 new prompts using a different set of follow-up steps. A free preview counts available lessons. A confirmed run still allows just one request for up to eight helpers. A proposal to allow four requests is deferred for separate review. The offline checks cover rejected plans, the one-request limit, provider errors, partial verification, reconstruction of the cases, duplicate programs and the draft writer. We also passed eight handwritten responses through a simulated provider and checked all 120 resulting cases on both targets. The workflow still needs a live trial after review. We made no paid request and published no website or package during this expansion.
+
+### Earlier development notes
+
+The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
+
 ## Six local models and a manual benchmark
 
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.
@@ -52,11 +95,9 @@ The new semicolon suggestion helped two out of three new replies where it fired.
 
 ## Grow the training set without repeating the same task
 
-The [training archive](benchmarks/open-model/training-v2/) started with 508 programs and 1,272 input cases. The [first teacher batch](https://github.com/blasto333/blasto/pull/120) saved eight more. The [next run](https://github.com/blasto333/blasto/actions/runs/50553823194) found no remaining lessons. It stopped before a paid call.
+The [training archive](benchmarks/open-model/training-v2/) combines 400 programs from four separate pilots, 96 additional examples and 12 new writing problems. The export has 508 programs and 1,272 input cases. The new problems add 12 distinct patterns by a simple comparison that ignores names and literal values. Their 47 cases passed on native Linux and WASI. Future training still needs an independent evaluation split and a check on prompt lengths.
 
-We added 44 programs ranging from short helpers to four apps of 93–95 nonblank lines, and 320 combinations of 20 calculations with 16 independent follow-up steps. All 5,091 new cases passed native Linux and WASI in offline sandboxes. The expanded snapshot has 880 programs, 6,413 cases and about 673 code patterns. We also checked [two public exercises](benchmarks/open-model/training-v2/external/) on 22 cases outside the pool. The [practice export action](.github/workflows/practice.yml) packages the full archive and a choice of chat examples. Local checks of all four size settings produced 834 reading examples and 526 writing examples in total across the three disjoint length groups. An expanded reading export covers all 6,413 saved cases, including 39 from long projects. It overlaps the smaller reading pool. No new adapter was trained and no benchmark score is implied.
-
-The [owner workflow](.github/workflows/training.yml) has 320 new prompts using a different set of follow-up steps. A free preview counts available lessons. A confirmed run can request up to 32 helpers in groups of eight. The offline checks cover provider errors, partial batches, reconstruction of the cases, duplicate programs and the draft writer. The new batch flow still needs a live trial after review. No paid request, merge or release was part of this expansion.
+An [owner-only workflow](.github/workflows/training.yml) can ask one selected provider for up to eight helpers. A read-only job supplies fixed cases and checks them with the SDK in isolated containers. A separate writer can create new data files on a branch and open a draft. The workflow never trains a model, merges a change or publishes a release. Offline checks cover all three provider adapters, forged cases, failed isolation, duplicate programs, missing output, branch changes and the writer's scope. The live paid workflow still needs a first run on `main`. No language or website behavior changed.
 
 ## Keep new reading questions for evaluation
 

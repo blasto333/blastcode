@@ -1,0 +1,1486 @@
+[
+  {
+    "id": "download",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking file (string) then percent (u32). Print one line with file unchanged, one space and the percentage in square brackets. Put a percent sign right after the number. Leave no spaces inside the brackets.",
+    "source": "function main(file: string, percent: u32): void {\n    console.log(file, \" [\", percent, \"%]\");\n}\n",
+    "params": [
+      "string",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "map.png",
+          "0"
+        ],
+        "map.png [0%]"
+      ],
+      [
+        [
+          "Trip Notes",
+          "7"
+        ],
+        "Trip Notes [7%]"
+      ],
+      [
+        [
+          "clip.mp4",
+          "42"
+        ],
+        "clip.mp4 [42%]"
+      ],
+      [
+        [
+          "café.pdf",
+          "99"
+        ],
+        "café.pdf [99%]"
+      ],
+      [
+        [
+          "map.png",
+          "100"
+        ],
+        "map.png [100%]"
+      ]
+    ]
+  },
+  {
+    "id": "framesize",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking width (u32) then height (u32). Print the size of a picture frame on one line. Print width, a lowercase \"x\" and height with no spaces between them. Finish with one space and \"cm\".",
+    "source": "function main(width: u32, height: u32): void {\n    console.log(width, \"x\", height, \" cm\");\n}\n",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "4",
+          "6"
+        ],
+        "4x6 cm"
+      ],
+      [
+        [
+          "6",
+          "4"
+        ],
+        "6x4 cm"
+      ],
+      [
+        [
+          "8",
+          "8"
+        ],
+        "8x8 cm"
+      ],
+      [
+        [
+          "10",
+          "15"
+        ],
+        "10x15 cm"
+      ],
+      [
+        [
+          "30",
+          "9"
+        ],
+        "30x9 cm"
+      ]
+    ]
+  },
+  {
+    "id": "dialogue",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking speaker (string) then words (string). Print one line with speaker, the word \"says\" and words in straight double quotes. Put one space on each side of \"says\". Keep both inputs unchanged.",
+    "source": "function main(speaker: string, words: string): void {\n    console.log(speaker, \" says \\\"\", words, \"\\\"\");\n}\n",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Leo",
+          "Hi!"
+        ],
+        "Leo says \"Hi!\""
+      ],
+      [
+        [
+          "Coach Kim",
+          "Ready?"
+        ],
+        "Coach Kim says \"Ready?\""
+      ],
+      [
+        [
+          "Jo",
+          "I agree."
+        ],
+        "Jo says \"I agree.\""
+      ],
+      [
+        [
+          "Zoë",
+          "OK"
+        ],
+        "Zoë says \"OK\""
+      ],
+      [
+        [
+          "Pip",
+          ""
+        ],
+        "Pip says \"\""
+      ]
+    ]
+  },
+  {
+    "id": "paintcode",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking code (string). Print a paint code on one line. Start with a number sign (#) followed immediately by code. Change letters a through z to uppercase and leave all other characters unchanged.",
+    "source": "function main(code: string): void {\n    console.log(\"#\", code.toUpperCase());\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "f00"
+        ],
+        "#F00"
+      ],
+      [
+        [
+          "ABC"
+        ],
+        "#ABC"
+      ],
+      [
+        [
+          "0aB1cD"
+        ],
+        "#0AB1CD"
+      ],
+      [
+        [
+          "009900"
+        ],
+        "#009900"
+      ],
+      [
+        [
+          "az-é7"
+        ],
+        "#AZ-é7"
+      ]
+    ]
+  },
+  {
+    "id": "lampswitch",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking room (string) then lit (boolean). Print one line with room unchanged, one space, \"light on?\", one space and the value of lit as lowercase \"true\" or \"false\".",
+    "source": "function main(room: string, lit: boolean): void {\n    console.log(room, \" light on? \", lit);\n}\n",
+    "params": [
+      "string",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "Kitchen",
+          "true"
+        ],
+        "Kitchen light on? true"
+      ],
+      [
+        [
+          "Kitchen",
+          "false"
+        ],
+        "Kitchen light on? false"
+      ],
+      [
+        [
+          "Dining room",
+          "true"
+        ],
+        "Dining room light on? true"
+      ],
+      [
+        [
+          "Hall",
+          "false"
+        ],
+        "Hall light on? false"
+      ],
+      [
+        [
+          "Room 2",
+          "true"
+        ],
+        "Room 2 light on? true"
+      ]
+    ]
+  },
+  {
+    "id": "flashcard",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking answer (string) then question (string). Print a flashcard on two lines. On the first line print \"Q.\", one space and question. On the second print \"A.\", one space and answer. Keep both inputs unchanged.",
+    "source": "function main(answer: string, question: string): void {\n    console.log(\"Q. \", question);\n    console.log(\"A. \", answer);\n}\n",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "4",
+          "2 + 2?"
+        ],
+        "Q. 2 + 2?\nA. 4"
+      ],
+      [
+        [
+          "Paris",
+          "Capital of France?"
+        ],
+        "Q. Capital of France?\nA. Paris"
+      ],
+      [
+        [
+          "hot",
+          "Opposite of cold?"
+        ],
+        "Q. Opposite of cold?\nA. hot"
+      ],
+      [
+        [
+          "New York",
+          "The Big Apple"
+        ],
+        "Q. The Big Apple\nA. New York"
+      ],
+      [
+        [
+          "sí",
+          "Yes in Spanish?"
+        ],
+        "Q. Yes in Spanish?\nA. sí"
+      ]
+    ]
+  },
+  {
+    "id": "deskcard",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking name (string). Print a folding desk card. Remove spaces and tabs from both ends of name. Keep spaces inside it. Print exactly three lines. First print the cleaned name, then just three hyphens, then the cleaned name again.",
+    "source": "function main(name: string): void {\n    const clean = name.trim();\n    console.log(clean);\n    console.log(\"---\");\n    console.log(clean);\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Ada"
+        ],
+        "Ada\n---\nAda"
+      ],
+      [
+        [
+          "  Sam"
+        ],
+        "Sam\n---\nSam"
+      ],
+      [
+        [
+          "Mo\t"
+        ],
+        "Mo\n---\nMo"
+      ],
+      [
+        [
+          "\t Lee  Jo  "
+        ],
+        "Lee  Jo\n---\nLee  Jo"
+      ],
+      [
+        [
+          " Renée\t "
+        ],
+        "Renée\n---\nRenée"
+      ]
+    ]
+  },
+  {
+    "id": "groceries",
+    "group": "formatting",
+    "task": "Write a Blasto program with main taking items (string). Print a shopping list. Replace every comma in items with a line break so that each item gets its own line. Keep all other characters unchanged.",
+    "source": "function main(items: string): void {\n    console.log(items.replaceAll(\",\", \"\\n\"));\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "milk"
+        ],
+        "milk"
+      ],
+      [
+        [
+          "tea,rice"
+        ],
+        "tea\nrice"
+      ],
+      [
+        [
+          "red beans,oil,salt"
+        ],
+        "red beans\noil\nsalt"
+      ],
+      [
+        [
+          "pâté,bread,pâté"
+        ],
+        "pâté\nbread\npâté"
+      ],
+      [
+        [
+          "eggs,peas,oats,figs"
+        ],
+        "eggs\npeas\noats\nfigs"
+      ]
+    ]
+  },
+  {
+    "id": "doubles",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking first (u32) then second (u32). You rolled two dice. Print exactly \"Roll again\" on one line if the numbers match. Otherwise print exactly \"Pass\".",
+    "source": "function main(first: u32, second: u32): void {\n    console.log((first === second ? \"Roll again\" : \"Pass\"));\n}\n",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "1",
+          "1"
+        ],
+        "Roll again"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "Pass"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "Pass"
+      ],
+      [
+        [
+          "6",
+          "6"
+        ],
+        "Roll again"
+      ],
+      [
+        [
+          "4",
+          "3"
+        ],
+        "Pass"
+      ]
+    ]
+  },
+  {
+    "id": "magicword",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking word (string). Print one line with exactly \"Open\" if word matches \"please\". Ignore letter case but keep all spaces when comparing. For any other word, print exactly \"Locked\".",
+    "source": "function main(word: string): void {\n    console.log((word.toLowerCase() === \"please\" ? \"Open\" : \"Locked\"));\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "please"
+        ],
+        "Open"
+      ],
+      [
+        [
+          "PLEASE"
+        ],
+        "Open"
+      ],
+      [
+        [
+          "PleaSe"
+        ],
+        "Open"
+      ],
+      [
+        [
+          " please"
+        ],
+        "Locked"
+      ],
+      [
+        [
+          "pleased"
+        ],
+        "Locked"
+      ]
+    ]
+  },
+  {
+    "id": "trios",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking singers (u32). Can all the singers form groups of three with nobody left over? Print exactly \"Yes\" on one line if singers is a multiple of 3. Otherwise print exactly \"No\".",
+    "source": "function main(singers: u32): void {\n    console.log((singers % 3 === 0 ? \"Yes\" : \"No\"));\n}\n",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "2"
+        ],
+        "No"
+      ],
+      [
+        [
+          "3"
+        ],
+        "Yes"
+      ],
+      [
+        [
+          "4"
+        ],
+        "No"
+      ],
+      [
+        [
+          "6"
+        ],
+        "Yes"
+      ],
+      [
+        [
+          "11"
+        ],
+        "No"
+      ]
+    ]
+  },
+  {
+    "id": "windowseat",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking aisle (string) then window (string) then view (boolean). An empty window name means that seat is taken. If view is true and the window seat is free, print its name. Otherwise print the aisle seat name. Print only the chosen name, unchanged, on one line.",
+    "source": "function main(aisle: string, window: string, view: boolean): void {\n    console.log((view && window !== \"\" ? window : aisle));\n}\n",
+    "params": [
+      "string",
+      "string",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "8B",
+          "8A",
+          "true"
+        ],
+        "8A"
+      ],
+      [
+        [
+          "8B",
+          "8A",
+          "false"
+        ],
+        "8B"
+      ],
+      [
+        [
+          "12C",
+          "",
+          "true"
+        ],
+        "12C"
+      ],
+      [
+        [
+          "Seat 7",
+          "Seat 8",
+          "true"
+        ],
+        "Seat 8"
+      ],
+      [
+        [
+          "F",
+          "",
+          "false"
+        ],
+        "F"
+      ]
+    ]
+  },
+  {
+    "id": "chapter",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking page (u32), first (u32) then last (u32). A chapter starts on page first and ends on page last. Print one line with exactly \"In\" if page is in the chapter, including both end pages. Otherwise print exactly \"Out\".",
+    "source": "function main(page: u32, first: u32, last: u32): void {\n    console.log((page >= first && page <= last ? \"In\" : \"Out\"));\n}\n",
+    "params": [
+      "u32",
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "7",
+          "8",
+          "12"
+        ],
+        "Out"
+      ],
+      [
+        [
+          "8",
+          "8",
+          "12"
+        ],
+        "In"
+      ],
+      [
+        [
+          "9",
+          "8",
+          "12"
+        ],
+        "In"
+      ],
+      [
+        [
+          "7",
+          "2",
+          "7"
+        ],
+        "In"
+      ],
+      [
+        [
+          "8",
+          "2",
+          "7"
+        ],
+        "Out"
+      ]
+    ]
+  },
+  {
+    "id": "crossing",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking light (string) then guard (boolean). In a board game, you can cross if light is exactly \"green\" or guard is true, or both. Print one line with exactly \"Walk\" if you can cross and exactly \"Wait\" otherwise.",
+    "source": "function main(light: string, guard: boolean): void {\n    console.log((light === \"green\" || guard ? \"Walk\" : \"Wait\"));\n}\n",
+    "params": [
+      "string",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "red",
+          "false"
+        ],
+        "Wait"
+      ],
+      [
+        [
+          "green",
+          "false"
+        ],
+        "Walk"
+      ],
+      [
+        [
+          "red",
+          "true"
+        ],
+        "Walk"
+      ],
+      [
+        [
+          "green",
+          "true"
+        ],
+        "Walk"
+      ],
+      [
+        [
+          "Green",
+          "false"
+        ],
+        "Wait"
+      ]
+    ]
+  },
+  {
+    "id": "depth",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking meters (i32). The number gives a height above or below sea level. Print one line with exactly \"Below\" for a negative number, \"Sea level\" for zero or \"Above\" for a positive number.",
+    "source": "function main(meters: i32): void {\n    if (meters < 0) {\n        console.log(\"Below\");\n    } else if (meters === 0) {\n        console.log(\"Sea level\");\n    } else {\n        console.log(\"Above\");\n    }\n}\n",
+    "params": [
+      "i32"
+    ],
+    "cases": [
+      [
+        [
+          "-8"
+        ],
+        "Below"
+      ],
+      [
+        [
+          "-1"
+        ],
+        "Below"
+      ],
+      [
+        [
+          "0"
+        ],
+        "Sea level"
+      ],
+      [
+        [
+          "1"
+        ],
+        "Above"
+      ],
+      [
+        [
+          "27"
+        ],
+        "Above"
+      ]
+    ]
+  },
+  {
+    "id": "bouquet",
+    "group": "conditions",
+    "task": "Write a Blasto program with main taking flower (string) then card (boolean). Print flower unchanged on the first line. If card is true, print exactly \"Add a card\" on a second line. If card is false, print only the first line.",
+    "source": "function main(flower: string, card: boolean): void {\n    console.log(flower);\n    if (card) {\n        console.log(\"Add a card\");\n    }\n}\n",
+    "params": [
+      "string",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "Rose",
+          "false"
+        ],
+        "Rose"
+      ],
+      [
+        [
+          "Rose",
+          "true"
+        ],
+        "Rose\nAdd a card"
+      ],
+      [
+        [
+          "Red tulip",
+          "true"
+        ],
+        "Red tulip\nAdd a card"
+      ],
+      [
+        [
+          "Lily",
+          "false"
+        ],
+        "Lily"
+      ],
+      [
+        [
+          "Iris",
+          "true"
+        ],
+        "Iris\nAdd a card"
+      ]
+    ]
+  },
+  {
+    "id": "chant",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking call (string) then reply (string) then rounds (u32). Use a loop for 0 to 5 rounds. In each round print call on one line and reply on the next, both unchanged. After all rounds print \"Bravo!\" on its own line, even for zero rounds.",
+    "source": "function main(call: string, reply: string, rounds: u32): void {\n    for (let turn = 0; turn < rounds; turn++) {\n        console.log(call);\n        console.log(reply);\n    }\n    console.log(\"Bravo!\");\n}\n",
+    "params": [
+      "string",
+      "string",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "Hi",
+          "Hey",
+          "0"
+        ],
+        "Bravo!"
+      ],
+      [
+        [
+          "Ready?",
+          "Yes",
+          "1"
+        ],
+        "Ready?\nYes\nBravo!"
+      ],
+      [
+        [
+          "Go",
+          "Blue",
+          "2"
+        ],
+        "Go\nBlue\nGo\nBlue\nBravo!"
+      ],
+      [
+        [
+          "All in",
+          "All in",
+          "3"
+        ],
+        "All in\nAll in\nAll in\nAll in\nAll in\nAll in\nBravo!"
+      ],
+      [
+        [
+          "Olé",
+          "Ha!",
+          "5"
+        ],
+        "Olé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nOlé\nHa!\nBravo!"
+      ]
+    ]
+  },
+  {
+    "id": "clap",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking beats (u32). Use a loop to count from 1 through beats, which is between 1 and 12. Print one line per beat. For each multiple of 3 print \"Clap\" in place of the number. For every other beat print just the number.",
+    "source": "function main(beats: u32): void {\n    for (let beat = 1; beat <= beats; beat++) {\n        if (beat % 3 === 0) {\n            console.log(\"Clap\");\n        } else {\n            console.log(beat);\n        }\n    }\n}\n",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "2"
+        ],
+        "1\n2"
+      ],
+      [
+        [
+          "3"
+        ],
+        "1\n2\nClap"
+      ],
+      [
+        [
+          "4"
+        ],
+        "1\n2\nClap\n4"
+      ],
+      [
+        [
+          "10"
+        ],
+        "1\n2\nClap\n4\n5\nClap\n7\n8\nClap\n10"
+      ]
+    ]
+  },
+  {
+    "id": "folds",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking folds (u32). Start with one layer of paper. Each fold doubles the number of layers. Use a loop to make the given number of folds, from 0 to 8. Print only the final number of layers on one line.",
+    "source": "function main(folds: u32): void {\n    let layers = 1;\n    for (let fold = 0; fold < folds; fold++) {\n        layers = layers * 2;\n    }\n    console.log(layers);\n}\n",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0"
+        ],
+        "1"
+      ],
+      [
+        [
+          "1"
+        ],
+        "2"
+      ],
+      [
+        [
+          "2"
+        ],
+        "4"
+      ],
+      [
+        [
+          "5"
+        ],
+        "32"
+      ],
+      [
+        [
+          "8"
+        ],
+        "256"
+      ]
+    ]
+  },
+  {
+    "id": "watercan",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking start (u32) then size (u32). A rain barrel holds start liters of water (0 to 15). Use a while loop to add one full can of size liters (1 to 5) at a time until the barrel has at least 10 liters. Print only the final number of liters on one line.",
+    "source": "function main(start: u32, size: u32): void {\n    let liters = start;\n    while (liters < 10) {\n        liters = liters + size;\n    }\n    console.log(liters);\n}\n",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0",
+          "2"
+        ],
+        "10"
+      ],
+      [
+        [
+          "1",
+          "4"
+        ],
+        "13"
+      ],
+      [
+        [
+          "9",
+          "3"
+        ],
+        "12"
+      ],
+      [
+        [
+          "10",
+          "5"
+        ],
+        "10"
+      ],
+      [
+        [
+          "15",
+          "1"
+        ],
+        "15"
+      ]
+    ]
+  },
+  {
+    "id": "hatrow",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking color (string). Five hats are lined up in order, \"tan\", \"red\", \"tan\", \"blue\", \"pink\". Use a loop to find the first hat that matches color exactly, including letter case. Print just its position on one line, counting from 1. Print 0 if none match.",
+    "source": "function main(color: string): void {\n    const hats = [\"tan\", \"red\", \"tan\", \"blue\", \"pink\"];\n    let position = u32(0);\n    for (let i = 0; i < hats.length; i++) {\n        if (hats[i] === color) {\n            position = i + 1;\n            break;\n        }\n    }\n    console.log(position);\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "tan"
+        ],
+        "1"
+      ],
+      [
+        [
+          "red"
+        ],
+        "2"
+      ],
+      [
+        [
+          "blue"
+        ],
+        "4"
+      ],
+      [
+        [
+          "pink"
+        ],
+        "5"
+      ],
+      [
+        [
+          "Tan"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "hillwalk",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking first (i32) then second (i32) then third (i32). Each input gives the change in height in meters on one part of a walk, from -50 to 50. Use a loop over the three changes to add only the uphill gains (positive numbers). Print only this total on one line.",
+    "source": "function main(first: i32, second: i32, third: i32): void {\n    let gain = 0;\n    for (const change of [first, second, third]) {\n        if (change > 0) {\n            gain = gain + change;\n        }\n    }\n    console.log(gain);\n}\n",
+    "params": [
+      "i32",
+      "i32",
+      "i32"
+    ],
+    "cases": [
+      [
+        [
+          "-2",
+          "-1",
+          "-3"
+        ],
+        "0"
+      ],
+      [
+        [
+          "0",
+          "8",
+          "0"
+        ],
+        "8"
+      ],
+      [
+        [
+          "7",
+          "-9",
+          "4"
+        ],
+        "11"
+      ],
+      [
+        [
+          "3",
+          "3",
+          "3"
+        ],
+        "9"
+      ],
+      [
+        [
+          "-50",
+          "-5",
+          "50"
+        ],
+        "50"
+      ]
+    ]
+  },
+  {
+    "id": "freethrows",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking first (boolean) then second (boolean) then third (boolean). Each input tells whether a basketball shot went in. Use a loop to count how many shots went in before the first miss. If all three went in, count all three. Print just the count on one line.",
+    "source": "function main(first: boolean, second: boolean, third: boolean): void {\n    let count = 0;\n    for (const hit of [first, second, third]) {\n        if (!hit) {\n            break;\n        }\n        count = count + 1;\n    }\n    console.log(count);\n}\n",
+    "params": [
+      "boolean",
+      "boolean",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "false",
+          "true",
+          "true"
+        ],
+        "0"
+      ],
+      [
+        [
+          "true",
+          "false",
+          "true"
+        ],
+        "1"
+      ],
+      [
+        [
+          "true",
+          "true",
+          "false"
+        ],
+        "2"
+      ],
+      [
+        [
+          "true",
+          "true",
+          "true"
+        ],
+        "3"
+      ],
+      [
+        [
+          "false",
+          "false",
+          "false"
+        ],
+        "0"
+      ]
+    ]
+  },
+  {
+    "id": "seedtrays",
+    "group": "loops",
+    "loop": true,
+    "task": "Write a Blasto program with main taking rows (u32) then pots (u32). A tray has the given number of rows, each with the same number of pots. Both inputs are from 1 to 4. Use nested loops to print one line per pot, going across each row before starting the next. Number rows and pots from 1. Print the row number, a hyphen and the pot number within that row, with no spaces.",
+    "source": "function main(rows: u32, pots: u32): void {\n    for (let row = 1; row <= rows; row++) {\n        for (let pot = 1; pot <= pots; pot++) {\n            console.log(row, \"-\", pot);\n        }\n    }\n}\n",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "1",
+          "1"
+        ],
+        "1-1"
+      ],
+      [
+        [
+          "1",
+          "3"
+        ],
+        "1-1\n1-2\n1-3"
+      ],
+      [
+        [
+          "3",
+          "1"
+        ],
+        "1-1\n2-1\n3-1"
+      ],
+      [
+        [
+          "2",
+          "3"
+        ],
+        "1-1\n1-2\n1-3\n2-1\n2-2\n2-3"
+      ],
+      [
+        [
+          "4",
+          "2"
+        ],
+        "1-1\n1-2\n2-1\n2-2\n3-1\n3-2\n4-1\n4-2"
+      ]
+    ]
+  },
+  {
+    "id": "league",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking wins (u32) then draws (u32). Define one pure helper named points taking wins (u32) then draws (u32) and returning u32. A team earns 3 points per win and 1 per draw. Return its total points. Each count is at most 20. In main, call points with the inputs in order and print only its result on one line.",
+    "source": "function points(wins: u32, draws: u32): u32 {\n    return wins * 3 + draws;\n}\n\nfunction main(wins: u32, draws: u32): void {\n    console.log(points(wins, draws));\n}\n",
+    "params": [
+      "u32",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1",
+          "0"
+        ],
+        "3"
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        "1"
+      ],
+      [
+        [
+          "2",
+          "5"
+        ],
+        "11"
+      ],
+      [
+        [
+          "5",
+          "2"
+        ],
+        "17"
+      ]
+    ],
+    "helper": "points"
+  },
+  {
+    "id": "woodshop",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking length (u32). Define one pure helper named can_split taking length (u32) and returning boolean. A board is 1 to 100 centimeters long. Return true if it can be cut into two equal pieces that each measure a whole number of centimeters. Otherwise return false. In main, call can_split with the input and print only its result on one line.",
+    "source": "function can_split(length: u32): boolean {\n    return length % 2 === 0;\n}\n\nfunction main(length: u32): void {\n    console.log(can_split(length));\n}\n",
+    "params": [
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "1"
+        ],
+        "false"
+      ],
+      [
+        [
+          "2"
+        ],
+        "true"
+      ],
+      [
+        [
+          "9"
+        ],
+        "false"
+      ],
+      [
+        [
+          "10"
+        ],
+        "true"
+      ],
+      [
+        [
+          "100"
+        ],
+        "true"
+      ]
+    ],
+    "helper": "can_split"
+  },
+  {
+    "id": "daychange",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking dawn (i32) then noon (i32). Define one pure helper named rise taking dawn (i32) then noon (i32) and returning i32. Both temperatures are between -30 and 40 degrees. Return noon minus dawn. A drop gives a negative result. In main, call rise with the inputs in order and print only its result on one line.",
+    "source": "function rise(dawn: i32, noon: i32): i32 {\n    return noon - dawn;\n}\n\nfunction main(dawn: i32, noon: i32): void {\n    console.log(rise(dawn, noon));\n}\n",
+    "params": [
+      "i32",
+      "i32"
+    ],
+    "cases": [
+      [
+        [
+          "5",
+          "12"
+        ],
+        "7"
+      ],
+      [
+        [
+          "12",
+          "5"
+        ],
+        "-7"
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        "0"
+      ],
+      [
+        [
+          "-4",
+          "3"
+        ],
+        "7"
+      ],
+      [
+        [
+          "-2",
+          "-8"
+        ],
+        "-6"
+      ]
+    ],
+    "helper": "rise"
+  },
+  {
+    "id": "billboard",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking sign (string). Define one pure helper named expand taking sign (string) and returning string. Replace every \"&\" in sign with \"and\". Return the new text, keeping all other characters and spaces unchanged. In main, call expand with the input and print only its result on one line.",
+    "source": "function expand(sign: string): string {\n    return sign.replaceAll(\"&\", \"and\");\n}\n\nfunction main(sign: string): void {\n    console.log(expand(sign));\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Tea & Cake"
+        ],
+        "Tea and Cake"
+      ],
+      [
+        [
+          "A&B"
+        ],
+        "AandB"
+      ],
+      [
+        [
+          "A & B & C"
+        ],
+        "A and B and C"
+      ],
+      [
+        [
+          "Milk"
+        ],
+        "Milk"
+      ],
+      [
+        [
+          "Café  &  Bar"
+        ],
+        "Café  and  Bar"
+      ]
+    ],
+    "helper": "expand"
+  },
+  {
+    "id": "coinflip",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking first (string), second (string) then heads (boolean). Define one pure helper named order taking the same inputs in order and returning string. Join the two names with \" then \" including both spaces. If heads is true, put first before second. Otherwise put second before first. In main, call order with the inputs in order and print only its result on one line.",
+    "source": "function order(first: string, second: string, heads: boolean): string {\n    return heads ? [first, \" then \", second].join(\"\") : [second, \" then \", first].join(\"\");\n}\n\nfunction main(first: string, second: string, heads: boolean): void {\n    console.log(order(first, second, heads));\n}\n",
+    "params": [
+      "string",
+      "string",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "Sam",
+          "Lee",
+          "true"
+        ],
+        "Sam then Lee"
+      ],
+      [
+        [
+          "Sam",
+          "Lee",
+          "false"
+        ],
+        "Lee then Sam"
+      ],
+      [
+        [
+          "Bo Li",
+          "Jo",
+          "true"
+        ],
+        "Bo Li then Jo"
+      ],
+      [
+        [
+          "Jo",
+          "Zoë",
+          "false"
+        ],
+        "Zoë then Jo"
+      ],
+      [
+        [
+          "Sky",
+          "Sky",
+          "false"
+        ],
+        "Sky then Sky"
+      ]
+    ],
+    "helper": "order"
+  },
+  {
+    "id": "crossword",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking answer (string). Define one pure helper named boxes taking answer (string) and returning i64. A crossword needs one box for each letter in answer. Return the number of boxes. The input has only letters and ordinary spaces. Ignore the spaces. Each letter is a single character, even when accented. In main, call boxes with the input and print only its result on one line.",
+    "source": "function boxes(answer: string): i64 {\n    return answer.replaceAll(\" \", \"\").chars();\n}\n\nfunction main(answer: string): void {\n    console.log(boxes(answer));\n}\n",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "sun"
+        ],
+        "3"
+      ],
+      [
+        [
+          "ice cream"
+        ],
+        "8"
+      ],
+      [
+        [
+          "a  b c"
+        ],
+        "3"
+      ],
+      [
+        [
+          "café"
+        ],
+        "4"
+      ],
+      [
+        [
+          "Q"
+        ],
+        "1"
+      ]
+    ],
+    "helper": "boxes"
+  },
+  {
+    "id": "donations",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking amount (u32) then matched (boolean). Define one pure helper named gift taking amount (u32) then matched (boolean) and returning u32. Each donation is at most 100 dollars. Return twice the amount if matched is true. Otherwise return the original amount. In main, call gift with the inputs in order and print only its result on one line.",
+    "source": "function gift(amount: u32, matched: boolean): u32 {\n    return matched ? amount * 2 : amount;\n}\n\nfunction main(amount: u32, matched: boolean): void {\n    console.log(gift(amount, matched));\n}\n",
+    "params": [
+      "u32",
+      "boolean"
+    ],
+    "cases": [
+      [
+        [
+          "0",
+          "true"
+        ],
+        "0"
+      ],
+      [
+        [
+          "1",
+          "false"
+        ],
+        "1"
+      ],
+      [
+        [
+          "7",
+          "true"
+        ],
+        "14"
+      ],
+      [
+        [
+          "7",
+          "false"
+        ],
+        "7"
+      ],
+      [
+        [
+          "100",
+          "true"
+        ],
+        "200"
+      ]
+    ],
+    "helper": "gift"
+  },
+  {
+    "id": "birdcall",
+    "group": "helpers",
+    "task": "Write a Blasto program with main taking first (string) then second (string). Define one pure helper named chirp taking sound (string) and returning string. Return two copies of sound with a single hyphen between them and no added spaces. In main, call chirp once with first and once with second. Print just the two results in that order on separate lines.",
+    "source": "function chirp(sound: string): string {\n    return [sound, \"-\", sound].join(\"\");\n}\n\nfunction main(first: string, second: string): void {\n    console.log(chirp(first));\n    console.log(chirp(second));\n}\n",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "peep",
+          "coo"
+        ],
+        "peep-peep\ncoo-coo"
+      ],
+      [
+        [
+          "hoo",
+          "hoo"
+        ],
+        "hoo-hoo\nhoo-hoo"
+      ],
+      [
+        [
+          "a",
+          "B"
+        ],
+        "a-a\nB-B"
+      ],
+      [
+        [
+          "ki wi",
+          "pip"
+        ],
+        "ki wi-ki wi\npip-pip"
+      ],
+      [
+        [
+          "pío",
+          "ti"
+        ],
+        "pío-pío\nti-ti"
+      ]
+    ],
+    "helper": "chirp"
+  }
+]

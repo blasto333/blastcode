@@ -1,17 +1,17 @@
 # Two ways to learn Blasto
 
-How do you print `Shelf 4 - Art`? The [direct guide](direct.md) builds the label one piece at a time. The [TypeScript guide](typescript.md) starts with a familiar template literal and shows where to put the commas and spaces in Blasto.
+Print `Shelf 4 - Art` in one line. The [direct guide](direct.md) shows the Blasto code. The [TypeScript guide](typescript.md) starts with familiar TypeScript and points out the few differences.
 
-Both guides teach the same four library jobs, in the same order.
+Both guides teach the same four library jobs, in the same order. The final Blasto programs are identical.
 
-| Job | Direct explanation | TypeScript starting point |
+| Job | Shared syntax | Blasto detail |
 | --- | --- | --- |
-| Print a shelf label | Keep spaces inside quoted pieces of a line | Split a template literal into arguments to `print` |
-| Check availability | Choose a value with `if` and `else` | Translate the conditional operator `? :` |
-| Convert weeks to days | End a helper with its answer and check it with `test` | Drop `return` and the final semicolon from the calculation |
-| Count returned books | Update a running total with `let mut` | Change `for...of` to `for … in` and mark the total as mutable |
+| Print a shelf label | A template string inside `console.log` | Use `u32` for a whole shelf number |
+| Check availability | Assign a choice with `const` and `? :` | Both answers must have the same type |
+| Convert weeks to days | Give a helper a result type and use `return` | Write `test(days(2) === 14);` for the test runner |
+| Count returned books | Change a running total with `let`, `for...of` and `+=` | Give the counts the type `u32[]` |
 
-The direct guide gives a reader one syntax to copy. The second lets someone who knows TypeScript reuse a familiar idea, with a risk of carrying over syntax such as `return`. The examples agree for the inputs shown. TypeScript's `number` also covers values outside Blasto's `u32` range.
+TypeScript's `number` can represent values outside the range of `u32`. Blasto rejects out-of-range arguments and checks for arithmetic overflow.
 
 ## Make a pair of prompts offline
 
@@ -28,7 +28,7 @@ The generator reads only the two guides and your request. It writes to standard 
 
 ## Check the examples
 
-The list loop and multi-part print need the [development checkout after 0.4.0](../../../README.md#install-from-source). Use Rust 1.88 or newer with native build tools and Node.js 22.19 or newer. The first build and target installation may need a network connection.
+These examples need the [development checkout after 0.4.0](../../../README.md#install-from-source). Use Rust 1.88 or newer with native build tools and Node.js 22.19 or newer. The first build and target installation may need a network connection.
 
 ```sh
 lab=benchmarks/open-model/guide-lab
@@ -39,6 +39,8 @@ target/release/blasto --version
 python3 -I "$lab/verify.py" --blasto target/release/blasto
 ```
 
-Review both Markdown files before running the verifier. It checks that the instructions, goals, arguments, Blasto programs and output blocks match. It checks each distinct program once, runs its inline tests where present and builds it for native and WASI. The loan example must keep `test days(2) == 14` and pass exactly one test on each target. Each run must exit successfully and print exactly the bytes shown, including the final newline. The verifier uses [Node's WASI runner](../../../tests/wasi.mjs) and temporary build directories. It never runs a prompt or a model reply.
+Review both Markdown files before running the verifier. It checks that the instructions, goals, arguments, Blasto programs and output blocks match. It checks each distinct program once, runs its inline tests where present and builds it for native and WASI. The loan example must keep `test(days(2) === 14);` and pass exactly one test on each target. Each run must exit successfully and print exactly the bytes shown, including the final newline. The verifier uses [Node's WASI runner](../../../tests/wasi.mjs) and temporary build directories. It never runs a prompt or a model reply.
+
+To check the TypeScript examples too, pass `--tsc /path/to/tsc` on the last command. The verifier calls a local TypeScript compiler with `--strict --noEmit`. It never runs TypeScript or generated JavaScript.
 
 [Verification notes](REVIEW.md) describe what these checks establish. No model has been compared here.

@@ -13,7 +13,7 @@ import export_pool as pool
 
 
 def example(key):
-    return {"id": key, "task": "", "source": f'fn main() {{ print("{key}") }}\n',
+    return {"id": key, "task": "", "source": f'function main(): void {{ console.log("{key}"); }}\n',
             "cases": [[[], key]]}
 
 
@@ -42,6 +42,13 @@ class Export(unittest.TestCase):
         self.assertEqual((counts["pilot"], counts["extra_v2"], counts["mixed"]), (400, 96, 12))
         self.assertEqual(counts["projects"], 44)
         self.assertEqual(counts["composed"], 320)
+        for origin, total in (("projects", 291), ("composed", 4800)):
+            additions = [r["row"] for r in records if r["origin"] == origin]
+            self.assertEqual(sum(len(r["cases"]) for r in additions), total)
+            for row in additions:
+                self.assertEqual(row["kind"], "write")
+                self.assertRegex(row["source"], r"(?m)^function main\([^()]*\): void \{")
+                self.assertNotRegex(row["source"], r"\bfn |!pure|\blet mut |\bprint\(")
         self.assertEqual(len({r["row"]["id"] for r in records}), len(records))
         self.assertEqual(len({r["row"]["source"].strip() for r in records}), len(records))
         expected = []
@@ -59,7 +66,7 @@ class Export(unittest.TestCase):
         self.fixture()
         (self.root / "unrelated.json").write_text("invalid")
         (self.generated / "notes.txt").write_text("invalid")
-        row = dict(example("z"), task="Print the label.", source='fn main() { print("café") }\n',
+        row = dict(example("z"), task="Print the label.", source='function main(): void { console.log("café"); }\n',
                    cases=[[[], "café"]])
         (self.generated / "z.json").write_text(json.dumps([row]))
         (self.generated / "a.json").write_text(json.dumps([example("a")]))

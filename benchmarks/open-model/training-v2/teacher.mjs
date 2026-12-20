@@ -1,37 +1,34 @@
-// At most four sequential requests. Never compile, run or log generated code.
+// At most one request. Never compile, run or log generated code.
 import { appendFile, readFile, readdir } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const limit = 64 * 1024
 const tokens = 4096
-const groupSize = 8
 const prompt = `Write diverse, small Blasto training examples for the supplied lessons.
 Return only JSON of the form {"programs":[{"id":"...","source":"..."}]}.
-Use each supplied id exactly once, in order. Solve its task with a complete
-pure numeric helper. Copy header exactly as the first line, including {
+Use each supplied id exactly once, in order. Write one numeric helper in
+TypeScript-style Blasto. Copy the supplied header as the first line including {
 and put the closing } on its own line. Use LF line breaks and ASCII.
-No main, tests, comments, other functions, calls, Markdown or explanation.
-Use simple arithmetic, variables, conditions or bounded for loops as needed.
-Use separate let bindings for each step. Enclose each else value in braces.
-All tests use the input ranges in the task. Do not use while or external calls.
-u32 is nonnegative. Avoid underflow and division by zero. End let and
-assignment statements with a semicolon. End the function with the result
-expression, without return or a final semicolon. A range excludes its end.
+No main, tests, comments, extra functions, calls, Markdown or explanation.
+Use const for fixed values and let for counters. Use === or !== for equality.
+End each declaration, assignment and return with a semicolon. Use simple
+arithmetic, conditions or bounded counted loops. u32 is nonnegative. Avoid
+underflow, overflow and division by zero. Return a u32 on every path.
 
-fn tickets(adults: u32, kids: u32) -> u32 !pure {
-    let full = adults * 5;
-    full + kids * 2
+function tickets(adults: u32, kids: u32): u32 {
+    const full = adults * 5;
+    return full + kids * 2;
 }
 
-fn count_above(n: u32, cutoff: u32) -> u32 !pure {
-    let mut count = 0;
-    for i in 0..n {
-        if i > cutoff {
-            count = count + 1;
+function count_above(n: u32, cutoff: u32): u32 {
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+        if (i > cutoff) {
+            count++;
         }
     }
-    count
+    return count;
 }`
 
 const object = properties => ({
@@ -153,25 +150,12 @@ async function select(count, plan, read, list) {
     if ((planned && Object.keys(lesson).length !== 3) ||
         typeof id !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(id) || ids.has(id) ||
         typeof task !== 'string' || !task.isWellFormed() || !task.trim() ||
-        typeof header !== 'string' || !header.startsWith(`fn ${id}(`) ||
-        !/^fn \w+\(\w+: u32(?:, \w+: u32)*\) -> u32 !pure \{$/.test(header)) throw Error()
+        typeof header !== 'string' || !header.startsWith(`function ${id}(`) ||
+        !/^function \w+\([a-zA-Z_]\w*: u32(?:, [a-zA-Z_]\w*: u32)*\): u32 \{$/.test(header)) throw Error()
     ids.add(id)
     if (selected.length < count && !generated.has(id + '.json')) selected.push({ id, task, header })
   }
   return selected
-}
-
-function prepare(lessons, provider, model, key) {
-  // Validate even the last group before paying for the first one.
-  const groups = []
-  for (let start = 0; start < lessons.length; start += groupSize) {
-    const group = lessons.slice(start, start + groupSize)
-    const { url, headers, payload } = request(provider, model, key, JSON.stringify(group))
-    const body = JSON.stringify(payload)
-    if (Buffer.byteLength(body) > limit || body.includes(key) || url.includes(key)) throw Error()
-    groups.push({ group, url, headers, body })
-  }
-  return groups
 }
 
 // Only screen the shape here. The separate review step owns correctness.
@@ -187,7 +171,8 @@ function batch(raw, lessons, key) {
         Buffer.byteLength(source) > 2048 || !source.startsWith(header + '\n') ||
         !/\n}\n?$/.test(source)) throw Error()
     const body = source.slice(header.length, source.lastIndexOf('}'))
-    if (!body.trim() || /[^\w \t\n()+*\/%!<>=&|.:;,{}-]|\/\/|\b(?:fn|main|test|print|fail)\b/.test(body)) throw Error()
+    if (!/\breturn\b/.test(body) || /[^\w \t\n()+*\/%!<>=&|?:;,{}-]|\/[/*]|::/.test(body) ||
+        /\b(?:fn|function|interface|main|record|test|print|fail|while|stdin|import|console)\b/.test(body)) throw Error()
     let depth = 0
     for (const c of body) {
       if (c === '{') depth++
@@ -197,45 +182,30 @@ function batch(raw, lessons, key) {
   }
   // Check after both layers of JSON decoding, before crossing the job boundary.
   const json = JSON.stringify(result)
-  if (Buffer.byteLength(json) > 24 * 1024 || json.includes(key) ||
-      Buffer.from(json).toString('base64').includes(key)) throw Error()
-  return result.programs
+  const encoded = Buffer.from(json).toString('base64')
+  if (Buffer.byteLength(json) > 24 * 1024 || json.includes(key) || encoded.includes(key)) throw Error()
+  return 'batch=' + encoded + '\n'
 }
 
-export async function run(env, {
-  send = fetch, read = readFile, list = readdir, append = appendFile, warn = console.warn
-} = {}) {
+export async function run(env, { send = fetch, read = readFile, list = readdir, append = appendFile } = {}) {
   let diagnostic = 'Invalid teacher configuration or lessons.'
   try {
     const { PROVIDER: provider, MODEL: model, COUNT: count, TEACHER_KEY: key, GITHUB_OUTPUT: output } = env
-    if (!['1', '4', '8', '16', '32'].includes(count)) throw Error()
+    if (!['1', '4', '8'].includes(count) || !output || !model || model.length > 128 ||
+        !/^[A-Za-z0-9][\w-]*(?:\.[\w-]+)*$/.test(model) || !key || !/^[\w.-]{1,1024}$/.test(key)) throw Error()
     const lessons = await select(Number(count), env.LESSON_PLAN, read, list)
     if (!lessons.length) return
-    if (!output || !model || model.length > 128 ||
-        !/^[A-Za-z0-9][\w-]*(?:\.[\w-]+)*$/.test(model) || !key || !/^[\w.-]{1,1024}$/.test(key)) throw Error()
-    const groups = prepare(lessons, provider, model, key)
+    const { url, headers, payload } = request(provider, model, key, JSON.stringify(lessons))
+    const body = JSON.stringify(payload)
+    if (Buffer.byteLength(body) > limit || body.includes(key) || url.includes(key)) throw Error()
     diagnostic = 'Teacher request failed or returned an invalid or incomplete response.'
-    let programs = [], encoded
-    for (const { group, url, headers, body } of groups) {
-      try {
-        const response = await send(url, {
-          method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(60000),
-          headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity', ...headers }, body
-        })
-        const next = programs.concat(batch(answer(provider, await readReply(response)), group, key))
-        // Keep each accepted prefix safe for a single environment variable.
-        const value = Buffer.from(JSON.stringify({ programs: next })).toString('base64')
-        if (value.length > 110_000 || value.includes(key)) throw Error()
-        programs = next
-        encoded = value
-      } catch {
-        if (!programs.length) throw Error()
-        warn(`::warning::Partial teacher batch. Kept ${programs.length} of ${lessons.length} programs. Stopped without retrying.`)
-        break
-      }
-    }
+    const response = await send(url, {
+      method: 'POST', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(60000),
+      headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'identity', ...headers }, body
+    })
+    const line = batch(answer(provider, await readReply(response)), lessons, key)
     diagnostic = 'Could not write the teacher batch.'
-    await append(output, 'batch=' + encoded + '\n')
+    await append(output, line)
   } catch {
     throw Error(diagnostic)
   }

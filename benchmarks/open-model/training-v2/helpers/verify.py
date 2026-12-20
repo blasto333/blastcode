@@ -29,7 +29,7 @@ def check_helpers(cli, row, folder):
     for fn in helpers:
         name = fn["name"]
         if not fn["pure"] or not re.search(r"(?<![\w.])" + re.escape(name) + r"(?!\w|\.\w)", row["task"]):
-            raise ValueError(f"expected a !pure helper named in the request, got {name}")
+            raise ValueError(f"expected a pure helper named in the request, got {name}")
         affected = json.loads(run("doc", source, "--affected", name, "--json"))
         if "main" not in affected["direct_callers"]:
             raise ValueError(f"main must call {name} directly")

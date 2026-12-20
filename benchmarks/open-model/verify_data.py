@@ -25,7 +25,7 @@ def verify(cli, task, root):
         runner = ["node", "--no-warnings", HERE.parents[1] / "tests/wasi.mjs"] if wasm else []
         subprocess.run([cli, "build", source, *flags, "-o", program], cwd=root, check=True,
                        stdout=subprocess.DEVNULL, timeout=60)
-        if any(line.lstrip().startswith("test ") for line in task["source"].splitlines()):
+        if any(line.lstrip().startswith(("test(", "test.each(", "/// test(")) for line in task["source"].splitlines()):
             subprocess.run([cli, "test", source, *flags], check=True, cwd=root,
                            stdout=subprocess.DEVNULL, timeout=60)
         for args, expected in cases:
@@ -37,6 +37,7 @@ def verify(cli, task, root):
 
 
 if __name__ == "__main__":
+    from generate import live_path
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, required=True)
     suite = parser.add_mutually_exclusive_group()
@@ -54,7 +55,7 @@ if __name__ == "__main__":
                  "compose-reading.json", "compose-writing.json", "cards-reading.json", "cards-writing.json",
                  "focus-train.json", "focus-reading.json", "focus-writing.json",
                  "train.json", "read-train.json", "text-train.json", *fresh_v2):
-        tasks = rows(file)
+        tasks = rows(live_path(HERE / file))
         selected = (file in fresh_v2 if args.fresh_v2 else
                     file.startswith("focus-") if args.focus else not args.cards or file.startswith("cards-"))
         count = 0

@@ -65,7 +65,7 @@ pub fn doctor(opt: &Options) -> Result<std::process::ExitCode, Failure> {
     if routes.is_empty() {
         return Err(Failure::new(
             "route",
-            r#"no @GET routes found. Add @GET "/" above a helper marked !pure."#,
+            r#"no @GET routes found. Add @GET("/") above a pure helper."#,
         ));
     }
     dispatch(&mut code, &routes);
@@ -119,11 +119,11 @@ mod tests {
     #[test]
     fn worker_entry_uses_parsed_routes_even_when_main_is_first() {
         let source = r#"
-            fn main(n: u16) { print(n) }
-            @GET "/hi" -> message
-            fn greeting() -> str !pure { "Hello" }
-            @GET "/items" (count <= 5) -> items
-            fn items(count: u8) -> u8 !pure { count }
+            function main(n: u16): void { console.log(n); }
+            @GET("/hi", "message")
+            function greeting(): string { return "Hello"; }
+            @GET("/items", "items", count <= 5)
+            function items(count: u8): u8 { return count; }
         "#;
         let mut code = crate::frontend::translate_server(source).unwrap();
         let routes = std::mem::take(&mut code.routes);
