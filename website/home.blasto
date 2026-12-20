@@ -1,11 +1,11 @@
 // Run this file with the development compiler to print the whole page.
 function main(): void {
     // Update each version only when that download is available.
-    const github = "0.4.0";
-    const cargo = "0.4.0";
-    const npm = "0.4.0";
-    const homebrew = "0.4.0";
-    const docker = "0.4.0";
+    const github = "0.5.0";
+    const cargo = "0.5.0";
+    const npm = "0.5.0";
+    const homebrew = "0.5.0";
+    const docker = "0.5.0";
 
     console.log(page_head());
     console.log(header());
@@ -423,7 +423,7 @@ test(commands("start", "Shell", "", "build && run", true) === `          <div cl
 `);
 
 function install_commands(cargo: string, npm: string, homebrew: string, docker: string): string {
-    const winget = "winget install --id Blasto333.Blasto --exact --source winget";
+    const winget = "winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0";
     const cargo_setup = ["cargo install blasto@", cargo, ` --locked
 blasto doctor
 blasto new hello
@@ -442,7 +442,7 @@ blasto doctor`;
         `      <div class="commands methods">
         <details name="method">
           <summary>WinGet <small>Windows · in review</small></summary>
-          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once it appears in the catalog, run this in PowerShell.</p>
+          <p><a href="https://github.com/microsoft/winget-pkgs/pull/511276">Microsoft is reviewing Blasto</a>. Use the signed MSI for now. Once the catalog lists 0.5.0, run this in PowerShell.</p>
 `,
         commands("winget", "Windows x64", "", winget, false),
         `        </details>
@@ -477,7 +477,7 @@ function install(github: string, cargo: string, npm: string, homebrew: string, d
       <div>
         <div class="eyebrow"><b>05</b> / Get started</div>
         <h2 id="install-title">Install Blasto.</h2>
-        <p><strong>These examples use TypeScript-style syntax in Blasto 0.5.0.</strong> <a href="/docs/#run-your-first-file">Build Blasto from source</a>. Blasto 0.4.0 packages use earlier syntax.</p>
+        <p><strong>These examples use TypeScript-style syntax in Blasto 0.5.0.</strong> Choose an installer below, then <a href="/docs/#run-your-first-file">run your first file</a>. Blasto 0.4.0 packages use earlier syntax.</p>
 `,
         downloads(github),
         `        <p>Cargo and npm need <a href="https://rustup.rs/">Rust 1.88 or later</a> and a native linker. Homebrew installs Rust for you. Docker includes the full toolchain.</p>

@@ -1,12 +1,12 @@
 # Blasto development review
 
-**[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
+**[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
 ## Blasto 0.5.0
 
 This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.
 
-Check the [release workflow](packaging/release/) on the reviewed commit. The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. Verify each package before changing the download links. Keep the [WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276) separate from the signed Windows download.
+The [release rehearsal](https://github.com/blasto333/blasto/actions/runs/50581884926) passed on the [reviewed commit](https://github.com/blasto333/blasto/commit/3e915890e5abcd59be2876e6ba1c28b69d8065eb). The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. We verified all four GitHub download checksums, the published Linux CLI, npm and Cargo installs, both Docker architectures and the Homebrew tap. The [WinGet check](https://github.com/blasto333/blasto/actions/runs/50585165641) deferred 0.5.0 while Microsoft reviews the [initial submission](https://github.com/microsoft/winget-pkgs/pull/511276). Once Microsoft resolves it, check the catalog and rerun just the WinGet channel for 0.5.0.
 
 ## Reading and writing several lines of output
 

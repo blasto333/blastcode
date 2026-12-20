@@ -4,7 +4,7 @@ Want to build and run Blasto without an internet connection? The optional Blasto
 
 ## Get the artifact
 
-Use a kit built from the Blasto 0.5.0 source. The 0.4.0 release uses earlier syntax. While online, look for a successful [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) run for 0.5.0 on `main`. If the artifact is available, download and unzip `blasto-sdk-linux-x64`. Otherwise, [build the kit from source](https://github.com/blasto333/blasto/tree/main/packaging/sdk#build-the-kit-from-source).
+Use a kit built from the Blasto 0.5.0 source. The 0.4.0 release uses earlier syntax. While online, open the [verified 0.5.0 build](https://github.com/blasto333/blasto/actions/runs/50584124975). GitHub requires sign-in and keeps artifacts for a limited time. If the artifact is available, download and unzip `blasto-sdk-linux-x64`. Otherwise, [build the kit from source](https://github.com/blasto333/blasto/tree/main/packaging/sdk#build-the-kit-from-source).
 
 In the folder with `SHA256SUMS`, verify the archive before extracting it.
 

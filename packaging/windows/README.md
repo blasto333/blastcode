@@ -1,6 +1,6 @@
 # Windows x64 installer
 
-**Blasto 0.5.0** uses TypeScript-style syntax. Check [GitHub Releases](https://github.com/blasto333/blasto/releases) for `Blasto-0.5.0-x64.msi` or `blasto-0.5.0-win32-x64.zip` and compare the download with that release’s `SHA256SUMS`. Until those files are available, follow [Test locally](#test-locally) through the Cargo build and run `./target/release/blasto.exe`. Building the installer is optional.
+Download the [signed Blasto 0.5.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.5.0/Blasto-0.5.0-x64.msi) or the [ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.5.0/blasto-0.5.0-win32-x64.zip). Compare the file with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.5.0/SHA256SUMS).
 
 **The 0.4.0 compiler cannot run the 0.5.0 examples.** For older projects, use the [signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) or [the ZIP with the signed compiler](https://github.com/blasto333/blasto/releases/download/v0.4.0/blasto-0.4.0-win32-x64.zip). Compare the download with [SHA256SUMS](https://github.com/blasto333/blasto/releases/download/v0.4.0/SHA256SUMS).
 
