@@ -242,6 +242,23 @@ function main(): void {
 }
 
 #[test]
+fn conditional_test_answers_keep_the_type_check_on_both_sides() {
+    let work = Work::new();
+    let file = "expected.blasto";
+    fs::write(
+        work.0.join(file),
+        "function main(): void{} test(1 === 1 === 1);",
+    )
+    .unwrap();
+    let result = work.output(&["check", file, "--json"]);
+    assert!(!result.status.success());
+    let error: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(error["code"], "compile");
+    assert_eq!(error["line"], 1);
+    assert!(error["message"].as_str().unwrap().contains("boolean"));
+}
+
+#[test]
 fn logical_operators_require_booleans_even_on_skipped_branches() {
     let work = Work::new();
     let file = "logic.blasto";
@@ -2104,15 +2121,16 @@ fn doc_examples_run_only_on_request_and_point_to_their_comments() {
     let work = Work::new();
     let file = "examples.blasto";
     let source = r#"/// Each guest needs a seat.
-/// test(seats(3, 1) === 4);
-  /// test(seats(1, 0) === 7);
+/// test(seats(3, 1) === 4);<spaces>
+  /// test(seats(1, 0) === 7);<spaces>
 function seats(guests: u8, staff: u8): u8 { return guests + staff; }
 /// test(greeting() === "Hello");
 @GET("/")
 function greeting(): string { return "Hello"; }
-test(seats(2, 1) === 3);
+test(seats(2, 1) === true ? 3 : 0);
 function main(): void { console.log("main"); }
 "#
+    .replace("<spaces>", " \t ")
     .replace('\n', "\r\n");
     fs::write(work.0.join(file), &source).unwrap();
     assert_eq!(work.ok(&["run", file]), "main\n");

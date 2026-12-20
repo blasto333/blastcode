@@ -709,7 +709,7 @@ function main(): void {
 
 `blasto run` checks the types of tests and runs `main`. Run `target/release/blasto test main.blasto --json` to execute the tests and skip `main`.
 
-Write `test(left === right);` outside functions. Both values must have the same type. The outer `===` separates the actual and expected values. Wrap a separate equality in parentheses, as in `test((2 === 3) === false);`.
+Write `test(left === right);` outside functions. Both values must have the same type. The first outer `===` separates the actual and expected values. The expected value can be a conditional expression, as in `test(1 === true ? 1 : 2);`. Wrap an equality on the left in parentheses, as in `test((2 === 3) === false);`.
 
 ## Test a rule across several prices
 

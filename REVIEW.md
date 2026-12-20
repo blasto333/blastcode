@@ -24,6 +24,10 @@ This source preview breaks compatibility with 0.4.0. [Build from this checkout](
 
 In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
 
+### Review checks
+
+[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+
 ### Earlier development notes
 
 The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).

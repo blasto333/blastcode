@@ -349,13 +349,13 @@ fn generate_with_text(
             }
             parser.expect("(")?;
             let start = parser.offset();
-            // At test scope the only bare === separates the actual and expected
-            // expressions. Inside parentheses, calls and branches it compares.
+            // The first top-level === separates the two sides. The expected
+            // value can be any expression, including a ternary or a comparison.
             let got = parser.logical(0, false)?;
             let expr = source[start..parser.token_end].to_owned();
             parser.expect("===")?;
             let expected_start = parser.offset();
-            let want = parser.logical(0, false)?;
+            let want = parser.expression(0)?;
             let expected = source[expected_start..parser.token_end].to_owned();
             parser.expect(")")?;
             parser.expect(";")?;
@@ -567,10 +567,7 @@ fn generate_with_text(
 }
 
 fn doc_directive(comment: &str) -> Option<&str> {
-    comment
-        .trim_start()
-        .strip_prefix("/// test(")?
-        .strip_suffix(");")
+    comment.trim().strip_prefix("/// test(")?.strip_suffix(");")
 }
 
 // Parse each directive in isolation. Only the ordinary emitter's translation
@@ -1721,9 +1718,13 @@ function main(): void{}"#;
             "test((2 === 3) === false);\n",
             "test((4 === 4 ? 2 : 3) === 2);\n",
             "test(true === (1 === 1));\n",
+            "test(1 === true ? 1 : 2);\n",
+            "test(false === 1 === 2);\n",
             "function main(): void {}",
         );
         let harness = translate_tests(source).unwrap();
+        assert_eq!(harness.tests[4].want, "true ? 1 : 2");
+        assert_eq!(harness.tests[5].want, "1 === 2");
         assert_eq!(harness.tests[0].expr, "2 + 3 * 4 < 20");
         assert_eq!(harness.tests[1].expr, "(2 === 3)");
         assert_eq!(harness.tests[2].expr, "(4 === 4 ? 2 : 3)");
@@ -1984,7 +1985,7 @@ function main(): void {
             "function f(): u128 {return 0;} function main(): void{}",
             "test(1 = 1); function main(): void{}",
             "test(1 ===); function main(): void{}",
-            "function main(): void{} test(1 === 1 === 1);",
+            "function main(): void{} test(true === 1 === 1 === 1);",
             "function main(): void{} test(console.log(1) === 1);",
             "function main(): void{test(1 === 1});",
         ] {
