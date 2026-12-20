@@ -93,7 +93,7 @@ Can we tell before multiplying? With four mugs and a display that stops at $9, e
 
 For the real program, we check that Blasto’s program matches a direct build of the Rust we inspected, byte for byte. We run the cart and 41 test cases on Linux and WebAssembly.
 
-A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
+A compiler could work out the cost of an empty cart ahead of time. So we also run a copy where you type in the price and quantity. For two items, we try the highest price that works and the next price, where the program must report an overflow. For the Linux x86-64 copy, we also inspect the instructions that multiply the numbers. If the answer is too big, the program must jump to the error handler. Otherwise it prints the total. This checks one build. Proving the compiler works for every program is still a long-term goal. [See what the workflow checks](https://github.com/blasto333/blasto/tree/main/verification/rattle) and the [long-term compiler goal](https://github.com/blasto333/blasto/blob/main/verification/rattle/COMPILER.md).
 
 ## Fix a bug with a local model
 

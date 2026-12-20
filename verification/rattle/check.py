@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -359,7 +360,7 @@ def check_boundary(cli, work, source, target):
             "The first overflowing product must stop the program.")
 
 
-def check_program(cli, work):
+def check_program(cli, work, machine=False):
     source = SOURCE.read_bytes()
     original = work / "cart.blasto"
     original.write_bytes(source)
@@ -405,7 +406,11 @@ def check_program(cli, work):
         result = subprocess.run(demo, capture_output=True, timeout=30)
         require((result.returncode, result.stdout, result.stderr) == (0, b"0\n", b""),
                 "The original empty cart must print exactly 0 and a newline.")
-        check_products(check_release(cli, work, dynamic, target, inspected))
+        runtime = check_release(cli, work, dynamic, target, inspected)
+        if machine and not target:
+            # Inspect the exact release file we just compared, before running it.
+            runpy.run_path(str(HERE / "machine.py"))["check_machine"](runtime[-1])
+        check_products(runtime)
         print("Runtime arguments passed 7 products, 6 overflows and 3 invalid inputs.")
         check_boundary(cli, work, source, target)
         print(f"{target[-1] if target else 'native'} passed {count} calls to total "
@@ -482,10 +487,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blasto", type=Path, default=Path("target/release/blasto"))
     parser.add_argument("--antt", type=Path, help="Path to the pinned Rattle checkout's antt folder")
+    parser.add_argument("--machine", action="store_true",
+                        help="Require the reviewed x86-64 Linux runtime-input instructions (GNU objdump)")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        models = check_program(args.blasto.resolve(), work)
+        models = check_program(args.blasto.resolve(), work, machine=args.machine)
         if args.antt:
             check_proofs(args.antt.resolve(), work, *models)
         else:

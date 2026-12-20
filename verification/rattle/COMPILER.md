@@ -15,7 +15,7 @@
 
 | Target | Evidence from the cart job | Still open |
 | --- | --- | --- |
-| x86-64 Linux | Compares two release programs byte for byte with direct Rust builds. Runs the demo, 41 helper calls, two boundary tests and 16 calls with command-line inputs. | A proof for the parser, lowering, overflow behavior, Rust toolchain, linker and executable under the Linux machine model. |
+| x86-64 Linux | Compares two release programs byte for byte with direct Rust builds. Inspects [one build’s multiplication, error jump and print path](README.md#check-the-linux-instructions). Runs the demo, 41 helper calls, two boundary tests and 16 calls with command-line inputs. | Prove the parser, lowering, overflow behavior, toolchain, linker and executable under the Linux machine model. Inspection trusts objdump, ELF metadata, loading and the Rust runtime. |
 | WebAssembly with WASI | Compares both WebAssembly files with direct Rust builds and checks the same cases in Node’s WASI runtime. | A proof for those compiler steps, the WebAssembly module and the host calls. |
 | Browser WebAssembly and Workers | No cart proof or execution in this job. | Define the host interface and its guarantees, then test and prove each path. |
 | Other processors and operating systems | No target-specific evidence in this job. | Specify and verify each target separately. |

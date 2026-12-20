@@ -49,6 +49,12 @@ One more check multiplies the largest possible inputs together. Each target must
 
 For the second copy we try seven quantities. They are zero through three, then 65,535, 65,536 and 4,294,967,295. We calculate the largest safe price independently using Python integers. Each target must produce seven exact totals. For the five quantities where a higher price fits the input type, that next price must cause an overflow error with no total printed. We also check three invalid calls, with an oversized price, negative quantity or extra argument.
 
+### Check the Linux instructions
+
+For the command-line copy, the [Linux x86-64 check](machine.py) inspects the same file before running it. The cart has **three** multiplications in its main function. Two help read decimal input. Only the third multiplies the price by the quantity. The check requires the unsigned multiply, a jump on overflow to Rust’s multiplication error handler and a path that passes the low 32 bits to the unsigned number formatter and prints a newline. It checks the panic location against the multiplication in `input.rs`.
+
+This is a regression test for one reviewed build with Rust 1.88.0 and GNU binutils. It also compares a fingerprint of the surrounding instructions after removing selected address offsets. When the compiler, linker or output changes, inspect the new instructions and repeat the negative tests before changing that fingerprint. A different valid build can fail this check. It trusts GNU objdump, the executable metadata, the loader, Rust calling conventions and the named functions. The [formal proofs](Cart.antt) do not cover these bytes. The WASI job checks outputs and rebuilds only.
+
 **Scope.** The proofs cover two extracted natural-number calculations and three ways of checking overflow written in AnTT. The check uses `some` for a result and `none` for overflow. Choosing 4,294,967,295 as the limit describes the range of `u32`. The extraction, type checker and mapping from unsigned integers to natural numbers still require review. Multiplying larger quantities may overflow. The proofs leave actual runtime overflow behavior, the Rust compiler, machine code, output and the rest of the application open. See the [compiler goal](COMPILER.md) for those gaps.
 
 The workflow builds the proof tools from [Anthropic’s research preview](https://github.com/anthropics/rattle#rattle). Blasto still compiles through Rust. Review any change to the pinned commit, Rust toolchain, model or expected statements together. Run only on trusted inputs.
@@ -61,13 +67,14 @@ The workflow builds the proof tools from [Anthropic’s research preview](https:
 
 ## Run locally on Linux x64
 
-Use a checkout after Blasto 0.4.0 with Rust 1.88, a C compiler, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks the extraction, proof file and compiled examples. It does not run the prover.
+Use a checkout after Blasto 0.4.0 with Rust 1.88, a C compiler, GNU objdump, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks the extraction, proof file and compiled examples. It does not run the prover.
 
 ```sh
 rustup target add wasm32-wasip1
 cargo build --release --locked
 python3 -I verification/rattle/test_mapping.py
-python3 -I verification/rattle/check.py
+python3 -I verification/rattle/test_machine.py
+python3 -I verification/rattle/check.py --machine
 ```
 
 For the full job, use an empty directory for the pinned Rattle source. Build with overflow checks enabled. These settings reduce memory use compared with the default AnTT release build.
@@ -84,7 +91,7 @@ git -C target/rattle checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
   export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_PROFILE_RELEASE_LTO=false
   cargo build --release --locked -j 3 -p antt -p antt-core
 )
-python3 -I verification/rattle/check.py --antt target/rattle/antt
+python3 -I verification/rattle/check.py --machine --antt target/rattle/antt
 ```
 
 Look for all nineteen theorem names and ten `AnTT rejected` messages for `wrong-lowering`, `both-add`, `silent-zero`, `wrong-upper`, `wrong-lower`, `reversed-branch`, `wrong-limit`, `one-too-many`, `zero-divisor` and `narrow-product`. The [trusted base](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt#trusted-base) includes the proof tools and their dependencies.

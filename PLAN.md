@@ -191,7 +191,8 @@ Future versions should include the types of local variables, ownership constrain
 - For every positive base, split a product into high and low parts. Prove they recover the total, both parts fit for bounded inputs and a nonzero high part detects overflow exactly. Reject the wrong high or low part and a reversed overflow decision.
 - Prove that double the input width holds the full product. For unsigned 32-bit inputs, require the high and low parts of the 64-bit result to agree with the price check. Reject a model that drops the high half. Check the largest price and quantity together on both targets.
 - Prove the highest safe price for any unsigned width, including empty carts. For 32-bit inputs, show that checking the price first agrees with checking the high and low parts of the product. Test the Python calculation independently and reject an incorrect limit, an extra dollar and a missing safeguard for zero items.
-- Next, connect the [bounded arithmetic model](verification/rattle/Cart.antt) to the actual machine instructions for checked multiplication and the runtime error path. Track the [remaining assumptions by target](verification/rattle/COMPILER.md#what-we-have-checked-by-target), including extraction and the path to executable bytes.
+- Inspect the [Linux x86-64 cart executable](verification/rattle/README.md#check-the-linux-instructions). Require the expected unsigned multiply, jump to the overflow handler, unsigned result and newline. Reject a reversed branch or a changed formatter. Keep this build-specific check separate from the formal proof.
+- Next, define the x86-64 register and flag behavior of the inspected multiply and branch, and prove that model agrees with the [bounded arithmetic model](verification/rattle/Cart.antt). Track the [remaining assumptions by target](verification/rattle/COMPILER.md#what-we-have-checked-by-target), including extraction and the path to executable bytes.
 
 ### Check a rule before accepting a fix
 

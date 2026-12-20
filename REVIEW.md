@@ -41,6 +41,12 @@ The [frozen study](benchmarks/open-model/compact/) saved 304 responses, includin
 
 The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model requests from execution. A fresh owner dispatch must select paid providers explicitly. Review answers and suggested copies by digest. Local checks covered a live Qwen request pair, the scoring path in a network-disabled Docker container and offline mock responses from GPT, Claude and Gemini. The hosted services and GitHub-hosted dispatch still need a live check. Keep provider keys in the protected environment only.
 
+## Check the compiled cart on Linux
+
+The [instruction inspection](verification/rattle/README.md#check-the-linux-instructions) runs on the Linux x86-64 release built with runtime inputs. It distinguishes the cart product from decimal input parsing and checks the overflow jump, panic location and unsigned print path. The PR job and the protected Rattle job request this check explicitly. Other targets retain their existing checks.
+
+With the wider product checks from [#125](https://github.com/blasto333/blasto/pull/125), the combined suite passed eight instruction tests and eleven mapping tests locally. Linux and WASI each matched two direct builds and passed 41 cart cases, two release boundaries and 16 runtime checks. The protected workflow also checks 19 arithmetic proofs and rejects ten deliberately wrong models. These checks add evidence about one executable. The [proof gaps](verification/rattle/COMPILER.md) still include mapping the machine instructions to the arithmetic model.
+
 ## Find a function across Blasto files
 
 The [project map](docs/language/documentation.md#find-a-function-in-a-project) is an offline preview after 0.4.0. The shopping example finds `grocery` in `list.blasto`, its callers `item` and `main`, and tests on lines 13 and 14. Calls stay within the file. Only an explicit request for a single match returns its code or owner-maintained notes. The private cache stores declaration details. It never supplies paths to open. Each lookup reads local source bytes again and reuses unchanged entries. The map has no effect on model requests or `fix`.
