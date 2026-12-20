@@ -12,9 +12,9 @@ function add(int $a, int $b): int
 
 ## Import from a checkout
 
-The Blasto source preview can import one named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
+Blasto 0.5.0 can import a named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
 
-Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ build tools. The first build downloads Tree-sitter and its PHP grammar. Run these commands from the repository root.
+To build the compiler, use Rust 1.88+, Cargo, a native linker and C/C++ build tools. The first build downloads Tree-sitter and its PHP grammar. Run these commands from the repository root.
 
 ```sh
 cargo build --locked --release
@@ -50,7 +50,7 @@ target/release/blasto run add.blasto
 
 ## Choose a function in the development checkout
 
-This example needs the **development checkout after 0.4.0**. Tree-sitter reads several functions in one PHP file. Check for `--list` on the `import php` line of `target/release/blasto --help` before trying it.
+Use `--list` to see which functions Blasto can import from a PHP file. Tree-sitter reads the file without running it.
 
 In [tickets.php](https://github.com/blasto333/blasto/blob/main/examples/migration/tickets.php), two guests and one staff member need three seats. First, find the functions in the file.
 
@@ -180,7 +180,7 @@ target/release/blasto import php examples/migration/add.php --json
 For scripts and agents, put `--json` last. Require exit status 0 and `ok: true`.
 
 - Imports use `blasto.import.v1`, including `--function admission --json`. Save only the decoded `source` string to a new file.
-- In the development checkout, `--list --json` returns `blasto.import.list.v1`, `language: "php"` and a `functions` array. Each entry has `name`, one-based `line`, `status` and `reason`. The reason is null for a `candidate`. A successful list can include `blocked` entries.
+- `--list --json` returns `blasto.import.list.v1`, `language: "php"` and a `functions` array. Each entry has `name`, one-based `line`, `status` and `reason`. The reason is null for a `candidate`. A successful list can include `blocked` entries.
 - Errors exit nonzero and include `ok: false`, `code`, `file`, `line`, `column` and `message`. For `import` errors, look in the message for the PHP line. The separate line and column can be null. For `usage`, choose either `--list` or `--function name`. For `toolchain`, run `blasto doctor`.
 
 ## Supported input
@@ -189,7 +189,7 @@ Start with a UTF-8 `.php` file containing only named functions. Use ASCII names 
 
 Blasto accepts parameters, decimal integers without leading zeros, parentheses, `+`, `-`, `*` and two-argument `intdiv`. Use lowercase keywords and `//` comments. PHP's `5 / 2` gives `2.5`, so the importer rejects `/`. Use `intdiv` only for whole-number division.
 
-**The development checkout** also accepts these features.
+Blasto also accepts these features.
 
 - Use explicit `int`, `bool` and `string` types. They become `i64`, `boolean` and `string`. Keep quoted text free of escapes and embedded variables.
 - Assign local values before the first `if`. Use `.` between strings to join them. Integer remainder uses `%`. Reassignments must keep the same type. Use boolean conditions, braces around nested branches and a return value on every path. Supported forms include `if`, `elseif`, `else`, early returns and full ternary expressions.

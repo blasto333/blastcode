@@ -131,6 +131,10 @@ try {
   const home = join(root, "website/home.blasto");
   assert.ok(asset("index.html").includes("TypeScript-style syntax"));
   assert.ok(asset("index.html").includes(read("examples/hello.blasto").trim()));
+  const version = read("Cargo.toml").match(/^version = "([^"]+)"/m)[1];
+  for (const page of ["index.html", "llms.txt"]) {
+    assert.ok(asset(page).includes("Blasto " + version), page + " should identify the compiler for its examples");
+  }
   assert.ok(asset("index.html").includes("0.4.0 packages use earlier syntax"));
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);

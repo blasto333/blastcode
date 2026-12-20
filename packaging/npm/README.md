@@ -1,15 +1,17 @@
 # Blasto for npm
 
-**Development preview.** The source examples use TypeScript-style Blasto and compile through safe Rust. Public 0.4.0 packages use earlier syntax. For these examples, [build the compiler from source](https://github.com/blasto333/blasto#install-from-source) and use `target/release/blasto` instead of the installed `blasto`.
-
 Make a shopping cart that totals three $5 items and prints `15`. [Try it in your browser](https://blasto.dev/#examples) or install Blasto to run a `.blasto` file on your computer.
+
+**Blasto 0.5.0** uses TypeScript-style syntax in `.blasto` files and compiles through safe Rust. The 0.4.0 compiler cannot run these examples. If you use 0.4.0, see the [matching examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples).
 
 Use Node.js 22 or newer on Linux x64 (glibc), Apple Silicon Macs or Windows x64. The package includes the Blasto compiler. To compile programs, install [Rust](https://rustup.rs/) 1.88 or newer and a [system linker](https://github.com/blasto333/blasto#install-from-source).
 
 ## Run your first program
 
+Check the available versions on [npm](https://www.npmjs.com/package/blasto?activeTab=versions). If you need a local build, see the [source instructions](https://github.com/blasto333/blasto#install-from-source).
+
 ```sh
-npm install --global blasto
+npm install --global blasto@0.5.0
 blasto --version
 blasto doctor
 blasto new hello
@@ -30,16 +32,16 @@ function main(): void {
 15
 ```
 
-From the source checkout, run `target/release/blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. Add `--release` for an optimized build.
+Run `blasto cart.blasto`. Change the quantity to `4` and run it again. The total changes from `15` to `20`. Add `--release` for an optimized build.
 
 [Watch the demo](https://blasto.dev/#film) · [Language goals](https://github.com/blasto333/blasto/blob/main/GOALS.md) · [Compiler guide](https://github.com/blasto333/blasto#build-and-inspect) · [Report an issue](https://github.com/blasto333/blasto/issues)
 
 ## Windows x64 without npm
 
-Get the signed MSI from the [latest GitHub release](https://github.com/blasto333/blasto/releases/latest). If you prefer WinGet, [check the listing status](https://github.com/microsoft/winget-pkgs/pull/511276). Once Blasto appears in the catalog, run this command in PowerShell.
+Check [GitHub Releases](https://github.com/blasto333/blasto/releases) for the signed 0.5.0 MSI. If you prefer WinGet, check `winget show --id Blasto333.Blasto --exact --source winget` first. Once the catalog lists 0.5.0, run this command in PowerShell.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget
+winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
 ```
 
 Open a new terminal and run `blasto doctor`. Building programs requires Rust, the MSVC C++ build tools and the Windows SDK.
@@ -55,10 +57,10 @@ node packaging/npm/smoke.mjs target/release/blasto
 node packaging/npm/pack.mjs --host target/release/blasto dist/npm
 ```
 
-Copy both archives from `dist/npm` to a separate npm project and install them together. The following examples use a local Linux x64 build of 0.4.0. Replace the filenames with the ones printed by your build.
+Copy both archives from `dist/npm` to a separate npm project and install them together. The following examples use a local Linux x64 build of 0.5.0. Replace the filenames with the ones printed by your build.
 
 ```sh
-npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.4.0.tgz ./blasto-0.4.0.tgz
+npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0.5.0.tgz ./blasto-0.5.0.tgz
 ./node_modules/.bin/blasto --version
 ./node_modules/.bin/blasto new hello
 ./node_modules/.bin/blasto hello/src/main.blasto
@@ -68,14 +70,14 @@ npm install --offline --ignore-scripts --save-dev ./blasto333-blasto-linux-x64-0
 
 Stage the three tested native binaries as `dist/linux-x64/blasto`, `dist/darwin-arm64/blasto` and `dist/win32-x64/blasto.exe`. Versions come from Cargo.toml. Choose **one** release format per version. Both formats produce a launcher with the same npm name and filename, so keep their outputs separate.
 
-**Standalone preview** bundles all three compilers in a single unscoped package with no npm dependencies. The packer checks binary formats and architectures. Run the offline smoke test on each supported host before release.
+**Standalone release** bundles all three compilers in a single unscoped package with no npm dependencies. The packer checks binary formats and architectures. Run the offline smoke test on each supported host before release.
 
 ```sh
 node packaging/npm/pack.mjs --standalone dist dist/standalone
-node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.4.0.tgz
+node packaging/npm/smoke.mjs --standalone dist/standalone/blasto-0.5.0.tgz
 ```
 
-Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.4.0.tgz`.
+Install the standalone archive directly in a separate npm project with `npm install --offline --ignore-scripts --save-dev ./blasto-0.5.0.tgz`.
 
 **Split release** keeps downloads smaller by using exact optional dependencies on `@blasto333/blasto-<platform>`. Generate all four tarballs with `node packaging/npm/pack.mjs dist dist/npm`. This format requires npm optional dependencies enabled. Verify scope ownership and publish the three platform packages before the unscoped launcher.
 

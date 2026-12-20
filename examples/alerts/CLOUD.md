@@ -1,6 +1,6 @@
 # Connect a deployment's cloud logs
 
-Use an installed cloud CLI to read one deployment's logs. [cloud-input.py](cloud-input.py) filters its JSON on your machine. The [alert receiver](README.md) saves small incident files for review through `--stdin`. This path needs Python 3.11+, the source preview of Blasto and Node.js 22+. It needs no listening port or webhook token.
+Use an installed cloud CLI to read one deployment's logs. [cloud-input.py](cloud-input.py) filters its JSON on your machine. The [alert receiver](README.md) saves small incident files for review through `--stdin`. Use Python 3.11+, Blasto 0.5.0 and Node.js 22+. It needs no listening port or webhook token.
 
 The app must already log a structured `blasto.watch.v1` record as a standalone message. Ordinary exceptions, HTTP status codes and text containing “panic” do not qualify. The filter never contacts a cloud, changes an app or calls a model.
 

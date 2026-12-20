@@ -10,7 +10,7 @@ Try your own “Hello, Blasto!” Worker locally without a Cloudflare account.
 
 ## Build and start a Worker
 
-Use the [source preview](https://github.com/blasto333/blasto) with Rust 1.88+, Cargo, rustup and a native linker. Install Node.js 22.19+ with npm to run Wrangler, Cloudflare’s development server. From the project folder, run these commands.
+Use the [Blasto 0.5.0 source](https://github.com/blasto333/blasto) with Rust 1.88+, Cargo, rustup and a native linker. Install Node.js 22.19+ with npm to run Wrangler, Cloudflare’s development server. From the project folder, run these commands.
 
 ```sh
 cargo build --release --locked

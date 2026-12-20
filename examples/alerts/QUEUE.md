@@ -2,7 +2,7 @@
 
 Suppose the seat counter stopped when a room filled up. A [Blasto alert](README.md) can flag the problem. A test in your own copy of the program must reproduce it before a model gets involved.
 
-This **source preview** runs on Linux or macOS with Python 3.11+. Keep the repair job on a trusted computer outside production and CI. Use the same private queue as `blasto alerts`. Give the receiver no GitHub or model credentials.
+Run the [queue script](repair-queue.py) on Linux or macOS with Python 3.11+ and Blasto 0.5.0. Keep the repair job on a trusted computer outside production and CI. Use the same private queue as `blasto alerts`. Give the receiver no GitHub or model credentials.
 
 ## Preview first
 

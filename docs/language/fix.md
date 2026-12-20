@@ -2,7 +2,7 @@
 
 Three items cost $5 each. The shopping cart says **$8**. It added the price and the number of items. Our test says the total should be **$15**.
 
-In the source preview, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
+In Blasto 0.5.0, one command can find that mistake, ask a local or hosted model for a change and test the answer. You decide whether Blasto can save it.
 
 ## Try it without installing a model
 
@@ -23,11 +23,11 @@ The last command uses a saved AI suggestion. It runs offline. Look for this chan
 
 Blasto checks the new calculation with three carts, including an empty one. All three pass on your computer and in WebAssembly. The original file still contains the bug so you can try the next step.
 
-Want to read the failed test before calling AI? The development checkout adds [a separate proposal step](https://blasto.dev/docs/repair.md) for a trusted local model. Only `propose` asks for an idea. Use `replay` to check it.
+Want to read the failed test before calling AI? Use [a separate proposal step](https://blasto.dev/docs/repair.md) for a trusted local model. Only `propose` asks for an idea. Use `replay` to check it.
 
 ## Use a hosted model
 
-Want to use OpenAI, Anthropic or Google Gemini without running a model on your computer? Build the preview and install the WebAssembly target as shown above. Node.js 22+ makes the API request and runs WebAssembly tests. You can skip Ollama.
+Want to use OpenAI, Anthropic or Google Gemini without running a model on your computer? Build the compiler and install the WebAssembly target as shown above. Node.js 22+ makes the API request and runs WebAssembly tests. You can skip Ollama.
 
 - Choose one provider and set its API key in your terminal environment or secret manager. Never paste the key into your program, a command argument, GitHub or the demo site.
 - Pick **one** command below. Replace `MODEL_ID` with an available model ID from that provider. Use a bare ID, without a path or URL.
@@ -109,7 +109,7 @@ target/release/blasto fix examples/cart.blasto --model qwen2.5-coder:7b
 
 ### Use an open model with llama.cpp
 
-For the latest checkout after 0.4.0, start a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server with an instruction model. The name after `--model` must match the server’s model name or alias. This example uses the OpenAI-compatible interface on your computer. It sends one request to the local server.
+Start a local [llama.cpp](https://github.com/ggml-org/llama.cpp) server with an instruction model. The name after `--model` must match the server’s model name or alias. This example uses the OpenAI-compatible interface on your computer. It sends one request to the local server.
 
 ```sh
 target/release/blasto fix examples/cart.blasto --provider openai --model qwen2.5-coder-1.5b-instruct --port 18437
@@ -130,7 +130,7 @@ The program now prints `15`. Blasto saves an independent copy of the original in
 
 ## Find a missing test
 
-**Source preview.** Build from source with Rust 1.88+ and use Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
+Use Rust 1.88+ and Node.js 22+. The [ticket example](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) checks two groups. Both include staff. What if two guests arrive without staff?
 
 ```sh
 cargo build --release --locked
@@ -138,7 +138,7 @@ target/release/blasto test examples/tickets.blasto --coverage --json
 target/release/blasto suggest-tests examples/tickets.blasto --function seats --json
 ```
 
-The tests called `seats` twice. In the source preview with records, choose a helper that uses only integers, strings or booleans for inputs and output. The last command prints a request. Neither command contacts a model. If your request has the same `id` and `rev` as the reply below, save this reply as `inputs.json`. A different revision means the file has different contents. Check the file and prepare a fresh reply for that version.
+The tests called `seats` twice. Choose a helper that uses only integers, strings or booleans for inputs and output. The last command prints a request. Neither command contacts a model. If your request has the same `id` and `rev` as the reply below, save this reply as `inputs.json`. A different revision means the file has different contents. Check the file and prepare a fresh reply for that version.
 
 ```json
 {"id":"seats.inputs","rev":"67a279780eed29919c6cf19d2a94986a3f02ccf4613ee293c83c47609d18db89","inputs":["2, 0"]}

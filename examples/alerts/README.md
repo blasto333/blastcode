@@ -2,7 +2,7 @@
 
 Suppose counting seats fails three times. Save one small incident for review. Ten more copies of the same alert leave the same file in place.
 
-This preview needs the **latest development checkout**, Linux or macOS and Node.js 22+. Intake never fetches a repository, runs an alert command, calls a model or changes a service. An operator must approve a separate repair.
+Use Blasto 0.5.0 on Linux or macOS with Node.js 22+. Intake never fetches a repository, runs an alert command, calls a model or changes a service. An operator must approve a separate repair.
 
 ## How it fits together
 
@@ -14,7 +14,7 @@ This preview needs the **latest development checkout**, Linux or macOS and Node.
 
 An empty cart should cost $0. Our [sample cart](empty-cart.blasto) divides the price by the number of items. With zero items it crashes. You can repeat the bug with a made-up $5 item. No customer order is needed.
 
-Start at the repository root with the **latest checkout after 0.4.0**, Rust 1.88+, a linker and Node.js 22+. The first two commands set up the tools. The last runs offline.
+Start at the root of the Blasto 0.5.0 checkout with Rust 1.88+, a linker and Node.js 22+. The first two commands set up the tools. The last runs offline.
 
 ```sh
 cargo build --release --locked

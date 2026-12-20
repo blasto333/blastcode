@@ -2,6 +2,12 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## Blasto 0.5.0
+
+This is a breaking change. A file still ends in `.blasto`, but programs written for 0.4.0 need to be rewritten. Check the CLI version before using examples or asking a model to write code. The compiler and package versions come from Cargo. The dependency versions stay the same.
+
+Check the [release workflow](packaging/release/) on the reviewed commit. The ticket program printed 15 for 5 and 3 on Linux and WASI. Both packaged examples also ran on both targets. The syntax suite passed 14 positive cases and 26 expected rejections. Verify each package before changing the download links. Keep the [WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276) separate from the signed Windows download.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.
@@ -10,7 +16,7 @@ The [multiline comparison](benchmarks/open-model/lines/) uses the source compile
 
 Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
 
-This source preview breaks compatibility with 0.4.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/). The version label is unchanged. No packages or website have been published as part of this migration.
+The language changed in 0.5.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/).
 
 ### Design and review
 

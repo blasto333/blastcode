@@ -8,7 +8,7 @@ Choose a [local Cloudflare Worker](#start-with-a-local-cloudflare-worker) or a [
 
 ## Build the browser files
 
-**Development checkout after 0.4.0.** Follow the [source setup](../../README.md#install-from-source) with rustup. Check that the development compiler lists `--emit=browser` in its help. The first run may download tools.
+Use the [Blasto 0.5.0 source setup](../../README.md#install-from-source) with rustup. The `--emit=browser` option builds the JavaScript module and WebAssembly program. The first run may download tools.
 
 For the Worker, Apache or Nginx, run these commands from the repository root in a Bash terminal. The [CGI builder](cgi/) handles the page and browser build for shared hosting.
 

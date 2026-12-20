@@ -4,22 +4,24 @@ Open [Actions → Release Blasto](https://github.com/blasto333/blasto/actions/wo
 
 The workflow is manual. Pushing code to GitHub does not publish to package registries. A rehearsal checks builds and registry state without publishing any versions, tags, website changes or pull requests. It cannot prove that external credentials will work. The owner’s WinGet run validates the existing public MSI on a disposable runner. The owner’s decision to sign or publish Windows files happens when starting the workflow.
 
-## Release checklist using 0.4.0 as an example
+## Release checklist for 0.5.0
+
+Blasto 0.5.0 switches to TypeScript-style syntax. Before publishing, check the [Cargo](../crates/README.md) and [npm](../npm/README.md) guides in the release archives. Run their examples with the packaged compiler and Rust 1.88 or newer. The 0.4.0 compiler cannot run these examples.
 
 1. Use a fresh version for each release. Check that `Cargo.toml` and `Cargo.lock` both match the requested version. Rehearse `all` from the reviewed commit on `main`.
 2. For a staged release, publish `github` first to include Linux, macOS and signed Windows downloads. Verify the four downloads against `SHA256SUMS`. Choosing `windows` alone uses the same tag and leaves out Linux and macOS.
 3. Publish `crates`, `npm`, `docker` and `homebrew` from the same commit. Check each registry independently. The Homebrew change reaches users after the tap PR merges. If GitHub denies the workflow permission to open a PR, check the branch in the job summary. Confirm the reviewed source commit, version and digest, then open the PR manually with only `Formula/blasto.rb` changed.
-4. Run `winget` against the public signed installer. If the first Blasto package is still under review, the workflow links to the open PR and defers submission. Once Microsoft resolves it, review the outcome and rerun only `winget` for `0.4.0`. Confirm which version the catalog lists before announcing availability.
+4. Run `winget` against the public signed installer. If the first Blasto package is still under review, the workflow links to the open PR and defers submission. Once Microsoft resolves it, review the outcome and rerun only `winget` for `0.5.0`. Confirm which version the catalog lists before announcing availability.
 5. Update installation instructions for verified channels and run `website` last. In an `all` run the website can deploy while the packages are still building.
 
 ## Check the Windows installation
 
-While [Microsoft reviews the first WinGet submission](https://github.com/microsoft/winget-pkgs/pull/511276), use the [signed 0.4.0 MSI for Windows x64](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi). Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
+After the GitHub release, verify the signed `Blasto-0.5.0-x64.msi` against the published `SHA256SUMS`. Check the catalog with `winget show --id Blasto333.Blasto --exact --source winget`.
 
-**Only after the catalog lists Blasto**, test installation in PowerShell on a clean Windows x64 machine.
+**Only after the catalog lists 0.5.0**, test installation in PowerShell on a clean Windows x64 machine.
 
 ```powershell
-winget install --id Blasto333.Blasto --exact --source winget
+winget install --id Blasto333.Blasto --exact --source winget --version 0.5.0
 ```
 
 Open a new terminal and compare `blasto --version` with the catalog version.
@@ -76,7 +78,7 @@ The host label identifies the machine **running the compiler**. Use the matching
 
 ## Release review
 
-The [build workflow](../../.github/workflows/build.yml) checks the CLI and a local npm installation on each host. It merges the three staging directories and runs `bundle --complete`. The `downloads` artifact holds native archives and SHA-256 checksums. The `package-candidates` artifact holds the [Homebrew formula](../homebrew/) and [npm tarballs](../npm/). The unscoped standalone npm preview under `standalone/` bundles all three compilers. The alternative split packages are in `npm/`. Choose one format for a release. The unsigned [Windows installer](../windows/) is a separate test artifact.
+The [build workflow](../../.github/workflows/build.yml) checks the CLI and a local npm installation on each host. It merges the three staging directories and runs `bundle --complete`. The `downloads` artifact holds native archives and SHA-256 checksums. The `package-candidates` artifact holds the [Homebrew formula](../homebrew/) and [npm tarballs](../npm/). The unscoped standalone npm package under `standalone/` bundles all three compilers. The alternative split packages are in `npm/`. Choose one format for a release. The unsigned [Windows installer](../windows/) is a separate test artifact.
 
 Only a push of a tag matching `v<version>` from Cargo.toml can create a draft GitHub Release. Manual runs, branches and pull requests only produce CI artifacts. Use Release Blasto for publication. The build workflow never submits WinGet manifests or makes a release public.
 
@@ -97,4 +99,4 @@ For the first release, sign in to crates.io and verify an email address. Use a s
 
 The release workflow builds the crate and performs a publish dry run before authentication. The publishing job checks the package checksum against that verified archive before obtaining a token. Cargo skips the duplicate build only for the matching upload. The public install check runs in a later step without the registry token.
 
-Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.4.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.4.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.
+Alternatively, use `cargo login` on your own machine and run `cargo publish --locked` from the tested source checkout. Choose one route per release. After crates.io accepts 0.5.0, verify the exact version in a clean environment using `cargo install --locked blasto --version '=0.5.0'`, then run `blasto doctor`. Prefer crates.io trusted publishing for later releases.

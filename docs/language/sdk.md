@@ -1,15 +1,17 @@
 # Offline SDK for Linux x64
 
-Want to build and run Blasto without an internet connection? The **source preview SDK** includes the tools and examples for a Linux x64 computer with glibc.
+Want to build and run Blasto without an internet connection? The optional Blasto 0.5.0 SDK includes the tools and examples for a Linux x64 computer with glibc.
 
 ## Get the artifact
 
-Use a kit built from the same revision as these TypeScript-style examples. A package version alone does not identify the syntax. While online, download `blasto-sdk-linux-x64` from a successful [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) run on `main`. Unzip the download. In the folder with `SHA256SUMS`, verify the archive before extracting it.
+Use a kit built from the Blasto 0.5.0 source. The 0.4.0 release uses earlier syntax. While online, look for a successful [Build offline SDK](https://github.com/blasto333/blasto/actions/workflows/sdk.yml) run for 0.5.0 on `main`. If the artifact is available, download and unzip `blasto-sdk-linux-x64`. Otherwise, [build the kit from source](https://github.com/blasto333/blasto/tree/main/packaging/sdk#build-the-kit-from-source).
+
+In the folder with `SHA256SUMS`, verify the archive before extracting it.
 
 ```sh
 sha256sum -c SHA256SUMS
-tar -xJf blasto-sdk-0.4.0-linux-x64.tar.xz
-cd blasto-sdk-0.4.0-linux-x64
+tar -xJf blasto-sdk-0.5.0-linux-x64.tar.xz
+cd blasto-sdk-0.5.0-linux-x64
 ./bin/blasto doctor
 ```
 
@@ -35,7 +37,7 @@ If `./bin/blasto --help` lists `test.each`, run `./bin/blasto test examples/empt
 
 ## Edit a list offline
 
-In the latest development kit after 0.4.0, [try to remove a missing item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.
+[Try to remove a missing item](https://blasto.dev/docs/#keep-the-list-after-a-failed-edit). Then build a small program that adds bread to a list you give it.
 
 ```sh
 ./bin/blasto run examples/remove-item.blasto
@@ -84,7 +86,7 @@ You can also check a saved answer for a missing calculation. The extra case chec
 
 ## Reproduce the bug before asking for a fix
 
-**SDK source preview after 0.4.0.** Use a recent Linux x64 kit. Run `./bin/blasto --help` and look for `--isolate` on the `replay` line. Download the pinned image as shown above.
+Run `./bin/blasto --help` and look for `--isolate` on the `replay` line. Download the pinned image as shown above.
 
 First, ask what went wrong with the cart.
 

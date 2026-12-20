@@ -37,7 +37,7 @@ const chapters = [
   ["connect", "Save a model choice and open a verified draft PR."],
   ["repair", "Write tests and check a saved suggestion offline. Run python3 benchmarks/repairs.py --quick in the latest checkout to catch five shortcuts without a model."],
   ["generation", "Fill a missing expression with a saved reply or a model."],
-  ["migration", "Translate one PHP calculation. In the development checkout, select functions with their helpers, compare a repair in Chromium and keep a working cart open while you edit."],
+  ["migration", "Translate one PHP calculation. In Blasto 0.5.0, select functions with their helpers, compare a repair in Chromium and keep a working cart open while you edit."],
 ];
 
 const description = "Write TypeScript-style Blasto in .blasto files. Blasto checks your code and produces safe Rust for native apps and WebAssembly. It never runs your program as JavaScript.";
@@ -45,7 +45,7 @@ const reference = ["# Blasto language reference", description];
 const index = [
   "# Blasto", "", "> " + description, "",
   readFileSync(join(root, "docs/language/agent-card.md"), "utf8").replaceAll("\r\n", "\n").trim(), "",
-  "Use this checkout’s compiler. Released 0.4.0 packages use earlier syntax. Run `cargo build --release --locked` and use `target/release/blasto`. The first build downloads pinned dependencies and needs C build tools.",
+  "Use Blasto 0.5.0. Check `blasto --version` first. Version 0.4.0 uses incompatible syntax. To build from source, run `cargo build --release --locked` and use `target/release/blasto`.",
   "", "Look up code with `blasto map --find NAME --json`. Without the CLI, open blasto-map.json and verify the source. For a rule across inputs, see examples/empty-cart.blasto and test.each. Choose expected answers yourself. Keep --hidden-tests private.",
   "", "Use html.template for dynamic HTML, as in examples/shops.blasto. Use `JSON.parse(saved)` for typed lists. JSON list errors count items from 1. See examples/first-item.blasto for a guarded read and examples/pantry.blasto for @stdin. After a guarded JSON.parse, `else (const tooBig)` gives true for a size limit and false for bad data. See examples/check-list.blasto.",
   "", "Use suggest-tests to ask for inputs. Keep AI repairs to one calculation. Check code and tests before accepting changes. Use saved replies offline. Only use --configured or --remote with permission to share selected code and incur charges.", "", "## Language reference", ""

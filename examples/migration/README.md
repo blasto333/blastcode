@@ -1,6 +1,6 @@
 # Import and compare PHP functions
 
-Try the [addition example](add.php) with the current Blasto checkout. Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ tools to build Tree-sitter and its PHP grammar. Cargo fetches these dependencies on the first build. Start at the repository root.
+Try the [addition example](add.php) with Blasto 0.5.0. Use Rust 1.88+, Cargo and a native linker. Building Blasto from source also requires local C/C++ tools to build Tree-sitter and its PHP grammar. Cargo fetches these dependencies on the first build. Start at the repository root.
 
 ```sh
 cargo build --locked --release
@@ -11,8 +11,6 @@ Blasto prints checked source with an empty `main`. The import leaves your file a
 
 ## Count seats with two functions
 
-This example needs the **development checkout after 0.4.0**. Look for `--list` next to `import php` in `target/release/blasto --help`.
-
 In [tickets.php](tickets.php), `seats` adds up guests and staff. The `admission` function checks whether everyone fits. Two guests and one staff member get `Welcome` with three seats and `Waitlist` with two.
 
 ```sh
@@ -20,7 +18,7 @@ target/release/blasto import php examples/migration/tickets.php --list
 target/release/blasto import php examples/migration/tickets.php --function admission
 ```
 
-The first command lists both functions as candidates. The second checks and prints both because `admission` calls `seats`. Choose `--function seats` for the count alone. To try both outcomes, use the [two tests in the guide](../../docs/language/migration.md#choose-a-function-in-the-development-checkout).
+The first command lists both functions as candidates. The second checks and prints both because `admission` calls `seats`. Choose `--function seats` for the count alone. To try both outcomes, use the two tests for `admission` in the [import guide](../../docs/language/migration.md).
 
 If the list marks a function `blocked`, read the reason beside its name. You can still select a candidate that doesn't call the blocked function. For scripts, put [`--json` last](../../docs/language/migration.md#import-as-json).
 
@@ -79,7 +77,7 @@ To include the Worker, add `--wrangler /path/to/wrangler` with the path to your 
 
 [Follow the local walkthrough](../../docs/language/migration.md#keep-the-cart-open-while-you-edit). The [Python preview](cart_dev.py) serves a compiled Blasto CGI program on `127.0.0.1`. Start from a working cart. Save your edit and type `reload`. Type `quit` to stop. Use a regular `.blasto` file up to 1 MiB. The preview refuses symbolic links.
 
-The [Linux test](test-cart-dev.py) holds a build open and checks that the original address still works. It tries invalid edits and a save during compilation. It then loads a valid edit followed by the cart from the offline repair exercise. To run it from the project root with Docker and the development build, use this command.
+The [Linux test](test-cart-dev.py) holds a build open and checks that the original address still works. It tries invalid edits and a save during compilation. It then loads a valid edit followed by the cart from the offline repair exercise. To run it from the project root with Docker and the compiler you built above, use this command.
 
 ```sh
 python3 examples/migration/test-cart-dev.py target/release/blasto

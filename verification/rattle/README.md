@@ -67,7 +67,7 @@ The workflow builds the proof tools from [Anthropic’s research preview](https:
 
 ## Run locally on Linux x64
 
-Use a checkout after Blasto 0.4.0 with Rust 1.88, a C compiler, GNU objdump, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks the extraction, proof file and compiled examples. It does not run the prover.
+Use the Blasto 0.5.0 checkout with Rust 1.88, a C compiler, GNU objdump, Python 3 and Node.js 22 or later. Run from the Blasto repository root. The first command group checks the extraction, proof file and compiled examples. It does not run the prover.
 
 ```sh
 rustup target add wasm32-wasip1

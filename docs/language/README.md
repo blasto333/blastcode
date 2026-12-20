@@ -1,8 +1,8 @@
 # Quick start
 
-**TypeScript-style Blasto is a source preview.** You write `.blasto` files with familiar functions, arrays and objects. The compiler checks your code and turns it into safe Rust. Rust builds a native app or WebAssembly. Running a native app needs neither Node.js nor an AI account.
+**Blasto 0.5.0 uses TypeScript-style syntax.** Write `.blasto` files with familiar functions, arrays and objects. The compiler checks your code and turns it into safe Rust. Rust builds a native app or WebAssembly. Running a native app needs neither Node.js nor an AI account.
 
-The compiler accepts one syntax. The published 0.4.0 packages use earlier syntax and cannot run these examples. Use the source build below.
+Check `blasto --version` before you start. Blasto 0.4.0 uses earlier syntax and cannot run these examples. If your package manager only offers 0.4.0, build 0.5.0 from source as shown below.
 
 Buy three tickets at $5 each. Save this program as `main.blasto`. You give it the price and how many tickets you want. It prints the total.
 
@@ -32,11 +32,11 @@ For a server example, [run the live greeting](https://blasto.dev/cloudflare/). A
 
 Want your own web page to show **Two rows** for five guests? The [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser) lets JavaScript call `shop.seating(5)` on the visitor’s device. Follow **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md) to build the two files with `--emit=browser`.
 
-On shared hosting, the latest source also supports [CGI](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
+On shared hosting, you can use [CGI](https://github.com/blasto333/blasto/tree/main/examples/browser/cgi) with `--emit=cgi`. If your hosting plan allows native CGI programs, the web server can run the ticket price calculation for each request without giving you administrator access.
 
 ## Run your first file
 
-Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. From the [repository](https://github.com/blasto333/blasto) root, build the preview. Save your file there too. On Windows, use `target/release/blasto.exe`.
+Install [Rust](https://rustup.rs/) 1.88+, C build tools and a native linker. From the [repository](https://github.com/blasto333/blasto) root, build the 0.5.0 compiler. Save your file there too. On Windows, use `target/release/blasto.exe`.
 
 ```sh
 cargo build --release --locked
@@ -48,7 +48,7 @@ target/release/blasto run main.blasto -- 5 3
 
 `doctor` checks your tools. A successful check prints `{"ok":true}`. The last command prints `15`. The two values after `--` go to `main` in order. Change the quantity to `4` and run it again. You should see `20`. When a guide uses just `blasto`, use this build or put its folder first on your PATH.
 
-To run an older project, see [released packages, including Windows downloads and WinGet](https://github.com/blasto333/blasto#get-blasto). The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
+Check the version listed for each [installation option](https://github.com/blasto333/blasto#get-blasto). The [Linux x64 offline SDK](https://blasto.dev/docs/sdk.md) bundles the tools for its own compiler version.
 
 ## Where can I run it?
 
@@ -62,7 +62,7 @@ A guest list checks whether a group can fit. Four seats fit three guests, so the
 target/release/blasto run examples/gate.blasto -- Alex 4 3
 ```
 
-Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Preview guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md), [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
+Read the [syntax](https://blasto.dev/docs/syntax.md) and [compiler commands](https://blasto.dev/docs/cli.md). Other guides cover [function docs](https://blasto.dev/docs/documentation.md), [local HTTP routes](https://blasto.dev/docs/web.md), [PHP import](https://blasto.dev/docs/migration.md), [tests and replay](https://blasto.dev/docs/repair.md), [local fixes](https://blasto.dev/docs/fix.md), [code generation](https://blasto.dev/docs/generation.md) and [a local Worker](https://blasto.dev/docs/worker.md).
 
 ## Make a short list in HTML
 
@@ -74,7 +74,7 @@ target/release/blasto check examples/shops.blasto
 target/release/blasto run examples/shops.blasto
 ```
 
-Use `html.template` for text in HTML in any `.blasto` file. The development compiler needs no template import or extra flag. Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
+Use `html.template` for text in HTML in any `.blasto` file. You need no template import or extra flag. Look for two list items. The first says `Tea &amp; Cake` in the HTML so the browser shows **Tea & Cake**. Add a third shop to `shops` and run the file again. See **HTML templates** in the [syntax guide](https://blasto.dev/docs/syntax.md).
 
 ## Count a guest list
 
@@ -92,7 +92,7 @@ Run `target/release/blasto examples/totals.blasto`. It shows the price before an
 
 ## Give an item a name and price
 
-With the latest source after 0.4.0, [two menu items](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) form a list of records. Run `target/release/blasto examples/products.blasto` for the total or `target/release/blasto doc examples/products.blasto` to see the fields.
+[Two menu items](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) form a list of records. Run `target/release/blasto examples/products.blasto` for the total or `target/release/blasto doc examples/products.blasto` to see the fields.
 
 ## Check off the milk
 
@@ -108,11 +108,11 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.
 
-- Build from the same revision as these examples. Verify the compiler supports `function main(): void {}` before writing code.
+- Use Blasto 0.5.0 for these examples. Check the version with `blasto --version`.
 - For AI assistance, see [model setup and draft PRs](https://blasto.dev/docs/connect.md), [helper coverage](https://blasto.dev/docs/cli.md) and [test suggestions](https://blasto.dev/docs/fix.md). Check `target/release/blasto --help` for `suggest-tests`. Treat a suggested input as a question. Determine the answer from the requirements.
 - Write one UTF-8 `.blasto` file with one `main`. Use `console.log` in `main`. Give helpers typed inputs and a result type. Use `return` and a semicolon to give back the answer.
-- The source preview includes [fixed and growable lists, counted loops and combined conditions](https://blasto.dev/docs/syntax.md). Run `target/release/blasto check examples/affordable.blasto` to check for direct list loops and `if` blocks. That checkout also has `while`, `break` and `continue`. Use `test --doc` to run [examples in comments](https://blasto.dev/docs/example-tests.md).
-- Check the development CLI for `import php` with `--list` before using [Tree-sitter imports](https://blasto.dev/docs/migration.md) or [JSON, text and HTML](https://blasto.dev/docs/syntax.md). The first source build needs a C compiler and downloads locked dependencies.
+- Blasto supports [fixed and growable lists, counted loops and combined conditions](https://blasto.dev/docs/syntax.md). Run `target/release/blasto check examples/affordable.blasto` to check for direct list loops and `if` blocks. You can also use `while`, `break` and `continue`. Use `test --doc` to run [examples in comments](https://blasto.dev/docs/example-tests.md).
+- Use `import php` with `--list` to [find PHP functions](https://blasto.dev/docs/migration.md). See the syntax guide for [JSON, text and HTML](https://blasto.dev/docs/syntax.md). The first source build needs a C compiler and downloads locked dependencies.
 - Use integers, strings and booleans. Module imports, outbound HTTP and user-defined async functions remain unavailable.
 - Prefer saved replies for offline verification. Use `--remote` or a hosted `--configured` choice only with permission to share the selected code and incur API charges. Keep extra examples local with `--hidden-tests`.
-- Run `blasto check main.blasto --json`, fix the first error and check again. The latest source after 0.4.0 can [suggest an edit](https://blasto.dev/docs/#preview-a-compiler-suggestion) without calling AI. Add `--save-as fixed.blasto` to `check --json --suggest` to [save a checked copy](https://blasto.dev/docs/#save-a-suggested-fix). Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.
+- Run `blasto check main.blasto --json`, fix the first error and check again. Blasto can [suggest an edit](https://blasto.dev/docs/#preview-a-compiler-suggestion) without calling AI. Add `--save-as fixed.blasto` to `check --json --suggest` to [save a checked copy](https://blasto.dev/docs/#save-a-suggested-fix). Run trusted code and compare its output with the expected result. The [complete guide](https://blasto.dev/llms-full.txt) is available in one request.

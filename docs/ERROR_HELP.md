@@ -2,9 +2,9 @@
 
 Run `blasto check main.blasto` to check your file without running the program. Start with the first error, make one change and check again.
 
-The source preview after 0.4.0 adds a short hint and a link when Blasto recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
+Blasto 0.5.0 adds a short hint and a link when it recognizes a specific mistake. It chooses the hint locally. It never opens the link, calls a model or edits your source.
 
-In the development build, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) with `target/release/blasto check main.blasto --json --suggest`. You choose whether to use it.
+[Preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) with `blasto check main.blasto --json --suggest`. You choose whether to use it.
 
 ## File extension
 
@@ -155,7 +155,7 @@ Use one equals sign in `const seats = 4;` and three in `test(3 + 1 === 4);`. Wri
 
 ## Unknown field
 
-In the latest source after 0.4.0, a record can keep a product’s name and price together. If `tea.cost` fails, find `interface Product` in the file and check its field names. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
+A product can keep its name and price together in one object. If `tea.cost` fails, find `interface Product` in the file and check its field names. The [menu](https://github.com/blasto333/blasto/blob/main/examples/products.blasto) calls this field `price`, so write `tea.price`.
 
 ## Unknown name
 
