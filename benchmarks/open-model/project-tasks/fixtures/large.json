@@ -103,5 +103,5 @@
   ],
   "read_output": "Platform 2 to 5\nHigher numbers\nAllow 9 min\nSpare 1 min",
   "before": "gaps * 2",
-  "after": "if gaps == 0 { 0 } else { 3 + 2 * gaps }"
+  "after": "gaps === 0 ? 0 : 3 + 2 * gaps"
 }

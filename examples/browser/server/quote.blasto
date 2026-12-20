@@ -1,16 +1,16 @@
 /// Tickets cost $5 each. Groups of four or more pay $4 each.
-@GET "/quote" (quantity <= 8) -> dollars
-fn quote(quantity: u8) -> u32 !pure {
-    let price = if quantity >= 4 { 4 } else { 5 };
-    u32(quantity) * price
+@GET("/quote", "dollars", quantity <= 8)
+function quote(quantity: u8): u32 {
+    const price = quantity >= 4 ? 4 : 5;
+    return u32(quantity) * price;
 }
 
-test quote(1) == 5
-test quote(3) == 15
-test quote(4) == 16
-test quote(5) == 20
-test quote(8) == 32
+test(quote(1) === 5);
+test(quote(3) === 15);
+test(quote(4) === 16);
+test(quote(5) === 20);
+test(quote(8) === 32);
 
-fn main() {
-    print(quote(5))
+function main(): void {
+    console.log(quote(5));
 }

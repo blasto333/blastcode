@@ -46,9 +46,9 @@ def test(root):
     repo.mkdir(mode=0o700)
     (repo / ".git").mkdir(mode=0o700)  # Empty fixture, never accessed by real Git.
     (repo / "src").mkdir()
-    (repo / "src/room.blasto").write_text("fn main() {}")
+    (repo / "src/room.blasto").write_text("function main(): void {}")
     extra = root / "room.tests"
-    extra.write_text("test seats(4, 3) == 1\n")
+    extra.write_text("test(seats(4, 3) === 1);\n")
     for name, stub in [("blasto", CLI), ("git", GIT)]:
         tool = root / name
         tool.write_text("#!" + sys.executable + "\n" + stub)

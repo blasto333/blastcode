@@ -1,5 +1,5 @@
 {
-  "checksum": "c038e6de3b571bfc",
+  "checksum": "760010425aea52a4",
   "files": 4,
   "generated_by": "blasto map --save",
   "matches": [
@@ -21,7 +21,7 @@
           14
         ]
       },
-      "signature": "fn file_stem(title: str) -> str !pure"
+      "signature": "function file_stem(title: string): string"
     },
     {
       "file": "archive.blasto",
@@ -41,7 +41,7 @@
           14
         ]
       },
-      "signature": "fn audio_file(title: str, preview: bool) -> str !pure"
+      "signature": "function audio_file(title: string, preview: boolean): string"
     },
     {
       "file": "archive.blasto",
@@ -56,7 +56,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(title: str, preview: bool)"
+      "signature": "function main(title: string, preview: boolean): void"
     },
     {
       "file": "main.blasto",
@@ -77,7 +77,7 @@
           12
         ]
       },
-      "signature": "fn has_title(title: str) -> bool !pure"
+      "signature": "function has_title(title: string): boolean"
     },
     {
       "file": "main.blasto",
@@ -98,7 +98,7 @@
           12
         ]
       },
-      "signature": "fn ready(title: str, transcript: bool, approved: bool) -> bool !pure"
+      "signature": "function ready(title: string, transcript: boolean, approved: boolean): boolean"
     },
     {
       "file": "main.blasto",
@@ -113,7 +113,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(title: str, transcript: bool, approved: bool)"
+      "signature": "function main(title: string, transcript: boolean, approved: boolean): void"
     },
     {
       "file": "sponsors.blasto",
@@ -134,7 +134,7 @@
           13
         ]
       },
-      "signature": "fn remaining(promised: u32, aired: u32) -> u32 !pure"
+      "signature": "function remaining(promised: u32, aired: u32): u32"
     },
     {
       "file": "sponsors.blasto",
@@ -154,7 +154,7 @@
           13
         ]
       },
-      "signature": "fn campaign_status(promised: u32, aired: u32) -> str !pure"
+      "signature": "function campaign_status(promised: u32, aired: u32): string"
     },
     {
       "file": "sponsors.blasto",
@@ -170,7 +170,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(sponsor: str, promised: u32, aired: u32)"
+      "signature": "function main(sponsor: string, promised: u32, aired: u32): void"
     },
     {
       "file": "timing.blasto",
@@ -191,7 +191,7 @@
           13
         ]
       },
-      "signature": "fn silence(parts: u32, pause: u32) -> u32 !pure"
+      "signature": "function silence(parts: u32, pause: u32): u32"
     },
     {
       "file": "timing.blasto",
@@ -211,7 +211,7 @@
           13
         ]
       },
-      "signature": "fn running_time(parts: u32, seconds: u32, pause: u32) -> u32 !pure"
+      "signature": "function running_time(parts: u32, seconds: u32, pause: u32): u32"
     },
     {
       "file": "timing.blasto",
@@ -227,11 +227,11 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(parts: u32, seconds: u32, pause: u32)"
+      "signature": "function main(parts: u32, seconds: u32, pause: u32): void"
     }
   ],
   "ok": true,
-  "revision": "1fb4733a12a08528",
+  "revision": "4db877acf2354886",
   "schema": "blasto.map.v1",
   "skipped": []
 }

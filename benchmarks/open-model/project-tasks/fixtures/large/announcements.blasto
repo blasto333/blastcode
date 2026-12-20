@@ -1,32 +1,32 @@
 /// Accept either a short route code or its full color.
-fn line_name(route: str) -> str !pure {
-    let code = text.upper(text.trim(route));
-    let mut line = "";
-    if code == "G" || code == "GREEN" {
+function line_name(route: string): string {
+    const code = route.trim().toUpperCase();
+    let line = "";
+    if (code === "G" || code === "GREEN") {
         line = "Green";
-    } else if code == "R" || code == "RED" {
+    } else if (code === "R" || code === "RED") {
         line = "Red";
-    } else if code == "B" || code == "BLUE" {
+    } else if (code === "B" || code === "BLUE") {
         line = "Blue";
     }
-    line
+    return line;
 }
 
-test line_name(" b ") == "Blue"
-test line_name("Green") == "Green"
-test line_name("X") == ""
+test(line_name(" b ") === "Blue");
+test(line_name("Green") === "Green");
+test(line_name("X") === "");
 
-fn main(route: str, destination: str, express: bool) {
-    let line = line_name(route);
-    let stop = text.trim(destination);
-    if line == "" || stop == "" {
-        print("Check the route and destination")
+function main(route: string, destination: string, express: boolean): void {
+    const line = line_name(route);
+    const stop = destination.trim();
+    if (line === "" || stop === "") {
+        console.log("Check the route and destination");
     } else {
-        print(line, " line to ", stop);
-        if express {
-            print("Express service")
+        console.log(`${line} line to ${stop}`);
+        if (express) {
+            console.log("Express service");
         } else {
-            print("Stops at every station")
+            console.log("Stops at every station");
         }
     }
 }

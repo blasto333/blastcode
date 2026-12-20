@@ -1,5 +1,7 @@
 # Six local models on three projects
 
+Historical study using the earlier syntax. See [current project tasks](../../README.md).
+
 These tables use one attempt per model and task in each mode. See [the setup and limits](../../README.md#six-model-results). The last tables show a separate trial with the right file supplied. CPU contention and prompt caching affected timing. Avoid ranking speeds.
 
 ## Project comparisons

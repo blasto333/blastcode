@@ -1,18 +1,18 @@
-fn has_title(title: str) -> bool !pure {
-    text.trim(title) != ""
+function has_title(title: string): boolean {
+    return title.trim() !== "";
 }
 
-fn ready(title: str, transcript: bool, approved: bool) -> bool !pure {
-    has_title(title) && transcript && approved
+function ready(title: string, transcript: boolean, approved: boolean): boolean {
+    return has_title(title) && transcript && approved;
 }
 
-test has_title("  ") == false
-test ready("The River", true, true) == true
-test ready("The River", false, true) == false
-test ready("The River", true, false) == false
+test(has_title("  ") === false);
+test(ready("The River", true, true) === true);
+test(ready("The River", false, true) === false);
+test(ready("The River", true, false) === false);
 
-fn main(title: str, transcript: bool, approved: bool) {
-    let publish = ready(title, transcript, approved);
-    print("Podcast release");
-    print(if publish { "Ready" } else { "Hold" })
+function main(title: string, transcript: boolean, approved: boolean): void {
+    const publish = ready(title, transcript, approved);
+    console.log("Podcast release");
+    console.log(publish ? "Ready" : "Hold");
 }

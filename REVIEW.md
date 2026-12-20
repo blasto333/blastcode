@@ -2,19 +2,56 @@
 
 **[Blasto 0.4.0](README.md#get-blasto)** is available through GitHub downloads, npm, crates.io, the project Homebrew tap and Docker Hub. Microsoft reviews WinGet separately.
 
+## TypeScript-style Blasto is the only source language
+
+Write a `.blasto` file with familiar TypeScript-style functions, objects, arrays and methods. The compiler is written in Rust. It checks the source, emits safe Rust and uses the Rust compiler to build native code or WebAssembly. No JavaScript is generated from the program for execution. Host tools still use JavaScript for browser integration, model connections and running WASI tests.
+
+This source preview breaks compatibility with 0.4.0. [Build from this checkout](README.md#install-from-source) and [try the ticket example](docs/language/). The version label is unchanged. No packages or website have been published as part of this migration.
+
+### Design and review
+
+- [PR #117](https://github.com/blasto333/blasto/pull/117) showed the value of familiar syntax and methods. Its experiment used a TypeScript parser and a second frontend. This branch implements its useful patterns inside the existing Rust recursive descent parser. There is one checked compilation path, with no syntax flag or fallback.
+- [Syntax and tests](verification/syntax/) cover typed declarations, interfaces, object literals, typed arrays, conditionals, early returns, counted loops, iteration, checked indexing, text and exact output. Integer types remain precise, including `u64` and `i64`. Overflow stops execution. Integers and strings never implicitly convert to one another.
+- This is a deliberately bounded language. Use explicit function signatures, flat objects and array callbacks that return one expression. String indexing counts Unicode scalar values. Reading a missing element stops the program unless the code handles the missing value. [See examples and limits](docs/language/syntax.md).
+- The [agent guides](src/agent/) and diagnostics use the same grammar as the compiler. A model can return a whole function for a supported repair. The tool checks the requested identity, revision and scope, then tests the permitted expression on a copy. Tests can miss a mistake. Keep sensitive edits and deployment under human control.
+- Review caught two more cases. A call like `menu.push(3)` can reach a namespace helper before a local array named `menu` comes into scope. A guarded split can now start from trimmed text, an array item or an object field. The native and WASI tests check both cases.
+
+### What we measured
+
+- The exact `total(5, 3)` example printed `15` on Linux and WASI. We ran the reference examples, command tests, generated HTML, local HTTP routes, browser and Worker demos, PHP parity, replay and simulated repair checks. The npm smoke test also rejects earlier source syntax.
+- [Training](benchmarks/open-model/training-v2/) stays separate from [evaluation](benchmarks/open-model/evaluation/). We tested 516 training programs with 1,322 inputs and 600 reference programs with 1,931 inputs per target. Fixing a counted loop required using the initial ticket count throughout. Rechecking against the original outputs caught the difference. We preserved the earlier study records for offline audits.
+- In a [new paired study](benchmarks/open-model/typescript/) with three local model families and two sizes each, both languages got 11 of 48 reading questions right. Blasto passed 30 of 48 static writing checks initially and 37 on replay after two text changes. The same 13 programs passed behavior tests both times. TypeScript passed 47 static checks and 46 full signatures. We never executed TypeScript answers. One of 11 successful Blasto repairs failed an extra boundary check. Keep the frozen result separate from the 10 that survived the added checks.
+- On the earlier PR #117 data, the Rust frontend checked three extra writing responses and matched the previous 11 working programs out of 192. The extra three had the wrong signatures. The new questions became development data once we studied the answers. Assess the next guide or compiler change on fresh questions before claiming a gain.
+
+In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
+
+### Review checks
+
+[PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
+
+The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
+
+### Can an assistant find the right file and fix it?
+
+[Three project recipes](benchmarks/open-model/project-tasks/) use 1, 4 and 12 files. The current projects and build references use TypeScript-style Blasto, the current four-example guide and regenerated maps. A repair must keep the signature and supply one return expression. The scorer preserves the original function header, tests and surrounding source. Schema 2 keeps new collections separate from the earlier study.
+
+Owner-only workflows collect and score separately. Use `direct` to skip lookup. The report distinguishes mentioning a filename from selecting it. Weekly checks replay trusted references without a model. The fixed suite has 50 build and 47 repair cases. Each seed adds eight cases to each of six tasks. Reuse the seed for a fair comparison. Docker execution in Actions needs confirmation after merge. The [quiet decision review](BRAINSTORM.md#quiet-checks-for-decisions-a-test-might-miss) remains an idea.
+
+All 17 original programs, three read outputs, three build references and three intended fixes passed the isolated controls on Linux and WASI. Each original bug failed an independent case. Seed 0 covered 97 build and repair cases and seed 42 covered 145. Saved and live map listings matched. The 59 project tests, 35 compact tests, three workflow lint checks and 55 documented programs passed. The updated guide rendered at phone and desktop widths. We made no model calls for this port. New model results are still needed.
+
+### Earlier development notes
+
+The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
+
 ## Six local models and a manual benchmark
 
 The [frozen study](benchmarks/open-model/compact/) saved 304 responses, including a paired reading LoRA run. Eight new questions and eight writing requests are a small sample. Naming inputs with shorter instructions improved exact reading from 3 to 5 of 48 attempts. Four examples tied the public guide at 6 of 48 complete programs. Both compiler edits built but missed the zero-lap case. We repeated the isolated replay and matched all 152 observations byte for byte. The [16 earlier studies](benchmarks/open-model/compact/SYNTAX.md) have separate baselines.
 
 The [manual workflows](benchmarks/open-model/compact/ACTIONS.md) separate model requests from execution. A fresh owner dispatch must select paid providers explicitly. Review answers and suggested copies by digest. Local checks covered a live Qwen request pair, the scoring path in a network-disabled Docker container and offline mock responses from GPT, Claude and Gemini. The hosted services and GitHub-hosted dispatch still need a live check. Keep provider keys in the protected environment only.
 
-## Can an assistant find the right file and fix it?
+## Earlier project benchmark results
 
-[Three project recipes](benchmarks/open-model/project-tasks/) use 1, 4 and 12 files. The first local Qwen 1.5B trial found 7 of 9 files for reading but got no exact outputs, even with simpler instructions. It located 4 of 9 files for repair and returned no usable edits. Its weather program failed compilation. The [saved answers](benchmarks/open-model/project-tasks/evidence/) preserve failures and a separate accidental repeat. Reusing the same three tasks across modes and sharing CPU time limits interpretation. These projects are evaluation data.
-
-The [six-model project baseline](benchmarks/open-model/project-tasks/#six-model-results) records 126 attempts and a separate 18 with the right file supplied. No attempt passed end to end. The models selected the right file 13/54 times for reading and 15/54 for repair. One of 15 complete build submissions compiled and missed the wind rule. Three more replies were unfinished. The Actions report now separates a filename mentioned in prose from a successful selection. Use `direct` to skip lookup. The 56 offline project tests include rebuilding the report without running model answers. The mobile and desktop guide checks and all 52 documented examples passed.
-
-Offline checks covered 17 original programs, three build references, three predicted outputs and the three intended fixes on native Linux and WASI. Each bug fails at least one independent case. The build and repair suites include 48 additional inputs. Both map modes produced identical indexes. Owner-only workflows collect and score separately. Weekly checks replay trusted references without a model. The fixed suite has 50 build and 47 repair cases. Each seed adds eight cases to each of six tasks. Seed 42 passed all 145 cases on both targets. Reuse the seed for a fair comparison. Docker execution in Actions needs confirmation after merge. The [quiet decision review](BRAINSTORM.md#quiet-checks-for-decisions-a-test-might-miss) remains an idea.
+With the earlier syntax, the first local Qwen 1.5B trial found 7 of 9 files for reading but got no exact outputs, even with simpler instructions. It located 4 of 9 files for repair and returned no usable edits. Its weather program failed compilation. The [saved answers](benchmarks/open-model/project-tasks/evidence/) preserve failures and a separate accidental repeat. The [six-model trial](benchmarks/open-model/project-tasks/#six-model-results) records 126 attempts and a separate 18 with the right file supplied. No attempt passed end to end. The models selected the right file 13/54 times for reading and 15/54 for repair. One of 15 complete build submissions compiled and missed the wind rule. Three more replies were unfinished. Repeated tasks and shared CPU time limit interpretation. The offline audit uses frozen inputs to check the original requests and rebuild the report without executing model replies. Keep the projects and results out of training.
 
 ## Find a function across Blasto files
 

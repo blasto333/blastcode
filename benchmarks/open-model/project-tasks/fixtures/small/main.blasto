@@ -1,13 +1,13 @@
-fn intermission(minutes: u32) -> str !pure {
-    if minutes > 90 { "With a break" } else { "No break" }
+function intermission(minutes: u32): string {
+    return minutes > 90 ? "With a break" : "No break";
 }
 
-test intermission(60) == "No break"
-test intermission(105) == "With a break"
+test(intermission(60) === "No break");
+test(intermission(105) === "With a break");
 
-fn main(title: str, minutes: u32) {
-    let name = text.trim(title);
-    let message = intermission(minutes);
-    print(name, " (", minutes, " min)");
-    print(message)
+function main(title: string, minutes: u32): void {
+    const name = title.trim();
+    const message = intermission(minutes);
+    console.log(`${name} (${minutes} min)`);
+    console.log(message);
 }

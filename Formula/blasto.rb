@@ -14,7 +14,7 @@ class Blasto < Formula
   end
 
   test do
-    (testpath/"hello.blasto").write('fn main() { print("Hello, Blasto!") }')
-    assert_equal "Hello, Blasto!", shell_output("#{bin}/blasto run hello.blasto").strip
+    system "#{bin}/blasto", "new", "hello"
+    assert_equal "Hello, Blasto!", shell_output("#{bin}/blasto run hello/src/main.blasto").strip
   end
 end

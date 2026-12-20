@@ -1,13 +1,15 @@
-//! Parser and safe Rust emitter for the initial Blasto subset.
+//! Recursive-descent parser and safe Rust emitter for TypeScript-style Blasto.
 //! Only identifiers and unsigned decimal digits are copied from the input.
-//! Helper functions cannot call main or print. Rust checks names and types.
+//! Only void functions may print or call other void functions. Rust checks value types.
 
 mod edits;
 pub(crate) use edits::{suggest_edits, Edit};
+mod expressions;
 mod growable;
 mod guards;
 mod loops;
 mod records;
+mod statements;
 mod test_ranges;
 
 use crate::error_help::Hint;
@@ -81,6 +83,7 @@ pub struct Translation {
     pub rust: String,
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
+    pub(crate) source_lines: Vec<String>,
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
@@ -182,33 +185,58 @@ pub(crate) fn literal_call(call: &str, name: &str, proposed: bool) -> Option<Str
             Mode::Program
         },
     );
+    // Normalize harmless spelling differences in the user's source before
+    // checking whether a proposed or hidden input adds any new coverage.
+    // Keep the model reply grammar narrower than the source grammar.
+    let mut outer = 0;
+    while !proposed && parser.take("(") {
+        outer += 1;
+    }
     parser.expect(name).ok()?;
     parser.expect("(").ok()?;
     let mut args = Vec::new();
     loop {
-        let literal = if parser.rest.starts_with('"') {
-            parser.string().ok()?
-        } else if parser.take("true") {
-            "true".to_owned()
-        } else if parser.take("false") {
-            "false".to_owned()
-        } else {
-            let negative = parser.take("-");
-            let value = parser
-                .consume_while(|c| c.is_ascii_digit())
-                .parse::<u64>()
-                .ok()?;
-            if negative && value != 0 {
-                format!("-{value}")
+        let mut parens = 0;
+        while !proposed && parser.take("(") {
+            parens += 1;
+        }
+        let literal =
+            if parser.rest.starts_with(['"', '\'']) || !proposed && parser.rest.starts_with('`') {
+                // string() accepts plain backticks, never interpolation.
+                parser.string().ok()?
+            } else if parser.take("true") {
+                "true".to_owned()
+            } else if parser.take("false") {
+                "false".to_owned()
             } else {
-                value.to_string()
-            }
-        };
+                let negative = parser.take("-");
+                while negative && !proposed && parser.take("(") {
+                    parens += 1;
+                }
+                let value = parser
+                    .consume_while(|c| c.is_ascii_digit())
+                    .parse::<u64>()
+                    .ok()?;
+                if negative && value != 0 {
+                    format!("-{value}")
+                } else {
+                    value.to_string()
+                }
+            };
+        for _ in 0..parens {
+            parser.expect(")").ok()?;
+        }
         args.push(literal);
         if parser.take(")") {
             break;
         }
         parser.expect(",").ok()?;
+        if !proposed && parser.take(")") {
+            break;
+        }
+    }
+    for _ in 0..outer {
+        parser.expect(")").ok()?;
     }
     parser
         .rest
@@ -306,7 +334,7 @@ fn generate_with_text(
     let mut remaining = test_ranges::CASE_BUDGET;
     while !parser.rest.is_empty() {
         let line = parser.line();
-        if parser.at_word("record") {
+        if parser.at_word("interface") {
             parser.record(&mut output, doc_tests)?;
         } else if parser.take("test") {
             if parser.starts_test_range() {
@@ -319,16 +347,18 @@ fn generate_with_text(
                 )?;
                 continue;
             }
+            parser.expect("(")?;
             let start = parser.offset();
-            // At test scope the only bare == separates the actual and expected
-            // expressions. Inside parentheses, calls and branches it compares.
+            // The first top-level === separates the two sides. The expected
+            // value can be any expression, including a ternary or a comparison.
             let got = parser.logical(0, false)?;
             let expr = source[start..parser.token_end].to_owned();
-            parser.expect("==")?;
+            parser.expect("===")?;
             let expected_start = parser.offset();
-            let want = parser.logical(0, false)?;
+            let want = parser.expression(0)?;
             let expected = source[expected_start..parser.token_end].to_owned();
-            parser.take(";");
+            parser.expect(")")?;
+            parser.expect(";")?;
             if doc_tests {
                 continue;
             }
@@ -370,11 +400,47 @@ fn generate_with_text(
         }
     }
     if !parser.saw_main {
-        return parser.error_with_hint("missing entry point: fn main() { ... }", Hint::Main);
+        return parser.error_with_hint(
+            "missing entry point: function main(): void { ... }",
+            Hint::Main,
+        );
+    }
+    // Calls are checked after discovery to cover forward declarations. This
+    // applies to every value-returning helper and to test expressions.
+    for (callee, offset) in &parser.helper_refs {
+        if parser.void_helpers.contains(callee.as_str()) {
+            parser.rest = &source[*offset..];
+            return parser.error(format!(
+                "call `{callee}(...)` as a standalone statement in a void function"
+            ));
+        }
+    }
+    for (name, offset) in parser.helper_refs.iter().chain(&parser.void_calls) {
+        if parser.declared.contains(name.as_str()) {
+            continue;
+        }
+        let tip = match name.as_str() {
+            "print" => "use console.log(value)",
+            "len" => "use items.length",
+            "json.encode" => "use JSON.stringify(value)",
+            "json.decode" => "use const items: string[] = JSON.parse(text);",
+            _ if name.starts_with("text.") => "call a method on the string, such as name.trim()",
+            _ if name.starts_with("math.") => "use Math, as in Math.min(x, y)",
+            _ if output.records.iter().any(|r| r.name == *name) => {
+                "give each field a value in an object literal, as in { price: 4 }"
+            }
+            _ => continue,
+        };
+        parser.rest = &source[*offset..];
+        return parser.error(format!("unknown function `{name}`. {tip}"));
     }
     // Records and library calls that build text need owned strings throughout
     // the file. Reuse that second pass to check forward record references.
-    if !owned && (parser.needs_text || !output.records.is_empty()) {
+    if !owned
+        && (parser.needs_text
+            || parser.has_addition && parser.has_strings
+            || !output.records.is_empty())
+    {
         return generate_with_text(
             source,
             mode,
@@ -422,10 +488,6 @@ fn generate_with_text(
     {
         for line in include_str!("lists.rs.template").lines() {
             output.emit(1, line);
-        }
-        // Keep a user-defined len (including forward calls) working as before.
-        if !output.functions.iter().any(|f| f.name == "len") {
-            output.emit(1, "fn f_len<T>(items: &[T]) -> u32 { items.len() as u32 }");
         }
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
@@ -500,11 +562,12 @@ fn generate_with_text(
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }
+    output.source_lines = source.lines().map(String::from).collect();
     Ok(output)
 }
 
 fn doc_directive(comment: &str) -> Option<&str> {
-    comment.trim_start().strip_prefix("/// test ")
+    comment.trim().strip_prefix("/// test(")?.strip_suffix(");")
 }
 
 // Parse each directive in isolation. Only the ordinary emitter's translation
@@ -520,14 +583,14 @@ fn doc_example(
     }
     let mut parser = Parser::new(text, Mode::Program);
     parser.owned = owned;
-    let got = parser.atom(0).ok()?;
+    let got = parser.primary(0).ok()?;
     let expr = &text[..parser.token_end];
     if !crate::generation::direct_call(expr, name) {
         return None;
     }
-    parser.expect("==").ok()?;
+    parser.expect("===").ok()?;
     let expected = parser.rest;
-    let want = parser.atom(0).ok()?;
+    let want = parser.primary(0).ok()?;
     if !parser.rest.is_empty() || crate::generation::after_literal(expected) != Some("") {
         return None;
     }
@@ -561,12 +624,21 @@ pub(crate) fn integer_fits(value: &str, ty: &str) -> bool {
 
 pub(crate) const INTEGERS: &[&str] = &["u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64"];
 
+fn public_type(ty: &str) -> &str {
+    match ty {
+        "str" => "string",
+        "bool" => "boolean",
+        _ => ty,
+    }
+}
+
 fn scalar_type(ty: &str) -> bool {
-    matches!(ty, "str" | "bool") || INTEGERS.contains(&ty)
+    matches!(ty, "str" | "bool" | "string" | "boolean") || INTEGERS.contains(&ty)
 }
 
 fn rust_type(ty: &str, owned: bool) -> std::borrow::Cow<'_, str> {
     match ty {
+        "void" => "()".into(),
         "str" if owned => "String".into(),
         "str" => "&'s str".into(),
         _ if scalar_type(ty) => ty.into(),
@@ -585,9 +657,9 @@ struct Parameter<'a> {
 impl Parameter<'_> {
     fn label(&self) -> String {
         if self.list {
-            format!("[{}]", self.ty)
+            format!("{}[]", public_type(self.ty))
         } else {
-            self.ty.to_owned()
+            public_type(self.ty).to_owned()
         }
     }
 
@@ -639,7 +711,25 @@ fn ident_start(c: char) -> bool {
 fn keyword(name: &str) -> bool {
     matches!(
         name,
-        "fn" | "let" | "print" | "main" | "str" | "bool" | "true" | "false" | "if" | "else"
+        "function"
+            | "interface"
+            | "const"
+            | "let"
+            | "main"
+            | "void"
+            | "true"
+            | "false"
+            | "if"
+            | "else"
+            | "return"
+            | "while"
+            | "for"
+            | "break"
+            | "continue"
+            | "undefined"
+            | "null"
+            | "this"
+            | "console"
     )
 }
 
@@ -666,10 +756,19 @@ struct Parser<'a> {
     record_inputs: Option<&'a RecordInputs>,
     owned: bool,
     needs_text: bool,
+    has_addition: bool,
+    has_strings: bool,
     saw_main: bool,
     collect_edits: bool,
     edits: Vec<Edit>,
     calls: Vec<String>,
+    helper_refs: Vec<(String, usize)>,
+    void_calls: Vec<(String, usize)>,
+    void_helpers: std::collections::HashSet<&'a str>,
+    declared: std::collections::HashSet<&'a str>,
+    // Dotted calls can mean either a namespace or an operation on a local.
+    // Each block restores this stack after its body, including early returns.
+    bindings: Vec<&'a str>,
 }
 
 impl<'a> Parser<'a> {
@@ -708,10 +807,17 @@ impl<'a> Parser<'a> {
             record_inputs: None,
             owned: false,
             needs_text: false,
+            has_addition: false,
+            has_strings: false,
             saw_main: false,
             collect_edits: false,
             edits: Vec::new(),
             calls: Vec::new(),
+            helper_refs: Vec::new(),
+            void_calls: Vec::new(),
+            void_helpers: Default::default(),
+            declared: Default::default(),
+            bindings: Vec::new(),
         };
         parser.skip();
         parser
@@ -775,7 +881,16 @@ impl<'a> Parser<'a> {
 
     fn next_statement(&self) -> bool {
         [
-            "let", "print", "fail", "if", "for", "while", "break", "continue",
+            "const",
+            "let",
+            "return",
+            "console.log",
+            "fail",
+            "if",
+            "for",
+            "while",
+            "break",
+            "continue",
         ]
         .iter()
         .any(|word| self.at_word(word))
@@ -794,7 +909,7 @@ impl<'a> Parser<'a> {
                 {
                     Hint::Semicolon
                 }
-                "==" if self.rest.starts_with('=') && !self.rest.starts_with("=>") => {
+                "===" if self.rest.starts_with('=') && !self.rest.starts_with("=>") => {
                     Hint::TestEquality
                 }
                 _ => Hint::None,
@@ -846,8 +961,14 @@ impl<'a> Parser<'a> {
     fn ty(&mut self, allow_record: bool) -> Parsed<&'a str> {
         let start = self.rest;
         let name = self.ident()?;
-        if scalar_type(name) {
-            return Ok(name);
+        match name {
+            "string" => {
+                self.has_strings = true;
+                return Ok("str");
+            }
+            "boolean" => return Ok("bool"),
+            _ if INTEGERS.contains(&name) => return Ok(name),
+            _ => {}
         }
         if allow_record && name.as_bytes()[0].is_ascii_uppercase() {
             // Force a second pass even if a type is mentioned but never declared.
@@ -856,10 +977,16 @@ impl<'a> Parser<'a> {
                 return Ok(name);
             }
             self.rest = start;
-            return self.error(format!("unknown record `{name}`"));
+            return self.error(format!("unknown interface `{name}`"));
         }
         self.rest = start;
-        self.error(format!("unsupported type `{name}`"))
+        let tip = match name {
+            "str" => "use string",
+            "bool" => "use boolean",
+            "number" => "choose an integer type such as u32 or i64",
+            _ => "use string, boolean, an integer type or an interface",
+        };
+        self.error(format!("unsupported type `{name}`. {tip}"))
     }
 
     fn doc_lines(&self, start: usize, line: usize) -> Vec<&'a str> {
@@ -885,6 +1012,7 @@ impl<'a> Parser<'a> {
 
     fn get_route(&mut self) -> Parsed<Route> {
         self.expect("@GET")?;
+        self.expect("(")?;
         let Some((path, rest)) = self.rest.strip_prefix('"').and_then(|s| s.split_once('"')) else {
             return self.error("expected a quoted route path");
         };
@@ -894,7 +1022,12 @@ impl<'a> Parser<'a> {
         self.rest = rest;
         self.skip();
         let mut route = Route::new(path);
-        if self.take("(") {
+        if self.take(",") {
+            self.expect("\"")?;
+            route.field = self.ident()?.to_owned();
+            self.expect("\"")?;
+        }
+        if self.take(",") {
             let name = self.name()?;
             self.expect("<=")?;
             let digits = self.consume_while(|c| c.is_ascii_digit());
@@ -902,11 +1035,8 @@ impl<'a> Parser<'a> {
                 return self.error("expected an unsigned upper bound");
             };
             route.bound = Some((name.to_owned(), limit));
-            self.expect(")")?;
         }
-        if self.take("->") {
-            route.field = self.ident()?.to_owned();
-        }
+        self.expect(")")?;
         Ok(route)
     }
 
@@ -944,7 +1074,7 @@ impl<'a> Parser<'a> {
         };
         let line = self.line();
         let start = self.offset();
-        self.expect("fn")?;
+        self.expect("function")?;
         let main = self.take("main");
         let name = if main {
             if self.saw_main {
@@ -968,8 +1098,11 @@ impl<'a> Parser<'a> {
                 first
             }
         };
+        if !self.declared.insert(name) {
+            return self.error(format!("duplicate function `{name}`"));
+        }
         if self.record_types.iter().any(|record| record.name == name) {
-            return self.error(format!("`{name}` already names a record"));
+            return self.error(format!("`{name}` already names an interface"));
         }
         self.expect("(")?;
         let internal = !main && route.is_none();
@@ -981,31 +1114,28 @@ impl<'a> Parser<'a> {
                 let param_line = self.line();
                 let from_stdin = self.at_word("@stdin") && self.take("@stdin");
                 if from_stdin && (!main || route.is_some() || stdin.is_some()) {
-                    return self.error("use @stdin once on a str parameter of main");
+                    return self.error("use @stdin once on a string parameter of main");
                 }
                 let param = self.name()?;
                 if !names.insert(param) {
                     return self.error("duplicate parameter name");
                 }
                 self.expect(":")?;
-                let list = self.take("[");
-                if list && !internal {
-                    return self.error(
-                        "only a !pure helper can take a list. Use a single value for main or @GET",
-                    );
-                }
-                if list && self.rest.starts_with('[') {
-                    return self.error("choose one list of integers, bool, str or records");
-                }
                 let ty = self.ty(internal)?;
+                let list = self.take("[");
                 if list {
+                    if !internal {
+                        return self.error(
+                            "only a helper can take an array. Use a single value for main or @GET",
+                        );
+                    }
                     self.expect("]")?;
                     self.needs_text |= ty == "str";
                     output.has_list_params = true;
                 }
                 if from_stdin {
                     if ty != "str" {
-                        return self.error("@stdin reads text. Use @stdin saved: str");
+                        return self.error("@stdin reads text. Use @stdin saved: string");
                     }
                     stdin = Some((param, param_line));
                     output.reads_stdin = true;
@@ -1026,9 +1156,17 @@ impl<'a> Parser<'a> {
                     break;
                 }
                 self.expect(",")?;
+                if self.take(")") {
+                    break;
+                }
             }
         }
+        self.expect(":")?;
+        let void = self.take("void");
         let (result, pure) = if main {
+            if !void {
+                return self.error("main must return void. Use function main(): void { ... }");
+            }
             if matches!(self.mode, Mode::Tests { .. } | Mode::Server | Mode::Browser) {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
@@ -1049,8 +1187,9 @@ impl<'a> Parser<'a> {
                     } else {
                         format!(".and_then(|s| s.parse::<{ty}>().ok())")
                     };
+                    let label = public_type(ty);
                     output.emit(origin, &format!(
-                        r#"    let v_{param} = blasto_args.next().and_then(|s| s.into_string().ok()){parse}.unwrap_or_else(|| {{ eprintln!("expected argument {param}: {ty}"); std::process::exit(2) }});"#
+                        r#"    let v_{param} = blasto_args.next().and_then(|s| s.into_string().ok()){parse}.unwrap_or_else(|| {{ eprintln!("expected argument {param}: {label}"); std::process::exit(2) }});"#
                     ));
                     if ty == "str" && !self.owned {
                         output.emit(origin, &format!("    let v_{param} = v_{param}.as_str();"));
@@ -1070,21 +1209,23 @@ impl<'a> Parser<'a> {
             }
             (None, false)
         } else {
-            self.expect("->")?;
+            let ty = if void {
+                self.void_helpers.insert(name);
+                "void"
+            } else {
+                self.ty(internal)?
+            };
             if self.rest.starts_with('[') {
-                return self.error("a helper can take a list as input but cannot return a list");
+                return self
+                    .error("a helper can take an array as input but cannot return an array");
             }
-            let ty = self.ty(internal)?;
-            let pure = self.take("!");
-            if pure {
-                self.expect("pure")?;
-            } else if params.iter().any(|p| p.list) {
-                return self.error("mark a helper that takes a list with `!pure`");
-            } else if !scalar_type(ty) || params.iter().any(Parameter::record) {
-                return self.error("mark a helper that takes or returns a record with `!pure`");
-            }
+            let pure = !void;
             // Edit recovery also needs forward helper names before counting calls.
-            if !self.owned && (self.collect_edits || params.iter().any(Parameter::record)) {
+            if !self.owned
+                && (self.collect_edits
+                    || name.contains('.')
+                    || params.iter().any(Parameter::record))
+            {
                 self.discovered_inputs.insert(
                     name.to_owned(),
                     params.iter().map(Parameter::record).collect(),
@@ -1118,7 +1259,7 @@ impl<'a> Parser<'a> {
         };
         if let Some(route) = &mut route {
             if !pure {
-                return self.error("@GET requires a helper marked !pure");
+                return self.error("@GET needs a function that returns a value");
             }
             if let Err(message) = route.finish(name, result.expect("pure helper"), line) {
                 return self.error(message);
@@ -1128,32 +1269,45 @@ impl<'a> Parser<'a> {
         let signature = &self.source[start..self.token_end];
         let body_start = self.offset();
         self.expect("{")?;
-        self.statements(output, main, 0, 0)?;
+        self.bindings.extend(params.iter().map(|param| param.name));
+        let returned = self.function_statements(output, result.unwrap_or("void"), &names)?;
         if result.is_some() {
-            let result_start = self.offset();
+            let mut body = self.offset()..self.offset();
             let line = self.line();
-            self.numeric_only = replacement == Some(name);
-            let value = if self.collect_edits
-                && internal
-                && !name.contains('.')
-                && self.suggest_final_result(start)
-            {
-                // Recovery output is discarded. Only the rechecked copy can compile.
-                String::new()
-            } else {
-                self.expression(0)?
-            };
-            self.numeric_only = false;
+            let rust_line = output.lines.len() + 1;
+            if !void && !returned {
+                if self.collect_edits
+                    && internal
+                    && !name.contains('.')
+                    && !self.at_word("return")
+                    && self.suggest_final_result(start)
+                {
+                    // Never emit recovered source. Only a checked copy may run.
+                } else {
+                    self.expect("return")?;
+                    let result_start = self.offset();
+                    self.numeric_only = replacement == Some(name);
+                    let value = if !self.numeric_only && self.take("{") {
+                        self.object_literal(0, result)?
+                    } else {
+                        self.expression(0)?
+                    };
+                    self.numeric_only = false;
+                    body = result_start..self.token_end;
+                    self.expect(";")?;
+                    output.emit(line, &format!("    {value}"));
+                }
+            }
             output.functions.push(Function {
                 name: name.to_owned(),
                 signature: signature.to_owned(),
-                body: result_start..self.token_end,
-                rust_line: output.lines.len() + 1,
+                body,
+                rust_line,
                 line,
                 pure,
             });
-            output.emit(line, &format!("    {value}"));
         }
+        self.bindings.clear();
         output.emit(self.line(), "}");
         self.expect("}")?;
         if let Some((description, doc_examples)) = documentation {
@@ -1175,19 +1329,13 @@ impl<'a> Parser<'a> {
                 })
                 .collect::<Vec<_>>()
                 .join(", ");
-            let mut signature = format!("fn {name}({doc_args})");
-            if let Some(ty) = result {
-                signature.push_str(" -> ");
-                signature.push_str(ty);
-            }
-            if pure {
-                signature.push_str(" !pure");
-            }
+            let ty = public_type(result.unwrap_or("void"));
+            let signature = format!("function {name}({doc_args}): {ty}");
             output.declarations.push(Declaration {
                 name: name.to_owned(),
                 signature,
                 parameter_types: params.iter().map(Parameter::label).collect(),
-                result_type: result.map(str::to_owned),
+                result_type: result.map(|ty| public_type(ty).to_owned()),
                 line,
                 body: body_start..self.token_end,
                 description,
@@ -1199,614 +1347,6 @@ impl<'a> Parser<'a> {
         }
         Ok(())
     }
-
-    // Keep existing helpers and variables named fail. Only this statement in
-    // main can end a command. A literal avoids printing a damaged input.
-    fn failure_statement(&mut self, output: &mut Translation, indent: &str) -> Parsed<bool> {
-        let mut probe = self.look_ahead();
-        if !probe.take("fail") || !probe.rest.starts_with('(') {
-            return Ok(false);
-        }
-        let line = self.line();
-        self.expect("fail")?;
-        self.expect("(")?;
-        if !self.rest.starts_with('"') {
-            return self.error("use a fixed message such as `fail(\"Check the list.\");`");
-        }
-        let message = self.string_value()?;
-        if message.trim().is_empty() || !safe_line(&message) {
-            return self.error("give fail one line of readable text");
-        }
-        self.expect(")")?;
-        self.take(";");
-        self.handles_failure = true;
-        output.emit(
-            line,
-            &format!(r#"{indent}eprintln!("{{}}", {message:?}); std::process::exit(1);"#),
-        );
-        Ok(true)
-    }
-
-    fn statements(
-        &mut self,
-        output: &mut Translation,
-        main: bool,
-        depth: usize,
-        loop_depth: usize,
-    ) -> Parsed<()> {
-        let indent = "    ".repeat(depth + 1);
-        loop {
-            let line = self.line();
-            if self.take("let") {
-                // Contextual keywords keep existing names like "let mut = 1" valid.
-                let mut var = self.name()?;
-                let mutable = var == "mut" && self.rest.starts_with(ident_start);
-                if mutable {
-                    var = self.name()?;
-                    output.has_mutation = true;
-                }
-                let annotation = if self.take(":") {
-                    if mutable && self.rest.starts_with('[') {
-                        let list = self.growable_list()?;
-                        output.emit(line, &format!("{indent}let mut v_{var} = {list};"));
-                        continue;
-                    }
-                    let ty = self.ty(false)?;
-                    // A local string can borrow a main argument. Only signatures
-                    // need an explicit lifetime shared by inputs and results.
-                    if ty == "str" && !self.owned {
-                        ": &str".to_owned()
-                    } else {
-                        format!(": {}", rust_type(ty, self.owned))
-                    }
-                } else {
-                    String::new()
-                };
-                self.expect("=")?;
-                let value = self.expression(0)?;
-                if !(self.collect_edits && self.suggest_binding_separator(main)) {
-                    self.expect(";")?;
-                }
-                let (modifier, value) = if mutable {
-                    ("mut ", format!("blasto_mutable({value})"))
-                } else {
-                    ("", value)
-                };
-                output.emit(
-                    line,
-                    &format!("{indent}let {modifier}v_{var}{annotation} = {value};"),
-                );
-            } else if main && self.at_word("fail") && self.failure_statement(output, &indent)? {
-                break;
-            } else if main && self.take("print") {
-                self.expect("(")?;
-                // Only compiler-generated placeholders enter the format string.
-                // Rust evaluates the arguments in order before writing the line.
-                let mut parts = vec![self.expression(0)?];
-                while self.take(",") {
-                    if parts.len() == 64 {
-                        return self.error("print accepts at most 64 values");
-                    }
-                    parts.push(self.expression(0)?);
-                }
-                self.expect(")")?;
-                let format = "{}".repeat(parts.len());
-                let values = parts.join(", ");
-                output.emit(line, &format!("{indent}println!(\"{format}\", {values});"));
-                if !self.take(";") {
-                    if self.collect_edits && self.suggest_print_separator() {
-                        continue;
-                    }
-                    if self.next_statement() {
-                        return self.error_with_hint("expected `}`", Hint::Semicolon);
-                    }
-                    break;
-                }
-            } else if self.at_word("if") {
-                if !self.if_statement(output, main, depth, loop_depth)? {
-                    break;
-                }
-            } else if self.rest.starts_with(ident_start) {
-                if self.list_update(output, &indent, !main && depth == 0)?
-                    || self.loop_statement(output, main, depth, loop_depth)?
-                {
-                    continue;
-                }
-                // A helper's result can begin with a name too. Consume only
-                // assignment heads. In particular, preserve ==.
-                let saved = (self.rest, self.token_end);
-                let head = self.ident()?;
-                if self.rest.starts_with("+=") || self.rest.starts_with("-=") {
-                    if self.collect_edits && self.suggest_assignment(head) {
-                        continue;
-                    }
-                    return self.error_with_hint(
-                        "write the full assignment instead of `+=` or `-=`",
-                        Hint::Assignment,
-                    );
-                }
-                if self.is_field_assignment() {
-                    return self.error("record fields are read-only");
-                }
-                if !keyword(head)
-                    && conversion(head).is_none()
-                    && !self.rest.starts_with("==")
-                    && self.take("=")
-                {
-                    output.has_mutation = true;
-                    let value = self.expression(0)?;
-                    self.expect(";")?;
-                    output.emit(line, &format!("{indent}v_{head} = {value};"));
-                } else {
-                    (self.rest, self.token_end) = saved;
-                    break;
-                }
-            } else {
-                break;
-            }
-        }
-        Ok(())
-    }
-
-    // A helper can finish with an if expression, even as the first operand
-    // of a longer calculation. A statement block can never parse as a single
-    // value in each arm. Leave the cursor untouched for a final expression.
-    fn if_statement(
-        &mut self,
-        output: &mut Translation,
-        main: bool,
-        mut depth: usize,
-        loop_depth: usize,
-    ) -> Parsed<bool> {
-        let mut value_error = if !main && depth == 0 {
-            let mut value = self.look_ahead();
-            let Err(error) = value.primary(0) else {
-                return Ok(false);
-            };
-            Some((value.rest, error))
-        } else {
-            None
-        };
-        let mut prefix = "";
-        let mut needs_else = None;
-        loop {
-            let line = self.line();
-            let conditional = self.take("if");
-            let header = if conditional {
-                if depth >= MAX_BLOCK_DEPTH {
-                    return self.error("control flow may nest at most 32 levels");
-                }
-                let condition = if self.starts_guarded_update() {
-                    output.has_mutation = true;
-                    needs_else = Some("if try");
-                    self.guarded_update()?
-                } else {
-                    if self.at_word("let") {
-                        needs_else = Some("if let");
-                    }
-                    self.condition(0)?
-                };
-                format!("{prefix}if {condition}")
-            } else {
-                "else".to_owned()
-            };
-            self.expect("{")?;
-            let indent = "    ".repeat(depth + 1);
-            output.emit(line, &format!("{indent}{header} {{"));
-            self.statements(output, main, depth + 1, loop_depth)?;
-            // If a value stopped the first block, keep the more specific
-            // expression diagnostic, e.g. a missing else after a valid value.
-            if let Some((rest, error)) = value_error.take() {
-                if !self.rest.starts_with('}') && rest.len() <= self.rest.len() {
-                    self.rest = rest;
-                    return self.error_with_hint(error.message, error.hint);
-                }
-            }
-            output.emit(self.line(), &format!("{indent}}}"));
-            self.expect("}")?;
-            if !conditional || !self.take("else") {
-                if let (true, Some(guard)) = (conditional, needs_else) {
-                    return self.error(format!(
-                        "add a final `else` block to handle an unsuccessful `{guard}`"
-                    ));
-                }
-                return Ok(true);
-            }
-            // Each else if adds a nested branch in the generated program.
-            if self.at_word("if") {
-                depth += 1;
-            }
-            prefix = "else ";
-        }
-    }
-
-    fn expression(&mut self, depth: usize) -> Parsed<String> {
-        self.logical(depth, true)
-    }
-
-    fn logical(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
-        if depth == 0 {
-            self.terms = 0;
-        }
-        if self.mode == Mode::Replacement {
-            return self.arithmetic(depth);
-        }
-        // Emit Rust's short-circuit operators directly. Both languages group
-        // && before ||. Every operand respects the same outer test separator.
-        let mut result = self.comparison(depth, allow_equality)?;
-        loop {
-            let op = if self.take("&&") {
-                " && "
-            } else if self.take("||") {
-                " || "
-            } else if self.rest.starts_with(['&', '|']) {
-                return self.error("use `&&` for boolean AND or `||` for boolean OR");
-            } else {
-                return Ok(result);
-            };
-            result.push_str(op);
-            result.push_str(&self.comparison(depth, allow_equality)?);
-        }
-    }
-
-    fn comparison(&mut self, depth: usize, allow_equality: bool) -> Parsed<String> {
-        let left = self.arithmetic(depth)?;
-        // Match <= and >= before their one-character prefixes. Comparisons
-        // bind less tightly than arithmetic and cannot be chained.
-        for op in ["==", "!=", "<=", ">=", "<", ">"] {
-            if (allow_equality || op != "==") && self.take(op) {
-                let right = self.arithmetic(depth)?;
-                return Ok(format!("({left} {op} {right})"));
-            }
-        }
-        Ok(left)
-    }
-
-    // Rust gives these arithmetic operators the same precedence rules as Blasto.
-    fn arithmetic(&mut self, depth: usize) -> Parsed<String> {
-        let start = self.offset();
-        let mut result = self.atom(depth)?;
-        let mut parts = Vec::new();
-        let mut join = self.collect_edits && self.rest.starts_with('+');
-        if join {
-            parts.push(start..self.token_end);
-        }
-        while let Some(op @ ('+' | '-' | '*' | '/' | '%')) = self.rest.chars().next() {
-            let previous = self.token_end;
-            self.rest = &self.rest[1..];
-            self.skip();
-            result.push(' ');
-            result.push(op);
-            result.push(' ');
-            let next = self.offset();
-            result.push_str(&self.atom(depth)?);
-            if join {
-                // Keep precise token spans. A comment between operands must
-                // never disappear into a proposed rewrite.
-                join = op == '+' && parts.len() < 64 && self.source[previous..next].trim() == "+";
-                parts.push(next..self.token_end);
-            }
-        }
-        if join {
-            self.suggest_join(&parts);
-        }
-        Ok(result)
-    }
-
-    fn list(&mut self, depth: usize) -> Parsed<String> {
-        if self.rest.starts_with(']') {
-            return self.error("a list needs at least one item");
-        }
-        // Bound the storage for literals even across many let bindings. List
-        // values borrow fixed arrays, so copying a name only copies a reference.
-        let mut values = Vec::new();
-        loop {
-            if values.len() == 64 {
-                return self.error("a list supports at most 64 items");
-            }
-            if self.list_items == 1024 {
-                return self.error("a program supports at most 1024 list items");
-            }
-            self.list_items += 1;
-            values.push(self.expression(depth + 1)?);
-            if self.take("]") {
-                break;
-            }
-            self.expect(",")?;
-        }
-        Ok(format!("&blasto_list([{}])", values.join(", ")))
-    }
-
-    fn atom(&mut self, depth: usize) -> Parsed<String> {
-        // Bound both parser recursion and the depth of a left-associative Rust expression.
-        self.terms += 1;
-        if depth > 64 || self.terms > 256 {
-            return self.error("expression too complex; split it into let bindings");
-        }
-        let value = self.primary(depth)?;
-        if self.mode != Mode::Replacement && self.rest.starts_with(".trim()") {
-            return self.error_with_hint("unexpected `.trim()` after a value", Hint::Trim);
-        }
-        if self.mode != Mode::Replacement && self.take("[") {
-            self.list_ops = true;
-            let index = self.expression(depth + 1)?;
-            self.expect("]")?;
-            return Ok(format!("blasto_at({value}, {index})"));
-        }
-        Ok(value)
-    }
-
-    // Determine the value type before a list reader coerces a fixed-size
-    // array reference to a slice. Both strict and guarded reads use this path.
-    fn variable(&self, name: &str) -> String {
-        if self.owned {
-            format!("v_{name}.blasto_read()")
-        } else {
-            format!("v_{name}")
-        }
-    }
-
-    fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
-        self.expect("(")?;
-        let mut value = self.expression(argument_depth)?;
-        self.expect(")")?;
-        // A lone decimal literal would otherwise default to i32, even inside
-        // parentheses or a negation. Leave arithmetic and typed inputs alone.
-        let prefix = value.trim_end_matches(')');
-        let digits = prefix.trim_start_matches(['(', '-', ' ']);
-        if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
-            value.insert_str(prefix.len(), "i128");
-        }
-        if self.numeric_only {
-            return Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"));
-        }
-        self.conversions = true;
-        Ok(format!("BlastoInteger::<{ty}>::blasto_integer({value})"))
-    }
-
-    fn primary(&mut self, depth: usize) -> Parsed<String> {
-        if self.mode != Mode::Replacement && self.take("[") {
-            return self.list(depth);
-        }
-        if self.take("(") {
-            let inner = self.expression(depth + 1)?;
-            self.expect(")")?;
-            return Ok(format!("({inner})"));
-        }
-        if self.take("-") {
-            return Ok(format!("- {}", self.atom(depth + 1)?));
-        }
-        if self.mode != Mode::Replacement && self.take("!") {
-            // A bare Rust ! would also accept integers as a bitwise complement.
-            return Ok(format!(
-                "<bool as std::ops::Not>::not({})",
-                self.atom(depth + 1)?
-            ));
-        }
-        if self.mode != Mode::Replacement && self.take("if") {
-            if self.starts_guarded_update() {
-                return self.error("write `if try` as a separate statement before using the list");
-            }
-            let condition = self.condition(depth + 1)?;
-            self.expect("{")?;
-            let yes = self.expression(depth + 1)?;
-            self.expect("}")?;
-            self.expect("else")?;
-            self.expect("{")?;
-            let no = self.expression(depth + 1)?;
-            self.expect("}")?;
-            return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
-        }
-        if self.rest.starts_with('"') {
-            let literal = self.string()?;
-            return Ok(if self.owned {
-                format!("String::from({literal})")
-            } else {
-                literal
-            });
-        }
-        if self.rest.starts_with(|c: char| c.is_ascii_digit()) {
-            return Ok(self.consume_while(|c| c.is_ascii_digit()).to_owned());
-        }
-        if self.rest.starts_with('?') {
-            if self
-                .rest
-                .strip_prefix("?body")
-                .is_some_and(|s| !s.starts_with(ident_char))
-            {
-                return self.error_with_hint("unresolved expression hole", Hint::Body);
-            }
-            return self.error("unresolved expression hole");
-        }
-        if self.rest.is_empty()
-            || self
-                .rest
-                .starts_with([')', '}', '{', ';', ',', '&', '|', '='])
-        {
-            return self.error("expected an expression");
-        }
-        let start = self.rest;
-        let name = self.ident()?;
-        if let Some(ty) = conversion(name) {
-            let converted = self.integer_conversion(ty, depth + 1)?;
-            return Ok(format!(
-                "{converted}.expect(\"invalid decimal or integer out of range for {ty}\")"
-            ));
-        }
-        if self.mode != Mode::Replacement && matches!(name, "true" | "false") {
-            return Ok(name.to_owned());
-        }
-        if keyword(name) {
-            self.rest = start;
-            return self.error(format!("`{name}` cannot be used in an expression"));
-        }
-        // A single dot selects a field or, with parentheses, a function.
-        // The double dot still belongs to a range such as a..b.
-        let (name, builtin) = if self.rest.starts_with('.') && !self.rest.starts_with("..") {
-            let (full, entry) = if crate::builtins::is_namespace(name) && self.is_dotted_call() {
-                self.expect(".")?;
-                let method = self.ident()?;
-                let qualified = format!("{name}.{method}");
-                if qualified == "text.split" {
-                    self.rest = start;
-                    return self.error("give the parts a list type, as in `let mut parts: [str] = text.split(value, separator);`");
-                }
-                if qualified == "json.decode" {
-                    self.rest = start;
-                    return self.error(
-                        "give the list a type, as in `let mut cart: [Item] = json.decode(saved);`",
-                    );
-                }
-                let Some(entry) = crate::builtins::find(&qualified) else {
-                    self.rest = start;
-                    return self.error(format!("unknown library function `{qualified}`"));
-                };
-                self.builtins = true;
-                self.encodes_json |= entry.name == "json.encode";
-                self.needs_text |= name != "math";
-                (entry.name, Some(entry))
-            } else {
-                let full = self.qualified_helper(name)?;
-                if !self.rest.starts_with('(') {
-                    if self.mode == Mode::Replacement {
-                        return self.error("record fields are not allowed in a replacement");
-                    }
-                    let field = &full[name.len() + 1..];
-                    return Ok(format!("Clone::clone(&v_{name}.field_{field})"));
-                }
-                (full, None)
-            };
-            self.expect("(")?;
-            (full, entry)
-        } else if self.take("(") {
-            (name, None)
-        } else {
-            return Ok(self.variable(name));
-        };
-        if self.mode == Mode::Replacement {
-            self.rest = start;
-            return self.error("only integer conversions can be called in a replacement");
-        }
-        if builtin.is_none() && !name.contains('.') && name.as_bytes()[0].is_ascii_uppercase() {
-            if self.has_named_fields() {
-                return self.record_value(name, depth);
-            }
-            if self.record_types.iter().any(|record| record.name == name) {
-                return self.error(format!("give each field of `{name}` a name and a value"));
-            }
-        }
-        if builtin.is_some_and(|entry| entry.name == "html.template") {
-            let literal = self.rest;
-            if !literal.starts_with('"') {
-                return self.error("html.template requires one string literal");
-            }
-            let value = self.string_value()?;
-            self.expect(")")?;
-            let template = match crate::template::compile(&value) {
-                Ok(template) => template,
-                Err(message) => {
-                    self.rest = literal;
-                    return self.error(format!("html.template: {message}"));
-                }
-            };
-            self.template_loops |= template.loops;
-            return Ok(template.rust);
-        }
-        if self.collect_edits
-            && builtin.is_none()
-            && self.rest.starts_with('\'')
-            && self.suggest_char_replace(name, self.source.len() - start.len())
-        {
-            // Recovery output is discarded. Only the rechecked source copy may compile.
-            return Ok(String::new());
-        }
-        self.list_ops |= builtin.is_none() && name == "len";
-        if self.mode == Mode::Documentation && builtin.is_none() {
-            self.calls.push(name.to_owned());
-        }
-        let record_inputs = self.record_inputs.and_then(|all| all.get(name));
-        let mut args = Vec::new();
-        if !self.take(")") {
-            loop {
-                let borrow = record_inputs.and_then(|inputs| inputs.get(args.len())) == Some(&true);
-                args.push(if borrow {
-                    self.record_argument(depth + 1)?
-                } else {
-                    self.expression(depth + 1)?
-                });
-                if self.take(")") {
-                    break;
-                }
-                self.expect(",")?;
-            }
-        }
-        if self.collect_edits && builtin.is_none() && name.contains('.') {
-            self.suggest_call(name, self.source.len() - start.len());
-        }
-        if let Some(entry) = builtin {
-            if entry.inputs.len() != args.len() {
-                self.rest = start;
-                return self.error(format!(
-                    "{} expects {} arguments",
-                    entry.name,
-                    entry.inputs.len()
-                ));
-            }
-            return Ok(format!(
-                "blasto_{}({})",
-                entry.name.replace('.', "_"),
-                args.join(", ")
-            ));
-        }
-        Ok(format!("{}({})", rust_helper(name), args.join(", ")))
-    }
-
-    fn string(&mut self) -> Parsed<String> {
-        // One escaped Rust literal keeps source line mappings intact.
-        Ok(format!("{:?}", self.string_value()?))
-    }
-
-    fn string_value(&mut self) -> Parsed<String> {
-        if self.mode != Mode::Replacement {
-            if let Some(after) = self.rest.strip_prefix("\"\"\"") {
-                let Some((body, rest)) = after.split_once("\"\"\"") else {
-                    return self.error("unterminated block string");
-                };
-                self.rest = rest;
-                self.skip();
-                return Ok(body.replace("\r\n", "\n"));
-            }
-        }
-        self.rest = &self.rest[1..];
-        let mut value = String::new();
-        while let Some(ch) = self.rest.chars().next() {
-            match ch {
-                '"' => {
-                    self.rest = &self.rest[1..];
-                    self.skip();
-                    return Ok(value);
-                }
-                '\\' => {
-                    let escape = match self.rest.as_bytes().get(1) {
-                        Some(b'n') => '\n',
-                        Some(b'r') => '\r',
-                        Some(b't') => '\t',
-                        Some(b'"') => '"',
-                        Some(b'\\') => '\\',
-                        _ => return self.error("unsupported string escape"),
-                    };
-                    value.push(escape);
-                    self.rest = &self.rest[2..];
-                }
-                '\n' | '\r' => return self.error("unterminated string"),
-                c => {
-                    value.push(c);
-                    self.rest = &self.rest[c.len_utf8()..];
-                }
-            }
-        }
-        self.error("unterminated string")
-    }
 }
 
 #[cfg(test)]
@@ -1815,7 +1355,7 @@ mod tests {
 
     #[test]
     fn only_a_cli_entry_point_can_read_standard_input() {
-        let source = "fn main(@stdin text: str) { print(text) }";
+        let source = "function main(@stdin text: string): void { console.log(text); }";
         let cli = translate(source).unwrap();
         assert!(cli.rust.contains("std::io::stdin()"));
         assert!(crate::replay::require_expression_scope(&cli).is_err());
@@ -1830,7 +1370,8 @@ mod tests {
             assert!(!code.rust.contains("blasto_read_stdin"));
             assert!(crate::replay::require_expression_scope(&code).is_err());
         }
-        let ordinary = translate("fn main(text: str) { print(text) }").unwrap();
+        let ordinary =
+            translate("function main(text: string): void { console.log(text); }").unwrap();
         assert!(!ordinary.reads_stdin);
         assert!(!ordinary.rust.contains("blasto_read_stdin"));
     }
@@ -1840,19 +1381,20 @@ mod tests {
         let code = translate(include_str!("../examples/shops.blasto")).unwrap();
         assert!(code.has_loops && code.owned_text);
         assert!(validate_replacement(r#"html.template("{{ value }}")"#).is_err());
-        let plain = translate(r#"fn main() { print("{% for x in y %}") }"#).unwrap();
+        let plain =
+            translate(r#"function main(): void { console.log("{% for x in y %}"); }"#).unwrap();
         assert!(!plain.has_loops && !plain.owned_text);
     }
 
     #[test]
     fn loops_are_statements_and_keep_the_final_expression_separate() {
         let source = concat!(
-            "fn sum(n:u32) -> u32 !pure {\n",
-            "    let mut s = 0;\n",
-            "    for i in 0..n {\n",
+            "function sum(n:u32): u32 {\n",
+            "    let s = 0;\n",
+            "    for (let i = 0; i < n; i++) {\n",
             "        s = s + i;\n",
             "    }\n",
-            "    s // answer\n}\nfn main() {}",
+            "    return s; // answer\n}\nfunction main(): void {}",
         );
         let code = translate(source).unwrap();
         let helper = &code.functions[0];
@@ -1863,9 +1405,9 @@ mod tests {
         assert_eq!(&code.lines[2..9], [1, 2, 3, 4, 5, 6, 7]);
         assert_eq!(code.lines.len(), code.rust.lines().count());
         for edit in [
-            "for i in 0..1 {}",
-            "for i in 0..=1 {}",
-            "let mut s = 0; s",
+            "for (let i = 0; i < 1; i++) {}",
+            "for (let i = 0; i <= 1; i++) {}",
+            "let s = 0; s",
             "s = 1",
             "s; s = 1; s",
         ] {
@@ -1875,59 +1417,57 @@ mod tests {
 
     #[test]
     fn branch_statements_keep_the_final_expression_and_calls_separate() {
-        let source = r#"fn count(ready:bool) -> u32 {
-    let mut total = 0;
-    if open(ready) {
-        if ready { total = first(); }
-    } else if later() {
-        let extra = second();
+        let source = r#"function count(ready:boolean): u32 {
+    let total = 0;
+    if (open(ready)) {
+        if (ready) { total = first(); }
+    } else if (later()) {
+        const extra = second();
         total = extra;
     } else {}
-    if ready { total } else { last() } + 1
+    return (ready ? total : last()) + 1;
 }
-fn main() { if true { print(count(true)) } }"#;
+function main(): void { if (true) { console.log(count(true)); } }"#;
         let program = translate_docs(source).unwrap();
         let helper = &program.functions[0];
         assert!(program.has_mutation && !program.has_loops);
         assert_eq!(program.lines.len(), program.rust.lines().count());
         assert_eq!(program.lines[helper.rust_line - 1], 9);
-        assert_eq!(
-            &source[helper.body.clone()],
-            "if ready { total } else { last() } + 1"
-        );
+        assert_eq!(&source[helper.body.clone()], "(ready ? total : last()) + 1");
         assert_eq!(
             program.declarations[0].calls,
             ["open", "first", "later", "second", "last"]
         );
-        assert!(validate_replacement("if true { total = 1; }").is_err());
+        assert!(validate_replacement("if (true) { total = 1; }").is_err());
     }
 
     #[test]
-    fn if_statements_require_blocks_and_limit_nested_or_chained_conditions() {
+    fn if_statements_require_conditions_and_limit_nested_or_chained_conditions() {
         for bad in [
-            "if true print(1)",
-            "if true {} else print(2)",
-            "if true { 1 } else { 2 }",
-            "if true {} else {} else {}",
-            "if true { print(1) print(2) }",
-            "if true {};",
+            "if true console.log(1);",
+            "if (true) {} else else console.log(2);",
+            "(true ? 1 : 2)",
+            "if (true) {} else {} else {}",
+            "if (true) { console.log(1) console.log(2); }",
+            "if (true) {};",
         ] {
             assert!(
-                translate(&format!("fn main() {{ {bad} }}")).is_err(),
+                translate(&format!("function main(): void {{ {bad} }}")).is_err(),
                 "{bad}"
             );
         }
         for levels in [32, 33] {
             for body in [
-                format!("{}{}", "if true {".repeat(levels), "}".repeat(levels)),
+                format!("{}{}", "if (true) {".repeat(levels), "}".repeat(levels)),
                 format!(
-                    "{}if true {{}} else {{}}",
-                    "if false {} else ".repeat(levels - 1)
+                    "{}if (true) {{}} else {{}}",
+                    "if (false) {} else ".repeat(levels - 1)
                 ),
             ] {
-                let source = format!("fn main() {{ {body} }}");
+                let source = format!("function main(): void {{ {body} }}");
                 assert_eq!(translate(&source).is_ok(), levels == 32, "{body}");
-                let helper = format!("fn f()->u8 {{ {body} 1 }} fn main() {{}}");
+                let helper =
+                    format!("function f(): u8 {{ {body} return 1; }} function main(): void {{}}");
                 if levels == 32 {
                     translate(&helper).unwrap();
                 } else {
@@ -1943,20 +1483,20 @@ fn main() { if true { print(count(true)) } }"#;
     #[test]
     fn malformed_helper_branches_report_the_failed_value_or_statement() {
         for (body, line, message) in [
-            ("if true { 1 }", 3, "expected `else`"),
+            ("if (true) { return 1; }", 3, "expected `return`"),
             (
-                "if true { 1 } else { ?body }",
+                "return (true ? 1 : ?body);",
                 2,
                 "unresolved expression hole",
             ),
-            ("if true { let n = 1 } 0", 2, "expected `;`"),
+            ("if (true) { const n = 1 } 0", 2, "expected `;`"),
             (
-                "if true { break; } 0",
+                "if (true) { break; } 0",
                 2,
                 "break is only allowed inside a loop",
             ),
         ] {
-            let source = format!("fn value() -> u8 {{\n{body}\n}} fn main() {{}}");
+            let source = format!("function value(): u8 {{\n{body}\n}} function main(): void {{}}");
             let error = translate(&source).unwrap_err();
             assert_eq!(error.message, message, "{body}");
             assert_eq!(error.line, line, "{body}");
@@ -1966,26 +1506,27 @@ fn main() { if true { print(count(true)) } }"#;
     #[test]
     fn reject_malformed_or_excessively_nested_loops() {
         for body in [
-            "for i in 0.. {}",
-            "for i in ..5 {}",
-            "for i in 1..= {}",
-            "for i in ..=3 {}",
-            "for i in 1.. =3 {}",
-            "for i in 1..=2..3 {}",
-            "for i in 1..2..3 {}",
-            "for i in 1..2 { i }",
-            "for i in 1..2 { print(i) }",
-            "for i in 1..2 { let n=2 }",
-            "let mut n = 1; n = 2",
-            "let mut n = 1; n += 2;",
+            "for (let i = 0; i < ; i++) {}",
+            "for (let i = ; i < 5; i++) {}",
+            "for (let i = 1; i <= ; i++) {}",
+            "for (let i = ; i <= 3; i++) {}",
+            "for (let i = 1; i <  =3; i++) {}",
+            "for (let i = 1; i <= 2..3; i++) {}",
+            "for (let i = 1; i < 2..3; i++) {}",
+            "for (let i = 1; i < 2; i++) { i }",
+            "for (let i = 1; i < 2; i++) { console.log(i); }",
+            "for (let i = 1; i < 2; i++) { const n=2 }",
+            "let n = 1; n = 2",
+            "let n = 1; n += ;",
         ] {
-            let source = format!("fn f()->u32 {{ {body} 1 }} fn main(){{}}");
+            let source =
+                format!("function f(): u32 {{ {body} return 1; }} function main(): void{{}}");
             assert!(translate(&source).is_err(), "{body}");
         }
         for levels in [16, 17] {
             let source = format!(
-                "fn main(){{{}{}}}",
-                "for i in 0..1 {".repeat(levels),
+                "function main(): void{{{}{}}}",
+                "for (let i = 0; i < 1; i++) {".repeat(levels),
                 "}".repeat(levels)
             );
             assert_eq!(translate(&source).is_ok(), levels == 16);
@@ -1993,8 +1534,8 @@ fn main() { if true { print(count(true)) } }"#;
     }
 
     #[test]
-    fn loop_words_are_contextual_and_ordinary_programs_have_no_budget() {
-        let source = "fn for(in:u32)->bool { let mut = 2; in == mut } fn main(){print(for(2))}";
+    fn loop_word_prefixes_and_ordinary_programs_have_no_budget() {
+        let source = "function format(input:u32): boolean { const mutable = 2; return input === mutable; } function main(): void{console.log(format(2));}";
         let code = translate(source).unwrap();
         assert!(!code.has_loops && !code.has_mutation);
         assert!(!code.rust.contains("BLASTO_REMAINING"));
@@ -2002,7 +1543,7 @@ fn main() { if true { print(count(true)) } }"#;
 
     #[test]
     fn coverage_instruments_only_requested_test_builds() {
-        let source = "fn f()->u8 {1} test f() == 1 fn main() { print(f()) }";
+        let source = "function f(): u8 {return 1;} test(f() === 1); function main(): void { console.log(f()); }";
         for ordinary in [
             translate(source),
             translate_tests(source),
@@ -2018,7 +1559,7 @@ fn main() { if true { print(count(true)) } }"#;
     #[test]
     fn lines_cover_multiline_and_multiple_statements() {
         let program = translate(
-            "// test\r\nfn area(a:u64,b:u64)->u64 !pure {\n  a * b\n}\n\nfn main() {\n  let n = area(2,\n    3); print(n)\n}"
+            "// test\r\nfunction area(a:u64,b:u64): u64 {\n  return a * b;\n}\n\nfunction main(): void {\n  const n = area(2,\n    3); console.log(n);\n}"
         ).unwrap();
         assert_eq!(program.lines, [1, 1, 2, 3, 4, 6, 7, 8, 9]);
         assert_eq!(program.lines.len(), program.rust.lines().count());
@@ -2027,8 +1568,10 @@ fn main() { if true { print(count(true)) } }"#;
 
     #[test]
     fn strings_stay_literal_and_do_not_break_line_mapping() {
-        let program =
-            translate(r#"fn main(){ print("{}\n\"); panic!(\"oops\");// Ω \\") }"#).unwrap();
+        let program = translate(
+            r#"function main(): void{ console.log("{}\n\"); panic!(\"oops\");// Ω \\"); }"#,
+        )
+        .unwrap();
         assert!(program
             .rust
             .contains(r#"println!("{}", "{}\n\"); panic!(\"oops\");// Ω \\");"#));
@@ -2038,7 +1581,7 @@ fn main() { if true { print(count(true)) } }"#;
     #[test]
     fn identifiers_are_scoped_and_keywords_are_whole_words() {
         let program = translate(
-            "fn mainly(unsafe:str)->str { unsafe } fn main(){ let letdown = mainly(\"yes\"); print(letdown) }"
+            "function mainly(unsafe:string): string { return unsafe; } function main(): void{ const letdown = mainly(\"yes\"); console.log(letdown); }"
         ).unwrap();
         assert!(program.rust.contains("fn f_mainly<'s>(v_unsafe: &'s str)"));
         assert!(program.rust.contains("v_letdown"));
@@ -2048,11 +1591,11 @@ fn main() { if true { print(count(true)) } }"#;
     fn qualified_helpers_keep_exact_names_and_body_ranges() {
         let source = concat!(
             "// Café\n",
-            "/// test cart.total(1) == 5\n",
-            "fn cart.total(n:u32)->u32 !pure { len.price() * n }\n",
-            "fn len.price()->u32 { 5 }\n",
-            "test cart.total(1) == len.price()\n",
-            "fn main() { print(cart.total(2)) }",
+            "/// test(cart.total(1) === 5);\n",
+            "function cart.total(n:u32): u32 { return len.price() * n; }\n",
+            "function len.price(): u32 { return 5; }\n",
+            "test(cart.total(1) === len.price());\n",
+            "function main(): void { console.log(cart.total(2)); }",
         );
         let docs = translate_docs(source).unwrap();
         assert_eq!(docs.declarations[0].calls, ["len.price"]);
@@ -2071,7 +1614,7 @@ fn main() { if true { print(count(true)) } }"#;
             assert!(!code.owned_text && !code.rust.contains("fn f_len"));
             assert_eq!(code.lines.len(), code.rust.lines().count());
         }
-        let wrong = source.replace("/// test cart.total", "/// test invoice.total");
+        let wrong = source.replace("/// test(cart.total", "/// test(invoice.total");
         assert!(translate_doc_tests(&wrong, false).is_err());
         assert!(validate_replacement("cart.total(1)").is_err());
         assert!(validate_replacement("u32(cart.total(1))").is_err());
@@ -2086,16 +1629,22 @@ fn main() { if true { print(count(true)) } }"#;
             "cart.2",
             "cart.// x\ntotal",
         ] {
-            assert!(translate(&format!("fn {name}()->u8 {{1}} fn main(){{}}")).is_err());
-            assert!(translate(&format!("fn main(){{print({name}())}}")).is_err());
+            assert!(translate(&format!(
+                "function {name}(): u8 {{return 1;}} function main(): void{{}}"
+            ))
+            .is_err());
+            assert!(
+                translate(&format!("function main(): void{{console.log({name}());}}")).is_err()
+            );
         }
-        let error = translate("fn main() { print(text.missing()) }").unwrap_err();
-        assert_eq!(error.message, "unknown library function `text.missing`");
+        let error =
+            translate("function main(): void { console.log(Math.missing()); }").unwrap_err();
+        assert_eq!(error.message, "unknown library function `Math.missing`");
         let code = translate(
-            "fn text()->u32 { 1 } fn cart.len()->u32 { 2 } fn main(){print(len([text(), cart.len()]))}",
+            "function text(): u32 { return 1; } function cart.len(): u32 { return 2; } function main(): void{console.log([text(), cart.len()].length);}",
         )
         .unwrap();
-        assert!(code.rust.contains("fn f_len<"));
+        assert!(code.rust.contains("blasto_length"));
         assert!(code.rust.contains("f_text(), ns_4_cart_len()"));
     }
 
@@ -2105,16 +1654,16 @@ fn main() { if true { print(count(true)) } }"#;
         let output = translate_docs(source).unwrap();
         assert_eq!(
             output.declarations[0].signature,
-            "fn eligible(age: u8) -> bool !pure"
+            "function eligible(age: u8): boolean"
         );
         assert_eq!(
             output.declarations[1].signature,
-            "fn admission(allowed: bool) -> str !pure"
+            "function admission(allowed: boolean): string"
         );
         assert_eq!(&source[output.functions[0].body.clone()], "age >= 18");
         assert_eq!(
             &source[output.functions[1].body.clone()],
-            r#"if allowed { "Admit" } else { "Age restriction" }"#
+            r#"allowed ? "Admit" : "Age restriction""#
         );
         assert_eq!(output.tests[1].expr, "eligible(18)");
         assert_eq!(output.lines.len(), output.rust.lines().count());
@@ -2123,14 +1672,14 @@ fn main() { if true { print(count(true)) } }"#;
 
     #[test]
     fn only_exact_attached_doc_examples_can_call_their_helper() {
-        let source = r#"/// test detached() == 1
+        let source = r#"/// test(detached() === 1);
 // A break
 ///test wrong() == 0
 ///  test wrong() == 0
 /// See test other() == 1
-/// test echo("== //", -2, true) == "== //"
-fn echo(text:str,n:i8,flag:bool)->str {text}
-fn main(){}"#;
+/// test(echo("== //", -2, true) === "== //");
+function echo(text:string,n:i8,flag:boolean): string {return text;}
+function main(): void{}"#;
         let code = translate_doc_tests(source, false).unwrap();
         assert_eq!(code.tests.len(), 1);
         assert_eq!(code.tests[0].line, 6);
@@ -2141,60 +1690,72 @@ fn main(){}"#;
             .tests
             .is_empty());
         for bad in [
-            "other(1) == 1",
-            "f(other(1)) == 1",
-            "f(1) == f(1)",
-            "f(1) == 1 + 1",
-            "f(1 + 0) == 1",
-            "f(1) == 1; test f(2) == 2",
-            "f(1) == 1 // tail",
-            "f(1) == 1; fn injected() -> u8 { 2 }",
-            "f(\"\u{202e}\") == 1",
+            "other(1) === 1",
+            "f(other(1)) === 1",
+            "f(1) === f(1)",
+            "f(1) === 1 + 1",
+            "f(1 + 0) === 1",
+            "f(1) === 1; test(f(2) === 2);",
+            "f(1) === 1 // tail",
+            "f(1) === 1; function injected(): u8 { return 2; }",
+            "f(\"\u{202e}\") === 1",
             "f(1)",
         ] {
-            let src = format!("// title\n  /// test {bad}\nfn f(n:u8)->u8{{n}} fn main(){{}}");
+            let src = format!("// title\n  /// test({bad});\nfunction f(n:u8): u8{{return n;}} function main(): void{{}}");
             let err = translate_doc_tests(&src, false).unwrap_err();
             assert_eq!((err.line, err.column), (2, 3), "{bad}");
             assert!(translate(&src).is_ok());
         }
-        assert!(translate_doc_tests("/// test main() == 1\nfn main(){}", false).is_err());
+        assert!(
+            translate_doc_tests("/// test(main() === 1);\nfunction main(): void{}", false).is_err()
+        );
     }
 
     #[test]
     fn test_separator_does_not_consume_nested_comparisons() {
         let source = concat!(
-            "test 2 + 3 * 4 < 20 == true\n",
-            "test (2 == 3) == false\n",
-            "test if 4 == 4 { 2 } else { 3 } == 2\n",
-            "test true == (1 == 1)\n",
-            "fn main() {}",
+            "test(2 + 3 * 4 < 20 === true);\n",
+            "test((2 === 3) === false);\n",
+            "test((4 === 4 ? 2 : 3) === 2);\n",
+            "test(true === (1 === 1));\n",
+            "test(1 === true ? 1 : 2);\n",
+            "test(false === 1 === 2);\n",
+            "function main(): void {}",
         );
         let harness = translate_tests(source).unwrap();
+        assert_eq!(harness.tests[4].want, "true ? 1 : 2");
+        assert_eq!(harness.tests[5].want, "1 === 2");
         assert_eq!(harness.tests[0].expr, "2 + 3 * 4 < 20");
-        assert_eq!(harness.tests[1].expr, "(2 == 3)");
-        assert_eq!(harness.tests[2].expr, "if 4 == 4 { 2 } else { 3 }");
+        assert_eq!(harness.tests[1].expr, "(2 === 3)");
+        assert_eq!(harness.tests[2].expr, "(4 === 4 ? 2 : 3)");
         assert!(harness
             .rust
             .contains("blasto_report(0, (2 + 3 * 4 < 20), true);"));
         assert!(harness
             .rust
-            .contains("blasto_report(2, (if (4 == 4) { 2 } else { 3 }), 2);"));
+            .contains("blasto_report(2, ((if (4 == 4) { 2 } else { 3 })), 2);"));
     }
 
     #[test]
     fn comparisons_are_non_associative_and_conditionals_are_expressions() {
-        for op in ["==", "!=", "<=", ">=", "<", ">"] {
-            let source = format!("fn main(){{let iffy = 1{op}2; print(iffy)}}");
+        for op in ["===", "!==", "<=", ">=", "<", ">"] {
+            let source =
+                format!("function main(): void{{const iffy = 1{op}2; console.log(iffy);}}");
             let program = translate(&source).unwrap();
-            assert!(program.rust.contains(&format!("(1 {op} 2)")));
-            let chained = format!("fn main(){{print(1{op}2{op}3)}}");
+            let rust_op = match op {
+                "===" => "==",
+                "!==" => "!=",
+                _ => op,
+            };
+            assert!(program.rust.contains(&format!("(1 {rust_op} 2)")));
+            let chained = format!("function main(): void{{console.log(1{op}2{op}3);}}");
             assert!(translate(&chained).is_err());
         }
         for expr in [
-            "if true { 1 }",
-            "if true {} else { 2 }",
-            "if false { 1; } else { 2 }",
-            "if true { 1 } else 2",
+            "if (true) { 1 }",
+            "if (true) {} else { 2 }",
+            "if (false) { 1; } else { 2 }",
+            "if (true) { 1 } else 2",
             "!",
             "false &&",
             "true ||",
@@ -2204,22 +1765,22 @@ fn main(){}"#;
             "true || || false",
         ] {
             assert!(
-                translate(&format!("fn main(){{print({expr})}}")).is_err(),
+                translate(&format!("function main(): void{{console.log({expr});}}")).is_err(),
                 "{expr}"
             );
         }
-        for word in ["bool", "true", "false", "if", "else"] {
-            assert!(translate(&format!("fn main(){{let {word} = 1;}}")).is_err());
+        for word in ["return", "true", "false", "if", "else"] {
+            assert!(translate(&format!("function main(): void{{const {word} = 1;}}")).is_err());
         }
     }
 
     #[test]
     fn tests_keep_source_order_and_run_separately_from_main() {
-        let source = r#"test blasto_report(2) + 1  // keep outside expr
-            == 1 + 2;
-            fn main() { print("not a test") }
-            test "a\tb" == "c\nd"
-            fn blasto_report(test: u8) -> u8 { test }"#;
+        let source = r#"test(blasto_report(2) + 1  // keep outside expr
+            === 1 + 2);
+            function main(): void { console.log("not a test"); }
+            test("a\tb" === "c\nd");
+            function blasto_report(test: u8): u8 { return test; }"#;
         let ordinary = translate(source).unwrap();
         let harness = translate_tests(source).unwrap();
         assert_eq!(ordinary.tests, harness.tests);
@@ -2229,14 +1790,14 @@ fn main(){}"#;
         assert_eq!(ordinary.tests[0].expr, "blasto_report(2) + 1");
         assert_eq!(ordinary.tests[1].line, 4);
         assert_eq!(ordinary.tests[1].expr, r#""a\tb""#);
-        assert!(!ordinary.functions[0].pure);
+        assert!(ordinary.functions[0].pure);
         assert!(ordinary
             .rust
-            .contains("let _ = (f_blasto_report(2) + 1) == (1 + 2);"));
+            .contains("let _ = (blasto_add(f_blasto_report(2), 1)) == (blasto_add(1, 2));"));
         assert!(!ordinary.rust.contains("fn blasto_report"));
         assert!(harness.rust.contains("fn blasto_original_main() {"));
         let (_, body) = harness.rust.split_once("fn main() {").unwrap();
-        assert_eq!(body, "\n    blasto_report(0, f_blasto_report(2) + 1, 1 + 2);\n    blasto_report(1, \"a\\tb\", \"c\\nd\");\n}\n");
+        assert_eq!(body, "\n    blasto_report(0, blasto_add(f_blasto_report(2), 1), blasto_add(1, 2));\n    blasto_report(1, String::from(\"a\\tb\"), String::from(\"c\\nd\"));\n}\n");
         for program in [ordinary, harness] {
             assert_eq!(program.rust.lines().count(), program.lines.len());
             assert_eq!(&program.lines[program.lines.len() - 3..], &[1, 4, 1]);
@@ -2245,41 +1806,41 @@ fn main(){}"#;
 
     #[test]
     fn helper_body_spans_only_the_final_expression() {
-        let source = "// π\r\nfn due(x:u32) -> u32 !pure // notes\r\n{\n  let y = x;\n  // μ\n  (y +\n   2) // final\n}\nfn main(){}";
+        let source = "// π\r\nfunction due(x:u32): u32 // notes\r\n{\n  const y = x;\n  // μ\n  return (y +\n   2); // final\n}\nfunction main(): void{}";
         let program = translate(source).unwrap();
         assert_eq!(program.functions.len(), 1);
         let function = &program.functions[0];
         assert_eq!(function.name, "due");
-        assert_eq!(function.signature, "fn due(x:u32) -> u32 !pure");
+        assert_eq!(function.signature, "function due(x:u32): u32");
         assert!(function.pure);
         assert_eq!(function.line, 6);
         assert_eq!(&source[function.body.clone()], "(y +\n   2)");
         let mut fixed = source.to_owned();
         fixed.replace_range(function.body.clone(), "y");
-        assert!(fixed.contains("let y = x;\n  // μ\n  y // final"));
+        assert!(fixed.contains("const y = x;\n  // μ\n  return y; // final"));
     }
 
     #[test]
     fn list_parameters_are_shared_views_and_have_normalized_signatures() {
         let source = r#"
-fn count(items: [ u32 ]) -> u32 !pure { len(items) }
-fn names(items: [str]) -> str !pure { items[0] }
-fn shop.first(items: [Item], fallback: Item) -> Item !pure {
-    if let item = items[0] { item } else { fallback }
+function count(items: u32 [ ]): u32 { return items.length; }
+function names(items: string[]): string { return items[0]; }
+function shop.first(items: Item[], fallback: Item): Item {
+    if (const item = items[0]) { return item; } else { return fallback; }
 }
-record Item { price: u32 }
-fn main() {
-    let item = Item(price: 3);
-    let chosen = shop.first([item], item);
-    print(count([chosen.price]))
+interface Item { price: u32; }
+function main(): void {
+    const item: Item = { price: 3 };
+    const chosen = shop.first([item], item);
+    console.log(count([chosen.price]));
 }"#;
         let code = translate_docs(source).unwrap();
         assert!(code.has_list_params);
         assert_eq!(
             code.declarations[0].signature,
-            "fn count(items: [u32]) -> u32 !pure"
+            "function count(items: u32[]): u32"
         );
-        assert_eq!(code.declarations[2].parameter_types, ["[Item]", "Item"]);
+        assert_eq!(code.declarations[2].parameter_types, ["Item[]", "Item"]);
         assert!(!code.declarations[0].has_scalar_signature());
         assert!(code.rust.contains("fn f_count(v_items: &[u32]) -> u32"));
         assert!(code
@@ -2295,36 +1856,42 @@ fn main() {
     }
 
     #[test]
-    fn list_parameters_are_only_for_pure_helpers() {
+    fn array_parameters_are_only_for_helpers() {
         for bad in [
-            "fn count(items:[u8])->u32 { len(items) }",
-            "fn count(items:[[u8]])->u32 !pure { len(items) }",
-            "fn count(items:[Unknown])->u32 !pure { len(items) }",
-            "fn copy(items:[str])->[str] !pure { items }",
-            "record Cart { items: [u8] }",
-            r#"@GET "/count" fn count(items:[u8])->u32 !pure { len(items) }"#,
+            "function count(items:[u8]): u32 { return items.length; }",
+            "function count(items:u8[][]): u32 { return items.length; }",
+            "function count(items:Unknown[]): u32 { return items.length; }",
+            "function copy(items:string[]): string[] { return items; }",
+            "interface Cart { items: u8[]; }",
+            r#"@GET("/count") function count(items:u8[]): u32 { return items.length; }"#,
         ] {
             assert!(
-                translate(&format!("{bad} fn main() {{}}")).is_err(),
+                translate(&format!("{bad} function main(): void {{}}")).is_err(),
                 "{bad}"
             );
         }
-        assert!(translate("fn main(items:[bool]) {}").is_err());
+        assert!(translate("function main(items:boolean[]): void {}").is_err());
 
-        let plain = translate("fn main() { let items = [3]; print(len(items)) }").unwrap();
+        let plain =
+            translate("function main(): void { const items = [3]; console.log(items.length); }")
+                .unwrap();
         assert!(!plain.has_list_params);
         let lists =
-            translate("fn first(items: [bool])->bool !pure { items[0] } fn main() {}").unwrap();
+            translate("function first(items: boolean[]): boolean { return items[0]; } function main(): void {}").unwrap();
         assert!(lists.has_list_params && !lists.owned_text);
         assert!(crate::replay::require_expression_scope(&lists).is_err());
     }
 
     #[test]
     fn list_syntax_and_storage_are_bounded() {
-        let program = |expr: &str| translate(&format!("fn main() {{ let items = {expr}; }}"));
+        let program = |expr: &str| {
+            translate(&format!(
+                "function main(): void {{ const items = {expr}; }}"
+            ))
+        };
         for expr in [
             "[]",
-            "[1,]",
+            "[1,,2]",
             "[1; 10]",
             "[1, 2][]",
             "[1, 2][0..1]",
@@ -2332,17 +1899,20 @@ fn main() {
         ] {
             assert!(program(expr).is_err(), "{expr}");
         }
+        assert!(program("[1,]").is_ok());
         let full = ["0"; 64].join(",");
         assert!(program(&format!("[{full},0]"))
             .unwrap_err()
             .message
             .contains("64"));
-        let batch = format!("let values = [{full}];").repeat(16);
-        let code = translate(&format!("fn main() {{ {batch} }}")).unwrap();
+        let batch = (0..16)
+            .map(|n| format!("const values{n} = [{full}];"))
+            .collect::<String>();
+        let code = translate(&format!("function main(): void {{ {batch} }}")).unwrap();
         assert_eq!(code.lines.len(), code.rust.lines().count());
-        let extra = format!("fn main() {{ {batch} let extra = [0]; }}");
+        let extra = format!("function main(): void {{ {batch} const extra = [0]; }}");
         assert!(translate(&extra).unwrap_err().message.contains("1024"));
-        assert!(!translate("fn main() {}")
+        assert!(!translate("function main(): void {}")
             .unwrap()
             .rust
             .contains("blasto_list"));
@@ -2364,7 +1934,7 @@ fn main() {
             "\"\u{1b}[2J\"",
             "\"\u{202e}abc\"",
             "x y",
-            "x == y",
+            "x === y",
             "!x",
             "x && y",
             "x || y",
@@ -2372,18 +1942,18 @@ fn main() {
             "true",
             "false",
             "u8(x <= y)",
-            "if x { 1 } else { 0 }",
+            "(x ? 1 : 0)",
             "x // comment",
             "// comment\nx",
             "a // x\n+ b",
-            "print(1)",
+            "console.log(1);",
             "helper()",
             "[1, 2]",
             "items[0]",
-            "len(items)",
+            "items.length",
             "u8(f(3))",
-            "let x = 2; x",
-            "x } fn main() {",
+            "const x = 2; x",
+            "x } function main(): void {",
             "std::process::exit(1)",
         ] {
             assert!(validate_replacement(expr).is_err(), "{expr}");
@@ -2393,23 +1963,31 @@ fn main() {
     #[test]
     fn rejects_invalid_programs() {
         for source in [
-            "fn helper()->u8 {1}",
-            "fn main(){} fn main(){}",
-            "fn main(){print(std::process::exit(1))}",
-            "fn main(){print(1); unsafe{} }",
-            "fn main(){print(1) print(2)}",
-            "fn main(){let n = 1}",
-            "fn main(){print(\"unterminated)}",
-            "fn main(){print(1)} // comment\n#[test]",
-            "fn main(){print(?body)}",
-            "fn f()->u32 !pure {print(4)} fn main(){}",
-            "fn f()->u32 {main()} fn main(){}",
-            "fn f()->u128 {0} fn main(){}",
-            "test 1 = 1 fn main(){}",
-            "test 1 == fn main(){}",
-            "fn main(){} test 1 == 1 == 1",
-            "fn main(){} test print(1) == 1",
-            "fn main(){test 1 == 1}",
+            "fn main() { print(15) }",
+            "function main(): void { print(15); }",
+            "function main(): void { let mut n = 1; }",
+            "function f(): u8 {1} function main(): void {}",
+            "function f(): str {return `abc`;} function main(): void {}",
+            "function f(): bool {return true;} function main(): void {}",
+            "function main(): void {} test 1 == 1",
+            "function f(): u8 {return 1;} function main(): void { console.log(f() == 1); }",
+            "function helper(): u8 {return 1;}",
+            "function main(): void{} function main(): void{}",
+            "function main(): void{console.log(std::process::exit(1));}",
+            "function main(): void{console.log(1); unsafe{} }",
+            "function main(): void{console.log(1) console.log(2);}",
+            "function main(): void{const n = 1}",
+            "function main(): void{console.log(\"unterminated);}",
+            "function main(): void{console.log(1);} // comment\n#[test]",
+            "function main(): void{console.log(?body);}",
+            "function f(): u32 {console.log(4);} function main(): void{}",
+            "function f(): u32 {return main();} function main(): void{}",
+            "function f(): u128 {return 0;} function main(): void{}",
+            "test(1 = 1); function main(): void{}",
+            "test(1 ===); function main(): void{}",
+            "function main(): void{} test(true === 1 === 1 === 1);",
+            "function main(): void{} test(console.log(1) === 1);",
+            "function main(): void{test(1 === 1});",
         ] {
             assert!(translate(source).is_err(), "{source}");
         }
@@ -2417,8 +1995,8 @@ fn main() {
 
     #[test]
     fn diagnostics_count_characters() {
-        let err = translate("fn main(){\n  print(\"ü\\q\")\n}").unwrap_err();
-        assert_eq!((err.line, err.column), (2, 11));
+        let err = translate("function main(): void{\n  console.log(\"ü\\q\");\n}").unwrap_err();
+        assert_eq!((err.line, err.column), (2, 17));
         assert_eq!(err.message, "unsupported string escape");
     }
 
@@ -2428,13 +2006,14 @@ fn main() {
             "(".repeat(10000),
             "[".repeat(10000),
             "items[".repeat(10000),
-            "-".repeat(10000),
+            "- ".repeat(10000),
             "!".repeat(10000),
             "true||".repeat(10000),
             "0+".repeat(10000),
-            "if true {".repeat(10000),
+            "true ? 1 : ".repeat(10000),
         ] {
-            let err = translate(&format!("fn main(){{print({expr}0)}}")).unwrap_err();
+            let err =
+                translate(&format!("function main(): void{{console.log({expr}0);}}")).unwrap_err();
             assert!(err.message.contains("too complex"));
         }
     }

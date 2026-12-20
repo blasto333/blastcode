@@ -1,5 +1,7 @@
 # Can a small model read a sign and write a program?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A sign should say `WEST exit`. Qwen guessed `WEST EXIT` with the public guide and just `EXIT` with the reading guide. We checked spaces, capitalization and every line exactly.
 
 **For now, give Qwen the input names and the reading guide. For writing, give it [four examples](contexts/cards.txt) and test the result.** On these 32 new writing requests the four examples used 84% fewer prompt tokens than the public guide. They led to 22 complete programs on the first try and 23 with one compiler pass. The public guide gave 16 and 19.

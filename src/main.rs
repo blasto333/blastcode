@@ -41,10 +41,11 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const HELLO: &str = include_str!("../examples/hello.blasto");
-const AGENT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/short-v3.txt");
-const EXAMPLE_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/cards.txt");
-const TEXT_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/text-v2.txt");
-const READING_GUIDE: &str = include_str!("../benchmarks/open-model/contexts/reading.txt");
+// Keep current guides separate from frozen prompts in historical benchmark studies.
+const AGENT_GUIDE: &str = include_str!("agent/short.txt");
+const EXAMPLE_GUIDE: &str = include_str!("agent/cards.txt");
+const TEXT_GUIDE: &str = include_str!("agent/text.txt");
+const READING_GUIDE: &str = include_str!("agent/reading.txt");
 const SOURCE_EXPECTED: &str = "expected a .blasto source file";
 const VERSION: &str = concat!("blasto ", env!("CARGO_PKG_VERSION"));
 const HELP: &str = "\
@@ -67,8 +68,8 @@ Usage:
   blasto map [directory] [--save | --check]
     Save blasto-map.json for agents that read files, or check that it is current.
   blasto map [directory] [--find name [--file path] [--source] [--notes]] [--json]
-    Look up functions and records offline. Only --source shows the selected code.
-  blasto doc [file] [--json]               Show records, signatures and /// comments as Markdown or JSON
+    Look up functions and interfaces offline. Only --source shows the selected code.
+  blasto doc [file] [--json]               Show interfaces, signatures and /// comments as Markdown or JSON
   blasto doc --agent [--json]              Print the short Blasto guide for coding agents offline
   blasto doc --agent=examples [--json]     Print four short programs for coding agents
   blasto doc --agent=text [--json]         Show examples for working with text
@@ -79,7 +80,7 @@ Usage:
   blasto doc [file] --affected name [--json]  Find callers, routes and tests that may use a function
   blasto doc [file] --openapi              Describe @GET routes in OpenAPI 3.1 JSON
   blasto test [file] [--coverage] [--json] [--release] [--target wasm32-wasip1] [--doc | --isolate | --extra-tests file.tests]
-  blasto explore <file> --function name [--against other.blasto] [--max N] [--expect 'call == value' [--save-as file.tests]] [--json]
+  blasto explore <file> --function name [--against other.blasto] [--max N] [--expect 'call === value' [--save-as file.tests]] [--json]
   blasto suggest-tests <file> --function name [--configured | --reply file.json | --model name] [--json]
   blasto fix [file] [--function name] (--configured | --model name | --reply file.json) [--hidden-tests file] [--apply | --isolate | --pr] [--json]
   blasto fix [file] [--function name] --configured --hidden-tests file --auto-pr OWNER/REPO
@@ -92,7 +93,7 @@ Usage:
   blasto run [file] [--release] [--save-as new-file] [-- args...]
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker] [--target triple]
   blasto build [file] --emit=browser --function name [--release] [-o directory]
-    Call one !pure helper from JavaScript with blasto.mjs and program.wasm.
+    Call one pure helper from JavaScript with blasto.mjs and program.wasm.
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
@@ -102,9 +103,9 @@ Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
 --watch-ms reports local handler panics, repeated 500s and slow replies on stderr.
 Worker builds create a new directory with a local Wrangler config and a WASI module.
 Tests skip main. Use --coverage to see which helpers ran and which were missed.
-Use 1..3 to stop before 3 or 1..=3 to include it in for and test for.
-Write test for price in 0..16 { total(price, 0) == 0 } to check prices 0 through 15.
-Use test --doc to run only examples like /// test seats(3, 1) == 4 above a helper.
+Use for (let i = 1; i < 3; i++) to stop before 3 or i <= 3 to include it.
+Write test.each(0, 16, price => total(price, 0) === 0); to check prices 0 through 15.
+Use test --doc to run only examples like /// test(seats(3, 1) === 4); above a helper.
 Explore checks a boolean rule or compares two helpers offline on native and WASI.
 It tries inputs from 0 through N (default 5, maximum 15). Run only trusted files.
 Replay runs offline and never edits your source.

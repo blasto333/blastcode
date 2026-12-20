@@ -220,7 +220,7 @@ def reference(php, source, cases):
         value = json.loads(line)
         if type(value) is not type(expected) or value != expected:
             raise SystemExit(f"PHP {call} returned {value!r}, expected {expected!r}")
-        checks.append(f"test {call} == {json.dumps(value, ensure_ascii=False)}")
+        checks.append(f"test({call} === {json.dumps(value, ensure_ascii=False)});")
     return checks
 
 
@@ -241,7 +241,7 @@ def convert(cli, folder, source, function=None, reject=None):
         return
     if (result.returncode != 0 or data.get("ok") is not True or
             data.get("schema") != "blasto.import.v1" or data.get("language") != "php" or
-            not data["source"].rstrip().endswith("fn main() {}")):
+            not data["source"].rstrip().endswith("function main(): void {}")):
         raise SystemExit(f"Failed to import {function or 'whole file'}: {data}")
     return data["source"]
 

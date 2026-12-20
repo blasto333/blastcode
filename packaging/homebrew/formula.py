@@ -42,7 +42,7 @@ def main():
   end
 
   test do
-    (testpath/"hello.blasto").write('fn main() {{ print("Hello, Blasto!") }}')
+    (testpath/"hello.blasto").write('function main(): void {{ console.log("Hello, Blasto!"); }}')
     assert_equal "Hello, Blasto!", shell_output("#{{bin}}/blasto run hello.blasto").strip
   end
 end''')

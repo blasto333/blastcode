@@ -1,5 +1,7 @@
 # Run Blasto tests on GitHub
 
+Use the workflow, compiler, examples and saved replies from the same commit. This checkout uses TypeScript-style Blasto. A reply made for an older source revision fails the revision check.
+
 **Start without an API key.** In [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
@@ -116,6 +118,10 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
 - **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
 
+## Benchmark model behavior
+
+[Benchmark Blasto models](../.github/workflows/benchmark.yml) lets the owner choose the model, tasks, guide and limits. For a local comparison on the runner, use the same tasks and limits for each model. Check reading accuracy, compilation and correct output separately. A successful type check can still give the wrong answer. Compare results from the same syntax revision, keep benchmark prompts and expected outputs out of training, and get permission before selecting a paid model. See the [benchmark instructions](../benchmarks/open-model/compact/ACTIONS.md).
+
 ## Generate training examples with a larger model
 
 Use [Generate Blasto training programs](../.github/workflows/training.yml) on `main`. Only `blasto333` can request a batch. Reuse the provider's `*_MODEL` variable and `*_API_KEY` secret in `blasto-models`. Select a model supporting structured JSON, start with one program and confirm the API charge. Check provider terms before generating public training data.
@@ -124,7 +130,7 @@ A separate job verifies each helper against independent tests in offline contain
 
 ## Test how a model handles a project
 
-Use the [project recipes](../benchmarks/open-model/project-tasks/) to choose a size and test reading, building or repair. Run **Collect Blasto project answers** first. Try `direct` to give the model the right source file. Use `all` to compare looking it up by filename, saved map or live map. The report separates mentioning the name, selecting the file and solving the task. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Keep the same seed for every comparison. Seed 0 uses the fixed inputs. Seeds 1–999999 add eight cases to each build and repair task. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
+Use the [project recipes](../benchmarks/open-model/project-tasks/) to test reading, building or repair with TypeScript-style Blasto. The scorer accepts only new collections using schema 2. Earlier results remain in the archive. Run **Collect Blasto project answers** first. Try `direct` to give the model the right source file. Use `all` to compare looking it up by filename, saved map or live map. The report separates mentioning the name, selecting the file and solving the task. Review the downloaded `project.json` as text. Use its SHA-256 and the collection run ID in **Score reviewed Blasto project answers** while `main` is still on that commit. Keep the same seed for every comparison. Seed 0 uses the fixed inputs. Seeds 1–999999 add eight cases to each build and repair task. Scoring runs in isolation with no model key. **Check Blasto project controls** checks the reference answers weekly without asking a model.
 
 ## Windows signing is separate
 

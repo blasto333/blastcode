@@ -211,19 +211,19 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
     if code.has_list_params {
         return Err(Failure::new(
             "scope",
-            "expression edits do not support files with list parameters",
+            "expression edits do not support files with array parameters",
         ));
     }
     if !code.records.is_empty() {
         return Err(Failure::new(
             "scope",
-            "expression edits do not support files with records",
+            "expression edits do not support files with interfaces",
         ));
     }
     if code.handles_failure {
         return Err(Failure::new(
             "scope",
-            "expression edits do not support files with if let, if try or fail statements",
+            "expression edits do not support files with guarded reads, guarded updates or fail statements",
         ));
     }
     if code.reads_stdin {
@@ -241,15 +241,50 @@ pub(crate) fn require_expression_scope(code: &Translation) -> Result<(), Failure
     Ok(())
 }
 
+// Keep the exact proposed text together with the source and translation
+// verified by the tests. Never apply the model's raw reply independently.
+pub(crate) struct Candidate {
+    pub edit: String,
+    pub source: String,
+    pub code: Translation,
+}
+
 pub(crate) fn candidate(
     source: &str,
     function: &Function,
     edit: &str,
-) -> Result<Translation, Failure> {
+) -> Result<Candidate, Failure> {
+    if !function.pure || function.body.is_empty() {
+        return Err(Failure::new(
+            "scope",
+            "select a pure helper with a final return",
+        ));
+    }
     frontend::validate_replacement(edit).map_err(|e| Failure::new("expression", e.message))?;
-    let mut updated = source.to_string();
-    updated.replace_range(function.body.clone(), edit);
-    frontend::translate_candidate(&updated, &function.name).map_err(Into::into)
+    // "return(x + 1);" is valid Blasto. Inserting "x * 2" directly would
+    // create the identifier "returnx" and lose the return statement.
+    let start = function.body.start;
+    let edit = edit.trim();
+    let edit = if source[..start].ends_with("return")
+        && edit.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+    {
+        format!("({edit})")
+    } else {
+        edit.to_owned()
+    };
+    let mut source = source.to_owned();
+    source.replace_range(function.body.clone(), &edit);
+    let code = frontend::translate_candidate(&source, &function.name)?;
+    let expected = start..start + edit.len();
+    if !code.functions.iter().any(|f| {
+        f.pure && f.name == function.name && f.signature == function.signature && f.body == expected
+    }) {
+        return Err(Failure::new(
+            "scope",
+            "edit must replace exactly the final return expression",
+        ));
+    }
+    Ok(Candidate { edit, source, code })
 }
 
 pub(crate) fn verify_results(
@@ -313,8 +348,8 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let function = code
         .functions
         .iter()
-        .find(|f| f.name == name && f.pure)
-        .ok_or_else(|| Failure::new("scope", "select a helper explicitly marked !pure"))?;
+        .find(|f| f.name == name && f.pure && !f.body.is_empty())
+        .ok_or_else(|| Failure::new("scope", "select a pure helper with a final return"))?;
     let id = format!("{name}.body");
     let original = &source[function.body.clone()];
     let (rev, edit) = proposal(&source, &id, opt.reply.as_deref())?;
@@ -336,9 +371,12 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             case.expr, result.got, result.want
         );
     }
-    if let Some(candidate) = candidate {
-        verify_results(&candidate, &baseline)?;
-    }
+    let edit = if let Some(candidate) = candidate {
+        verify_results(&candidate.code, &baseline)?;
+        candidate.edit
+    } else {
+        edit
+    };
     if fs::read(&opt.source)? != source.as_bytes() {
         return Err(Failure::new(
             "stale",

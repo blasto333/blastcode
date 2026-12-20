@@ -1,13 +1,13 @@
 /// Add one item to the groceries from standard input.
-fn add(saved: str, item: str) -> str !pure {
-    let mut cart: [str] = json.decode(saved);
+function add(saved: string, item: string): string {
+    let cart: string[] = JSON.parse(saved);
     cart.push(item);
-    json.encode(cart)
+    return JSON.stringify(cart);
 }
 
-test add("[]", "Milk") == """["Milk"]"""
-test add("""["Milk"]""", "Bread") == """["Milk","Bread"]"""
+test(add("[]", "Milk") === `["Milk"]`);
+test(add(`["Milk"]`, "Bread") === `["Milk","Bread"]`);
 
-fn main(@stdin saved: str, item: str) {
-    print(add(saved, item))
+function main(@stdin saved: string, item: string): void {
+    console.log(add(saved, item));
 }

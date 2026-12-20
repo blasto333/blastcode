@@ -1,5 +1,5 @@
 {
-  "checksum": "db6e3a9f481d4161",
+  "checksum": "7595cd6391eda62d",
   "files": 12,
   "generated_by": "blasto map --save",
   "matches": [
@@ -20,7 +20,7 @@
           17
         ]
       },
-      "signature": "fn line_name(route: str) -> str !pure"
+      "signature": "function line_name(route: string): string"
     },
     {
       "file": "announcements.blasto",
@@ -35,7 +35,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(route: str, destination: str, express: bool)"
+      "signature": "function main(route: string, destination: string, express: boolean): void"
     },
     {
       "file": "arrivals.blasto",
@@ -53,7 +53,7 @@
           7
         ]
       },
-      "signature": "fn revised_minute(due: u32, delay: u32) -> u32 !pure"
+      "signature": "function revised_minute(due: u32, delay: u32): u32"
     },
     {
       "file": "arrivals.blasto",
@@ -71,7 +71,7 @@
           14
         ]
       },
-      "signature": "fn clock_pad(value: u32) -> str !pure"
+      "signature": "function clock_pad(value: u32): string"
     },
     {
       "file": "arrivals.blasto",
@@ -87,7 +87,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(origin: str, due: u32, delay: u32)"
+      "signature": "function main(origin: string, due: u32, delay: u32): void"
     },
     {
       "file": "bicycles.blasto",
@@ -106,7 +106,7 @@
           14
         ]
       },
-      "signature": "fn cycle_hooks(cars: u32) -> u32 !pure"
+      "signature": "function cycle_hooks(cars: u32): u32"
     },
     {
       "file": "bicycles.blasto",
@@ -121,7 +121,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(cars: u32, booked: u32, waiting: u32)"
+      "signature": "function main(cars: u32, booked: u32, waiting: u32): void"
     },
     {
       "file": "carriages.blasto",
@@ -139,7 +139,7 @@
           11
         ]
       },
-      "signature": "fn car_number(seat: u32) -> u32 !pure"
+      "signature": "function car_number(seat: u32): u32"
     },
     {
       "file": "carriages.blasto",
@@ -158,7 +158,7 @@
           14
         ]
       },
-      "signature": "fn row_number(seat: u32) -> u32 !pure"
+      "signature": "function row_number(seat: u32): u32"
     },
     {
       "file": "carriages.blasto",
@@ -174,7 +174,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(seat: u32)"
+      "signature": "function main(seat: u32): void"
     },
     {
       "file": "coffee.blasto",
@@ -197,7 +197,7 @@
           17
         ]
       },
-      "signature": "fn pairs(coffees: u32, buns: u32) -> u32 !pure"
+      "signature": "function pairs(coffees: u32, buns: u32): u32"
     },
     {
       "file": "coffee.blasto",
@@ -218,7 +218,7 @@
           17
         ]
       },
-      "signature": "fn cart_price(coffees: u32, buns: u32) -> u32 !pure"
+      "signature": "function cart_price(coffees: u32, buns: u32): u32"
     },
     {
       "file": "coffee.blasto",
@@ -234,7 +234,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(coffees: u32, buns: u32)"
+      "signature": "function main(coffees: u32, buns: u32): void"
     },
     {
       "file": "departures.blasto",
@@ -254,7 +254,7 @@
           16
         ]
       },
-      "signature": "fn next_local(minute: u32) -> u32 !pure"
+      "signature": "function next_local(minute: u32): u32"
     },
     {
       "file": "departures.blasto",
@@ -269,7 +269,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(minute: u32)"
+      "signature": "function main(minute: u32): void"
     },
     {
       "file": "entrances.blasto",
@@ -288,7 +288,7 @@
           9
         ]
       },
-      "signature": "fn gates_needed(queue: u32) -> u32 !pure"
+      "signature": "function gates_needed(queue: u32): u32"
     },
     {
       "file": "entrances.blasto",
@@ -306,7 +306,7 @@
           18
         ]
       },
-      "signature": "fn staff_gates(needed: u32, staff: u32) -> u32 !pure"
+      "signature": "function staff_gates(needed: u32, staff: u32): u32"
     },
     {
       "file": "entrances.blasto",
@@ -322,7 +322,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(queue: u32, staff: u32)"
+      "signature": "function main(queue: u32, staff: u32): void"
     },
     {
       "file": "lockers.blasto",
@@ -341,7 +341,7 @@
           9
         ]
       },
-      "signature": "fn billable_hours(minutes: u32) -> u32 !pure"
+      "signature": "function billable_hours(minutes: u32): u32"
     },
     {
       "file": "lockers.blasto",
@@ -359,7 +359,7 @@
           18
         ]
       },
-      "signature": "fn daily_charge(hours: u32, large: bool) -> u32 !pure"
+      "signature": "function daily_charge(hours: u32, large: boolean): u32"
     },
     {
       "file": "lockers.blasto",
@@ -375,7 +375,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(minutes: u32, large: bool)"
+      "signature": "function main(minutes: u32, large: boolean): void"
     },
     {
       "file": "lost-property.blasto",
@@ -395,7 +395,7 @@
           18
         ]
       },
-      "signature": "fn storage_bin(item: str) -> str !pure"
+      "signature": "function storage_bin(item: string): string"
     },
     {
       "file": "lost-property.blasto",
@@ -410,7 +410,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(found: str)"
+      "signature": "function main(found: string): void"
     },
     {
       "file": "shuttle.blasto",
@@ -428,7 +428,7 @@
           11
         ]
       },
-      "signature": "fn riders_on_bus(waiting: u32) -> u32 !pure"
+      "signature": "function riders_on_bus(waiting: u32): u32"
     },
     {
       "file": "shuttle.blasto",
@@ -446,7 +446,7 @@
           13
         ]
       },
-      "signature": "fn standing_riders(boarded: u32) -> u32 !pure"
+      "signature": "function standing_riders(boarded: u32): u32"
     },
     {
       "file": "shuttle.blasto",
@@ -462,7 +462,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(riders: u32)"
+      "signature": "function main(riders: u32): void"
     },
     {
       "file": "tickets.blasto",
@@ -480,7 +480,7 @@
           17
         ]
       },
-      "signature": "fn single_fare(child: bool) -> u32 !pure"
+      "signature": "function single_fare(child: boolean): u32"
     },
     {
       "file": "tickets.blasto",
@@ -499,7 +499,7 @@
           20
         ]
       },
-      "signature": "fn fare_choice(rides: u32) -> str !pure"
+      "signature": "function fare_choice(rides: u32): string"
     },
     {
       "file": "tickets.blasto",
@@ -515,7 +515,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(rides: u32, child: bool, credit: u32)"
+      "signature": "function main(rides: u32, child: boolean, credit: u32): void"
     },
     {
       "file": "transfers.blasto",
@@ -535,7 +535,7 @@
           9
         ]
       },
-      "signature": "fn valid_platform(number: u32) -> bool !pure"
+      "signature": "function valid_platform(number: u32): boolean"
     },
     {
       "file": "transfers.blasto",
@@ -554,7 +554,7 @@
           22
         ]
       },
-      "signature": "fn platform_gaps(arrival: u32, departure: u32) -> u32 !pure"
+      "signature": "function platform_gaps(arrival: u32, departure: u32): u32"
     },
     {
       "file": "transfers.blasto",
@@ -573,7 +573,7 @@
           37
         ]
       },
-      "signature": "fn directions(arrival: u32, departure: u32) -> str !pure"
+      "signature": "function directions(arrival: u32, departure: u32): string"
     },
     {
       "file": "transfers.blasto",
@@ -588,7 +588,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn crossing_minutes(gaps: u32) -> u32 !pure"
+      "signature": "function crossing_minutes(gaps: u32): u32"
     },
     {
       "file": "transfers.blasto",
@@ -606,7 +606,7 @@
           50
         ]
       },
-      "signature": "fn boarding_minutes(suitcase: bool) -> u32 !pure"
+      "signature": "function boarding_minutes(suitcase: boolean): u32"
     },
     {
       "file": "transfers.blasto",
@@ -624,7 +624,7 @@
           58
         ]
       },
-      "signature": "fn time_margin(wait: u32, needed: u32) -> u32 !pure"
+      "signature": "function time_margin(wait: u32, needed: u32): u32"
     },
     {
       "file": "transfers.blasto",
@@ -642,7 +642,7 @@
           71
         ]
       },
-      "signature": "fn timing_label(wait: u32, needed: u32) -> str !pure"
+      "signature": "function timing_label(wait: u32, needed: u32): string"
     },
     {
       "file": "transfers.blasto",
@@ -663,11 +663,11 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(arrival: u32, departure: u32, wait: u32, suitcase: bool)"
+      "signature": "function main(arrival: u32, departure: u32, wait: u32, suitcase: boolean): void"
     }
   ],
   "ok": true,
-  "revision": "83b6f61d09eb821c",
+  "revision": "eb45544e9cdb954d",
   "schema": "blasto.map.v1",
   "skipped": []
 }

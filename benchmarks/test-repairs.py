@@ -39,7 +39,7 @@ def main():
             assert (folder / "program.blasto").read_bytes() == case["source"].encode()
             assert request["rev"][:16] == name
             for test in case["hidden"].splitlines():
-                call = test.removeprefix("test ").split(" == ")[0]
+                call = test.removeprefix("test(").split(" === ")[0]
                 assert call not in case["source"] and call not in json.dumps(request)
 
             path = replies / (name + ".json")

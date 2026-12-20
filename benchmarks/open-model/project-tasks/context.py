@@ -69,6 +69,14 @@ def check(root: Path, cli: Path) -> None:
         raise ValueError("Project map was not verified")
 
 
+# Only render signatures from the project's simple typed helpers. Never send
+# comments, defaults or additional lines from a stored map as signatures.
+_IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+_TYPE = rf"{_IDENT}(?:\[\])*"
+_ARG = rf"{_IDENT}: {_TYPE}"
+_SIGNATURE = re.compile(rf"function ({_IDENT}(?:\.{_IDENT})*)\((?:{_ARG}(?:, {_ARG})*)?\): {_TYPE}")
+
+
 def index(root: Path, mode: str, cli: Path | None = None) -> str:
     names = _names(root)
     if mode == "files":
@@ -89,8 +97,8 @@ def index(root: Path, mode: str, cli: Path | None = None) -> str:
         if match["kind"] != "function" or match["name"] == "main":
             continue
         signature = match["signature"]
-        if (not signature.startswith(f"fn {match['name']}(")
-                or not re.fullmatch(r"fn [\w.]+\([\w:, \[\]]*\)(?: -> \w+)?(?: !pure)?", signature, re.ASCII)):
+        parsed = _SIGNATURE.fullmatch(signature)
+        if not parsed or parsed[1] != match["name"]:
             raise ValueError("Invalid helper signature")
         helpers[match["file"]].append(signature)
     return "\n".join(" | ".join([name, *sorted(items)]) for name, items in helpers.items())

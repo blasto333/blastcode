@@ -27,11 +27,9 @@ fn run(source: &str, target: &[&str], status: i32) -> Value {
 }
 
 fn check_ranges(target: &[&str]) {
-    let source = r#"fn guest.label(name: str, n: u8) -> str { if n == 2 { "" } else { name } }
-test for n in 1..=3 {
-    guest.label("n, ) == \"café\" // \\\t", n) == "n, ) == \"café\" // \\\t"
-}
-fn main() {}"#;
+    let source = r#"function guest.label(name: string, n: u8): string { return n === 2 ? "" : name; }
+test.eachInclusive(1, 3, n => guest.label("n, ) == \"café\" // \\\t", n) === "n, ) == \"café\" // \\\t");
+function main(): void {}"#;
     let report = run(source, target, 1);
     assert_eq!(report["tests"], 3);
     assert_eq!(report["coverage"]["calls"], json!({"guest.label": 3}));
@@ -46,13 +44,13 @@ fn main() {}"#;
     );
 
     // A text built-in switches the whole file to owned strings.
-    let source = r#"fn label(name: str, n: u8) -> str { text.upper(name) }
-fn count(name: str, n: u8) -> u8 { if name == "" { n } else { 0 } }
-test for n in 1..3 { label("tea", n) == "TEA" }
-test for n in 0..2 { count("", n) == n }
-fn drink(n: u8) -> str { label("tea", n) }
-test for n in 0..2 { drink(n) == "TEA" }
-fn main() {}"#;
+    let source = r#"function label(name: string, n: u8): string { return name.toUpperCase(); }
+function count(name: string, n: u8): u8 { return name === "" ? n : 0; }
+test.each(1, 3, n => label("tea", n) === "TEA");
+test.each(0, 2, n => count("", n) === n);
+function drink(n: u8): string { return label("tea", n); }
+test.each(0, 2, n => drink(n) === "TEA");
+function main(): void {}"#;
     let report = run(source, target, 0);
     assert_eq!(report["tests"], 6);
     assert_eq!(
@@ -61,35 +59,35 @@ fn main() {}"#;
     );
 
     for body in [
-        r#"label("n", 1) == "N""#,
-        r#"label("bad\q", n) == "BAD""#,
-        r#"label("tea", n) == "unfinished"#,
-        r#"label("""tea""", n) == "TEA""#,
-        r#"label("tea"[0], n) == "T""#,
-        r#"label("tea", n) == "T" + "EA""#,
-        r#"label(text.upper("tea"), n) == "TEA""#,
+        r#"label("n", 1) === "N""#,
+        r#"label("bad\q", n) === "BAD""#,
+        r#"label("tea", n) === "unfinished"#,
+        r#"label(`tea`, n) === "TEA""#,
+        r#"label("tea"[0], n) === "T""#,
+        r#"label("tea", n) === "T" + "EA""#,
+        r#"label("tea".toUpperCase(), n) === "TEA""#,
     ] {
-        let bad = source.replace(r#"label("tea", n) == "TEA""#, body);
+        let bad = source.replace(r#"label("tea", n) === "TEA""#, body);
         let error = run(&bad, target, 1);
         assert_eq!(error["code"], "parse", "{body}: {error}");
     }
-    for body in [r#"count(n, "1") == n"#, r#"count("", n) == "1""#] {
-        let bad = source.replace(r#"count("", n) == n"#, body);
+    for body in [r#"count(n, "1") === n"#, r#"count("", n) === "1""#] {
+        let bad = source.replace(r#"count("", n) === n"#, body);
         let error = run(&bad, target, 1);
         assert_eq!(error["code"], "compile", "{body}: {error}");
         assert_eq!(error["line"], 4, "{error}");
     }
 
-    let body = format!(r#"label("{}", n) == """#, "é".repeat(247));
+    let body = format!(r#"label("{}", n) === """#, "é".repeat(246) + "a");
     assert_eq!(body.len(), 512);
     let source = format!(
-        "fn label(name: str, n: u8) -> str {{ \"\" }}\n\
-         test for n in 0..256 {{ {body} }}\nfn main() {{}}"
+        "function label(name: string, n: u8): string {{ return \"\"; }}\n\
+         test.each(0, 256, n => {body});\nfunction main(): void {{}}"
     );
     assert_eq!(run(&source, target, 0)["tests"], 256);
     for (bad, limit) in [
         (source.replacen('é', "éx", 1), "512 bytes"),
-        (source.replace("0..256", "0..257"), "256 cases"),
+        (source.replace("0, 256", "0, 257"), "256 cases"),
     ] {
         let error = run(&bad, target, 1);
         assert_eq!(error["code"], "parse", "{error}");

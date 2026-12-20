@@ -10,8 +10,8 @@ import scoring
 import worker
 
 COMMAND = ["mock-sandbox"]
-HEADER = "fn intermission(minutes: u32) -> str !pure"
-FIX = HEADER + ' {\n    if minutes >= 90 { "With a break" } else { "No break" }\n}'
+HEADER = "function intermission(minutes: u32): string"
+FIX = HEADER + ' {\n    return minutes >= 90 ? "With a break" : "No break";\n}'
 
 
 def success(command, task, code, mode):
@@ -41,16 +41,16 @@ class Scoring(unittest.TestCase):
         self.run.assert_not_called()
 
     def test_build_checks(self):
-        answer = "```blasto\nfn main() {}\n```"
+        answer = "```blasto\nfunction main(): void {}\n```"
         with patch.object(scoring.time, "monotonic_ns", side_effect=[1_000_000, 7_000_000]):
             result = scoring.score("small", "build", "", answer, "stop", COMMAND)
         self.assertEqual(result, dict(located=None, compiled=True, correct=True, verify_ms=6,
                                       native_ms=1, wasi_ms=3))
         self.assertIs(type(result["verify_ms"]), int)
         command, task, code, mode = self.run.call_args.args
-        self.assertEqual((command, code, mode), (COMMAND, "fn main() {}", "measure"))
+        self.assertEqual((command, code, mode), (COMMAND, "function main(): void {}", "measure"))
         self.assertEqual(task["names"], ["town", "wind", "rain"])
-        self.assertEqual(task["params"], ["str", "u32", "u32"])
+        self.assertEqual(task["params"], ["string", "u32", "u32"])
         self.run.side_effect = None
         for field in ("compiled", "params", "names", "tests", "passed", "disagreement"):
             run, _ = success(command, task, code, mode)
@@ -63,7 +63,7 @@ class Scoring(unittest.TestCase):
 
     def test_skip_without_verification(self):
         for skill, selection, text, reason in [
-            ("build", "", "fn main() {}", "length"),
+            ("build", "", "function main(): void {}", "length"),
             ("build", "", "é" * 4097, "stop"),
             ("repair", "main.blasto", FIX, "blocked"),
             ("repair", "../main.blasto", FIX, "stop"),
@@ -84,17 +84,37 @@ class Scoring(unittest.TestCase):
         self.assertEqual(self.run.call_args.args[2], original.replace("minutes > 90", "minutes >= 90"))
 
     def test_rejects_changes_outside_expression(self):
-        for proposal in (FIX.replace("minutes", "n"), FIX.replace("!pure", ""), FIX.replace("u32", "u16"),
-                         FIX.replace("intermission", "other"), FIX + "\nfn extra() {}",
-                         FIX + '\ntest intermission(0) == "No break"', "notes\n" + FIX,
-                         FIX.replace("With a break", "{Hi}"), FIX.replace("if", "// comment\nif"),
-                         FIX.replace("if", "/*comment*/ if"), FIX.replace("if", "let n = 1; if"),
-                         FIX.replace("if", "} { if"), FIX[:-1], FIX + "}", "minutes >= 90"):
+        for proposal in (FIX.replace("minutes", "n"), FIX.replace(": string", ""), FIX.replace("u32", "u16"),
+                         FIX.replace("intermission", "other"), FIX + "\nfunction extra(): void {}",
+                         FIX + '\ntest(intermission(0) === "No break");', "notes\n" + FIX,
+                         FIX.replace("With a break", "{Hi}"), FIX.replace("return", "// comment\nreturn"),
+                         FIX.replace("return", "/*comment*/ return"), FIX.replace("return", "let n = 1; return"),
+                         FIX.replace("return", "} { return"), FIX[:-1], FIX + "}", "minutes >= 90",
+                         FIX.replace("return", "return 0; return"), FIX.replace("return", ""),
+                         FIX.replace(";", ""), FIX.replace("minutes >=", "minutes ="),
+                         FIX.replace("minutes >=", "minutes++ >="), FIX.replace("minutes >=", "minutes == 0 || minutes >="),
+                         FIX.replace("minutes >=", "hidden(minutes) >="), FIX.replace("minutes >=", "/* */minutes >="),
+                         FIX.replace("minutes >=", "minutes //"), FIX.replace("minutes >=", "minutes;\n} test("),
+                         "fn intermission(minutes: u32) -> str !pure { minutes }"):
             with self.subTest(proposal=proposal):
                 result = scoring.score("small", "repair", "main.blasto", proposal, "stop", COMMAND)
                 self.assertIsNone(result["compiled"])
                 self.assertFalse(result["correct"])
         self.run.assert_not_called()
+
+    def test_each_target_keeps_its_original_header_and_tests(self):
+        for size in scoring.SIZES:
+            task = scoring._task(size, "repair")
+            original = (scoring.HERE / "fixtures" / size / task["entry"]).read_text()
+            helper = scoring._helper(original, task)[0]
+            self.assertEqual(helper.count(task["before"]), 1)
+            fixed = helper.replace(task["before"], task["after"])
+            with self.subTest(size=size):
+                self.assertEqual(scoring._repair(original, task, fixed.replace(": ", ":", 1)),
+                                 original.replace(helper, fixed))
+                self.assertIsNone(scoring._repair(original, task, fixed.replace("return", "return true; return")))
+                with self.assertRaises(ValueError):
+                    scoring._helper(original + "\n" + helper, task)
 
     def test_controls_cover_all_programs(self):
         def simulate(command, task, code, mode):
@@ -154,7 +174,7 @@ class Timing(unittest.TestCase):
 
     def compile(self, *args):
         self.elapsed += 100_000_000
-        return dict(ok=True, functions=[dict(name="main", signature="fn main(n: u32)")])
+        return dict(ok=True, functions=[dict(name="main", signature="function main(n: u32): void")])
 
     def inline_tests(self):
         self.elapsed += 50_000_000

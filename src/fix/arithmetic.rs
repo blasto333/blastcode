@@ -74,7 +74,8 @@ pub(super) fn baseline(
     let (Some(helper), None) = (helpers.next(), helpers.next()) else {
         return Err(runtime());
     };
-    if helper.rust_line != line
+    if helper.body.is_empty()
+        || helper.rust_line != line
         || !direct_call(&case.expr, &helper.name)
         || after_literal(&case.want) != Some("")
         || frontend::validate_replacement(&source[helper.body.clone()]).is_err()

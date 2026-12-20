@@ -44,7 +44,7 @@ WASI matched PHP for 40 cases
   a combining accent have different bytes.
 - `str_repeat` covers multibyte text, zero repetitions and empty text.
 - `str_replace` takes the search, replacement and subject in that order.
-  Blasto takes the subject first. Cases cover deletion, overlapping matches,
+  Blasto writes `subject.replaceAll(search, replacement)`. Cases cover deletion, overlapping matches,
   empty searches and calculations in different argument positions.
 
 ## Keep inputs local and reviewed
@@ -64,7 +64,7 @@ translation. The importer must refuse it and suggest local variables.
 
 ## Verification
 
-The pinned PHP 8.4.29 image, native Linux x86-64 and WASI agreed on all 40
-cases. The importer rejected the extra example. This covers the reviewed
+PHP 8.4.27 CLI, native Linux x86-64 and WASI agreed on all 40 cases
+with the TypeScript-style compiler. The importer rejected the extra example. This covers the reviewed
 UTF-8 inputs only. Other PHP versions and arbitrary binary strings remain
 untested.

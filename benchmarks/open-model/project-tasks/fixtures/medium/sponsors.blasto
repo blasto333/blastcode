@@ -1,19 +1,19 @@
-fn remaining(promised: u32, aired: u32) -> u32 !pure {
-    if aired < promised { promised - aired } else { 0 }
+function remaining(promised: u32, aired: u32): u32 {
+    return aired < promised ? promised - aired : 0;
 }
 
-fn campaign_status(promised: u32, aired: u32) -> str !pure {
-    let left = remaining(promised, aired);
-    if left == 0 { "Complete" } else { "In progress" }
+function campaign_status(promised: u32, aired: u32): string {
+    const left = remaining(promised, aired);
+    return left === 0 ? "Complete" : "In progress";
 }
 
-test remaining(8, 3) == 5
-test remaining(2, 4) == 0
-test campaign_status(6, 6) == "Complete"
-test campaign_status(4, 1) == "In progress"
+test(remaining(8, 3) === 5);
+test(remaining(2, 4) === 0);
+test(campaign_status(6, 6) === "Complete");
+test(campaign_status(4, 1) === "In progress");
 
-fn main(sponsor: str, promised: u32, aired: u32) {
-    let status = campaign_status(promised, aired);
-    print(text.trim(sponsor), " - ", status);
-    print("Spots left ", remaining(promised, aired))
+function main(sponsor: string, promised: u32, aired: u32): void {
+    const status = campaign_status(promised, aired);
+    console.log(`${sponsor.trim()} - ${status}`);
+    console.log(`Spots left ${remaining(promised, aired)}`);
 }

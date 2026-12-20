@@ -1,11 +1,11 @@
 // Round down the final price, using a wide intermediate.
 // The caller supplies an integer percentage from 0 through 100.
-fn due(cents: u32, pct: u8) -> u32 !pure {
-    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
+function due(cents: u32, pct: u8): u32 {
+    return checked_u32((u64(cents) * (100 - u64(pct))) / 100);
 }
 
-fn main() {
-    let half = due(101, 50);
-    print(half);
-    print(due(4000000000, 25))
+function main(): void {
+    const half = due(101, 50);
+    console.log(half);
+    console.log(due(4000000000, 25));
 }

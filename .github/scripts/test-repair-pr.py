@@ -15,24 +15,24 @@ BASE = "a" * 40
 BRANCH = "blasto-repair/42-2"
 INPUT = "guests + staff"
 OUTPUT = "staff + guests"
-TICKETS = """fn seats(guests: u32, staff: u32) -> u32 !pure {
-    guests + staff
+TICKETS = """function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
 }
-test seats(0, 2) == 2
-fn main() {}
+test(seats(0, 2) === 2);
+function main(): void {}
 """
-SHOP = """fn total(price: i64, quantity: i64) -> i64 !pure {
-    price * quantity
+SHOP = """function total(price: i64, quantity: i64): i64 {
+    return price * quantity;
 }
-fn checkout(price: u16, quantity: u16) -> u32 !pure {
-    checked_u32(total(i64(price), i64(quantity)))
+function checkout(price: u16, quantity: u16): u32 {
+    return checked_u32(total(i64(price), i64(quantity)));
 }
-fn main() {}
+function main(): void {}
 """
-WEB = """fn price(cents: u32, pct: u8) -> u32 !pure {
-    checked_u32((u64(cents) * (100 - u64(pct))) / 100)
+WEB = """function price(cents: u32, pct: u8): u32 {
+    return checked_u32((u64(cents) * (100 - u64(pct))) / 100);
 }
-fn main() {}
+function main(): void {}
 """
 
 
@@ -108,9 +108,9 @@ class DraftTests(unittest.TestCase):
                            ("VERIFIED_SOURCE", encoded("a" * (draft.LIMIT + 1)))]:
             with self.subTest(key=key), patch.dict(os.environ, {key: value}), self.assertRaises(SystemExit):
                 draft.main()
-        for bad in (TICKETS, self.fixed + "\n", TICKETS.replace("== 2", "== 3"),
-                    self.fixed.replace("== 2", "== 3"), TICKETS.replace(INPUT, "1 // hidden"),
-                    TICKETS.replace(INPUT, "1; print(1)"), TICKETS.replace(INPUT, "a\rb")):
+        for bad in (TICKETS, self.fixed + "\n", TICKETS.replace("=== 2", "=== 3"),
+                    self.fixed.replace("=== 2", "=== 3"), TICKETS.replace(INPUT, "1 // hidden"),
+                    TICKETS.replace(INPUT, "1; console.log(1)"), TICKETS.replace(INPUT, "a\rb")):
             with self.assertRaises(SystemExit):
                 draft.change("tickets", encoded(bad))
         self.assertFalse(self.writes)

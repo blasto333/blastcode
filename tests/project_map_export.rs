@@ -7,9 +7,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 const SOURCE: &str = concat!(
     "/// private-comment\n",
-    "fn tag(s: str) -> str !pure { text.join([s, \"private-body\"]) }\n",
-    "test tag(\"private-input\") == \"private-inputprivate-body\"\n",
-    "fn main() { print(tag(\"private-call\")) }\n",
+    "function tag(s: string): string { return [s, \"private-body\"].join(\"\"); }\n",
+    "test(tag(\"private-input\") === \"private-inputprivate-body\");\n",
+    "function main(): void { console.log(tag(\"private-call\")); }\n",
 );
 
 struct Project(PathBuf);
@@ -81,7 +81,7 @@ fn export_is_identical_across_homes_and_omits_private_data() {
     let tag = matches.iter().find(|m| m["name"] == "tag").unwrap();
     assert_eq!(tag["kind"], "function");
     assert_eq!(tag["line"], 2);
-    assert_eq!(tag["signature"], "fn tag(s: str) -> str !pure");
+    assert_eq!(tag["signature"], "function tag(s: string): string");
     assert_eq!(tag["related"]["tests"], json!([3]));
     assert_eq!(tag["related"]["callers"], json!(["main"]));
     p.run(&["--check", "--json"], true);

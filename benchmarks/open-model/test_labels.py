@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import compose_summary
+import archive_prompts
 import generate
 import labels_records
 import labels_summary
@@ -123,10 +124,10 @@ class Labels(unittest.TestCase):
                     compose_summary.study(root)
 
     def test_typed_opening_line(self):
-        task = {"task": "Give main town (str) then people (u32).",
-                "names": ["town", "people"], "params": ["str", "u32"]}
+        task = {"task": "Give main town (string) then people (u32).",
+                "names": ["town", "people"], "params": ["string", "u32"]}
         self.assertEqual(generate.writing_prompt(task, header=True),
-                         generate.writing_prompt(task) + "\nStart main with this line:\nfn main(town: str, people: u32) {")
+                         generate.writing_prompt(task) + "\nStart main with this line:\nfunction main(town: string, people: u32): void {")
         with self.assertRaises(ValueError):
             generate.writing_prompt(dict(task, names=["town"]), header=True)
 
@@ -211,7 +212,7 @@ class Labels(unittest.TestCase):
                     self.assertEqual(len(row["names"]), len(row["params"]))
                     for name, ty in zip(row["names"], row["params"], strict=True):
                         self.assertIn(f"{name} ({ty})", row["task"])
-                    line = generate.writing_prompt(row, header=True).splitlines()[-1]
+                    line = archive_prompts.writing_prompt(row, header=True).splitlines()[-1]
                     self.assertIn(line, row["source"].splitlines())
                 if filename in ("labels-writing", "spacing-writing", "mixed-writing",
                                 "header-writing", "compose-writing"):

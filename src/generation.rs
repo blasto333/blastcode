@@ -22,9 +22,11 @@ struct Hole {
 // The frontend has checked the expression syntax. Accept only literal examples
 // so the model cannot influence the expected values through another helper.
 pub(crate) fn after_literal(text: &str) -> Option<&str> {
-    if let Some(mut rest) = text.strip_prefix('"') {
-        while let Some(i) = rest.find(['"', '\\']) {
-            if rest.as_bytes()[i] == b'"' {
+    // Template strings can contain code. Accept only plain quoted literals.
+    if let Some(quote @ ('"' | '\'')) = text.chars().next() {
+        let mut rest = &text[1..];
+        while let Some(i) = rest.find([quote, '\\']) {
+            if rest.as_bytes()[i] == quote as u8 {
                 return Some(&rest[i + 1..]);
             }
             rest = rest.get(i + 2..)?;
@@ -79,8 +81,8 @@ fn inspect(source: &str, name: &str) -> Result<Hole, Failure> {
     let function = docs
         .functions
         .iter()
-        .find(|f| f.name == name && f.pure)
-        .ok_or_else(|| Failure::new("scope", "select a helper explicitly marked !pure"))?;
+        .find(|f| f.name == name && f.pure && !f.body.is_empty())
+        .ok_or_else(|| Failure::new("scope", "select a pure helper with a final return"))?;
     if function.body != span {
         return Err(Failure::new(
             "hole",
@@ -89,16 +91,15 @@ fn inspect(source: &str, name: &str) -> Result<Hole, Failure> {
     }
 
     // Documentation signatures omit inline comments and source formatting.
-    let signature = docs
+    let declaration = docs
         .declarations
         .iter()
         .find(|d| d.name == name)
-        .expect("every helper has a declaration")
-        .signature
-        .clone();
-    let placeholder = match signature.split_whitespace().nth_back(1) {
-        Some("str") => "\"\"",
-        Some("bool") => "false",
+        .expect("every helper has a declaration");
+    let signature = declaration.signature.clone();
+    let placeholder = match declaration.result_type.as_deref() {
+        Some("string") => "\"\"",
+        Some("boolean") => "false",
         _ => "0",
     };
     masked.replace_range(span.clone(), placeholder);
@@ -255,11 +256,13 @@ mod tests {
             "\"?body\"",
             "(?body)",
             "?body + 1",
-            "let v=?body; v",
+            "?body; return 0",
             "?body2",
             "?body // ?body\n",
         ] {
-            let source = format!("fn f()->u8 !pure {{ {body} }} test f()==1 fn main(){{}}");
+            let source = format!(
+                "function f():u8 {{ return {body}; }} test(f() === 1); function main(): void {{}}"
+            );
             assert!(inspect(&source, "f").is_err(), "{body}");
         }
     }
@@ -267,14 +270,14 @@ mod tests {
     #[test]
     fn examples_exclude_comments_and_other_functions() {
         let source = concat!(
-            "// π\nfn f(// private\ns:str)->str !pure { ?body }\n",
-            "test f(\"a,b\") == \"a,b\"\n",
-            "test f(// private\n\"c\") == \"c\"\n",
-            "test other() == 2 fn other()->u8{2} fn main(){}",
+            "// π\nfunction f(// private\ns:string):string { return ?body; }\n",
+            "test(f(\"a,b\") === \"a,b\");\n",
+            "test(f(// private\n\"c\") === \"c\");\n",
+            "test(other() === 2); function other():u8 { return 2; } function main(): void {}",
         );
         let hole = inspect(source, "f").unwrap();
         assert_eq!(&source[hole.span], MARKER);
-        assert_eq!(hole.signature, "fn f(s: str) -> str !pure");
+        assert_eq!(hole.signature, "function f(s: string): string");
         assert_eq!(hole.examples.len(), 1);
         assert!(hole.examples[0].contains("a,b"));
     }

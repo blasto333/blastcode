@@ -1,28 +1,28 @@
 /// Charge for each hour started, up to the daily cap.
-fn billable_hours(minutes: u32) -> u32 !pure {
-    let whole = minutes / 60;
-    if minutes % 60 > 0 { whole + 1 } else { whole }
+function billable_hours(minutes: u32): u32 {
+    const whole = minutes / 60;
+    return minutes % 60 > 0 ? whole + 1 : whole;
 }
 
-test billable_hours(0) == 0
-test billable_hours(60) == 1
-test billable_hours(61) == 2
+test(billable_hours(0) === 0);
+test(billable_hours(60) === 1);
+test(billable_hours(61) === 2);
 
-fn daily_charge(hours: u32, large: bool) -> u32 !pure {
-    let rate = if large { 3 } else { 2 };
-    let charged = if hours > 4 { 4 } else { hours };
-    charged * rate
+function daily_charge(hours: u32, large: boolean): u32 {
+    const rate = large ? 3 : 2;
+    const charged = hours > 4 ? 4 : hours;
+    return charged * rate;
 }
 
-test daily_charge(2, true) == 6
-test daily_charge(7, false) == 8
+test(daily_charge(2, true) === 6);
+test(daily_charge(7, false) === 8);
 
-fn main(minutes: u32, large: bool) {
-    if minutes > 1440 {
-        print("Ask the desk about overnight storage")
+function main(minutes: u32, large: boolean): void {
+    if (minutes > 1440) {
+        console.log("Ask the desk about overnight storage");
     } else {
-        let hours = billable_hours(minutes);
-        print("Hours started ", hours);
-        print("Pay $", daily_charge(hours, large))
+        const hours = billable_hours(minutes);
+        console.log(`Hours started ${hours}`);
+        console.log(`Pay $${daily_charge(hours, large)}`);
     }
 }

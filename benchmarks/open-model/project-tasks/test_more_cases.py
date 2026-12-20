@@ -23,9 +23,10 @@ class MoreCasesTest(unittest.TestCase):
                 if param == "u32":
                     self.assertTrue(arg.isdecimal())
                     self.assertLessEqual(int(arg), 100)
-                elif param == "bool":
+                elif param == "boolean":
                     self.assertIn(arg, ("true", "false"))
                 else:
+                    self.assertEqual(param, "string")
                     self.assertEqual(arg.splitlines(), [arg])
             if size == "medium":
                 self.assertLessEqual(int(args[-1]), 8)

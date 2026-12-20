@@ -27,7 +27,14 @@ SIZES = ("small", "medium", "large")
 SKILLS = ("read", "build", "repair")
 MODES = ("files", "saved", "cli")
 BUDGET = {"locate": 64, "read": 256, "build": 1536, "repair": 384}
-GUIDE = (HERE.parent / "contexts/cards.txt").read_text(encoding="utf8")
+SCHEMA = 2  # The original study used the earlier language and different prompts.
+GUIDE = (HERE.parent / "evaluation/cards.txt").read_text(encoding="utf8")
+REPAIR_GUIDE = (
+    "Return only one complete corrected Blasto helper starting with function. Keep the signature. "
+    "Write exactly one return expression ending in a semicolon. Use only the parameters, whole "
+    "numbers, simple quoted text, arithmetic, comparisons or condition ? value : value. "
+    "Compare with === or !==. No comments, extra statements or tests."
+)
 
 
 def require(ok):
@@ -115,9 +122,8 @@ def attempt(cell, cli, ask):
     """Only public prompts and one selected source file reach the model."""
     size, skill, mode = (cell[k] for k in ("size", "skill", "mode"))
     row = dict(**cell, context_ms=0, turns=[])
-    folder = HERE / ("build" if skill == "build" else "fixtures")
-    task = json.loads((folder / (size + ".json")).read_bytes())
-    root = folder / size
+    task = scoring._task(size, skill)
+    root = HERE / "fixtures" / size
 
     def call(step, prompt):
         limit = BUDGET[step]
@@ -156,10 +162,7 @@ def attempt(cell, cli, ask):
     row["context_ms"] += elapsed(start)
     system = ("The file has been selected. Give only the helper name on line one. "
               "Then give the exact printed lines of the original code. No formatting or explanation."
-              if skill == "read" else
-              "Return only one complete corrected Blasto helper starting with fn. Keep the signature. "
-              "Use a single result expression with the parameters, arithmetic, comparisons, "
-              "plain text or if condition { value } else { value }. No comments, statements or tests.")
+              if skill == "read" else REPAIR_GUIDE)
     if cell.get("reading") == "output":
         # Keep file selection identical. Ask for just the output even if a wrong
         # file was selected. Never use the expected file or answer as a hint.
@@ -205,7 +208,7 @@ def collect(env, cli, out):
                     with out.with_suffix(".partial.json").open("x", encoding="utf8") as file:
                         json.dump(dict(incomplete=True, model=model, label=label, rows=rows), file, indent=2)
                 raise
-    data = dict(schema=1, config=config, label=label, model=model, rows=rows)
+    data = dict(schema=SCHEMA, config=config, label=label, model=model, rows=rows)
     raw = (json.dumps(data, indent=2) + "\n").encode()
     require(len(raw) <= 8 << 20)
     with out.open("xb") as stream:
@@ -216,7 +219,8 @@ def collect(env, cli, out):
 def checked(raw, reviewed, cli):
     require(len(raw) <= 8 << 20 and digest(raw) == reviewed)
     data = json.loads(raw, object_pairs_hook=hosted.unique)
-    require(data.keys() == {"schema", "config", "label", "model", "rows"} and data["schema"] == 1)
+    require(data.keys() == {"schema", "config", "label", "model", "rows"})
+    require(type(data["schema"]) is int and data["schema"] == SCHEMA)
     require(isinstance(data["rows"], list))
     label = data["label"]
     require(os.environ.get("LABEL", label) == label)
@@ -269,7 +273,7 @@ def score(data, command, seed=0):
             + "\n\n") if data["config"]["skill"] in ("all", "read") else ""
     inputs = (f"Fixed cases plus eight extra per build and repair task using seed {seed}."
               if seed else "Fixed cases only.")
-    return note + inputs + "\n\n" + summary.report(rows) + "\n\n" + metrics.report(rows)
+    return "\n\n".join(("# TypeScript-style Blasto projects", note + inputs, summary.report(rows), metrics.report(rows)))
 
 
 def main():

@@ -1,29 +1,29 @@
 /// Seat numbers start at one and run through the whole train.
-fn car_number(seat: u32) -> u32 !pure {
-    if seat == 0 { 0 } else { (seat - 1) / 40 + 1 }
+function car_number(seat: u32): u32 {
+    return seat === 0 ? 0 : (seat - 1) / 40 + 1;
 }
 
-fn row_number(seat: u32) -> u32 !pure {
-    if seat == 0 { 0 } else { (seat - 1) % 40 / 4 + 1 }
+function row_number(seat: u32): u32 {
+    return seat === 0 ? 0 : (seat - 1) % 40 / 4 + 1;
 }
 
-test car_number(40) == 1
-test car_number(41) == 2
-test row_number(4) == 1
-test row_number(40) == 10
-test row_number(41) == 1
+test(car_number(40) === 1);
+test(car_number(41) === 2);
+test(row_number(4) === 1);
+test(row_number(40) === 10);
+test(row_number(41) === 1);
 
-fn main(seat: u32) {
-    let car = car_number(seat);
-    if car == 0 || car > 8 {
-        print("Check the seat number")
+function main(seat: u32): void {
+    const car = car_number(seat);
+    if (car === 0 || car > 8) {
+        console.log("Check the seat number");
     } else {
-        print("Car ", car);
-        print("Row ", row_number(seat));
-        if car <= 4 {
-            print("Use the front stairs")
+        console.log(`Car ${car}`);
+        console.log(`Row ${row_number(seat)}`);
+        if (car <= 4) {
+            console.log("Use the front stairs");
         } else {
-            print("Use the rear stairs")
+            console.log("Use the rear stairs");
         }
     }
 }

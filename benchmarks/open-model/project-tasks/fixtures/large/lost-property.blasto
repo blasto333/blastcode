@@ -1,31 +1,31 @@
 /// The desk sorts found items into bins before closing.
-fn storage_bin(item: str) -> str !pure {
-    let name = text.lower(text.trim(item));
-    let mut bin = "General";
-    if name == "phone" || name == "wallet" {
+function storage_bin(item: string): string {
+    const name = item.trim().toLowerCase();
+    let bin = "General";
+    if (name === "phone" || name === "wallet") {
         bin = "Safe";
-    } else if name == "coat" || name == "hat" {
+    } else if (name === "coat" || name === "hat") {
         bin = "Clothing";
-    } else if name == "umbrella" {
+    } else if (name === "umbrella") {
         bin = "Stand";
     }
-    bin
+    return bin;
 }
 
-test storage_bin(" Photo ") == "General"
-test storage_bin("WALLET") == "Safe"
-test storage_bin("Hat") == "Clothing"
-test storage_bin("umbrella") == "Stand"
+test(storage_bin(" Photo ") === "General");
+test(storage_bin("WALLET") === "Safe");
+test(storage_bin("Hat") === "Clothing");
+test(storage_bin("umbrella") === "Stand");
 
-fn main(found: str) {
-    let mut items: [str] = text.split(found, ",");
-    let mut count: u32 = 0;
-    for entry in items {
-        let item = text.trim(entry);
-        if item != "" {
-            print(item, " goes to ", storage_bin(item));
+function main(found: string): void {
+    const items: string[] = found.split(",");
+    let count: u32 = 0;
+    for (const entry of items) {
+        const item = entry.trim();
+        if (item !== "") {
+            console.log(`${item} goes to ${storage_bin(item)}`);
             count = count + 1;
         }
     }
-    print("Items sorted ", count)
+    console.log(`Items sorted ${count}`);
 }

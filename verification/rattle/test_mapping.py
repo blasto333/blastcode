@@ -14,13 +14,13 @@ rust_operator = CHECK["rust_operator"]
 reviewed_model = CHECK["reviewed_model"]
 proof_module = CHECK["proof_module"]
 
-SIGNATURE = "fn total(x: u32, y: u32) -> u32 !pure"
+SIGNATURE = "function total(x: u32, y: u32): u32"
 DOCS = {"ok": True, "schema": "blasto.doc.v1", "functions": [
     {"name": "total", "line": 2, "signature": SIGNATURE, "pure": True},
     {"name": "main"},
 ]}
 # A matching comment must never hide a change to the real function.
-SOURCE = (f"// {SIGNATURE} {{ x * y }}\n{SIGNATURE} {{ x * y }}\n"
+SOURCE = (f"// {SIGNATURE} {{ return x * y; }}\n{SIGNATURE} {{ return x * y; }}\n"
           + CHECK["TESTS"] + "\n" + CHECK["DEMO"])
 RUST = """#![forbid(unsafe_code)]
 #![allow(dead_code, unused_variables, unused_parens, non_snake_case)]
@@ -47,18 +47,18 @@ class CartMapping(unittest.TestCase):
     def test_reject_source_changes(self):
         for change in ["x - y", "x * x", "y * x", "let x = 0; x * y", "x * y + 1"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
-                source_operator(SOURCE.replace("{ x * y }\ntest", "{ " + change + " }\ntest"), DOCS)
-        for before, after in [("-> u32", "-> u64"), ("x: u32", "x: i32"), ("!pure", "")]:
+                source_operator(SOURCE.replace("{ return x * y; }\ntest", "{ return " + change + "; }\ntest"), DOCS)
+        for before, after in [("): u32", "): u64"), ("x: u32", "x: i32"), ("return ", "")]:
             with self.subTest(before=before), self.assertRaises(SystemExit):
                 source_operator(SOURCE.replace(before, after), DOCS)
         with self.assertRaises(SystemExit):
             source_operator(SOURCE.replace("x", "z"), DOCS)
 
     def test_reject_changed_source_surroundings(self):
-        for change in [SOURCE.replace("//", "fn fake() {} //"),
-                       SOURCE.replace("0..16", "0..15"),
+        for change in [SOURCE.replace("//", "function fake(): void {} //"),
+                       SOURCE.replace("0, 16", "0, 15"),
                        SOURCE.replace("total(5, 0)", "total(6, 0)"),
-                       SOURCE + "test total(3, 2) == 6\n"]:
+                       SOURCE + "test(total(3, 2) === 6);\n"]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 source_operator(change, DOCS)
 

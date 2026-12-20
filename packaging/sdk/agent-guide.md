@@ -1,5 +1,7 @@
 # Use the Blasto SDK offline
 
+Write TypeScript-style Blasto in `.blasto` files. Start with `./bin/blasto doc --agent` for a short local guide and use `./bin/blasto doc --builtins --json` for signatures. The CLI checks the program and compiles through safe Rust to native code or WebAssembly.
+
 Keep the extracted folder together. Run these commands from its top directory. In another project, use the full path to this SDK’s `bin/blasto`. Start with `./bin/blasto doctor` to check the toolchain.
 
 ## Try the guest list

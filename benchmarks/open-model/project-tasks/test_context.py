@@ -20,15 +20,15 @@ class Navigation(unittest.TestCase):
         self.cli = self.root / "blasto"
         self.saved = self.root / "blasto-map.json"
         self.file = self.root / "a.blasto"
-        self.file.write_bytes(b"fn main() {}\r\n")
+        self.file.write_bytes(b"function main(): void {}\r\n")
         (self.root / "z.blasto").touch()
         (self.root / "private.txt").touch()
         self.data = dict(schema="blasto.map.v1", ok=True, files=2, skipped=[], matches=[
-            dict(file="z.blasto", name="main", kind="function", signature="fn main()"),
+            dict(file="z.blasto", name="main", kind="function", signature="function main(): void"),
             dict(file="a.blasto", name="Item", kind="record"),
-            dict(file="a.blasto", name="cost", kind="function", signature="fn cost(n: u32) -> u32 !pure"),
+            dict(file="a.blasto", name="cost", kind="function", signature="function cost(n: u32): u32"),
             dict(file="a.blasto", name="cart.add", kind="function",
-                 signature="fn cart.add(items: [str]) -> str"),
+                 signature="function cart.add(items: string[]): string"),
         ])
         run = patch.object(context.subprocess, "run")
         self.run = run.start()
@@ -39,7 +39,8 @@ class Navigation(unittest.TestCase):
         self.saved.write_text(json.dumps(self.data))
         self.assertEqual(context.index(self.root, "files"), "a.blasto\nz.blasto")
         saved = context.index(self.root, "saved", self.cli)
-        self.assertEqual(saved, "a.blasto | fn cart.add(items: [str]) -> str | fn cost(n: u32) -> u32 !pure\nz.blasto")
+        self.assertEqual(saved, "a.blasto | function cart.add(items: string[]): string"
+                                " | function cost(n: u32): u32\nz.blasto")
         self.run.assert_not_called()
         self.data["matches"].reverse()
         self.run.return_value.returncode = 0
@@ -69,11 +70,20 @@ class Navigation(unittest.TestCase):
         matches = self.data["matches"]
         for update in (dict(skipped=["z.blasto"]), dict(files=1), dict(matches=matches[1:]),
                        dict(matches=[*matches, dict(matches[0], file="../z.blasto")]),
-                       dict(matches=[*matches, dict(matches[2], signature="fn cost()\nsecret")])):
+                       dict(matches=[*matches, dict(matches[2], signature="function cost(): u32\nsecret")])):
             self.saved.write_text(json.dumps(self.data | update))
             with self.assertRaises(ValueError):
                 context.index(self.root, "saved")
         self.run.assert_not_called()
+
+    def test_rejects_stale_or_untrusted_signatures(self):
+        for signature in ("fn cost(n: u32) -> u32 !pure", "function other(n: u32): u32",
+                          "function cost(n: u32): u32 // hidden", "function cost([invalid]): u32",
+                          "function cost(n: u32 = 7): u32", "function cost(n: u32): u32\n"):
+            with self.subTest(signature=signature), self.assertRaises(ValueError):
+                self.data["matches"][2]["signature"] = signature
+                self.saved.write_text(json.dumps(self.data))
+                context.index(self.root, "saved")
 
     def test_exact_selection(self):
         (self.root / "folder.blasto").mkdir()
@@ -81,7 +91,7 @@ class Navigation(unittest.TestCase):
         (self.root / "link.blasto").symlink_to(self.file)
         os.link(self.root / "private.txt", self.root / "hard.blasto")
         self.assertEqual(context.index(self.root, "files"), "a.blasto\nz.blasto")
-        self.assertEqual(context.open_file(self.root, "  a.blasto\n"), "fn main() {}\r\n")
+        self.assertEqual(context.open_file(self.root, "  a.blasto\n"), "function main(): void {}\r\n")
         for selection in ("", "private.txt", "folder.blasto", "folder.blasto/nested.blasto",
                           "../a.blasto", "./a.blasto", "link.blasto", "hard.blasto", str(self.file),
                           "A.blasto", "a.blasto\nz.blasto", "a.blasto\0", "`a.blasto`"):

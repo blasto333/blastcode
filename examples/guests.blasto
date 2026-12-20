@@ -1,23 +1,23 @@
 /// Count the names on a guest list.
-fn guests(names: [str]) -> u32 !pure {
-    let mut count = 0;
-    for name in names {
-        if text.trim(name) != "" {
+function guests(names: string[]): u32 {
+    let count = 0;
+    for (const name of names) {
+        if (name.trim() !== "") {
             count = count + 1;
         }
     }
-    count
+    return count;
 }
 
-fn count(line: str) -> u32 !pure {
-    let mut names: [str] = text.split(line, ",");
-    guests(names)
+function count(line: string): u32 {
+    let names: string[] = line.split(",");
+    return guests(names);
 }
 
-test count("Sam, Lee, Jo") == 3
-test count("Sam, , Jo") == 2
-test count("") == 0
+test(count("Sam, Lee, Jo") === 3);
+test(count("Sam, , Jo") === 2);
+test(count("") === 0);
 
-fn main(@stdin line: str) {
-    print(count(line))
+function main(@stdin line: string): void {
+    console.log(count(line));
 }

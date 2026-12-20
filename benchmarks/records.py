@@ -16,21 +16,21 @@ CLI = Path(__file__).resolve().parents[1] / ("target/release/blasto" + EXE)
 def build(cli, folder, label, parameter, price, argument):
     source = folder / (label + ".blasto")
     binary = folder / (label + EXE)
-    source.write_text(f"""record Product {{ name: str, price: u32 }}
+    source.write_text(f"""interface Product {{ name: string; price: u32; }}
 
-fn affordable({parameter}, budget: u32) -> bool !pure {{
-    {price} <= budget
+function affordable({parameter}, budget: u32): boolean {{
+    return {price} <= budget;
 }}
 
-fn main(name: str, price: u32, limit: u32) {{
-    let item = Product(name: name, price: price);
-    let mut count = 0;
-    for budget in 0..limit {{
-        if affordable({argument}, budget) {{
+function main(name: string, price: u32, limit: u32): void {{
+    const item: Product = {{ name, price }};
+    let count = 0;
+    for (let budget = 0; budget < limit; budget++) {{
+        if (affordable({argument}, budget)) {{
             count = count + 1;
         }}
     }}
-    print(count)
+    console.log(count);
 }}
 """, encoding="utf-8")
     subprocess.run([cli, "build", source, "--release", "-o", binary], check=True)

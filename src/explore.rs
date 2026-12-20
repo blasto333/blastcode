@@ -27,11 +27,11 @@ impl Candidate {
                 .parameter_types
                 .iter()
                 .all(|ty| matches!(ty.as_str(), "u8" | "u16" | "u32" | "u64"))
-            || !(result == "bool" || frontend::INTEGERS.contains(&result.as_str()))
+            || !(result == "boolean" || frontend::INTEGERS.contains(&result.as_str()))
         {
             return Err(Failure::new(
                 "scope",
-                "choose a !pure helper with one or two unsigned integer inputs and a bool or integer result",
+                "choose a pure helper with one or two unsigned integer inputs and a boolean or integer result",
             ));
         }
         Ok(Self {
@@ -45,11 +45,15 @@ impl Candidate {
     fn run(&self, calls: &[String]) -> Result<Vec<String>, Failure> {
         // Append Blasto tests in memory and parse them normally. For a
         // comparison the right side merely lets the harness capture 'got'.
-        let placeholder = if self.result == "bool" { "true" } else { "0" };
+        let placeholder = if self.result == "boolean" {
+            "true"
+        } else {
+            "0"
+        };
         let mut combined = self.source.clone();
         combined.push('\n');
         for call in calls {
-            writeln!(combined, "test {call} == {placeholder}").unwrap();
+            writeln!(combined, "test({call} === {placeholder});").unwrap();
         }
         let code = frontend::translate_tests(&combined)?;
         if code.tests.len() != self.tests + calls.len() {
@@ -97,23 +101,23 @@ fn expectation<'a>(
 ) -> Result<(usize, &'a str), Failure> {
     let invalid = || {
         Failure::new("expectation",
-        "give the reported call and a literal answer of its result type, like 'seats(0, 1) == 1'")
+        "give the reported call and a literal answer of its result type, like 'seats(0, 1) === 1'")
     };
     if text.len() as u64 > crate::hidden::LIMIT || text.chars().any(char::is_control) {
         return Err(invalid());
     }
-    let (call, value) = text.split_once("==").ok_or_else(invalid)?;
+    let (call, value) = text.split_once("===").ok_or_else(invalid)?;
     let call = frontend::literal_call(call.trim(), name, true).ok_or_else(invalid)?;
     let index = calls.iter().position(|c| *c == call).ok_or_else(invalid)?;
     let value = value.trim();
     let valid = match ty {
-        "bool" => matches!(value, "true" | "false"),
+        "boolean" => matches!(value, "true" | "false"),
         _ => {
             frontend::integer_fits(value, ty)
                 && value.parse::<i128>().is_ok_and(|n| n.to_string() == value)
         }
     };
-    if !valid || (format!("test {call} == {value}\n").len() as u64) > crate::hidden::LIMIT {
+    if !valid || (format!("test({call} === {value});\n").len() as u64) > crate::hidden::LIMIT {
         return Err(invalid());
     }
     Ok((index, value))
@@ -147,12 +151,12 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
             Ok((path, other))
         })
         .transpose()?;
-    if right.is_none() && left.result != "bool" {
+    if right.is_none() && left.result != "boolean" {
         return Err((
             file,
             Failure::new(
                 "scope",
-                "choose a bool rule or supply --against for a comparison",
+                "choose a boolean rule or supply --against for a comparison",
             ),
         ));
     }
@@ -205,7 +209,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
                 "the first finding does not match the reviewed call. Run explore again without --expect.")));
         }
         if let Some(path) = opt.save_as.as_deref() {
-            let test = format!("test {} == {value}\n", calls[index]);
+            let test = format!("test({} === {value});\n", calls[index]);
             save::publish(path, test.as_bytes()).map_err(|e| (path, e))?;
         }
         value
@@ -228,7 +232,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
                 inputs[i],
                 quoted(&calls[i]),
                 quoted(&first[i]),
-                quoted(&format!("test {} == {expected}", calls[i]))
+                quoted(&format!("test({} === {expected});", calls[i]))
             )
         });
         println!(
@@ -264,7 +268,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, (&Path, Failure)> {
             } else {
                 println!("{} returned false. Review this counterexample.", calls[i]);
             }
-            println!("test {} == {expected}", calls[i]);
+            println!("test({} === {expected});", calls[i]);
             if let Some(path) = &opt.save_as {
                 println!(
                     "Saved {}. The original files are unchanged.",
@@ -300,10 +304,10 @@ mod tests {
             expectation(text, "room.seats", ty, &calls).map(|(i, v)| (i, v.to_owned()))
         };
         assert_eq!(
-            review("room.seats(0,1) == -128", "i8").unwrap(),
+            review("room.seats(0,1) === -128", "i8").unwrap(),
             (0, "-128".to_owned())
         );
-        assert!(review("room.seats(0,1)==18446744073709551615", "u64").is_ok());
+        assert!(review("room.seats(0,1)===18446744073709551615", "u64").is_ok());
         for bad in [
             "-129",
             "128",
@@ -314,10 +318,10 @@ mod tests {
             "1 // comment",
             "1\n",
         ] {
-            assert!(review(&format!("room.seats(0, 1) == {bad}"), "i8").is_err());
+            assert!(review(&format!("room.seats(0, 1) === {bad}"), "i8").is_err());
         }
-        assert!(review("room.seats(0,1) == false", "bool").is_ok());
-        assert!(review("room.seats(0,1) == 0", "bool").is_err());
+        assert!(review("room.seats(0,1) === false", "boolean").is_ok());
+        assert!(review("room.seats(0,1) === 0", "boolean").is_err());
     }
 
     #[test]

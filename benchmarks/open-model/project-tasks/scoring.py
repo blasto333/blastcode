@@ -35,10 +35,11 @@ def _task(size, skill, seed=0):
 
 
 def _helper(original, task):
-    # Only trusted fixtures use this layout. No nested closing brace starts at column 1.
+    # The trusted targets have one return statement. Replace only its expression.
     name = re.escape(task["function"])
-    matches = list(re.finditer(rf"^fn {name}\(([^()\n]*)\) -> \w+ !pure \{{\n.*?^\}}",
-                               original, re.MULTILINE | re.DOTALL))
+    pattern = (rf"^function {name}\((?P<params>[^()\n]*)\): \w+ \{{\n"
+               r"    return (?P<expression>[^;{}\n]+);\n\}$")
+    matches = list(re.finditer(pattern, original, re.MULTILINE))
     if len(matches) != 1:
         raise ValueError("Expected exactly one repair target")
     return matches[0]
@@ -46,30 +47,26 @@ def _helper(original, task):
 
 def _repair(original, task, replacement):
     match = _helper(original, task)
-    header, _, _ = match[0].partition("{")
+    # Apply the byte cap before discarding whitespace around the answer.
+    if len(original.encode()) - len(match[0].encode()) + len(replacement.encode()) > 8192:
+        return None
+    header = match[0].partition("{")[0]
     proposed, _, rest = replacement.strip().partition("{")
-    # Compare tokens, preserving all names, types, order and purity.
-    if re.findall(r"\w+|->|\S", proposed) != re.findall(r"\w+|->|\S", header):
+    if re.findall(r"\w+|\S", proposed) != re.findall(r"\w+|\S", header):
         return None
-    if not rest.endswith("}"):
+    body = re.fullmatch(r"\s*return\b[ \t]*([^;{}]+);\s*\}", rest)
+    if not body:
         return None
-    body = rest[:-1].strip()
-    # Helpers need only their parameters, integer arithmetic, comparisons, simple
-    # quoted messages and if expressions. No comments, escapes or statements.
-    clean = re.sub(r'"[A-Za-z ]*"', "0", body)
-    names = {arg.split(":")[0].strip() for arg in match[1].split(",")}
-    if (not re.fullmatch(r"[a-zA-Z_0-9 \t\r\n{}()+*/%<>=!&|-]+", clean)
-            or any(marker in body for marker in ("//", "/*", "*/", '"""'))
-            or set(re.findall(r"[a-zA-Z_]\w*", clean)) - names - {"if", "else"}):
+    expression = body[1].strip()
+    # Accept just the inputs, whole numbers, plain messages, comparisons,
+    # arithmetic and conditional expressions. The compiler checks types and syntax.
+    names = {arg.split(":")[0].strip() for arg in match["params"].split(",")}
+    clean = re.sub(r'"[A-Za-z ]*"', "0", expression)
+    if (not re.fullmatch(r"(?:[a-zA-Z_0-9 \t\r\n()?:+*/%\-]|===|!==|<=|>=|&&|\|\||[<>!])+", clean)
+            or any(marker in expression for marker in ("//", "/*", "*/", '"""', "++", "--"))
+            or set(re.findall(r"[a-zA-Z_]\w*", clean)) - names):
         return None
-    depth = 0
-    for ch in clean:
-        depth += (ch == "{") - (ch == "}")
-        if depth < 0:
-            return None
-    if depth:
-        return None
-    return original[:match.start()] + header + "{" + rest + original[match.end():]
+    return original[:match.start("expression")] + expression + original[match.end("expression"):]
 
 
 def _passes(run, task):

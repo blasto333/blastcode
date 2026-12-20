@@ -70,7 +70,7 @@ class Direct(unittest.TestCase):
                 self.assertEqual(limit, trial.BUDGET[skill])
                 self.assertIn(source, messages[-1]["content"])
                 prompt = "\n".join(m["content"] for m in messages)
-                for hidden in ("Available files", "archive.blasto", "fn file_stem",
+                for hidden in ("Available files", "archive.blasto", "function file_stem",
                                "Episode 132 s", "Episode 129 s", "(parts - 1) * pause"):
                     self.assertNotIn(hidden, prompt)
 
@@ -119,8 +119,8 @@ class Direct(unittest.TestCase):
 
     def test_repair_must_finish_before_verification(self):
         cell = dict(mode="direct", size="small", skill="repair", repeat=1)
-        fix = ('fn intermission(minutes: u32) -> str !pure {\n'
-               '    if minutes >= 90 { "With a break" } else { "No break" }\n}')
+        fix = ('function intermission(minutes: u32): string {\n'
+               '    return minutes >= 90 ? "With a break" : "No break";\n}')
         truncated = trial.attempt(cell, None, Mock(return_value=reply(fix, "length")))
         self.assertFalse(score(truncated)["correct"])
         self.replay.assert_not_called()

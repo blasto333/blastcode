@@ -1,16 +1,16 @@
 /// Add the price of each item in a lunch order.
-/// test lunch() == 9
-fn lunch() -> u32 !pure {
-    let prices = [4, 3, 2];
-    let mut total = 0;
-    for i in 0..len(prices) {
+/// test(lunch() === 9);
+function lunch(): u32 {
+    const prices = [4, 3, 2];
+    let total = 0;
+    for (let i = 0; i < prices.length; i++) {
         total = total + prices[i];
     }
-    total
+    return total;
 }
 
-test lunch() == 9
+test(lunch() === 9);
 
-fn main() {
-    print(lunch())
+function main(): void {
+    console.log(lunch());
 }

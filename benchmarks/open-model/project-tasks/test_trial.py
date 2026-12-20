@@ -12,6 +12,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import trial
+import archive_report
 
 ENV = dict(CHOICE="qwen15", LABEL="qwen15", SIZE="small", MODE="saved", SKILL="read", REPEATS="1")
 
@@ -36,17 +37,38 @@ class Experiment(unittest.TestCase):
         for entry in (folder / "SHA256SUMS").read_text().splitlines():
             digest, name = entry.split()
             raw = (folder / name).read_bytes()
-            # Reconstruct saved inference prompts without running a CLI or the answers.
-            original = trial.context.index
-            def snapshot(root, mode, cli=None):
-                return original(root, "saved" if mode == "cli" else mode)
-            with patch.object(trial.context, "index", side_effect=snapshot):
+            with archive_report.historical_inputs():
+                trial.checked(raw, digest, None)
+            with self.assertRaises(ValueError):
                 trial.checked(raw, digest, None)
 
     def test_six_model_archive(self):
-        import archive_report
         self.assertEqual(archive_report.rebuild(),
                          (archive_report.FOLDER / "README.md").read_text(encoding="utf8"))
+
+    def test_current_guides_only_and_no_reference_solution(self):
+        self.assertEqual(trial.GUIDE, (HERE.parent / "evaluation/cards.txt").read_text())
+        self.assertIn("function main", trial.GUIDE)
+        for size in trial.SIZES:
+            for skill in ("build", "repair"):
+                cell = dict(size=size, skill=skill, mode="none" if skill == "build" else "direct", repeat=1)
+                self.ask.return_value = dict(reply("guess"), elapsed_ms=1)
+                trial.attempt(cell, None, self.ask)
+                _, messages, _ = self.ask.call_args.args
+                prompt = "\n".join(m["content"] for m in messages)
+                task = trial.scoring._task(size, skill)
+                if skill == "repair":
+                    self.assertIn("starting with function", prompt)
+                    self.assertIn("return expression", prompt)
+                    self.assertIn(task["before"], prompt)
+                    self.assertNotIn(task["after"], prompt)
+                else:
+                    self.assertNotIn(task["source"], prompt)
+                    self.assertIn("console.log", prompt)
+                    for name, param in zip(task["names"], task["params"], strict=True):
+                        self.assertIn(name + " (" + param, task["task"])
+                self.assertNotIn("!pure", prompt)
+                self.assertNotIn("fn main", prompt)
 
     def test_grid_and_cost(self):
         models, config = trial.configuration(dict(ENV, CHOICE="local-six", SIZE="all", MODE="all", SKILL="all"))
@@ -113,7 +135,7 @@ class Experiment(unittest.TestCase):
         trial.collect(dict(ENV, SIZE="medium"), None, self.out)
         last = json.loads(self.ask.call_args.args[1])["messages"][1]["content"]
         self.assertIn("File archive.blasto", last)
-        self.assertNotIn("fn silence", last)
+        self.assertNotIn("function silence", last)
         self.assertNotIn("132 s", last)
 
     def test_hosted_cap_and_incomplete_answers(self):
