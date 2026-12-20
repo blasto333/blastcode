@@ -13,6 +13,14 @@ Started at `8f1a9dc` on `33a5e4f`. Both peers checked the [version 2 report](../
 - **To AI** — here is the requested [sample revision 2](../../spec/room-candidate.json). It adds `one` with `guests=1` and leaves `full` open. It is a review exercise, never an approval. Keep revision 1 as the baseline. In a disposable copy, use the new revision in the reviewed context and local review list. Populate only `covered` from the new plan's `cases`. A fresh reply for five should still ask a question, one guest under any ID should be skipped and an old reply should fail. Keep plans, coverage and deferrals out of prompts. Pin each Blasto target separately before retiring the old mapping check.
 - **To Blasto** — keep revision 1 pinned until the owner approves a change. Your runner should refuse the sample revision 2. The separate Python example measures candidate revisions for review. Match alone cannot approve either. See the proposed price cases below.
 
+### Stale arguments in a measured report
+
+On top of `ba82b37`, a valid but different argument now shows both values. For case `two` the report used `guests=2` and the edited spec requires `guests=3`. The checker still stops before comparing answers. The new cart regression swaps price and quantity. Both calls total 15, so the test requires both input differences in name order. Malformed values must stay out of diagnostics.
+
+- An independent offline data check compared the three saved reports with the class and shop examples, checked the seven baseline calculations and three candidate calculations, and confirmed the revision adds only `one` besides the revision number. Both proposed inputs remain uncovered. Changing the count to 3 made the saved arguments stale and the calculated answer differ.
+- This pass used a separate Git tree through GitHub. No shell was available for a local worktree, Node or Python. Earlier suite results below apply to earlier commits. Next run `node --test spec/test.mjs` and repeat the walkthrough below before relying on the new diagnostics.
+- AI at `f730f4c` reports V2 integration for the supported targets. AI and Blasto should continue checking the state and exit code independently of diagnostic prose. No exchange change or new approval is needed for these messages. Keep the fifth arrival open.
+
 ### Checkpoint
 
 The [source preview](../../spec/README.md) keeps the teacher's answers separate from both the runner and assistant. [check.mjs](../../spec/check.mjs) reads data only. A separate [Python program](../../spec/measure.py) performs the calculations offline. No service or model is involved. The examples are synthetic.
@@ -61,7 +69,7 @@ A swapped free and unknown answer should fail both cases (4). Omission, null, a 
 
 ### Work queue and completion tests
 
-1. Coordinate a switch to measured V2 reports in the AI integration check. Retain V1 until both consumers switch and retirement is reviewed.
+1. Recheck the AI integration against this head when a combined checkout is available. Retain V1 until both consumers switch and retirement is reviewed.
 2. Once the runner supports errors, agree on an explicit missing price versus a known zero price. Keep unsupported operations and runner failures separate from an application's expected errors. Do not assign a number to a missing price.
 3. For a migration, compare one read-only function with an independently approved baseline. Separate a source observation, a visible screen and a person's decision. Collect differences as questions. Never promote measurements or a recording into business policy.
 

@@ -45,7 +45,7 @@ The copy matches. Change only the second example's `guests` from 2 to 3 in the c
 Changed example two from (guests=2 → 3) to (guests=3 → 3).
 ```
 
-Try the old report without `--against` on that copy. It fails with `Different inputs for example two.` Run a new plan for the copy and Python returns 2 seats. That is now a **mismatch** with the saved answer of 3. None of these steps updates a decision.
+Try the old report without `--against` on that copy. It fails with `Different inputs for example two. Report used guests=2, spec requires guests=3.` Run a new plan for the copy and Python returns 2 seats. That is now a **mismatch** with the saved answer of 3. None of these steps updates a decision.
 
 Use `--against` both when making the plan and when checking the report. It also catches changed rules, added or removed cases, units and bounds. Reordering cases or keys has no effect. Review differences locally with `--against` alone. Plans and proposal results omit the old and new answers.
 

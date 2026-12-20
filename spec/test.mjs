@@ -192,13 +192,26 @@ test("a changed count with the same ID and answer invalidates the old measuremen
   room.examples[1].inputs.guests = 3;
   const file = write(room, "changed.json");
   const args = [file, "--results", "room-results-v2.json", ...target];
-  assert.match(run(1, ...args).message, /inputs for example two/);
+  assert.equal(run(1, ...args).message,
+    "Different inputs for example two. Report used guests=2, spec requires guests=3.");
   assert.deepEqual(run(3, ...args, "--against", "room.json").changes,
     ["Changed example two from (guests=2 → 3) to (guests=3 → 3)."]);
   // A new measurement for 3 guests is valid evidence, but disagrees with 3 seats.
   const fresh = measure(run(0, file, "--plan"));
   assert.deepEqual(run(4, file, "--results", write(fresh), ...target),
     { state: "mismatch", target: "python", failed: ["two"] });
+});
+
+test("swapping cart arguments keeps the total but exposes both stale inputs", () => {
+  const report = measure(run(0, "cart.json", "--plan"));
+  const row = report.results.find(result => result.id === "three");
+  assert.equal(row.actual, 15);
+  row.inputs = { quantity: 5, price: 3 };
+  const check = () => run(1, "cart.json", "--results", write(report), ...target);
+  assert.equal(check().message, "Different inputs for example three. " +
+    "Report used price=3, spec requires price=5. Report used quantity=5, spec requires quantity=3.");
+  row.inputs.price = "untrusted text";
+  assert.doesNotMatch(check().message, /untrusted text/);
 });
 
 test("pin the target and require the complete interface and exact arguments", () => {

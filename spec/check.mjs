@@ -152,7 +152,14 @@ function replay(spec, cases, report, target) {
     requireThat(remaining.delete(row.id), "Unknown or repeated result ID.");
     const example = cases.get(row.id);
     if (target) {
-      requireThat(isDeepStrictEqual(row.inputs, example.inputs), "Different inputs for example " + row.id + ".");
+      // Only describe validated arguments. Never echo arbitrary report fields.
+      inputs(spec, row.inputs);
+      const differences = Object.keys(example.inputs).sort()
+        .filter(name => row.inputs[name] !== example.inputs[name])
+        .map(name => "Report used " + name + "=" + row.inputs[name] + ", spec requires " + name + "=" + example.inputs[name]);
+      if (differences.length) {
+        throw new Error("Different inputs for example " + row.id + ". " + differences.join(". ") + ".");
+      }
     }
     number(row.actual, spec.output, row.id);
     if (row.actual !== example.expected) failed.push(row.id);
