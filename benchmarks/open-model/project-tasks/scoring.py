@@ -61,7 +61,7 @@ def _repair(original, task, replacement):
     # Accept just the inputs, whole numbers, plain messages, comparisons,
     # arithmetic and conditional expressions. The compiler checks types and syntax.
     names = {arg.split(":")[0].strip() for arg in match["params"].split(",")}
-    clean = re.sub(r'"[A-Za-z ]*"', "0", expression)
+    clean = re.sub(r"""(["'])[A-Za-z ]*\1""", "0", expression)
     if (not re.fullmatch(r"(?:[a-zA-Z_0-9 \t\r\n()?:+*/%\-]|===|!==|<=|>=|&&|\|\||[<>!])+", clean)
             or any(marker in expression for marker in ("//", "/*", "*/", '"""', "++", "--"))
             or set(re.findall(r"[a-zA-Z_]\w*", clean)) - names):
