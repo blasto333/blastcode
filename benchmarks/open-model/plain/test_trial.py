@@ -12,6 +12,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import trial
 
+sys.path.insert(0, str(HERE.parent / "training-v2"))
+import export_pool
+
 MODELS = ("qwen05", "smol036", "llama1", "llama3", "qwen15", "smol17")
 TYPES = {"str": "string", "bool": "boolean"}
 
@@ -90,13 +93,15 @@ class Trial(unittest.TestCase):
                         self.assertRegex(output, r"^-?\d+\n-?\d+\Z")
 
     def test_held_out_sources(self):
-        root = HERE.parent
-        files = [root / f for f in ("train.json", "read-train.json", "text-train.json", "focus-train.json")]
-        files.extend((root / "training-v2").glob("*/*.json"))
-        training = {row["source"].strip() for path in files for row in json.loads(path.read_bytes())}
-        sources = [r["source"].strip() for r in self.rows.values()]
-        self.assertEqual(len(set(sources)), 64)
-        self.assertFalse(training.intersection(sources))
+        # Use the same inventory as training, including nested and top-level batches.
+        sources = {row["source"].strip() for row in self.rows.values()}
+        self.assertEqual(len(sources), 64)
+        pattern = export_pool.diversity.shape
+        shapes = {pattern(source) for source in sources}
+        for entry in export_pool.records():
+            row = entry["row"]
+            self.assertFalse(row["source"].strip() in sources, row["id"])
+            self.assertFalse(pattern(row["source"]) in shapes, row["id"])
 
     def test_guides_and_user_messages(self):
         guides = {name: (HERE / path).read_bytes().decode() for name, path in {

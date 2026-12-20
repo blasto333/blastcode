@@ -44,6 +44,10 @@ Each model saw the same 24 reading tasks and 24 writing tasks without loops. Rea
 
 Pairing each model's answers by task, the proposed spelling gained 10 reading answers and lost two. It gained seven working programs and lost seven. The translator rejected 48 writing replies, including uses of `.length` on strings. Another 24 writing replies for that spelling were unfinished, including 18 from Llama 1B. All counted as failures. The small sample, limited translator and models' familiarity with each spelling leave the syntax decision open.
 
+### Keep the exam separate
+
+The [offline check](test_trial.py) compares all 64 original Blasto programs, including the loop exercises below, with every program selected by the [practice exporter](../training-v2/export_pool.py). It rejects matching source and matching code patterns after replacing names and literals. A new practice batch joins the check when it joins the export. Related problems can still use different patterns, so check the ideas by hand too.
+
 ## Which Blasto guide helped?
 
 This comparison includes loops, giving each model 32 questions per skill. `public` uses the [saved public guide](llms.txt). For reading, `plain` uses [short instructions](../contexts/focus.txt) with named inputs. For writing, `cards` uses the [earlier four examples](../contexts/cards.txt) and `plain` uses the [revised examples](plain.txt). Writing shows **first try → after one reviewed compiler pass**. Unchanged attempts stay in the count.
