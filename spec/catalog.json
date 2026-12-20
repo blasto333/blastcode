@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "operation": "catalog.price.v1",
+  "revision": 1,
+  "purpose": "Look up an item's price in cents.",
+  "inputs": {
+    "item": { "min": 1, "max": 3, "unit": "item-id" }
+  },
+  "output": { "min": 0, "max": 4294967295, "unit": "cents", "allowMissing": true },
+  "examples": [
+    {
+      "id": "item-1",
+      "rule": "The mug costs five dollars.",
+      "inputs": { "item": 1 },
+      "expected": 500
+    },
+    {
+      "id": "item-2",
+      "rule": "A sample of glaze is free.",
+      "inputs": { "item": 2 },
+      "expected": 0
+    },
+    {
+      "id": "item-3",
+      "rule": "An item outside the catalog has no known price.",
+      "inputs": { "item": 3 },
+      "expected": { "missing": true }
+    }
+  ]
+}

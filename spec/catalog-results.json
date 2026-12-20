@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "operation": "catalog.price.v1",
+  "revision": 1,
+  "target": "python",
+  "inputs": { "item": { "min": 1, "max": 3, "unit": "item-id" } },
+  "output": { "min": 0, "max": 4294967295, "unit": "cents", "allowMissing": true },
+  "results": [
+    { "id": "item-1", "inputs": { "item": 1 }, "actual": 500 },
+    { "id": "item-2", "inputs": { "item": 2 }, "actual": 0 },
+    { "id": "item-3", "inputs": { "item": 3 }, "actual": { "missing": true } }
+  ]
+}

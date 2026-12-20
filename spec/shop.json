@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "revision": 1,
+  "purpose": "Calculate the discounted price in whole cents.",
+  "inputs": {
+    "cents": { "min": 0, "max": 4294967295 },
+    "pct": { "min": 0, "max": 100 }
+  },
+  "output": { "min": 0, "max": 4294967295 },
+  "examples": [
+    {
+      "id": "discount",
+      "rule": "Five dollars with 20 percent off costs four dollars.",
+      "inputs": { "cents": 500, "pct": 20 },
+      "expected": 400
+    },
+    {
+      "id": "empty",
+      "rule": "An empty order costs zero.",
+      "inputs": { "cents": 0, "pct": 20 },
+      "expected": 0
+    }
+  ]
+}

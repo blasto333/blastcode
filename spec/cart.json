@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "operation": "cart.total.v1",
+  "revision": 1,
+  "purpose": "Show the total price of identical items in cents.",
+  "inputs": {
+    "price": { "min": 0, "max": 65535, "unit": "cents" },
+    "quantity": { "min": 0, "max": 65535, "unit": "items" }
+  },
+  "output": { "min": 0, "max": 4294967295, "unit": "cents" },
+  "examples": [
+    {
+      "id": "three",
+      "rule": "Three items at five cents each cost fifteen cents.",
+      "inputs": { "price": 5, "quantity": 3 },
+      "expected": 15
+    },
+    {
+      "id": "empty",
+      "rule": "With no items, the total is zero.",
+      "inputs": { "price": 5, "quantity": 0 },
+      "expected": 0
+    },
+    {
+      "id": "free",
+      "rule": "A free item adds nothing to the total.",
+      "inputs": { "price": 0, "quantity": 3 },
+      "expected": 0
+    }
+  ]
+}

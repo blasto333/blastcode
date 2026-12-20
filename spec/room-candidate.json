@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "operation": "room.seats.v1",
+  "revision": 2,
+  "purpose": "Show how many seats are left in a five-seat class.",
+  "inputs": {
+    "guests": { "min": 0, "max": 5 }
+  },
+  "output": { "min": 0, "max": 5 },
+  "examples": [
+    {
+      "id": "start",
+      "rule": "Before anyone signs up, all five seats are available.",
+      "inputs": { "guests": 0 },
+      "expected": 5
+    },
+    {
+      "id": "two",
+      "rule": "When two guests sign up, three seats are left.",
+      "inputs": { "guests": 2 },
+      "expected": 3
+    },
+    {
+      "id": "one",
+      "rule": "After the first guest signs up, four seats are left.",
+      "inputs": { "guests": 1 },
+      "expected": 4
+    }
+  ]
+}

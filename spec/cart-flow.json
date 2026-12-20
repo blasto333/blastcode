@@ -1,0 +1,39 @@
+{
+  "version": 4,
+  "operation": "cart.line.v1",
+  "revision": 1,
+  "purpose": "Show the total as a shopper edits one line of a cart.",
+  "state": {
+    "price": { "min": 0, "max": 1000, "unit": "cents" },
+    "quantity": { "min": 0, "max": 10, "unit": "items" }
+  },
+  "actions": {
+    "add": { "count": { "min": 1, "max": 10, "unit": "items" } },
+    "remove": { "count": { "min": 1, "max": 10, "unit": "items" } },
+    "clear": {}
+  },
+  "output": { "min": 0, "max": 10000, "unit": "cents" },
+  "examples": [
+    {
+      "id": "mugs",
+      "rule": "Remove one of three mugs, then clear the line.",
+      "initial": { "price": 500, "quantity": 0 },
+      "expected": 0,
+      "steps": [
+        { "action": "add", "inputs": { "count": 3 }, "state": { "price": 500, "quantity": 3 }, "expected": 1500 },
+        { "action": "remove", "inputs": { "count": 1 }, "state": { "price": 500, "quantity": 2 }, "expected": 1000 },
+        { "action": "clear", "inputs": {}, "state": { "price": 500, "quantity": 0 }, "expected": 0 }
+      ]
+    },
+    {
+      "id": "samples",
+      "rule": "Keep track of free samples even though the total stays zero.",
+      "initial": { "price": 0, "quantity": 1 },
+      "expected": 0,
+      "steps": [
+        { "action": "add", "inputs": { "count": 2 }, "state": { "price": 0, "quantity": 3 }, "expected": 0 },
+        { "action": "remove", "inputs": { "count": 3 }, "state": { "price": 0, "quantity": 0 }, "expected": 0 }
+      ]
+    }
+  ]
+}
