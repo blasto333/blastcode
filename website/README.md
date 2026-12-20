@@ -20,7 +20,7 @@ Build the development CLI first. Run `target/release/blasto website/home.blasto`
 
 The normal build serves prebuilt HTML. Node.js runs the build steps. The browser uses CSS for presentation and JavaScript for playback, copy buttons, demos and displaying Markdown.
 
-The [local experiment](../experiments/agreements/README.md) adds a sixth page at `/delivery/`. Try either serving the prebuilt pages through Cloudflare Workers Static Assets or running each compiled Blasto page as WebAssembly in a Worker on request. Both use the same page sources. The experiment is separate from the live site.
+The [local experiment](../experiments/agreements/README.md) adds a sixth page at `/delivery/`. Try either serving the prebuilt pages through Cloudflare Workers Static Assets or running each compiled Blasto page as WebAssembly in a Worker on request. Both use the same page sources. The experiment is separate from the live site. The [setup interview](../experiments/agreements/infra/) checks one GET program on a local Worker and a simulated Lambda. It never needs site credentials.
 
 The README banner and 1200 × 630 social card use the site’s logo, type and processor artwork. Keep the headline, image descriptions and site metadata together when changing the introduction. The deploy check compares both PNGs with the tested files.
 

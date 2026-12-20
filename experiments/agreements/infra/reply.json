@@ -1,0 +1,9 @@
+{
+  "provider": "cloudflare",
+  "needs": ["http"],
+  "rationale": "The discount calculator can answer a single request without storing customer data.",
+  "questions": ["Should an empty order also show a discount?"],
+  "promises": [
+    { "rule": "Five dollars with 20 percent off costs four dollars.", "path": "/price", "inputs": { "cents": 500, "pct": 20 }, "expected": 400 }
+  ]
+}

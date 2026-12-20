@@ -1,0 +1,14 @@
+{
+  "name": "shop-preview",
+  "goal": "Greet a visitor and calculate a discounted price in whole cents. At 20 percent off 500 cents, show 400 cents.",
+  "needs": ["http"],
+  "routes": [
+    { "method": "GET", "path": "/", "field": "message", "result": "string", "params": [] },
+    { "method": "GET", "path": "/price", "field": "cents", "result": "u32", "params": [{ "name": "cents", "max": 4294967295 }, { "name": "pct", "max": 100 }] }
+  ],
+  "questions": [],
+  "promises": [
+    { "rule": "Welcome the visitor.", "path": "/", "inputs": {}, "expected": "Hello, Blasto!" },
+    { "rule": "Five dollars with 20 percent off costs four dollars.", "path": "/price", "inputs": { "cents": 500, "pct": 20 }, "expected": 400 }
+  ]
+}

@@ -30,6 +30,8 @@ Here `u32` means a whole number from 0 through 4,294,967,295. If the total is to
 
 A new app can look right and still give the wrong refund. We want to turn examples from an existing app into tests, find out which rules are missing and show exactly what a change would let AI do. [This experiment](experiments/agreements/) tries that with a ticket, a delivery and a small calculator. People still decide which promise to keep.
 
+We want an assistant that remembers the decisions behind your app. You tell it what should happen to an empty order. It proposes a test. You check the answer. The [local experiment](experiments/agreements/infra/) runs that example on two different hosts and flags changes to the rules you saved.
+
 ## Help small models get the right answer
 
 An assistant should find the right file, explain what happens and fix a mistake without breaking another feature. [Try each step separately](benchmarks/open-model/RECIPES.md) to see where it needs help.

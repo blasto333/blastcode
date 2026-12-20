@@ -17,7 +17,7 @@ When a test fails, ask AI for a fix. Blasto tries the change on a copy and shows
 
 **Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
 
-**On this experimental branch** · [Turn an existing calculation into a local web app](experiments/agreements/migrate/) or [see how a one-line edit changes what AI can spend](experiments/agreements/). These tools run from source and are separate from the published CLI.
+**On this experimental branch** · [Turn your answers into tests for Cloudflare and AWS](experiments/agreements/infra/), [convert an existing calculation](experiments/agreements/migrate/) or [see what AI can spend](experiments/agreements/). These tools run locally from source and are separate from the published CLI.
 
 **Breaking change.** Blasto 0.5.0 accepts only TypeScript-style `.blasto` files. Check `blasto --version` before running these examples. If you have 0.4.0, keep your existing compiler for older projects until you rewrite them.
 

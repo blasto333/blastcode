@@ -81,6 +81,7 @@ function main(): void {
       <h2>Why ask first?</h2>
       <p>Raise the automatic limit from $10 to $15 and Bike still wins. Now the AI could book Rush for $14 without asking. Leave Rush out of the review and all three remaining quotes get the same answers under both rules.</p>
       <p class="comparison-note">We kept everything else about Bike the same and tested every price from $0 to $15, one cent at a time. At <strong>$10.01</strong> the answers first differed. For this delivery, the new rule lets the AI book at <strong>500 more prices</strong> without asking.</p>
+      <p>What should happen at $10.01? Save the answer as a test before anyone edits the rule. <a href="https://github.com/blasto333/blasto/tree/experiment/blasto-agreement/experiments/agreements/infra">Try a guided example with a shop.</a></p>
       <p>Blasto renders this page. When you choose a quote, your browser sends its number to a Worker. The Worker runs the compiled rules as WebAssembly and returns a decision. <a href="/cloudflare/">See where Blasto runs.</a></p>
     </section>
   </main>

@@ -1,5 +1,7 @@
 # Say hello with a local Worker
 
+On the experimental branch, the [guided setup](https://github.com/blasto333/blasto/tree/experiment/blasto-agreement/experiments/agreements/infra) can save examples for your GET routes and check them locally on two different hosts. This separate tool runs from source.
+
 [Try the live greeting](https://blasto.dev/cloudflare/). Click **Run on Cloudflare**. A server checks the time in UTC and passes just the hour to a [Blasto function](https://github.com/blasto333/blasto/blob/main/website/greeting.blasto). The function runs as WebAssembly and picks a greeting. The server returns the greeting, time and data center code when available. JavaScript updates the page without a reload.
 
 The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.

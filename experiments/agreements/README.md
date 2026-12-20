@@ -4,6 +4,8 @@ A $14 delivery still fits a $15 budget. It needs a person’s approval if the as
 
 This branch tests whether we can make that difference easy to spot before anyone ships a change. Try the [delivery demo](site/delivery.blasto), [ticket wallet](studio/), or [convert part of an existing app](migrate/) from PHP, a recording, screenshots or examples you entered while using it. Start with the [questions for the owner](QUESTIONS.md).
 
+**Have an app with GET routes?** [Write the spec together](infra/). Start with an empty order. Record what it should cost, check that answer on Cloudflare and AWS adapters locally, then catch changes to the rule in a later draft. The same review works with or without a model.
+
 ## Build from source
 
 Use a Linux checkout of `experiment/blasto-agreement`, Rust 1.88 with Cargo and rustup, a C/C++ toolchain, Node 24 and npm. The first setup downloads dependencies. Run these commands from the repository root.
