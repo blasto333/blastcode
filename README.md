@@ -52,7 +52,7 @@ The new compiler accepts only TypeScript-style `.blasto` files. Published 0.4.0 
 test.each(0, 16, price => total(price, 0) === 0);
 ```
 
-[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
+[See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly and [inspect the Linux instructions](verification/rattle/README.md#check-the-linux-instructions) that catch a total too large for a 32-bit number. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
 
 [Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
