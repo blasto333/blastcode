@@ -665,3 +665,57 @@ fn missing_let_separator_preserves_comments_and_the_next_statement() {
     assert_rewrite(&code(8), &code(8).replace("2\n", "2;\n"), 8);
     assert!(suggestions(&code(9)).is_empty());
 }
+
+#[test]
+fn unknown_text_methods_get_fixed_hints_without_exposing_values() {
+    for (call, expected) in [
+        ("repeat(count)", "text.repeat(word, count)"),
+        ("includes(needle)", "text.contains(line, word)"),
+        ("contains(needle)", "text.contains(line, word)"),
+        ("startsWith(needle)", "text.starts_with(line, prefix)"),
+        ("startswith(needle)", "text.starts_with(line, prefix)"),
+        ("starts_with(needle)", "text.starts_with(line, prefix)"),
+        ("endsWith(needle)", "text.ends_with(line, suffix)"),
+        ("endswith(needle)", "text.ends_with(line, suffix)"),
+        ("ends_with(needle)", "text.ends_with(line, suffix)"),
+        (
+            r#"replace(needle, "private")"#,
+            "text.replace(line, old, new)",
+        ),
+    ] {
+        let program =
+            format!("fn main(secret: str, needle: str, count: i64) {{ print(secret.{call}) }}");
+        let report = check(&program, false, 1);
+        let hint = report["hint"].as_str().unwrap();
+        assert!(hint.contains(expected), "{report}");
+        for part in ["secret", "needle", "private"] {
+            assert!(!hint.contains(part));
+        }
+        assert!(report["docs"]
+            .as_str()
+            .unwrap()
+            .ends_with("#text-functions"));
+        assert!(report.get("edits").is_none());
+    }
+}
+
+#[test]
+fn text_hints_keep_declared_helpers_and_ambiguous_calls_unchanged() {
+    for method in ["repeat", "includes", "startsWith", "endsWith", "replace"] {
+        let source =
+            format!("fn main() {{ print(menu.{method}()) }} fn menu.{method}() -> u32 {{ 2 }}");
+        assert_eq!(check(&source, true, 0), json!({"ok": true}));
+    }
+    for call in ["repeat(3)", "menu.cannot_repeat(3)"] {
+        let report = check(&format!("fn main() {{ print({call}) }}"), true, 1);
+        assert!(report["docs"].as_str().unwrap().ends_with("#unknown-name"));
+        assert!(report.get("edits").is_none());
+    }
+    let report = check(
+        "fn main(word: str, n: i64) { print(word.repeat(n + 1)) }",
+        true,
+        1,
+    );
+    assert!(report["hint"].as_str().unwrap().contains("text.repeat"));
+    assert!(report.get("edits").is_none());
+}

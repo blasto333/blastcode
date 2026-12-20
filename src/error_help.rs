@@ -11,6 +11,11 @@ pub enum Hint {
     Immutable,
     Trim,
     TextCase,
+    Repeat,
+    Contains,
+    StartsWith,
+    EndsWith,
+    Replace,
     LoopIn,
     LoopControl,
     Field,
@@ -34,6 +39,11 @@ impl Hint {
                 Some((_, "lower" | "upper" | "to_ascii_lowercase" | "to_ascii_uppercase")) => {
                     Self::TextCase
                 }
+                Some((_, "repeat")) => Self::Repeat,
+                Some((_, "contains" | "includes")) => Self::Contains,
+                Some((_, "starts_with" | "startswith" | "startsWith")) => Self::StartsWith,
+                Some((_, "ends_with" | "endswith" | "endsWith")) => Self::EndsWith,
+                Some((_, "replace")) => Self::Replace,
                 _ => Self::Name,
             }
         } else if message.starts_with("error[E0425]: cannot find value `v_")
@@ -63,6 +73,11 @@ impl Hint {
             Self::Immutable => ("changing-a-value", "Use `let mut n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let mut n = value;`."),
             Self::Trim => ("text-functions", "To remove spaces from both ends, pass the text to `text.trim(name)`."),
             Self::TextCase => ("text-functions", "Use `text.lower(name)` or `text.upper(name)` to change ASCII letters."),
+            Self::Repeat => ("text-functions", "To repeat text, use `text.repeat(word, count)` with a nonnegative `i64` count."),
+            Self::Contains => ("text-functions", "To find a word anywhere in text, use `text.contains(line, word)`."),
+            Self::StartsWith => ("text-functions", "To check the beginning of text, use `text.starts_with(line, prefix)`."),
+            Self::EndsWith => ("text-functions", "To check the end of text, use `text.ends_with(line, suffix)`."),
+            Self::Replace => ("text-functions", "To replace every match in text, use `text.replace(line, old, new)`. An empty search leaves the text unchanged."),
             Self::LoopIn => ("missing-in", "Put `in` between the item name and the list or range, as in `for price in prices`."),
             Self::LoopControl => ("loop-control", "Use `break;` or `continue;` inside a `for` or `while` loop. Check where the loop closes."),
             Self::Field => ("unknown-field", "Check the spelling against the field names in the record declaration in this file."),

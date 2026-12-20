@@ -214,6 +214,8 @@ When a model ends a helper with `return total;`, the compiler can suggest just `
 
 If a model writes `word.chars().count()`, Blasto can suggest `text.chars(word)`. For `word.bytes().count()` it suggests `text.bytes(word)`. Try [counting the letters and bytes in Café](https://blasto.dev/docs/#text-functions). A model might also write `word.repeat(3)`. The preview suggests `text.repeat(word, 3)` for a plain count written in digits. With `"Hi"` this gives `"HiHiHi"`. The [result limit](https://blasto.dev/docs/#other-small-functions) is 1 MiB per call.
 
+When Blasto cannot find a function such as `word.repeat(count)`, look for `hint` and `docs` in the JSON from `check`. A [text hint](https://blasto.dev/docs/#text-functions) gives a sample call, such as `text.repeat(word, count)`. Use your own names and check the types. A hint can appear without `edits`. For example, the compiler leaves a variable count for you to review.
+
 For example, a model may write `name.replace('_', ' ')`. Blasto uses double quotes for text. The compiler can suggest `text.replace(name, "_", " ")` for two simple single-quoted characters. Run the corrected copy with `Blue_Sky` and check for `Blue Sky`. This suggestion covers printable ASCII characters without backslashes or quotes.
 
 ### Save a suggested fix

@@ -22,6 +22,12 @@ In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` u
 
 All 16 [text cases](tests/text_edges.blasto) and all 24 [catalog examples](tests/functions.mjs) passed on native Linux and WASI. The cases cover accents, repeated matches, empty strings and matches at the wrong end. Run `cargo test --locked --test text_edges -- --include-ignored` with Node.js 22+ and the `wasm32-wasip1` target to check both builds. The syntax checks and 52 documented programs passed. The live site and packages are unchanged.
 
+## Find a text function from an error
+
+The [source preview](docs/language/cli.md#preview-a-compiler-suggestion) recognizes ten spellings of unknown calls for five text operations. For example, `word.repeat(count)` now points to `text.repeat(word, count)` even when the compiler cannot offer a checked edit. The hint uses fixed example names. It has no effect on the rules for saving a copy.
+
+The [diagnostic checks](tests/syntax_edits.rs) cover all ten spellings, calls to helpers declared later, unrelated functions and an expression that needs human review. All 27 edit tests, 12 syntax checks and 53 documentation examples passed locally. The [cheer example](docs/ERROR_HELP.md#text-functions) printed `Go!Go!` on native Linux and WASI. The effect on model accuracy is still unknown.
+
 ## Keep one way to write a text operation
 
 The source preview accepts `let count: u32 = 3;` and infers a type when you leave it off. Existing programs and [core syntax v1](verification/syntax/) keep their meaning. The optional type checks a value without converting it. It works for integers, text and booleans. The list rules stay the same.

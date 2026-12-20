@@ -119,6 +119,22 @@ To turn `"Jo"` into `"JO"`, use `text.upper(name)`. For `"jo"`, use `text.lower(
 
 A call such as `name.upper()` looks for a separate function in a namespace. Blasto can recognize [several familiar spellings](https://blasto.dev/docs/#preview-a-compiler-suggestion), including `name.strip()` and `name.startsWith("A")`. If Blasto cannot find that function, `check --json --suggest` can show the library call on a copy. For more examples, run `blasto doc --builtins` from the development build.
 
+If you see an error for `word.repeat(count)`, put the word first and the number of copies second. Here is how to print a cheer twice.
+
+```blasto
+fn main() {
+    let word = "Go!";
+    let count: i64 = 2;
+    print(text.repeat(word, count))
+}
+```
+
+```output
+Go!Go!
+```
+
+Use a count of zero or more. The compiler can give this hint even when it cannot offer a checked edit. For a search, try `text.contains(name, "Jo")`, `text.starts_with(name, "J")` or `text.ends_with(name, "o")`.
+
 Use `text.replace(name, "_", " ")` to turn `"Blue_Sky"` into `"Blue Sky"`. If a model writes `name.replace('_', ' ')`, the preview can suggest the corrected call. Blasto still requires double quotes for text.
 
 ## Missing `in`
