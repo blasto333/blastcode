@@ -2,11 +2,12 @@
 import { read, requireThat, validateContext } from "./context.mjs";
 import { checkSnapshots, specLimit } from "./spec-check.mjs";
 
-const cents = n => n + (n === 1 ? " cent" : " cents");
+export const cents = n => n + (n === 1 ? " cent" : " cents");
+export const seats = n => n + (n === 1 ? " seat left" : " seats left");
 const situations = {
   "room.seats.v1": {
     when: ({ guests }) => "After " + guests + (guests === 1 ? " arrival" : " arrivals"),
-    show: n => n + (n === 1 ? " seat left" : " seats left"),
+    show: seats,
   },
   "shop.price.v1": {
     when: input => "For an order of " + cents(input.cents) + " with " + input.pct + "% off",
@@ -17,6 +18,16 @@ const situations = {
     show: price => price.missing ? "no known price" : cents(price),
   },
 };
+
+export function describe(start, [first, second]) {
+  if (!second) {
+    return start + "The report shows " + first.value + ". " + (first.wrong ? "Mismatch." : "Match.");
+  }
+  const change = first.wrong ? (second.wrong ? "Still differs." : "Now matches.")
+    : (second.wrong ? "New mismatch." : "Both match.");
+  return start + "First report showed " + first.value + ". Second report showed " +
+    second.value + ". " + change;
+}
 
 export function compare(spec, target, paths) {
   const { examples, ...context } = spec ?? {};
@@ -36,21 +47,12 @@ export function compare(spec, target, paths) {
       actual: new Map(report.results.map(row => [row.id, row.actual])),
     };
   });
-  const [first, second] = runs;
   const observations = [];
   for (const { id, inputs, expected } of examples) {
     const start = when(inputs) + ", the rule calls for " + show(expected) + ". ";
-    const value = show(first.actual.get(id));
-    const wasWrong = first.failed.has(id);
-    if (!second) {
-      observations.push(start + "The report shows " + value + ". " + (wasWrong ? "Mismatch." : "Match."));
-      continue;
-    }
-    const nowWrong = second.failed.has(id);
-    const change = wasWrong ? (nowWrong ? "Still differs." : "Now matches.")
-      : (nowWrong ? "New mismatch." : "Both match.");
-    observations.push(start + "First report showed " + value + ". Second report showed " +
-      show(second.actual.get(id)) + ". " + change);
+    observations.push(describe(start, runs.map(run => ({
+      value: show(run.actual.get(id)), wrong: run.failed.has(id),
+    }))));
   }
   return {
     operation: context.operation, revision: context.revision, target,

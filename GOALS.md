@@ -9,10 +9,10 @@ Blasto is a **general-purpose programming language** for building fast apps. You
 | Project | What the [source previews](docs/handoffs/README.md) show |
 | --- | --- |
 | **Blasto** | Tap **Check in one** twice. The app shows **3 seats left**. Tap **Undo** to free a seat. |
-| **Blasto Spec** | Save the teacher’s examples and compare them with results from the app. Another language can use the same examples. |
+| **Blasto Spec** | Check the teacher’s examples [step by step](ai/README.md#check-each-step). After Undo there should be four seats left. Another language can use the same examples. |
 | **Blasto AI** | [Review one question offline](ai/README.md). Start with a fixed description and saved suggestions. Skip cases already covered or set aside. Draft examples from the teacher’s answers. |
 
-**What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two examples so far cover an empty room and two arrivals.
+**What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two baseline examples cover an empty room and two arrivals.
 
 Our goal is to help you build a new app or improve one you already use. Start with a [report from the app](ai/README.md#inspect-an-existing-app). If a count is wrong, the assistant points it out first. When the examples pass, it can ask about a missing case. For the class and shop, it can [draft a specification](ai/README.md#draft-a-specification-from-decisions) from your answers. Compare the next version with the same rules. Keep [undecided questions](ai/QUESTIONS.md) open. [See the plan](PLAN.md#three-independent-projects).
 

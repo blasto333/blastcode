@@ -179,8 +179,8 @@ function projects(): string {
       </div>
       <ol>`,
         project("Blasto", "Language · Available now", "Build a check-in app. Tap once for each arrival to count the seats left. Tap Undo if you counted someone twice."),
-        project("Blasto Spec", "Rules · Prototype", "Check the app against two examples. Start with five seats. After two arrivals, expect three open seats. If the app says four, the check fails."),
-        project("Blasto AI", "Assistant · Prototype", "See which counts changed. If one is wrong, the assistant shows the mistake first. When the examples pass, it can ask about a full class and draft a rule from your answer."),
+        project("Blasto Spec", "Rules · Prototype", "Check each step. Start with five seats. After two arrivals, expect three open seats. After Undo, expect four."),
+        project("Blasto AI", "Assistant · Prototype", "Find the step where the count went wrong, even if it ends up right. The assistant can also ask about a full class and draft a rule from your answer."),
         `</ol>
       <p>This illustration shows a saved suggestion. It runs no model and saves no answers. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
     </section>`

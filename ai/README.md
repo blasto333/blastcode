@@ -100,6 +100,29 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+## Check each step
+
+Tap **Check in one** twice, then **Undo**. You should see one guest and four seats left. Reset the class and the counter goes back to five seats. Checking only that last screen could hide a broken Undo.
+
+Use the [ordered examples from Spec](https://github.com/blasto333/blasto/blob/6629f39414a63e7aa0e9c21fd19e95231eef74c1/spec/README.md) in a combined checkout. Run these commands from the root.
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/class-flow.json --plan > "$work/plan.json" &&
+python3 -I spec/measure.py < "$work/plan.json" > "$work/report.json" &&
+node ai/explain.mjs spec/class-flow.json --target python "$work/report.json"
+```
+
+Expect eight matches across two sessions. Step zero shows the starting count for each session. Each later line names the action and shows what happened. Here is the third action in the first session.
+
+```text
+morning step 3 · Undo. The rule calls for 1 guest, 4 seats left. The report shows 1 guest, 4 seats left. Match.
+```
+
+Try `spec/cart-flow.json` in both places to check a shopping cart. Adding two free samples to one should leave three items. Even if the price stays at zero, losing those items is a mismatch. To compare a change, append a second report from the same target. A changed starting point, action order or quantity sent to the app invalidates the comparison. Run `node ai/test-steps.mjs` to try these failures.
+
+These version 4 examples use revision 1. Pick `python` or `javascript` for either example, or `class-page` for Spec’s offline browser measurement of the class. That measurement uses refresh for Reset. Keep scenario IDs, observations and decisions local. The assistant can explain these sequences. It cannot draft a sequence or choose a question from it.
+
 ## How the assistant chooses
 
 - Supply one to 64 saved reply files after the local review file. Each file must be regular UTF-8 JSON up to 8 KiB. The tool checks every reply, even a repeat. Invalid files, conflicting uses of a scenario ID, extra fields or a stale revision cause exit 1 with no draft.

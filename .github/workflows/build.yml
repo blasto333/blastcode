@@ -85,6 +85,9 @@ jobs:
             node --test spec/test.mjs
             node ai/test-explain.mjs
             node ai/test-inspect.mjs
+            if [[ -f spec/class-flow.json ]]; then
+              node ai/test-steps.mjs
+            fi
           fi
           if [[ -d examples/check-in && -d spec ]]; then
             node ai/check-workstreams.mjs

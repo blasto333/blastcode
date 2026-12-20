@@ -19,7 +19,7 @@
 
 The class app, Spec and AI are [separate source previews](docs/handoffs/README.md). [Try the assistant offline](ai/README.md) with a fixed class description and saved suggestions. It needs no student names and calls no model. [See how the three projects fit together](GOALS.md#three-projects-one-class).
 
-**Checking a change?** [Inspect the app](ai/README.md#inspect-an-existing-app) or [compare two reports](ai/README.md#explain-what-the-app-did) against the same rules. Counting pairs by mistake shows four seats left after two arrivals. The assistant explains that mismatch first. Once the app shows the expected three, it can ask about a full class.
+**Checking a change?** [Inspect the app](ai/README.md#inspect-an-existing-app) or [compare two reports](ai/README.md#explain-what-the-app-did) against the same rules. Counting pairs by mistake shows four seats left after two arrivals. The assistant explains that mismatch first. You can also [check each step](ai/README.md#check-each-step) to catch a broken Undo even if resetting the class makes the count look right again.
 
 When a test fails, you can also [ask AI for a fix](docs/language/fix.md). Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
 

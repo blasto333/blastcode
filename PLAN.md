@@ -35,6 +35,8 @@ The [inspection command](ai/README.md#inspect-an-existing-app) joins a checked r
 
 For a migration, compare the latest price in Spec’s read-only SQLite example with Python and each Blasto target. Pin the source and destination separately. Spec’s `--compare` must flag an old price of 200 cents when the current price is zero, even when only the source is wrong. Ask separately what an existing receipt should show.
 
+For [ordered actions](ai/README.md#check-each-step), start each scenario fresh. Check the starting display and both the saved values and display after each action. A broken Undo must fail before Reset. Losing two free items must fail even at zero cents. Reject changed starting values, step order or arguments. The version 4 preview explains these reports locally. Before asking questions about a sequence, agree with Spec on how to match the entire history through a step and how to represent an unavailable action.
+
 ### Next steps for the assistant
 
 1. **Understand one task.** For a new app, ask who needs it and what they should see. For an existing app, start with one example the owner permits us to inspect. Remove private details first. Record what the app did separately from what the owner wants.

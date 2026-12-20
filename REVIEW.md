@@ -20,7 +20,9 @@ The [inspection command](ai/inspect.mjs) checks exact coverage along with the re
 
 For [Spec’s migration exercise](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), the in-memory SQLite history matched Python and the four Blasto targets. A copy with the old 200-cent price for the free item failed all five comparisons. This checks the latest catalog price only. How to display an earlier receipt remains open.
 
-Offline AI tests, 26 Spec tests and 22 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide included 58 programs. These fixtures give no evidence about live model quality. No models, packages or live services changed.
+The [step explanations](ai/steps.mjs) show the expected and reported values after each action. In offline Chromium a temporary class page ignored Undo. Only morning step 3 failed. Reset restored the correct count. A cart report lost two free samples while the total stayed at zero. The [sequence tests](ai/test-steps.mjs) caught both kinds of mismatch and rejected changes to the starting values, action order, quantities and units. Whether an accidental refresh should clear the count remains [open](ai/QUESTIONS.md).
+
+Offline AI tests, 37 Spec tests and 22 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide included 58 programs. These fixtures give no evidence about live model quality. No models, packages or live services changed.
 
 ## First three-project exercise
 

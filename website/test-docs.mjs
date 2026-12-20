@@ -159,6 +159,7 @@ try {
   }
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
   assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
+  assert.ok(projects.includes("After Undo, expect four."));
   const snapshots = [...projects.matchAll(/<div data-action="([^"]+)"[^>]*>([\s\S]*?)<\/p>/g)];
   assert.deepEqual(snapshots.map(([, action]) => action), ["Check in two", "Check in three more", "Start over"]);
   for (const [index, guests] of [0, 2, 5].entries()) {
