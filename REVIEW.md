@@ -1,5 +1,11 @@
 # Blasto development review
 
+## One place to change the four goals
+
+The [workstream priorities](docs/handoffs/PRIORITIES.md) separate language, Spec, AI and coordination. Each points to current evidence. A scheduled coordinator reads the reviewed copy on main. Pausing work, merges, the site or packages is independent. The file cannot grant permissions. The limits apply to coordinator decisions. Manual workflows retain their own checks.
+
+Checked the four sections, three delivery settings and local links. This change has no effect on the compiler, website output, registry credentials or GitHub Actions permissions.
+
 ## Check a spec in the Blasto executable
 
 The [source preview](spec/README.md) adds `blasto spec check` to the shared CLI after 0.5.0. Every package builds or launches that binary. It checks one file, prepares a plan without answers, compares revisions, reviews an open question or checks saved reports across formats 1–4. The native checker uses existing Rust dependencies. The npm launcher still starts with Node.js.
