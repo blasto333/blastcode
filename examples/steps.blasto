@@ -1,15 +1,15 @@
 /// Build a staircase with one block on the first step, two on the next, and so on.
-fn blocks(steps: u32) -> u32 !pure {
-    let mut total = 0;
-    for i in 0..steps {
+function blocks(steps: u32): u32 {
+    let total = 0;
+    for (let i = 0; i < steps; i++) {
         total = total + (i + 1);
     }
-    total
+    return total;
 }
 
-test blocks(0) == 0
-test blocks(3) == 6
+test(blocks(0) === 0);
+test(blocks(3) === 6);
 
-fn main() {
-    print(blocks(3))
+function main(): void {
+    console.log(blocks(3));
 }

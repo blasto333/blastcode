@@ -1,20 +1,20 @@
 /// Check whether the visitor meets the event's minimum age.
-fn eligible(age: u8) -> bool !pure {
-    age >= 18
+function eligible(age: u8): boolean {
+    return age >= 18;
 }
 
 /// Choose the message shown at the door.
-fn admission(allowed: bool) -> str !pure {
-    if allowed { "Admit" } else { "Age restriction" }
+function admission(allowed: boolean): string {
+    return allowed ? "Admit" : "Age restriction";
 }
 
-test eligible(17) == false
-test eligible(18) == true
-test admission(false) == "Age restriction"
-test admission(eligible(21)) == "Admit"
+test(eligible(17) === false);
+test(eligible(18) === true);
+test(admission(false) === "Age restriction");
+test(admission(eligible(21)) === "Admit");
 
-fn main() {
-    let allowed = eligible(18);
-    print(allowed);
-    print(admission(allowed))
+function main(): void {
+    const allowed = eligible(18);
+    console.log(allowed);
+    console.log(admission(allowed));
 }

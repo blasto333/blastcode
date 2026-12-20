@@ -1,5 +1,15 @@
 # BuildKit chooses a native toolchain for each target platform.
-ARG BLASTO_IMAGE=blasto333/blasto:0.2.0@sha256:0ac3331a32b72bbe95aed44e4dd38199c9d077618fb9183215ff8b006cbf2a53
+# Until the next release, compile the same source used by these examples.
+# A release rehearsal overrides this argument and skips the source stage.
+ARG BLASTO_IMAGE=source
+FROM rust:1.88.0-slim-bookworm@sha256:38bc5a86d998772d4aec2348656ed21438d20fcdce2795b56ca434cf21430d89 AS source
+WORKDIR /build
+COPY Cargo.toml Cargo.lock LICENSE THIRD_PARTY_NOTICES.txt ./
+COPY src/ src/
+COPY examples/hello.blasto examples/
+RUN cargo fetch --locked && cargo build --release --locked --offline \
+    && install -m 0755 target/release/blasto /usr/local/bin/blasto
+
 FROM ${BLASTO_IMAGE} AS builder
 COPY --chmod=0444 examples/hello.blasto /work/hello.blasto
 RUN blasto build /work/hello.blasto --release -o /work/hello

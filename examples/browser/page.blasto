@@ -1,40 +1,40 @@
 // Build the page once. The browser and the price server run separate programs.
-fn main(cgi: bool) {
-    print(page_start());
-    print("    <section>");
-    print(section_heading("01", "Your browser", "Plan your seats",
+function main(cgi: boolean): void {
+    console.log(page_start());
+    console.log("    <section>");
+    console.log(section_heading("01", "Your browser", "Plan your seats",
         "Four seats fit in each row. Your device checks the seating as soon as you change the count."));
-    print(seat_picker());
-    print("    </section>");
-    print("    <section class=\"server\">");
-    print(section_heading("02", "The server", "Get the total",
+    console.log(seat_picker());
+    console.log("    </section>");
+    console.log("    <section class=\"server\">");
+    console.log(section_heading("02", "The server", "Get the total",
         "Only the ticket count goes to the server. It sets the price and applies any group discount."));
-    print(price_request(cgi));
-    print(page_end())
+    console.log(price_request(cgi));
+    console.log(page_end());
 }
 
 /// Use the same layout for the seating and price sections.
-fn section_heading(number: str, place: str, title: str, detail: str) -> str {
-    html.template("""      <small>{{ number }} / {{ place }}</small>
+function section_heading(number: string, place: string, title: string, detail: string): string {
+    return html.template(`      <small>{{ number }} / {{ place }}</small>
       <h2>{{ title }}</h2>
-      <p>{{ detail }}</p>""")
+      <p>{{ detail }}</p>`);
 }
 
-test section_heading("01", "A&B", "<b>Seats</b>", "<script>") == """      <small>01 / A&amp;B</small>
+test(section_heading("01", "A&B", "<b>Seats</b>", "<script>") === `      <small>01 / A&amp;B</small>
       <h2>&lt;b&gt;Seats&lt;/b&gt;</h2>
-      <p>&lt;script&gt;</p>"""
+      <p>&lt;script&gt;</p>`);
 
 /// The page shows this path before JavaScript adds the number of tickets.
-fn price_request(cgi: bool) -> str {
-    html.template("""      <code id="request">{% if cgi %}/cgi-bin/tickets.cgi/quote{% else %}/quote{% endif %}</code>""")
+function price_request(cgi: boolean): string {
+    return html.template(`      <code id="request">{% if cgi %}/cgi-bin/tickets.cgi/quote{% else %}/quote{% endif %}</code>`);
 }
 
-test price_request(false) == """      <code id="request">/quote</code>"""
-test price_request(true) == """      <code id="request">/cgi-bin/tickets.cgi/quote</code>"""
+test(price_request(false) === `      <code id="request">/quote</code>`);
+test(price_request(true) === `      <code id="request">/cgi-bin/tickets.cgi/quote</code>`);
 
 // The head, form controls and script paths are fixed markup.
-fn page_start() -> str {
-    """<!doctype html>
+function page_start(): string {
+    return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -47,11 +47,11 @@ fn page_start() -> str {
   <main>
     <small>Blasto / Ticket desk</small>
     <h1>How many tickets?</h1>
-    <p>Start with three tickets, then try five. Watch what changes before you ask the server for a price.</p>"""
+    <p>Start with three tickets, then try five. Watch what changes before you ask the server for a price.</p>`;
 }
 
-fn seat_picker() -> str {
-    """      <div class="plan">
+function seat_picker(): string {
+    return `      <div class="plan">
         <label>Tickets
           <select id="quantity" disabled>
             <option>1</option>
@@ -69,11 +69,11 @@ fn seat_picker() -> str {
           <i></i><i></i><i></i><i></i>
         </div>
         <output id="rows" for="quantity">Loading seating…</output>
-      </div>"""
+      </div>`;
 }
 
-fn page_end() -> str {
-    """      <div class="plan">
+function page_end(): string {
+    return `      <div class="plan">
         <button type="button" id="ask" disabled>Ask for a price</button>
         <output id="result" for="quantity">No quote yet</output>
       </div>
@@ -82,5 +82,5 @@ fn page_end() -> str {
     <noscript>Enable JavaScript to try this example.</noscript>
   </main>
 </body>
-</html>"""
+</html>`;
 }

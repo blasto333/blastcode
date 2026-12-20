@@ -162,7 +162,7 @@ def main():
                     assert output.read_text() == "candidate=cart-demo\n"
                     os.environ["OPEN_PR"] = "false"
                     saved = folder / "target/repair-review"
-                    assert "+    price * quantity" in (saved / "suggestion.patch").read_text()
+                    assert "+    return price * quantity;" in (saved / "suggestion.patch").read_text()
                     assert json.loads((saved / "report.json").read_text())["hidden_tests"] == 1
                     assert "price + quantity" in cart.read_text()
                     saved.rename(folder / "demo")
@@ -170,7 +170,7 @@ def main():
                     sys.argv[-1] = "tickets"
                     with rejects("A working example failed"):
                         repair.main()
-                    assert "+    guests + staff" in (saved / "suggestion.patch").read_text()
+                    assert "+    return guests + staff;" in (saved / "suggestion.patch").read_text()
                     assert "guests * staff" in seats.read_text()
                     saved.rename(folder / "manual")
                     output.write_text("")
@@ -192,7 +192,7 @@ def main():
                     assert "guests * staff" in seats.read_text()
                     output.write_text("")
                     for edit in [{"rev": "0" * 64}, {"id": "price.body"},
-                                 {"replace": "staff + guests; print(1)"},
+                                 {"replace": "staff + guests; console.log(1)"},
                                  {"replace": "guests + staff + guests / 4"}]:
                         os.environ["REPAIR_REPLY"] = base64.b64encode(
                             json.dumps({**response, **edit}).encode()).decode()

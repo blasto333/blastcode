@@ -1,5 +1,5 @@
 {
   "id": "due.body",
-  "rev": "2d5e1da3cbaea2a361b7be5fa801b87b05c9ba25f340786087a15befc7306e85",
+  "rev": "6effbee9c7544c73de1db9643a0db6b25d9e27bde02a261562d1760502665128",
   "replace": "checked_u32((u64(cents) * (100 - u64(pct))) / 100)"
 }
