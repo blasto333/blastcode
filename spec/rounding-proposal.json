@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "revision": 1,
+  "scenario": "rounding",
+  "inputs": { "cents": 101, "pct": 50 },
+  "question": "How should the shop round half a cent when a 101-cent order is 50% off?"
+}

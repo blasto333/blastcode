@@ -57,15 +57,29 @@ function number(value, { min, max }, label) {
     label + " needs a whole number from " + min + " to " + max + ".");
 }
 
-function bound(range, version) {
-  if (version === 2) {
-    exact(range, ["min", "max", "unit"], "range");
+function bound(range, version, output = false) {
+  const fields = ["min", "max"];
+  if (version >= 2) fields.push("unit");
+  if (output && version === 3) fields.push("allowMissing");
+  exact(range, fields, "range");
+  if (version >= 2) {
     requireThat(typeof range.unit === "string" && id.test(range.unit), "Check unit ID.");
-  } else {
-    exact(range, ["min", "max"], "range");
+  }
+  if (output && version === 3) {
+    requireThat(typeof range.allowMissing === "boolean", "Set allowMissing to true or false.");
   }
   number(range.min, { min: 0, max: u32 }, "Minimum");
   number(range.max, { min: range.min, max: u32 }, "Maximum");
+}
+
+// Absence is an explicit result of a successful call, never a default.
+function outcome(value, output, label) {
+  if (output.allowMissing && record(value)) {
+    exact(value, ["missing"], label + " result");
+    requireThat(value.missing === true, "Use only true for a missing result.");
+    return;
+  }
+  number(value, output, label);
 }
 
 function inputs(spec, values) {
@@ -76,7 +90,7 @@ function inputs(spec, values) {
 
 function validate(spec) {
   exact(spec, [...header, "purpose", "inputs", "output", "examples"], "spec");
-  requireThat([1, 2].includes(spec.version) && typeof spec.operation === "string" &&
+  requireThat([1, 2, 3].includes(spec.version) && typeof spec.operation === "string" &&
     /^[a-z][a-z0-9_.-]{0,63}$/.test(spec.operation), "Check spec version and operation ID.");
   number(spec.revision, { min: 1, max: u32 }, "Revision");
   requireThat(line(spec.purpose), "Provide a short purpose.");
@@ -85,7 +99,7 @@ function validate(spec) {
     requireThat(id.test(name), "Check input name.");
     bound(range, spec.version);
   }
-  bound(spec.output, spec.version);
+  bound(spec.output, spec.version, true);
   requireThat(Array.isArray(spec.examples) && spec.examples.length >= 1 &&
     spec.examples.length <= 64, "Provide 1 to 64 examples.");
   const seen = new Map();
@@ -94,7 +108,7 @@ function validate(spec) {
     requireThat(typeof row.id === "string" && id.test(row.id) && !seen.has(row.id) &&
       line(row.rule), "Use a unique example ID and a short rule.");
     inputs(spec, row.inputs);
-    number(row.expected, spec.output, row.id);
+    outcome(row.expected, spec.output, row.id);
     for (const prior of seen.values()) {
       requireThat(!isDeepStrictEqual(prior.inputs, row.inputs), "Repeated or contradictory example inputs.");
     }
@@ -103,10 +117,16 @@ function validate(spec) {
   return seen;
 }
 
+// The first two spec formats share the same measured report format.
+function measurementVersion(spec) {
+  return spec.version === 3 ? 3 : 2;
+}
+
 // A runner only needs the public interface and arguments, never the answers.
-function plan({ operation, revision, inputs, output, examples }) {
+function plan(spec) {
+  const { operation, revision, inputs, output, examples } = spec;
   return {
-    version: 2, operation, revision, inputs, output,
+    version: measurementVersion(spec), operation, revision, inputs, output,
     cases: examples.map(({ id, inputs }) => ({ id, inputs })),
   };
 }
@@ -133,12 +153,12 @@ function replay(spec, cases, report, target) {
   // when checking a measured target or a spec with units.
   if (target) {
     exact(report, [...header, "target", "inputs", "output", "results"], "target report");
-    matchHeader(spec, report, 2);
+    matchHeader(spec, report, measurementVersion(spec));
     requireThat(report.target === target, "Wrong measurement target.");
     requireThat(isDeepStrictEqual(report.inputs, spec.inputs) && isDeepStrictEqual(report.output, spec.output),
-      "The reported names, limits or units differ from the spec.");
+      "The reported names, limits, units or missing value policy differ from the spec.");
   } else {
-    requireThat(spec.version === 1 && report?.version === 1, "Select a target with --target for version 2.");
+    requireThat(spec.version === 1 && report?.version === 1, "Select a target with --target for measured reports.");
     exact(report, [...header, "results"], "report");
     matchHeader(spec, report, 1);
     console.error("Version 1 checks answers by ID only. Use --target with a version 2 report to verify inputs.");
@@ -161,8 +181,8 @@ function replay(spec, cases, report, target) {
         throw new Error("Different inputs for example " + row.id + ". " + differences.join(". ") + ".");
       }
     }
-    number(row.actual, spec.output, row.id);
-    if (row.actual !== example.expected) failed.push(row.id);
+    outcome(row.actual, spec.output, row.id);
+    if (!isDeepStrictEqual(row.actual, example.expected)) failed.push(row.id);
   }
   const result = target ? { target } : {};
   return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]

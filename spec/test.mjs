@@ -172,7 +172,7 @@ function measure(plan, status = 0) {
 const target = ["--target", "python"];
 const measured = read("room-results-v2.json");
 
-test("an independent program can measure all three plans without receiving answers or prose", () => {
+test("an independent program can measure version 2 plans without receiving answers or prose", () => {
   for (const file of ["room.json", "shop.json", "cart.json"]) {
     const { operation, revision, inputs, output, examples } = read(file);
     const plan = run(0, file, "--plan");
@@ -305,4 +305,90 @@ test("the Python example fails closed on unsupported operations and malformed pl
   for (const raw of ["2.0", "2e0", '-0,"guests":2', '1,"guests":2']) {
     measure(JSON.stringify(plan).replace('"guests":2', '"guests":' + raw), 1);
   }
+});
+
+test("catalog plans omit decisions and distinguish a free item from an unknown item", () => {
+  const { operation, revision, inputs, output } = read("catalog.json");
+  const plan = run(0, "catalog.json", "--plan");
+  const cases = ["item-1", "item-2", "item-3"].map((id, i) => ({ id, inputs: { item: i + 1 } }));
+  assert.deepEqual(plan, { version: 3, operation, revision, inputs, output, cases });
+  const report = measure(plan);
+  assert.deepEqual(report, read("catalog-results.json"));
+  assert.deepEqual(report.results.map(row => row.actual), [500, 0, { missing: true }]);
+  const check = code => run(code, "catalog.json", ...target, "--results", write(report));
+  assert.deepEqual(check(0), { state: "examples-match", target: "python", examples: 3 });
+  const [, free, unknown] = report.results;
+  [free.actual, unknown.actual] = [unknown.actual, free.actual];
+  assert.deepEqual(check(4), { state: "mismatch", target: "python", failed: ["item-2", "item-3"] });
+});
+
+test("only an explicit missing marker can represent an absent price", () => {
+  const catalog = read("catalog.json");
+  const report = measure(run(0, "catalog.json", "--plan"));
+  for (const bad of [undefined, null, {}, { missing: false }, { missing: 1 }, { missing: true, value: 0 }]) {
+    catalog.examples[2].expected = bad;
+    report.results[2].actual = bad;
+    run(1, write(catalog));
+    run(1, "catalog.json", ...target, "--results", write(report));
+  }
+  catalog.output.allowMissing = false;
+  catalog.examples[2].expected = { missing: true };
+  run(1, write(catalog));
+  catalog.examples[2].expected = 0;
+  const numeric = write(catalog, "numeric.json");
+  run(0, numeric);
+  report.output.allowMissing = false;
+  report.results[2].actual = { missing: true };
+  run(1, numeric, ...target, "--results", write(report));
+});
+
+test("catalog measurements require the same version, limits and missing-value policy", () => {
+  const catalog = read("catalog.json");
+  const { inputs, output } = catalog;
+  const plan = run(0, "catalog.json", "--plan");
+  const report = measure(plan);
+  for (const change of [
+    { version: 2 }, { version: 4 }, { inputs: { item: { ...inputs.item, allowMissing: true } } },
+    { inputs: { item: { ...inputs.item, unit: undefined } } }, { output: { ...output, unit: undefined } },
+    { output: { ...output, allowMissing: undefined } }, { output: { ...output, allowMissing: 1 } },
+  ]) run(1, write({ ...catalog, ...change }));
+  for (const change of [
+    { version: 2 }, { version: 4 }, { inputs: { item: { ...inputs.item, max: 4 } } },
+    { output: { ...output, allowMissing: false } }, { output: { ...output, allowMissing: 1 } },
+  ]) {
+    measure({ ...plan, ...change }, 1);
+    run(1, "catalog.json", ...target, "--results", write({ ...report, ...change }));
+  }
+  run(1, "catalog.json", "--results", write(report));
+});
+
+test("a baseline change from missing to free remains visible even with a matching report", () => {
+  const candidate = read("catalog.json");
+  const args = ["--against", "catalog.json"];
+  candidate.examples.reverse();
+  run(0, write(candidate), ...args);
+  candidate.examples[0].expected = 0;
+  const report = read("catalog-results.json");
+  report.results[2].actual = 0;
+  const check = ["--results", write(report, "fallback.json"), ...target];
+  assert.deepEqual(run(4, "catalog.json", ...check).failed, ["item-3"]);
+  run(0, write(candidate), ...check);
+  const changes = ["Changed example item-3 from (item=3 → missing) to (item=3 → 0)."];
+  assert.deepEqual(run(3, write(candidate), ...args, ...check).changes, changes);
+  assert.deepEqual(run(3, write(candidate), ...args, "--plan"), { state: "review-needed" });
+  candidate.output.allowMissing = false;
+  assert.deepEqual(run(3, write(candidate), ...args).changes, [
+    "Changed output from 0 through 4294967295 cents or missing to 0 through 4294967295 cents only.",
+    ...changes,
+  ]);
+});
+
+test("an explicit missing result is covered, while half-cent rounding remains open", () => {
+  const { version, operation, revision } = read("catalog.json");
+  const repeated = { version, operation, revision, scenario: "again", inputs: { item: 3 },
+    question: "What should item 3 cost?" };
+  run(1, "catalog.json", "--proposal", write(repeated));
+  assert.deepEqual(run(3, "shop.json", "--proposal", "rounding-proposal.json"),
+    { state: "review-needed", scenario: "rounding", changes: [] });
+  run(1, "shop.json", "--results", "rounding-proposal.json");
 });

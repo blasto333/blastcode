@@ -81,14 +81,41 @@ for app in shop cart; do
 done
 ```
 
-Expect two matches for the shop and three for the cart. A free item has a known price of zero. This pilot cannot yet describe an unknown price.
+Expect two matches for the shop and three for the cart. One price question stays open. Half of 101 cents is 50½ cents. [How should the shop round it?](rounding-proposal.json) The current program's choice cannot answer that for the owner.
+
+```sh
+node spec/check.mjs spec/shop.json --proposal spec/rounding-proposal.json
+```
+
+Expect `review-needed` and exit 3.
+
+## Tell a free sample from an unknown item
+
+A pottery studio sells a mug for $5 and gives away a sample of glaze. Someone asks for the price of an item the studio does not list. [The catalog example](catalog.json) keeps the three answers separate.
+
+| Item | Price in cents | Meaning |
+| --- | --- | --- |
+| 1 | `500` | The mug costs $5. |
+| 2 | `0` | The sample is free. |
+| 3 | `{"missing":true}` | The lookup succeeded and found no item. |
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/catalog.json --plan | python3 -I spec/measure.py > "$work/catalog.json"
+node spec/check.mjs spec/catalog.json --results "$work/catalog.json" --target python
+```
+
+Expect three matches. In your copy of the [report](catalog-results.json), replace the last `{"missing":true}` with `0`. Repeat the last command. Expect `mismatch` for `item-3` and exit 4. Changing the spec to agree with this mistake would show `Changed example item-3 from (item=3 → missing) to (item=3 → 0).` when compared with the baseline.
+
+A missing price is a result in its own right. A timeout, a failed query or an unsupported operation must stop the runner without a report. Keep a failed call separate from a successful lookup that found nothing.
 
 ## File format
 
 - `version` describes each file's format. Use the same `operation` and positive `revision` across a decision, its plan, report and any draft. Keep the operation ID stable when adding examples. Use a new ID for an incompatible interface.
-- A spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each range has inclusive `min` and `max` between 0 and 4,294,967,295. Version 2 specs require a `unit` ID in every range. Version 1 specs omit units. No implicit conversions.
-- An example has a unique `id`, a plain-language `rule`, exact named `inputs` and one `expected` integer. The checker compares values. It cannot infer rules from prose.
-- A version 2 plan for either spec version carries the input and output ranges plus `cases` with just `id` and `inputs`. A version 2 report carries the ranges, a `target` ID and `results` with `id`, `inputs` and `actual` for every case. It requires `--target`. Ranges and arguments must match exactly.
+- A spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each range has inclusive `min` and `max` between 0 and 4,294,967,295. Version 2 and 3 specs require a `unit` ID in every range. Version 1 specs omit units. No implicit conversions.
+- An example has a unique `id`, a plain-language `rule`, exact named `inputs` and one `expected` result. The checker compares values. It cannot infer rules from prose.
+- A plan carries the input and output ranges plus `cases` with just `id` and `inputs`. A measured report carries the ranges, a `target` ID and `results` with `id`, `inputs` and `actual` for every case. It requires `--target`. Ranges and arguments must match exactly.
+- Spec versions 1 and 2 use version 2 plans and measured reports. Their results are integers. A version 3 spec uses a version 3 plan and report. All three files require a boolean `allowMissing` on the output range only. When true, `expected` and `actual` may also be exactly `{"missing":true}`. Null, an omitted value or a marker with extra fields is invalid. Inputs remain integers.
 - During migration, version 1 specs still accept [older reports](room-results.json) without `--target`. These check answers by ID alone and warn on stderr. **They cannot detect stale arguments.** Use `--target` to require measured inputs and reject older reports.
 - A proposal uses the spec's version, a new `scenario` ID, new `inputs` and a `question`. No answer or approval fields.
 - Use UTF-8 JSON files up to 64 KiB. Keep text to one line and 240 characters. Names and IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and repeated example inputs fail.

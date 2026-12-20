@@ -1,12 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
 
-function range({ min, max, unit }) {
-  return `${min} through ${max}` + (unit ? " " + unit : "");
+function range({ min, max, unit, allowMissing }) {
+  const numbers = `${min} through ${max}` + (unit ? " " + unit : "");
+  if (allowMissing === undefined) return numbers;
+  return numbers + (allowMissing ? " or missing" : " only");
 }
 
 function example({ inputs, expected }) {
   const pairs = Object.keys(inputs).sort().map(key => `${key}=${inputs[key]}`);
-  return `(${pairs.join(", ") || "no inputs"} → ${expected})`;
+  return `(${pairs.join(", ") || "no inputs"} → ${expected.missing ? "missing" : expected})`;
 }
 
 function keys(before, after) {
@@ -44,7 +46,7 @@ export function describeChanges(base, spec) {
     if (!before) changes.push(`Added ${id} ${example(after)}.`);
     else if (!after) changes.push(`Removed ${id} ${example(before)}.`);
     else {
-      if (before.expected !== after.expected || !isDeepStrictEqual(before.inputs, after.inputs)) {
+      if (!isDeepStrictEqual(before.expected, after.expected) || !isDeepStrictEqual(before.inputs, after.inputs)) {
         changes.push(`Changed example ${id} from ${example(before)} to ${example(after)}.`);
       }
       if (before.rule !== after.rule) changes.push(`Changed rule text for example ${id}.`);

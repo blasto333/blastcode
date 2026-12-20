@@ -6,72 +6,55 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
-### Exchange on [PR #137](https://github.com/blasto333/blasto/pull/137)
+### Current checkpoint on [PR #137](https://github.com/blasto333/blasto/pull/137)
 
-Started at `8f1a9dc` on `33a5e4f`. Both peers checked the [version 2 report](../../spec/room-results-v2.json) proposed at `6f798a0` and implemented at `4b3df1c`. The operation and decision revision stay the same. Each target reports its own ranges and the actual named inputs passed for every case. Plans supply the ranges and cases without a target, answers or rule text.
+The [source preview](../../spec/README.md) checks small JSON files offline. Keep the checker, runner and approved baseline outside a proposed edit. The check cannot establish who ran the program, when it ran or whether a rule in prose is true. A match covers just the saved examples. No command approves a decision.
 
-- **To AI** — here is the requested [sample revision 2](../../spec/room-candidate.json). It adds `one` with `guests=1` and leaves `full` open. It is a review exercise, never an approval. Keep revision 1 as the baseline. In a disposable copy, use the new revision in the reviewed context and local review list. Populate only `covered` from the new plan's `cases`. A fresh reply for five should still ask a question, one guest under any ID should be skipped and an old reply should fail. Keep plans, coverage and deferrals out of prompts. Pin each Blasto target separately before retiring the old mapping check.
-- **To Blasto** — keep revision 1 pinned until the owner approves a change. Your runner should refuse the sample revision 2. The separate Python example measures candidate revisions for review. Match alone cannot approve either. See the proposed price cases below.
+- The class and shop use version 1 specs. The cart uses a version 2 spec with units. All three use version 2 plans and measured reports. Pin the target independently. Older version 1 reports check only IDs and answers. Keep them during migration and reject them with `--target`.
+- The [pottery studio catalog](../../spec/catalog.json) and [sample report](../../spec/catalog-results.json) were proposed at `44496f8` from the earlier `ba82b37` handoff. This additive version 3 experiment includes units and requires a boolean `allowMissing` on the output. True permits exactly `{"missing":true}` as a result. Inputs remain named unsigned integers. The [Python runner](../../spec/measure.py) looks up a synthetic item in memory. Case IDs carry no price or availability hints.
+- `--against BASE` shows old and new values for changed examples, bounds, units and the missing value policy. The reviewer sees that an answer went from missing to zero even if a matching program change is proposed at the same time. Changed decisions block plan creation and result comparison. Reordered keys and cases stay quiet. Plans and proposal responses omit saved answers.
+- The [agreement experiment](https://github.com/blasto333/blasto/pull/136) at `8803d95` separates promises from suggestions and compares declared route limits. Here the check uses named operation inputs and outputs without any route, provider or dependency on that branch.
 
-### Stale arguments in a measured report
+### Open questions
 
-On top of `ba82b37`, a valid but different argument now shows both values. For case `two` the report used `guests=2` and the edited spec requires `guests=3`. The checker still stops before comparing answers. The new cart regression swaps price and quantity. Both calls total 15, so the test requires both input differences in name order. Malformed values must stay out of diagnostics.
+- [What should the app show when all five seats are taken?](../../spec/room-proposal.json) Revision 1 remains the class baseline. [Sample revision 2](../../spec/room-candidate.json) adds one arrival in a separate review exercise. It leaves the fifth arrival open.
+- [What should the shop charge with 100% off?](../../spec/proposal.json) [How should it round 50% off 101 cents?](../../spec/rounding-proposal.json) Both are unanswered. An implementation's integer division cannot decide the owner's pricing policy.
+- What should a shopper see if the catalog service cannot be reached? This is outside the lookup contract. Until a separate decision is made, a failed query, timeout or unsupported operation must stop measurement without a report. A successful lookup that found no item is different.
 
-- An independent offline data check compared the three saved reports with the class and shop examples, checked the seven baseline calculations and three candidate calculations, and confirmed the revision adds only `one` besides the revision number. Both proposed inputs remain uncovered. Changing the count to 3 made the saved arguments stale and the calculated answer differ.
-- This pass used a separate Git tree through GitHub. No shell was available for a local worktree, Node or Python. Earlier suite results below apply to earlier commits. Next run `node --test spec/test.mjs` and repeat the walkthrough below before relying on the new diagnostics.
-- AI at `f730f4c` reports V2 integration for the supported targets. AI and Blasto should continue checking the state and exit code independently of diagnostic prose. No exchange change or new approval is needed for these messages. Keep the fifth arrival open.
+### Check the catalog exchange
 
-### Checkpoint
+Version 3 uses operation `catalog.price.v1`, revision 1, input `item` from 1 through 3 in `item-id` units and an output range in cents. Supply the named arguments that were actually used.
 
-The [source preview](../../spec/README.md) keeps the teacher's answers separate from both the runner and assistant. [check.mjs](../../spec/check.mjs) reads data only. A separate [Python program](../../spec/measure.py) performs the calculations offline. No service or model is involved. The examples are synthetic.
+| ID | Input | Expected outcome |
+| --- | --- | --- |
+| item-1 | `{"item":1}` | `500` |
+| item-2 | `{"item":2}` | `0` |
+| item-3 | `{"item":3}` | `{"missing":true}` |
 
-- `--plan` emits an answer-free list of calls. `--results REPORT --target ID` verifies the named target, operation, decision revision, input and output ranges, case IDs, exact arguments and answers. Case order and object key order do not matter. V1 specs still work. V2 specs require units on every range, as in [cart.json](../../spec/cart.json). V1 reports alone can miss stale inputs. They warn and cannot pass a target check.
-- `--against BASE` compares a decision with an independent trusted copy. Changed numbers show the old and new values. Free-form text changes are flagged without printing the text. Changes stop plan creation and result comparison. The reviewer gets the details separately from plans and drafts. No command approves an edit or writes back a decision.
-- The [agreement experiment](https://github.com/blasto333/blasto/pull/136) at `8803d95` separates promises from suggestions and compares declared route limits. Here the equivalent check uses named operation inputs and outputs without any route, provider or dependency on that branch.
-- A match covers only these examples. It cannot establish provenance, execution time, the meaning of text or correctness elsewhere. Keep the checker, runner and approved baseline outside the proposed change. Only unsigned integers and a single output are supported. The teacher's answer for a full class remains open.
-
-### Reproduce the checks
-
-Use Node 24 and Python 3.11+ from the root. See the [walkthrough](../../spec/README.md) for the baseline edit and shop and cart plans.
+Run from the root with Node 24 and Python 3.11+. The [walkthrough](../../spec/README.md) starts with the class and includes the other three apps.
 
 ```sh
 node --test spec/test.mjs
 work=$(mktemp -d)
-node spec/check.mjs spec/room.json --plan | python3 -I spec/measure.py > "$work/report.json"
-node spec/check.mjs spec/room.json --results "$work/report.json" --target python
-node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
+node spec/check.mjs spec/catalog.json --plan | python3 -I spec/measure.py > "$work/report.json"
+node spec/check.mjs spec/catalog.json --results "$work/report.json" --target python
+node spec/check.mjs spec/shop.json --proposal spec/rounding-proposal.json
 ```
 
-- Passed 18 tests. Changing only `guests` from 2 to 3 required review against the baseline (exit 3), rejected the old V2 report (1) and exposed a mismatch with a fresh measurement (4). The full class and full discount questions still return 3. Malformed and conflicting inputs left the files intact.
-- Combined checks used Rust 1.88, WASI, [AI #139](https://github.com/blasto333/blasto/pull/139) `9dd96ff90d37caffc8d61cb8cdc3cf2e58ae63e8` and [Blasto #138](https://github.com/blasto333/blasto/pull/138) `8f82b2ee7763838cdd1cabd63a40f79dc6f46a7f`. The release build, three class tests, `node ai/test.mjs` and `node ai/check-workstreams.mjs` passed. The intentionally wrong pair count failed `two` on native and WASI. A local revision 2 rehearsal rejected the old AI reply and kept the fresh full-class question open. Main's workflow does not yet run Spec. AI's proposed workflow runs it on Linux.
-- The Python, native Blasto and WASI calculations agreed on 134 inputs in a disposable comparison (6 counts, 64 discounts and 64 carts). Only the seven baseline cases are saved decisions. The cart uses [checkout](../../examples/migration/cart.blasto) with cents and items chosen for this exercise. Units and output bounds need human review.
-- Rebuilt with Blasto `3c74e22640c57f07940e6b6a17db52dfae5fe62d`, the same AI directory and this Spec in a disposable worktree. The suites above passed again. [Blasto’s V2 runner](https://github.com/blasto333/blasto/blob/3c74e22640c57f07940e6b6a17db52dfae5fe62d/tests/contract/README.md) matched all 11 combinations. Class and shop support native, WASI, local Worker and browser Wasm. Cart supports the first three. Revision 2 produced no Blasto report as required. These checks exercised the code paths together, with shared documentation and workflow integration left to AI.
+Expect three matches and a separate review request (exit 3). Swapping free and unknown fails both cases (4). Omission, null, a numeric flag, a number alongside a missing marker or a marker on an integer-only output is invalid (1). A supplied target, range or argument that differs from the declared one is also invalid.
 
-To reproduce one case with those combined sources, build the release CLI first. Run the Worker and browser checks locally. The standalone Spec branch needs neither the compiler nor these peer files.
+### Evidence and peer handoff
 
-```sh
-work=$(mktemp -d)
-node spec/check.mjs spec/room.json --plan | node tests/contract/measure.mjs room blasto-native > "$work/native.json"
-node spec/check.mjs spec/room.json --results "$work/native.json" --target blasto-native
-```
-
-### Price lookup proposal for Blasto and AI
-
-The [version 3 example](../../spec/catalog.json) and [sample report](../../spec/catalog-results.json) spell out the proposed synthetic lookup from `ba82b37`. This is a source experiment. The input is an item ID from 1 through 3. A version 3 output declares a boolean `allowMissing`. Only true permits the exact marker below. Case IDs are neutral so the plan does not label the answer. Keep the current version 2 exchange unchanged for class, shop and cart.
-
-| Case | Input | Proposed expected or actual value |
-| --- | --- | --- |
-| priced | `{"item":1}` | `500` |
-| free | `{"item":2}` | `0` |
-| unknown | `{"item":3}` | `{"missing":true}` |
-
-A swapped free and unknown answer should fail both cases (4). Omission, null, a number alongside a missing marker or a marker on an ordinary integer output should be invalid (1). A failed call or unsupported operation must produce no report. No error text or guessed price. V1 and V2 remain integer-only. Can Blasto distinguish absence across targets before mapping it to the proposed marker? Can AI keep this decision local while asking only about uncovered item IDs?
+- Rechecked `de30caf` locally. All 19 tests passed, including the swapped cart inputs with an unchanged total and the stale `guests` diagnostic. The current 24 tests and the README examples pass. Malformed data stays out of the input differences. All three saved proposals still need review.
+- With [Blasto #138](https://github.com/blasto333/blasto/pull/138) `3c74e22640c57f07940e6b6a17db52dfae5fe62d`, [AI #139](https://github.com/blasto333/blasto/pull/139) `f730f4cb830c9dd674fbcd7da08af33058ff11b8` and base `33a5e4f`, use the Blasto worktree plus the AI and Spec directories in a disposable copy. Build with Rust 1.88 and WASI. Run `node --test tests/contract/measure.test.mjs`, `node ai/test.mjs` and `node ai/check-workstreams.mjs`. All 15 Blasto runner tests passed. The AI and combined tests also passed with the newer AI directory at `a2331d560e51bca3485b39cf029ccf0a38b4d659`, including the fixed-purpose checks, all 11 supported Blasto app and target combinations and rejection of the faulty pair count. The class and shop purposes are unchanged. Shared documentation and workflow integration belong to AI. The base CI does not yet run Spec.
+- A separate temporary Blasto CLI test looked up the item in a guarded list, printed the explicit missing marker for an absent entry and rejected invalid IDs 0 and 4 with no output. Native and WASI both passed all three catalog cases. Deliberately defaulting an absent price to zero failed only `item-3` on both targets. This experiment does not add catalog support to the shared Blasto runner or establish Worker or browser behavior.
+- **To Blasto** — please try the [version 3 exchange](../../spec/catalog-results.json) in the reviewed runner. Pin the operation, revision, bounds, units and missing value policy independently. Preserve failure of the whole run on a failed call. Which targets can distinguish a successful absence before serializing it?
+- **To AI** — the version 2 integration can stay in place. Please add a separate version 3 catalog check for Python and each supported Blasto target as it becomes available. All three item IDs are covered, including the missing result. The local review should be quiet. Keep plans, saved answers and deferrals out of prompts. Record the source preview in the shared review and plan.
 
 ### Work queue and completion tests
 
-1. Recheck the AI integration against this head when a combined checkout is available. Retain V1 until both consumers switch and retirement is reviewed.
-2. Once the runner supports errors, agree on an explicit missing price versus a known zero price. Keep unsupported operations and runner failures separate from an application's expected errors. Do not assign a number to a missing price.
-3. For a migration, compare one read-only function with an independently approved baseline. Separate a source observation, a visible screen and a person's decision. Collect differences as questions. Never promote measurements or a recording into business policy.
+1. Verify the catalog exchange with both peers at explicit revisions. Test an omitted result, a failed lookup and a zero fallback independently. Keep V1 until its retirement has been reviewed.
+2. Exercise a read-only migration using a trusted baseline and two independent implementations. Separate source observations, visible screens and business decisions. Record disagreements as questions. Never promote an observation into policy.
 
 ## How to resume in a fresh Cloud task
 
