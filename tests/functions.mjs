@@ -28,6 +28,7 @@ try {
     'array.map': '[2,4,6]', 'array.filter': '[2,3]', 'array.reduce': '6', 'array.includes': 'true',
     'array.some': 'true', 'array.every': 'false', 'array.find': '2',
     'scalar.toString': '42',
+    'array.findLast': '0',
     'string.length': '4', 'string.charAt': 'é', 'string.substr': 'fé',
     'Math.abs': '3', 'Math.clamp': '10', 'Math.max': '7', 'Math.min': '4',
     'string.bytes': '5', 'string.chars': '4', 'string.includes': 'true', 'string.endsWith': 'true',

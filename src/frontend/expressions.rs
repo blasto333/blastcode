@@ -207,7 +207,7 @@ impl<'a> Parser<'a> {
                             return Ok(format!("{split}.ok()"));
                         }
                         value = format!("&(blasto_require({split}))[..]");
-                    } else if property == "find" {
+                    } else if matches!(property, "find" | "findLast") {
                         let read = self.array_callback(value, property, depth + 1)?;
                         if guard == Some(Guard::Lookup) && self.rest.starts_with(')') {
                             return Ok(read);
@@ -217,7 +217,7 @@ impl<'a> Parser<'a> {
                         }
                         self.rest = start;
                         return self.error_with_hint(
-                            "handle a missing .find() match with `??` or `if (const item = ...)`",
+                            format!("handle a missing .{property}() match with `??` or `if (const item = ...)`"),
                             Hint::MissingMatch,
                         );
                     } else if property == "charAt" {
@@ -247,8 +247,9 @@ impl<'a> Parser<'a> {
             Some(Guard::Split) => {
                 self.error("finish the guarded array read with `.split(separator)`")
             }
-            Some(Guard::Lookup) => self
-                .error("use an index, .charAt(), .find() or an integer conversion in this guard"),
+            Some(Guard::Lookup) => self.error(
+                "use an index, .charAt(), .find(), .findLast() or an integer conversion in this guard",
+            ),
             None => Ok(value),
         }
     }
@@ -385,6 +386,14 @@ impl<'a> Parser<'a> {
             let mut probe = self.look_ahead();
             probe.expect(".")?;
             let member = probe.ident()?;
+            // A local can share a library name. Resolve html.charAt(i) as
+            // an instance method while leaving html.escape(text) static.
+            if crate::builtins::is_method(member)
+                && self.bindings.contains(&name)
+                && !(self.collect_edits && member == "length")
+            {
+                return Ok(self.variable(name));
+            }
             if crate::builtins::is_namespace(name) {
                 let qualified = format!("{name}.{member}");
                 self.expect(".")?;
@@ -406,13 +415,6 @@ impl<'a> Parser<'a> {
                 && self.bindings.contains(&name)
             {
                 return self.error("use a guarded array update only in an if condition");
-            } else if crate::builtins::is_method(member)
-                // Without a local receiver menu.find(id) is a helper, even
-                // before its declaration. Don't try to parse it as an arrow.
-                && self.bindings.contains(&name)
-                && !(self.collect_edits && member == "length")
-            {
-                return Ok(self.variable(name));
             } else {
                 let full = self.qualified_helper(name)?;
                 self.expect("(")?;
@@ -610,7 +612,7 @@ impl<'a> Parser<'a> {
         let Some(sig) = helpers.get(name) else {
             self.rest = start;
             return self.error(format!(
-                "unknown function `{name}`. Define it in this file or pass an arrow to `{method}`"
+                "unknown function `{name}`. Define or import it in this file or pass an arrow to `{method}`"
             ));
         };
         if sig.borrow.len() != arity {
@@ -630,7 +632,9 @@ impl<'a> Parser<'a> {
                 "`{name}` takes a list. Choose a helper that handles one item at a time for `{method}`"
             ));
         }
-        if matches!(method, "filter" | "some" | "every" | "find") && !sig.returns_boolean {
+        if matches!(method, "filter" | "some" | "every" | "find" | "findLast")
+            && !sig.returns_boolean
+        {
             self.rest = start;
             return self.error(format!(
                 "`{method}` needs a helper that returns boolean. Check `{name}`"
@@ -721,6 +725,7 @@ impl<'a> Parser<'a> {
             "some" => format!("{items}.cloned().any({callback})"),
             "every" => format!("{items}.cloned().all({callback})"),
             "find" => format!("blasto_find({items}, {callback})"),
+            "findLast" => format!("blasto_find({items}.rev(), {callback})"),
             "reduce" => {
                 if !self.take(",") {
                     return self.error("give reduce an initial value, as in `items.reduce((sum, item) => sum + item, 0)`");
@@ -892,6 +897,49 @@ function display.toString(): void { console.log("done"); }"#,
     }
 
     #[test]
+    fn find_last_checks_helper_visibility_and_preserves_call_order() {
+        let source = r#"export function last(values: u32[]): u32 {
+    if (const found = values.map(n => price(n)).findLast(n => available(n))) {
+        return found;
+    } else { return 0; }
+}
+export function price(n: u32): u32 { return n * 2; }
+function available(n: u32): boolean { return n > 0; }
+function main(): void { console.log(last([2, 3])); }"#;
+        let error = translate(source).unwrap_err();
+        assert_eq!(error.line, 2);
+        assert_eq!(
+            error.column,
+            source.lines().nth(1).unwrap().find("available").unwrap() + 1
+        );
+        assert!(error.message.contains("`available` is not"));
+
+        let public = source.replace("function available", "export function available");
+        let code = translate_docs(&public).unwrap();
+        assert!(code.has_loops && code.handles_failure);
+        assert_eq!(code.declarations[0].calls, ["price", "available"]);
+        assert_eq!(code.rust.matches("blasto_map(").count(), 1);
+        assert_eq!(code.rust.matches("blasto_find(").count(), 1);
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        assert!(crate::replay::require_expression_scope(&code).is_err());
+    }
+
+    #[test]
+    fn find_last_does_not_reserve_a_dotted_function_name() {
+        let code = translate_docs(
+            r#"function main(): void {
+    console.log(menu.findLast(1));
+    const menu = [2, 4];
+    console.log(menu.findLast(n => n > 1) ?? 0);
+}
+function menu.findLast(id: u32): u32 { return id; }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["menu.findLast"]);
+        assert!(code.rust.contains("ns_4_menu_findLast(1)"));
+    }
+
+    #[test]
     fn namespaces_can_use_method_names_when_no_local_has_the_prefix() {
         let code = translate_docs(
             r#"function main(): void { console.log(menu.trim()); }
@@ -931,6 +979,7 @@ test(city.trim() === "Elsewhere");"#;
             (r#""é".length()"#, "length"),
             (r#""🍵".trim().upper()"#, "upper"),
             (r#""é".trim(2)"#, "trim"),
+            (r#"["🍵"].findLast(x => true)"#, "findLast"),
         ] {
             let line = format!("  console.log({expression});");
             let code = format!("function main(): void {{\n{line}\n}}");
@@ -1034,6 +1083,7 @@ function separator(): string { return ","; }"#;
             "items.every(x => x)",
             "items.find(x => x) ?? false",
             "item.toString()",
+            "items.findLast(x => x > 1) ?? 0",
             "`${test()}`",
             "a ? b : c",
             "++x",

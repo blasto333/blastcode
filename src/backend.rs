@@ -49,6 +49,7 @@ impl Drop for Scratch {
 
 #[derive(Debug)]
 pub struct Failure {
+    file: Option<Box<Path>>,
     code: &'static str,
     line: Option<usize>,
     column: Option<usize>,
@@ -59,6 +60,7 @@ pub struct Failure {
 impl From<Diagnostic> for Failure {
     fn from(d: Diagnostic) -> Self {
         Self {
+            file: None,
             code: "parse",
             line: Some(d.line),
             column: Some(d.column),
@@ -79,12 +81,31 @@ pub(crate) use crate::json::quoted;
 impl Failure {
     pub fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
+            file: None,
             code,
             line: None,
             column: None,
             message: message.into(),
             hint: Hint::None,
         }
+    }
+    pub(crate) fn at_file(mut self, path: &Path) -> Self {
+        self.file = Some(path.into());
+        self
+    }
+    pub(crate) fn file(&self) -> Option<&Path> {
+        self.file.as_deref()
+    }
+    pub(crate) fn line(&self) -> Option<usize> {
+        self.line
+    }
+    pub(crate) fn at_line(mut self, line: usize) -> Self {
+        self.line = Some(line);
+        self
+    }
+    pub(crate) fn at_column(mut self, column: usize) -> Self {
+        self.column = Some(column);
+        self
     }
     pub fn io(message: &str) -> Self {
         Self::new("io", message)
@@ -128,6 +149,7 @@ impl Failure {
     }
 
     fn json_extra(&self, path: &Path, extra: &str) -> String {
+        let path = self.file().unwrap_or(path);
         let num = |value: Option<usize>| value.map_or("null".into(), |v| v.to_string());
         format!(
             r#"{{"ok":false,"code":"{}","file":{},"line":{},"column":{},"message":{}{}{extra}}}"#,
@@ -140,7 +162,7 @@ impl Failure {
         )
     }
     pub fn display(&self, path: &Path) -> String {
-        let mut location = path.display().to_string();
+        let mut location = self.file().unwrap_or(path).display().to_string();
         if let Some(line) = self.line {
             location.push_str(&format!(":{line}"))
         }
@@ -175,7 +197,15 @@ impl Failure {
                         let rust = code.rust.lines().nth(generated?)?;
                         source_column(source, rust, col?)
                     })();
+                    let (file, line) = match line {
+                        Some(line) => {
+                            let (file, line) = code.source_location(line);
+                            (file.map(Box::from), Some(line))
+                        }
+                        None => (None, None),
+                    };
                     return Self {
+                        file,
                         code: "compile",
                         line,
                         column,
@@ -186,6 +216,7 @@ impl Failure {
             }
         }
         Self {
+            file: None,
             code: "toolchain",
             line: None,
             column: None,
@@ -367,6 +398,7 @@ fn source_names(message: &str) -> String {
 
 fn rustc_error(e: io::Error) -> Failure {
     Failure {
+        file: None,
         code: "toolchain",
         line: None,
         column: None,

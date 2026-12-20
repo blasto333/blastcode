@@ -684,6 +684,36 @@ fn diff_reports_public_routes_limits_main_helpers_and_tests() {
 }
 
 #[test]
+fn route_minimum_is_part_of_the_checked_api() {
+    let work = Work::new();
+    let old = r#"@GET("/catalog", "id", n <= 5)
+function item(n: u8): u8 { return n; }
+function main(): void {}"#;
+    let new = old.replace("n <= 5", "n >= 1 && n <= 5");
+    fs::write(work.0.join("a.blasto"), old).unwrap();
+    fs::write(work.0.join("b.blasto"), &new).unwrap();
+    assert!(work
+        .ok(&["doc", "b.blasto"])
+        .contains("`n` accepts 1 through 5."));
+    let args = ["diff", "a.blasto", "b.blasto", "--json"];
+    let report = work.ok(&args);
+    assert!(report.contains(r#""api_changed":true"#), "{report}");
+    assert!(report.contains(r#""get_changed":true,"body_changed":false"#));
+    assert!(report.contains(r#""name":"n","min":1,"max":5"#));
+    assert!(work.ok(&args[..3]).contains("n >= 1 && n <= 5"));
+
+    // Reordering the same endpoints changes the source alone.
+    fs::write(
+        work.0.join("a.blasto"),
+        old.replace("n <= 5", "n <= 5 && n >= 1"),
+    )
+    .unwrap();
+    assert!(work
+        .ok(&args)
+        .contains(r#""source_changed":true,"api_changed":false"#));
+}
+
+#[test]
 fn diff_reports_changed_record_names_without_disclosing_fields() {
     let work = Work::new();
     let before = "interface Product { private_cost: u16; }\ninterface Shop { city: string; }\nfunction main(): void {}";
@@ -3691,4 +3721,25 @@ fn typed_locals_reject_unsupported_types_mismatches_and_out_of_range_values() {
         assert_eq!(error["code"], code, "{body}: {error}");
         assert_eq!(error["line"], line, "{body}: {error}");
     }
+}
+
+#[test]
+fn diff_counts_visibility_changes_without_revealing_a_body() {
+    let work = Work::new();
+    let before = "interface Note { text: string; } function label(): string { return \"staff-only\"; } function main(): void {}";
+    let after = before
+        .replace("interface Note", "export interface Note")
+        .replace("function label", "export function label");
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), after).unwrap();
+    let json = work.ok(&["diff", "a.blasto", "b.blasto", "--json"]);
+    assert!(!json.contains("staff-only"));
+    let report: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(report["api_changed"], true);
+    assert_eq!(report["records"][0]["kind"], "changed");
+    let function = &report["functions"][0];
+    assert_eq!(function["signature_changed"], true);
+    assert_eq!(function["body_changed"], false);
+    assert_eq!(function["after"]["exported"], true);
+    assert!(function["before"].get("exported").is_none());
 }

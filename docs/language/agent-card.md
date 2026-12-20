@@ -27,9 +27,12 @@ Sam
 - For a choice, write `a < b ? "Low" : "High"`. Compare with `===` or `!==`. Use `if (ready) { return 1; }` for an early return.
 - Use `const names = ["Sam", "Jo"];` and `for (const name of names) { console.log(name); }`. To get positions, use `for (let i = 0; i < names.length; i++) { console.log(i); }`.
 - Handle a missing item with `if (const name = names[i]) { console.log(name); } else { console.log("None"); }`. Direct access stops on a missing item.
-- Source preview after 0.5.0 only. Check `doc --builtins` for `array.some`, `array.every`, `array.find` and `scalar.toString`. Use `names.find(n => n.startsWith("J")) ?? "Guest"` or an `if` binding with `else`.
+- Source preview after 0.5.0 only. Check `doc --builtins` for `array.some`, `array.every`, `array.find`, `array.findLast` and `scalar.toString`. Use `names.find(n => n.startsWith("J")) ?? "Guest"` or an `if` binding with `else`.
+- In the source preview, `names.findLast(n => n.startsWith("J")) ?? "Guest"` picks the last name starting with J. Handle a miss with `??` or an `if` binding with `else`.
 - Declare `interface Book { title: string; pages: u32; }` before `const book: Book = { title: "Sky", pages: 8 };`. Read `book.title`.
 - Call `name.trim()`, `name.toUpperCase()`, `name.includes("Sam")` and `JSON.stringify(values)`. Check a conversion with `if (const n = u32(text.trim())) { console.log(n); } else { console.log("Invalid"); }`.
 - Use `blasto check main.blasto --json` to check the program and `blasto test main.blasto` to check the answers.
 - Source preview after 0.5.0 only. For one JSON object, declare an interface and use `const book: Book = JSON.parse(text);`. For a list use `Book[]`. Use an `if` binding with `else` to handle invalid input.
-- Source preview after 0.5.0 only. Use an arrow or a helper from this file, as in `guests.map(cleanName).filter(hasName)`. For `prices.reduce(add, 0)`, define `add(total: u32, price: u32): u32` with the total first.
+- Source preview after 0.5.0 only. Use an arrow or a helper defined or imported in this file, as in `guests.map(cleanName).filter(hasName)`. For `prices.reduce(add, 0)`, define `add(total: u32, price: u32): u32` with the total first.
+- In the source preview, place `export function` after `@GET("/price", "price", item >= 1 && item <= 3)` to share a [bounded route](https://blasto.dev/docs/#limit-a-get-input) with the browser. Use only exported helpers and interfaces. Keep secrets on the server.
+- To [share a calculation across files](https://blasto.dev/docs/#import-a-local-calculation) in the source preview, start with `import { Order, subtotal } from "./prices.blasto";`. Export both names in the library. Keep `main`, tests, routes and printing in the entry file.

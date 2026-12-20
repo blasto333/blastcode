@@ -10,6 +10,12 @@ Blasto 0.5.0 adds a short hint and a link when it recognizes a specific mistake.
 
 Save the program as plain text with the lowercase extension `.blasto`. If your editor adds `.txt`, rename `main.blasto.txt` to `main.blasto`. Run `blasto check main.blasto` from the same folder.
 
+## Missing import
+
+**Source preview after 0.5.0.** If you import only `apples` and later call `plums()`, Blasto points to that call. Check that `shop.blasto` exports both functions. If it does, use `import { apples, plums } from "./shop.blasto";` at the top of the calling file. When the import names a private or missing helper, Blasto points to its name in the list.
+
+Use the [market example](../examples/market/) to see how to import an interface too. A helper used by another file stays out of scope until you import it directly. Keep private code private. The compiler gives a hint and leaves your files unchanged, even with `--suggest`.
+
 ## Missing main
 
 A helper can pass its tests and still leave you without a program to run. Add one `function main`. Call the helper there and print the answer.
@@ -113,6 +119,10 @@ Guest
 ```
 
 When you need to take a different action, use [an if binding with an else branch](https://blasto.dev/docs/#find-a-snack-within-budget). Blasto asks you to choose how to handle a missing result.
+
+With a source build, `.findLast()` checks the newest entry first when you keep a list in time order. The list might be empty or have no match. Use `if (const price = ...)` with an `else` branch to handle that case separately. A price of zero is a match.
+
+If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/docs/#find-the-latest-price).
 
 ## Text functions
 

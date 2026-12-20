@@ -1,4 +1,4 @@
-//! Small, immutable records of scalar fields declared in this file.
+//! Small, immutable records of scalar fields declared in the program.
 use super::{doc_directive, ident_start, rust_type, Hint, Parsed, Parser, Translation};
 
 const MAX_RECORDS: usize = 32;
@@ -6,6 +6,7 @@ const MAX_FIELDS: usize = 16;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Record {
+    pub exported: bool,
     pub name: String,
     pub line: usize,
     pub fields: Vec<(String, String)>,
@@ -137,9 +138,17 @@ impl Record {
 }
 
 impl Parser<'_> {
+    pub(super) fn starts_exported_interface(&self) -> bool {
+        if !self.at_word("export") {
+            return false;
+        }
+        let mut probe = self.look_ahead();
+        probe.take("export") && probe.at_word("interface")
+    }
+
     pub(super) fn record(&mut self, output: &mut Translation, doc_tests: bool) -> Parsed<()> {
         if output.records.len() >= MAX_RECORDS {
-            return self.error("a file supports at most 32 interfaces");
+            return self.error("a program supports at most 32 interfaces");
         }
         let line = self.line();
         if doc_tests
@@ -150,6 +159,8 @@ impl Parser<'_> {
         {
             return self.error("put `/// test` directly above a helper function");
         }
+        let exported = self.take("export");
+        let first_line = output.lines.len();
         self.expect("interface")?;
         let name = self.name()?;
         if !name.as_bytes()[0].is_ascii_uppercase() {
@@ -223,7 +234,11 @@ impl Parser<'_> {
             &format!("    fn blasto_bytes(&self) -> usize {{ {size} }}"),
         );
         output.emit(line, "}");
+        if exported {
+            output.export(name, first_line, Vec::new());
+        }
         output.records.push(Record {
+            exported,
             name: name.to_owned(),
             line,
             fields,
@@ -311,17 +326,23 @@ impl Parser<'_> {
             self.expect("}")?;
             return Ok(String::new());
         }
-        let records = self.record_types;
+        let records = self.visible_records.as_slice();
         let record = if let Some(name) = expected {
-            let Some(record) = records.iter().find(|r| r.name == name) else {
+            let Some(record) = records.iter().copied().find(|r| r.name == name) else {
                 self.rest = start;
+                if self.record_types.iter().any(|r| r.name == name) {
+                    return self.error_with_hint(
+                        format!("interface `{name}` is not in scope in this file"),
+                        Hint::MissingImport,
+                    );
+                }
                 return self.error(format!("expected `{name}`, found an object"));
             };
             record
         } else if let [only] = records {
-            only
+            *only
         } else {
-            let mut matches = records.iter().filter(|r| {
+            let mut matches = records.iter().copied().filter(|r| {
                 r.fields.len() == seen.len()
                     && r.fields.iter().all(|(key, _)| seen.contains(&key.as_str()))
             });
@@ -333,6 +354,7 @@ impl Parser<'_> {
             };
             record
         };
+        self.use_type(&record.name, self.source.len() - start.len());
         for (field, start) in seen.iter().zip(starts) {
             if !record.fields.iter().any(|(key, _)| key == field) {
                 self.rest = start;

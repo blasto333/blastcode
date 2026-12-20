@@ -58,7 +58,7 @@ fn run_tests(
 ) -> Result<ExitCode, Failure> {
     let location = |line| match extra {
         Some((file, offset)) if line > offset => (Some(file), line - offset),
-        _ => (None, line),
+        _ => code.source_location(line),
     };
     let testing::TestReport { results, calls } = testing::run(code, opt)?;
     let coverage = calls
@@ -334,6 +334,17 @@ pub fn extra_tests<'a>(opt: &'a Options, path: &'a Path) -> Result<ExitCode, (&'
 
 pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
     let source = fs::read_to_string(&opt.source)?;
+    if opt.function.is_none() && !frontend::imports(&source)?.is_empty() {
+        let project = crate::modules::Project::load(&opt.source, source)?;
+        let code = frontend::translate_project(
+            &project,
+            frontend::Mode::Tests {
+                coverage: opt.coverage,
+            },
+            opt.doc_tests,
+        )?;
+        return run_tests(opt, &code, None);
+    }
     let code = if opt.doc_tests {
         frontend::translate_doc_tests(&source, opt.coverage)?
     } else if opt.coverage {

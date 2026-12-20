@@ -11,6 +11,7 @@ const cwd = mkdtempSync(join(tmpdir(), 'blasto streams-'))
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
 const pantry = fileURLToPath(new URL('../examples/pantry.blasto', import.meta.url))
 const checkList = fileURLToPath(new URL('../examples/check-list.blasto', import.meta.url))
+const orders = fileURLToPath(new URL('../examples/market/orders.blasto', import.meta.url))
 const expenses = fileURLToPath(new URL('../examples/expenses.blasto', import.meta.url))
 const input = join(cwd, 'in')
 const output = join(cwd, 'out')
@@ -79,6 +80,22 @@ try {
       sum('4\n' + bad + '\n5', [], /Check the amount on each line\./)
     }
 
+    const orderTotal = build(orders, 'orders', wasm)
+    const apples = '{"unitCents":125,"quantity":3}'
+    const pears = '{"quantity":2,"unitCents":50}'
+    assert.equal(orderTotal(apples + '\r\n \r\n' + pears).toString(), '475\n')
+    assert.equal(orderTotal('').toString(), '0\n')
+    assert.equal(orderTotal('{"unitCents":0,"quantity":3}\n').toString(), '0\n')
+    // Two maximum orders need a wider sum than either individual subtotal.
+    const big = '{"unitCents":65535,"quantity":65535}'
+    assert.equal(orderTotal(big + '\n' + big).toString(), '8589672450\n')
+    assert.equal(orderTotal(Array(1024).fill(apples).join('\n')).toString(), '384000\n')
+    orderTotal((apples + '\n').repeat(1024), [], /list limit exceeded/)
+    for (const bad of ['private-cart', '{}', '{"quantity":1,"quantity":2,"unitCents":2}',
+      '{"unitCents":65536,"quantity":1}', '{"unitCents":1,"quantity":-1}']) {
+      orderTotal(apples + '\n' + bad + '\n' + pears, [], /^Check the order on each line\.\r?\n$/)
+    }
+
     const add = build(pantry, 'pantry', wasm)
     const saved = add('[]', ['Milk'])
     assert.equal(saved.toString(), '["Milk"]\n')
@@ -94,7 +111,7 @@ try {
     copy(exact + 'x', [], /standard input/)
     assert.equal(copy('["Tea"]').toString(), '["Tea"]\n')
   }
-  console.log('Native and WASI programs preserve text, validate expenses, enforce input limits and reopen the saved list.')
+  console.log('Native and WASI programs preserve text, validate expenses and saved orders, enforce input limits and reopen the saved list.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

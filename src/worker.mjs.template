@@ -15,9 +15,10 @@ function argumentsFor(query, params) {
   }
   if (fields.size !== params.length) return null
   const values = []
-  for (const { name, max } of params) {
-    if (!fields.has(name) || fields.get(name) > max) return null
-    values.push(String(fields.get(name)))
+  for (const { name, min = 0, max } of params) {
+    const value = fields.get(name)
+    if (value === undefined || value < min || value > max) return null
+    values.push(String(value))
   }
   return values
 }

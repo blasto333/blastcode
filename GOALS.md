@@ -66,6 +66,8 @@ What if a test in Chrome finds the mistake first? In the latest development chec
 
 ## Give AI just the code it needs
 
+In the [market preview](examples/market/), one file describes a purchase and adds up its cost. Another uses it to sell apples. Ask the compiler where the calculation lives and which tests depend on it.
+
 If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) can find a function or interface across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
 
 ## How a fix can help the next developer
@@ -93,6 +95,8 @@ Imagine writing the price calculation for a shop once. Use it at the checkout co
 - **Command line (CLI).** Build a native program on Linux, macOS or Windows. You can also run a WebAssembly command with WASI. On x86-64 Linux, [assemble the cart yourself](docs/language/cli.md#run-the-cart-from-assembly).
 - **Docker.** [Package your app](examples/docker/) for Linux on Intel or AMD (x64) and Arm (64-bit).
 - **Web.** [Start a local server](docs/language/web.md), [try the cart in your browser](https://blasto.dev/#examples) or [see Blasto run on Cloudflare](https://blasto.dev/cloudflare/).
+
+The [pottery class preview](examples/check-in/) shows the goal for shared code. Write the seat count once and let the browser and server use it. Choose which calculations people can inspect on their device.
 
 In this checkout, [one cart calculation imported from PHP](examples/migration/) runs on the command line, in a browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). You can also [call Blasto from JavaScript](examples/browser/), [use CGI on a shared host](examples/browser/cgi/) or [put a server behind Apache or Nginx](examples/browser/proxy/).
 

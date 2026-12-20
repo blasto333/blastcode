@@ -1,0 +1,16 @@
+/// Five people fit in a pottery class. Each arrival takes one seat.
+@GET("/seats", "left", guests <= 5)
+export function remaining(guests: u32): u32 {
+    return 5 - guests;
+}
+
+test(remaining(0) === 5);
+test(remaining(2) === 3);
+test(remaining(5) === 0);
+
+function main(guests: u32): void {
+    if (guests > 5) {
+        fail("Only five people fit in this class.");
+    }
+    console.log(remaining(guests));
+}

@@ -25,10 +25,14 @@ function openapi(file) {
       assert.equal(parameter.required, true)
       assert.equal(parameter.in, 'query')
       assert.equal(parameter.schema.type, 'integer')
-      assert.equal(parameter.schema.minimum, 0)
+      assert.ok(Number.isInteger(parameter.schema.minimum) && parameter.schema.minimum >= 0)
     }
   }
   return doc.paths
+}
+
+function ranges(operation) {
+  return operation.parameters.map(p => [p.name, p.schema.minimum, p.schema.maximum])
 }
 
 // Match each real response to the operation and JSON field in the generated file.
@@ -119,8 +123,7 @@ try {
     assert.deepEqual(paths['/'].get.parameters, [])
     assert.equal(paths['/'].get.operationId, 'hello')
     assert.equal(paths['/'].get.description.trim(), 'Return the greeting for the home page.')
-    assert.deepEqual(paths['/price'].get.parameters.map(p => [p.name, p.schema.maximum]),
-      [['cents', 4294967295], ['pct', 100]])
+    assert.deepEqual(ranges(paths['/price'].get), [['cents', 0, 4294967295], ['pct', 0, 100]])
     await request('/', 200, { message: 'Hello, Blasto!' })
     await request('/price?pct=50&cents=101', 200, { cents: 50 })
     await request('/missing', 404)
@@ -169,20 +172,59 @@ function tickets(n: u8): string {
 }
 @GET("/repeat")
 function repeat(n: u32): u32 { return count(n) + count(n); }
+@GET("/price", "price", item >= 1 && item <= 3)
+function price(item: u8): u32 { return [12, 0, 9][u32(item) - 1]; }
+@GET("/share", "share", item >= 1)
+function share(total: u16, item: u8): u16 { return total / u16(item); }
 ${menu}
 `)
+  // Values 0 and 4 would trap if they reached the /price handler. The same
+  // requests must fail before dispatch in CGI and in a long-running server.
+  const bad = { error: 'invalid_request' }
+  const queries = [
+    ['/price?item=1', 200, { price: 12 }],
+    ['/price?item=0', 400, bad],
+    ['/price?item=4', 400, bad],
+    ['/price?item=1&item=2', 400, bad],
+    ['/price?id=1', 400, bad],
+    ['/price?item=2', 200, { price: 0 }],
+    ['/price?item=3', 200, { price: 9 }],
+    ['/share?item=0&total=10', 400, bad],
+    ['/share?total=10&item=256', 400, bad],
+    ['/share?total=0&item=1', 200, { share: 0 }],
+    ['/share?item=255&total=65535', 200, { share: 257 }],
+  ]
+  const cgi = join(cwd, process.platform === 'win32' ? 'shop.cgi.exe' : 'shop.cgi')
+  execFileSync(cli, ['build', 'custom.blasto', '--emit=cgi', '-o', cgi], { cwd })
+  for (const [path, status, expected] of queries) {
+    const [route, query] = path.split('?')
+    const response = execFileSync(cgi, [], {
+      cwd, encoding: 'utf8',
+      env: { REQUEST_METHOD: 'GET', PATH_INFO: route, QUERY_STRING: query, SystemRoot: process.env.SystemRoot },
+    })
+    const [headers, body] = response.split('\r\n\r\n')
+    assert.match(headers, new RegExp(`^Status: ${status} `), path)
+    assert.deepEqual(JSON.parse(body), expected, path)
+  }
   const log = await serve('custom.blasto', true, async (request, paths) => {
+    assert.deepEqual(ranges(paths['/price'].get), [['item', 1, 3]])
+    assert.deepEqual(ranges(paths['/share'].get), [['total', 0, 65535], ['item', 1, 255]])
+    for (const args of queries) await request(...args)
+
     const lookup = paths['/menu'].get
     assert.equal(lookup.operationId, 'menu')
-    assert.deepEqual(lookup.parameters.map(p => [p.name, p.schema.maximum]), [['position', 4294967295]])
+    assert.deepEqual(ranges(lookup), [['position', 0, 4294967295]])
     for (const [position, status, body] of menuCases) {
       await request('/menu?position=' + position, status, body)
     }
 
     const count = paths['/group/count'].get
     assert.equal(count.description, '    Say "hello" to π.\n    [link](path) <b>text</b>\n')
-    assert.equal(count.parameters[0].schema.maximum, 65535)
-    assert.equal(paths['/double'].get.parameters[0].schema.maximum, 255)
+    assert.deepEqual(ranges(count), [['n', 0, 65535]])
+    assert.deepEqual(ranges(paths['/repeat'].get), [['n', 0, 4294967295]])
+    for (const path of ['/double', '/triple', '/tickets']) {
+      assert.deepEqual(ranges(paths[path].get), [['n', 0, 255]])
+    }
     await request('/group/count?n=65535', 200, { seats: 65535 })
     await request('/group/count?n=65536', 400, { error: 'invalid_request' })
     await request('/tickets?n=1', 200, { label: '<p>Tea &amp; Cake / 1 ticket</p>' })
@@ -214,7 +256,7 @@ ${menu}
     panic, panic, panic, repeated, panic, // Capped at ten panics for twice.
     { ...panic, handler: 'repeat' },
   ])
-  console.log('HTTP and OpenAPI checks passed, including 606 prices, menu lookups, query validation and overflow recovery.')
+  console.log('HTTP, CGI and OpenAPI checks passed, including 606 prices, menu lookups, query ranges and overflow recovery.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

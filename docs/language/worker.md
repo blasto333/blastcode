@@ -4,7 +4,7 @@
 
 The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.
 
-In the [ticket example](https://github.com/blasto333/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blasto333/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. Keep the two programs in separate files. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
+In the [ticket example](https://github.com/blasto333/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blasto333/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. The ticket desk keeps the price calculation on the server. For a public calculation, the [source preview](https://blasto.dev/docs/#build-the-same-calculation-for-a-page-and-a-worker) can build both targets from one file. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
 
 Try your own “Hello, Blasto!” Worker locally without a Cloudflare account.
 
@@ -39,7 +39,7 @@ The check links a built-in greeting in a temporary folder, then type-checks your
 
 - Add `--json` for agents. Require exit status zero and `ok: true`. The `blasto.doctor.v1` result includes the target and the same routes as `routes.json`. On failure, read `code`, `message` and any source location.
 - If the target is missing, run `rustup target add wasm32-wasip1` and check again.
-- Use at least one `@GET` route on a value-returning helper. Inputs can be `u8`, `u16` or `u32`. A result can be one of those types or `string`. Keep native packages such as libcurl in the host application. Blasto cannot import packages yet.
+- Use at least one `@GET` route on a value-returning helper. Inputs can be `u8`, `u16` or `u32`. A result can be one of those types or `string`. Keep native packages such as libcurl in the host application. Blasto cannot import packages yet. The [market example](https://blasto.dev/docs/#import-a-local-calculation) shows how to share a local calculation in a source build. Run `target/release/blasto doctor --target=cloudflare-workers examples/market/main.blasto` to check the entry file and its imports locally.
 
 This check covers local build requirements. Test the compiled Worker separately for request handling and Cloudflare limits.
 
@@ -70,7 +70,7 @@ The compiler uses your `@GET` declarations and checks the entire file, including
 
 - `program.wasm` contains the compiled handlers in a single WebAssembly module.
 - `worker.mjs` accepts requests, checks inputs, calls the module and returns JSON.
-- `routes.json` lists each path, response field and input limit for agents.
+- `routes.json` lists each path, response field and input limit for agents. In the [source preview](https://blasto.dev/docs/#limit-a-get-input), a parameter can also include a positive `min`. If omitted, the minimum is zero.
 - `wrangler.jsonc` configures local development on `127.0.0.1:8844`.
 
 The [offline SDK](https://blasto.dev/docs/sdk.md) can build these files with `./bin/blasto`. Node.js is needed for the Wrangler commands. The [example tests](https://github.com/blasto333/blasto/tree/main/examples/worker) cover the supported routes locally. Use trusted programs. There is no CPU limit for a handler in the adapter. The live greeting runs a single reviewed handler. Check production limits and performance for your own application.

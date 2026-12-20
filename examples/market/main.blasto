@@ -1,0 +1,19 @@
+import { Order, subtotal } from "./prices.blasto";
+
+/// Each bag of apples costs 125 cents.
+@GET("/apples", "cents", bags >= 1 && bags <= 6)
+export function apples(bags: u16): u32 {
+    const order: Order = { unitCents: 125, quantity: bags };
+    return subtotal(order);
+}
+
+test(apples(1) === 125);
+test(apples(3) === 375);
+test(apples(6) === 750);
+
+function main(bags: u16): void {
+    if (bags < 1 || bags > 6) {
+        fail("Choose 1 to 6 bags.");
+    }
+    console.log(apples(bags));
+}

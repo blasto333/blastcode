@@ -410,6 +410,118 @@
       ],
       "stdout": "9\n5\n",
       "tests": 0
+    },
+    {
+      "name": "shared-seats",
+      "source": [
+        "@GET(\"/seats\", \"left\", guests <= 5)",
+        "export function remaining(guests: u32): u32 {",
+        "    return capacity() - guests;",
+        "}",
+        "export function capacity(): u32 { return 5; }",
+        "test(remaining(2) === 3);",
+        "function main(): void { console.log(remaining(2)); }"
+      ],
+      "stdout": "3\n",
+      "tests": 1
+    },
+    {
+      "name": "latest-price",
+      "source": [
+        "interface Price { item: string; cents: u32; }",
+        "",
+        "/// Find the latest price in a list ordered from oldest to newest.",
+        "function latest(item: string): string {",
+        "    const first: Price = { item: \"Tea\", cents: 200 };",
+        "    const sale: Price = { item: \"Tea\", cents: 0 };",
+        "    const prices = [first, sale];",
+        "    if (const price = prices.findLast(row => row.item === item)) {",
+        "        return `${price.cents} cents`;",
+        "    } else {",
+        "        return \"No price\";",
+        "    }",
+        "}",
+        "",
+        "test(latest(\"Tea\") === \"0 cents\");",
+        "test(latest(\"Coffee\") === \"No price\");",
+        "",
+        "function main(): void {",
+        "    console.log(latest(\"Tea\"));",
+        "    console.log(latest(\"Coffee\"));",
+        "}"
+      ],
+      "stdout": "0 cents\nNo price\n",
+      "tests": 2
+    },
+    {
+      "name": "last-match",
+      "source": [
+        "function main(): void {",
+        "    const sizes: u32[] = [0, 2, 3, 6];",
+        "    console.log(sizes.findLast(n => 12 / n > 3) ?? sizes[4]);",
+        "    const prices = [4, 0, 6];",
+        "    console.log(prices.findLast(price => price <= 5) ?? 5);",
+        "    const empty: u32[] = [];",
+        "    console.log(empty.findLast(price => price <= 5) ?? 5);",
+        "    const names = [\"Jo\", \" Jay \", \"Ada\"];",
+        "    if (const last = names.map(n => n.trim()).findLast(n => n.startsWith(\"J\"))) {",
+        "        console.log(last);",
+        "    } else { console.log(\"Guest\"); }",
+        "}"
+      ],
+      "stdout": "3\n0\n5\nJay\n",
+      "tests": 0
+    },
+    {
+      "name": "get-input-limits",
+      "source": [
+        "@GET(\"/price\", \"price\", item >= 1 && item <= 3)",
+        "export function price(item: u32): u32 { return item * 5; }",
+        "@GET(\"/double\", \"total\", count <= 10 && count >= 1)",
+        "function double(count: u16): u16 { return count * 2; }",
+        "@GET(\"/shelf\", \"label\", number >= 1)",
+        "function shelf(number: u8): string { return `Shelf ${number}`; }",
+        "test(price(0) === 0);",
+        "function main(): void {",
+        "    console.log(price(3));",
+        "    console.log(double(1));",
+        "    console.log(shelf(255));",
+        "}"
+      ],
+      "stdout": "15\n2\nShelf 255\n",
+      "tests": 1
+    },
+    {
+      "name": "local-market",
+      "source": [
+        "import { Order, subtotal, } from \"./prices.blasto\";",
+        "function apples(bags: u16): u32 {",
+        "    const order: Order = { unitCents: 125, quantity: bags };",
+        "    return subtotal(order);",
+        "}",
+        "test(apples(1) === 125);",
+        "test(apples(3) === 375);",
+        "function main(bags: u16): void { console.log(apples(bags)); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "import { multiply } from \"./money.blasto\";",
+          "export interface Order { unitCents: u16; quantity: u16; }",
+          "export function subtotal(order: Order): u32 {",
+          "    return multiply(order.unitCents, order.quantity);",
+          "}"
+        ],
+        "money.blasto": [
+          "export function multiply(cents: u16, count: u16): u32 {",
+          "    return u32(cents) * u32(count);",
+          "}"
+        ]
+      },
+      "args": [
+        "3"
+      ],
+      "stdout": "375\n",
+      "tests": 2
     }
   ],
   "reject": [
@@ -787,6 +899,167 @@
       ],
       "code": "parse",
       "line": 2
+    },
+    {
+      "name": "private-dependency",
+      "source": [
+        "export function remaining(): u32 { return capacity(); }",
+        "function capacity(): u32 { return 5; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-void",
+      "source": [
+        "export function greet(): void { console.log(\"Hi\"); }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-main",
+      "source": [
+        "export function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-print",
+      "source": [
+        "export function seats(): u32 { console.log(5); return 5; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "private-interface",
+      "source": [
+        "export function label(note: Note): string { return note.text; }",
+        "interface Note { text: string; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-find-last-no-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price <= 5);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-find-last-wrong-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price <= 5) ?? \"Missing\";",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-find-last-number-check",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price) ?? 5;",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-get-mixed-parameters",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 1 && size <= 3) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-duplicate-min",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 1 && count >= 2) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-inverted-range",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 4 && count <= 3) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-get-min-too-large",
+      "source": [
+        "@GET(\"/box\", \"count\", count >= 256) function box(count: u8, size: u8): u8 { return count; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-missing-module",
+      "source": [
+        "import { price } from \"./missing.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "code": "import",
+      "line": 1
+    },
+    {
+      "name": "reject-missing-export",
+      "source": [
+        "import { price, discount } from \"./prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "export function price(): u32 { return 125; }"
+        ]
+      },
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-private-import",
+      "source": [
+        "import { price } from \"./prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "modules": {
+        "prices.blasto": [
+          "function price(): u32 { return 125; }"
+        ]
+      },
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "reject-import-escape",
+      "source": [
+        "import { price } from \"../prices.blasto\";",
+        "function main(): void { console.log(price()); }"
+      ],
+      "code": "import",
+      "line": 1
     }
   ]
 }

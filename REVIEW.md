@@ -24,6 +24,34 @@ The [ticket reader](examples/read-ticket.blasto) uses the declared interface to 
 
 [Decoder tests](tests/decode.mjs) compare native, WASI and browser results for reordered fields, escaped duplicate names, wrong types, invalid ranges, missing fields and a second JSON value. Direct reader tests count UTF-8 bytes at and just above the 1 MiB limit. Only flat interfaces with scalar fields are supported.
 
+## One calculation for the browser and server
+
+**Source preview.** The [class counter](examples/check-in/) builds both versions from the same file. `export` marks each public helper and interface. The compiler checks the whole file, then links the selected public declarations and runtime for the page. The browser checks the selected route’s limit in JavaScript and WebAssembly. A plain call inside Blasto still uses the parameter type. Keep private decisions on the server.
+
+On Linux with Rust 1.88 and Node 24, native, WASI, local Worker and browser results agreed for all six counts. The browser tests checked private text in debug and release artifacts, mismatched limits, and valid calls after errors. The syntax suite passed 15 programs and 31 rejections. The guide checks ran 57 programs. That exercise covered one file at a time. The market example below adds local imports.
+
+The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-the-answer) adds per-target reports while preserving the original results. The class and shop matched on four targets, the migration cart on three. Changing a count without changing the example ID rejected the earlier report. A fresh run exposed the stale answer. This exercise used Spec `4b3df1c` and AI `2261ea3` locally. Version 1 and 2 remain integer-only.
+
+**Source preview.** In [a price history](examples/catalog/), `findLast` reads the newest change first. The four local builds agreed on 500 cents, a free item and an unknown item. A backward search uses one iterator and reserves the same loop budget as a full scan. Native and WASI tests cover a malformed record, empty lists, a skipped division by zero, a failing predicate and a fallback that would fail if evaluated. A bare search gets a local hint. The author chooses how to handle absence.
+
+A route maximum by itself allowed item zero through. The [new range check](docs/language/web.md#limit-a-get-input) rejects it before running the lookup. The Worker, local server and CGI return HTTP 400 for 0 and 4. The browser throws a range error. Both WebAssembly modules also rejected invalid IDs without JavaScript. Ordinary Blasto calls use the declared types. OpenAPI, route metadata and the browser build use the same limits.
+
+The [version 3 experiment](tests/contract/README.md#tell-a-free-item-from-an-unknown-price) matched three catalog examples on each of the four Blasto targets with Spec `a6c8c4a`. Swapping free and missing failed both examples. A failed last call left no partial report. The combined checks with AI `a2331d5` still covered the 11 earlier combinations. An unavailable service remains an open question. Follow-up checks cover method calls on locals named `html` or `JSON` and reject a trailing carriage return in a measured price on all four targets.
+
+## Share the market calculation
+
+**Source preview after 0.5.0.** [Three bags of apples](examples/market/) cost 375 cents. The entry file imports the order type and calculation by name. The loader reads only explicit paths below the importing folder. Each file has its own parser boundary and source positions. A shared file is read once per program. The first implementation let an unfinished line of documentation attach to another file. A regression now checks those comments stay separate.
+
+All six valid orders agreed across native Linux, WASI, local Worker and browser builds. Zero and seven were rejected. A separate collection message stayed out of the browser artifacts. Use `map` to follow imports and callers, and `doc --affected` to see the affected tests. Keep the entry file in charge of routes and tests. Names are still unique across a program. Repair and reading prompts still require a single file.
+
+The compiler can point to a missing import even after an emoji and a quoted copy of the same name. A private record initially influenced field suggestions. Only visible records now participate. The [module tests](tests/modules.rs) also check a typed JSON order, a missing import for its type and a named search predicate. Debug and release browser builds ran the imported predicate on decoded records, distinguished missing from zero and recovered from malformed data.
+
+The [measurement run](benchmarks/market/) timed the four release builds separately from running orders. The native process took a median 1.11 ms from start to exit on the shared Linux machine. A loaded browser adapter in Node took 0.044 ms per call and the local Worker adapter took 0.206 ms including the request and JSON response. Neither includes a network round trip. Use each row as a local baseline with the same host and inputs.
+
+Windows Clippy flagged three 128-byte error results after we added paths to diagnostics. Storing each optional path as a boxed path preserves file and line information without carrying spare buffer capacity through the CLI.
+
+[Saved orders](examples/market/README.md#add-up-saved-orders) uses the same typed calculation in another command. It checks every nonblank line before printing the total. The native and WASI checks included two maximum subtotals, a bad row in the middle and the list length limit. No failed input printed a partial total. The example keeps the existing bounded input and split limits.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.

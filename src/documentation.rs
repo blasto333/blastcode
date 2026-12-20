@@ -60,6 +60,38 @@ pub fn read_prompt(code: &Translation, source: &str, args: &[String]) -> Result<
     Ok(())
 }
 
+// Keep single-file v1 output unchanged. In a project, every line in the
+// report belongs to the named source file, including tests and callers.
+fn json_location(code: &Translation, line: usize) -> String {
+    let (file, line) = code.source_location(line);
+    match file {
+        Some(path) => format!(
+            r#""file":{},"line":{line}"#,
+            quoted(&path.to_string_lossy())
+        ),
+        None => format!(r#""line":{line}"#),
+    }
+}
+
+fn line_label(code: &Translation, line: usize) -> String {
+    let (file, line) = code.source_location(line);
+    let mut label = line.to_string();
+    if let Some(path) = file {
+        // The entry path is supplied on the command line. Keep it on one
+        // line and inside the Markdown code span even on Unix.
+        label.push_str(" in `");
+        for ch in path.to_string_lossy().chars() {
+            if ch.is_control() || ch == '`' {
+                label.extend(ch.escape_unicode());
+            } else {
+                label.push(ch);
+            }
+        }
+        label.push('`');
+    }
+    label
+}
+
 pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failure> {
     let target = code
         .declarations
@@ -112,36 +144,50 @@ pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failur
             .collect::<Vec<_>>()
             .join(",");
         let functions = functions
-            .map(|f| format!(r#"{{"name":{},"line":{}}}"#, quoted(&f.name), f.line))
+            .map(|f| {
+                format!(
+                    r#"{{"name":{},{}}}"#,
+                    quoted(&f.name),
+                    json_location(code, f.line)
+                )
+            })
             .collect::<Vec<_>>()
             .join(",");
         let tests = tests
-            .map(|(i, t)| format!(r#"{{"number":{},"line":{}}}"#, i + 1, t.line))
+            .map(|(i, t)| format!(r#"{{"number":{},{}}}"#, i + 1, json_location(code, t.line)))
             .collect::<Vec<_>>()
             .join(",");
         let routes = routes
             .map(|r| {
                 format!(
-                    r#"{{"method":"GET","path":{},"handler":{},"line":{}}}"#,
+                    r#"{{"method":"GET","path":{},"handler":{},{}}}"#,
                     quoted(&r.path),
                     quoted(&r.helper),
-                    r.line
+                    json_location(code, r.line)
                 )
             })
             .collect::<Vec<_>>()
             .join(",");
         println!(
-            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},"line":{},"callers":[{functions}],"tests":[{tests}],"direct_callers":[{direct_callers}],"routes":[{routes}]}}"#,
+            r#"{{"ok":true,"schema":"blasto.affected.v1","function":{},{},"callers":[{functions}],"tests":[{tests}],"direct_callers":[{direct_callers}],"routes":[{routes}]}}"#,
             quoted(name),
-            target.line
+            json_location(code, target.line)
         );
     } else {
-        println!("Possible effects of changing {name} (line {})", target.line);
+        println!(
+            "Possible effects of changing {name} (line {})",
+            line_label(code, target.line)
+        );
         if functions.clone().next().is_none()
             && routes.clone().next().is_none()
             && tests.clone().next().is_none()
         {
-            println!("No callers, routes or related tests found in this file.");
+            let scope = if code.source_location(target.line).0.is_some() {
+                "this program"
+            } else {
+                "this file"
+            };
+            println!("No callers, routes or related tests found in {scope}.");
         }
         for f in functions {
             let how = if direct(f) {
@@ -149,13 +195,22 @@ pub fn affected(code: &Translation, name: &str, json: bool) -> Result<(), Failur
             } else {
                 "through another function"
             };
-            println!("- Function {} (line {}) calls {name} {how}", f.name, f.line);
+            println!(
+                "- Function {} (line {}) calls {name} {how}",
+                f.name,
+                line_label(code, f.line)
+            );
         }
         for r in routes {
-            println!("- GET {} uses {} (line {})", r.path, r.helper, r.line);
+            println!(
+                "- GET {} uses {} (line {})",
+                r.path,
+                r.helper,
+                line_label(code, r.line)
+            );
         }
         for (i, t) in tests {
-            println!("- Test {} (line {})", i + 1, t.line);
+            println!("- Test {} (line {})", i + 1, line_label(code, t.line));
         }
         println!("No tests ran. Use blasto test to run the full suite.");
     }
@@ -170,14 +225,17 @@ fn as_json(code: &Translation) -> String {
         }
         write!(
             out,
-            r#"{{"name":{},"signature":{},"line":{},"description":{},"pure":{}"#,
+            r#"{{"name":{},"signature":{},{},"description":{},"pure":{}"#,
             quoted(&f.name),
             quoted(&f.signature),
-            f.line,
+            json_location(code, f.line),
             quoted(&f.description),
             f.pure
         )
         .unwrap();
+        if f.exported {
+            out.push_str(r#","exported":true"#);
+        }
         if let Some(route) = &f.route {
             out.push_str(",\"route\":");
             out.push_str(&route.json());
@@ -200,11 +258,15 @@ fn as_json(code: &Translation) -> String {
                 .join(",");
             write!(
                 out,
-                r#"{{"name":{},"line":{},"fields":[{fields}]}}"#,
+                r#"{{"name":{},{},"fields":[{fields}]"#,
                 quoted(&record.name),
-                record.line
+                json_location(code, record.line)
             )
             .unwrap();
+            if record.exported {
+                out.push_str(r#","exported":true"#);
+            }
+            out.push('}');
         }
         out.push(']');
     }
@@ -212,8 +274,8 @@ fn as_json(code: &Translation) -> String {
     out
 }
 
-fn integer(max: u32) -> String {
-    format!(r#"{{"type":"integer","minimum":0,"maximum":{max}}}"#)
+fn integer(min: u32, max: u32) -> String {
+    format!(r#"{{"type":"integer","minimum":{min},"maximum":{max}}}"#)
 }
 
 // Every response is a JSON object with exactly one named field.
@@ -267,21 +329,21 @@ pub fn openapi(functions: &[Declaration]) -> String {
             write!(out, r#","description":{}"#, quoted(&literal(description))).unwrap();
         }
         out.push_str(r#","parameters":["#);
-        for (j, (name, max)) in route.params.iter().enumerate() {
+        for (j, param) in route.params.iter().enumerate() {
             if j != 0 {
                 out.push(',');
             }
             write!(
                 out,
                 r#"{{"name":{},"in":"query","required":true,"schema":{}}}"#,
-                quoted(name),
-                integer(*max)
+                quoted(&param.name),
+                integer(param.min, param.max)
             )
             .unwrap();
         }
         let result = route
             .result_max()
-            .map(integer)
+            .map(|max| integer(0, max))
             .unwrap_or_else(|| r#"{"type":"string"}"#.into());
         let ok = response("Success", &route.field, &result);
         write!(
@@ -316,6 +378,7 @@ fn literal(description: &str) -> String {
 fn markdown(code: &Translation) -> String {
     let mut out = String::from("# Blasto API\n");
     for record in &code.records {
+        let prefix = if record.exported { "export " } else { "" };
         let fields = record
             .fields
             .iter()
@@ -324,16 +387,20 @@ fn markdown(code: &Translation) -> String {
             .join("; ");
         writeln!(
             out,
-            "\n## Interface `{0}`\n\n`interface {0} {{ {fields}; }}`\n\nLine {1}",
-            record.name, record.line
+            "\n## Interface `{0}`\n\n`{prefix}interface {0} {{ {fields}; }}`\n\nLine {1}",
+            record.name,
+            line_label(code, record.line)
         )
         .unwrap();
     }
     for f in &code.declarations {
+        let prefix = if f.exported { "export " } else { "" };
         writeln!(
             out,
-            "\n## `{}`\n\n`{}`\n\nLine {}",
-            f.name, f.signature, f.line
+            "\n## `{}`\n\n`{prefix}{}`\n\nLine {}",
+            f.name,
+            f.signature,
+            line_label(code, f.line)
         )
         .unwrap();
         if let Some(route) = &f.route {
@@ -343,8 +410,13 @@ fn markdown(code: &Translation) -> String {
                 route.path, route.field
             )
             .unwrap();
-            for (name, max) in &route.params {
-                writeln!(out, "\n- `{name}` accepts 0 through {max}.").unwrap();
+            for param in &route.params {
+                writeln!(
+                    out,
+                    "\n- `{}` accepts {} through {}.",
+                    param.name, param.min, param.max
+                )
+                .unwrap();
             }
         }
         if !f.description.is_empty() {
@@ -359,6 +431,29 @@ fn markdown(code: &Translation) -> String {
 mod tests {
     use super::*;
     use crate::frontend::translate_docs;
+
+    #[test]
+    fn exports_preserve_the_signature_description_and_route() {
+        let docs = translate_docs(concat!(
+            "export interface Room { seats: u32; }\n",
+            "/// Count open seats.\n",
+            "@GET(\"/seats\", \"left\", guests <= 5)\n",
+            "export function remaining(guests: u32): u32 { return 5 - guests; }\n",
+            "function main(): void {}",
+        ))
+        .unwrap();
+        let report: serde_json::Value = serde_json::from_str(&as_json(&docs)).unwrap();
+        let handler = &report["functions"][0];
+        assert_eq!(handler["exported"], true);
+        assert_eq!(handler["signature"], "function remaining(guests: u32): u32");
+        assert_eq!(handler["description"], "Count open seats.");
+        assert_eq!(handler["route"]["path"], "/seats");
+        assert!(report["functions"][1].get("exported").is_none());
+        assert_eq!(report["records"][0]["exported"], true);
+        let text = markdown(&docs);
+        assert!(text.contains("`export interface Room { seats: u32; }`"));
+        assert!(text.contains("`export function remaining(guests: u32): u32`"));
+    }
 
     #[test]
     fn contiguous_comments_and_normalized_signatures_in_source_order() {

@@ -1,0 +1,14 @@
+/// Take a percentage off a price in cents. A $5 item at 20% off costs $4.
+@GET("/price", "cents", pct <= 100)
+export function price(cents: u32, pct: u8): u32 {
+    const remaining = 100 - u64(pct);
+    return checked_u32(u64(cents) * remaining / 100);
+}
+
+test(price(500, 20) === 400);
+test(price(0, 20) === 0);
+test(price(500, 100) === 0);
+
+function main(cents: u32, pct: u8): void {
+    console.log(price(cents, pct));
+}

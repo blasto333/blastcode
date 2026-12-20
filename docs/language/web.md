@@ -89,6 +89,27 @@ curl -sS 'http://127.0.0.1:3000/menu?position=2'
 
 The first returns `{"item":"Soup"}`. The second returns `{"item":"No item here."}`. Both positions are valid numbers. A negative position such as `-1` cannot fit in `u32`, so the server returns HTTP 400 before calling `menu`. Press Ctrl+C in the first terminal to stop the server.
 
+## Limit a GET input
+
+**Source preview.** The [catalog](https://github.com/blasto333/blasto/blob/main/examples/catalog/price.blasto) accepts item numbers 1 through 3. Item 2 is free. Item 3 has no price yet. Item 0 is outside the catalog.
+
+Build from source to try `@GET("/price", "price", item >= 1 && item <= 3)`. Released 0.5.0 supports only an upper limit.
+
+```sh
+cargo build --release --locked
+target/release/blasto serve examples/catalog/price.blasto --port 3000
+```
+
+Open these paths at `http://127.0.0.1:3000`.
+
+| Path | Result |
+| --- | --- |
+| `/price?item=2` | HTTP 200 with `{"price":"0"}` |
+| `/price?item=3` | HTTP 200 with `{"price":"missing"}` |
+| `/price?item=0` or `/price?item=4` | HTTP 400 before the lookup runs |
+
+The local server, CGI program and Cloudflare Worker all reject out-of-range inputs with HTTP 400. Calling the [exported browser function](https://blasto.dev/docs/#choose-a-browser-function) with an out-of-range number throws `RangeError`. Calls inside Blasto use the parameter type alone. Check the range in your program too if it matters on the command line.
+
 ## Build a standalone server
 
 Save the server as a program you can run again. The executable needs the usual system libraries on a compatible machine. It runs without Blasto, Rust or Node.js.
@@ -190,15 +211,21 @@ Run `target/release/blasto doc greeting.blasto --json`. In `functions`, find `he
 
 Ordinary functions and `main` omit `route`. The [repository example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto) includes a second route with inputs. Its [generated JSON](https://blasto.dev/docs/routes.json) lists each parameter's `name` and inclusive `max`.
 
+In the source preview, a positive minimum adds `min`. For example, `target/release/blasto doc examples/catalog/price.blasto --json` shows `{"name":"item","min":1,"max":3}` in `params`. An omitted `min` means zero.
+
 ## Route reference
 
 ```text
-route = "@GET" "(" path [ "," field [ "," parameter "<=" decimal ] ] ")"
+route = "@GET" "(" path [ "," field [ "," limits ] ] ")"
+limits = lower [ "&&" upper ] | upper [ "&&" lower ]
+lower = parameter ">=" decimal
+upper = parameter "<=" decimal
 ```
 
-- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. Keep one `main`. Serving skips `main` and the tests.
+- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. In the [source preview](https://blasto.dev/docs/#share-a-public-calculation), you can put `export` between the annotation and `function` to share that calculation with a browser. Keep one `main`. Serving skips `main` and the tests.
 - Use a unique double-quoted path. Start with `/` and separate segments with slashes. Each segment must match `[A-Za-z0-9_-]+`. Only the root path can end in a slash.
-- Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding. The optional bound limits one named parameter.
+- Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding.
+- Limit one named parameter. In the [source preview](https://blasto.dev/docs/#limit-a-get-input), use a minimum (`item >= 1`), a maximum (`item <= 3`) or both in either order with `&&`. Write each limit at most once and repeat the same parameter name. Both limits are inclusive and must fit the parameter type. The minimum cannot exceed the maximum.
 - Return `u8`, `u16`, `u32` or `string`. Write the return type after `):`. The second argument to `@GET` names the response field. It defaults to `result`. For example, `@GET("/price", "cents", pct <= 100)` puts the answer in `cents` and limits `pct` to 100.
 
 ## Request failures and limits

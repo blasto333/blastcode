@@ -9,13 +9,32 @@ use std::path::PathBuf;
 const ADAPTER: &str = include_str!("browser.mjs.template");
 const SECTION: &str = "blasto.browser.v1";
 
-fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
-    if !code.routes.is_empty() {
+// --public-get can opt in a single self-contained handler. Once a file
+// declares exports, the flag must respect the author's visibility choices.
+fn public_get(code: &mut Translation, name: &str) -> Result<(), Failure> {
+    let index = code
+        .declarations
+        .iter()
+        .position(|item| item.name == name && item.route.is_some())
+        .ok_or_else(|| Failure::new("browser", "--public-get requires an @GET function"))?;
+    if code.has_exports() {
+        return Ok(()); // dispatch checks the explicit export below
+    }
+    if !code.records.is_empty() {
         return Err(Failure::new(
             "browser",
-            "keep @GET routes in a separate server file",
+            "use explicit exports to share code in a file with interfaces",
         ));
     }
+    if let Some((callee, line, column)) = &code.declarations[index].first_call {
+        return Err(Failure::new("browser", format!("a standalone public GET calculation cannot call `{callee}`. Use explicit exports for shared helpers."))
+            .at_line(*line).at_column(*column));
+    }
+    code.export_standalone(index);
+    Ok(())
+}
+
+fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
     if name.contains('.') {
         return Err(Failure::new(
             "browser",
@@ -34,6 +53,18 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         .iter()
         .find(|item| item.name == name && item.pure)
         .ok_or_else(|| Failure::new("browser", "select a pure helper with --function"))?;
+    if !code.in_entry(helper.line) {
+        return Err(Failure::new(
+            "browser",
+            "select an exported function declared in the entry file",
+        ));
+    }
+    if (!code.routes.is_empty() || code.has_exports()) && !helper.exported {
+        return Err(Failure::new(
+            "browser",
+            format!("`{name}` is private. Select an exported function with --function. Review the code before making it public."),
+        ).at_line(helper.line));
+    }
     if !helper.has_scalar_signature() {
         return Err(Failure::new(
             "browser",
@@ -49,8 +80,21 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         ));
     }
     // Generate both sides from the parsed declaration. Never paste CLI text into code.
+    // Keep the optional route limit in both artifacts, without embedding the
+    // HTTP path, field or argument names. A stale pairing must fail at load.
+    let bound = helper.route.as_ref().and_then(|route| {
+        let key = &route.bound.as_ref()?.name;
+        route
+            .params
+            .iter()
+            .enumerate()
+            .find(|(_, param)| &param.name == key)
+    });
+    let extra = bound.map_or_else(String::new, |(index, param)| {
+        format!(r#","bound":{{"index":{index},{}}}"#, param.limits_json())
+    });
     let metadata = format!(
-        r#"{{"name":{},"params":[{}],"result":{}}}"#,
+        r#"{{"name":{},"params":[{}],"result":{}{extra}}}"#,
         quoted(&helper.name),
         params
             .iter()
@@ -81,6 +125,12 @@ fn dispatch(code: &mut Translation, name: &str) -> Result<String, Failure> {
         });
     }
     body.push("assert!(args.next().is_none());".into());
+    if let Some((index, param)) = bound {
+        body.push(format!(
+            "assert!(({}..={}).contains(&p{index}));",
+            param.min, param.max
+        ));
+    }
     body.push(format!(
         r#"println!("{{}}", f_{}({}));"#,
         helper.name,
@@ -122,7 +172,15 @@ pub fn compile(
         .function
         .as_deref()
         .expect("browser build requires --function");
+    if opt.public_get {
+        public_get(&mut code, name)?;
+    }
+    let dispatch_start = code.lines.len();
     let metadata = dispatch(&mut code, name)?;
+    if code.has_exports() {
+        backend::compile(scratch, &code, opt, true)?;
+        code.select_export(name, dispatch_start);
+    }
     let program = backend::compile(scratch, &code, opt, false)?;
     fs::OpenOptions::new()
         .append(true)
@@ -143,6 +201,32 @@ pub fn compile(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_get_omits_private_code_before_linking() {
+        let source = r#"function privateValue(): string { return "private-marker"; }
+            @GET("/staff") function staff(): string { return privateValue(); }
+            @GET("/count", "left", guests <= 5)
+            function seats(guests: u32): u32 { return 5 - guests; }
+            test(privateValue() === "test-marker");
+            function main(): void { console.log("main-marker"); }"#;
+        let mut code = crate::frontend::translate_browser(source).unwrap();
+        assert!(public_get(&mut code, "privateValue").is_err());
+        let error = public_get(&mut code, "staff").unwrap_err();
+        let message = error.display(std::path::Path::new("shop"));
+        assert!(message.contains("shop:2:"));
+        assert!(message.contains("cannot call `privateValue`"));
+        public_get(&mut code, "seats").unwrap();
+        let start = code.lines.len();
+        dispatch(&mut code, "seats").unwrap();
+        code.select_export("seats", start);
+        assert!(code.rust.contains("fn f_seats("));
+        assert!(code.rust.contains("assert!((0..=5).contains(&p0));"));
+        assert!(!code.rust.contains("-marker"));
+        assert!(!code.rust.contains("f_privateValue"));
+        assert!(!code.rust.contains("f_staff"));
+        assert_eq!(code.rust.lines().count(), code.lines.len());
+    }
 
     #[test]
     fn dispatch_exposes_only_the_requested_helper() {

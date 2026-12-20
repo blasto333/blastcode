@@ -1,19 +1,29 @@
 //! Project metadata comes only from the parser. Read the source again for snippets.
-use crate::frontend;
+use crate::{frontend, modules::Project};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Symbols {
     pub(super) functions: Vec<Function>,
     pub(super) records: Vec<Record>,
     pub(super) tests: Vec<Test>,
+    pub(super) imports: Vec<Import>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct Import {
+    pub(super) line: usize,
+    pub(super) from: String,
+    pub(super) names: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Function {
     pub(super) name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    exported: bool,
     pub(super) line: usize,
     pub(super) signature: String,
     pub(super) calls: Vec<String>,
@@ -23,8 +33,44 @@ pub(super) struct Function {
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Record {
     pub(super) name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    exported: bool,
     pub(super) line: usize,
     pub(super) fields: Vec<(String, String)>,
+}
+
+// Live lookups and portable snapshots show the same declaration metadata.
+impl Import {
+    pub(super) fn item(&self, file: &str) -> Value {
+        json!({"file":file,"line":self.line,"from":self.from,"names":self.names})
+    }
+}
+
+impl Function {
+    pub(super) fn item(&self, file: &str) -> Value {
+        let mut item = json!({"kind":"function","file":file,"line":self.line,
+                              "name":self.name,"signature":self.signature});
+        if self.exported {
+            item["exported"] = Value::Bool(true);
+        }
+        item
+    }
+}
+
+impl Record {
+    pub(super) fn item(&self, file: &str) -> Value {
+        let fields: Vec<_> = self
+            .fields
+            .iter()
+            .map(|(name, ty)| json!({"name":name,"type":ty}))
+            .collect();
+        let mut item = json!({"kind":"record","file":file,"line":self.line,
+                              "name":self.name,"fields":fields});
+        if self.exported {
+            item["exported"] = Value::Bool(true);
+        }
+        item
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -33,32 +79,66 @@ pub(super) struct Test {
     pub(super) calls: Vec<String>,
 }
 
-fn declarations(source: &str) -> Result<(frontend::Translation, HashSet<String>), usize> {
-    let docs = frontend::translate_docs(source).map_err(|e| e.line)?;
-    // A parse-only pass can accept duplicate helpers. Never guess which one to show.
+fn declarations(project: &Project) -> Result<(frontend::Translation, HashSet<String>), usize> {
+    let end = project.files.get(1).map_or(usize::MAX, |file| file.line);
+    let skip_line = |line| {
+        if line < end {
+            return line;
+        }
+        // Files are in depth-first order. Point at the entry import that
+        // introduced this dependency. It also has its own local skip location.
+        let entry = &project.files[0];
+        let index = project.files.partition_point(|file| file.line <= line) - 1;
+        entry
+            .imports
+            .iter()
+            .zip(&entry.targets)
+            .filter(|(_, target)| **target <= index)
+            .max_by_key(|(_, target)| *target)
+            .map_or(1, |(import, _)| import.line)
+    };
+    let mut docs = frontend::translate_map(project).map_err(|error| skip_line(error.line))?;
+    // Resolve calls against the whole program, but index each declaration
+    // only under its own file, with the original one-based line number.
     let mut names = HashSet::new();
     for f in &docs.declarations {
         if !names.insert(f.name.clone()) {
-            return Err(f.line);
+            return Err(skip_line(f.line));
         }
     }
+    docs.declarations.retain(|f| f.line < end);
+    docs.records.retain(|r| r.line < end);
+    docs.tests.retain(|test| test.line < end);
     Ok((docs, names))
 }
 
-pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
-    let (docs, names) = declarations(source)?;
-    // Retain only same-file declarations, in order of first call.
+pub(super) fn parse(project: &Project) -> Result<Symbols, usize> {
+    let (docs, names) = declarations(project)?;
+    let entry = &project.files[0];
+    let imports = entry
+        .imports
+        .iter()
+        .zip(&entry.targets)
+        .map(|(import, &index)| Import {
+            line: import.line,
+            from: super::key_for(&project.files[index].path),
+            names: import.names.clone(),
+        })
+        .collect();
+    // Keep only resolved helpers, in order of first call.
     let local = |mut calls: Vec<String>| {
         let mut seen = HashSet::new();
         calls.retain(|call| names.get(call).is_some_and(|name| seen.insert(name)));
         calls
     };
     Ok(Symbols {
+        imports,
         functions: docs
             .declarations
             .into_iter()
             .map(|f| Function {
                 name: f.name,
+                exported: f.exported,
                 line: f.line,
                 signature: f.signature,
                 calls: local(f.calls),
@@ -70,6 +150,7 @@ pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
             .into_iter()
             .map(|r| Record {
                 name: r.name,
+                exported: r.exported,
                 line: r.line,
                 fields: r.fields,
             })
@@ -85,10 +166,12 @@ pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
     })
 }
 
-pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
-    let (docs, _) = declarations(source).ok()?;
+pub(super) fn snippet(project: &Project, name: &str) -> Option<String> {
+    let (docs, _) = declarations(project).ok()?;
+    let source = &project.source[..project.files[0].end];
     if let Some(f) = docs.declarations.into_iter().find(|f| f.name == name) {
-        return Some(format!("{} {}", f.signature, source.get(f.body)?));
+        let prefix = if f.exported { "export " } else { "" };
+        return Some(format!("{prefix}{} {}", f.signature, source.get(f.body)?));
     }
     let record = docs.records.into_iter().find(|r| r.name == name)?;
     let fields = record
@@ -97,59 +180,34 @@ pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
         .map(|(key, ty)| format!("{key}: {ty}"))
         .collect::<Vec<_>>()
         .join("; ");
-    Some(format!("interface {name} {{ {fields}; }}"))
-}
-
-impl Symbols {
-    pub(super) fn related(&self, name: &str) -> Value {
-        let mut parents: HashMap<&str, Vec<&str>> = HashMap::new();
-        let mut calls: &[String] = &[];
-        for f in &self.functions {
-            if f.name == name {
-                calls = &f.calls;
-            }
-            for call in &f.calls {
-                parents.entry(call).or_default().push(&f.name);
-            }
-        }
-
-        // Walk reverse edges once, then report the matches in source order.
-        let mut reached = HashSet::from([name]);
-        let mut pending = vec![name];
-        while let Some(callee) = pending.pop() {
-            if let Some(direct) = parents.get(callee) {
-                for &caller in direct {
-                    if reached.insert(caller) {
-                        pending.push(caller);
-                    }
-                }
-            }
-        }
-        let affected = self
-            .functions
-            .iter()
-            .filter(|f| reached.contains(f.name.as_str()));
-        let callers: Vec<_> = affected
-            .clone()
-            .filter(|f| f.name != name)
-            .map(|f| &f.name)
-            .collect();
-        let routes: Vec<_> = affected.filter_map(|f| f.route.as_deref()).collect();
-        let mut tests: Vec<_> = self
-            .tests
-            .iter()
-            .filter(|t| t.calls.iter().any(|call| reached.contains(call.as_str())))
-            .map(|t| t.line)
-            .collect();
-        // A test range expands to several cases on a single source line.
-        tests.dedup();
-        json!({"calls": calls, "callers": callers, "tests": tests, "routes": routes})
-    }
+    let prefix = if record.exported { "export " } else { "" };
+    Some(format!("{prefix}interface {name} {{ {fields}; }}"))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::project_map::graph::Graph;
+
+    fn project(source: &str) -> Project {
+        Project::load_with("source.blasto".as_ref(), source.into(), |_| unreachable!()).unwrap()
+    }
+
+    fn parse(source: &str) -> Result<Symbols, usize> {
+        super::parse(&project(source))
+    }
+
+    fn snippet(source: &str, name: &str) -> Option<String> {
+        super::snippet(&project(source), name)
+    }
+
+    impl Symbols {
+        fn related(&self, name: &str) -> Value {
+            let mut graph = Graph::default();
+            graph.add("source.blasto", self);
+            graph.related("source.blasto", name)
+        }
+    }
 
     #[test]
     fn named_helpers_lead_to_routes_and_tests_through_array_methods() {

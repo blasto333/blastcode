@@ -1,6 +1,6 @@
 # Compiler commands
 
-Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) for all commands on this page. Make a project called `hello`. Check the tools, check the code, then run it.
+Use [Blasto 0.5.0](https://blasto.dev/docs/quickstart.md) unless a section calls for a source preview. Make a project called `hello`. Check the tools, check the code, then run it.
 
 ```sh
 blasto --version
@@ -11,6 +11,8 @@ blasto run hello/src/main.blasto
 ```
 
 The check prints `{"ok":true}`. The program prints `Hello, Blasto!`. Use a new directory name each time. Inside the project, `blasto run` defaults to `src/main.blasto`.
+
+**Source preview.** Give the entry file to `check`, `test`, `run`, `doc`, `build` or `serve` when you [share a calculation between files](https://blasto.dev/docs/#import-a-local-calculation). Blasto checks the local files together. In JSON, use the reported `file` to interpret a line number. Repair, change comparison and reading prompts still work on one file at a time.
 
 ## Try the guest list
 
@@ -378,11 +380,30 @@ Try the [shopping list](https://github.com/blasto333/blasto/tree/main/examples/s
 
 ### Choose a browser function
 
-- Put browser code in its own `.blasto` file. Keep `main` for command-line use or leave it empty. The compiler checks it and the browser skips it. Choose one helper that returns a value with `--function`. The name `then` is reserved for JavaScript promises.
-- Keep all `@GET` routes in a separate [server file](https://blasto.dev/docs/worker.md). Treat browser files and results as public. Keep secrets, permission checks and final decisions on the server. See the [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser).
+- In 0.5.0, keep browser code in a file without routes. Keep `main` for command-line use or leave it empty. The compiler checks it and the browser skips it. Choose one helper that returns a value with `--function`. The name `then` is reserved for JavaScript promises.
+- Treat browser files and results as public. Keep secrets, permission checks and final decisions on the server. See the [browser example](https://github.com/blasto333/blasto/tree/main/examples/browser).
 - `await Blasto.load()` looks for `program.wasm` beside `blasto.mjs`. You can pass a same-origin URL string or `URL` object. In Node.js, pass a precompiled `WebAssembly.Module`. Load only reviewed files from fixed locations. Never let a visitor choose the program or its URL.
 - Call `shop.seating(5)` without `await`. Each call runs synchronously in a fresh WebAssembly instance. Long calculations can block the page. Failed loads reject the promise and failed calls throw an error.
 - `seating` is a method on the JavaScript object. The generated module passes WASI arguments to the compiled program and reads its printed result. The Wasm file has no direct `seating` export.
+
+### Build the same calculation for a page and a Worker
+
+**Source preview.** The [pottery class](https://github.com/blasto333/blasto/tree/main/examples/check-in) shows three seats left after two arrivals. From this checkout, use a new directory for each build.
+
+```sh
+rustup target add wasm32-wasip1
+cargo build --release --locked
+target/release/blasto build examples/check-in/room.blasto --emit=browser --function remaining --public-get --release -o target/room-page
+target/release/blasto build examples/check-in/room.blasto --emit=worker --release -o target/room-worker
+```
+
+Load `target/room-page/blasto.mjs` as above. The page calls `room.remaining(2)` and gets `3`. The Worker answers `GET /seats?guests=2` with `{"left":3}`. Both check the declared maximum of five before calling the selected handler. An ordinary call inside Blasto uses the parameter type alone. Check any extra limits in `main` yourself.
+
+For a [range of item numbers](https://blasto.dev/docs/#limit-a-get-input), the browser checks both ends. Rebuild the adapter and WebAssembly together when changing either limit.
+
+With `--public-get`, the selected function must have an `@GET` route. For a file without exports or interfaces, this flag alone can share a self-contained handler. It can use built-ins but cannot call other helpers or itself. Review its whole body, including strings.
+
+In a file with any `export`, select only an [exported function](https://blasto.dev/docs/#share-a-public-calculation). The flag cannot expose a private handler. An exported helper also works without the flag. With local imports, choose an exported function declared in the entry file. Blasto checks every file, then builds the page module from that function, the public helpers and interfaces it uses, and the runtime. Private helpers, other exports, tests and HTTP routes stay out. JavaScript gets one method. In a file with neither routes nor exports you can still select any eligible helper. Treat that whole file as public.
 
 ### Pass values between JavaScript and Blasto
 

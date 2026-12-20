@@ -45,7 +45,7 @@ The ordinary comparison succeeds when both files can be checked, even if the cha
 For automation, add `--json`. Require exit status zero, `ok: true`, schema `blasto.diff.v1` and the intended `only_body` name. The report includes the following fields.
 
 - `source_changed` compares the complete files.
-- `api_changed` covers record changes, added or removed functions, parameter names and types, return types and GET contracts. Blasto treats every declared function, including `main`, as visible for this comparison.
+- `api_changed` covers record changes, added or removed functions, parameter names and types, return types and GET contracts. Blasto compares every declared function, including `main`. In the source preview, adding or removing `export` counts as a signature or record change. An exported function has `"exported": true` in its description.
 - When either file declares records, `records` lists changes in name order. Each entry gives only the record `name` and its `kind` of change (`added`, `removed` or `changed`). An empty list means the records match.
 - `get_added` and `get_removed` list paths. The per-function `before` and `after` entries show changed response fields and effective query limits even when the path stays the same.
 - `tests_changed` compares the ordered test expressions and expected answers. Moving a test down by a line alone has no effect. `tests_before` and `tests_after` count cases.

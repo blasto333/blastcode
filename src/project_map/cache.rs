@@ -13,8 +13,8 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-// Invalidate parses and signatures cached before the TypeScript-style grammar.
-const VERSION: u32 = 2;
+// Earlier maps lack the dependency fingerprints needed for named imports.
+const VERSION: u32 = 3;
 const LIMIT: usize = 16 * 1024 * 1024;
 type Files = BTreeMap<String, Entry>;
 

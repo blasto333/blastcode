@@ -102,6 +102,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node tests/browser.mjs "$CLI"
+          cargo test --locked --offline --test find_last -- --ignored
+          node examples/catalog/check.mjs
+          node examples/market/check.mjs
+          node --test tests/contract/measure.test.mjs
           node tests/growable.mjs "$CLI"
           node tests/functions.mjs "$CLI"
           python3 -I tests/syntax.py --blasto "$CLI"

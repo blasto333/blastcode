@@ -19,6 +19,7 @@ mod import_php;
 mod import_stmt;
 mod isolate;
 mod json;
+mod modules;
 mod project_map;
 mod propose;
 mod replay;
@@ -52,7 +53,8 @@ const HELP: &str = "\
 Blasto compiler
 
 Usage:
-  blasto <file.blasto> [--release] [-- args...]   Compile and run a single file
+  blasto <file.blasto> [--release] [-- args...]   Compile and run an entry file
+    Source preview: import named exports from local .blasto files.
   blasto diff <before.blasto> <after.blasto> [--only-body name] [--json]
   blasto new <directory>                   Create a project with src/main.blasto
   blasto connect github                   Sign in with GitHub CLI in your browser
@@ -92,11 +94,14 @@ Usage:
     Local trial only. Review a saved fix in your terminal. Type approve, promote or rollback.
   blasto run [file] [--release] [--save-as new-file] [-- args...]
   blasto build [file] [--release] [-o path] [--emit=bin|asm|rust|server|cgi|worker] [--target triple]
-  blasto build [file] --emit=browser --function name [--release] [-o directory]
+  blasto build [file] --emit=browser --function name [--public-get] [--release] [-o directory]
     Call one pure helper from JavaScript with blasto.mjs and program.wasm.
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
+With exports, select an exported function. Without exports, --public-get
+selects a self-contained @GET handler in a file without interfaces.
+Export only public helpers and interfaces. Keep private code on the server.
 CGI builds handle one @GET request at a time. Your web server starts the program.
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
@@ -180,6 +185,7 @@ struct Options {
     builtins: bool,
     emit: Emit,
     function: Option<String>,
+    public_get: bool,
     reply: Option<PathBuf>,
     request: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
@@ -373,6 +379,7 @@ impl Options {
                             .into(),
                     );
                 }
+                ("build", "--public-get") if !opt.public_get => opt.public_get = true,
                 ("build", "--emit=browser") => opt.emit = Emit::Browser,
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
                 ("build", "--emit=cgi") => opt.emit = Emit::Cgi,
@@ -550,6 +557,9 @@ impl Options {
         }
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
+        }
+        if opt.public_get && !matches!(opt.emit, Emit::Browser) {
+            return Err("use --public-get only with --emit=browser".into());
         }
         if command == "build" && matches!(opt.emit, Emit::Browser) != opt.function.is_some() {
             return Err("use --emit=browser and --function <name> together".into());
@@ -761,6 +771,13 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             "check" => fs::read_to_string(&opt.source)
                 .map_err(backend::Failure::from)
                 .and_then(|source| {
+                    if !frontend::imports(&source)?.is_empty() {
+                        let project = modules::Project::load(&opt.source, source)?;
+                        let code =
+                            frontend::translate_project(&project, frontend::Mode::Program, false)?;
+                        compile(&Scratch::new(&env::temp_dir())?, &code, opt, true)?;
+                        return Ok(ExitCode::SUCCESS);
+                    }
                     let result = type_check(&source, opt);
                     if opt.suggest && result.is_err() {
                         let mut candidate = None;
@@ -860,28 +877,36 @@ fn type_check(source: &str, opt: &Options) -> Result<(), backend::Failure> {
 
 fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Failure> {
     let source = fs::read_to_string(&opt.source)?;
-    let mut code = if command == "doc" {
-        frontend::translate_docs(&source)?
-    } else if matches!(opt.emit, Emit::Browser) {
-        frontend::translate_browser(&source)?
-    } else if matches!(opt.emit, Emit::Worker | Emit::Cgi) {
-        // Keep main for type checking but supply a new entry point for HTTP.
-        frontend::translate_server(&source)?
-    } else {
-        frontend::translate(&source)?
-    };
+    if (opt.read_prompt || opt.live_hotfix) && !frontend::imports(&source)?.is_empty() {
+        return Err(backend::Failure::new(
+            "scope",
+            "reading prompts and live repairs require a single file",
+        ));
+    }
     if opt.live_hotfix {
+        frontend::translate_server(&source)?;
         return hotfix::serve(&source, opt);
     }
+    let project = modules::Project::load(&opt.source, source)?;
+    let mode = match (command, &opt.emit) {
+        ("doc", _) => frontend::Mode::Documentation,
+        (_, Emit::Browser) => frontend::Mode::Browser,
+        (_, Emit::Worker | Emit::Cgi) => frontend::Mode::Server,
+        _ => frontend::Mode::Program,
+    };
+    let mut code = frontend::translate_project(&project, mode, false)?;
     let dest = opt.destination();
     let build = matches!(command, "build" | "serve");
     let scratch = if build {
         if dest
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("blasto"))
-            || dest
-                .canonicalize()
-                .is_ok_and(|p| opt.source.canonicalize().is_ok_and(|s| s == p))
+            || dest.canonicalize().is_ok_and(|p| {
+                project
+                    .files
+                    .iter()
+                    .any(|u| u.path.canonicalize().is_ok_and(|s| s == p))
+            })
         {
             return Err(backend::Failure::io("refusing to replace a source file"));
         }
@@ -924,12 +949,19 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let artifact = if matches!(opt.emit, Emit::Server) {
         // Report source-mapped errors before downloading or compiling any HTTP crates.
         compile(&scratch, &code, opt, true)?;
-        web::compile(&scratch, frontend::translate_server(&source)?, opt, None)?
+        web::compile(
+            &scratch,
+            frontend::translate_project(&project, frontend::Mode::Server, false)?,
+            opt,
+            None,
+        )?
     } else {
         compile(&scratch, &code, opt, command == "doc")?
     };
     match command {
-        "doc" if opt.read_prompt => documentation::read_prompt(&code, &source, &opt.program_args)?,
+        "doc" if opt.read_prompt => {
+            documentation::read_prompt(&code, &project.source, &opt.program_args)?
+        }
         "doc" if opt.openapi => println!("{}", documentation::openapi(&code.declarations)),
         "doc" => match opt.function.as_deref() {
             Some(name) => documentation::affected(&code, name, opt.json)?,

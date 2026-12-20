@@ -24,10 +24,10 @@ function run(args, expected = 0) {
 
 const flags = name => ['--emit=browser', '--function', name]
 let number = 0
-async function build(name, code) {
+async function build(name, code, options = ['--release']) {
   const dir = join(cwd, 'bundle ' + number++)
   writeFileSync(file, code)
-  run(['build', file, ...flags(name), '--release', '-o', dir])
+  run(['build', file, ...flags(name), ...options, '-o', dir])
   assert.deepEqual(readdirSync(dir).sort(), ['blasto.mjs', 'program.wasm'])
   const js = join(dir, 'blasto.mjs')
   const bytes = readFileSync(join(dir, 'program.wasm'))
@@ -58,6 +58,30 @@ try {
   }
   assert.throws(() => shop.seating(255)) // Valid input, but adding one overflows u8.
   assert.equal(shop.seating(2), 3)
+
+  // The selected export needs the imported record decoder and predicate.
+  // A separate public helper and the entry's other code must stay out.
+  writeFileSync(join(cwd, 'prices.blasto'), `
+export interface Price { cents: u32; }
+export function affordable(p: Price): boolean { return p.cents <= 125; }
+export function note(): string { return "unused-price-note"; }`)
+  const lookup = `import { Price, affordable } from "./prices.blasto";
+export function latest(saved: string): string {
+    if (const prices: Price[] = JSON.parse(saved)) {
+        if (const price = prices.findLast(affordable)) {
+            return price.cents.toString();
+        } else { return "missing"; }
+    } else { return "invalid"; }
+}
+function main(): void { console.log("shop-example-main"); }`
+  for (const options of [[], ['--release']]) {
+    const { api, bytes } = await build('latest', lookup, options)
+    assert.ok(!bytes.includes('unused-price-note'))
+    assert.equal(api.latest('[{"cents":100},{"cents":0},{"cents":500}]'), '0')
+    assert.equal(api.latest('[{"cents":200}]'), 'missing')
+    assert.equal(api.latest('[{}]'), 'invalid')
+    assert.equal(api.latest('[{"cents":125}]'), '125')
+  }
 
   // Resolve the file next to the generated JavaScript, even in a path with spaces.
   const sibling = pathToFileURL(join(dir, 'program.wasm'))
@@ -117,14 +141,15 @@ function main(): void { console.log(fail(0)); }`)
   assert.equal(text.label('Tea', false), '')
 
   // The same helper works in JavaScript, a CGI response and a Worker's WASI module.
-  const label = `function tickets(n: u8): string {
+  const label = `@GET("/tickets", "label")
+  export function tickets(n: u8): string {
     const shop = "Tea & Cake";
     const many = n > 1;
     return html.template("<p>{{ shop }} / {{ n }} ticket{% if many %}s{% endif %}</p>");
   }
   function main(): void {}`
   const { api: desk } = await build('tickets', label)
-  writeFileSync(file, '@GET("/tickets", "label")\n' + label)
+  assert.equal(readFileSync(file, 'utf8'), label)
   const cgi = join(cwd, 'desk.cgi' + (process.platform === 'win32' ? '.exe' : ''))
   run(['build', file, '--emit=cgi', '-o', cgi])
   run(['build', file, '--emit=worker', '-o', 'worker'])
@@ -141,6 +166,60 @@ function main(): void { console.log(fail(0)); }`)
       { cwd, encoding: 'utf8', timeout: 5000 })
     assert.equal(worker.status, 0, worker.stderr)
     assert.equal(worker.stdout, expected + '\n')
+  }
+
+  // Follow forward references, but keep unrelated declarations and HTTP metadata
+  // out of both artifacts, even without release optimizations.
+  const shared = `@GET("/class-seats", "chairsLeft", guests <= 5)
+  export function remaining(seats: u8, guests: u8): u8 { return available(seats, guests); }
+  interface StaffRecord { internalNote: string; }
+  @GET("/staff-only")
+  function staffNote(): string {
+    const staff: StaffRecord = { internalNote: "staff-message" };
+    return JSON.stringify(staff);
+  }
+  export function available(seats: u8, n: u8): u8 {
+    const count = attendance(n);
+    return seats - count.guests;
+  }
+  function deskNote(): string { return "desk-message"; }
+  test(deskNote() === "desk-message");
+  test("test-marker".length === 11);
+  export interface Count { guests: u8; }
+  export function attendance(n: u8): Count { return { guests: n }; }
+  export function otherPage(): string { return "unused-message"; }
+  function main(): void { console.log("main-marker"); }`
+  for (const release of [false, true]) {
+    const room = await build('remaining', shared, release ? ['--release'] : [])
+    assert.equal(room.api.remaining(5, 2), 3)
+    assert.equal(room.api.remaining(9, 5), 4)
+    // Subtracting six would succeed, so only the named bound can reject it.
+    assert.throws(() => room.api.remaining(9, 6), /argument 2 exceeds 5/)
+    assert.equal(room.api.remaining(9, 0), 9)
+    // Direct WASI calls skip the JavaScript adapter. The module checks too.
+    const raw = guests => spawnSync(process.execPath,
+      [fileURLToPath(wasi), join(room.dir, 'program.wasm'), '9', String(guests)],
+      { encoding: 'utf8', timeout: 5000 })
+    assert.equal(raw(5).stdout, '4\n')
+    const over = raw(6)
+    assert.equal(over.status, 1, over.stderr)
+    assert.equal(over.stdout, '')
+    if (release) {
+      const wider = await build('remaining', shared.replace('guests <= 5', 'guests <= 6'))
+      assert.equal(wider.api.remaining(9, 6), 3)
+      await assert.rejects(wider.Blasto.load(room.program), /signature/)
+      const reserved = await build('remaining', shared.replace('guests <= 5', 'guests <= 5 && guests >= 1'))
+      assert.throws(() => reserved.api.remaining(9, 0), /argument 2 is below 1/)
+      assert.equal(reserved.api.remaining(9, 1), 8)
+      await assert.rejects(reserved.Blasto.load(room.program), /signature/)
+      await assert.rejects(room.Blasto.load(reserved.program), /signature/)
+    }
+    for (const artifact of [room.bytes, readFileSync(join(room.dir, 'blasto.mjs'))]) {
+      for (const marker of ['/class-seats', 'chairsLeft', '/staff-only', 'staffNote', 'staff-message',
+        'StaffRecord', 'internalNote', 'deskNote', 'desk-message', 'test-marker', 'otherPage', 'unused-message', 'main-marker']) {
+        assert.ok(!artifact.includes(marker), `Browser artifact contains ${marker}`)
+      }
+    }
   }
 
   const { api: page } = await build('repeat', `function repeat(line: string, extra: boolean): string {
@@ -160,8 +239,28 @@ function main(): void { console.log(fail(0)); }`)
   const grouped = source.replaceAll('extra(', 'guest.extra(')
   const wrapper = await build('seating', grouped)
   assert.equal(wrapper.api.seating(2), 3)
+  // A constant result makes the bound test independent of arithmetic overflow.
+  const standalone = `function privateValue(): string { return "shop-example-private"; }
+@GET("/staff") function staff(): string { return privateValue(); }
+@GET("/value", "value", guests <= 5)
+function value(guests: u32): u32 { return 7; }
+test(privateValue() === "shop-example-test");
+function main(): void { console.log("shop-example-main"); }`
+  const { api: publicApi } = await build('value', standalone, ['--public-get', '--release'])
+  assert.equal(readFileSync(file, 'utf8'), standalone)
+  assert.equal(publicApi.value(5), 7)
+  assert.throws(() => publicApi.value(6))
+  assert.throws(() => publicApi.value())
+  assert.equal(publicApi.value(0), 7)
+
   const rejected = join(cwd, 'rejected')
   for (const [code, options] of [
+    [standalone, flags('value')],
+    [standalone, [...flags('privateValue'), '--public-get']],
+    [standalone, [...flags('staff'), '--public-get']],
+    [standalone, ['--public-get']],
+    [standalone.replace('return 7;', 'return false;'), [...flags('value'), '--public-get']],
+    [standalone.replace('console.log("shop-example-main");', 'console.log(value(false));'), [...flags('value'), '--public-get']],
     [grouped, flags('guest.extra')],
     [source, ['--emit=browser']], [source, ['--function', 'seating']],
     [source, [...flags('seating'), '--function', 'extra']],
@@ -171,6 +270,15 @@ function main(): void { console.log(fail(0)); }`)
     [source.replace('function seating(guests: u8): u8 { return extra(guests); }', 'function seating(guests: u8): void { console.log(extra(guests)); }'), flags('seating')],
     [source.replaceAll('seating', 'then'), flags('then')],
     [source.replace('function extra', '@GET("/extra") function extra'), flags('seating')],
+    [shared, [...flags('staffNote'), '--public-get']],
+    [shared, [...flags('deskNote'), '--public-get']],
+    [shared, flags('staffNote')], [shared, flags('deskNote')],
+    [shared.replace('export function attendance', 'function attendance'), flags('remaining')],
+    [shared.replace('export interface Count', 'interface Count'), flags('remaining')],
+    [shared.replace('return "desk-message"', 'return false'), flags('remaining')],
+    [source.replace('function extra', 'export function extra'), flags('seating')],
+    [source.replace('function seating', 'export function seating'), flags('seating')],
+    ['export function announce(): void { console.log("staff"); } function main(): void {}', flags('announce')],
     [source.split('function main')[0], flags('seating')],
     [source.replace('console.log(seating(guests));', 'console.log(seating(false));'), flags('seating')],
     [many(33), flags('total')],

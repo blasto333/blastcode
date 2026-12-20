@@ -4,9 +4,13 @@
 
 mod edits;
 pub(crate) use edits::{suggest_edits, Edit};
+mod exports;
 mod expressions;
 mod growable;
 mod guards;
+mod imports;
+use imports::Layout;
+pub(crate) use imports::{imports, translate_map, translate_project, Import};
 mod loops;
 mod records;
 mod statements;
@@ -53,6 +57,10 @@ pub struct Function {
 /// Public documentation is built from parsed names and types, never body text.
 #[derive(Debug)]
 pub struct Declaration {
+    pub exported: bool,
+    // Only needed for a standalone route selected with --public-get.
+    pub(crate) generated: std::ops::Range<usize>,
+    pub(crate) first_call: Option<(String, usize, usize)>,
     pub name: String,
     pub signature: String,
     pub parameter_types: Vec<String>,
@@ -80,6 +88,8 @@ impl Declaration {
 
 #[derive(Debug, Default)]
 pub struct Translation {
+    exports: exports::Exports,
+    files: Vec<(usize, std::path::PathBuf)>,
     pub rust: String,
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
@@ -142,6 +152,7 @@ pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Documentation)
 }
 
+#[cfg(test)]
 pub fn translate_browser(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Browser)
 }
@@ -262,7 +273,7 @@ pub(crate) fn check_calls(code: &mut Translation, calls: &[String]) -> Parsed<()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Mode {
+pub(crate) enum Mode {
     Program,
     Edits,
     Tests { coverage: bool },
@@ -282,11 +293,20 @@ pub(crate) fn translate_candidate(source: &str, name: &str) -> Parsed<Translatio
         false,
         None,
         Some(name),
+        Layout::default(),
     )
 }
 
 pub(crate) fn translate_review(source: &str, name: &str) -> Parsed<Translation> {
-    generate_with_text(source, Mode::Documentation, None, false, None, Some(name))
+    generate_with_text(
+        source,
+        Mode::Documentation,
+        None,
+        false,
+        None,
+        Some(name),
+        Layout::default(),
+    )
 }
 
 fn program(source: &str, mode: Mode) -> Parsed<Translation> {
@@ -299,7 +319,15 @@ fn generate(
     probe: Option<FixProbe>,
     doc_tests: bool,
 ) -> Parsed<Translation> {
-    generate_with_text(source, mode, probe, doc_tests, None, None)
+    generate_with_text(
+        source,
+        mode,
+        probe,
+        doc_tests,
+        None,
+        None,
+        Layout::default(),
+    )
 }
 
 // On the first pass, remember which arguments take records. The second pass
@@ -319,6 +347,7 @@ fn generate_with_text(
     doc_tests: bool,
     known: Option<(&[Record], &Signatures)>,
     replacement: Option<&str>,
+    layout: Layout,
 ) -> Parsed<Translation> {
     let owned = known.is_some();
     let mut parser = Parser::new(source, mode);
@@ -326,21 +355,36 @@ fn generate_with_text(
     if let Some((records, inputs)) = known {
         parser.record_types = records;
         parser.signatures = Some(inputs);
+        if layout.files.is_empty() {
+            parser.visible_records.extend(records);
+        }
     }
     let mut output = Translation {
         owned_text: owned,
         ..Translation::default()
     };
-    output.emit(1, "#![forbid(unsafe_code)]");
-    output.emit(
-        1,
-        "#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]",
-    );
+    output.runtime("#![forbid(unsafe_code)]");
+    output.runtime("#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]");
     let mut comparisons = Vec::new();
     let mut remaining = test_ranges::CASE_BUDGET;
-    while !parser.rest.is_empty() {
+    let mut units = layout.files.iter();
+    if !layout.files.is_empty() {
+        parser.rest = "";
+    }
+    loop {
+        if parser.rest.is_empty() {
+            let Some(unit) = units.next() else { break };
+            parser.enter_file(source, unit);
+            continue;
+        }
+        if parser.in_library() && (parser.at_word("test") || parser.rest.starts_with('@')) {
+            return parser.error("keep tests and GET routes in the entry file");
+        }
+        if parser.at_word("import") {
+            return parser.error("put local imports first and use a command that supports modules");
+        }
         let line = parser.line();
-        if parser.at_word("interface") {
+        if parser.at_word("interface") || parser.starts_exported_interface() {
             parser.record(&mut output, doc_tests)?;
         } else if parser.take("test") {
             if parser.starts_test_range() {
@@ -405,7 +449,27 @@ fn generate_with_text(
             }
         }
     }
-    if !parser.saw_main {
+    parser.source = source;
+    parser.rest = "";
+    // A project map can index a library on its own. A file that only
+    // imports another file's exports is not itself a library.
+    let entry_end = layout.files.get(1).map_or(usize::MAX, |u| u.line);
+    let library = layout.map
+        && (output
+            .declarations
+            .iter()
+            .any(|d| d.exported && d.line < entry_end)
+            || output
+                .records
+                .iter()
+                .any(|r| r.exported && r.line < entry_end))
+        && output.routes.is_empty()
+        && output.tests.is_empty()
+        && output.declarations.iter().all(|d| d.pure);
+    if !parser.saw_main && !library {
+        if let Some(entry) = layout.files.first() {
+            parser.rest = &source[entry.end..];
+        }
         return parser.error_with_hint(
             "missing entry point: function main(): void { ... }",
             Hint::Main,
@@ -454,20 +518,30 @@ fn generate_with_text(
             doc_tests,
             Some((&output.records, &parser.discovered_signatures)),
             replacement,
+            layout,
         );
     }
+    if layout.files.len() > 1 {
+        parser.check_imports(layout.files, &output)?;
+        output.files = layout
+            .files
+            .iter()
+            .map(|u| (u.line, u.path.clone()))
+            .collect();
+    }
+    parser.check_exports(&output.exports)?;
     if parser.conversions {
-        for line in include_str!("conversions.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("conversions.rs.template"));
     }
     if parser.builtins {
-        for line in include_str!("builtins.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("builtins.rs.template"));
         if parser.encodes_json {
             for record in parser.record_types {
+                let start = output.lines.len();
                 record.emit_json(&mut output);
+                if record.exported {
+                    output.export_part(&record.name, start);
+                }
             }
         }
     }
@@ -477,11 +551,13 @@ fn generate_with_text(
         }
     }
     if parser.decodes_json {
-        for line in include_str!("decode.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("decode.rs.template"));
         for record in parser.record_types {
+            let start = output.lines.len();
             record.emit_decoder(&mut output);
+            if record.exported {
+                output.export_part(&record.name, start);
+            }
         }
     }
     output.handles_failure = parser.handles_failure;
@@ -492,9 +568,7 @@ fn generate_with_text(
         || output.has_mutation
         || output.has_list_params
     {
-        for line in include_str!("lists.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("lists.rs.template"));
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
@@ -561,9 +635,7 @@ fn generate_with_text(
         output.emit(1, "}");
     }
     if output.has_loops {
-        for line in include_str!("ranges.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("ranges.rs.template"));
     }
     if mode == Mode::Edits {
         output.edits = parser.edits;
@@ -760,6 +832,7 @@ struct Parser<'a> {
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
+    visible_records: Vec<&'a Record>,
     owned: bool,
     needs_text: bool,
     has_addition: bool,
@@ -769,6 +842,9 @@ struct Parser<'a> {
     edits: Vec<Edit>,
     calls: Vec<String>,
     helper_refs: Vec<(String, usize)>,
+    export_types: Option<Vec<(String, usize)>>,
+    unit: Option<&'a crate::modules::Unit>,
+    type_refs: Vec<(String, usize)>,
     void_calls: Vec<(String, usize)>,
     void_helpers: std::collections::HashSet<&'a str>,
     declared: std::collections::HashSet<&'a str>,
@@ -811,6 +887,7 @@ impl<'a> Parser<'a> {
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,
+            visible_records: Vec::new(),
             owned: false,
             needs_text: false,
             has_addition: false,
@@ -820,6 +897,9 @@ impl<'a> Parser<'a> {
             edits: Vec::new(),
             calls: Vec::new(),
             helper_refs: Vec::new(),
+            export_types: None,
+            unit: None,
+            type_refs: Vec::new(),
             void_calls: Vec::new(),
             void_helpers: Default::default(),
             declared: Default::default(),
@@ -843,19 +923,23 @@ impl<'a> Parser<'a> {
     }
 
     fn error_with_hint<T>(&self, message: impl Into<String>, hint: Hint) -> Parsed<T> {
-        let line = self.line();
-        let offset = self.offset();
+        let (line, column) = self.location(self.offset());
+        Err(Diagnostic {
+            line,
+            column,
+            message: message.into(),
+            hint,
+        })
+    }
+
+    fn location(&self, offset: usize) -> (usize, usize) {
+        let line = self.newlines.partition_point(|&newline| newline < offset) + 1;
         let start = if line == 1 {
             0
         } else {
             self.newlines[line - 2] + 1
         };
-        Err(Diagnostic {
-            line,
-            column: self.source[start..offset].chars().count() + 1,
-            message: message.into(),
-            hint,
-        })
+        (line, self.source[start..offset].chars().count() + 1)
     }
 
     fn skip(&mut self) {
@@ -980,6 +1064,7 @@ impl<'a> Parser<'a> {
             // Force a second pass even if a type is mentioned but never declared.
             self.needs_text = true;
             if !self.owned || self.record_types.iter().any(|r| r.name == name) {
+                self.use_type(name, self.source.len() - start.len());
                 return Ok(name);
             }
             self.rest = start;
@@ -1004,7 +1089,7 @@ impl<'a> Parser<'a> {
         if !self.source[line_start..start].trim().is_empty() {
             return Vec::new();
         }
-        let mut comments: Vec<_> = self.source[..line_start]
+        let mut comments: Vec<_> = self.source[self.unit.map_or(0, |u| u.start)..line_start]
             .lines()
             .rev()
             .map_while(|text| {
@@ -1035,12 +1120,42 @@ impl<'a> Parser<'a> {
         }
         if self.take(",") {
             let name = self.name()?;
-            self.expect("<=")?;
-            let digits = self.consume_while(|c| c.is_ascii_digit());
-            let Ok(limit) = digits.parse::<u32>() else {
-                return self.error("expected an unsigned upper bound");
-            };
-            route.bound = Some((name.to_owned(), limit));
+            let (mut min, mut max) = (None, None);
+            loop {
+                let operator = self.rest;
+                let slot = if self.take(">=") {
+                    &mut min
+                } else if self.take("<=") {
+                    &mut max
+                } else {
+                    return self.error("use >= or <= for a GET bound");
+                };
+                if slot.is_some() {
+                    self.rest = operator;
+                    return self
+                        .error("use at most one minimum and one maximum for a GET parameter");
+                }
+                let start = self.rest;
+                let digits = self.consume_while(|c| c.is_ascii_digit());
+                let Ok(limit) = digits.parse::<u32>() else {
+                    self.rest = start;
+                    return self.error("expected an unsigned GET bound");
+                };
+                *slot = Some(limit);
+                if !self.take("&&") {
+                    break;
+                }
+                let start = self.rest;
+                if self.name()? != name {
+                    self.rest = start;
+                    return self.error("both GET bounds must name the same parameter");
+                }
+            }
+            route.bound = Some(crate::web::Bound {
+                name: name.into(),
+                min: min.unwrap_or(0),
+                max,
+            });
         }
         self.expect(")")?;
         Ok(route)
@@ -1069,6 +1184,7 @@ impl<'a> Parser<'a> {
                 .join("\n");
             (description, examples)
         });
+        let annotation = self.rest;
         let mut route = if self.rest.starts_with('@') {
             let route = self.get_route()?;
             if output.routes.iter().any(|other| other.path == route.path) {
@@ -1079,8 +1195,18 @@ impl<'a> Parser<'a> {
             None
         };
         let line = self.line();
+        let exported = self.take("export");
+        let first_call = self.helper_refs.len();
+        let first_line = output.lines.len();
+        self.export_types = exported.then(Vec::new);
         let start = self.offset();
         self.expect("function")?;
+        if exported && self.at_word("main") {
+            return self.error("main cannot be exported. Export a helper that returns a value");
+        }
+        if self.in_library() && self.at_word("main") {
+            return self.error("only the entry file can define main");
+        }
         let main = self.take("main");
         let name = if main {
             if self.saw_main {
@@ -1168,6 +1294,12 @@ impl<'a> Parser<'a> {
             }
         }
         self.expect(":")?;
+        if exported && self.at_word("void") {
+            return self.error("an exported function must return a value. Keep printing and other actions in a private void function");
+        }
+        if self.in_library() && self.at_word("void") {
+            return self.error("library functions must return a value");
+        }
         let void = self.take("void");
         let (result, pure) = if main {
             if !void {
@@ -1268,6 +1400,7 @@ impl<'a> Parser<'a> {
                 return self.error("@GET needs a function that returns a value");
             }
             if let Err(message) = route.finish(name, result.expect("pure helper"), line) {
+                self.rest = annotation;
                 return self.error(message);
             }
             output.routes.push(route.clone());
@@ -1316,6 +1449,10 @@ impl<'a> Parser<'a> {
         self.bindings.clear();
         output.emit(self.line(), "}");
         self.expect("}")?;
+        if let Some(mut dependencies) = self.export_types.take() {
+            dependencies.extend_from_slice(&self.helper_refs[first_call..]);
+            output.export(name, first_line, dependencies);
+        }
         if let Some((description, doc_examples)) = documentation {
             if main {
                 output.main_inputs = params
@@ -1338,6 +1475,16 @@ impl<'a> Parser<'a> {
             let ty = public_type(result.unwrap_or("void"));
             let signature = format!("function {name}({doc_args}): {ty}");
             output.declarations.push(Declaration {
+                exported,
+                generated: first_line..output.lines.len(),
+                first_call: self
+                    .helper_refs
+                    .get(first_call)
+                    .filter(|_| route.is_some() && !exported)
+                    .map(|(callee, offset)| {
+                        let (line, column) = self.location(*offset);
+                        (callee.clone(), line, column)
+                    }),
                 name: name.to_owned(),
                 signature,
                 parameter_types: params.iter().map(Parameter::label).collect(),

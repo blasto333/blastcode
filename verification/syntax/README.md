@@ -4,6 +4,8 @@ The [programs in v2](v2.json) show Blasto’s TypeScript-style syntax. The first
 
 Use a current source build for the full suite. Source previews after 0.5.0 include [checking prices](../../docs/language/syntax.md#check-some-or-all-prices) with `some` and `every`, [picking a snack](../../examples/pick-snack.blasto) with `find` and [turning a number into text](../../docs/language/syntax.md#turn-a-number-into-text) with `toString`.
 
+Use the source build below for [sharing a public calculation](../../docs/language/syntax.md#share-a-public-calculation), [importing a local calculation](../../docs/language/syntax.md#import-a-local-calculation), [finding the latest price](../../docs/language/syntax.md#find-the-latest-price) and [limiting a GET input](../../docs/language/web.md#limit-a-get-input). Released 0.5.0 lacks `export`, local imports, `findLast` and lower limits on GET inputs.
+
 ## What the examples protect
 
 Each accepted program must print the same answer on native Linux and WebAssembly (WASI). The checks cover typed inputs, functions, booleans, strings, arithmetic, namespaces, tests, interfaces, arrays, conditions, assignments and loops. They include early returns, string interpolation and array methods. In the greeting example a missing guest becomes `friend` because the program supplies that fallback. Mixing text and a number with `+` must fail. Rejected programs must fail `check` with the expected error category and source line. Diagnostic wording can improve.
@@ -11,6 +13,12 @@ Each accepted program must print the same answer on native Linux and WebAssembly
 The search cases cover empty lists, the first matching item and what happens when nothing matches. One case puts a zero after the answer. If the search keeps dividing after it knows the result, the program fails. Another checks that a matching `false` counts as a real value.
 
 The [guest list](../../examples/guest-names.blasto) in the source preview after 0.5.0 passes helpers by name. The cases check an empty list with a starting total and reject a local value, a library method, an immediate call and an anonymous function declaration in the callback position.
+
+The `findLast` cases distinguish zero from a missing price. One search stops before dividing by zero and skips an out-of-bounds fallback. The compiler rejects a missing fallback, a fallback of the wrong type and a check that returns a number.
+
+The GET cases check minimum and maximum syntax in either order. A call inside Blasto can still pass zero to a helper whose route requires at least one. The [catalog checks](../../examples/catalog/check.mjs) exercise requests and browser calls.
+
+The [market example](../../examples/market/) uses a local library for an interface and a calculation. Run the [entry file](../../examples/market/main.blasto) with `3` and expect `375`. The [module tests](../../tests/modules.rs) check which names and paths a program may use.
 
 ## Update existing code
 

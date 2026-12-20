@@ -120,6 +120,47 @@ fn refreshes_only_changed_files_and_forgets_old_paths() {
 }
 
 #[test]
+fn exports_agree_across_lookups_source_and_snapshots() {
+    let project = Project::new();
+    project.write(
+        "room.blasto",
+        concat!(
+            "export interface Room { seats: u32; }\n",
+            "@GET(\"/seats\")\n",
+            "export function remaining(n:u32):u32 { return 5 - n; }\n",
+            "function main(): void {}",
+        ),
+    );
+    let cold = project.map(&[]);
+    let warm = project.map(&[]);
+    assert_eq!(warm["refreshed"], 0);
+    assert_eq!(cold["matches"], warm["matches"]);
+    project.map(&["--save"]);
+    project.map(&["--check"]);
+    let bytes = fs::read(project.0.join("project/blasto-map.json")).unwrap();
+    let saved: Value = serde_json::from_slice(&bytes).unwrap();
+    for map in [&warm, &saved] {
+        assert_eq!(map["matches"][0]["exported"], true);
+        assert_eq!(map["matches"][1]["exported"], true);
+        assert_eq!(
+            map["matches"][1]["signature"],
+            "function remaining(n: u32): u32"
+        );
+        assert!(map["matches"][2].get("exported").is_none());
+    }
+    for (name, source) in [
+        ("Room", "export interface Room { seats: u32; }"),
+        (
+            "remaining",
+            "export function remaining(n: u32): u32 { return 5 - n; }",
+        ),
+    ] {
+        let report = project.map(&["--find", name, "--source"]);
+        assert_eq!(report["matches"][0]["source"], source);
+    }
+}
+
+#[test]
 fn cache_omits_source_and_recovers_from_corruption() {
     let project = Project::new();
     project.write(
@@ -372,4 +413,195 @@ fn plain_text_neutralizes_control_characters_but_json_preserves_source() {
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(!text.contains('\u{1b}'));
     assert!(text.contains("console.log(\"hello\");"));
+}
+
+#[test]
+fn named_imports_connect_only_their_own_declarations_callers_and_tests() {
+    let project = Project::new();
+    project.write(
+        "lib/base.blasto",
+        concat!(
+            "export interface Order { units: u32; }\n",
+            "export function fee(n:u32):u32 { return n + 1; }",
+        ),
+    );
+    project.write(
+        "lib/prices.blasto",
+        concat!(
+            "import { Order, fee } from \"./base.blasto\";\n",
+            "export function price(n:u32):u32 { return fee(n); }",
+        ),
+    );
+    project.write(
+        "main.blasto",
+        concat!(
+            "// private-body\n",
+            "import { price } from \"./lib/prices.blasto\";\n",
+            "@GET(\"/shop\") function shop(n:u32):u32 { return price(n); }\n",
+            "test(shop(1) === 2);\n",
+            "function main():void { console.log(shop(1)); }",
+        ),
+    );
+    project.write(
+        "other.blasto",
+        concat!(
+            "function fee(n:u32):u32 { return n; }\n",
+            "function main():void { console.log(fee(2)); }",
+        ),
+    );
+
+    let cold = project.map(&[]);
+    assert_eq!(cold["skipped"], json!([]));
+    assert_eq!(
+        cold["imports"],
+        json!([
+            {"file":"lib/prices.blasto","line":1,"from":"lib/base.blasto","names":["Order","fee"]},
+            {"file":"main.blasto","line":2,"from":"lib/prices.blasto","names":["price"]}
+        ])
+    );
+    assert_eq!(cold["matches"].as_array().unwrap().len(), 7);
+    let found = project.map(&["--find", "fee", "--file", "lib/base.blasto", "--source"]);
+    assert_eq!(found["refreshed"], 0);
+    assert!(found.get("imports").is_none());
+    let fee = &found["matches"][0];
+    assert_eq!(fee["line"], 2);
+    assert_eq!(
+        fee["source"],
+        "export function fee(n: u32): u32 { return n + 1; }"
+    );
+    assert_eq!(
+        fee["related"]["modules"],
+        json!([
+            {"file":"lib/prices.blasto","calls":[],"callers":["price"],"routes":[],"tests":[]},
+            {"file":"main.blasto","calls":[],"callers":["shop","main"],"routes":["/shop"],"tests":[4]}
+        ])
+    );
+    let price = project.map(&["--find", "price", "--source"]);
+    assert_eq!(price["imports"], json!([cold["imports"][0]]));
+    let item = &price["matches"][0];
+    assert_eq!(
+        item["source"],
+        "export function price(n: u32): u32 { return fee(n); }"
+    );
+    assert_eq!(item["line"], 2);
+    assert_eq!(item["related"]["calls"], json!([]));
+    assert_eq!(item["related"]["modules"][0]["calls"], json!(["fee"]));
+    assert_eq!(item["related"]["modules"][0]["file"], "lib/base.blasto");
+    project.reject(&["--find", "fee", "--source"]);
+    project.reject(&["--find", "fee", "--file", "lib/prices.blasto", "--source"]);
+
+    project.map(&["--save"]);
+    project.map(&["--check"]);
+    let bytes = fs::read(project.0.join("project/blasto-map.json")).unwrap();
+    let saved: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(saved["imports"], cold["imports"]);
+    assert_eq!(saved["matches"][1]["related"], fee["related"]);
+    for bytes in [bytes, fs::read(project.cache()).unwrap()] {
+        let text = String::from_utf8(bytes).unwrap();
+        assert!(!text.contains("private-body"));
+        assert!(!text.contains("return fee(n)"));
+    }
+}
+
+#[test]
+fn refreshes_transitive_importers_on_edit_removal_and_reappearance() {
+    let project = Project::new();
+    let base = project.write("base.blasto", "export function fee():u32 { return 1; }");
+    project.write(
+        "prices.blasto",
+        concat!(
+            "import { fee } from \"./base.blasto\";\n",
+            "export function price():u32 { return fee(); }",
+        ),
+    );
+    project.write(
+        "main.blasto",
+        concat!(
+            "\n\nimport { price } from \"./prices.blasto\";\n",
+            "function main():void { console.log(price()); }",
+        ),
+    );
+    project.write("other.blasto", "function main():void {}");
+    project.map(&["--save"]);
+    assert_eq!(project.map(&[])["refreshed"], 4);
+    assert_eq!(project.map(&[])["refreshed"], 0);
+    fs::write(&base, "export function fee():u32 { return 2; }").unwrap();
+    assert_eq!(project.map(&[])["refreshed"], 3);
+    project.reject(&["--check"]);
+    fs::remove_file(&base).unwrap();
+    let missing = project.map(&[]);
+    assert_eq!(missing["refreshed"], 2);
+    assert_eq!(
+        missing["skipped"],
+        json!([
+            {"file":"main.blasto","line":3},{"file":"prices.blasto","line":1}
+        ])
+    );
+    assert!(missing.get("imports").is_none());
+    assert_eq!(project.map(&[])["refreshed"], 0);
+    project.reject(&["--save"]);
+    fs::write(&base, "export function fee():u32 { return 1; }").unwrap();
+    let repaired = project.map(&[]);
+    assert_eq!(repaired["refreshed"], 3);
+    assert_eq!(repaired["skipped"], json!([]));
+    project.map(&["--check"]);
+}
+
+#[test]
+fn imports_cannot_expand_the_set_of_discovered_files() {
+    let project = Project::new();
+    let source = "export function hidden():string { return \"private-body\"; }";
+    project.write("target/hidden.blasto", source);
+    let main = project.write(
+        "main.blasto",
+        concat!(
+            "import { hidden } from \"./target/hidden.blasto\";\n",
+            "function main():void { console.log(hidden()); }",
+        ),
+    );
+    let skipped = json!([{"file":"main.blasto","line":1}]);
+    let map = project.map(&[]);
+    assert_eq!(map["files"], 1);
+    assert_eq!(map["skipped"], skipped);
+    project.reject(&["--save"]);
+    project.reject(&["--find", "main", "--source"]);
+    fs::write(
+        &main,
+        concat!(
+            "import { hidden } from \"./hidden.blasto\";\n",
+            "function main():void { console.log(hidden()); }",
+        ),
+    )
+    .unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink("target/hidden.blasto", main.with_file_name("hidden.blasto"))
+        .unwrap();
+    assert_eq!(project.map(&[])["skipped"], skipped);
+    project.reject(&["--find", "hidden", "--source"]);
+}
+
+#[test]
+fn malformed_dependencies_keep_skip_locations_in_each_file() {
+    let project = Project::new();
+    project.write("first.blasto", "export function first():u32 { return 1; }");
+    project.write("second.blasto", "export function second():u32 {\n ?\n}");
+    project.write(
+        "main.blasto",
+        concat!(
+            "import { first } from \"./first.blasto\";\n",
+            "\n",
+            "import { second } from \"./second.blasto\";\n",
+            "function main():void { console.log(first() + second()); }",
+        ),
+    );
+    let result = project.map(&[]);
+    assert_eq!(
+        result["skipped"],
+        json!([
+            {"file":"main.blasto","line":3},
+            {"file":"second.blasto","line":2}
+        ])
+    );
+    assert_eq!(result["matches"].as_array().unwrap().len(), 1);
+    assert_eq!(result["matches"][0]["name"], "first");
 }
