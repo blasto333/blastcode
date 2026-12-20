@@ -15,7 +15,7 @@
 
 - **Blasto** runs the app. Write TypeScript-style code and compile it through safe Rust to a native app or WebAssembly. The app runs without AI.
 - **Blasto Spec** checks the result against the teacher’s examples. The class starts with five seats. Two arrivals leave three.
-- **Blasto AI** can ask one question the examples leave open. *What should the app show when all five seats are taken?* The teacher can decide later.
+- **Blasto AI** can ask one question the examples leave open. *What should the app show when all five seats are taken?* The teacher can decide later. The [offline assistant](ai/README.md) uses a fixed class description and needs no student names.
 
 The class app, Spec and AI are [separate source previews](docs/handoffs/README.md). [Try the assistant offline](ai/README.md) with saved suggestions. It calls no model and changes no files. [See how the three projects fit together](GOALS.md#three-projects-one-class).
 

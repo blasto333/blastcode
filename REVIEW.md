@@ -4,7 +4,7 @@
 
 ## Which question should the teacher see?
 
-The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. The [homepage](website/home.blasto) illustrates the same choice with three fixed snapshots.
+The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview now requires the exact class or shop purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review. The [homepage](website/home.blasto) illustrates the same choice with three fixed snapshots.
 
 The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. Both check the same saved decisions. The fifth arrival remains open even though the app already says **Class full**.
 

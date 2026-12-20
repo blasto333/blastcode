@@ -10,7 +10,7 @@ Blasto is a **general-purpose programming language** for building fast apps. You
 | --- | --- |
 | **Blasto** | Tap **Check in one** twice. The app shows **3 seats left**. Tap **Undo** to free a seat. |
 | **Blasto Spec** | Save the teacher’s examples and compare them with results from the app. Another language can use the same examples. |
-| **Blasto AI** | [Review a question offline](ai/README.md). The assistant uses saved suggestions, skips cases already covered or set aside and asks at most one question. |
+| **Blasto AI** | [Review a question offline](ai/README.md). The assistant uses a fixed description and saved suggestions, skips cases already covered or set aside and asks at most one question. |
 
 **What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two examples so far cover an empty room and two arrivals.
 

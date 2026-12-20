@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { compile } from "../tests/contract/targets.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -84,7 +85,7 @@ function checkCandidate() {
   const plan = calls(spec);
   const context = { ...read("ai/room-context.json"), revision: 2 };
   const { examples, ...brief } = read(spec);
-  assert.deepEqual(brief, context);
+  assert.ok(isDeepStrictEqual(brief, context), "Review the candidate context locally.");
   assert.deepEqual(examples.find(row => row.id === "one")?.inputs, { guests: 1 });
   const file = save("candidate-context.json", context);
   const header = { version: 1, operation: "room.seats.v1", revision: 2 };
@@ -147,7 +148,8 @@ try {
     const { examples, ...brief } = read(spec);
     assert.deepEqual(Object.fromEntries(plan.cases.map(({ id, inputs }) => [id, inputs])),
       exercised[name], "The runner must exercise the exact inputs saved in the spec");
-    assert.deepEqual(read(context), brief, "AI needs the same bounds and revision, without the answers");
+    // A mismatched purpose could contain private text. Never print the diff.
+    assert.ok(isDeepStrictEqual(read(context), brief), "Review the operation, purpose, bounds and revision locally.");
     const { version, operation, revision } = brief;
     const localReview = read(local);
     const byId = (a, b) => a.id.localeCompare(b.id);

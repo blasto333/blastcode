@@ -34,7 +34,9 @@ node ai/propose.mjs ai/room-context.json --reply ai/room-reply.json
 node ai/test.mjs
 ```
 
-The first command prints the prompt a model could receive. A person reviews [the context](room-context.json) first. Include only a short purpose, operation, format version, revision and numeric limits. Even a short purpose can reveal private information. Keep source, logs, credentials, examples and answers out.
+The first command prints the prompt a model could receive. A person reviews [the context](room-context.json) first. Use the exact purpose in the [class](room-context.json) or [shop](context.json) file. The preview takes the description and limits from the program’s fixed list. It checks the operation, format version and revision. Keep source, logs, credentials, examples and answers out.
+
+Try adding “Two arrivals leave three seats.” to the purpose in a disposable copy. Run the first command on that copy. Expect exit 1, an empty prompt and a short error that omits the note. The same check applies to saved replies and local review. Restore the original wording to continue. A new purpose needs a code review.
 
 The second command checks the shape of a single reply and prints a draft **without checking coverage**. A reply supplies an ID and inputs. The tool builds the question from a fixed template. The third command tests both modes and local selection. Use `--review` to decide what to show.
 

@@ -102,8 +102,20 @@ try {
   ]) check(context, raw, 1);
   run([file("context.json"), "--apply", "reply.json"], 1);
 
+  // Even a short, printable note can reveal an answer or a private detail.
+  for (const [brief, saved, other] of [
+    [room, full, context], [context, reply, room],
+  ]) {
+    for (const purpose of [brief.purpose + " " + canary, other.purpose, "Use the answer 3."]) {
+      const edited = { ...brief, purpose };
+      check(edited, saved, 1);
+      run(["context.json"], 1);
+    }
+  }
+
   // Valid suggestions can still be unhelpful. Prefer a full class over an
   // empty one, skip ordinary counts and ignore duplicates under other names.
+  review({ ...room, purpose: canary }, attendance, [full], 1);
   const guest = (scenario, guests) => ({ ...full, scenario, inputs: { guests } });
   const empty = guest("empty", 0);
   const repeat = guest("again", 2);
