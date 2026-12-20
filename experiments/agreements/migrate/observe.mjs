@@ -4,14 +4,15 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { validName } from "./infer.mjs";
+import { suggestFrame } from "./read-frame.mjs";
 
 function requireThat(ok, message) {
   if (!ok) throw new Error(message);
 }
 
 // Read a bounded local snapshot. Never follow file names from a manifest or
-// turn OCR text into prompts, source code or accepted observations.
-function frameTimes(path) {
+// take a number from OCR without a person confirming it against the picture.
+function loadFrames(path) {
   const max = 1024 * 1024;
   const invalid = "Choose a local evidence.json file up to 1 MiB with 1 to 12 frames.";
   let data;
@@ -36,7 +37,7 @@ function frameTimes(path) {
     requireThat(frame && typeof frame === "object" && !Array.isArray(frame), invalid);
     const time = frame.time_ms;
     requireThat(time === undefined || (Number.isInteger(time) && time >= 0 && time < 60000), invalid);
-    return time;
+    return frame;
   });
 }
 
@@ -66,7 +67,7 @@ async function* answers() {
   if (pending.length) yield pending.trim();
 }
 
-async function collect(times) {
+async function collect(frames) {
   const lines = answers();
   async function ask(prompt) {
     process.stderr.write(prompt + " ");
@@ -76,9 +77,9 @@ async function collect(times) {
   }
 
   console.error("Use an app you may inspect and synthetic data. Never enter credentials or customer details.");
-  if (times) {
-    times.forEach((ms, i) => console.error("Frame " + (i + 1) + (ms === undefined ? "" : " at " + ms + " ms")));
-    console.error("Check the frames yourself. Only the frame number will be saved.");
+  if (frames) {
+    frames.forEach(({ time_ms: time }, i) => console.error("Frame " + (i + 1) + (time === undefined ? "" : " at " + time + " ms")));
+    console.error("Check each number yourself. Only confirmed numbers and a screen or frame label will be saved.");
   }
   const name = identifier(await ask("Function name [total]") || "total");
   const names = await ask("Input names, separated by commas [price,quantity]") || "price,quantity";
@@ -87,7 +88,23 @@ async function collect(times) {
     "Use 1 to 4 distinct inputs and a different function name.");
 
   const cases = [];
-  while (cases.length < 32) {
+  for (const [index, frame] of (frames ?? []).entries()) {
+    const row = suggestFrame(frame, inputs);
+    if (!row) continue;
+    const summary = inputs.map((key, i) => key + "=" + row.values[i]).join(", ");
+    const label = "Frame " + (index + 1);
+    const accepted = await ask(label + " suggests " + summary + " → " + row.expected +
+      ". Did you check every number on screen? [y/N]");
+    requireThat(/^(y(es)?|no?)?$/i.test(accepted), "Answer yes or no.");
+    if (/^y/i.test(accepted)) cases.push({ ...row, evidence: label });
+  }
+  let manual = true;
+  if (cases.length) {
+    const answer = await ask("Add a case by hand? [y/N]");
+    requireThat(/^(y(es)?|no?)?$/i.test(answer), "Answer yes or no.");
+    manual = /^y/i.test(answer);
+  }
+  while (manual && cases.length < 32) {
     const row = await ask("Observed inputs for " + inputs.join(", ") + " in order, separated by commas?");
     const values = row.split(",").map(item => number(item.trim()));
     requireThat(values.length === inputs.length, "Enter one number for each input.");
@@ -95,13 +112,10 @@ async function collect(times) {
     let evidence = await ask("Short screen label, for example Cart screen?");
     requireThat(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ._-]{0,63}$/u.test(evidence),
       "Use a plain screen label of up to 64 characters.");
-    if (times) {
+    if (frames) {
       const frame = number(await ask("Which frame shows this result?"));
-      requireThat(frame >= 1 && frame <= times.length, "Choose a listed frame number.");
+      requireThat(frame >= 1 && frame <= frames.length, "Choose a listed frame number.");
       evidence += " (frame " + frame + ")";
-    }
-    if (cases.some(item => item.values.join() === values.join() && item.expected !== expected)) {
-      console.error("Different results for identical inputs. Review missing context before generating code.");
     }
     cases.push({ values, expected, evidence });
     if (cases.length === 32) break;
@@ -110,6 +124,9 @@ async function collect(times) {
     if (!/^y/i.test(more)) break;
   }
   const questions = [];
+  if (cases.some(a => cases.some(b => a.values.join() === b.values.join() && a.expected !== b.expected))) {
+    console.error("Different results for identical inputs. Review missing context before generating code.");
+  }
   while (questions.length < 8) {
     const question = await ask("What still needs a decision? Enter a blank line to finish.");
     if (!question) break;
@@ -124,7 +141,7 @@ async function main([output, flag, file, ...extra]) {
   requireThat(output && !output.startsWith("-") && !extra.length &&
     (flag === undefined || (flag === "--evidence" && file)),
     "Usage: node observe.mjs OUTPUT_DIR [--evidence path/to/evidence.json]");
-  const review = await collect(file ? frameTimes(file) : undefined);
+  const review = await collect(file ? loadFrames(file) : undefined);
   try {
     mkdirSync(output, { recursive: true, mode: 0o700 });
     requireThat(lstatSync(output).isDirectory(), "Choose a directory.");

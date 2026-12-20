@@ -70,6 +70,23 @@ try {
   run("bad", ["x".repeat(16385)], [], 1);
   run("bad", sample, ["--url", "DO_NOT_COPY"], 1);
   for (const value of ["0", "3"]) run("bad", frameCase.with(5, value), evidence, 1);
+  const screen = (id, price, qty, total) => ({
+    file: "frame-0" + id + ".png", time_ms: (id - 1) * 5000, width: 560, height: 360, ocr: "ok",
+    words: [["Price", price], ["Quantity", qty], ["Total", total]].flatMap(([label, value], index) => [
+      { text: label, x: 40, y: 40 + index * 100, width: 100, height: 32 },
+      { text: String(value), x: 160, y: 40 + index * 100, width: 28, height: 32 },
+    ]),
+  });
+  writeFileSync(join(cwd, "evidence.json"), JSON.stringify({
+    schema: "blasto.evidence.v1", review_required: true,
+    frames: [screen(1, 5, 3, 15), screen(2, 2, 4, 8), screen(3, 6, 3, 99)],
+  }));
+  const suggestion = run("suggest", ["", "", "yes", "y", "", "n", ""], evidence);
+  assert.match(suggestion, /Frame 1 suggests price=5, quantity=3 → 15/);
+  assert.deepEqual(read("suggest").cases.map(row => row.evidence), ["Frame 1", "Frame 2"]);
+  assert.deepEqual(infer(read("suggest")).candidates, ["price * quantity"]);
+  run("bad", ["", "", "y"], evidence, 1);
+  run("bad", ["", "", "yes please"], evidence, 1);
   if (process.platform !== "win32") {
     symlinkSync("evidence.json", join(cwd, "link.json"));
     run("bad", frameCase, ["--evidence", "link.json"], 1);

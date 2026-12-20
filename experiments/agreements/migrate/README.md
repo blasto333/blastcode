@@ -41,11 +41,14 @@ For the web form, match the exact name and argument order of one pure integer fu
    node "$m/capture.mjs" checkout.mp4 "$work/frames"
    node "$m/observe.mjs" "$work/seen" --evidence "$work/frames/evidence.json"
    ```
-   Inspect the frames locally. Capture accepts PNG, JPEG, MP4 or WebM up to 32 MiB and nine megapixels. It saves up to 12 stills at least five seconds apart in the first minute. Brief screens can be missed. `--no-ocr` skips text extraction. OCR words and positions are hints for you. Only the frame number links to your observation. No file paths or text from the screen are executed.
+   Inspect the frames locally. Capture accepts PNG, JPEG, MP4 or WebM up to 32 MiB and nine megapixels. It saves up to 12 stills at least five seconds apart in the first minute. Brief screens can be missed. `--no-ocr` skips text extraction. For simple rows like **Price 5**, **Quantity 3** and **Total 15**, the guide can suggest numbers. Check each one against the picture. Press Enter to decline a guess. The guide saves only confirmed values and a label. No file paths or text from the screen are executed.
+   Suggestions need a tightly cropped form with only those label and number pairs. Field names must match. Results may be labeled Total, Result or Output. Extra rows, decimal points and currency symbols require manual entry. Use whole cents consistently if the original shows money.
 3. For a walkthrough without recording, use `node "$m/observe.mjs" "$work/seen"` instead. Accept the default function and field names. Enter `5,3`, `15` and `Cart`. Record another case with `2,4`, `8` and `Cart`. List any questions or press Enter to finish.
 4. After checking your observations, run `node "$m/convert.mjs" "$work/draft" --observed "$work/seen/observations.json" --verify`. You can also use the [saved observations](examples/total.json) directly.
 
 ## How it decides when to ask
+
+To replay the full recording example, run `node "$m/tests/video.mjs"`. This optional test also needs FFmpeg with drawtext, the DejaVu Sans font and English Tesseract. It generates two known screens in a temporary directory, supplies the expected confirmations and checks a third calculation. Real recordings always require your own review.
 
 Seeing `2,2 → 4` leaves addition and multiplication tied. The report asks you to try `1,1` because the two rules predict `2` and `1`. With no source, we require two distinct examples, one matching expression and no open questions. The bounded search tries up to 3,240 formulas using addition, subtraction, multiplication, minimum and maximum. It reports up to 16 matches. For one field it tries the value, double and square. With multiple fields it uses each once. Some different expressions are equivalent. A missing probe is inconclusive.
 

@@ -21,7 +21,7 @@ node("tests/policies", cli, importer);
 node("tests/authority", cli, importer);
 node("studio/test", cli);
 if (extra.includes("--cedar")) node("cedar/replay");
-for (const name of ["infer", "observe"]) node("migrate/tests/" + name);
+for (const name of ["infer", "observe", "read-frame"]) node("migrate/tests/" + name);
 for (const name of ["source", "inventory", "convert"]) node("migrate/tests/" + name, cli);
 if (extra.includes("--media")) node("migrate/tests/capture");
 for (const flags of [[], ["--target", "wasm32-wasip1"]]) {
