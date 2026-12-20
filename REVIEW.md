@@ -28,6 +28,8 @@ In a follow-up with the same six models, showing one separate failing example he
 
 [PR #129](https://github.com/blasto333/blasto/pull/129) identified three cases to keep covered. An object can have its own `length` field. An expected test result can use a conditional expression. Spaces and tabs after a documentation test must never hide a failure. We verified all three on native Linux and WASI, including a deliberate failure reported on the second comment line. A separate scope check also ensures a local string’s method takes precedence over a similarly named namespace helper.
 
+The [training input check](benchmarks/open-model/training-v2/README.md#check-the-pilot-adapter-inputs) used the cached Qwen tokenizer and all four pilot datasets. The 576 focused reading pairs now fit their 320-token limit, with answers intact. The remaining 208 pairs still fit 256 tokens. No adapter was trained.
+
 ### Earlier development notes
 
 The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).

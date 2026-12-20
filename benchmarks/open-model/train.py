@@ -6,10 +6,6 @@ from pathlib import Path
 import random
 import time
 
-from peft import LoraConfig, get_peft_model
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
 from generate import INSTRUCTION, reading_prompt, bound_prompt
 
 
@@ -26,8 +22,9 @@ def messages(row, reading):
 
 def focus_pairs(rows):
     # Keep related inputs together in the data split. Train on every case
-    # with exactly the same system message used for the untuned comparison.
-    guide = (Path(__file__).resolve().parents[2] / "src/agent/reading.txt").read_bytes()
+    # with exactly the same public guide as the untuned comparison. Only the
+    # fixed guide is shared. Do not load benchmark tasks, replies or cases.
+    guide = (Path(__file__).resolve().parent / "evaluation/reading.txt").read_bytes()
     if hashlib.sha256(guide).hexdigest() != "15ea3910ce3ad11375861a1d0124c35281062d99f860bbfcffe50b2e05fb5416":
         raise ValueError("Reading guide differs from the verified trial")
     system = {"role": "system", "content": guide.decode()}
@@ -38,7 +35,22 @@ def focus_pairs(rows):
                    {"role": "assistant", "content": answer}]
 
 
+def encode_pair(tokenizer, pair, *, focus=False):
+    # The two examples in the frozen reading guide make the longest pair
+    # 299 tokens with the pilot Qwen tokenizer. Never truncate an answer.
+    limit = 320 if focus else 256
+    prefix = tokenizer.apply_chat_template(pair[:-1], add_generation_prompt=True)
+    tokens = tokenizer.apply_chat_template(pair, add_generation_prompt=False)
+    if tokens[:len(prefix)] != prefix or not len(prefix) < len(tokens) <= limit:
+        raise ValueError(f"Invalid answer boundary or context length (limit {limit} tokens)")
+    return tokens, [-100] * len(prefix) + tokens[len(prefix):]
+
+
 def main():
+    from peft import LoraConfig, get_peft_model
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("output", type=Path)
@@ -57,7 +69,6 @@ def main():
     data = Path(__file__).with_name(filename).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Training file differs from the verified pilot")
-    args.output.mkdir(exist_ok=False)
     torch.set_num_threads(4)
     torch.manual_seed(42)
     rng = random.Random(42)
@@ -66,11 +77,8 @@ def main():
     rows = json.loads(data)
     pairs = focus_pairs(rows) if args.focus else (messages(row, args.reading) for row in rows)
     for pair in pairs:
-        prefix = tokenizer.apply_chat_template(pair[:-1], add_generation_prompt=True)
-        tokens = tokenizer.apply_chat_template(pair, add_generation_prompt=False)
-        if tokens[:len(prefix)] != prefix or not len(prefix) < len(tokens) <= 256:
-            raise ValueError("Invalid answer boundary or context length")
-        examples.append((tokens, [-100] * len(prefix) + tokens[len(prefix):]))
+        examples.append(encode_pair(tokenizer, pair, focus=args.focus))
+    args.output.mkdir(exist_ok=False)
     base = AutoModelForCausalLM.from_pretrained(
         args.base, dtype=torch.bfloat16, use_safetensors=True, local_files_only=True,
         attn_implementation="sdpa")

@@ -23,6 +23,12 @@ Each line contains a program's original `file`, its `origin` and one `row` with 
 
 The first export included 354 reading programs and 154 writing programs. The [192-program set](../FOCUS.md) was one of the four experiments. Its 48 patterns each had four variations. We have not trained one model on the full pool. The original `train.py` still uses its pinned files. This export is for a future training run after checking lengths, coverage, data rights and the evaluation split.
 
+### Check the pilot adapter inputs
+
+The optional `train.py --focus` run uses only the public [reading guide](../evaluation/reading.txt) shared with the untuned comparison and the 192 verified training programs. It reads no evaluation questions or answers. The guide is frozen so a later change to CLI help cannot invalidate an experiment.
+
+With the local Qwen2.5-Coder 1.5B chat tokenizer, the 576 complete reading pairs used 233 to 299 tokens. The old 256-token limit would reject 397 pairs. We allow 320 for this run and keep the other pilots at 256. Training stops if any answer would be cut off. This was a tokenizer check, with no adapter training.
+
 ## Generate a new batch
 
 Once the [workflow](../../../.github/workflows/training.yml) is on `main`, the owner can request one hosted call. Choose a model that supports structured JSON. Confirm that its provider terms permit your intended training and publication. Keep all keys in the [blasto-models environment](../../../docs/GITHUB_ACTIONS.md#set-up-claude-openai-or-gemini-manually). The existing repair credentials can be reused.

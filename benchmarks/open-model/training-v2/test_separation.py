@@ -3,14 +3,42 @@ from pathlib import Path
 import json
 import sys
 import unittest
+from unittest.mock import Mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import export_pool
 import verify_teacher
 
+sys.path.insert(0, str(HERE.parent))
+import train
+
 
 class Separation(unittest.TestCase):
+    def test_focused_training_pairs_use_the_frozen_public_guide(self):
+        rows = json.loads((HERE.parent / "focus-train.json").read_bytes())
+        pairs = list(train.focus_pairs(rows))
+        self.assertEqual(len(pairs), 576)
+        guide = (HERE.parent / "evaluation/reading.txt").read_bytes().decode()
+        self.assertIn("function main(", guide)
+        for system, prompt, answer in pairs:
+            self.assertEqual(system, {"role": "system", "content": guide})
+            self.assertIn("function main(", prompt["content"])
+            self.assertEqual(answer["role"], "assistant")
+
+    def test_focused_token_budget_keeps_answers_complete(self):
+        def encode(width, focus):
+            tokenizer = Mock()
+            tokenizer.apply_chat_template.side_effect = [[1, 2], [1, 2] + [3] * (width - 2)]
+            return train.encode_pair(tokenizer, ["prompt", "answer"], focus=focus)
+        for focus, limit in ((True, 320), (False, 256)):
+            tokens, labels = encode(limit, focus)
+            self.assertEqual(labels, [-100, -100] + tokens[2:])
+            with self.assertRaises(ValueError):
+                encode(limit + 1, focus)
+            with self.assertRaises(ValueError):
+                encode(2, focus)
+
     def test_existing_reference_sources_do_not_appear_in_training(self):
         references = set()
         for pattern in ("evaluation/*.json", "*reading.json", "*writing.json", "text-transfer.json",
