@@ -365,3 +365,57 @@ function main(): void { const item = { amount: 12 }; console.log(one()); }"#;
     assert!(!typed.to_string().contains("wholesale"), "{typed}");
     assert!(typed["docs"].as_str().unwrap().ends_with("#missing-import"));
 }
+
+#[test]
+fn typed_json_uses_only_an_imported_public_interface() {
+    let project = shop();
+    let entry = r#"import { Order, subtotal } from "./prices.blasto";
+export function receipt(text: string): u32 {
+    if (const order: Order = JSON.parse(text)) {
+        return subtotal(order);
+    } else { return 0; }
+}
+test(receipt('{"count":3,"cents":125}') === 375);
+test(receipt('{"count":3,"count":4,"cents":125}') === 0);
+test(receipt('{}') === 0);
+function main(): void { console.log(receipt('{"count":3,"cents":125}')); }"#;
+    project.write("main.blasto", entry);
+    project.run(&["test", ENTRY], 0);
+    assert_eq!(project.run_native(), "375\n");
+    let failure = project.reject(&entry.replace("Order, subtotal", "subtotal"));
+    assert_eq!(failure["line"], 3, "{failure}");
+    assert!(failure["docs"]
+        .as_str()
+        .unwrap()
+        .ends_with("#missing-import"));
+}
+
+#[test]
+fn named_predicates_follow_the_same_import_rules_as_calls() {
+    let project = Project::new();
+    let entry = r#"import { inStock, count } from "./stock.blasto";
+export function last(): u32 {
+    const stock: u32[] = [1, 3, 0];
+    return stock.findLast(inStock) ?? 0;
+}
+test(last() === 3);
+function main(): void { console.log(last()); }"#;
+    let library = "export function inStock(n: u32): boolean { return n > 0; }\nexport function count(n: u32): u32 { return n; }";
+    project.write("stock.blasto", library);
+    project.write("main.blasto", entry);
+    assert_eq!(project.run_native(), "3\n");
+    let missing = project.reject(&entry.replace("inStock, count", "count"));
+    assert_eq!(missing["line"], 4, "{missing}");
+    assert!(missing["docs"]
+        .as_str()
+        .unwrap()
+        .ends_with("#missing-import"));
+    let wrong = project.reject(&entry.replace("findLast(inStock)", "findLast(count)"));
+    assert!(wrong["message"].as_str().unwrap().contains("boolean"));
+    project.write("stock.blasto", library.replacen("export ", "", 1).as_str());
+    let private = project.reject(entry);
+    assert!(private["message"]
+        .as_str()
+        .unwrap()
+        .contains("does not export"));
+}

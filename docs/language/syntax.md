@@ -372,7 +372,7 @@ Write `.map(cleanName)` without calling `cleanName` yourself. Blasto calls it on
 
 For a total, use a [namespaced helper](https://blasto.dev/docs/#group-helpers-with-namespaces) such as `function cart.add(total: u32, price: u32): u32 { return total + price; }`. With `prices.reduce(cart.add, 0)`, Blasto starts at zero and passes the running total first, then the next price. The helper returns the same type as the starting value.
 
-Blasto looks up the helper at compile time. Use a function defined in this file and keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
+Blasto looks up the helper at compile time. Use a function defined in this file or [import a public function by name](https://blasto.dev/docs/#import-a-local-calculation). Keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
 
 ### Include the last number
 
@@ -477,7 +477,7 @@ function main(): void {
 No price
 ```
 
-- `findLast` starts at the end of the list. Give the arrow one item name and a check that returns a boolean. The search stops as soon as the check returns `true`.
+- `findLast` starts at the end of the list. Use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean. The search stops as soon as the check returns `true`.
 - Use an `if` binding with `else` to handle an empty list or a search with no match. Zero, `false` and empty text all count as values.
 - For a fallback of the same type, write `[4, 0, 6].findLast(price => price <= 5) ?? 5`. The answer is `0`. Blasto evaluates the fallback only when nothing matches.
 - You can search a list returned by another method, as in `names.map(n => n.trim()).findLast(n => n.startsWith("J")) ?? "Guest"`. The fallback covers only the final search. An error in an earlier step still stops the calculation.
@@ -519,7 +519,7 @@ Tea
 
 ### Record limits
 
-Start each record type name with `A` through `Z`. Give it a different name from any helper. A file can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. Records cannot contain other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
+Start each record type name with `A` through `Z`. Give it a different name from any helper. A program can declare up to 32 record types, each with 1 to 16 read-only fields. Each field holds an integer, a string or a boolean. Records cannot contain other records. Use `let` if you need to replace the whole object. A previous copy keeps its original values.
 
 For `suggest-tests`, choose a helper that takes individual values and returns one. You can write tests for record helpers directly, as in `test(price(tea()) === 4);`. Automatic repair is unavailable in files that declare records.
 

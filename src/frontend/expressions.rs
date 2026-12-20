@@ -612,7 +612,7 @@ impl<'a> Parser<'a> {
         let Some(sig) = helpers.get(name) else {
             self.rest = start;
             return self.error(format!(
-                "unknown function `{name}`. Define it in this file or pass an arrow to `{method}`"
+                "unknown function `{name}`. Define or import it in this file or pass an arrow to `{method}`"
             ));
         };
         if sig.borrow.len() != arity {

@@ -363,7 +363,7 @@ fn catalog() -> Vec<Entry> {
             inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
             result: "T".into(),
             example: "[4, 0, 6].findLast(price => price <= 5) ?? 5",
-            description: "Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else.",
+            description: "Use an arrow or a named helper taking one item. Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else.",
         },
         Entry {
             name: "array.reduce",
