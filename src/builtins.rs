@@ -248,7 +248,7 @@ pub(crate) fn method(name: &str) -> Option<&'static Builtin> {
 pub(crate) fn is_array_callback(name: &str) -> bool {
     matches!(
         name,
-        "map" | "filter" | "reduce" | "some" | "every" | "find"
+        "map" | "filter" | "reduce" | "some" | "every" | "find" | "findLast"
     )
 }
 
@@ -359,6 +359,13 @@ fn catalog() -> Vec<Entry> {
             description: "Use an arrow or a named helper taking one item. Get the first match. Handle a missing match with ?? or if (const item = items.find(...)).",
         },
         Entry {
+            name: "array.findLast",
+            inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
+            result: "T".into(),
+            example: "[4, 0, 6].findLast(price => price <= 5) ?? 5",
+            description: "Search from the end and stop at the first match. Handle a miss with ?? or an if binding with else.",
+        },
+        Entry {
             name: "array.reduce",
             inputs: vec!["T[]".into(), "(total: U, item: T) => U".into(), "U".into()],
             result: "U".into(),
@@ -404,7 +411,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 13);
+        assert_eq!(entries.len(), TABLE.len() + 14);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {

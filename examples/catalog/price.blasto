@@ -1,0 +1,34 @@
+/// One price change in cents.
+export interface Price { item: u32; cents: u32; }
+
+/// Read the latest price. A free item still has a price.
+@GET("/price", "price", item <= 3)
+export function lookup(item: u32): string {
+    if (item === 0 || item > 3) {
+        return "invalid";
+    }
+    const prices = [
+        { item: 1, cents: 500 },
+        { item: 2, cents: 200 },
+        { item: 2, cents: 0 }
+    ];
+    if (const price = prices.findLast(row => row.item === item)) {
+        return JSON.stringify(price.cents);
+    } else {
+        return "missing";
+    }
+}
+
+test(lookup(1) === "500");
+test(lookup(2) === "0");
+test(lookup(3) === "missing");
+test(lookup(0) === "invalid");
+test(lookup(4) === "invalid");
+
+function main(item: u32): void {
+    const price = lookup(item);
+    if (price === "invalid") {
+        fail("Choose item 1, 2 or 3.");
+    }
+    console.log(price);
+}

@@ -83,7 +83,7 @@ impl Hint {
             Self::Immutable => ("changing-a-value", "Use `let n = 0;` for a value you plan to change. For a parameter or loop item, make a local copy with `let n = value;`."),
             Self::Trim => ("text-functions", "To remove spaces from both ends, call `name.trim()`."),
             Self::Length => ("text-functions", "Use `items.length` to count array items or `name.length` to count characters."),
-            Self::MissingMatch => ("missing-match", "Choose a fallback such as `names.find(n => n.startsWith('J')) ?? 'Guest'`, or use an if binding with an else branch."),
+            Self::MissingMatch => ("missing-match", "Use an if binding with an else branch, or choose a fallback with `??` when the array has no match."),
             Self::Contains => ("text-functions", "Use `items.includes(value)` or `name.includes('a')` to check for a match."),
             Self::StartsWith => ("text-functions", "Use `name.startsWith('A')` to check the start of a string."),
             Self::EndsWith => ("text-functions", "Use `name.endsWith('x')` to check the end of a string."),

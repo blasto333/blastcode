@@ -102,6 +102,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node tests/browser.mjs "$CLI"
+          node examples/catalog/check.mjs
           node --test tests/contract/measure.test.mjs
           node tests/growable.mjs "$CLI"
           node tests/functions.mjs "$CLI"

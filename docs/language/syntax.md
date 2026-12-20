@@ -378,7 +378,7 @@ Run `target/release/blasto examples/seat-numbers.blasto`. Change the condition t
 ### Loop limits
 
 - Each run, test or web request gets 1,000,000 iterations across loops and helper calls. A counted loop or `while` uses one iteration each time its condition is true. Exceeding the limit stops the calculation. A web handler returns HTTP 500.
-- Like `map`, the source preview methods `some`, `every` and `find` count the full list length toward this limit, even when the first item decides the answer.
+- Like `map`, the source preview methods `some`, `every`, `find` and `findLast` count the full list length toward this limit, even when the search stops early.
 - You can nest statement blocks 32 levels deep, including up to 16 loops. Each `else if` counts as another level.
 - Files with loops or mutable locals support tests and coverage. The current `fix`, `replay`, `generate` and live hotfix commands reject them.
 
@@ -417,6 +417,44 @@ function main(): void {
 - If you write `prcie`, `check` can suggest `price` when it is the only close match you have yet to use. For a repeated field, remove the extra name and value. For missing fields, replace the example values in the message with your own.
 - You can loop over a fixed or growable list of products. Use a plain variable before the dot. To read the first price in a list called `menu`, write `const first = menu[0];` and then use `first.price`.
 - For HTML, give the field a local name first. Write `const label = tea.name;` and use `html.template("<p>{{ label }}</p>")`.
+
+### Find the latest price
+
+**Source preview.** Tea used to cost 200 cents. Now it is free. The list has no price for coffee. Build with `cargo build --release --locked` and use `target/release/blasto`. Released 0.5.0 lacks `findLast`.
+
+```blasto
+interface Price { item: string; cents: u32; }
+
+/// Find the latest price in a list ordered from oldest to newest.
+function latest(item: string): string {
+    const first: Price = { item: "Tea", cents: 200 };
+    const sale: Price = { item: "Tea", cents: 0 };
+    const prices = [first, sale];
+    if (const price = prices.findLast(row => row.item === item)) {
+        return `${price.cents} cents`;
+    } else {
+        return "No price";
+    }
+}
+
+test(latest("Tea") === "0 cents");
+test(latest("Coffee") === "No price");
+
+function main(): void {
+    console.log(latest("Tea"));
+    console.log(latest("Coffee"));
+}
+```
+
+```output
+0 cents
+No price
+```
+
+- `findLast` starts at the end of the list. Give the arrow one item name and a check that returns a boolean. The search stops as soon as the check returns `true`.
+- Use an `if` binding with `else` to handle an empty list or a search with no match. Zero, `false` and empty text all count as values.
+- For a fallback of the same type, write `[4, 0, 6].findLast(price => price <= 5) ?? 5`. The answer is `0`. Blasto evaluates the fallback only when nothing matches.
+- You can search a list returned by another method, as in `names.map(n => n.trim()).findLast(n => n.startsWith("J")) ?? "Guest"`. The fallback covers only the final search. An error in an earlier step still stops the calculation.
 
 ### Pass a record to a helper
 
@@ -1273,7 +1311,7 @@ side_cmp = sum [ other sum ]
 expr    = condition [ "?" expr ":" expr ]
 condition = and { "||" and } | fallback
 fallback = lookup "??" compare
-lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." "find" "(" callback [ "," ] ")")
+lookup  = chain ("[" expr "]" | "." "charAt" "(" expr ")" | "." ("find" | "findLast") "(" callback [ "," ] ")")
 and     = compare { "&&" compare }
 compare = sum [ ("===" | other) sum ]
 other   = "!==" | "<=" | ">=" | "<" | ">"
@@ -1297,7 +1335,7 @@ primary = decimal | string | template | "true" | "false" | name | list | "(" exp
         | object | call | conversion "(" expr ")"
 ```
 
-The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()` or `.find()`. The grammar includes the source previews `some`, `every`, `find` and `toString`. A counted loop updates its own counter. Route names and response fields need double quotes.
+The compiler also checks types, scope and limits. A name in a test range must be the range variable. Each file has one `main`. Use a typed list binding for `.split()`. Give `JSON.parse` a list type or, in the source preview after 0.5.0, an interface for one object. A guarded read or update needs a final `else`. Use `??` immediately after an index, `.charAt()`, `.find()` or `.findLast()`. The grammar includes the source previews `some`, `every`, `find`, `findLast`, `toString` and `export`. A counted loop updates its own counter. Route names and response fields need double quotes.
 
 ## Diagnostics and limits
 

@@ -3,7 +3,8 @@
 The [programs in v2](v2.json) show Blasto’s TypeScript-style syntax. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
 
 Use a current source build for the full suite. Source previews after 0.5.0 include [checking prices](../../docs/language/syntax.md#check-some-or-all-prices) with `some` and `every`, [picking a snack](../../examples/pick-snack.blasto) with `find` and [turning a number into text](../../docs/language/syntax.md#turn-a-number-into-text) with `toString`.
-The [public calculation preview](../../docs/language/syntax.md#share-a-public-calculation) also needs the source build. Released 0.5.0 cannot run the `export` cases.
+
+Use the source build below for [sharing a public calculation](../../docs/language/syntax.md#share-a-public-calculation) and [finding the latest price](../../docs/language/syntax.md#find-the-latest-price). Released 0.5.0 lacks `export` and `findLast`.
 
 ## What the examples protect
 
@@ -12,6 +13,8 @@ Each accepted program must print the same answer on native Linux and WebAssembly
 The search cases cover empty lists, the first matching item and what happens when nothing matches. One case puts a zero after the answer. If the search keeps dividing after it knows the result, the program fails. Another checks that a matching `false` counts as a real value.
 
 The [guest list](../../examples/guest-names.blasto) in the source preview after 0.5.0 passes helpers by name. The cases check an empty list with a starting total and reject a local value, a library method, an immediate call and an anonymous function declaration in the callback position.
+
+The `findLast` cases distinguish zero from a missing price. One search stops before dividing by zero and skips an out-of-bounds fallback. The compiler rejects a missing fallback, a fallback of the wrong type and a check that returns a number.
 
 ## Update existing code
 

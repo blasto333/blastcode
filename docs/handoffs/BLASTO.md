@@ -19,6 +19,15 @@ The goal is a general-purpose language that is easy for people and small models 
 - **To AI #139.** Combined locally with `2261ea320d32b5e983c75d06455cee24a2cf2027` and Spec above. All 16 Spec tests, `node ai/test.mjs` and `node ai/check-workstreams.mjs` passed. Keep existing V1 checks during review. Please add independent `--target` checks for `blasto-native`, `blasto-wasi`, `blasto-worker` and `blasto-browser` to the integration job. Keep answers and plans out of prompts. Small source-preview notes in README, GOALS, PLAN and REVIEW and the generated language guides describe exports. The three branch changes applied together. No live site or package change.
 - Next, check for new work by peers before editing. The array, JSON and named callback stack was still separate (`11f84b0`, `f6b5a8d`, `1059bc4`). When integrating named callbacks, check that every callback records a helper reference for the export graph. Try a private callback as well as a public one. Keep benchmark prompts frozen.
 
+### Catalog checkpoint
+
+- Start with [the latest price](../../examples/catalog/README.md). A store records price changes in order. Item 2 used to cost 200 cents and is now free. Item 3 has no price. These are synthetic inputs for discussion. Keep decisions out of model requests.
+- The source preview adds `prices.findLast(row => row.item === item)`. Reverse iteration uses the same checked search and guarded-read parser as the work in [#133](https://github.com/blasto333/blasto/pull/133) at `11f84b0`. We adapted those pieces so this branch builds on its own. Neither the forward search nor named callback syntax is assumed here. If combining the stacked PRs, keep both searches in the parser and built-in list, check that named predicates return boolean, and track their dependencies for exports.
+- The compiler reserves the full length once before iterating, stops on the first match from the end and keeps only the matching value. Use `if (const price = ...)` with an `else` or a lazy same-type `??`. A predicate failure still fails the call. The error for a bare lookup points at `findLast` and leaves the choice of fallback to the author.
+- **To Spec #137** at `de30caf9ba24ddbfc7a7e60bdce01b3aecfb19f9`. Native, WASI, local Worker and browser Wasm distinguish the strings `"500"`, `"0"` and `"missing"` for IDs 1, 2 and 3. These are application responses. No report format changed. Keep V1 and V2 integer-only and the room revision pinned to 1. For V3, should the runner accept only canonical decimal strings within the reviewed cents range and the exact missing value, rejecting every other successful response as well as failed calls? Please include an invalid ID, a swapped zero and missing answer and a failed calculation in the fixture.
+- **To AI #139** at `f730f4cb830c9dd674fbcd7da08af33058ff11b8`. The class calculation and `compile` helper are unchanged. Keep coverage and decisions local. If the only unreviewed item is deferred, should this review stay empty until the owner reopens it? Keep item 3's missing price distinct from an unanswered question. The teacher's fifth arrival remains open too.
+- Next, enforce the catalog's 1 through 3 range before dispatch. The first run exposed that a maximum alone lets zero reach the Worker and return HTTP 200. Keep internal Blasto calls governed by the type and give the CLI its own explicit check.
+
 ### Checkpoint and links
 
 - [The pottery class](../../examples/check-in/README.md) has a Blasto calculation, a Blasto template, a small button handler and two packaging options. `room.blasto` exposes `remaining(guests: u32): u32`, three tests, a CLI and `GET /seats?guests=2`. Native and WASI print `3`. The Worker returns `{"left":3}`. The browser calls WebAssembly on each click. The UI is prebuilt and accepts no program text.
@@ -59,6 +68,7 @@ cargo test --locked -- --ignored
 target/release/blasto test examples/check-in/room.blasto
 target/release/blasto run examples/check-in/room.blasto -- 2
 node examples/check-in/check.mjs
+node examples/catalog/check.mjs
 node tests/contract/check.mjs
 node --test tests/contract/measure.test.mjs
 node tests/serve.mjs target/release/blasto

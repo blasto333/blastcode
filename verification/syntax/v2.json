@@ -424,6 +424,53 @@
       ],
       "stdout": "3\n",
       "tests": 1
+    },
+    {
+      "name": "latest-price",
+      "source": [
+        "interface Price { item: string; cents: u32; }",
+        "",
+        "/// Find the latest price in a list ordered from oldest to newest.",
+        "function latest(item: string): string {",
+        "    const first: Price = { item: \"Tea\", cents: 200 };",
+        "    const sale: Price = { item: \"Tea\", cents: 0 };",
+        "    const prices = [first, sale];",
+        "    if (const price = prices.findLast(row => row.item === item)) {",
+        "        return `${price.cents} cents`;",
+        "    } else {",
+        "        return \"No price\";",
+        "    }",
+        "}",
+        "",
+        "test(latest(\"Tea\") === \"0 cents\");",
+        "test(latest(\"Coffee\") === \"No price\");",
+        "",
+        "function main(): void {",
+        "    console.log(latest(\"Tea\"));",
+        "    console.log(latest(\"Coffee\"));",
+        "}"
+      ],
+      "stdout": "0 cents\nNo price\n",
+      "tests": 2
+    },
+    {
+      "name": "last-match",
+      "source": [
+        "function main(): void {",
+        "    const sizes: u32[] = [0, 2, 3, 6];",
+        "    console.log(sizes.findLast(n => 12 / n > 3) ?? sizes[4]);",
+        "    const prices = [4, 0, 6];",
+        "    console.log(prices.findLast(price => price <= 5) ?? 5);",
+        "    const empty: u32[] = [];",
+        "    console.log(empty.findLast(price => price <= 5) ?? 5);",
+        "    const names = [\"Jo\", \" Jay \", \"Ada\"];",
+        "    if (const last = names.map(n => n.trim()).findLast(n => n.startsWith(\"J\"))) {",
+        "        console.log(last);",
+        "    } else { console.log(\"Guest\"); }",
+        "}"
+      ],
+      "stdout": "3\n0\n5\nJay\n",
+      "tests": 0
     }
   ],
   "reject": [
@@ -847,6 +894,39 @@
       ],
       "code": "parse",
       "line": 1
+    },
+    {
+      "name": "reject-find-last-no-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price <= 5);",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-find-last-wrong-fallback",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price <= 5) ?? \"Missing\";",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
+    },
+    {
+      "name": "reject-find-last-number-check",
+      "source": [
+        "function main(): void {",
+        "    const prices = [4, 0, 6];",
+        "    const result = prices.findLast(price => price) ?? 5;",
+        "}"
+      ],
+      "code": "compile",
+      "line": 3
     }
   ]
 }

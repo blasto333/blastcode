@@ -114,6 +114,10 @@ Guest
 
 When you need to take a different action, use [an if binding with an else branch](https://blasto.dev/docs/#find-a-snack-within-budget). Blasto asks you to choose how to handle a missing result.
 
+With a source build, `.findLast()` checks the newest entry first when you keep a list in time order. The list might be empty or have no match. Use `if (const price = ...)` with an `else` branch to handle that case separately. A price of zero is a match.
+
+If you already know which value to use when nothing matches, put it after `??`. The compiler leaves this choice to you. [Try a price lookup](https://blasto.dev/docs/#find-the-latest-price).
+
 ## Text functions
 
 Count the letters in `"Café"` and you get four. Storing that word takes five bytes in UTF-8. Use `word.chars()` to count Unicode scalar values and `word.bytes()` to count bytes.
