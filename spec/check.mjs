@@ -1,76 +1,8 @@
 // Node 24. All files are data. No program, provider or model runs here.
-import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { describeChanges } from "./changes.mjs";
-
-const u32 = 4294967295;
-const id = /^[a-z][a-z0-9_-]{0,47}$/;
-const header = ["version", "operation", "revision"];
-
-function requireThat(value, message) {
-  if (!value) throw new Error(message);
-}
-
-function load(path, identity) {
-  let fd;
-  try {
-    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    const info = fstatSync(fd);
-    requireThat(info.isFile() && info.size <= 65536, "size");
-    if (identity) identity.file = info.dev + "/" + info.ino;
-    const bytes = Buffer.alloc(info.size + 1);
-    requireThat(readSync(fd, bytes) === info.size, "size");
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, info.size));
-    // A colon outside a JSON string denotes an object member. A duplicate key
-    // (even escaped differently) leaves fewer members after parsing.
-    let members = text.replace(/"(?:[^"\\]|\\.)*"/g, "").split(":").length - 1;
-    const data = JSON.parse(text, (_, value, context) => {
-      if (value && typeof value === "object" && !Array.isArray(value)) members -= Object.keys(value).length;
-      if (typeof value === "number") requireThat(/^(0|[1-9]\d*)$/.test(context.source), "integer");
-      return value;
-    });
-    requireThat(members === 0, "keys");
-    return data;
-  } catch {
-    throw new Error("Use a regular UTF-8 JSON file up to 64 KiB with unique keys and unsigned integers.");
-  } finally {
-    if (fd !== undefined) closeSync(fd);
-  }
-}
-
-function record(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function exact(value, keys, label) {
-  requireThat(record(value) && Object.keys(value).length === keys.length &&
-    keys.every(k => Object.hasOwn(value, k)), "Check fields in " + label + ".");
-}
-
-function line(value) {
-  return typeof value === "string" && value.trim().length && value.length <= 240 &&
-    !/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/u.test(value);
-}
-
-function number(value, { min, max }, label) {
-  requireThat(Number.isInteger(value) && value >= min && value <= max,
-    label + " needs a whole number from " + min + " to " + max + ".");
-}
-
-function bound(range, version, output = false) {
-  const fields = ["min", "max"];
-  if (version >= 2) fields.push("unit");
-  if (output && version === 3) fields.push("allowMissing");
-  exact(range, fields, "range");
-  if (version >= 2) {
-    requireThat(typeof range.unit === "string" && id.test(range.unit), "Check unit ID.");
-  }
-  if (output && version === 3) {
-    requireThat(typeof range.allowMissing === "boolean", "Set allowMissing to true or false.");
-  }
-  number(range.min, { min: 0, max: u32 }, "Minimum");
-  number(range.max, { min: range.min, max: u32 }, "Maximum");
-}
+import { bound, checkHeader, exact, header, id, line, number, readJson, record, requireThat } from "./data.mjs";
+import { checkWorkflow, validateWorkflow, workflowPlan } from "./workflows.mjs";
 
 // Absence is an explicit result of a successful call, never a default.
 function outcome(value, output, label) {
@@ -89,10 +21,9 @@ function inputs(spec, values) {
 }
 
 function validate(spec) {
+  if (spec?.version === 4) return validateWorkflow(spec);
   exact(spec, [...header, "purpose", "inputs", "output", "examples"], "spec");
-  requireThat([1, 2, 3].includes(spec.version) && typeof spec.operation === "string" &&
-    /^[a-z][a-z0-9_.-]{0,63}$/.test(spec.operation), "Check spec version and operation ID.");
-  number(spec.revision, { min: 1, max: u32 }, "Revision");
+  checkHeader(spec, [1, 2, 3]);
   requireThat(line(spec.purpose), "Provide a short purpose.");
   requireThat(record(spec.inputs) && Object.keys(spec.inputs).length <= 16, "Use up to 16 named inputs.");
   for (const [name, range] of Object.entries(spec.inputs)) {
@@ -189,8 +120,8 @@ function replay(spec, cases, report, target) {
 // Validate both reports in full before displaying any comparisons. The old
 // program's behavior is evidence, never the authority for a new decision.
 function compare(spec, cases, [sourceTarget, sourceFile, candidateTarget, candidateFile]) {
-  const source = replay(spec, cases, load(sourceFile), sourceTarget);
-  const candidate = replay(spec, cases, load(candidateFile), candidateTarget);
+  const source = replay(spec, cases, readJson(sourceFile), sourceTarget);
+  const candidate = replay(spec, cases, readJson(candidateFile), candidateTarget);
   const mismatches = [];
   for (const id of [...cases.keys()].sort()) {
     const { inputs, expected } = cases.get(id);
@@ -232,30 +163,35 @@ function run([file, ...args]) {
   requireThat(!target || (id.test(target) && options.has("--results")), usage);
   requireThat(["--proposal", "--results", "--plan", "--compare"].filter(flag => options.has(flag)).length <= 1, usage);
   const candidate = {};
-  const spec = load(file, candidate);
+  const spec = readJson(file, candidate);
   const cases = validate(spec);
   let changes = [];
   if (options.has("--against")) {
     const original = {};
-    const baseline = load(options.get("--against"), original);
+    const baseline = readJson(options.get("--against"), original);
     requireThat(original.file !== candidate.file, "Read the baseline from an independent file.");
     validate(baseline);
     changes = describeChanges(baseline, spec);
   }
   // Keep the reviewer's old and new answers out of runner and proposal output.
   if (options.has("--proposal")) {
-    const draft = load(options.get("--proposal"));
+    requireThat(spec.version !== 4, "Proposals cover a single call only.");
+    const draft = readJson(options.get("--proposal"));
     proposal(spec, draft);
     return [3, { state: "review-needed", scenario: draft.scenario,
       changes: changes.length ? ["Review the baseline changes separately."] : [] }];
   }
   if (options.has("--plan")) {
-    return changes.length ? [3, { state: "review-needed" }] : [0, plan(spec)];
+    return changes.length ? [3, { state: "review-needed" }] : [0, spec.version === 4 ? workflowPlan(spec) : plan(spec)];
   }
   if (changes.length) return [3, { state: "review-needed", changes }];
+  if (spec.version === 4 && (options.has("--results") || options.has("--compare"))) {
+    const reports = options.get("--compare") ?? [target, options.get("--results")];
+    return checkWorkflow(spec, cases, reports);
+  }
   if (options.has("--compare")) return compare(spec, cases, options.get("--compare"));
   if (!options.has("--results")) return [0, { state: "valid", examples: cases.size }];
-  const actual = replay(spec, cases, load(options.get("--results")), target);
+  const actual = replay(spec, cases, readJson(options.get("--results")), target);
   const failed = [...cases.keys()].filter(id => !isDeepStrictEqual(actual.get(id), cases.get(id).expected));
   const result = target ? { target } : {};
   return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]

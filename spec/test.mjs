@@ -447,3 +447,239 @@ test("both measurements must be valid before showing any migration results", () 
   ]) run(1, "room.json", ...args);
   assert.equal(run(3, "room-candidate.json", "--against", "room.json", ...pair).state, "review-needed");
 });
+
+function measureJavaScript(plan, status = 0) {
+  const result = spawnSync(process.execPath, ["workflow-runner.mjs", write(plan, "plan.json")], {
+    cwd: here, encoding: "utf8", timeout: 5000,
+  });
+  if (result.error) throw result.error;
+  assert.equal(result.status, status, result.stderr + result.stdout);
+  if (status) assert.equal(result.stdout, "");
+  else return JSON.parse(result.stdout);
+}
+
+test("Python and JavaScript agree on the initial state and every class and cart step", () => {
+  for (const file of ["class-flow.json", "cart-flow.json"]) {
+    const plan = run(0, file, "--plan");
+    const source = measure(plan);
+    const candidate = measureJavaScript(plan);
+    assert.deepEqual(candidate.results, source.results);
+    const python = write(source, "python.json");
+    const javascript = write(candidate, "javascript.json");
+    run(0, file, "--results", python, "--target", "python");
+    run(0, file, "--results", javascript, "--target", "javascript");
+    run(0, file, "--compare", "python", python, "javascript", javascript);
+  }
+});
+
+test("both runners reject stale plans and leave no partial report after a bad final step", () => {
+  const room = run(0, "class-flow.json", "--plan");
+  const cart = run(0, "cart-flow.json", "--plan");
+  function reject(plan) {
+    measure(plan, 1);
+    measureJavaScript(plan, 1);
+  }
+  const first = room.cases[0];
+  for (const change of [
+    { revision: 2 }, { version: 3 }, { operation: "other" }, { target: "python" },
+    { state: { guests: { ...room.state.guests, max: 6 } } },
+    { actions: { ...room.actions, skip: {} } }, { output: { ...room.output, unit: "people" } },
+    { cases: [first, first] }, { cases: [{ ...first, initial: { guests: false } }] },
+    { cases: [{ ...first, steps: [] }] },
+    { cases: [{ ...first, steps: Array(33).fill({ action: "reset", inputs: {} }) }] },
+  ]) reject({ ...room, ...change });
+  measure(room, 1, "--sqlite");
+
+  for (const last of [
+    { action: "undo", inputs: {} }, { action: "check-in", inputs: { count: 1 } },
+    { action: "reset", inputs: {}, expected: 5 }, { action: "unknown", inputs: {} },
+  ]) {
+    const steps = [{ action: "reset", inputs: {} }, last];
+    reject({ ...room, cases: [first, { id: "late", initial: { guests: 2 }, steps }] });
+  }
+  const initial = { price: 500, quantity: 8 };
+  for (const [action, count] of [["add", 0], ["add", 2], ["add", true], ["remove", 10]]) {
+    const steps = [{ action: "add", inputs: { count: 1 } }, { action, inputs: { count } }];
+    reject({ ...cart, cases: [{ id: "late", initial, steps }] });
+  }
+});
+
+test("workflow ranges and named action arguments apply at every step", () => {
+  const cart = read("cart-flow.json");
+  const { state, actions, output } = cart;
+  const [mugs] = cart.examples;
+  const [add] = mugs.steps;
+  const many = Object.fromEntries(Array.from({ length: 17 }, (_, i) => ["arg" + i, actions.add.count]));
+  for (const change of [
+    { state: {} }, { actions: {} }, { actions: { ...actions, extra: many } },
+    { actions: { ...actions, ...Object.fromEntries(Object.keys(many).map(name => [name, {}])) } },
+    { state: { ...state, price: { ...state.price, unit: undefined } } },
+    { output: { ...output, unit: "bad unit" } }, { output: { ...output, max: 4294967296 } },
+    { actions: { ...actions, add: { count: { ...actions.add.count, min: 11 } } } },
+    { actions: { ...actions, add: { count: { min: 1, max: 10 } } } },
+    { actions: { ...actions, extra: { "bad name": actions.add.count } } },
+    { examples: [{ ...mugs, initial: { price: 1001, quantity: 0 } }] },
+    { examples: [{ ...mugs, expected: 10001 }] },
+  ]) run(1, write({ ...cart, ...change }));
+  for (const change of [
+    { inputs: { amount: 3 } }, { inputs: { count: 3, extra: 1 } },
+    { inputs: { count: 0 } }, { inputs: { count: 11 } }, { action: "other" },
+    { state: { price: 500 } }, { state: { price: 500, quantity: 11 } }, { expected: 10001 },
+  ]) run(1, write({ ...cart, examples: [{ ...mugs, steps: [{ ...add, ...change }] }] }));
+  const { version, operation, revision } = cart;
+  run(1, "cart-flow.json", "--proposal", write({ ...read("proposal.json"), version, operation, revision }));
+});
+
+test("workflow limits include 16 distinct cases and 32 steps per case", () => {
+  const room = read("class-flow.json");
+  const [morning, restart] = room.examples;
+  const reset = morning.steps.at(-1);
+  const cases = Array.from({ length: 17 }, (_, i) => ({
+    ...morning, id: "repeat-" + i, steps: Array(i + 1).fill(reset),
+  }));
+  const file = examples => write({ ...room, examples });
+  run(0, file(cases.slice(0, 16)));
+  run(0, file([{ ...morning, steps: Array(32).fill(reset) }]));
+  for (const examples of [
+    [], cases, [{ ...morning, steps: [] }], [{ ...morning, steps: Array(33).fill(reset) }],
+    [morning, { ...restart, id: morning.id }], [morning, { ...morning, id: "again" }],
+  ]) run(1, file(examples));
+});
+
+test("changing answers or state cannot disguise duplicate workflow paths", () => {
+  const cart = read("cart-flow.json");
+  const [mugs] = cart.examples;
+  const copy = { ...mugs, id: "copy", initial: { quantity: 0, price: 500 } };
+  for (const change of [{ expected: 999 }, { state: { price: 500, quantity: 1 } }]) {
+    const steps = structuredClone(mugs.steps);
+    Object.assign(steps.at(-1), change);
+    run(1, write({ ...cart, examples: [mugs, { ...copy, steps }] }));
+  }
+});
+
+test("workflow review ignores case and key order but protects the steps and rules", () => {
+  const cart = read("cart-flow.json");
+  cart.examples.reverse();
+  cart.state = { quantity: cart.state.quantity, price: cart.state.price };
+  cart.examples[0].initial = { quantity: 1, price: 0 };
+  run(0, write(cart), "--against", "cart-flow.json");
+  function review(candidate, baseline) {
+    const args = [candidate, "--against", baseline];
+    assert.ok(run(3, ...args).changes.length);
+    assert.deepEqual(run(3, ...args, "--plan"), { state: "review-needed" });
+  }
+  for (const change of [
+    { expected: 1 }, { state: { price: 0, quantity: 4 } },
+    { inputs: { count: 3 } }, { action: "remove" },
+  ]) {
+    const edit = structuredClone(cart);
+    Object.assign(edit.examples[0].steps[0], change);
+    review(write(edit), "cart-flow.json");
+  }
+  cart.examples[0].rule = "Changed rule.";
+  review(write(cart), "cart-flow.json");
+  review("room.json", "class-flow.json");
+  review("class-flow.json", "room.json");
+});
+
+test("shared steps must agree before scenarios branch or stop", () => {
+  const room = read("class-flow.json");
+  const morning = room.examples[0];
+  const short = { ...morning, id: "short", steps: morning.steps.slice(0, 1) };
+  const file = row => write({ ...room, examples: [morning, row] });
+  run(0, file(short));
+  run(0, file({ ...short, steps: [...short.steps, morning.steps.at(-1)] }));
+  run(1, file({ ...short, expected: 4 }));
+  for (const change of [{ expected: 1 }, { state: { guests: 2 } }]) {
+    run(1, file({ ...short, steps: [{ ...short.steps[0], ...change }] }));
+  }
+});
+
+test("plans contain only starting values and calls, never rules or observations", () => {
+  const { version, operation, revision, state, actions, output, examples } = read("class-flow.json");
+  const plan = run(0, "class-flow.json", "--plan");
+  assert.deepEqual(plan, { version, operation, revision, state, actions, output,
+    cases: examples.map(({ id, initial, steps }) =>
+      ({ id, initial, steps: steps.map(({ action, inputs }) => ({ action, inputs })) })),
+  });
+  const [first] = plan.cases;
+  plan.cases.push({ ...first, id: "again" });
+  measure(plan, 1);
+  measureJavaScript(plan, 1);
+});
+
+test("a broken undo is visible even when the final reset succeeds", () => {
+  const file = "class-flow.json";
+  const plan = run(0, file, "--plan");
+  const source = measure(plan);
+  const candidate = measureJavaScript(plan);
+  const before = write(source, "before.json");
+  const pair = ["--compare", "python", before, "javascript"];
+  const undo = candidate.results[0].steps[2];
+  // Simulate ignoring the undo. Both implementations still end at five seats.
+  undo.state.guests = 2;
+  undo.actual = 3;
+  const correct = { state: { guests: 1 }, output: 4 };
+  const broken = { state: { guests: 2 }, output: 3 };
+  const change = { id: "morning", step: 3, action: "undo", inputs: {}, expected: correct };
+  const after = write(candidate, "after.json");
+  assert.deepEqual(run(4, file, ...pair, after).mismatches, [{ ...change, source: correct, candidate: broken }]);
+  assert.deepEqual(run(4, file, "--results", after, "--target", "javascript").mismatches,
+    [{ ...change, actual: broken }]);
+  source.results[0].steps[2] = undo;
+  write(source, "before.json");
+  assert.deepEqual(run(4, file, ...pair, after).mismatches, [{ ...change, source: broken, candidate: broken }]);
+  assert.deepEqual(run(4, file, ...pair, write(measureJavaScript(plan))).mismatches,
+    [{ ...change, source: broken, candidate: correct }]);
+  candidate.results[1].steps[1].action = "reset";
+  assert.equal(run(1, file, ...pair, write(candidate)).mismatches, undefined);
+
+  // A matching edit to the decisions cannot approve the broken implementation.
+  const edit = read(file);
+  Object.assign(edit.examples[0].steps[2], { state: broken.state, expected: broken.output });
+  const proposed = write(edit);
+  run(0, proposed, ...pair, after);
+  assert.deepEqual(run(3, proposed, "--against", file, ...pair, after).changes,
+    ["Changed morning step 3 from undo() → guests=1, output 4 to undo() → guests=2, output 3."]);
+});
+
+test("initial output and intermediate state matter even when the final price is right", () => {
+  const file = "cart-flow.json";
+  const report = measure(run(0, file, "--plan"));
+  report.results.reverse();
+  run(0, file, "--results", write(report), "--target", "python");
+  report.results[0].steps[0].state.quantity = 1;
+  report.results[1].actual = 500;
+  const reply = run(4, file, "--results", write(report), "--target", "python");
+  assert.deepEqual(reply.mismatches, [
+    { id: "mugs", step: 0, expected: { state: { price: 500, quantity: 0 }, output: 0 },
+      actual: { state: { price: 500, quantity: 0 }, output: 500 } },
+    { id: "samples", step: 1, action: "add", inputs: { count: 2 },
+      expected: { state: { price: 0, quantity: 3 }, output: 0 },
+      actual: { state: { price: 0, quantity: 1 }, output: 0 } },
+  ]);
+});
+
+test("stale or incomplete workflow reports are invalid even with the right final answer", () => {
+  const file = "cart-flow.json";
+  const report = measure(run(0, file, "--plan"));
+  const [first, last] = report.results;
+  const [add, remove, clear] = first.steps;
+  function invalid(change) {
+    run(1, file, "--results", write({ ...report, ...change }), "--target", "python");
+  }
+  run(1, file, "--results", write(report));
+  for (const change of [
+    { version: 3 }, { revision: 2 }, { operation: "other" }, { target: "javascript" },
+    { output: { ...report.output, unit: "dollars" } }, { state: {} }, { actions: {} },
+    { results: [first] }, { results: [first, first] }, { results: [first, last, first] },
+  ]) invalid(change);
+  for (const change of [
+    { id: "other" }, { initial: { price: 200, quantity: 0 } }, { actual: null },
+    { steps: [remove, add, clear] }, { steps: [add, clear] }, { steps: [...first.steps, clear] },
+  ]) invalid({ results: [{ ...first, ...change }, last] });
+  for (const change of [
+    { action: "clear" }, { inputs: { count: 2 } }, { expected: 1500 }, { actual: true },
+    { state: { quantity: 3 } }, { state: { price: 500, quantity: 11 } }, { actual: 10001 },
+  ]) invalid({ results: [{ ...first, steps: [{ ...add, ...change }, remove, clear] }, last] });
+});

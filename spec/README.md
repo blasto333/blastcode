@@ -131,7 +131,42 @@ If both reports say 200, the check still fails. If only the old program is wrong
 
 Use `--compare` with two distinct target IDs, each followed by its report file. Choose the targets yourself. Check against the same trusted spec and use `--against BASE` if that spec may have changed. Both reports must pass validation before any results are displayed. A target name alone cannot prove which program ran.
 
+## Check a sequence of actions
+
+Two guests arrive. The teacher clicks **Undo**. There should be one guest and four seats left. Resetting the class brings back all five seats. A broken Undo could go unnoticed if you looked only after the reset.
+
+Try the [class](class-flow.json) and [cart](cart-flow.json) with the Python and [JavaScript](workflow-runner.mjs) examples. These are separate sample rules for review. The original class decisions and full-room question stay as they were.
+
+```sh
+work=$(mktemp -d)
+for app in class cart; do
+  spec="spec/$app-flow.json"
+  node spec/check.mjs "$spec" --plan > "$work/plan.json"
+  python3 -I spec/measure.py < "$work/plan.json" > "$work/$app-python.json"
+  node spec/workflow-runner.mjs "$work/plan.json" > "$work/$app-js.json"
+  node spec/check.mjs "$spec" --compare python "$work/$app-python.json" javascript "$work/$app-js.json"
+done
+```
+
+Expect two matching scenarios per app. Each starts fresh. The second class starts with two guests. The cart tracks quantity even when the item is free.
+
+In the class JavaScript report, change the first scenario's third step to show two guests and three seats left. Leave the reset alone. Check that report again.
+
+```sh
+node spec/check.mjs spec/class-flow.json --results "$work/class-js.json" --target javascript
+```
+
+Exit 4 points to the first wrong action. Here is the entry in `mismatches`.
+
+```json
+{"id":"morning","step":3,"action":"undo","inputs":{},"expected":{"state":{"guests":1},"output":4},"actual":{"state":{"guests":2},"output":3}}
+```
+
+Step 0 is the starting output. Steps 1 onward follow the order in the plan. A missing step, different starting values or different calls make the report invalid. Even a matching final state cannot excuse a mismatch along the way. Use `--against` as above to check for changes to the decisions themselves.
+
 ## File format
+
+### Single calls (versions 1 to 3)
 
 - `version` describes each file's format. Use the same `operation` and positive `revision` across a decision, its plan, report and any draft. Keep the operation ID stable when adding examples. Use a new ID for an incompatible interface.
 - A spec has a short `purpose`, up to 16 named `inputs`, one `output` and 1 to 64 `examples`. Each range has inclusive `min` and `max` between 0 and 4,294,967,295. Version 2 and 3 specs require a `unit` ID in every range. Version 1 specs omit units. No implicit conversions.
@@ -140,7 +175,17 @@ Use `--compare` with two distinct target IDs, each followed by its report file. 
 - Spec versions 1 and 2 use version 2 plans and measured reports. Their results are integers. A version 3 spec uses a version 3 plan and report. All three files require a boolean `allowMissing` on the output range only. When true, `expected` and `actual` may also be exactly `{"missing":true}`. Null, an omitted value or a marker with extra fields is invalid. Inputs remain integers.
 - During migration, version 1 specs still accept [older reports](room-results.json) without `--target`. These check answers by ID alone and warn on stderr. **They cannot detect stale arguments.** Use `--target` to require measured inputs and reject older reports.
 - A proposal uses the spec's version, a new `scenario` ID, new `inputs` and a `question`. No answer or approval fields.
-- Use UTF-8 JSON files up to 64 KiB. Keep text to one line and 240 characters. Names and IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and repeated example inputs fail.
+
+### Ordered actions (version 4)
+
+- Use version 4 in the spec, plan and report. All three carry the same `operation`, positive `revision`, `state`, `actions` and `output`. Declare 1 to 16 named state fields, 1 to 16 actions and 0 to 16 named inputs per action. Each field, input and output needs unsigned integer limits and a unit as in version 2. Missing values and single-call proposals are unsupported.
+- The spec adds a `purpose` and 1 to 16 `examples`. Each has a unique `id`, a `rule`, an `initial` state, the starting `expected` output and 1 to 32 `steps`. Each step has an `action`, its `inputs`, the resulting `state` and the `expected` output. Scenarios with the same starting values must agree until their calls differ. A complete sequence from the same starting values cannot appear twice.
+- Plans contain `cases` with only `id`, `initial` and `steps` of `action` and `inputs`. Start each case independently. The report adds `target` and `results` to the interface. Return each case with the starting `actual` output and include the measured `state` and `actual` output on each step. Keep the ID, actual starting values, step order and exact calls. Stop on any failed action without emitting a partial report.
+- The checker validates declared limits and compares observations. It has no built-in arithmetic for the class or cart. The example programs reject Undo at zero, extra arrivals at capacity and cart changes outside the quantity limits. These constraints describe the examples only.
+
+### All files
+
+Use UTF-8 JSON files up to 64 KiB. Keep text to one line and 240 characters. Names and IDs start with a lowercase letter and can contain lowercase letters, digits, hyphens and underscores up to 48 characters. Operation IDs also allow periods and can use 64 characters. Extra fields, duplicate keys, decimal notation and repeated example inputs fail.
 
 Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT` and `--proposal DRAFT`. Without `--against BASE`, the checker trusts the current spec.
 
@@ -149,4 +194,4 @@ Choose at most one of `--plan`, `--results REPORT`, `--compare SOURCE_ID SOURCE_
 | 0 | Valid spec, plan ready or matching answers, depending on the command |
 | 1 | Invalid data, incompatible report or command usage |
 | 3 | A decision changed or a question is pending |
-| 4 | One or both valid reports disagree with a saved answer. See `failed` for one report or `mismatches` for two. |
+| 4 | One or both valid reports disagree with a saved answer. See `mismatches` for workflows and comparisons, or `failed` for one single-call report. |
