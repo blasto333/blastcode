@@ -12,6 +12,7 @@ mod test_ranges;
 
 use crate::error_help::Hint;
 use crate::web::Route;
+use guards::Condition;
 pub use records::Record;
 use std::collections::HashMap;
 
@@ -1367,32 +1368,27 @@ impl<'a> Parser<'a> {
         } else {
             None
         };
-        let mut prefix = "";
+        let mut pending = Vec::new();
         let mut needs_else = None;
-        loop {
+        let closing_line = loop {
             let line = self.line();
-            let conditional = self.take("if");
-            let header = if conditional {
-                if depth >= MAX_BLOCK_DEPTH {
-                    return self.error("control flow may nest at most 32 levels");
-                }
-                let condition = if self.starts_guarded_update() {
-                    output.has_mutation = true;
-                    needs_else = Some("if try");
-                    self.guarded_update()?
-                } else {
-                    if self.at_word("let") {
-                        needs_else = Some("if let");
-                    }
-                    self.condition(0)?
-                };
-                format!("{prefix}if {condition}")
+            self.expect("if")?;
+            if depth >= MAX_BLOCK_DEPTH {
+                return self.error("control flow may nest at most 32 levels");
+            }
+            let condition = if self.starts_guarded_update() {
+                output.has_mutation = true;
+                needs_else = Some("if try");
+                Condition::Plain(self.guarded_update()?)
             } else {
-                "else".to_owned()
+                if self.at_word("let") {
+                    needs_else = Some("if let");
+                }
+                self.condition(0)?
             };
             self.expect("{")?;
             let indent = "    ".repeat(depth + 1);
-            output.emit(line, &format!("{indent}{header} {{"));
+            output.emit(line, &format!("{indent}{} {{", condition.header()));
             self.statements(output, main, depth + 1, loop_depth)?;
             // If a value stopped the first block, keep the more specific
             // expression diagnostic, e.g. a missing else after a valid value.
@@ -1402,22 +1398,37 @@ impl<'a> Parser<'a> {
                     return self.error_with_hint(error.message, error.hint);
                 }
             }
-            output.emit(self.line(), &format!("{indent}}}"));
+            let end = self.line();
+            output.emit(end, &format!("{indent}}}"));
             self.expect("}")?;
-            if !conditional || !self.take("else") {
-                if let (true, Some(guard)) = (conditional, needs_else) {
+            if !self.take("else") {
+                if let Some(guard) = needs_else {
                     return self.error(format!(
                         "add a final `else` block to handle an unsuccessful `{guard}`"
                     ));
                 }
-                return Ok(true);
+                break end;
             }
-            // Each else if adds a nested branch in the generated program.
+            // Nest the next condition inside the failure arm. This keeps
+            // mixed chains of plain Rust ifs and JSON matches lazy.
+            let line = self.line();
+            let fallback = self.fallback(&condition)?;
+            output.emit(line, &format!("{indent}{fallback} {{"));
+            pending.push(format!("{indent}{}", condition.closing()));
             if self.at_word("if") {
                 depth += 1;
+                continue;
             }
-            prefix = "else ";
+            self.expect("{")?;
+            self.statements(output, main, depth + 1, loop_depth)?;
+            let end = self.line();
+            self.expect("}")?;
+            break end;
+        };
+        for closing in pending.iter().rev() {
+            output.emit(closing_line, closing);
         }
+        Ok(true)
     }
 
     fn expression(&mut self, depth: usize) -> Parsed<String> {
@@ -1592,10 +1603,15 @@ impl<'a> Parser<'a> {
             let yes = self.expression(depth + 1)?;
             self.expect("}")?;
             self.expect("else")?;
+            let fallback = self.fallback(&condition)?;
             self.expect("{")?;
             let no = self.expression(depth + 1)?;
             self.expect("}")?;
-            return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
+            return Ok(format!(
+                "({} {{ {yes} }} {fallback} {{ {no} {})",
+                condition.header(),
+                condition.closing()
+            ));
         }
         if self.rest.starts_with('"') {
             let literal = self.string()?;

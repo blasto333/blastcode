@@ -5,12 +5,14 @@ impl Parser<'_> {
     // The caller has consumed let mut NAME and a colon. Only this local
     // binding owns the list and can change it.
     pub(super) fn growable_list(&mut self) -> Parsed<String> {
-        let list = self.list_start(0, false)?;
+        let (list, _) = self.list_start(0, false)?;
         self.expect(";")?;
         Ok(list)
     }
 
-    pub(super) fn list_start(&mut self, depth: usize, guarded: bool) -> Parsed<String> {
+    // The second value identifies the outer read. Its arguments can contain
+    // other reads, so the program-wide decodes_json flag cannot tell us this.
+    pub(super) fn list_start(&mut self, depth: usize, guarded: bool) -> Parsed<(String, bool)> {
         self.expect("[")?;
         let item = self.ty(true)?;
         self.expect("]")?;
@@ -27,7 +29,7 @@ impl Parser<'_> {
             } else {
                 "blasto_json_decode"
             };
-            Ok(format!("{read}::<{ty}>({text})"))
+            Ok((format!("{read}::<{ty}>({text})"), true))
         } else if self.take("text.split") {
             if item != "str" {
                 return self.error("use [str] for the parts returned by text.split");
@@ -38,15 +40,16 @@ impl Parser<'_> {
             let separator = self.expression(depth)?;
             self.expect(")")?;
             let split = format!("blasto_text_split({text}, {separator})");
-            Ok(if guarded {
+            let value = if guarded {
                 format!("{split}.ok()")
             } else {
                 format!("blasto_require({split})")
-            })
+            };
+            Ok((value, false))
         } else if guarded {
             self.error("use json.decode(saved) or text.split(value, separator) after an if let list declaration")
         } else if self.take("[") && self.take("]") {
-            Ok(format!("BlastoList::<{ty}>::new()"))
+            Ok((format!("BlastoList::<{ty}>::new()"), false))
         } else {
             self.error(
                 "start a growable list with [], json.decode(saved) or text.split(value, separator)",
@@ -210,14 +213,17 @@ mod reader_limits {
             blasto_try_decode::<String>(input.clone()).unwrap()[0],
             value
         );
-        assert!(blasto_try_decode::<String>(input.clone() + " ").is_none());
+        assert!(matches!(
+            blasto_try_decode::<String>(input.clone() + " "),
+            Err(true)
+        ));
         assert!(std::panic::catch_unwind(|| blasto_json_decode::<String>(input + " ")).is_err());
     }
 
     #[test]
     fn nested_arrays_do_not_recurse() {
         let text = "[".repeat(100_000);
-        assert!(blasto_try_decode::<u32>(text).is_none());
+        assert!(matches!(blasto_try_decode::<u32>(text), Err(false)));
     }
 }
 
@@ -314,12 +320,16 @@ fn main() { print(count()) }"#,
 
     #[test]
     fn guarded_reads_keep_the_expression_depth_limit() {
-        let mut input = r#""[]""#.to_owned();
-        for _ in 0..70 {
-            input = format!(r#"if let x: [str] = json.decode({input}) {{ "[]" }} else {{ "[]" }}"#);
+        for binding in ["", " (big)"] {
+            let mut input = r#""[]""#.to_owned();
+            for _ in 0..70 {
+                input = format!(
+                    r#"if let x: [str] = json.decode({input}) {{ "[]" }} else{binding} {{ "[]" }}"#
+                );
+            }
+            let error = translate(&format!("fn main() {{ print({input}) }}")).unwrap_err();
+            assert!(error.message.contains("expression too complex"));
         }
-        let error = translate(&format!("fn main() {{ print({input}) }}")).unwrap_err();
-        assert!(error.message.contains("expression too complex"));
     }
 
     #[test]

@@ -344,6 +344,11 @@ fn control_flow_type_and_binding_errors_point_to_the_statement() {
         ("if count {}", 2),
         ("if true {}\nelse if count {}", 3),
         ("if true { let x = count; }\nprint(x)", 3),
+        ("if let xs: [u8] = json.decode(count) {}\nelse (big) {}", 2),
+        (
+            "if let xs: [u8] = json.decode(\"[1]\") {}\nelse (big) {\nbig = false;\n}",
+            4,
+        ),
         ("if false {\nlet x = missing;\n}", 3),
         ("while count {}", 2),
         ("while false { let x = count; }\nprint(x)", 3),
@@ -1224,6 +1229,35 @@ fn main(saved: str) {
 }
 
 #[test]
+fn json_limit_binding_shadows_only_in_the_failure_block() {
+    let work = Work::new();
+    let file = "size.blasto";
+    let source = r#"fn main(saved: str) {
+    let full = true;
+    if let items: [u8] = json.decode(saved) {
+        print(full)
+    } else (full) {
+        print(full)
+    }
+    if let items: [u8] = json.decode(saved) {
+        print(len(items))
+    } else if full {
+        print("fallback")
+    } else { print("unexpected") }
+    if let Ok: [u8] = json.decode("[]") {
+        print(len(Ok))
+    } else if let Err: [u8] = json.decode(saved) {
+        print(len(Err))
+    } else (Ok) { print(Ok) }
+}"#;
+    fs::write(work.0.join(file), source).unwrap();
+    assert_eq!(work.ok(&[file, "--", "[]"]), "true\n0\n0\n");
+    assert_eq!(work.ok(&[file, "--", "[256]"]), "false\nfallback\n0\n");
+    let over = format!("[{}0]", "0,".repeat(1024));
+    assert_eq!(work.ok(&[file, "--", &over]), "true\nfallback\n0\n");
+}
+
+#[test]
 fn if_let_looks_up_fixed_items_and_keeps_a_record_after_removal() {
     let work = Work::new();
     let source = r#"record Item { name: str }
@@ -1400,6 +1434,11 @@ fn if_let_checks_both_branches_and_restricts_fail_to_main() {
         "if let cart: [str] = json.decode(s) {} else { print(len(cart)) }",
         "if let cart: [str] = json.decode(s) {} else {} print(len(cart))",
         "if let cart: [str] = json.decode(s) { cart.push(s); } else {}",
+        "if let cart: [str] = json.decode(s) { print(big) } else (big) {}",
+        "if let cart: [str] = json.decode(s) {} else (big) {} print(big)",
+        "if let cart: [str] = json.decode(s) {} else (big) { big = false; }",
+        "if let cart: [str] = json.decode(s) {} else (big) { print(big + 1) }",
+        "if let cart: [str] = json.decode(s) {} else (big) { print(len(cart)) }",
         "fail(s);",
     ] {
         let source = format!("fn main(s: str) {{ {statement} }}");

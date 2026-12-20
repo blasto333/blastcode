@@ -159,7 +159,7 @@ Want to see which menu items cost $5 or less? In the latest source, run `target/
 
 In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`. Try to [remove an item that’s already gone](docs/language/syntax.md#keep-the-list-after-a-failed-edit) with `if try`. Or [add bread to a saved list](examples/reload.blasto) with `json.decode`. The [pantry guide](docs/language/cli.md#read-a-grocery-list-from-a-file) uses a real file and shows how to [find a bad item](docs/language/cli.md#find-the-bad-item).
 
-See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
+See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). If the list is too big, [ask for a shorter one](docs/language/syntax.md#check-the-list-size). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
 
 [Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
 

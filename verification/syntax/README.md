@@ -10,6 +10,8 @@ These cases protect the forms they exercise. They do not prove compiler correctn
 
 [Local type annotations](../../docs/language/syntax.md#give-a-local-value-a-type) are a separate preview. The CLI tests check integer bounds, text and boolean assignments. The [function checks](../../tests/functions.mjs) compare a saved correction with the reviewed source before running it on native and WASI.
 
+The [JSON size check](../../docs/language/syntax.md#check-the-list-size) is another source preview. Its [decoder checks](../../tests/decode.mjs) run on native, WASI and browser builds. The original `if let` with a plain `else` still works.
+
 ## Run the checks
 
 From the repository root, use Rust 1.88 or later, a native linker, Python 3 and Node.js 22 or later.

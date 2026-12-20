@@ -2,7 +2,11 @@
 fn main(@stdin saved: str) {
     if let items: [str] = json.decode(saved) {
         print(json.encode(items))
-    } else {
-        fail("Check your list.");
+    } else (too_big) {
+        if too_big {
+            fail("Try a smaller list.");
+        } else {
+            fail("Check your list.");
+        }
     }
 }

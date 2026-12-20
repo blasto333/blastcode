@@ -26,11 +26,35 @@ fn quantities(saved: str) -> str !pure {
     json.encode(counts)
 }
 
+fn status(saved: str) -> str !pure {
+    if let counts: [u8] = json.decode(saved) {
+        json.encode(len(counts))
+    } else (too_big) {
+        if too_big { "-2" } else { "-1" }
+    }
+}
+
+fn reason(saved: str) -> str !pure {
+    let mut label = "ok";
+    if saved == "" {
+        label = "blank";
+    } else if let mut cart: [Item] = json.decode(saved) {
+        cart.push(Item(name: "Milk", bought: false));
+    } else (over_limit) {
+        if over_limit { label = "large"; } else { label = "invalid"; }
+    }
+    json.encode(label)
+}
+
 fn reload(saved: str, mode: str) -> str !pure {
     if mode == "guard" {
         if let counts: [u8] = json.decode(saved) { json.encode(counts) } else { "null" }
     } else {
-        if mode == "numbers" { quantities(saved) } else { buy(saved) }
+        if mode == "status" { status(saved) } else {
+            if mode == "reason" { reason(saved) } else {
+                if mode == "numbers" { quantities(saved) } else { buy(saved) }
+            }
+        }
     }
 }
 
@@ -123,6 +147,18 @@ try {
   check('[2,5]', [2, 5], 'guard')
   check('[{"name":"private-cart"}]', /^Check the list\.\r?\n$/, 'append')
   check('[]', [{ name: 'Milk', bought: false }], 'append')
+
+  // The first problem wins. A bad item at position 1,025 fails before
+  // insertion. A valid extra item reaches the list limit.
+  check(tooMany, -2, 'status')
+  check(JSON.stringify([...Array(1024).fill(1), 256]), -1, 'status')
+  check(JSON.stringify(Array(1024).fill(1)), 1024, 'status')
+  for (const saved of ['[1,2,', '[1,"private-cart"]', '[256]', '[1 2]']) check(saved, -1, 'status')
+  check('[]', 0, 'status')
+  check('[{"name":"private-cart","bought":4}]', 'invalid', 'reason')
+  check('[{"name":"private-cart"}]', 'invalid', 'reason')
+  check('', 'blank', 'reason')
+  check('[]', 'ok', 'reason')
 
   // After a trap, a fresh call must never see partial results from the last one.
   check('[]', [])

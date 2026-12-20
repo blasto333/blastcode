@@ -235,7 +235,7 @@ fn catalog() -> Vec<Entry> {
             inputs: vec!["str".into()],
             result: "[T]".into(),
             example: r#"let mut prices: [u32] = json.decode("[4,3,2]");"#,
-            description: "Start a typed list of up to 1,024 values or flat records. Use if let to handle invalid data.",
+            description: "Start a typed list of up to 1,024 values or flat records. With if let, else (too_big) binds true for a size limit and false for invalid data.",
         },
         Entry {
             name: "text.split",

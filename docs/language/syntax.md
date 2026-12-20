@@ -408,7 +408,7 @@ In a native or WASI command, a plain `json.decode` stops at the first problem. F
 
 For records, Blasto can name a missing or repeated field and say which field needs a different value. It uses names from your program. It leaves out values and unknown names from the file. A problem with the whole list, such as a missing opening bracket, has no item number.
 
-Use `if let` for your own response. The failure branch runs quietly and receives no error details. A browser call without that check can throw a generic error.
+Use `if let` for your own response. The failure branch runs quietly. It can [check whether the list was too big](https://blasto.dev/docs/#check-the-list-size). A browser call without a check can throw a generic error.
 
 ## Handle a damaged list
 
@@ -446,6 +446,42 @@ Check your list.
 - Each name exists only in its success block. End every `if let` chain with `else`. You can use it as a helper’s result or to choose which statements to run. Use `if let mut` to edit a list created by `json.decode` or `text.split`.
 - Each `if let` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
 - In `main`, `fail("Check your list.");` can end a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using `if let`, `if try` or `fail` stay outside automatic expression repair.
+
+### Check the list size
+
+**Source preview after 0.4.0.** A list of names should contain text. If someone enters a number, ask them to check the names. If the list is too long, ask for a shorter one.
+
+```blasto
+fn check_names(saved: str) -> str !pure {
+    if let names: [str] = json.decode(saved) {
+        "Ready"
+    } else (too_big) {
+        if too_big { "Try a smaller list." } else { "Check the names." }
+    }
+}
+
+test check_names("[]") == "Ready"
+test check_names("[7]") == "Check the names."
+
+fn main() {
+    print(check_names("""["Sam"]"""));
+    print(check_names("[7]"))
+}
+```
+
+```output
+Ready
+Check the names.
+```
+
+The name in `else (too_big)` holds a yes or no answer. Pick your own name and use it only inside that block. The [save example](https://github.com/blasto333/blasto/blob/main/examples/check-list.blasto) uses the same check in `main`.
+
+- `true` means the JSON text exceeded 1 MiB or adding the next item exceeded a list limit. Exactly 1,024 names fit if the text fits.
+- `false` means Blasto found bad data, such as a missing bracket or a number in a list of names.
+
+Blasto checks the input size first. Then it reads each item before trying to add it. A bad name at position 1,025 still gives `false`. No partial list is returned. A browser or `@stdin` can reject a large input before the program runs.
+
+Use this optional name only after `if let` with `json.decode`. Keep a plain `else` for one message that covers both cases.
 
 ## Names and strings
 
@@ -992,9 +1028,13 @@ update  = name "." ("push" | "remove") "(" expr ")"
         | name "." "set" "(" expr "," expr ")"
 branch  = "if" expr block [ "else" (branch | block) ]
         | "if" guard block { "else" "if" (expr | guard) block } "else" block
+        | "if" { (expr | guard) block "else" "if" } json_guard block "else" limit_name block
 guard   = guarded_read | "try" update
-guarded_read = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "=" list_read
+guarded_read = json_guard | list_guard split_read
              | "let" name "=" (name "[" expr "]" | conversion "(" expr ")")
+list_guard = "let" [ "mut" ] name ":" "[" (type | record_name) "]" "="
+json_guard = list_guard json_read
+limit_name = "(" name ")"
 integer_type = "u8" | "u16" | "u32" | "u64" | "i8" | "i16" | "i32" | "i64"
 conversion = integer_type | "checked_u8" | "checked_u16" | "checked_u32" | "checked_u64"
            | "checked_i8" | "checked_i16" | "checked_i32" | "checked_i64"
@@ -1004,7 +1044,9 @@ assign  = name "=" expr ";"
 binding = "let" [ "mut" ] name [ ":" type ] "=" expr ";"
         | "let" "mut" name ":" "[" (type | record_name) "]" "=" list_start ";"
 list_start = "[" "]" | list_read
-list_read = "json.decode" "(" expr ")" | "text.split" "(" expr "," expr ")"
+list_read = json_read | split_read
+json_read = "json.decode" "(" expr ")"
+split_read = "text.split" "(" expr "," expr ")"
 print   = "print" "(" expr { "," expr } ")"
 test    = "test" side "==" side [ ";" ] | range_test
 range_test = "test" "for" name "in" decimal range_op decimal "{"
@@ -1025,6 +1067,7 @@ list    = "[" expr { "," expr } "]"
 primary = decimal | string | "true" | "false" | name | list | "(" expr ")"
         | create | name "." name
         | "if" (expr | guarded_read) "{" expr "}" "else" "{" expr "}"
+        | "if" json_guard "{" expr "}" "else" limit_name "{" expr "}"
         | helper_name "(" [ expr { "," expr } ] ")" | conversion "(" expr ")"
 ```
 
