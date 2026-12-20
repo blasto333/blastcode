@@ -103,6 +103,8 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 [Blasto Bug Rush](https://github.com/blasto333/blasto/tree/main/examples/roblox) is a prompt for Roblox Studio. Fix a roller coaster by choosing how to count its seats. The example includes two tests you can run in Blasto. Roblox uses Luau to run the ride.
 
+With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/docs/#read-one-ticket-from-json). The program asks you to check a ticket with a missing seat.
+
 ## Before generating code
 
 For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.

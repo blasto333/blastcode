@@ -16,6 +16,8 @@ Blasto 0.5.0 rejects the 0.4.0 grammar. Keep the `.blasto` extension. Write `fun
 
 The [JSON size check](../../docs/language/syntax.md#check-the-list-size) adds an optional `else (const tooBig)` after a guarded `JSON.parse`. A plain `else` still covers either failure. The [decoder checks](../../tests/decode.mjs) run on native, WASI and browser builds.
 
+Build from current source for the [single ticket](../../examples/read-ticket.blasto) preview after 0.5.0. The cases cover [reading one JSON object](../../docs/language/syntax.md#read-one-ticket-from-json), handling a missing field and rejecting declarations that leave out the expected type or use a number type for the whole object.
+
 ## Run the checks
 
 From the repository root, use Rust 1.88 or later, a native linker, Python 3 and Node.js 22 or later. Node hosts the WASI checks.

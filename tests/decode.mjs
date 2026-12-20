@@ -11,6 +11,7 @@ const cwd = mkdtempSync(join(tmpdir(), 'blasto reload-'))
 const native = join(cwd, process.platform === 'win32' ? 'cart.exe' : 'cart')
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
 const source = `interface Item { name: string; bought: boolean; }
+interface Order { name: string; count: u8; paid: boolean; }
 
 function buy(saved: string): string {
     let cart: Item[] = JSON.parse(saved);
@@ -47,7 +48,36 @@ function reason(saved: string): string {
 }
 
 function reload(saved: string, mode: string): string {
-    if (mode === "guard") {
+    if (mode === "ticket") {
+        if (const order: Order = JSON.parse(saved)) {
+            const sizes: u8[] = [2, 4, 6];
+            if (const size = sizes.find(n => n >= order.count)) {
+                return JSON.stringify(order.name.trim() + " / " + size.toString());
+            } else {
+                return JSON.stringify("No table");
+            }
+        } else {
+            return JSON.stringify("Check booking");
+        }
+    } else if (mode === "order") {
+        const order: Order = JSON.parse(saved);
+        return JSON.stringify(order);
+    } else if (mode === "orderName") {
+        if (const order: Order = JSON.parse(saved)) {
+            return JSON.stringify(order.name);
+        } else {
+            return "null";
+        }
+    } else if (mode === "orderStatus") {
+        if (let order: Order = JSON.parse(saved)) {
+            return JSON.stringify(order.count);
+        } else (const tooBig) {
+            return tooBig ? "-2" : "-1";
+        }
+    } else if (mode === "fullOrder") {
+        const padded = " ".repeat(1048576 - saved.bytes()) + saved;
+        return orderAtLimit(padded);
+    } else if (mode === "guard") {
         if (const counts: u8[] = JSON.parse(saved)) { return JSON.stringify(counts); } else { return "null"; }
     } else if (mode === "status") {
         return status(saved);
@@ -55,6 +85,15 @@ function reload(saved: string, mode: string): string {
         return reason(saved);
     } else {
         return mode === "numbers" ? quantities(saved) : buy(saved);
+    }
+}
+
+function orderAtLimit(saved: string): string {
+    const order: Order = JSON.parse(saved);
+    if (const copy: Order = JSON.parse(saved)) {
+        return JSON.stringify(order === copy);
+    } else {
+        return "false";
     }
 }
 
@@ -115,6 +154,35 @@ try {
     }
   }
 
+  // One object must match the declared interface, even with reordered or escaped keys.
+  const order = ' \t{"paid":false,"count":255,"\\u006eame":"Café \\ud83c\\udf75"}\n'
+  check(order, { name: 'Café 🍵', count: 255, paid: false }, 'order')
+  check(order, 'Café 🍵', 'orderName')
+  check(order, 255, 'orderStatus')
+  check('{"name":" Jo ","count":3,"paid":false}', 'Jo / 4', 'ticket')
+  check(order, 'No table', 'ticket')
+  check('{"name":" Jo ","paid":true}', 'Check booking', 'ticket')
+  check('{"name":"","count":0,"paid":true}', 0, 'orderStatus')
+  // Build a full 1 MiB input inside Blasto, beyond the browser argument limit.
+  check(order, true, 'fullOrder')
+  for (const [saved, failure] of [
+    ['{"name":"private-cart","count":1}', /invalid JSON object: missing field 'paid'/],
+    ['{"name":"Tea","count":1,"paid":true,"private-cart":0}', /invalid JSON object: unknown field/],
+    ['{"name":"private-cart","\\u006eame":"Tea","count":1,"paid":true}', /invalid JSON object: duplicate field 'name'/],
+    ['{"name":"private-cart","count":256,"paid":true}', /invalid JSON object: field 'count' number outside u8 range/],
+    ['{"name":"Tea","count":"private-cart","paid":true}', /invalid JSON object: field 'count' expected a whole number/],
+    ['{"name":"Tea","count":1,"paid":0}', /invalid JSON object: field 'paid' expected true or false/],
+    ['{"name":null,"count":1,"paid":true}', /invalid JSON object: field 'name' expected a string/],
+    [order + '{"name":"private-cart"}', /invalid JSON object: unexpected text after '}'/],
+    ['[' + order + ']', /invalid JSON object: expected an object/],
+    ['"private-cart"', /invalid JSON object: expected an object/],
+    ['null', /invalid JSON object: expected an object/],
+  ]) {
+    check(saved, failure, 'order')
+    check(saved, null, 'orderName')
+    check(saved, -1, 'orderStatus')
+  }
+
   // Identify the bad item without printing a value or an unknown field name.
   check('{}', /invalid JSON list: expected '\['/)
   check('[] private-cart', /invalid JSON list: unexpected text after '\]'/)
@@ -169,7 +237,7 @@ try {
     [{ name: 'Milk', bought: false }, { name: 'Milk', bought: true }])
   check('[{"name":"Café \\"Tea\\"\\n\\ud83c\\udf75","bought":true}]', [{ name: 'Café "Tea"\n🍵', bought: true }])
   check(JSON.stringify(Array(1024).fill(1)), Array(1024).fill(1), 'numbers')
-  console.log('Saved lists, invalid input and recovery match on native, WASI and browser builds.')
+  console.log('Saved objects and lists, invalid input and recovery match on native, WASI and browser builds.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

@@ -1,7 +1,33 @@
-//! Typed local lists. Only the owner has access to the three update statements.
-use super::{rust_type, Parsed, Parser, Translation};
+//! Typed JSON reads and local lists. Only the owner has access to list updates.
+use super::{rust_type, scalar_type, Parsed, Parser, Translation};
 
 impl Parser<'_> {
+    // A top-level object requires a declared interface. The same field
+    // decoder checks objects inside arrays. Never infer a shape from input.
+    pub(super) fn json_record(
+        &mut self,
+        item: &str,
+        depth: usize,
+        guarded: bool,
+    ) -> Parsed<String> {
+        if scalar_type(item) {
+            return self
+                .error("give JSON.parse an interface for one object or an array type for a list");
+        }
+        self.expect("JSON.parse")?;
+        self.expect("(")?;
+        let text = self.expression(depth)?;
+        self.expect(")")?;
+        self.needs_text = true;
+        self.decodes_json = true;
+        let decoder = if guarded {
+            "blasto_try_record"
+        } else {
+            "blasto_json_record"
+        };
+        Ok(format!("{decoder}::<{}>({text})", rust_type(item, true)))
+    }
+
     // The caller consumed the binding, the postfix array type and '='.
     // Every local owns its contents, including a copy from another array.
     pub(super) fn growable_list(&mut self, item: &str) -> Parsed<String> {
@@ -205,6 +231,33 @@ mod reader_limits {
     }
 
     #[test]
+    fn record_limit_counts_utf8_and_trailing_space_before_decoding() {
+        struct Label(String);
+        impl BlastoDecode for Label {
+            fn decode(r: &mut BlastoReader<'_>) -> BlastoDecoded<Self> {
+                let mut label = None;
+                r.object(|_, r| {
+                    label = Some(r.field("name")?);
+                    Ok(())
+                })?;
+                Ok(Self(label.ok_or("missing name")?))
+            }
+        }
+        let empty = r#"{"name":""}"#;
+        let value = "é".repeat((BLASTO_LIST_TEXT_LIMIT - empty.len()) / 2);
+        let exact = format!(r#"{{"name":"{value}"}} "#);
+        assert_eq!(exact.len(), BLASTO_LIST_TEXT_LIMIT);
+        assert_eq!(blasto_json_record::<Label>(exact.clone()).0, value);
+        assert_eq!(blasto_try_record::<Label>(exact.clone()).unwrap().0, value);
+        let over = exact + " ";
+        assert!(matches!(
+            blasto_try_record::<Label>(over.clone()),
+            Err(true)
+        ));
+        assert!(std::panic::catch_unwind(|| blasto_json_record::<Label>(over)).is_err());
+    }
+
+    #[test]
     fn nested_arrays_do_not_recurse() {
         let text = "[".repeat(100_000);
         assert!(matches!(blasto_try_decode::<u32>(text), Err(false)));
@@ -234,6 +287,38 @@ function main(): void { console.log(basket()); }"#,
         assert!(program.has_mutation);
         assert_eq!(program.declarations[2].calls, ["shop.add", "shop.push"]);
         assert_eq!(program.lines.len(), program.rust.lines().count());
+    }
+
+    #[test]
+    fn record_reads_track_calls_and_forward_interfaces_once() {
+        let code = translate_docs(
+            r#"function read(): u32 {
+    const ticket: Ticket = JSON.parse(load());
+    if (let copy: Ticket = JSON.parse(save(ticket))) {
+        return copy.seat;
+    } else (const tooBig) { return tooBig ? 1 : 2; }
+}
+interface Ticket { seat: u32; }
+function load(): string { return '{}'; }
+function save(ticket: Ticket): string { return JSON.stringify(ticket); }
+function main(): void { console.log(read()); }"#,
+        )
+        .unwrap();
+        assert_eq!(code.declarations[0].calls, ["load", "save"]);
+        assert_eq!(
+            code.rust
+                .matches("blasto_json_record::<Record_Ticket>")
+                .count(),
+            1
+        );
+        assert_eq!(
+            code.rust
+                .matches("blasto_try_record::<Record_Ticket>")
+                .count(),
+            1
+        );
+        assert_eq!(code.lines.len(), code.rust.lines().count());
+        assert!(crate::replay::require_expression_scope(&code).is_err());
     }
 
     #[test]
