@@ -10,6 +10,7 @@ const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto streams-'))
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
 const pantry = fileURLToPath(new URL('../examples/pantry.blasto', import.meta.url))
+const checkList = fileURLToPath(new URL('../examples/check-list.blasto', import.meta.url))
 const expenses = fileURLToPath(new URL('../examples/expenses.blasto', import.meta.url))
 const input = join(cwd, 'in')
 const output = join(cwd, 'out')
@@ -85,6 +86,13 @@ try {
     add('["private-cart",', ['Milk'], /invalid JSON list at item 2: expected a string/)
     add('["Milk",7]', ['Bread'], /invalid JSON list at item 2: expected a string/)
     add('["private-cart","bad\\q"]', ['Bread'], /invalid JSON list at item 2: invalid string/)
+
+    const copy = build(checkList, 'check-list', wasm)
+    copy('["private-cart",7]', [], /^Check your list\.\r?\n$/)
+    copy(JSON.stringify([...Array(1024).fill('private-cart'), 7]), [], /^Check your list\.\r?\n$/)
+    copy(JSON.stringify(Array(1025).fill('private-cart')), [], /^Try a smaller list\.\r?\n$/)
+    copy(exact + 'x', [], /standard input/)
+    assert.equal(copy('["Tea"]').toString(), '["Tea"]\n')
   }
   console.log('Native and WASI programs preserve text, validate expenses, enforce input limits and reopen the saved list.')
 } finally {

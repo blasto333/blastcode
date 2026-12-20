@@ -103,7 +103,7 @@ printf '%s' '[' | target/release/blasto run examples/check-list.blasto --save-as
 Check your list.
 ```
 
-The command exits with an error. No `checked.json` is created. Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
+The command exits with an error. No `checked.json` is created. If the file contains 1,025 names, the program [checks the list size](https://blasto.dev/docs/#check-the-list-size) and says `Try a smaller list.` Change `'['` to `'[]'` and run it again. This time Blasto saves an empty list.
 
 In `main`, end the block with `fail("Check your list.");` to print a fixed, single-line message to standard error and exit with status 1. `--save-as` discards any output from that run. Ordinary terminal output already printed stays visible. For a helper that can continue, see `if (const …)` in the [syntax guide](https://blasto.dev/docs/syntax.md).
 

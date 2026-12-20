@@ -23,7 +23,7 @@ function main(price: u32, quantity: u32): void {
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 
 - [Count guests](examples/guests.blasto) with `for (const name of names)` and `name.trim()`. [Add up lunch](examples/order.blasto) with a counted loop.
-- [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto) or [check a saved list](examples/first-item.blasto). [Try the browser version](examples/shopping/).
+- [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto), [check a saved list](examples/first-item.blasto) or [ask for a smaller list](examples/check-list.blasto). [Try the browser version](examples/shopping/).
 - [Start a web server](docs/language/web.md), [import a PHP function](docs/language/migration.md) or [test a saved AI suggestion](docs/language/fix.md).
 
 ## Help small models get the right answer

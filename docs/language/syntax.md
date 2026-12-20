@@ -448,7 +448,7 @@ In a native or WASI command, a plain `JSON.parse` stops at the first problem. Fo
 
 For records, Blasto can name a missing or repeated field and say which field needs a different value. It uses names from your program. It leaves out values and unknown names from the file. A problem with the whole list, such as a missing opening bracket, has no item number.
 
-Use `if (const …)` for your own response. The failure branch runs quietly and receives no error details. A browser call without that check can throw a generic error.
+Use `if (const …)` for your own response. The failure branch runs quietly. It can [check whether the list was too big](https://blasto.dev/docs/#check-the-list-size). A browser call without that check can throw a generic error.
 
 ## Handle a damaged list
 
@@ -486,6 +486,43 @@ Check your list.
 - Each name exists only in its success block. Give the failure case its own `else`. To update a newly parsed list, use `if (let items: string[] = JSON.parse(saved))`.
 - Each `if (const …)` handles just one operation. Errors while calculating the position or preparing the text still stop the call. A browser or `@stdin` can reject input before your code runs.
 - In `main`, `fail("Check your list.");` ends a command with an error. See [how to stop a save](https://blasto.dev/docs/cli.md). Programs using guarded reads, checked updates or `fail` stay outside automatic expression repair.
+
+### Check the list size
+
+**Source preview.** A list of names should contain text. If someone enters a number, ask them to check the names. If the list is too long, ask for a shorter one.
+
+```blasto
+/// Check the names before saving a new list.
+function checkNames(saved: string): string {
+    if (const names: string[] = JSON.parse(saved)) {
+        return "Ready";
+    } else (const tooBig) {
+        return tooBig ? "Try a smaller list." : "Check the names.";
+    }
+}
+
+test(checkNames("[]") === "Ready");
+test(checkNames("[7]") === "Check the names.");
+
+function main(): void {
+    console.log(checkNames(`["Sam"]`));
+    console.log(checkNames("[7]"));
+}
+```
+
+```output
+Ready
+Check the names.
+```
+
+The name in `else (const tooBig)` holds a read-only `boolean`. Pick your own name and use it only inside that block. The [save example](https://github.com/blasto333/blasto/blob/main/examples/check-list.blasto) uses the same check in `main`.
+
+- `true` means the JSON text exceeded 1 MiB or adding the next item exceeded a list limit. Exactly 1,024 names fit if the text fits.
+- `false` means Blasto found bad data, such as a missing bracket or a number in a list of names.
+
+Blasto checks the input size first. Then it reads each item before trying to add it. A bad name at position 1,025 still gives `false`. No partial list is returned. A browser or `@stdin` can reject a large input before the program runs.
+
+Use this optional name only after a guarded `JSON.parse` with `const` or `let`. Keep a plain `else` for one message that covers both cases.
 
 ## Names and strings
 
@@ -1037,6 +1074,9 @@ update  = name ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr
         | name step | step name
 step    = "++" | "--"
 branch  = "if" "(" (expr | guard) ")" body [ "else" body ]
+        | "if" "(" json_guard ")" body "else" limit_name block
+json_guard = declaration name ":" item "[" "]" "=" "JSON.parse" "(" expr ")"
+limit_name = "(" "const" name ")"
 guard   = declaration name [ ":" item "[" "]" ] "=" expr
         | name "." ("tryPush" | "trySet" | "tryRemove") args
 loop    = "for" "(" (declaration name "of" expr | counted) ")" body

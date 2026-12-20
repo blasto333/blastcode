@@ -26,9 +26,33 @@ function quantities(saved: string): string {
     return JSON.stringify(counts);
 }
 
+function status(saved: string): string {
+    if (const counts: u8[] = JSON.parse(saved)) {
+        return JSON.stringify(counts.length);
+    } else (const tooBig) {
+        return tooBig ? "-2" : "-1";
+    }
+}
+
+function reason(saved: string): string {
+    let label = "ok";
+    if (saved === "") {
+        label = "blank";
+    } else if (let cart: Item[] = JSON.parse(saved)) {
+        cart.push({ name: "Milk", bought: false });
+    } else (const overLimit) {
+        label = overLimit ? "large" : "invalid";
+    }
+    return JSON.stringify(label);
+}
+
 function reload(saved: string, mode: string): string {
     if (mode === "guard") {
         if (const counts: u8[] = JSON.parse(saved)) { return JSON.stringify(counts); } else { return "null"; }
+    } else if (mode === "status") {
+        return status(saved);
+    } else if (mode === "reason") {
+        return reason(saved);
     } else {
         return mode === "numbers" ? quantities(saved) : buy(saved);
     }
@@ -123,6 +147,21 @@ try {
   check('[2,5]', [2, 5], 'guard')
   check('[{"name":"private-cart"}]', /^Check the list\.\r?\n$/, 'append')
   check('[]', [{ name: 'Milk', bought: false }], 'append')
+
+  // A malformed item fails before insertion, even at position 1,025.
+  check(tooMany, -2, 'status')
+  const badExtra = JSON.stringify([...Array(1024).fill(1), 256])
+  check(badExtra, /invalid JSON list at item 1025: number outside u8 range/, 'numbers')
+  check(badExtra, -1, 'status')
+  check(JSON.stringify([...Array(1024).fill(1), 'private-cart']), -1, 'status')
+  check(JSON.stringify([...Array(1025).fill(1), 'private-cart']), -2, 'status')
+  check(JSON.stringify(Array(1024).fill(1)), 1024, 'status')
+  for (const saved of ['[1,2,', '[1,"private-cart"]', '[256]', '[1 2]']) check(saved, -1, 'status')
+  check('[]', 0, 'status')
+  check('[{"name":"private-cart","bought":4}]', 'invalid', 'reason')
+  check('[{"name":"private-cart"}]', 'invalid', 'reason')
+  check('', 'blank', 'reason')
+  check('[]', 'ok', 'reason')
 
   // After a trap, a fresh call must never see partial results from the last one.
   check('[]', [])

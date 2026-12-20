@@ -2,7 +2,10 @@
 function main(@stdin saved: string): void {
     if (const items: string[] = JSON.parse(saved)) {
         console.log(JSON.stringify(items));
-    } else {
+    } else (const tooBig) {
+        if (tooBig) {
+            fail("Try a smaller list.");
+        }
         fail("Check your list.");
     }
 }

@@ -215,9 +215,48 @@
       ],
       "stdout": "Sam\nJo\nempty separator\n",
       "tests": 0
+    },
+    {
+      "name": "guarded-json-size",
+      "source": [
+        "function checkNames(saved: string): string {",
+        "    if (const names: string[] = JSON.parse(saved)) {",
+        "        return \"Ready\";",
+        "    } else (const tooBig) {",
+        "        return tooBig ? \"Try a smaller list.\" : \"Check the names.\";",
+        "    }",
+        "}",
+        "test(checkNames(\"[]\") === \"Ready\");",
+        "test(checkNames(\"[7]\") === \"Check the names.\");",
+        "function main(): void { console.log(checkNames(\"[7]\")); }"
+      ],
+      "stdout": "Check the names.\n",
+      "tests": 2
     }
   ],
   "reject": [
+    {
+      "name": "reject-limit-name-after-split",
+      "source": [
+        "function main(saved: string): void {",
+        "    if (const names: string[] = saved.split(\",\")) {}",
+        "    else (const tooBig) { console.log(tooBig); }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
+    {
+      "name": "reject-legacy-limit-name",
+      "source": [
+        "function main(saved: string): void {",
+        "    if (const names: string[] = JSON.parse(saved)) {}",
+        "    else (tooBig) { console.log(tooBig); }",
+        "}"
+      ],
+      "code": "parse",
+      "line": 3
+    },
     {
       "name": "missing-semicolon",
       "source": [
