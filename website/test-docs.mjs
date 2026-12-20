@@ -256,6 +256,12 @@ try {
   assert.ok(asset("index.html").includes('href="/docs/#find-a-snack-within-budget"'));
   assert.ok(full.includes("### Find a snack within budget\n"));
   assert.ok(asset("llms.txt").includes("array.find"));
+  assert.ok(asset("llms.txt").includes("array.findLast"));
+  assert.ok(grammar.includes('import  = "import"'));
+  assert.ok(full.includes("### Import a local calculation\n"));
+  for (const guide of ["llms.txt", "llms-short.txt"]) {
+    assert.ok(asset(guide).includes(read("examples/market/main.blasto").split("\n")[0]));
+  }
   assert.ok(programs.some(([, code]) => code === read("examples/seat-numbers.blasto")));
   assert.ok(grammar.includes('print   = "console.log" "(" expr { "," expr } ")"'));
   assert.ok(asset("llms.txt").includes('console.log("Stop ", number)'));

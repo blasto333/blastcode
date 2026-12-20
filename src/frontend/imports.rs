@@ -1,6 +1,6 @@
 //! A module is one independently parsed file. The shared byte and line space is
 //! for source mapping only. No token, comment or declaration spans two files.
-use super::{generate_with_text, Diagnostic, Mode, Parsed, Parser, Translation};
+use super::{generate_with_text, Hint, Mode, Parsed, Parser, Translation};
 use crate::backend::Failure;
 use crate::modules::{Project, Unit};
 use std::collections::{HashMap, HashSet};
@@ -10,6 +10,7 @@ use std::path::Path;
 pub(crate) struct Import {
     pub path: String,
     pub names: Vec<String>,
+    name_offsets: Vec<usize>,
     pub line: usize,
     pub column: usize,
     pub end: usize,
@@ -29,7 +30,9 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
             return parser.error("Blasto has no package imports. Name a local export, as in `import { total } from \"./prices.blasto\";`");
         }
         let mut names = Vec::new();
+        let mut name_offsets = Vec::new();
         loop {
+            name_offsets.push(parser.offset());
             let start = parser.rest;
             let name = parser.name()?;
             if !seen.insert(name) {
@@ -56,6 +59,7 @@ pub(crate) fn imports(source: &str) -> Parsed<Vec<Import>> {
         imports.push(Import {
             path: path.into(),
             names,
+            name_offsets,
             line,
             column,
             end: parser.token_end,
@@ -163,14 +167,13 @@ impl<'a> Parser<'a> {
         for unit in files {
             let mut scope = HashSet::new();
             for (import, target) in unit.imports.iter().zip(&unit.targets) {
-                for name in &import.names {
+                for (name, &offset) in import.names.iter().zip(&import.name_offsets) {
                     if owners.get(name.as_str()) != Some(target) || !code.is_export(name) {
-                        return Err(Diagnostic {
-                            line: unit.line + import.line - 1,
-                            column: import.column,
-                            hint: super::Hint::None,
-                            message: format!("`{}` does not export `{name}`", import.path),
-                        });
+                        self.rest = &self.source[unit.start + offset..];
+                        return self.error_with_hint(
+                            format!("`{}` does not export `{name}`", import.path),
+                            Hint::MissingImport,
+                        );
                     }
                     scope.insert(name.as_str());
                 }
@@ -190,9 +193,12 @@ impl<'a> Parser<'a> {
                 && !scopes[current].contains(name.as_str())
             {
                 self.rest = &self.source[*offset..];
-                return self.error(format!(
-                    "import `{name}` directly from the file that exports it"
-                ));
+                let message = if code.is_export(name) {
+                    format!("import `{name}` directly from the file that exports it")
+                } else {
+                    format!("`{name}` is private to another file")
+                };
+                return self.error_with_hint(message, Hint::MissingImport);
             }
         }
         Ok(())

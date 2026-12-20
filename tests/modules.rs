@@ -298,3 +298,53 @@ fn browser_roots_must_be_declared_in_the_entry() {
     assert!(stderr.contains("declared in the entry file"), "{stderr}");
     assert!(!project.0.join("page").exists());
 }
+
+#[test]
+fn missing_import_points_to_the_call_and_never_proposes_a_visibility_edit() {
+    let project = Project::new();
+    let main = r#"import { apples } from "./shop.blasto";
+// Do not change "plums".
+function main(): void {
+    console.log("🍑 plums()"); console.log(plums());
+}"#;
+    let shop = "export function apples(): u32 { return 125; }\nexport function plums(): u32 { return 140; }";
+    project.write("main.blasto", main);
+    project.write("shop.blasto", shop);
+    let error = project.error(&["check", ENTRY, "--json", "--suggest"]);
+    assert_eq!(error["file"], ENTRY);
+    assert_eq!(
+        (error["line"].as_u64(), error["column"].as_u64()),
+        (Some(4), Some(43))
+    );
+    assert!(error["message"]
+        .as_str()
+        .unwrap()
+        .contains("import `plums`"));
+    assert!(error["hint"].as_str().unwrap().contains("named import"));
+    assert!(error["docs"].as_str().unwrap().ends_with("#missing-import"));
+    assert!(error.get("suggestion").is_none());
+    assert_eq!(fs::read_to_string(project.0.join(ENTRY)).unwrap(), main);
+    assert_eq!(
+        fs::read_to_string(project.0.join("app/shop.blasto")).unwrap(),
+        shop
+    );
+    project.write(
+        "main.blasto",
+        &main.replace("{ apples }", "{ apples, plums }"),
+    );
+    assert_eq!(project.run_native(), "🍑 plums()\n140\n");
+}
+
+#[test]
+fn bad_import_names_point_to_the_name_inside_a_multiline_list() {
+    let project = shop();
+    let entry = MAIN.replace("Order, subtotal", "Order,\r\n   hidden, subtotal");
+    let error = project.reject(&entry);
+    assert_eq!(error["line"], 2, "{error}");
+    assert_eq!(error["column"], 4, "{error}");
+    assert!(error["message"]
+        .as_str()
+        .unwrap()
+        .contains("does not export `hidden`"));
+    assert!(error["docs"].as_str().unwrap().ends_with("#missing-import"));
+}

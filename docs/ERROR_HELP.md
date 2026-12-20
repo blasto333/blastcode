@@ -10,6 +10,12 @@ Blasto 0.5.0 adds a short hint and a link when it recognizes a specific mistake.
 
 Save the program as plain text with the lowercase extension `.blasto`. If your editor adds `.txt`, rename `main.blasto.txt` to `main.blasto`. Run `blasto check main.blasto` from the same folder.
 
+## Missing import
+
+**Source preview after 0.5.0.** If you import only `apples` and later call `plums()`, Blasto points to that call. Check that `shop.blasto` exports both functions. If it does, use `import { apples, plums } from "./shop.blasto";` at the top of the calling file. When the import names a private or missing helper, Blasto points to its name in the list.
+
+Use the [market example](../examples/market/) to see how to import an interface too. A helper used by another file stays out of scope until you import it directly. Keep private code private. The compiler gives a hint and leaves your files unchanged, even with `--suggest`.
+
 ## Missing main
 
 A helper can pass its tests and still leave you without a program to run. Add one `function main`. Call the helper there and print the answer.
