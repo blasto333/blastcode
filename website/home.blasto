@@ -147,7 +147,7 @@ function projects(): string {
       <p class="vision-intro">A year from now, a new team or a different AI model might rewrite every line. Imagine being able to check that the new app still does what you promised.</p>
       <ol>`,
         project("Blasto AI", "01 / Assistant · Prototype", "Describe your idea. When a choice is unclear, the assistant asks what you mean."),
-        project("Blasto Spec", "02 / Rules · Prototype", "Turn your answers into tests. Start with one rule. Our goal is to let you cover a feature or the whole app."),
+        project("Blasto Spec", "02 / Rules · Prototype", "Start with one rule. Our goal is to let you rebuild a feature or the whole app from its rules and test the result."),
         project("Blasto", "03 / Language · Available now", "Build a fast app with familiar TypeScript-style code. Run it on your computer or in a browser without an AI account."),
         `</ol>
       <p class="vision-close">Change the app. Run the same tests again. <strong>You decide what ships.</strong></p>

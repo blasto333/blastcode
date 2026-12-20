@@ -14,7 +14,7 @@
 
 Whether you vibe coded your first app or wrote every line, you know what your users count on. Imagine handing the project to a new developer or a different AI model a year from now. They can see what you decided, why it matters, and whether their changes still work.
 
-That’s [our vision](GOALS.md). **Blasto AI** asks what you mean. **Blasto Spec** turns your answers into tests. **Blasto** is the language you use to build the app. Start with one rule, cover a whole feature, or work toward a spec for the entire app. As the code changes, run those tests again to check that the app still does what you promised.
+That’s [our vision](GOALS.md). **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
 
 <p align="center">
   <a href="website/public/blasto.mp4">

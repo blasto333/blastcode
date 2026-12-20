@@ -8,7 +8,7 @@ You can start with a conversation. You can also start with a codebase that took 
 
 **Blasto AI** helps you work out what you mean. Imagine an assistant that notices a choice you haven’t made yet, shows why it matters and asks before guessing. As you change the app, it can help you understand what changed and suggest a fix.
 
-**Blasto Spec** gives those decisions a life beyond one implementation. Write down what people should be able to do and why. Turn those promises into examples you can check again, even in a different programming language. When your priorities change, you decide which promises to revise.
+**Blasto Spec** describes how software should work in a format a computer can read. Our goal is for a new team or AI to [rebuild the code from the spec and test it independently](PLAN.md#rebuild-and-test-from-spec), even in a different programming language. The code can change. You decide when the rules change.
 
 **Blasto** is a general-purpose programming language for building fast apps. We’re designing it for developers and small AI models to read, write and repair. Its TypeScript-style syntax compiles through safe Rust to native code or WebAssembly. The finished app can run offline without a model or an API key. [See where it runs and what’s planned.](#one-codebase-optimized-for-each-target)
 
@@ -27,6 +27,8 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 We plan to start with Cloudflare and Docker, then explore AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone. You decide what goes live.
 
 ### How much of the app needs a spec?
+
+Try the [seat counter experiment](ai/README.md#rebuild-and-test-a-seat-counter). A five-seat class has three seats left when two people arrive. A program that counts people in pairs can get that right and still be wrong when one person arrives. Writing down that each person takes one seat gives the builder a rule. An independent set of tests checks every count from zero to five.
 
 You choose. Start with one rule, such as how many seats are left. Cover a whole feature by checking what happens when people arrive, cancel or come back. Our goal is to let you connect those features into a spec for the entire app. You can also stop at one rule and keep using it for years.
 

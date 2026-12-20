@@ -166,7 +166,8 @@ try {
   assert.deepEqual(names, ["Blasto AI", "Blasto Spec", "Blasto"]);
   for (const name of names) assert.ok(readme.includes(name) && description.includes(name));
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
-  assert.ok(projects.includes("Start with one rule.") && projects.includes("the whole app"));
+  assert.ok(projects.includes("Start with one rule.") && projects.includes("rebuild a feature or the whole app"));
+  assert.ok(projects.includes("test the result"));
   assert.ok(projects.includes('href="#walkthrough"'));
   assert.ok(projects.includes('href="#site-spec"'));
   const siteSpec = rendered.match(/<aside id="site-spec"[\s\S]*?<\/aside>/)[0];
