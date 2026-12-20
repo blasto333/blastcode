@@ -31,9 +31,9 @@ def check_import(cli):
     if result.get("schema") != "blasto.import.v1" or not result.get("ok"):
         raise SystemExit("Unexpected PHP import result")
     helper, rest = BLASTO.read_text().split("\n\n", 1)
-    if result["source"] != helper + "\n\nfn main() {}\n":
+    if result["source"] != helper + "\n\nfunction main(): void {}\n":
         raise SystemExit("The total function in cart.blasto no longer matches the PHP import")
-    return result["source"].removesuffix("fn main() {}\n"), rest
+    return result["source"].removesuffix("function main(): void {}\n"), rest
 
 
 def repair_cart(cli, folder, helper, rest):
@@ -43,7 +43,7 @@ def repair_cart(cli, folder, helper, rest):
     backup = program.with_suffix(".blasto.bak")
     reply = folder / "reply.json"
     extra = folder / "extra.tests"
-    expected = helper + "test total(5, 3) == 15\n\n" + rest
+    expected = helper + "test(total(5, 3) === 15);\n\n" + rest
     broken = expected.replace("price * quantity", "price + quantity", 1)
     program.write_bytes(broken.encode())
     request = json.loads(subprocess.check_output(
@@ -56,7 +56,7 @@ def repair_cart(cli, folder, helper, rest):
 
     # The visible tests all use a price of 5. A different price catches a
     # suggestion that assumes every item costs 5. Neither reply calls a model.
-    held_out = b"test total(4, 4) == 16\n"
+    held_out = b"test(total(4, 4) === 16);\n"
     extra.write_bytes(held_out)
     proposal = {"id": request["id"], "rev": request["rev"]}
     fix = [cli, "fix", program, "--function", "total", "--reply", reply,
@@ -155,7 +155,7 @@ def check_browser(cli, source, helper, folder, totals, chromium):
     if calculation + separator != helper:
         raise SystemExit("Browser calculation differs from the PHP import")
     program = folder / "total.blasto"
-    program.write_bytes((calculation + separator + "fn main() {}\n").encode())
+    program.write_bytes((calculation + separator + "function main(): void {}\n").encode())
     bundle = folder / "browser"
     subprocess.run([cli, "build", program, "--release", "--emit=browser",
                     "--function", "total", "-o", bundle], check=True, timeout=90)

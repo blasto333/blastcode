@@ -1,5 +1,5 @@
 {
   "id": "quote.body",
-  "rev": "64cb504fe4c9878aec708941587ce86f1dcac6239e40353bc093162f8142a57e",
+  "rev": "57435ff0ca877b41105b32b84d0541f113fab944561613cb6ecc2015e8a5c095",
   "replace": "quantity * price"
 }

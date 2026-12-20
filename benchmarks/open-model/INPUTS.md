@@ -1,5 +1,7 @@
 # Does showing the first line help?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A podcast lasts 150 seconds. We asked for a program that takes the time first and the show name second. Qwen wrote the right calculation but swapped the two inputs. We tried the same request with one extra instruction.
 
 > Start main with this line:

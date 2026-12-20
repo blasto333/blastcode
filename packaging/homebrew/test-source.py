@@ -29,4 +29,6 @@ fetch = 'system "cargo", "fetch", "--locked"'
 install = 'system "cargo", "install", *std_cargo_args, "--offline"'
 assert result.count(fetch) == 1 and result.index(fetch) < result.index(install)
 assert f'{source.BASE}{commit}.tar.gz' in result and 'version "999.0.0"' in result
-print("Next Homebrew formula fetches locked sources before installing offline.")
+assert 'system "#{bin}/blasto", "new", "hello"' in result
+assert 'shell_output("#{bin}/blasto run hello/src/main.blasto")' in result
+print("Next Homebrew formula fetches locked sources and tests the installed project template.")

@@ -1,19 +1,19 @@
 /// Count menu items that cost at most the given amount.
-/// test affordable(5) == 2
-fn affordable(limit: u32) -> u32 !pure {
-    let prices = [4, 5, 6];
-    let mut count = 0;
-    for price in prices {
-        if price <= limit {
+/// test(affordable(5) === 2);
+function affordable(limit: u32): u32 {
+    const prices = [4, 5, 6];
+    let count = 0;
+    for (const price of prices) {
+        if (price <= limit) {
             count = count + 1;
         }
     }
-    count
+    return count;
 }
 
-test affordable(3) == 0
-test affordable(6) == 3
+test(affordable(3) === 0);
+test(affordable(6) === 3);
 
-fn main() {
-    print(affordable(5))
+function main(): void {
+    console.log(affordable(5));
 }

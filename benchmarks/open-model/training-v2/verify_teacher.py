@@ -40,10 +40,10 @@ def prepare(key, helper):
     helper = helper.removesuffix("\n")
     require(helper.startswith(header + "\n") and helper.endswith("\n}"))
     body = helper[len(header):-1]
-    require(body.strip() and re.fullmatch(r"[a-zA-Z0-9_ \n\t+*/%<>=!&|.:;,(){}-]+", body))
+    require(re.search(r"\breturn\b", body) and re.fullmatch(r"[a-zA-Z0-9_ \n\t+*/%<>=!&|?:;,(){}-]+", body))
     require("//" not in body and "/*" not in body and "::" not in body)
-    require(not re.search(r"\b(fn|test|main|record|print|fail|while|stdin|import)\b", body))
-    require(not (set(re.findall(r"(\w+)\s*\(", body)) - {"if", "in", "else"}))
+    require(not re.search(r"\b(fn|function|interface|test|main|record|print|fail|while|stdin|import|console)\b", body))
+    require(not (set(re.findall(r"(\w+)\s*\(", body)) - {"if", "for", "return"}))
     depth = 0
     for ch in body:
         depth += (ch == "{") - (ch == "}")
@@ -52,7 +52,7 @@ def prepare(key, helper):
     # A proposal can supply only the helper. Everything else is reconstructed.
     params = header.split("(", 1)[1].split(")")[0]
     names = [p.split(":")[0] for p in params.split(", ")]
-    main = f"fn main({params}) {{\n    print({key}({', '.join(names)}))\n}}\n"
+    main = f"function main({params}): void {{\n    console.log({key}({', '.join(names)}));\n}}\n"
     cases = [([str(v) for v in inputs], str(answer)) for inputs, answer in lesson["cases"]]
     task = (f"Read {', '.join(names)} in order as u32. Write and call {key} from main. "
             + lesson["task"] + " Print only the result.")
@@ -85,7 +85,7 @@ def validate_verified(encoded):
     ids, seen = set(), previous()
     for row in rows:
         require(isinstance(row, dict) and isinstance(row.get("source"), str))
-        helper = row["source"].partition("\n\nfn main(")[0]
+        helper = row["source"].partition("\n\nfunction main(")[0]
         require(prepare(row.get("id"), helper) == row and row["id"] not in ids)
         ids.add(row["id"])
         seen.add(new_shape(row, seen))
@@ -93,7 +93,7 @@ def validate_verified(encoded):
 
 
 def isolated(sdk, row):
-    calls = "".join(f"test {row['id']}({', '.join(args)}) == {want}\n"
+    calls = "".join(f"test({row['id']}({', '.join(args)}) === {want});\n"
                     for args, want in row["cases"])
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "training.blasto"

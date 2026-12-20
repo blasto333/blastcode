@@ -8,7 +8,7 @@ import tempfile
 
 
 HERE = Path(__file__).resolve().parent
-BASELINE = HERE.parent / "verification/syntax/v1.json"
+BASELINE = HERE.parent / "verification/syntax/v2.json"
 
 
 def check_case(cli, case, accepted):
@@ -61,8 +61,8 @@ def main():
     parser.add_argument("--blasto", type=Path, default=Path("target/release/blasto"))
     cli = parser.parse_args().blasto.resolve()
     suite = json.loads(BASELINE.read_text(encoding="utf-8"))
-    if suite["schema"] != "blasto.syntax.v1" or not suite["accept"] or not suite["reject"]:
-        raise SystemExit("Expected a nonempty syntax v1 baseline")
+    if suite["schema"] != "blasto.syntax.v2" or not suite["accept"] or not suite["reject"]:
+        raise SystemExit("Expected a nonempty syntax v2 baseline")
     seen = set()
     for group in ("accept", "reject"):
         for case in suite[group]:
@@ -70,7 +70,7 @@ def main():
                 raise SystemExit(f"Duplicate syntax case {case['name']}")
             seen.add(case["name"])
             check_case(cli, case, group == "accept")
-    print(f"Syntax v1 passed for {len(suite['accept'])} programs on native and WASI "
+    print(f"Syntax v2 passed for {len(suite['accept'])} programs on native and WASI "
           f"and {len(suite['reject'])} expected rejections.")
 
 

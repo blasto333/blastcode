@@ -1,9 +1,9 @@
-fn quote(quantity: u32, price: u32) -> u32 !pure {
-    ?body
+function quote(quantity: u32, price: u32): u32 {
+    return ?body;
 }
 
-test quote(2, 5) == 10
-test quote(3, 4) == 12
-test quote(0, 7) == 0
+test(quote(2, 5) === 10);
+test(quote(3, 4) === 12);
+test(quote(0, 7) === 0);
 
-fn main() { print(quote(2, 5)) }
+function main(): void { console.log(quote(2, 5)); }

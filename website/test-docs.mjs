@@ -40,7 +40,7 @@ assert.ok(asset("llms.txt").includes("blasto-map.json"));
 assert.ok(full.includes("## Share a map with a file-only agent"));
 execFileSync(compiler, ["map", "examples/shopping", "--check"], { cwd: root });
 assert.ok(full.includes("blasto map examples/shopping --find grocery --json"));
-assert.equal(asset("llms-short.txt"), read("benchmarks/open-model/contexts/short-v3.txt"));
+assert.equal(asset("llms-short.txt"), read("src/agent/short.txt"));
 assert.equal(asset("llms-short.txt"), JSON.parse(execFileSync(compiler, ["doc", "--agent", "--json"],
   { cwd: root, encoding: "utf8" })).guide);
 const reading = JSON.parse(execFileSync(compiler,
@@ -129,6 +129,9 @@ try {
   assert.equal(corrected, '["Milk","Tea","Bread"]\n');
   assert.ok(asset("docs/cli.md").includes(corrected.trim()));
   const home = join(root, "website/home.blasto");
+  assert.ok(asset("index.html").includes("TypeScript-style syntax"));
+  assert.ok(asset("index.html").includes(read("examples/hello.blasto").trim()));
+  assert.ok(asset("index.html").includes("0.4.0 packages use earlier syntax"));
   blasto("build", home, "--release", "--target", "wasm32-wasip1", "-o", "home.wasm");
   const rendered = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "home.wasm"], options);
   assert.equal(rendered, asset("index.html"), "Native and WASI homepages must match");
@@ -219,21 +222,26 @@ try {
   const help = blasto("--help");
   assert.ok(help.includes("doc --builtins"));
   assert.equal(asset("docs/builtins.json"), blasto("doc", "--builtins", "--json"));
-  assert.equal(asset("docs/syntax-v1.json"), read("verification/syntax/v1.json"));
+  assert.equal(asset("docs/syntax-v2.json"), read("verification/syntax/v2.json"));
+  const total = JSON.parse(asset("docs/syntax-v2.json")).accept.find(item => item.name === "total");
+  const first = programs[0];
+  assert.equal(first[1], total.source.join("\n") + "\n", "Keep the first program in sync with the syntax suite");
+  assert.equal(first[2], total.stdout);
+  assert.ok(asset("docs/quickstart.md").includes("blasto run main.blasto -- " + total.args.join(" ")));
   const grammar = asset("docs/blasto.ebnf");
-  assert.ok(asset("docs/syntax.md").includes(grammar) && grammar.includes("pure_param = "));
+  assert.ok(asset("docs/syntax.md").includes(grammar) && grammar.includes("param   = "));
   const rules = new Set([...grammar.matchAll(/^(\w+) +=/gm)].map(m => m[1]));
   for (const name of grammar.replace(/"[^"]*"|\?[^?]*\?/g, "").match(/\w+/g)) {
     assert.ok(rules.has(name), "Missing grammar rule " + name);
   }
   assert.ok(programs.some(([, code]) => code === read("examples/prices.blasto")));
   assert.ok(programs.some(([, code]) => code === read("examples/seat-numbers.blasto")));
-  assert.ok(grammar.includes('print   = "print" "(" expr { "," expr } ")"'));
-  assert.ok(asset("llms.txt").includes('print("Stop ", number)'));
-  assert.ok(grammar.includes('range_op = "..=" | ".."'));
-  assert.ok(grammar.includes('limit_name = "(" name ")"'));
-  assert.ok(asset("llms.txt").includes("else (too_big)"));
-  for (const guide of ["llms.txt", "llms-short.txt"]) assert.ok(asset(guide).includes("1..=3"));
+  assert.ok(grammar.includes('print   = "console.log" "(" expr { "," expr } ")"'));
+  assert.ok(asset("llms.txt").includes('console.log("Stop ", number)'));
+  assert.ok(grammar.includes('range_test = "test.each"'));
+  assert.ok(grammar.includes('limit_name = "(" "const" name ")"'));
+  assert.ok(asset("llms.txt").includes("else (const tooBig)"));
+  for (const guide of ["llms.txt", "llms-short.txt"]) assert.ok(asset(guide).includes("for (let i = 0; i < "));
   assert.ok(asset("index.html").includes('href="/docs/#count-a-guest-list"'));
   assert.ok(asset("index.html").includes('href="/docs/#read-a-number-from-text"'));
   assert.ok(asset("docs/syntax.md").includes("examples/expenses.blasto"));
@@ -244,7 +252,7 @@ try {
   assert.equal(blasto("run", "agent.blasto", "--", "Sam", "2"), result);
   blasto("build", "agent.blasto", "--target", "wasm32-wasip1", "-o", "agent.wasm");
   assert.equal(execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", "Sam", "2"], options), result);
-  for (const part of ["test for price in 0..16", "--expect", "--extra-tests"]) {
+  for (const part of ["test.each(0, 16, price =>", "--expect", "--extra-tests"]) {
     assert.ok(help.includes(part));
   }
   assert.ok(asset("llms.txt").includes("examples/empty-cart.blasto"));
@@ -278,30 +286,31 @@ try {
   assert.deepEqual(JSON.parse(list.item(" Milk ", true)), { name: "Milk", bought: true });
   const products = join(root, "examples/products.blasto");
   assert.deepEqual(JSON.parse(blasto("doc", products, "--json")).records, [
-    { name: "Product", line: 1, fields: [{ name: "name", type: "str" }, { name: "price", type: "u32" }] }
+    { name: "Product", line: 1, fields: [{ name: "name", type: "string" }, { name: "price", type: "u32" }] }
   ]);
   assert.ok(programs.some(([, code]) => code === read("examples/totals.blasto")), "Keep the namespace example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/shops.blasto")), "Keep the HTML template example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/affordable.blasto")), "Keep the menu loop example in sync");
   assert.ok(programs.some(([, code]) => code === read("examples/tickets.blasto")), "Keep the doc example in sync");
-  assert.ok(programs.some(([, code]) => code.includes("0..len(prices)") && code.includes("prices[i]")));
-  assert.ok(programs.some(([, code]) => code.includes("/// test seats(")));
+  assert.ok(programs.some(([, code]) => code.includes("i < prices.length") && code.includes("prices[i]")));
+  assert.ok(programs.some(([, code]) => code.includes("/// test(seats(")));
   const greeting = JSON.parse(asset("docs/routes.json")).functions.find(f => f.name === "hello").route;
-  assert.ok(programs.some(([, code]) => code.includes('@GET "/"')), "Include a working greeting route");
+  assert.ok(programs.some(([, code]) => code.includes('@GET("/"')), "Include a working greeting route");
   for (const [i, [, code, expected]] of programs.entries()) {
     const file = "example-" + (i + 1) + ".blasto";
     writeFileSync(join(cwd, file), code);
     assert.deepEqual(JSON.parse(blasto("check", file, "--json")), { ok: true }, file);
-    assert.equal(blasto("run", file), expected, file);
+    const args = i === 0 ? total.args : [];
+    assert.equal(blasto("run", file, "--", ...args), expected, file);
     blasto("build", file, "--release", "--target", "wasm32-wasip1", "-o", "example.wasm");
-    const stdout = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "example.wasm"], options);
+    const stdout = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), "example.wasm", ...args], options);
     assert.equal(stdout, expected, file + " (WASI)");
-    if (code.includes('@GET "/"')) {
+    if (code.includes('@GET("/"')) {
       const { functions } = JSON.parse(blasto("doc", file, "--json"));
       assert.deepEqual(functions.find(f => f.name === "hello").route, greeting);
     }
-    if (/^test /m.test(code)) assert.equal(JSON.parse(blasto("test", file, "--json")).ok, true);
-    const examples = code.match(/^\s*\/\/\/ test /gm);
+    if (/^test(?:\.each)?\(/m.test(code)) assert.equal(JSON.parse(blasto("test", file, "--json")).ok, true);
+    const examples = code.match(/^\s*\/\/\/ test\(/gm);
     if (examples) {
       for (const target of [[], ["--target", "wasm32-wasip1"]]) {
         const result = JSON.parse(blasto("test", file, "--doc", "--json", ...target));
@@ -321,9 +330,9 @@ try {
       ["--no-warnings", join(root, "tests/wasi.mjs"), "agent.wasm", ...args], options), expected);
   }
 
-  for (const [name, file] of [["text", "text-v2"], ["read", "reading"], ["examples", "cards"]]) {
+  for (const [name, file] of [["text", "text"], ["read", "reading"], ["examples", "cards"]]) {
     const guide = asset("llms-" + name + ".txt");
-    assert.equal(guide, read("benchmarks/open-model/contexts/" + file + ".txt"));
+    assert.equal(guide, read("src/agent/" + file + ".txt"));
     assert.equal(guide, JSON.parse(blasto("doc", "--agent=" + name, "--json")).guide);
   }
   const textExamples = [...asset("llms-text.txt").matchAll(/^```blasto\n([\s\S]*?\n)```$/gm)];
@@ -333,7 +342,7 @@ try {
     [["Red tea", "Red", "Green"], "Green tea\n"], [["Two words"], "2\n"],
   ];
   assert.equal(textExamples.length, textInputs.length);
-  const readingExamples = [...asset("llms-read.txt").matchAll(/^Example:\n(fn main\([\s\S]*?\n}\n)([\s\S]*?)Output:\n([\s\S]*?\n)\n/gm)];
+  const readingExamples = [...asset("llms-read.txt").matchAll(/^Example:\n(function main\([\s\S]*?\n}\n)([\s\S]*?)Output:\n([\s\S]*?\n)\n/gm)];
   assert.equal(readingExamples.length, 2);
   const checks = textExamples.map(([, code], i) => [code, ...textInputs[i]]);
   const experimentalGuide = asset("llms-examples.txt");
@@ -385,7 +394,7 @@ try {
   const before = read("examples/repair/seats.blasto");
   const replacement = JSON.parse(read("examples/repair/seats-reply.json")).replace;
   writeFileSync(join(cwd, "before.blasto"), before);
-  writeFileSync(join(cwd, "after.blasto"), before.replace("    guests\n", "    " + replacement + "\n"));
+  writeFileSync(join(cwd, "after.blasto"), before.replace("return guests;", "return " + replacement + ";"));
   const diff = JSON.parse(blasto("diff", "before.blasto", "after.blasto", "--only-body", "seats", "--json"));
   assert.equal(diff.only_body, "seats");
   assert.equal(diff.tests_changed, false);
@@ -397,7 +406,7 @@ try {
   assert.equal(reply.rev, JSON.parse(blasto(...suggest, "--json")).rev);
   writeFileSync(join(cwd, "inputs.json"), JSON.stringify(reply));
   assert.deepEqual(JSON.parse(blasto(...suggest, "--reply", "inputs.json", "--json")).suggestions,
-    ["test seats(2, 0) == ?"]);
+    ["test(seats(2, 0) === ?);"]);
   assert.deepEqual(snippets.find(obj => obj.path === "/"), greeting);
   const messages = snippets.filter(obj => obj.message && !obj.code);
   assert.equal(messages.length, 2);
@@ -406,12 +415,12 @@ try {
   assert.equal(php, read("examples/migration/add.php"));
   const imported = blasto("import", "php", join(root, "examples/migration/add.php"), "--json");
   assert.deepEqual(snippets.find(obj => obj.schema === "blasto.import.v1"), JSON.parse(imported));
-  writeFileSync(join(cwd, "bad.blasto"), "fn main() { print(?) }\n");
+  writeFileSync(join(cwd, "bad.blasto"), "function main(): void { console.log(?); }\n");
   const bad = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(bad.status, 1);
   assert.deepEqual(snippets.find(obj => obj.code === "parse"), JSON.parse(bad.stdout));
-  writeFileSync(join(cwd, "bad.blasto"), "fn main() { let seats = 4 print(seats) }\n");
-  const guest = "fn main() { let mut count = 3; count += 1; print(count) }";
+  writeFileSync(join(cwd, "bad.blasto"), "function main(): void { const seats = 4 console.log(seats); }\n");
+  const guest = 'function main(): void { const name = "Sam"; console.log(name.upper()); }';
   assert.ok(asset("docs/cli.md").includes(guest));
   writeFileSync(join(cwd, "guests.blasto"), guest);
   const suggestArgs = ["check", "guests.blasto", "--json", "--suggest"];
@@ -423,7 +432,7 @@ try {
   assert.equal(readFileSync(join(cwd, "guests.blasto"), "utf8"), guest);
   const [{ start, end, replace }] = edits;
   const fixed = guest.slice(0, start) + replace + guest.slice(end);
-  assert.equal(fixed, guest.replace("count += 1;", "count = count + 1;"));
+  assert.equal(fixed, guest.replace("name.upper()", "name.toUpperCase()"));
   const saveArgs = [...suggestArgs, "--save-as", "fixed.blasto"];
   assert.ok(asset("docs/cli.md").includes("target/release/blasto " + saveArgs.join(" ")));
   const saved = spawnSync(compiler, saveArgs, options);
@@ -431,7 +440,7 @@ try {
   assert.deepEqual(JSON.parse(saved.stdout), { ...preview, saved_copy: "fixed.blasto" });
   assert.equal(readFileSync(join(cwd, "guests.blasto"), "utf8"), guest);
   assert.equal(readFileSync(join(cwd, "fixed.blasto"), "utf8"), fixed);
-  assert.equal(blasto("run", "fixed.blasto").trim(), "4");
+  assert.equal(blasto("run", "fixed.blasto").trim(), "SAM");
   const missing = spawnSync(compiler, ["check", "bad.blasto", "--json"], options);
   assert.equal(missing.status, 1);
   const { hint, docs } = JSON.parse(missing.stdout);

@@ -14,7 +14,7 @@ node_modules/
 /website/public/docs/tickets.json
 /website/public/docs/builtins.json
 /website/public/docs/blasto.ebnf
-/website/public/docs/syntax-v1.json
+/website/public/docs/syntax-v2.json
 /website/public/docs/routes.json
 /website/public/llms.txt
 /website/public/llms-full.txt

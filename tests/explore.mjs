@@ -9,10 +9,10 @@ import { promisify } from 'node:util'
 const cli = resolve(process.argv[2])
 const command = promisify(execFile)
 const cwd = mkdtempSync(join(tmpdir(), 'blasto explore-'))
-const main = 'fn main(input: u8) { print(input) }'
-const rule = 'fn check(n: u8) -> bool !pure { n < 3 }\ntest check(2) == true\n' + main
-const left = 'fn check(a:u8,b:u8)->u8 !pure { a + b }\ntest check(2, 0) == 2\n' + main
-const right = 'fn check(kids: u8, // comment\n staff: u8) -> u8 !pure { kids }\n' + main + ' // EOF'
+const main = 'function main(input: u8): void { console.log(input); }'
+const rule = 'function check(n: u8): boolean { return n < 3; }\ntest(check(2) === true);\n' + main
+const left = 'function check(a:u8,b:u8): u8 { return a + b; }\ntest(check(2, 0) === 2);\n' + main
+const right = 'function check(kids: u8, // comment\n staff: u8): u8 { return kids; }\n' + main + ' // EOF'
 const preview = ['first.blasto', '--function', 'check']
 const compare = ['--against', 'second.blasto']
 const targets = ['native', 'wasm32-wasip1']
@@ -45,7 +45,7 @@ try {
   assert.deepEqual(found, {
     schema: 1, ok: false, status: 'counterexample', function: 'check', max: 5,
     cases: 6, tests: 1, against_tests: null, targets,
-    example: { inputs: [3], call: 'check(3)', result: 'false', against_result: null, test: 'test check(3) == true' }
+    example: { inputs: [3], call: 'check(3)', result: 'false', against_result: null, test: 'test(check(3) === true);' }
   })
   const pass = await run({ extra: ['--max', '2'] })
   assert.equal(pass.status, 'no_counterexample')
@@ -57,10 +57,10 @@ try {
   assert.deepEqual(await run(different), {
     schema: 1, ok: false, status: 'disagreement', function: 'check', max: 5,
     cases: 36, tests: 1, against_tests: 0, targets,
-    example: { inputs: [0, 1], call: 'check(0, 1)', result: '1', against_result: '0', test: 'test check(0, 1) == ?' }
+    example: { inputs: [0, 1], call: 'check(0, 1)', result: '1', against_result: '0', test: 'test(check(0, 1) === ?);' }
   })
   const question = await run({ ...different, text: true })
-  assert.match(question, /Which answer is right\?\r?\ntest check\(0, 1\) == \?/)
+  assert.match(question, /Which answer is right\?\r?\ntest\(check\(0, 1\) === \?\);/)
   assert.match(question, /first file passed 1 existing test/)
   assert.match(question, /second file has 0 existing tests/)
   const same = await run({ a: left, b: left.replace('a + b', 'b + a'), extra: ['--max', '15'] })
@@ -69,14 +69,14 @@ try {
   assert.equal(same.example, null)
 
   // The smallest sum beats lexicographic order. Equal sums choose the smaller first input.
-  const pair = body => 'fn check(x:u8,y:u8)->bool !pure { ' + body + ' }\n' + main
-  assert.deepEqual((await run({ a: pair('x == y'), issue: 'counterexample' })).example.inputs, [0, 1])
-  assert.deepEqual((await run({ a: pair('if x == 0 { y < 2 } else { false }'), b: pair('true'),
+  const pair = body => 'function check(x:u8,y:u8): boolean { return ' + body + '; }\n' + main
+  assert.deepEqual((await run({ a: pair('x === y'), issue: 'counterexample' })).example.inputs, [0, 1])
+  assert.deepEqual((await run({ a: pair('(x === 0 ? y < 2 : false)'), b: pair('true'),
     issue: 'disagreement' })).example.inputs, [1, 0])
-  const large = 'fn check(n:u64)->u64 !pure { 18446744073709551615 } ' + main
+  const large = 'function check(n:u64): u64 { return 18446744073709551615; } ' + main
   assert.equal((await run({ a: large, b: large.replace('18446744073709551615', 'n'), issue: 'disagreement' }))
     .example.result, '18446744073709551615')
-  const signed = 'fn check(n:u8)->i8 !pure { -1 } ' + main
+  const signed = 'function check(n:u8): i8 { return -1; } ' + main
   assert.equal((await run({ a: signed, b: signed.replace('-1', '0'), issue: 'disagreement' })).example.result, '-1')
 
   for (const extra of [['--max', '16'], ['--max', '-1'], ['--max', '+1'], ['--max', '1', '--max', '2'],
@@ -84,43 +84,44 @@ try {
     await run({ extra, failure: 'usage' })
   }
   for (const args of [['first.blasto'], ['--function', 'check']]) await run({ args, failure: 'usage' })
-  for (const a of [left, rule.replace('!pure', ''), rule.replace('u8', 'i8'), rule.replace('n: u8', ''),
-    rule.replace('n: u8', 'n:u8,b:u8,c:u8'), rule + ' fn check(n:u8)->bool !pure {true}']) {
+  for (const a of [left, rule.replace('function check', 'function other'), rule.replace('u8', 'i8'), rule.replace('n: u8', ''),
+    rule.replace('n: u8', 'n:u8,b:u8,c:u8')]) {
     await run({ a, failure: 'scope' })
   }
-  await run({ args: ['first.blasto', '--function', 'check(0) == true'], failure: 'scope' })
+  await run({ a: rule + ' function check(n:u8): boolean {return true;}', failure: 'parse' })
+  await run({ args: ['first.blasto', '--function', 'check(0) === true'], failure: 'scope' })
   await run({ a: left, b: right.replace('staff: u8', 'staff: u32'), failure: 'signature' })
-  await run({ a: left, b: right.replace('-> u8', '-> i8'), failure: 'signature' })
-  await run({ a: left.replace('== 2', '== 3'), b: right, failure: 'existing_tests' })
-  assert.equal((await run({ a: left, b: right + '\ntest check(1, 1) == 2', failure: 'existing_tests' }))
+  await run({ a: left, b: right.replace('): u8', '): i8'), failure: 'signature' })
+  await run({ a: left.replace('=== 2', '=== 3'), b: right, failure: 'existing_tests' })
+  assert.equal((await run({ a: left, b: right + '\ntest(check(1, 1) === 2);', failure: 'existing_tests' }))
     .file, 'second.blasto')
   // A later crash invalidates an earlier counterexample.
-  await run({ a: rule.replace('n < 3', 'if n == 0 { false } else { 1 / (5 - n) == 0 }'), failure: 'runtime' })
+  await run({ a: rule.replace('n < 3', '(n === 0 ? false : 1 / (5 - n) === 0)'), failure: 'runtime' })
   assert.deepEqual(readdirSync(cwd).sort(), ['first.blasto', 'second.blasto'])
 
   // A reviewer supplies a complete example. Neither implementation gets to choose the answer.
-  const reviewed = ['--expect', 'check(0, 1) == 1']
+  const reviewed = ['--expect', 'check(0, 1) === 1']
   const save = ['--save-as', 'adult.tests']
-  const draft = await run({ ...different, extra: ['--expect', 'check(0, 1) == 2'] })
-  assert.equal(draft.example.test, 'test check(0, 1) == 2')
+  const draft = await run({ ...different, extra: ['--expect', 'check(0, 1) === 2'] })
+  assert.equal(draft.example.test, 'test(check(0, 1) === 2);')
   assert.equal(draft.example.saved, undefined)
-  const seat = await run({ extra: ['--expect', 'check(3) == false'], issue: 'counterexample' })
-  assert.equal(seat.example.test, 'test check(3) == false')
+  const seat = await run({ extra: ['--expect', 'check(3) === false'], issue: 'counterexample' })
+  assert.equal(seat.example.test, 'test(check(3) === false);')
   for (const extra of [save, [...reviewed, '--save-as', 'copy.blasto'], [...reviewed, ...reviewed]]) {
     await run({ ...different, extra, failure: 'usage' })
   }
-  for (const test of ['check(0, 2) == 2', 'other(0, 1) == 1', 'check(0, 1) == true',
-    'check(0, 1) == 256', 'check(0, 1) == 1 + 0', 'check(0, 1) == 1\ntest check(0, 0) == 0']) {
+  for (const test of ['check(0, 2) === 2', 'other(0, 1) === 1', 'check(0, 1) === true',
+    'check(0, 1) === 256', 'check(0, 1) === 1 + 0', 'check(0, 1) === 1\ntest(check(0, 0) === 0);']) {
     await run({ ...different, extra: ['--expect', test, ...save], failure: 'expectation' })
   }
   await run({ a: left, b: left, extra: [...reviewed, ...save], failure: 'expectation' })
   assert.deepEqual(readdirSync(cwd).sort(), ['first.blasto', 'second.blasto'])
   const saved = await run({ ...different, extra: [...reviewed, ...save] })
   assert.equal(saved.example.saved, true)
-  assert.equal(saved.example.test, 'test check(0, 1) == 1')
+  assert.equal(saved.example.test, 'test(check(0, 1) === 1);')
   const path = join(cwd, 'adult.tests')
-  assert.equal(readFileSync(path, 'utf8'), 'test check(0, 1) == 1\n')
-  await run({ ...different, extra: ['--expect', 'check(0, 1) == 0', ...save], failure: 'save' })
+  assert.equal(readFileSync(path, 'utf8'), 'test(check(0, 1) === 1);\n')
+  await run({ ...different, extra: ['--expect', 'check(0, 1) === 0', ...save], failure: 'save' })
   for (const target of [[], ['--target', 'wasm32-wasip1']]) {
     for (const [file, tests, failures] of [['first.blasto', 2, 0], ['second.blasto', 1, 1]]) {
       const args = ['test', file, '--extra-tests', 'adult.tests', '--coverage', '--json', ...target]
@@ -137,7 +138,7 @@ try {
       }
     }
   }
-  assert.equal(readFileSync(path, 'utf8'), 'test check(0, 1) == 1\n')
+  assert.equal(readFileSync(path, 'utf8'), 'test(check(0, 1) === 1);\n')
   assert.equal(readFileSync(join(cwd, 'first.blasto'), 'utf8'), left)
   assert.equal(readFileSync(join(cwd, 'second.blasto'), 'utf8'), right)
 
@@ -152,20 +153,20 @@ try {
   }
   assert.equal((await runExtra(['--extra-tests', 'first.blasto'])).code, 'usage')
   const review = join(cwd, 'review.tests')
-  for (const bad of ['// empty', 'a'.repeat(16385), 'test check(1, 0) == 1 fn helper() -> u8 { 1 }',
-    'test check(1, 0) == check(1, 0)', 'test check(1 + 0, 0) == 1', 'test missing(1, 0) == 1']) {
+  for (const bad of ['// empty', 'a'.repeat(16385), 'test(check(1, 0) === 1); function helper(): u8 { return 1; }',
+    'test(check(1, 0) === check(1, 0));', 'test(check(1 + 0, 0) === 1);', 'test(missing(1, 0) === 1);']) {
     writeFileSync(review, bad)
     const rejected = await runExtra(visible)
     assert.equal(rejected.code, 'extra_tests')
     assert.equal(rejected.file, 'review.tests')
   }
-  writeFileSync(review, '// wrong type\ntest check(0, 1) == false')
+  writeFileSync(review, '// wrong type\ntest(check(0, 1) === false);')
   const illTyped = await runExtra(visible)
   assert.equal(illTyped.code, 'compile')
   assert.equal(illTyped.file, 'review.tests')
   assert.equal(illTyped.line, 2)
-  writeFileSync(review, '// one file, two helpers\ntest check(0, 1) == 1\ntest room.count(3) == 2')
-  const inline = left.replace('== 2', '== 1') + '\nfn room.count(n: u8) -> u8 !pure { n }\n'
+  writeFileSync(review, '// one file, two helpers\ntest(check(0, 1) === 1);\ntest(room.count(3) === 2);')
+  const inline = left.replace('=== 2', '=== 1') + '\nfunction room.count(n: u8): u8 { return n; }\n'
   writeFileSync(join(cwd, 'first.blasto'), inline)
   const combined = await runExtra(visible)
   assert.equal(combined.tests, 3)
@@ -176,11 +177,11 @@ try {
 
   // A person can also try a wider rule before putting it in the program.
   writeFileSync(join(cwd, 'first.blasto'), left)
-  writeFileSync(review, 'test for n in 0..4 { check(0, n) == n }')
+  writeFileSync(review, 'test.each(0, 4, n => check(0, n) === n);')
   for (const flags of [[], ['--target', 'wasm32-wasip1']]) {
     assert.equal((await runExtra([...visible, ...flags], 0)).tests, 5)
   }
-  writeFileSync(join(cwd, 'first.blasto'), left + '\ntest for i in 0..253 { check(i, 0) == i }')
+  writeFileSync(join(cwd, 'first.blasto'), left + '\ntest.each(0, 253, i => check(i, 0) === i);')
   const tooMany = await runExtra(visible)
   assert.equal(tooMany.code, 'parse')
   assert.equal(tooMany.file, 'review.tests')
@@ -189,14 +190,14 @@ try {
   if (process.platform !== 'win32') {
     // With --max 0, the real native value is true. Simulate a conflicting WASI result.
     writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "0\\tfalse\\tfalse\\ttrue\\n"\n', { mode: 0o700 })
-    const one = { a: 'fn check(n:u8)->bool !pure {true} ' + main, extra: ['--max', '0'], shim: true }
+    const one = { a: 'function check(n:u8): boolean {return true;} ' + main, extra: ['--max', '0'], shim: true }
     await run({ ...one, failure: 'target_mismatch' })
     // Simulate an external edit during the WASI run. Even matching results are stale.
     writeFileSync(join(cwd, 'node'), '#!/bin/sh\nprintf "// edited" >> "${0%/*}/first.blasto"\nprintf "0\\ttrue\\ttrue\\ttrue\\n"\n')
     await run({ ...one, failure: 'stale' })
     // A failed search must never publish a reviewed case.
     const guarded = { a: one.a.replace('true', 'false'), shim: true,
-      extra: [...one.extra, '--expect', 'check(0) == false', '--save-as', 'unsafe.tests'] }
+      extra: [...one.extra, '--expect', 'check(0) === false', '--save-as', 'unsafe.tests'] }
     const node = join(cwd, 'node')
     writeFileSync(node, '#!/bin/sh\nprintf "0\\ttrue\\ttrue\\ttrue\\n"\n')
     await run({ ...guarded, failure: 'target_mismatch' })

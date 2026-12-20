@@ -2,49 +2,49 @@
   {
     "id": "train_pencils",
     "task": "Pencils come in boxes. Return the smallest number of boxes needed for a class, one pencil per child. Return zero if capacity is zero. Both inputs are between 0 and 100.",
-    "header": "fn train_pencils(children: u32, capacity: u32) -> u32 !pure {",
+    "header": "function train_pencils(children: u32, capacity: u32): u32 {",
     "cases": [[[0,5],0], [[14,0],0], [[5,5],1], [[11,5],3], [[13,1],13], [[99,10],10]]
   },
   {
     "id": "train_bus",
     "task": "Buses arrive at minutes 0, 15, 30 and 45 of each hour. Return how many minutes to wait from minute 0 to 59. If a bus is here, return zero.",
-    "header": "fn train_bus(minute: u32) -> u32 !pure {",
+    "header": "function train_bus(minute: u32): u32 {",
     "cases": [[[0],0], [[1],14], [[15],0], [[25],5], [[44],1], [[59],1]]
   },
   {
     "id": "train_shelf",
     "task": "A shelf fits 20 books. Return how many new books we can add from a donation given the number already on the shelf. If it is already full, return zero. Inputs are 0 to 100.",
-    "header": "fn train_shelf(books: u32, donated: u32) -> u32 !pure {",
+    "header": "function train_shelf(books: u32, donated: u32): u32 {",
     "cases": [[[0,10],10], [[20,1],0], [[22,15],0], [[18,9],2], [[19,0],0], [[0,21],20]]
   },
   {
     "id": "train_tiles",
     "task": "Each square tile on the outside edge of a rectangular floor gets a border. Return how many tiles get a border. Count each tile once, including corners. Each dimension is between 0 and 30.",
-    "header": "fn train_tiles(width: u32, height: u32) -> u32 !pure {",
+    "header": "function train_tiles(width: u32, height: u32): u32 {",
     "cases": [[[0,9],0], [[9,0],0], [[1,1],1], [[8,1],8], [[1,4],4], [[3,4],10], [[5,5],16], [[3,2],6]]
   },
   {
     "id": "train_clocks",
     "task": "A clock shows a 24-hour time. Return the hour after adding a number of minutes. The hour is 0 to 23, the minute is 0 to 59 and extra is 0 to 3000.",
-    "header": "fn train_clocks(hour: u32, minute: u32, extra: u32) -> u32 !pure {",
+    "header": "function train_clocks(hour: u32, minute: u32, extra: u32): u32 {",
     "cases": [[[0,0,0],0], [[6,40,19],6], [[6,40,20],7], [[23,51,15],0], [[9,5,2940],10]]
   },
   {
     "id": "train_laps",
     "task": "A runner completes one lap each minute. Every third lap earns one sticker, and every fifth lap earns one more sticker. Return total stickers after 0 to 100 laps.",
-    "header": "fn train_laps(laps: u32) -> u32 !pure {",
+    "header": "function train_laps(laps: u32): u32 {",
     "cases": [[[0],0], [[2],0], [[3],1], [[5],2], [[14],6], [[15],8], [[100],53]]
   },
   {
     "id": "train_books",
     "task": "A library opens Monday through Friday. Starting at weekday 0 (Monday) to 6 (Sunday), count how many open days occur over a period of 0 to 60 days including today.",
-    "header": "fn train_books(weekday: u32, days: u32) -> u32 !pure {",
+    "header": "function train_books(weekday: u32, days: u32): u32 {",
     "cases": [[[0,0],0], [[0,5],5], [[5,2],0], [[6,2],1], [[4,4],2], [[1,15],11]]
   },
   {
     "id": "train_groups",
     "task": "Children form groups of three. An adult can supervise up to two complete groups. Return the number of children who can join supervised complete groups. Each input is 0 to 100.",
-    "header": "fn train_groups(children: u32, adults: u32) -> u32 !pure {",
+    "header": "function train_groups(children: u32, adults: u32): u32 {",
     "cases": [[[0,5],0], [[10,0],0], [[2,1],0], [[7,3],6], [[16,2],12], [[9,2],9]]
   }
 ]

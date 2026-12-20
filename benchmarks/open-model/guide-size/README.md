@@ -1,12 +1,22 @@
 # Compare Blasto agent guides offline
 
 Which guide shows how to use a helper? How much space does it take?
-The [four examples](../contexts/cards.txt) fit in 1,214 bytes. One shows a
-helper. The [short writing guide](../contexts/short-v3.txt) uses 2,095 bytes
-and also shows a loop and an inline test.
+The [four examples](../../../src/agent/cards.txt) include a helper.
+The [short guide](../../../src/agent/short.txt) also includes a loop and an inline test.
 
-Run this from the repository root with Python 3.9 or later. It uses only
-the standard library. It calls no model, runs no examples and needs no network.
+From the repository root, use Python 3.9 or later with its standard library.
+
+```sh
+python3 -I benchmarks/open-model/guide-size/guide_size.py
+python3 -I benchmarks/open-model/guide-size/guide_size.py src/agent/cards.txt src/agent/short.txt --json
+```
+
+Without paths the command compares the compiler's current guides in [src/agent](../../../src/agent/). Pass other UTF-8 files to compare drafts. The report sorts the files by byte size. Use `--json` to see the hashes. The command runs no examples and contacts no model.
+
+## Compare archived evidence
+
+The following command reports the original guides used in a past study.
+The totals belong to those files alone.
 
 ```sh
 bench=benchmarks/open-model
@@ -27,33 +37,24 @@ tell you how many tokens the guide alone takes. Compare runs with the same
 model, tasks and prompt format. A smaller file alone says nothing about
 how often a model gets the answer right.
 
-## Try other guides
-
-Omit the paths to compare all [saved guides](../contexts/), including the
-[text](../contexts/text-v2.txt) and [reading](../contexts/reading.txt) guides
-and earlier public snapshots. Pass any local UTF-8 files to try a draft.
-Use `--json` for a list sorted by byte size with each file's SHA-256 and runs.
-
-```sh
-python3 -I benchmarks/open-model/guide-size/guide_size.py
-python3 -I benchmarks/open-model/guide-size/guide_size.py --json
-```
-
 ## What counts
 
 - **Bytes** include line endings. **Lines** include blank lines and a final
   line without a newline.
-- **Examples** count closed `blasto` fences containing a `fn main` declaration
+- **Examples** count closed `blasto` fences containing a `function main` declaration
   and the reading guide's plain `Example:` paragraphs with a program, inputs and
   `Output:`. A helper and its main program count together. **Outputs** count
   separate `output` fences and reading answers. **Snippets** count single code
   bullets under “Library examples” in [short-builtins.txt](../contexts/short-builtins.txt).
-- The last columns count examples showing a `text.*` call, at least two
-  `print` calls, `if`, a `for` or `while` loop, a helper declaration or a
+- The last columns count examples showing a text method, at least two
+  `console.log` calls, `if`, a `for` or `while` loop, a helper declaration or a
   `test` line. A helper may have a name like `total` or `cart.total`.
   Each example counts once per column. The scan skips prose,
   inline hints, line comments and quoted strings. It checks patterns in the
-  guide formats above and does not check syntax or behavior.
+  guide formats above, including simple substitutions in template strings.
+  This is a count of spellings. For example, `.includes()` counts even for
+  arrays. The report can count earlier spellings in archived guides too.
+  It never compiles or executes a guide.
 - **Prompt tokens** come directly from nonnegative integer `prompt_tokens`
   fields in `*-results.json`, [results.json](../results.json),
   [compiler-trial.json](../compiler-trial.json), [text-trial.json](../text-trial.json)

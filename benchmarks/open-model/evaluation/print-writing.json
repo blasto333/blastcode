@@ -1,0 +1,1136 @@
+[
+  {
+    "id": "bookplate",
+    "task": "Make a bookplate. The two parameters of main are owner (string) followed by title (string). Print exactly one line with the title, then \" belongs to \", then the owner and a final period.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Mina",
+          "The Blue Kite"
+        ],
+        "The Blue Kite belongs to Mina."
+      ],
+      [
+        [
+          "Eli Moss",
+          "Cloud Atlas"
+        ],
+        "Cloud Atlas belongs to Eli Moss."
+      ],
+      [
+        [
+          "Mrs. Chen",
+          "Hill Walks"
+        ],
+        "Hill Walks belongs to Mrs. Chen."
+      ],
+      [
+        [
+          "Toby",
+          "Rocks & Gems"
+        ],
+        "Rocks & Gems belongs to Toby."
+      ],
+      [
+        [
+          "Class 3B",
+          "Night Sky"
+        ],
+        "Night Sky belongs to Class 3B."
+      ]
+    ],
+    "source": "function main(owner: string, title: string): void {\n    console.log([title, \" belongs to \", owner, \".\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "terrarium",
+    "task": "A terrarium label shows a plant and its location. Give main two string parameters, plant first and spot second. Print one line only. Enclose the plant in square brackets, then put a single space and the spot.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Moss",
+          "north wall"
+        ],
+        "[Moss] north wall"
+      ],
+      [
+        [
+          "Baby fern",
+          "tray 4"
+        ],
+        "[Baby fern] tray 4"
+      ],
+      [
+        [
+          "Ivy",
+          "in back"
+        ],
+        "[Ivy] in back"
+      ],
+      [
+        [
+          "Fittonia",
+          "left"
+        ],
+        "[Fittonia] left"
+      ],
+      [
+        [
+          "Mini palm",
+          "by the log"
+        ],
+        "[Mini palm] by the log"
+      ]
+    ],
+    "source": "function main(plant: string, spot: string): void {\n    console.log([\"[\", plant, \"] \", spot].join(\"\"));\n}\n"
+  },
+  {
+    "id": "cloakroom",
+    "task": "For a cloakroom ticket, main takes wing, row and hook in that order, all of type string. Print exactly one line showing the wing, row and hook in the same order, separated by forward slashes with no extra spaces.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "West",
+          "G",
+          "05"
+        ],
+        "West/G/05"
+      ],
+      [
+        [
+          "A",
+          "11",
+          "2B"
+        ],
+        "A/11/2B"
+      ],
+      [
+        [
+          "Main Hall",
+          "red",
+          "9"
+        ],
+        "Main Hall/red/9"
+      ],
+      [
+        [
+          "Annex",
+          "D",
+          "L"
+        ],
+        "Annex/D/L"
+      ],
+      [
+        [
+          "East",
+          "04",
+          "17"
+        ],
+        "East/04/17"
+      ]
+    ],
+    "source": "function main(wing: string, row: string, hook: string): void {\n    console.log([wing, \"/\", row, \"/\", hook].join(\"\"));\n}\n"
+  },
+  {
+    "id": "barter",
+    "task": "Write a swap meet notice. The parameters of main are offer (string) and wish (string), in that order. Print a single line beginning with \"Wanted: \", followed by the wish, then \" | Trading: \" and the offer.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "a bell",
+          "a bike light"
+        ],
+        "Wanted: a bike light | Trading: a bell"
+      ],
+      [
+        [
+          "sage",
+          "mint"
+        ],
+        "Wanted: mint | Trading: sage"
+      ],
+      [
+        [
+          "LPs",
+          "tapes"
+        ],
+        "Wanted: tapes | Trading: LPs"
+      ],
+      [
+        [
+          "size 8 boots",
+          "a coat"
+        ],
+        "Wanted: a coat | Trading: size 8 boots"
+      ],
+      [
+        [
+          "old maps",
+          "film"
+        ],
+        "Wanted: film | Trading: old maps"
+      ]
+    ],
+    "source": "function main(offer: string, wish: string): void {\n    console.log([\"Wanted: \", wish, \" | Trading: \", offer].join(\"\"));\n}\n"
+  },
+  {
+    "id": "playbill",
+    "task": "For a puppet show, main receives three string parameters named actor, role and play, in that order. Print one line only. Put the play first, then a colon and one space, the actor, the word \"as\" with one space on each side, and the role.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Jo",
+          "Mouse",
+          "The Crumb"
+        ],
+        "The Crumb: Jo as Mouse"
+      ],
+      [
+        [
+          "Mae Lin",
+          "the Goat",
+          "Hillside"
+        ],
+        "Hillside: Mae Lin as the Goat"
+      ],
+      [
+        [
+          "Pip",
+          "No. 2",
+          "The Queue"
+        ],
+        "The Queue: Pip as No. 2"
+      ],
+      [
+        [
+          "Ben",
+          "King Oak",
+          "Acorns"
+        ],
+        "Acorns: Ben as King Oak"
+      ],
+      [
+        [
+          "Ana",
+          "Dot",
+          "Up & Away"
+        ],
+        "Up & Away: Ana as Dot"
+      ]
+    ],
+    "source": "function main(actor: string, role: string, play: string): void {\n    console.log([play, \": \", actor, \" as \", role].join(\"\"));\n}\n"
+  },
+  {
+    "id": "monogram",
+    "task": "Mark a handkerchief with initials. Give main three parameters named first, middle and last in that order, each a string. Print exactly one line with those initials in order and a period after every initial, including the last. Insert no spaces and keep the case as given.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "A",
+          "M",
+          "T"
+        ],
+        "A.M.T."
+      ],
+      [
+        [
+          "b",
+          "k",
+          "s"
+        ],
+        "b.k.s."
+      ],
+      [
+        [
+          "J",
+          "C",
+          "J"
+        ],
+        "J.C.J."
+      ],
+      [
+        [
+          "O",
+          "p",
+          "L"
+        ],
+        "O.p.L."
+      ],
+      [
+        [
+          "E",
+          "E",
+          "E"
+        ],
+        "E.E.E."
+      ]
+    ],
+    "source": "function main(first: string, middle: string, last: string): void {\n    console.log([first, \".\", middle, \".\", last, \".\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "teablend",
+    "task": "The two string parameters of main are base followed by herb. For a tea tin, print just one line containing the base, then \" + \", then the herb, and finally \" tea\".",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "green",
+          "mint"
+        ],
+        "green + mint tea"
+      ],
+      [
+        [
+          "oolong",
+          "lemon balm"
+        ],
+        "oolong + lemon balm tea"
+      ],
+      [
+        [
+          "White",
+          "Rose"
+        ],
+        "White + Rose tea"
+      ],
+      [
+        [
+          "rooibos",
+          "sage"
+        ],
+        "rooibos + sage tea"
+      ],
+      [
+        [
+          "Earl Grey",
+          "lavender"
+        ],
+        "Earl Grey + lavender tea"
+      ]
+    ],
+    "source": "function main(base: string, herb: string): void {\n    console.log([base, \" + \", herb, \" tea\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "birdwatch",
+    "task": "Record a bird sighting. In order, main takes bird (string), pond (string) and time (string). Print exactly one line starting with \"At \", then the time, then \", \", the bird, \" by \", the pond and a final period.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "a heron",
+          "Fern Pond",
+          "dawn"
+        ],
+        "At dawn, a heron by Fern Pond."
+      ],
+      [
+        [
+          "two ducks",
+          "Mill Pool",
+          "8:10"
+        ],
+        "At 8:10, two ducks by Mill Pool."
+      ],
+      [
+        [
+          "a gull",
+          "West Pond",
+          "noon"
+        ],
+        "At noon, a gull by West Pond."
+      ],
+      [
+        [
+          "a coot",
+          "the reeds",
+          "5 PM"
+        ],
+        "At 5 PM, a coot by the reeds."
+      ],
+      [
+        [
+          "one swan",
+          "Pool 3",
+          "dusk"
+        ],
+        "At dusk, one swan by Pool 3."
+      ]
+    ],
+    "source": "function main(bird: string, pond: string, time: string): void {\n    console.log([\"At \", time, \", \", bird, \" by \", pond, \".\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "kiln",
+    "task": "For a pottery firing log, main takes batch (string) first and degrees (u16) second. Print exactly one line showing the batch, then \" @ \", then the temperature in decimal and \" C\".",
+    "params": [
+      "string",
+      "u16"
+    ],
+    "cases": [
+      [
+        [
+          "Clay A",
+          "960"
+        ],
+        "Clay A @ 960 C"
+      ],
+      [
+        [
+          "G12",
+          "1205"
+        ],
+        "G12 @ 1205 C"
+      ],
+      [
+        [
+          "Bisque",
+          "800"
+        ],
+        "Bisque @ 800 C"
+      ],
+      [
+        [
+          "Tile set",
+          "1040"
+        ],
+        "Tile set @ 1040 C"
+      ],
+      [
+        [
+          "Test",
+          "25"
+        ],
+        "Test @ 25 C"
+      ]
+    ],
+    "source": "function main(batch: string, degrees: u16): void {\n    console.log(batch, \" @ \", degrees, \" C\");\n}\n"
+  },
+  {
+    "id": "odometer",
+    "task": "Make an odometer entry for a delivery van. The parameters of main in order are miles (u32) and van (string). Print a single line with the van name, \" / mile \" and the decimal mileage without any digit separators.",
+    "params": [
+      "u32",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "0",
+          "Finch"
+        ],
+        "Finch / mile 0"
+      ],
+      [
+        [
+          "72140",
+          "Blue Star"
+        ],
+        "Blue Star / mile 72140"
+      ],
+      [
+        [
+          "120005",
+          "V-6"
+        ],
+        "V-6 / mile 120005"
+      ],
+      [
+        [
+          "65536",
+          "Cedar"
+        ],
+        "Cedar / mile 65536"
+      ],
+      [
+        [
+          "9",
+          "Van 4"
+        ],
+        "Van 4 / mile 9"
+      ]
+    ],
+    "source": "function main(miles: u32, van: string): void {\n    console.log(van, \" / mile \", miles);\n}\n"
+  },
+  {
+    "id": "knitting",
+    "task": "A knitter records a row. Give main two parameters in this order, stitches of type u16 and yarn of type string. Print just one line with the decimal number of stitches, then \" stitches in \" and the yarn name.",
+    "params": [
+      "u16",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "24",
+          "cotton"
+        ],
+        "24 stitches in cotton"
+      ],
+      [
+        [
+          "109",
+          "pale green"
+        ],
+        "109 stitches in pale green"
+      ],
+      [
+        [
+          "2",
+          "wool"
+        ],
+        "2 stitches in wool"
+      ],
+      [
+        [
+          "80",
+          "DK blue"
+        ],
+        "80 stitches in DK blue"
+      ],
+      [
+        [
+          "300",
+          "silk blend"
+        ],
+        "300 stitches in silk blend"
+      ]
+    ],
+    "source": "function main(stitches: u16, yarn: string): void {\n    console.log(stitches, \" stitches in \", yarn);\n}\n"
+  },
+  {
+    "id": "turnstile",
+    "task": "Report a turnstile count. The first parameter of main is venue (string) and the second is total (u32). Print exactly one line beginning with \"Entries at \", then the venue, a colon and one space, and the total in decimal with no commas.",
+    "params": [
+      "string",
+      "u32"
+    ],
+    "cases": [
+      [
+        [
+          "Aquarium",
+          "80721"
+        ],
+        "Entries at Aquarium: 80721"
+      ],
+      [
+        [
+          "Gate 3",
+          "0"
+        ],
+        "Entries at Gate 3: 0"
+      ],
+      [
+        [
+          "Art Museum",
+          "2100400"
+        ],
+        "Entries at Art Museum: 2100400"
+      ],
+      [
+        [
+          "Rink",
+          "654"
+        ],
+        "Entries at Rink: 654"
+      ],
+      [
+        [
+          "Zoo",
+          "100000"
+        ],
+        "Entries at Zoo: 100000"
+      ]
+    ],
+    "source": "function main(venue: string, total: u32): void {\n    console.log(\"Entries at \", venue, \": \", total);\n}\n"
+  },
+  {
+    "id": "chimes",
+    "task": "In a bell rehearsal note, main receives chime (string) followed by repeats (u16). Print one line only with the chime name, a single space, the lowercase letter x and the decimal repeat count. Put no space after the x.",
+    "params": [
+      "string",
+      "u16"
+    ],
+    "cases": [
+      [
+        [
+          "Ding",
+          "3"
+        ],
+        "Ding x3"
+      ],
+      [
+        [
+          "Low C",
+          "12"
+        ],
+        "Low C x12"
+      ],
+      [
+        [
+          "Gong",
+          "0"
+        ],
+        "Gong x0"
+      ],
+      [
+        [
+          "B-flat",
+          "1"
+        ],
+        "B-flat x1"
+      ],
+      [
+        [
+          "Toll",
+          "100"
+        ],
+        "Toll x100"
+      ]
+    ],
+    "source": "function main(chime: string, repeats: u16): void {\n    console.log(chime, \" x\", repeats);\n}\n"
+  },
+  {
+    "id": "fundraiser",
+    "task": "For a fundraiser, main takes cents of type u32 and then jar of type string. Print exactly one line with \"Jar \", the jar name, \" collected \", the decimal amount without digit separators, and \" cents.\" including the period.",
+    "params": [
+      "u32",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "104",
+          "A"
+        ],
+        "Jar A collected 104 cents."
+      ],
+      [
+        [
+          "80000",
+          "Library"
+        ],
+        "Jar Library collected 80000 cents."
+      ],
+      [
+        [
+          "0",
+          "Spare"
+        ],
+        "Jar Spare collected 0 cents."
+      ],
+      [
+        [
+          "257139",
+          "New Roof"
+        ],
+        "Jar New Roof collected 257139 cents."
+      ],
+      [
+        [
+          "75",
+          "7B"
+        ],
+        "Jar 7B collected 75 cents."
+      ]
+    ],
+    "source": "function main(cents: u32, jar: string): void {\n    console.log(\"Jar \", jar, \" collected \", cents, \" cents.\");\n}\n"
+  },
+  {
+    "id": "pigeon",
+    "task": "Label a racing pigeon. The three parameters of main, in order, are club (string), band (u16) and color (string). Print just one line with the club in parentheses, a single space, the color, a hyphen and the decimal band number. There are no spaces around the hyphen.",
+    "params": [
+      "string",
+      "u16",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Hill",
+          "81",
+          "blue"
+        ],
+        "(Hill) blue-81"
+      ],
+      [
+        [
+          "North End",
+          "65535",
+          "red"
+        ],
+        "(North End) red-65535"
+      ],
+      [
+        [
+          "GB",
+          "7",
+          "light green"
+        ],
+        "(GB) light green-7"
+      ],
+      [
+        [
+          "Roost",
+          "506",
+          "Gold"
+        ],
+        "(Roost) Gold-506"
+      ],
+      [
+        [
+          "Team K",
+          "10000",
+          "black"
+        ],
+        "(Team K) black-10000"
+      ]
+    ],
+    "source": "function main(club: string, band: u16, color: string): void {\n    console.log(\"(\", club, \") \", color, \"-\", band);\n}\n"
+  },
+  {
+    "id": "microfilm",
+    "task": "A microfilm reel needs a shelf tag. The parameters of main are serial (u32) followed by archive (string). Print exactly one line starting with a hash sign immediately followed by the decimal serial number without digit separators. End the line with one space and the archive name.",
+    "params": [
+      "u32",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "17",
+          "City Maps"
+        ],
+        "#17 City Maps"
+      ],
+      [
+        [
+          "80192",
+          "Local News"
+        ],
+        "#80192 Local News"
+      ],
+      [
+        [
+          "4294967295",
+          "Vault Z"
+        ],
+        "#4294967295 Vault Z"
+      ],
+      [
+        [
+          "1000050",
+          "Letters"
+        ],
+        "#1000050 Letters"
+      ],
+      [
+        [
+          "500",
+          "Town Hall"
+        ],
+        "#500 Town Hall"
+      ]
+    ],
+    "source": "function main(serial: u32, archive: string): void {\n    console.log(\"#\", serial, \" \", archive);\n}\n"
+  },
+  {
+    "id": "district",
+    "task": "For a street survey, main has two string parameters, district first and road second. Print only one line giving the district in uppercase, then a colon and a space, then the road exactly as supplied.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "slope",
+          "West Rd"
+        ],
+        "SLOPE: West Rd"
+      ],
+      [
+        [
+          "Old Town",
+          "Oak Lane"
+        ],
+        "OLD TOWN: Oak Lane"
+      ],
+      [
+        [
+          "N3",
+          "1st Ave"
+        ],
+        "N3: 1st Ave"
+      ],
+      [
+        [
+          "eaST",
+          "High St."
+        ],
+        "EAST: High St."
+      ],
+      [
+        [
+          "river-side",
+          "Main"
+        ],
+        "RIVER-SIDE: Main"
+      ]
+    ],
+    "source": "function main(district: string, road: string): void {\n    console.log([district.toUpperCase(), \": \", road].join(\"\"));\n}\n"
+  },
+  {
+    "id": "spool",
+    "task": "A thread spool has a shade and a fiber. Give main two parameters, fiber (string) then shade (string). Print a single line showing the original shade, one space, and the fiber in lowercase enclosed in parentheses.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "SILK",
+          "Ice Blue"
+        ],
+        "Ice Blue (silk)"
+      ],
+      [
+        [
+          "Cotton",
+          "RED"
+        ],
+        "RED (cotton)"
+      ],
+      [
+        [
+          "Poly MIX",
+          "No. 6"
+        ],
+        "No. 6 (poly mix)"
+      ],
+      [
+        [
+          "linen",
+          "Fern"
+        ],
+        "Fern (linen)"
+      ],
+      [
+        [
+          "NYLon-6",
+          "Ash"
+        ],
+        "Ash (nylon-6)"
+      ]
+    ],
+    "source": "function main(fiber: string, shade: string): void {\n    console.log([shade, \" (\", fiber.toLowerCase(), \")\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "repair",
+    "task": "Make a repair ticket. In order, main takes item and fault, both of type string. Remove leading and trailing spaces from the item only, keeping interior spaces. Print exactly one line with \"[FIX] \", the cleaned item, \" - \" and the original fault.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  lamp  ",
+          "no power"
+        ],
+        "[FIX] lamp - no power"
+      ],
+      [
+        [
+          "stool ",
+          "loose leg"
+        ],
+        "[FIX] stool - loose leg"
+      ],
+      [
+        [
+          " bike",
+          "flat tire"
+        ],
+        "[FIX] bike - flat tire"
+      ],
+      [
+        [
+          "  toy  car ",
+          "stuck"
+        ],
+        "[FIX] toy  car - stuck"
+      ],
+      [
+        [
+          "Radio",
+          "  hiss"
+        ],
+        "[FIX] Radio -   hiss"
+      ]
+    ],
+    "source": "function main(item: string, fault: string): void {\n    console.log([\"[FIX] \", item.trim(), \" - \", fault].join(\"\"));\n}\n"
+  },
+  {
+    "id": "apiary",
+    "task": "The beekeeper gives main two string parameters, yard and hive in that order. Print one line only starting with \"Bee yard: \", then the yard in uppercase, a forward slash and the hive in lowercase. Add no spaces around the slash.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "north",
+          "Amber"
+        ],
+        "Bee yard: NORTH/amber"
+      ],
+      [
+        [
+          "Orchard",
+          "HIVE 5"
+        ],
+        "Bee yard: ORCHARD/hive 5"
+      ],
+      [
+        [
+          "old mill",
+          "Red-A"
+        ],
+        "Bee yard: OLD MILL/red-a"
+      ],
+      [
+        [
+          "Lot B",
+          "Q7"
+        ],
+        "Bee yard: LOT B/q7"
+      ],
+      [
+        [
+          "GROVE",
+          "elm"
+        ],
+        "Bee yard: GROVE/elm"
+      ]
+    ],
+    "source": "function main(yard: string, hive: string): void {\n    console.log([\"Bee yard: \", yard.toUpperCase(), \"/\", hive.toLowerCase()].join(\"\"));\n}\n"
+  },
+  {
+    "id": "postcard",
+    "task": "Record a postcard's journey. The parameters of main are origin (string) and destination (string), in that order. Remove spaces from both ends of each place name while preserving all internal spaces. Print just one line with the cleaned origin, \" -> \" and the cleaned destination.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  Lima",
+          "Quito  "
+        ],
+        "Lima -> Quito"
+      ],
+      [
+        [
+          " York ",
+          " Bath "
+        ],
+        "York -> Bath"
+      ],
+      [
+        [
+          "New  Haven  ",
+          "  Boston"
+        ],
+        "New  Haven -> Boston"
+      ],
+      [
+        [
+          "Kyoto",
+          "Tokyo"
+        ],
+        "Kyoto -> Tokyo"
+      ],
+      [
+        [
+          "    Riga ",
+          "  Tallinn   "
+        ],
+        "Riga -> Tallinn"
+      ]
+    ],
+    "source": "function main(origin: string, destination: string): void {\n    console.log([origin.trim(), \" -> \", destination.trim()].join(\"\"));\n}\n"
+  },
+  {
+    "id": "jukebox",
+    "task": "For a jukebox display, main takes one string parameter named tune. Print exactly one line with \"Now playing: \", followed by the tune in uppercase and an exclamation mark with no space before it.",
+    "params": [
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "Lilac Rain"
+        ],
+        "Now playing: LILAC RAIN!"
+      ],
+      [
+        [
+          "go-go"
+        ],
+        "Now playing: GO-GO!"
+      ],
+      [
+        [
+          "Track 4"
+        ],
+        "Now playing: TRACK 4!"
+      ],
+      [
+        [
+          "BLUES"
+        ],
+        "Now playing: BLUES!"
+      ],
+      [
+        [
+          "Rock & Roll"
+        ],
+        "Now playing: ROCK & ROLL!"
+      ]
+    ],
+    "source": "function main(tune: string): void {\n    console.log([\"Now playing: \", tune.toUpperCase(), \"!\"].join(\"\"));\n}\n"
+  },
+  {
+    "id": "pickles",
+    "task": "For a pickle jar, main receives three string parameters named vegetable, spice and brine, in that order. Print a single line containing \"Pickled \", the vegetable in lowercase, \" in \", the original brine, \" with \" and the spice stripped of leading and trailing spaces. Keep spaces inside the spice name.",
+    "params": [
+      "string",
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "CARROTS",
+          " ginger ",
+          "Rice Vinegar"
+        ],
+        "Pickled carrots in Rice Vinegar with ginger"
+      ],
+      [
+        [
+          "Onions",
+          "  Dill",
+          "cider"
+        ],
+        "Pickled onions in cider with Dill"
+      ],
+      [
+        [
+          "Green Beans",
+          "chili  flakes ",
+          "salt water"
+        ],
+        "Pickled green beans in salt water with chili  flakes"
+      ],
+      [
+        [
+          "Beets",
+          "clove",
+          "BRINE B"
+        ],
+        "Pickled beets in BRINE B with clove"
+      ],
+      [
+        [
+          "RADish",
+          "  Fennel   ",
+          "lime juice"
+        ],
+        "Pickled radish in lime juice with Fennel"
+      ]
+    ],
+    "source": "function main(vegetable: string, spice: string, brine: string): void {\n    console.log([\"Pickled \", vegetable.toLowerCase(), \" in \", brine, \" with \", spice.trim()].join(\"\"));\n}\n"
+  },
+  {
+    "id": "chalkboard",
+    "task": "A cafe chalkboard credits the writer of a slogan. Give main two string parameters named slogan and writer in that order. Print exactly one line with the slogan stripped of spaces at both ends, followed by \" -- \" and the writer in uppercase. Preserve spaces within the slogan.",
+    "params": [
+      "string",
+      "string"
+    ],
+    "cases": [
+      [
+        [
+          "  Eat pie! ",
+          "Liv"
+        ],
+        "Eat pie! -- LIV"
+      ],
+      [
+        [
+          "Coffee first  ",
+          "Sam Lee"
+        ],
+        "Coffee first -- SAM LEE"
+      ],
+      [
+        [
+          "  Stay cozy",
+          "JJ"
+        ],
+        "Stay cozy -- JJ"
+      ],
+      [
+        [
+          "Fresh  rolls",
+          "Jo-Anne"
+        ],
+        "Fresh  rolls -- JO-ANNE"
+      ],
+      [
+        [
+          " Tea at 3   ",
+          "dee"
+        ],
+        "Tea at 3 -- DEE"
+      ]
+    ],
+    "source": "function main(slogan: string, writer: string): void {\n    console.log([slogan.trim(), \" -- \", writer.toUpperCase()].join(\"\"));\n}\n"
+  }
+]

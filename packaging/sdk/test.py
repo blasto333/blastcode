@@ -31,12 +31,12 @@ def verify_examples(examples, work, run, options):
     assert "invalid JSON list at item 2: expected a string" in bad.stderr
 
     # Check the translated helper, without invoking PHP or modifying the fixture.
-    for name, case in (("add", "add(2, 3) == 5"), ("typed", "due(101, 50) == 50")):
+    for name, case in (("add", "add(2, 3) === 5"), ("typed", "due(101, 50) === 50")):
         php = examples / "migration" / f"{name}.php"
         result = json.loads(run("import", "php", php, "--json"))
         assert result["ok"] and result["language"] == "php"
         program = work / f"{name}.blasto"
-        program.write_text(result["source"] + f"\ntest {case}\n")
+        program.write_text(result["source"] + f"\ntest({case});\n")
         tests = json.loads(run("test", program, "--json"))
         assert tests["ok"] and tests["tests"] == 1
 
@@ -90,7 +90,7 @@ def verify_isolation(sdk, work):
     request = isolated(*replay)
     assert request == {
         "schema": 1, "id": "total.body", "rev": sha256(original).hexdigest(),
-        "signature": "fn total(price: u32, quantity: u32) -> u32 !pure",
+        "signature": "function total(price: u32, quantity: u32): u32",
         "line": 3, "expression": "price + quantity",
         "failure": {"line": 6, "expr": "total(5, 3)", "got": "8", "want": "15"},
     }, request
@@ -129,7 +129,7 @@ def verify_isolation(sdk, work):
     assert isolated("fix", source, "--reply", bad, ok=False)["code"] == "regression"
     assert isolated(*replay, "--reply", bad, ok=False)["code"] == "regression"
     # A reply may replace only the calculation. It cannot add tests or print.
-    for edit in ("price * quantity } test total(1, 1) == 0", "print(price)"):
+    for edit in ("price * quantity; } test(total(1, 1) === 0);", "console.log(price)"):
         proposal["replace"] = edit
         bad.write_text(json.dumps(proposal))
         assert isolated(*replay, "--reply", bad, ok=False)["code"] == "expression"

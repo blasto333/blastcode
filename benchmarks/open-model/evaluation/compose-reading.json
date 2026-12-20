@@ -1,0 +1,156 @@
+[
+  {
+    "id": "theaterstub",
+    "group": "words",
+    "source": "function main(section: string): void {\n    console.log(section.substr(0, 3).toUpperCase());\n}\n",
+    "args": [
+      "balcony-16"
+    ],
+    "expected": "BAL"
+  },
+  {
+    "id": "pantryshelf",
+    "group": "words",
+    "source": "function main(food: string): void {\n    const name = food.trim();\n    console.log(name);\n    console.log(name.chars());\n}\n",
+    "args": [
+      "  Brown Rice  "
+    ],
+    "expected": "Brown Rice\n10"
+  },
+  {
+    "id": "cheer",
+    "group": "words",
+    "source": "function main(shout: string): void {\n    console.log(shout.toUpperCase().repeat(3));\n}\n",
+    "args": [
+      "Go!"
+    ],
+    "expected": "GO!GO!GO!"
+  },
+  {
+    "id": "phonememo",
+    "group": "words",
+    "source": "function main(note: string): void {\n    const message = note.toLowerCase();\n    console.log(message);\n    console.log(message.includes(\"max\"));\n}\n",
+    "args": [
+      "Call MAX after lunch"
+    ],
+    "expected": "call max after lunch\ntrue"
+  },
+  {
+    "id": "meter",
+    "group": "choices",
+    "source": "function main(minutes: u32, limit: u32): void {\n    console.log((minutes < limit ? \"Park here\" : \"Move car\"));\n}\n",
+    "args": [
+      "30",
+      "30"
+    ],
+    "expected": "Move car"
+  },
+  {
+    "id": "movienight",
+    "group": "choices",
+    "source": "function main(foreign: boolean, quiet: boolean): void {\n    if (foreign || quiet) {\n        console.log(\"Subtitles on\");\n    } else {\n        console.log(\"Subtitles off\");\n    }\n}\n",
+    "args": [
+      "false",
+      "true"
+    ],
+    "expected": "Subtitles on"
+  },
+  {
+    "id": "lockerkey",
+    "group": "choices",
+    "source": "function main(band: string, number: u32): void {\n    console.log(\"Locker \", number);\n    if (band === \"gold\") {\n        console.log(\"Main hall\");\n    } else {\n        console.log(\"Side hall\");\n    }\n}\n",
+    "args": [
+      "purple",
+      "19"
+    ],
+    "expected": "Locker 19\nSide hall"
+  },
+  {
+    "id": "picnic",
+    "group": "choices",
+    "source": "function main(friends: u32, seats: u32): void {\n    const tables = (friends > seats ? \"Two tables\" : \"One table\");\n    console.log(tables);\n}\n",
+    "args": [
+      "7",
+      "4"
+    ],
+    "expected": "Two tables"
+  },
+  {
+    "id": "coinjar",
+    "group": "helpers",
+    "source": "function cents(quarters: u32, dimes: u32): u32 {\n    return quarters * 25 + dimes * 10;\n}\n\nfunction main(quarters: u32, dimes: u32): void {\n    console.log(cents(quarters, dimes), \" cents\");\n}\n",
+    "args": [
+      "3",
+      "2"
+    ],
+    "expected": "95 cents"
+  },
+  {
+    "id": "cushions",
+    "group": "helpers",
+    "source": "function area(width: u32, height: u32): u32 {\n    return width * height;\n}\n\nfunction main(width: u32, height: u32): void {\n    const fabric = area(width, height);\n    console.log(\"Area \", fabric);\n}\n",
+    "args": [
+      "12",
+      "17"
+    ],
+    "expected": "Area 204"
+  },
+  {
+    "id": "refill",
+    "group": "helpers",
+    "source": "function drink(empty: boolean, juice: string): string {\n    return empty ? \"water\" : juice;\n}\n\nfunction main(empty: boolean, flavor: string): void {\n    console.log(drink(empty, flavor));\n}\n",
+    "args": [
+      "false",
+      "orange"
+    ],
+    "expected": "orange"
+  },
+  {
+    "id": "classphotos",
+    "group": "helpers",
+    "source": "function rows(students: u32): u32 {\n    return (students + 5) / 6;\n}\n\nfunction main(morning: u32, afternoon: u32): void {\n    console.log(\"Rows \", rows(morning));\n    console.log(\"Rows \", rows(afternoon));\n}\n",
+    "args": [
+      "15",
+      "22"
+    ],
+    "expected": "Rows 3\nRows 4"
+  },
+  {
+    "id": "cabletags",
+    "group": "loops",
+    "source": "function main(kind: string, start: u32): void {\n    const stop = start + 2;\n    for (let number = start; number < stop; number++) {\n        console.log(kind, \"-\", number);\n    }\n}\n",
+    "args": [
+      "USB",
+      "4"
+    ],
+    "expected": "USB-4\nUSB-5"
+  },
+  {
+    "id": "hike",
+    "group": "loops",
+    "source": "function main(distance: u32): void {\n    let remaining = distance;\n    while (remaining > 0) {\n        console.log(remaining, \" km left\");\n        remaining = remaining - 1;\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "2 km left\n1 km left"
+  },
+  {
+    "id": "mealprep",
+    "group": "loops",
+    "source": "function main(lunch: string, dinner: string): void {\n    for (const dish of [lunch, dinner]) {\n        console.log(\"Pack \", dish);\n    }\n}\n",
+    "args": [
+      "pasta",
+      "salad"
+    ],
+    "expected": "Pack pasta\nPack salad"
+  },
+  {
+    "id": "drumroll",
+    "group": "loops",
+    "source": "function main(beats: u32): void {\n    for (let beat = 1; beat <= beats; beat++) {\n        console.log(\"Beat \", beat);\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "Beat 1\nBeat 2"
+  }
+]

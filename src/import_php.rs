@@ -20,6 +20,7 @@ pub(crate) struct Signature {
 pub(crate) struct Context<'a> {
     pub source: &'a str,
     pub vars: HashMap<String, Ty>,
+    pub bindings: HashMap<String, String>,
     pub signatures: &'a HashMap<String, Signature>,
     pub calls: Vec<String>,
     pub terms: usize,
@@ -169,6 +170,7 @@ fn definition(
     let sig = &signatures[name];
     let mut ctx = Context {
         source,
+        bindings: HashMap::new(),
         vars: sig.params.iter().cloned().collect(),
         signatures,
         calls: Vec::new(),
@@ -187,7 +189,7 @@ fn definition(
         .collect::<Vec<_>>()
         .join("\n");
     Ok(Definition {
-        source: format!("fn {name}({params}) -> {} !pure {{\n{body}\n}}", sig.result),
+        source: format!("function {name}({params}): {} {{\n{body}\n}}", sig.result),
         calls: ctx.calls,
     })
 }
@@ -270,7 +272,7 @@ mod tests {
         let php = include_str!("../examples/migration/typed.php");
         assert_eq!(
             convert(php).unwrap(),
-            "fn due(cents: i64, pct: i64) -> i64 !pure {\n    ((cents * (100 - pct)) / (100))\n}\n\nfn main() {}\n"
+            "function due(cents: i64, pct: i64): i64 {\n    return ((cents * (100 - pct)) / (100));\n}\n\nfunction main(): void {}\n"
         );
     }
 
@@ -321,7 +323,7 @@ mod tests {
             "function x():int{return 1;} // ??><b>hello</b>",
             "function f():int{return 1;} function F():int{return 2;}",
             "function f():int{return g();} function g():int{return f();}",
-            "function f(int $bool):int{return $bool;}",
+            "function f(int $const):int{return $const;}",
             "function f(int $_GET):int{return $_GET;}",
             "function f(int $x,int $x):int{return $x;}",
             "function f(int $ x):int{return $x;}",

@@ -1,5 +1,7 @@
 # Will the same guide work on new programs?
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 A desk card should show a name, three dashes and the name again. The compiler helped Qwen trim the name. The program then ran, but it printed five dashes. Only a test caught the difference.
 
 **Give the model a short example and check the output.** On 32 new requests, each guide produced eight working programs on the first try. One pass of compiler suggestions brought that to 11–14 without asking the model again.

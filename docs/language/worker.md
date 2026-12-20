@@ -4,7 +4,7 @@
 
 The [cart demo](https://blasto.dev/#examples) also uses WebAssembly. It runs in your browser. The difference is where the calculation happens. Read [the guide](https://github.com/blasto333/blasto/blob/main/docs/CLOUDFLARE.md) to compare all three ways to use Blasto on the web.
 
-**Latest source after 0.4.0 only.** In the [ticket example](https://github.com/blasto333/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blasto333/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. Keep the two programs in separate files. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
+In the [ticket example](https://github.com/blasto333/blasto/tree/main/examples/browser), select five tickets. The browser calls `shop.seating(5)` to show **Two rows**. Click **Ask for a price** and the [Worker](https://github.com/blasto333/blasto/blob/main/examples/browser/server/quote.blasto) checks the count and calculates $20. First generate the page from [page.blasto](https://github.com/blasto333/blasto/blob/main/examples/browser/page.blasto) with `target/release/blasto run examples/browser/page.blasto -- false > examples/browser/public/index.html`. Keep the two programs in separate files. Build the browser helper with `--emit=browser --function seating` and the server’s `@GET` routes with `--emit=worker`. See **Call Blasto from JavaScript** in the [compiler guide](https://blasto.dev/docs/cli.md).
 
 Try your own “Hello, Blasto!” Worker locally without a Cloudflare account.
 
@@ -29,7 +29,7 @@ Press Ctrl+C to stop the server. The build creates a new folder. Choose a differ
 
 ## Check before building
 
-**Source preview after 0.4.0.** From a current checkout, check whether your file and local tools are ready. The greeting example should list `GET /` and `GET /price`.
+From a current checkout, check whether your file and local tools are ready. The greeting example should list `GET /` and `GET /price`.
 
 ```sh
 target/release/blasto doctor --target=cloudflare-workers examples/web.blasto
@@ -39,7 +39,7 @@ The check links a built-in greeting in a temporary folder, then type-checks your
 
 - Add `--json` for agents. Require exit status zero and `ok: true`. The `blasto.doctor.v1` result includes the target and the same routes as `routes.json`. On failure, read `code`, `message` and any source location.
 - If the target is missing, run `rustup target add wasm32-wasip1` and check again.
-- Use at least one `@GET` route on a `!pure` helper. Inputs can be `u8`, `u16` or `u32`. A result can be one of those types or `str`. Keep native packages such as libcurl in the host application. Blasto cannot import packages yet.
+- Use at least one `@GET` route on a value-returning helper. Inputs can be `u8`, `u16` or `u32`. A result can be one of those types or `string`. Keep native packages such as libcurl in the host application. Blasto cannot import packages yet.
 
 This check covers local build requirements. Test the compiled Worker separately for request handling and Cloudflare limits.
 

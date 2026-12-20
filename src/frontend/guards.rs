@@ -1,8 +1,8 @@
-//! Local bindings for the success and failure branches of a check.
+//! Branch-local bindings for a checked operation.
 use super::{conversion, ident_start, reserved, Parsed, Parser};
 
-// Matching the result of a JSON read evaluates it once and keeps each
-// binding local to its own arm. Other guards have no failure value.
+// Match the result of a JSON read once. The array and the failure reason
+// live in separate arms. Other checks carry no failure value.
 pub(super) enum Condition {
     Plain(String),
     Json { read: String, binding: String },
@@ -25,29 +25,34 @@ impl Condition {
 }
 
 impl Parser<'_> {
-    // Both forms of if bind a value only in the success arm. Keep every
-    // argument and subscript on the enclosing expression's depth budget.
+    // A successful read binds the item only inside the if block. Missing
+    // values do not become zero, false or empty strings.
     pub(super) fn condition(&mut self, depth: usize) -> Parsed<Condition> {
-        if !self.take("let") {
+        let mutable = self.take("let");
+        if !mutable && !self.take("const") {
             return self.expression(depth).map(Condition::Plain);
         }
-        let mut name = self.name()?;
-        let modifier = if name == "mut" && self.rest.starts_with(ident_start) {
-            name = self.name()?;
-            "mut "
+        let name = self.name()?;
+        let array = self.take(":");
+        let (read, json) = if array {
+            let item = self.ty(true)?;
+            self.expect("[")?;
+            self.expect("]")?;
+            self.expect("=")?;
+            self.guarded_list(item, depth)?
         } else {
-            ""
-        };
-        let (read, json) = if self.take(":") {
-            self.list_start(depth, true)?
-        } else {
-            if !modifier.is_empty() {
-                return self.error("leave out `mut` when reading one item or converting a number");
-            }
             self.expect("=")?;
             (self.guarded_value(depth)?, false)
         };
+        self.bindings.push(name);
         self.handles_failure = true;
+        let modifier = if mutable {
+            "mut "
+        } else if array {
+            "ref mut "
+        } else {
+            ""
+        };
         let binding = format!("{modifier}v_{name}");
         Ok(if json {
             Condition::Json { read, binding }
@@ -56,33 +61,33 @@ impl Parser<'_> {
         })
     }
 
-    pub(super) fn fallback(&mut self, condition: &Condition) -> Parsed<String> {
+    pub(super) fn else_header(&mut self, condition: &Condition) -> Parsed<String> {
         if !matches!(condition, Condition::Json { .. }) {
             if self.rest.starts_with('(') {
-                return self.error("use `else (too_big)` only after `if let` with `json.decode`");
+                return self.error("use `else (const tooBig)` only after a guarded JSON.parse");
             }
             return Ok("else".to_owned());
         }
         if !self.take("(") {
             return Ok("Err(_) =>".to_owned());
         }
+        self.expect("const")?;
         let name = self.name()?;
         self.expect(")")?;
         if !self.rest.starts_with('{') {
             return self.error("start the failure block with `{` after the name");
         }
+        self.bindings.push(name);
         Ok(format!("Err(v_{name}) =>"))
     }
 
     fn guarded_value(&mut self, depth: usize) -> Parsed<String> {
-        if self.at_word("text.split") {
-            return self.error("use `if let items: [str] = text.split(value, separator)`");
+        if self.at_word("JSON.parse") {
+            return self.error(
+                "give the array a type, as in `if (const items: string[] = JSON.parse(saved))`",
+            );
         }
-        if self.at_word("json.decode") {
-            return self
-                .error("give the list a type, as in `if let items: [str] = json.decode(saved)`");
-        }
-        const EXPECTED: &str = "try `if let item = items[i]` or `if let count = u8(value)`";
+        const EXPECTED: &str = "try `if (const item = items[i])` or `if (const count = u8(value))`";
         if !self.rest.starts_with(ident_start) {
             return self.error(EXPECTED);
         }
@@ -90,6 +95,14 @@ impl Parser<'_> {
         if let Some(ty) = conversion(head) {
             let converted = self.integer_conversion(ty, depth)?;
             return Ok(format!("{converted}.ok()"));
+        }
+        if !reserved(head) && self.take(".") {
+            self.expect("charAt")?;
+            self.expect("(")?;
+            let index = self.expression(depth)?;
+            self.expect(")")?;
+            self.needs_text = true;
+            return Ok(format!("blasto_char_at(&v_{head}, {index})"));
         }
         if reserved(head) || !self.take("[") {
             return self.error(EXPECTED);
@@ -109,13 +122,13 @@ mod tests {
     #[test]
     fn guards_preserve_helper_calls_and_source_locations() {
         let program = translate_docs(
-            r#"fn pick() -> u8 !pure {
-    let items = [1, 2];
-    if let item = items[position()] {
-        if let count = u8(amount(item)) { count } else { 0 }
-    } else { 0 }
+            r#"function pick(): u8 {
+    const items = [1, 2];
+    if (const item = items[position()]) {
+        if (const count = u8(amount(item))) { return count; } else { return 0; }
+    } else { return 0; }
 }
-fn main() { print(pick()) }"#,
+function main(): void { console.log(pick()); }"#,
         )
         .unwrap();
         assert!(program.handles_failure);
@@ -126,14 +139,15 @@ fn main() { print(pick()) }"#,
     }
 
     #[test]
-    fn json_guards_evaluate_once_and_bind_only_after_a_direct_json_read() {
+    fn only_json_guards_bind_a_reason_and_evaluate_the_read_once() {
         let program = translate_docs(
-            r#"fn size() -> bool !pure {
-    if let items: [str] = json.decode(load()) { false } else (large) { large }
+            r#"function size(): boolean {
+    if (const items: string[] = JSON.parse(load())) { return false; }
+    else (const large) { return large; }
 }
-fn main() {
-    if false {} else if let mut items: [str] = json.decode(backup()) {}
-    else (large) { print(large) }
+function main(): void {
+    if (false) {} else if (let items: string[] = JSON.parse(backup())) {}
+    else (const large) { console.log(large); }
 }"#,
         )
         .unwrap();
@@ -144,26 +158,36 @@ fn main() {
         assert_eq!(program.lines.len(), program.rust.lines().count());
         assert_eq!(program.rust.matches("f_load(").count(), 1);
         assert_eq!(program.rust.matches("f_backup(").count(), 1);
+        assert_eq!(program.rust.matches("blasto_try_decode::<").count(), 2);
 
         for condition in [
             "true",
-            "let x = items[0]",
-            "let n = u8(0)",
-            "try items.remove(0)",
-            r#"let parts: [str] = text.split(s, ",")"#,
-            r#"let xs: [str] = text.split(if let ys: [str] = json.decode(s) { s } else { s }, ",")"#,
-            "let xs: [str] = json.decode(s) {} else if false",
+            "const x = items[0]",
+            "const n = u8(0)",
+            "const c = s.charAt(0)",
+            "items.tryRemove(0)",
+            r#"const parts: string[] = s.split(",")"#,
+            r#"const xs: string[] = s.trim().split(",")"#,
+            "const xs: string[] = JSON.parse(s)) {} else if (false",
         ] {
             let source = format!(
-                "fn main(s: str) {{\nif {condition} {{}}\nelse (large) {{ print(large) }}\n}}"
+                "function main(s: string): void {{ const items: string[] = JSON.parse(s);\nif ({condition}) {{}}\nelse (const large) {{ console.log(large); }}\n}}"
             );
             let error = translate(&source).unwrap_err();
             assert_eq!(error.line, 3, "{condition}");
-            assert!(error.message.contains("json.decode"), "{condition}");
+            assert!(error.message.contains("JSON.parse"), "{condition}");
         }
-        for invalid in ["()", "(if)", "(a, b)", "(big: bool)", "(big) if true"] {
+        for invalid in [
+            "()",
+            "(big)",
+            "(let big)",
+            "(const if)",
+            "(const a, b)",
+            "(const big: boolean)",
+            "(const big) if (true)",
+        ] {
             let source = format!(
-                "fn main(s: str) {{ if let xs: [str] = json.decode(s) {{}} else {invalid} {{}} }}"
+                "function main(s: string): void {{ if (const xs: string[] = JSON.parse(s)) {{}} else {invalid} {{}} }}"
             );
             assert!(translate(&source).is_err(), "{invalid}");
         }
@@ -174,10 +198,12 @@ fn main() {
         for operation in ["items[VALUE]", "u8(VALUE)"] {
             let mut input = "0".to_owned();
             for _ in 0..70 {
-                let read = operation.replace("VALUE", &input);
-                input = format!("if let x = {read} {{ x }} else {{ 0 }}");
+                input = operation.replace("VALUE", &input);
             }
-            let error = translate(&format!("fn main() {{ print({input}) }}")).unwrap_err();
+            let error = translate(&format!(
+                "function main(): void {{ if (const x = {input}) {{}} else {{}} }}"
+            ))
+            .unwrap_err();
             assert!(error.message.contains("expression too complex"));
         }
     }

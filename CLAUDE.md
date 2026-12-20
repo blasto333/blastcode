@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+Use only TypeScript-style Blasto in `.blasto` files. Compile with the checked Rust frontend from this checkout. Keep [syntax tests](verification/syntax/) in sync and follow the [language rules](AGENTS.md#protect-existing-programs). Do not add a legacy parser, run generated JavaScript or mix benchmark examples into training.
+
 Use a separate branch and PR for every change. Never push directly to `main`. Follow the [merge checklist](AGENTS.md#use-a-pull-request-for-every-change). Before any authorized merge, ensure Codex reviewed the latest commit, address every comment, resolve all review threads, clear outstanding change requests and conflicts, and wait for all applicable checks to pass. Leave the PR open if anything remains unsettled. Never bypass protections.
 
 Follow [the parallel work rule](AGENTS.md#run-independent-work-in-parallel). Launch independent Cloud tasks and subagents when useful. If a task cannot start, give the owner a ready-to-paste prompt for each available piece of work and continue the rest. Report only confirmed starts.

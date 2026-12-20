@@ -1,12 +1,11 @@
 /// Only print a list we can read completely.
-fn main(@stdin saved: str) {
-    if let items: [str] = json.decode(saved) {
-        print(json.encode(items))
-    } else (too_big) {
-        if too_big {
+function main(@stdin saved: string): void {
+    if (const items: string[] = JSON.parse(saved)) {
+        console.log(JSON.stringify(items));
+    } else (const tooBig) {
+        if (tooBig) {
             fail("Try a smaller list.");
-        } else {
-            fail("Check your list.");
         }
+        fail("Check your list.");
     }
 }

@@ -10,64 +10,64 @@ const cli = resolve(process.argv[2])
 const cwd = mkdtempSync(join(tmpdir(), 'blasto reload-'))
 const native = join(cwd, process.platform === 'win32' ? 'cart.exe' : 'cart')
 const wasi = fileURLToPath(new URL('./wasi.mjs', import.meta.url))
-const source = `record Item { name: str, bought: bool }
+const source = `interface Item { name: string; bought: boolean; }
 
-fn buy(saved: str) -> str !pure {
-    let mut cart: [Item] = json.decode(saved);
-    if len(cart) > 1 {
-        let second = cart[1];
-        cart.set(1, Item(name: second.name, bought: true));
+function buy(saved: string): string {
+    let cart: Item[] = JSON.parse(saved);
+    if (cart.length > 1) {
+        const second = cart[1];
+        cart.set(1, { name: second.name, bought: true });
     }
-    json.encode(cart)
+    return JSON.stringify(cart);
 }
 
-fn quantities(saved: str) -> str !pure {
-    let mut counts: [u8] = json.decode(saved);
-    json.encode(counts)
+function quantities(saved: string): string {
+    let counts: u8[] = JSON.parse(saved);
+    return JSON.stringify(counts);
 }
 
-fn status(saved: str) -> str !pure {
-    if let counts: [u8] = json.decode(saved) {
-        json.encode(len(counts))
-    } else (too_big) {
-        if too_big { "-2" } else { "-1" }
+function status(saved: string): string {
+    if (const counts: u8[] = JSON.parse(saved)) {
+        return JSON.stringify(counts.length);
+    } else (const tooBig) {
+        return tooBig ? "-2" : "-1";
     }
 }
 
-fn reason(saved: str) -> str !pure {
-    let mut label = "ok";
-    if saved == "" {
+function reason(saved: string): string {
+    let label = "ok";
+    if (saved === "") {
         label = "blank";
-    } else if let mut cart: [Item] = json.decode(saved) {
-        cart.push(Item(name: "Milk", bought: false));
-    } else (over_limit) {
-        if over_limit { label = "large"; } else { label = "invalid"; }
+    } else if (let cart: Item[] = JSON.parse(saved)) {
+        cart.push({ name: "Milk", bought: false });
+    } else (const overLimit) {
+        label = overLimit ? "large" : "invalid";
     }
-    json.encode(label)
+    return JSON.stringify(label);
 }
 
-fn reload(saved: str, mode: str) -> str !pure {
-    if mode == "guard" {
-        if let counts: [u8] = json.decode(saved) { json.encode(counts) } else { "null" }
+function reload(saved: string, mode: string): string {
+    if (mode === "guard") {
+        if (const counts: u8[] = JSON.parse(saved)) { return JSON.stringify(counts); } else { return "null"; }
+    } else if (mode === "status") {
+        return status(saved);
+    } else if (mode === "reason") {
+        return reason(saved);
     } else {
-        if mode == "status" { status(saved) } else {
-            if mode == "reason" { reason(saved) } else {
-                if mode == "numbers" { quantities(saved) } else { buy(saved) }
-            }
-        }
+        return mode === "numbers" ? quantities(saved) : buy(saved);
     }
 }
 
-fn main(saved: str, mode: str) {
-    if mode == "append" {
-        if let mut cart: [Item] = json.decode(saved) {
-            cart.push(Item(name: "Milk", bought: false));
-            print(json.encode(cart))
+function main(saved: string, mode: string): void {
+    if (mode === "append") {
+        if (let cart: Item[] = JSON.parse(saved)) {
+            cart.push({ name: "Milk", bought: false });
+            console.log(JSON.stringify(cart));
         } else {
             fail("Check the list.");
         }
     } else {
-        print(reload(saved, mode))
+        console.log(reload(saved, mode));
     }
 }`
 
@@ -148,10 +148,13 @@ try {
   check('[{"name":"private-cart"}]', /^Check the list\.\r?\n$/, 'append')
   check('[]', [{ name: 'Milk', bought: false }], 'append')
 
-  // The first problem wins. A bad item at position 1,025 fails before
-  // insertion. A valid extra item reaches the list limit.
+  // A malformed item fails before insertion, even at position 1,025.
   check(tooMany, -2, 'status')
-  check(JSON.stringify([...Array(1024).fill(1), 256]), -1, 'status')
+  const badExtra = JSON.stringify([...Array(1024).fill(1), 256])
+  check(badExtra, /invalid JSON list at item 1025: number outside u8 range/, 'numbers')
+  check(badExtra, -1, 'status')
+  check(JSON.stringify([...Array(1024).fill(1), 'private-cart']), -1, 'status')
+  check(JSON.stringify([...Array(1025).fill(1), 'private-cart']), -2, 'status')
   check(JSON.stringify(Array(1024).fill(1)), 1024, 'status')
   for (const saved of ['[1,2,', '[1,"private-cart"]', '[256]', '[1 2]']) check(saved, -1, 'status')
   check('[]', 0, 'status')

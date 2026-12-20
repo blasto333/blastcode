@@ -39,7 +39,7 @@ fn lower(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> R
                 .vars
                 .get(&name)
                 .ok_or_else(|| error(node, "unknown local or parameter"))?;
-            (*ty, name)
+            (*ty, ctx.bindings.get(&name).cloned().unwrap_or(name))
         }
         "integer" => {
             if !raw.bytes().all(|c| c.is_ascii_digit()) || raw.len() > 1 && raw.starts_with('0') {
@@ -90,10 +90,7 @@ fn lower(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> R
             match (op, value.ty) {
                 ("-", Ty::Int) => (Ty::Int, format!("-{}", value.text)),
                 ("+", Ty::Int) => return Ok(value),
-                ("!", Ty::Bool) => (
-                    Ty::Bool,
-                    format!("(if {} {{ false }} else {{ true }})", value.text),
-                ),
+                ("!", Ty::Bool) => (Ty::Bool, format!("(!{})", value.text)),
                 _ => {
                     return Err(error(
                         node,
@@ -121,10 +118,7 @@ fn lower(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> R
                     "use a boolean condition and matching ternary branch types",
                 ));
             }
-            (
-                a.ty,
-                format!("(if {} {{ {} }} else {{ {} }})", test.text, a.text, b.text),
-            )
+            (a.ty, format!("({} ? {} : {})", test.text, a.text, b.text))
         }
         "binary_expression" => return binary(ctx, node, next, anchor),
         "function_call_expression" => return call(ctx, node, next, anchor),
@@ -168,13 +162,13 @@ fn binary(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> 
             })
         }
         "<" | ">" | "<=" | ">=" if a.ty == Ty::Int => format!("({x} {op} {y})"),
-        "===" => format!("({x} == {y})"),
-        "!==" => format!("({x} != {y})"),
-        "&&" if a.ty == Ty::Bool => format!("(if {x} {{ {y} }} else {{ false }})"),
-        "||" if a.ty == Ty::Bool => format!("(if {x} {{ true }} else {{ {y} }})"),
+        "===" => format!("({x} === {y})"),
+        "!==" => format!("({x} !== {y})"),
+        "&&" if a.ty == Ty::Bool => format!("({x} && {y})"),
+        "||" if a.ty == Ty::Bool => format!("({x} || {y})"),
         "." if a.ty == Ty::Str => {
             return Ok(Expr {
-                text: format!("text.join([{x}, {y}])"),
+                text: format!("[{x}, {y}].join(\"\")"),
                 ty: Ty::Str,
             })
         }
@@ -315,7 +309,7 @@ fn call(ctx: &mut Context<'_>, node: Node<'_>, depth: usize, anchor: bool) -> Re
             values.rotate_right(1);
         }
         Ok(Expr {
-            text: format!("{}({})", b.name, values.join(", ")),
+            text: b.call(&values),
             ty: b.result,
         })
     } else if let Some(sig) = signature {
@@ -347,6 +341,7 @@ mod tests {
         let mut ctx = Context {
             source: &source,
             vars: Default::default(),
+            bindings: Default::default(),
             signatures: &Default::default(),
             calls: Vec::new(),
             terms: 0,
@@ -358,7 +353,7 @@ mod tests {
     fn literal_comparisons_and_strings_keep_their_meaning() {
         assert_eq!(
             convert("40000 * 60000 === 2400000000").unwrap(),
-            "(i64(40000) * 60000 == 2400000000)"
+            "(i64(40000) * 60000 === 2400000000)"
         );
         assert_eq!(convert(r#""Cost $5""#).unwrap(), r#""Cost $5""#);
         assert_eq!(
@@ -371,11 +366,11 @@ mod tests {
     fn map_php_replacement_order_without_reordering_nested_calls() {
         assert_eq!(
             convert("str_replace('a', 'b', str_repeat('a', 3))").unwrap(),
-            r#"text.replace(text.repeat("a", 3), "a", "b")"#
+            r#""a".repeat(3).replaceAll("a", "b")"#
         );
         assert_eq!(
             convert("str_replace(trim(' a '), strtoupper('b'), 'abc')").unwrap(),
-            r#"text.replace("abc", text.trim(" a "), text.upper("b"))"#
+            r#""abc".replaceAll(" a ".trim(), "b".toUpperCase())"#
         );
         assert!(convert("str_replace(trim('a'), 'b', str_repeat('a', 2))")
             .unwrap_err()

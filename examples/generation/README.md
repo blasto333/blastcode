@@ -1,6 +1,6 @@
 # Fill in a missing calculation
 
-Two tickets at five dollars each cost ten dollars. [quote.blasto](quote.blasto) describes this with `test quote(2, 5) == 10`. The function leaves its calculation blank using `?body`.
+Two tickets at five dollars each cost ten dollars. [quote.blasto](quote.blasto) describes this with `test(quote(2, 5) === 10);`. The function leaves its calculation blank using `?body`.
 
 Use the source preview with Rust 1.88+, Cargo, a native linker and Node.js 22+. From the repository root, prepare the compiler and WebAssembly target.
 

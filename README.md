@@ -11,7 +11,13 @@
 
 ## Build fast apps. Spend less time fixing bugs.
 
-Blasto is a general-purpose programming language for building fast apps. When a test fails, you can ask AI for a fix. Blasto tries the fix on a copy and shows you exactly what changed. **You decide what ships.** Your app runs on its own, even offline.
+**Write Blasto using TypeScript-style syntax.** The Blasto compiler checks your code, translates it into safe Rust and uses Rust’s compiler to build a native app or WebAssembly. You can run the finished app without an AI account. No JavaScript engine is needed for native apps.
+
+When a test fails, ask AI for a fix. Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
+
+**Source preview** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
+
+The new compiler accepts only TypeScript-style `.blasto` files. Published 0.4.0 packages use the previous syntax and cannot run the examples in this checkout.
 
 <p align="center">
   <a href="https://blasto.dev/#film">
@@ -43,7 +49,7 @@ Blasto is a general-purpose programming language for building fast apps. When a 
 **An empty cart should always cost $0.** Rattle inspired us to put rules like this right next to the code. In the [Blasto source preview](docs/language/syntax.md#test-a-rule-across-several-prices) after 0.4.0, one line checks every whole-dollar price from $0 through $15. If any price fails, Blasto blocks the fix before it opens a draft PR.
 
 ```text
-test for price in 0..16 { total(price, 0) == 0 }
+test.each(0, 16, price => total(price, 0) === 0);
 ```
 
 [See the proof run on GitHub](https://github.com/blasto333/blasto/actions/workflows/rattle.yml). A $5 mug should still cost $5 after Blasto turns your code into Rust. We use Rattle to prove that the two versions of the cart calculation agree in a math model. We also run the [actual program](verification/rattle/) on Linux and WebAssembly. The compiler itself still needs a proof. Our long-term goal is a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).
@@ -51,6 +57,8 @@ test for price in 0..16 { total(price, 0) == 0 }
 [Try the cart](examples/empty-cart.blasto) · [How Blasto checks a fix](docs/language/fix.md#keep-a-rule-during-a-fix) · [How Rattle’s proofs work](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
 
 ## Get Blasto
+
+For this checkout, [build from source](#install-from-source). The downloads below are for the earlier 0.4.0 release. Use the [0.4.0 examples](https://github.com/blasto333/blasto/tree/v0.4.0/examples) with those packages.
 
 | Choose your setup | Where to start |
 | --- | --- |
@@ -63,19 +71,30 @@ Check the [build tools](#choose-your-development-tools) for your computer. Open 
 
 ## Run a single file
 
-After installing Blasto, save this program as `main.blasto`.
+Three tickets at $5 each cost $15. Save this as `main.blasto` in the repository root.
 
 ```blasto
-fn main() {
-    print("Hello, Blasto!")
+function total(price: u32, quantity: u32): u32 {
+    return price * quantity;
+}
+
+function main(price: u32, quantity: u32): void {
+    console.log(total(price, quantity));
 }
 ```
 
-Run `blasto main.blasto` in the same directory. You should see the greeting below.
+The two numbers after `--` become the arguments to `main`. Build the compiler once with [Rust and your system build tools](#choose-your-development-tools).
+
+```sh
+cargo build --locked --release
+target/release/blasto run main.blasto -- 5 3
+```
 
 ```output
-Hello, Blasto!
+15
 ```
+
+`u32` means a whole number from 0 through 4,294,967,295. Blasto checks the inputs and stops if the total is too large. Try changing `3` to `4` to see the total change to `20`.
 
 ## Install with Cargo
 
@@ -121,10 +140,11 @@ The [Docker image](https://hub.docker.com/r/blasto333/blasto) includes the compi
 docker run --rm --network none blasto333/blasto:latest doctor
 ```
 
-In a Linux or macOS shell, run the [hello program](#run-a-single-file) from the folder containing `main.blasto`. Docker gives the compiler read-only access to that folder.
+For the [ticket example](#run-a-single-file), build a local image from this checkout. The container can read your source folder but cannot write to it.
 
 ```sh
-docker run --rm --network none -v "$PWD:/work:ro" blasto333/blasto:latest main.blasto
+docker build -t blasto-local .
+docker run --rm --network none -v "$PWD:/work:ro" blasto-local run main.blasto -- 5 3
 ```
 
 ## Build a program with lists and functions
@@ -138,7 +158,7 @@ target/release/blasto examples/prices.blasto
 
 [Add up expenses from a file](examples/expenses.blasto) with one whole-dollar amount on each line. [Read a number from text](docs/language/syntax.md#read-a-number-from-text) to catch a typo before printing the total.
 
-In the latest source, [print seat numbers](examples/seat-numbers.blasto) with `for seat in 1..=3`. The `=` includes seat 3. [See both range forms](docs/language/syntax.md#include-the-last-number).
+[Print seat numbers](examples/seat-numbers.blasto) with `for (let seat = 1; seat <= 3; seat++)`. The [last seat](docs/language/syntax.md#include-the-last-number) is 3.
 
 Look up a function with `target/release/blasto doc --builtins`. Use `--json` for coding agents. [Library catalog](https://blasto.dev/docs/builtins.json) · [Syntax guide](docs/language/syntax.md) · [What stays stable](verification/syntax/)
 
@@ -155,15 +175,15 @@ The first command uses a [list and a loop](docs/language/syntax.md#add-up-a-list
 
 **What if two fixes pass the same tests?** Blasto can [find an example where they disagree](docs/EXPLORE.md#compare-two-answers). You choose the right answer and [save it as a test](docs/EXPLORE.md#keep-the-example-as-a-test) so the bug is easier to catch next time. These checks work without AI.
 
-Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for price in prices` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
+Want to see which menu items cost $5 or less? In the latest source, run `target/release/blasto examples/affordable.blasto`. The [menu example](examples/affordable.blasto) uses `for (const price of prices)` and an `if` block to count two items. You can also [count down with `while`](docs/language/syntax.md#repeat-while-a-condition-is-true).
 
-In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`. Try to [remove an item that’s already gone](docs/language/syntax.md#keep-the-list-after-a-failed-edit) with `if try`. Or [add bread to a saved list](examples/reload.blasto) with `json.decode`. The [pantry guide](docs/language/cli.md#read-a-grocery-list-from-a-file) uses a real file and shows how to [find a bad item](docs/language/cli.md#find-the-bad-item).
+In the latest checkout, run `target/release/blasto examples/groceries.blasto`. The [shopping list](docs/language/syntax.md#grow-a-shopping-list) starts empty. Add milk twice, check off the second carton and remove the first. The remaining carton is checked, so Blasto prints `true`. Try to [remove an item that’s already gone](docs/language/syntax.md#keep-the-list-after-a-failed-edit). Or [add bread to a saved list](examples/reload.blasto) with `JSON.parse`. The [pantry guide](docs/language/cli.md#read-a-grocery-list-from-a-file) uses a real file and shows how to [find a bad item](docs/language/cli.md#find-the-bad-item).
 
 See how Blasto [tells an empty list from a damaged one](examples/first-item.blasto). If the list is too big, [ask for a shorter one](docs/language/syntax.md#check-the-list-size). Or [serve a two-item menu](docs/language/web.md#find-a-menu-item) that gives a friendly reply when someone asks for the third item.
 
 [Build a shopping list](examples/shopping/) that works offline. Add tea, check off the milk, close the page and reopen it. Blasto makes each item in your browser. JavaScript saves the list on your device. This example needs the latest source after 0.4.0.
 
-The [lunch menu](examples/products.blasto) keeps each item’s name and price together in a record. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.
+The [lunch menu](examples/products.blasto) keeps each item’s name and price together in an object with a typed interface. Run `target/release/blasto examples/products.blasto` in the latest checkout. Tea costs $4 and soup costs $5, so the total is `9`. You can also [pass the whole product to a function](examples/tea.blasto) that reads its price.
 
 ## Keep two totals separate
 
@@ -203,12 +223,12 @@ const rows = shop.seating(5); // "Two rows"
 
 ## Build and inspect
 
-Use the same `main.blasto` with any installed compiler. Check for errors, build an optimized executable, or inspect the generated assembly.
+Use the same `main.blasto` with the source build. Check for errors, build an optimized executable, or inspect the generated assembly.
 
 ```sh
-blasto check main.blasto
-blasto build main.blasto --release
-blasto build main.blasto --release --emit=asm -o main.s
+target/release/blasto check main.blasto
+target/release/blasto build main.blasto --release
+target/release/blasto build main.blasto --release --emit=asm -o main.s
 ```
 
 The Blasto compiler generates Rust and uses the Rust toolchain to build your program. Blasto prints the executable’s location. You can run that file on a compatible computer without installing Blasto or Rust. See the [command guide](docs/language/cli.md) for WebAssembly builds and other options. On x86-64 Linux, [turn the cart’s assembly back into a running program](docs/language/cli.md#run-the-cart-from-assembly) with the latest source checkout.
@@ -236,7 +256,7 @@ The [guest list example](examples/gate.blasto) takes a name, the number of free 
 target/release/blasto run examples/gate.blasto -- Alex 4 3
 ```
 
-This prints `Alex`. Change the group size from `3` to `5` and it prints `Waitlist`. The program uses `if` and `else` to choose an answer. A comparison such as `group <= seats` returns a `bool`, either `true` or `false`.
+This prints `Alex`. Change the group size from `3` to `5` and it prints `Waitlist`. The program uses `if` and `else` to choose an answer. A comparison such as `group <= seats` returns a `boolean`, either `true` or `false`.
 
 You can also [translate a small PHP function](docs/language/migration.md) that works with whole numbers. This command reads the PHP file without running it or asking AI.
 
@@ -250,7 +270,7 @@ The [development importer](docs/language/migration.md#choose-a-function-in-the-d
 
 ## From a crash to a draft PR
 
-Imagine your app crashes when staff arrive before the first guest. With **Blasto 0.4.0**, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
+Imagine your app crashes when staff arrive before the first guest. With the source build, you can [connect your model and GitHub](docs/language/connect.md). If a test repeats a simple math crash, Blasto can try a fix, check it against your extra tests and open a draft for you to review.
 
 Use `--pr` to confirm before sharing a fix. Choose `--auto-pr OWNER/REPO` to allow one attempt for that version of your code. Both modes leave your local file alone. The model request comes before the GitHub confirmation. You control merging and deployment.
 
@@ -260,7 +280,7 @@ You can also [reproduce the missing seat from a browser test](examples/browser-r
 
 The [ticket example](examples/tickets.blasto) checks two groups. Both include staff. What happens when two guests arrive without any staff?
 
-**Use Blasto 0.4.0 or later.** If you installed it, run these examples from the repository with `blasto` in place of `target/release/blasto`. The second command needs Node.js 22+.
+Use the source build for both commands. The second command needs Node.js 22+.
 
 ```sh
 target/release/blasto test examples/tickets.blasto --coverage
@@ -271,7 +291,7 @@ The first command shows that the tests called `seats`. They still missed the gro
 
 ## Test and replay a saved repair
 
-**Local experiment in 0.4.0.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
+**Local experiment.** [Try a fix on a local web server](docs/language/web.md#try-a-fix-on-your-computer). Count seats for three guests and one staff member. Approve the change in your terminal, try it on one request in twenty, then keep it for this session or roll it back. This experiment never deploys a service.
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) adds `5 + 3` and returns $8. A test catches the mistake.
 
@@ -333,11 +353,11 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 **Looking for one function?** In the source preview after 0.4.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
 
-**Working with a small model?** Start with [four examples](https://blasto.dev/llms-examples.txt) or the [short writing guide](https://blasto.dev/llms-short.txt). Try `target/release/blasto doc --agent=examples` for the four examples offline in the development build. If an agent writes `name.strip()`, you can [save a checked copy](https://blasto.dev/docs/#save-a-suggested-fix) that uses `text.trim(name)`. Use `target/release/blasto doc --agent` for the short guide. For a program that cleans up text or a question about what code prints, [choose a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). For common syntax mistakes, [preview a compiler suggestion](https://blasto.dev/docs/#preview-a-compiler-suggestion) without another AI request. [Prepare a reading question offline](https://blasto.dev/docs/#ask-what-a-program-prints) or [see what worked on two sets of tasks](benchmarks/open-model/REPEAT.md). On the second set, compiler suggestions helped a small model go from 8 to 14 working programs out of 32 with the public guide.
+**Working with a small model?** Use `target/release/blasto doc --agent=examples` for [four examples](src/agent/cards.txt) or `target/release/blasto doc --agent` for the [short guide](src/agent/short.txt). Use `doc --builtins --json` for exact calls. The [reading guide](src/agent/reading.txt) shows how to follow a program by hand. These guides work offline.
 
-[Compare six local models](benchmarks/open-model/compact/) or [run a benchmark in GitHub Actions](benchmarks/open-model/compact/ACTIONS.md). You can measure reading, writing, response time and token use. GPT, Claude and Gemini require the owner's permission for paid requests.
+[Compare six local models with TypeScript](benchmarks/open-model/typescript/) or [run a benchmark in GitHub Actions](benchmarks/open-model/compact/ACTIONS.md). We count a program that compiles separately from one that gives the right answers. We only check TypeScript statically. Hosted requests require the owner’s approval and can cost money.
 
-In the latest source build, `print("Stop ", 7)` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number). When asking a model for this program, [include the space inside the quotes](benchmarks/open-model/SPACING.md).
+``console.log(`Stop ${7}`);`` writes `Stop 7` on one line. [Try printing a label and a number](docs/language/syntax.md#print-a-label-and-a-number).
 
 Start with the [quick start](docs/language/), [syntax guide](docs/language/syntax.md) and [command guide](docs/language/cli.md). Coding assistants can use the [chapter index](https://blasto.dev/llms.txt) or the [complete guide](https://blasto.dev/llms-full.txt).
 

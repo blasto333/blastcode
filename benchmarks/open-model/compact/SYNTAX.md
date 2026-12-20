@@ -1,5 +1,7 @@
 # Repeat the 16 syntax experiments
 
+> Historical study using earlier syntax. See the [current language comparison](../typescript/) and [current examples](../evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 Can a different model use the same spelling more reliably? Start with the
 [original assignments](https://github.com/blasto333/blasto/blob/56cfc71e8ceee6073866d686245b7d7a865c6d12/benchmarks/syntax-lab/README.md#session-prompts)
 from [#95](https://github.com/blasto333/blasto/pull/95). Each Syntax link below

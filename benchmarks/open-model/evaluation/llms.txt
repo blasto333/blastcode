@@ -1,0 +1,76 @@
+# Blasto
+
+> Write TypeScript-style Blasto in .blasto files. Blasto checks your code and produces safe Rust for native apps and WebAssembly. It never runs your program as JavaScript.
+
+## Writing Blasto in one file
+
+Use TypeScript-style syntax in a `.blasto` file. Finish the whole program. Give `main` the requested input names and types, in order. Blasto reads them from the command line. No imports or argument parsing are needed.
+
+With inputs `Sam 2`, print two lines.
+
+```blasto
+function next(n: u32): u32 {
+    return n + 1;
+}
+
+test(next(5) === 6);
+
+function main(name: string, number: u32): void {
+    console.log(name);
+    console.log(next(number));
+}
+```
+
+```output
+Sam
+3
+```
+
+- With no arguments, use `function main(): void { console.log("Ready"); }`. Each `console.log` adds a newline. To print a label and value together, write `console.log("Stop ", number);`.
+- Use `const price = 3;` or `const price: u32 = 3;`. Use `let` for counters. Integer math is checked and division drops the fractional part. Use `u32` for counts and `i64` for signed numbers. Use `boolean` for true or false and `string` for text.
+- For a choice, write `a < b ? "Low" : "High"`. Compare with `===` or `!==`. Use `if (ready) { return 1; }` for an early return.
+- Use `const names = ["Sam", "Jo"];` and `for (const name of names) { console.log(name); }`. To get positions, use `for (let i = 0; i < names.length; i++) { console.log(i); }`.
+- Handle a missing item with `if (const name = names[i]) { console.log(name); } else { console.log("None"); }`. Direct access stops on a missing item.
+- Declare `interface Book { title: string; pages: u32; }` before `const book: Book = { title: "Sky", pages: 8 };`. Read `book.title`.
+- Call `name.trim()`, `name.toUpperCase()`, `name.includes("Sam")` and `JSON.stringify(values)`. Check a conversion with `if (const n = u32(text.trim())) { console.log(n); } else { console.log("Invalid"); }`.
+- Use `blasto check main.blasto --json` to check the program and `blasto test main.blasto` to check the answers.
+
+Use this checkout’s compiler. Released 0.4.0 packages use earlier syntax. Run `cargo build --release --locked` and use `target/release/blasto`. The first build downloads pinned dependencies and needs C build tools.
+
+Look up code with `blasto map --find NAME --json`. Without the CLI, open blasto-map.json and verify the source. For a rule across inputs, see examples/empty-cart.blasto and test.each. Choose expected answers yourself. Keep --hidden-tests private.
+
+Use html.template for dynamic HTML, as in examples/shops.blasto. Use `JSON.parse(saved)` for typed lists. JSON list errors count items from 1. See examples/first-item.blasto for a guarded read and examples/pantry.blasto for @stdin.
+
+Use suggest-tests to ask for inputs. Keep AI repairs to one calculation. Check code and tests before accepting changes. Use saved replies offline. Only use --configured or --remote with permission to share selected code and incur charges.
+
+## Language reference
+
+- [Quick start](https://blasto.dev/docs/quickstart.md): Write, check and run one file. Choose a compiler version.
+- [Blasto syntax](https://blasto.dev/docs/syntax.md): Functions, arrays, interfaces, loops, JSON, HTML templates, grammar and limits.
+- [Compiler commands](https://blasto.dev/docs/cli.md): Helper coverage, diagnostics, release builds, assembly and WebAssembly. Use tests/assembly.py to check reassembled x86-64 programs on Linux. Call a Blasto function from JavaScript with --emit=browser --function name.
+- [Fix a compiler error](https://blasto.dev/docs/error-help.md): Read optional hint and docs fields for common errors. Try check --json --suggest for edits checked on a copy.
+- [Generate function docs](https://blasto.dev/docs/documentation.md): Generate docs from /// comments. Use blasto map --find NAME --json across files or read blasto-map.json from blasto map --save. Find callers, routes and tests with doc --affected or export an API with doc --openapi.
+- [Test the examples in your documentation](https://blasto.dev/docs/example-tests.md): Run literal examples from comments with test --doc.
+- [Find a small example to review](https://blasto.dev/docs/explore.md): Compare two solutions with explore --against. Ask for the right answer before using --expect and --save-as. Run the saved case with test --extra-tests.
+- [Review a proposed change](https://blasto.dev/docs/change-review.md): Compare two files with diff --only-body.
+- [Offline SDK for Linux x64](https://blasto.dev/docs/sdk.md): Build offline on Linux x64. Use replay --isolate before and after an optional local model call with propose. Source preview only.
+- [Local HTTP routes](https://blasto.dev/docs/web.md): Build a native HTTP server with typed GET routes and try --live-hotfix on Linux. Use --emit=cgi for compatible shared hosts.
+- [Say hello with a local Worker](https://blasto.dev/docs/worker.md): Try the live Blasto greeting on Cloudflare. Build a Worker with --emit=worker and run it locally. Check routes with doctor --target=cloudflare-workers.
+- [Fix a shopping cart with AI](https://blasto.dev/docs/fix.md): Use OpenAI, Anthropic, Gemini, a local model or a saved reply. Keep extra tests out of the request. Run examples on GitHub.
+- [Connect AI and open a draft PR](https://blasto.dev/docs/connect.md): Save a model choice and open a verified draft PR.
+- [Tests and offline repair](https://blasto.dev/docs/repair.md): Write tests and check a saved suggestion offline. Run python3 benchmarks/repairs.py --quick in the latest checkout to catch five shortcuts without a model.
+- [Fill a missing expression](https://blasto.dev/docs/generation.md): Fill a missing expression with a saved reply or a model.
+- [Import PHP functions](https://blasto.dev/docs/migration.md): Translate one PHP calculation. In the development checkout, select functions with their helpers, compare a repair in Chromium and keep a working cart open while you edit.
+
+## Optional
+
+- [Writing guide](https://blasto.dev/llms-short.txt) for short programs. Use `blasto doc --agent` offline in the latest source.
+- [Four examples](https://blasto.dev/llms-examples.txt) for a label, two lines, a decision or a helper. Use `blasto doc --agent=examples` offline in the latest source.
+- [Text programs](https://blasto.dev/llms-text.txt) with six examples, including [a label and a number](https://blasto.dev/docs/#print-a-label-and-a-number). Use `blasto doc --agent=text` in the latest source.
+- [Reading guide](https://blasto.dev/llms-read.txt) for predicting output from a program and named inputs. Use `blasto doc --agent=read` or [prepare a local question](https://blasto.dev/docs/#ask-what-a-program-prints) with `doc --read-prompt file.blasto --json -- args`. Review the full source and inputs before sharing.
+- [Complete reference](https://blasto.dev/llms-full.txt): All chapters in one request.
+- [Core syntax v2](https://blasto.dev/docs/syntax-v2.json) lists checked examples. The [EBNF grammar](https://blasto.dev/docs/blasto.ebnf) includes source previews.
+- [Built-in functions](https://blasto.dev/docs/builtins.json) from `blasto doc --builtins --json` in the latest source. Check signatures before calling Rust-backed functions.
+- [Example function index](https://blasto.dev/docs/tickets.json): Compiler-generated signatures and descriptions.
+- [Example routes](https://blasto.dev/docs/routes.json): Paths, input bounds and JSON response fields.
+- [Repository](https://github.com/blasto333/blasto): Source, examples and installation instructions.

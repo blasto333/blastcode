@@ -18,13 +18,14 @@ fn reading_value(ty: &str, value: &str) -> Option<String> {
     macro_rules! scalar {
         ($($t:ty),*) => {
             match ty {
-                "str" => Some(quoted(value)),
+                "string" => Some(quoted(value)),
+                "boolean" => value.parse::<bool>().ok().map(|n| n.to_string()),
                 $(stringify!($t) => value.parse::<$t>().ok().map(|n| n.to_string()),)*
                 _ => None,
             }
         };
     }
-    scalar!(bool, u8, u16, u32, u64, i8, i16, i32, i64)
+    scalar!(u8, u16, u32, u64, i8, i16, i32, i64)
 }
 
 pub fn read_prompt(code: &Translation, source: &str, args: &[String]) -> Result<(), Failure> {
@@ -320,10 +321,10 @@ fn markdown(code: &Translation) -> String {
             .iter()
             .map(|(name, ty)| format!("{name}: {ty}"))
             .collect::<Vec<_>>()
-            .join(", ");
+            .join("; ");
         writeln!(
             out,
-            "\n## Record `{0}`\n\n`record {0} {{ {fields} }}`\n\nLine {1}",
+            "\n## Interface `{0}`\n\n`interface {0} {{ {fields}; }}`\n\nLine {1}",
             record.name, record.line
         )
         .unwrap();
@@ -364,19 +365,19 @@ mod tests {
         let source = concat!(
             "  /// Echo \"π\".\r\n",
             "  /// Second line.\r\n",
-            "  fn echo( // private\r\n",
-            "   text:str,n:u8) -> str !pure { text } /// trailing\r\n",
-            "fn main() { print(\"implementation\") }\r\n",
-            "fn count()->u8 { 123 }",
+            "  function echo( // private\r\n",
+            "   text:string,n:u8): string { return text; } /// trailing\r\n",
+            "function main(): void { console.log(\"implementation\"); }\r\n",
+            "function count():u8 { return 123; }",
         );
         let docs = translate_docs(source).unwrap();
         assert_eq!(
             as_json(&docs),
             concat!(
                 r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
-                r#"{"name":"echo","signature":"fn echo(text: str, n: u8) -> str !pure","line":3,"description":"Echo \"π\".\nSecond line.","pure":true},"#,
-                r#"{"name":"main","signature":"fn main()","line":5,"description":"","pure":false},"#,
-                r#"{"name":"count","signature":"fn count() -> u8","line":6,"description":"","pure":false}]}"#,
+                r#"{"name":"echo","signature":"function echo(text: string, n: u8): string","line":3,"description":"Echo \"π\".\nSecond line.","pure":true},"#,
+                r#"{"name":"main","signature":"function main(): void","line":5,"description":"","pure":false},"#,
+                r#"{"name":"count","signature":"function count(): u8","line":6,"description":"","pure":true}]}"#,
             )
         );
     }
@@ -384,26 +385,26 @@ mod tests {
     #[test]
     fn records_show_fields_in_order_without_constructor_values() {
         let docs = translate_docs(concat!(
-            "record Product { name: str, price: u32 }\n",
-            "record Gate { open: bool }\n",
-            "fn main() { let tea = Product(name: \"private\", price: 4); print(tea.price) }\n",
+            "interface Product { name: string; price: u32; }\n",
+            "interface Gate { open: boolean; }\n",
+            "function main(): void { const tea: Product = {name: \"private\", price: 4}; console.log(tea.price); }\n",
         ))
         .unwrap();
         assert_eq!(
             as_json(&docs),
             concat!(
                 r#"{"ok":true,"schema":"blasto.doc.v1","functions":["#,
-                r#"{"name":"main","signature":"fn main()","line":3,"description":"","pure":false}],"records":["#,
-                r#"{"name":"Product","line":1,"fields":[{"name":"name","type":"str"},{"name":"price","type":"u32"}]},"#,
-                r#"{"name":"Gate","line":2,"fields":[{"name":"open","type":"bool"}]}]}"#,
+                r#"{"name":"main","signature":"function main(): void","line":3,"description":"","pure":false}],"records":["#,
+                r#"{"name":"Product","line":1,"fields":[{"name":"name","type":"string"},{"name":"price","type":"u32"}]},"#,
+                r#"{"name":"Gate","line":2,"fields":[{"name":"open","type":"boolean"}]}]}"#,
             )
         );
         assert_eq!(
             markdown(&docs),
             concat!(
-                "# Blasto API\n\n## Record `Product`\n\n`record Product { name: str, price: u32 }`\n\nLine 1\n",
-                "\n## Record `Gate`\n\n`record Gate { open: bool }`\n\nLine 2\n",
-                "\n## `main`\n\n`fn main()`\n\nLine 3\n",
+                "# Blasto API\n\n## Interface `Product`\n\n`interface Product { name: string; price: u32; }`\n\nLine 1\n",
+                "\n## Interface `Gate`\n\n`interface Gate { open: boolean; }`\n\nLine 2\n",
+                "\n## `main`\n\n`function main(): void`\n\nLine 3\n",
             )
         );
     }
@@ -411,11 +412,11 @@ mod tests {
     #[test]
     fn comments_cannot_cross_intervening_lines_or_declarations() {
         let docs = translate_docs(concat!(
-            "/// old\n\nfn a()->u8 { 0 }\n",
-            "/// old\n// ordinary\nfn b()->u8 { 0 }\n",
-            "/// old\ntest a() == b()\nfn c()->u8 { 0 }\n",
-            "/// old\n//// divider\nfn d()->u8 { 0 }\n",
-            "/// current\nfn main() {} fn last()->u8 { 0 }\n",
+            "/// old\n\nfunction a():u8 { return 0; }\n",
+            "/// old\n// ordinary\nfunction b():u8 { return 0; }\n",
+            "/// old\ntest(a() === b());\nfunction c():u8 { return 0; }\n",
+            "/// old\n//// divider\nfunction d():u8 { return 0; }\n",
+            "/// current\nfunction main(): void {} function last():u8 { return 0; }\n",
         ))
         .unwrap();
         let comments: Vec<_> = docs
@@ -430,11 +431,11 @@ mod tests {
     fn markdown_keeps_comment_text_literal() {
         let docs = translate_docs(concat!(
             "/// ```\n/// # example\n/// <b>text</b>\n/// [link](path)\n",
-            "/// control\r# heading\nfn main() {}",
+            "/// control\r# heading\nfunction main(): void {}",
         ))
         .unwrap();
         let expected = concat!(
-            "# Blasto API\n\n## `main`\n\n`fn main()`\n\nLine 6\n\n",
+            "# Blasto API\n\n## `main`\n\n`function main(): void`\n\nLine 6\n\n",
             "    ```\n    # example\n    <b>text</b>\n    [link](path)\n    control\\r# heading\n",
         );
         assert_eq!(markdown(&docs), expected);

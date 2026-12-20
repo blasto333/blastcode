@@ -120,14 +120,14 @@ def main():
         repair = json.loads(request.read_bytes())
         saved = {"id": repair["id"], "rev": repair["rev"], "replace": "guests + staff"}
         assert saved == json.loads(BRIDGE.with_name("reply.json").read_bytes())
-        for invalid in [{"rev": "0" * 64}, {"replace": "4"}, {"replace": "4; print(4)"}]:
+        for invalid in [{"rev": "0" * 64}, {"replace": "4"}, {"replace": "4; console.log(4)"}]:
             reply.write_text(json.dumps({**saved, **invalid}))
             invoke(candidate, "--reply", reply)
             assert not candidate.exists()
         reply.write_text(json.dumps(saved))
         invoke(candidate, "--reply", reply, accept=True)
         invoke(candidate, "--reply", reply)  # A rerun cannot overwrite an existing file.
-        assert candidate.read_bytes() == SOURCE.replace(b"    guests\n", b"    guests + staff\n")
+        assert candidate.read_bytes() == SOURCE.replace(b"    return guests;\n", b"    return guests + staff;\n")
         if args.browser:
             browser_result(cli, candidate, False)
         print("Strict reports, reproduction, revision checks and independent candidate passed.")

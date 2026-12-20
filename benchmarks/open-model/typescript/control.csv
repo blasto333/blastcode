@@ -1,0 +1,13 @@
+model,arm,skill,attempts,truncated,candidates,exact,checked,types,names,contract,compiled,behavior,complete,disagreed,prompt_tokens,completion_tokens,median_request_ms,batch_seconds
+llama1,blasto,repair,6,0,4,,3,3,3,3,3,0,0,0,822,170,4274,26.214
+llama1,typescript,repair,6,0,4,,4,4,4,4,,,,,804,177,3615,21.529
+llama3,blasto,repair,6,0,5,,5,5,5,5,5,3,3,0,822,173,7019,48.187
+llama3,typescript,repair,6,0,3,,3,3,3,3,,,,,804,165,6294,44.202
+qwen05,blasto,repair,6,0,2,,2,2,2,2,2,2,2,0,706,141,1605,9.804
+qwen05,typescript,repair,6,0,2,,2,2,2,2,,,,,676,110,1408,8.752
+qwen15,blasto,repair,6,0,3,,3,3,3,3,3,3,3,0,706,103,2624,18.285
+qwen15,typescript,repair,6,0,2,,2,2,2,2,,,,,676,55,1929,16.203
+smol036,blasto,repair,6,0,0,,0,0,0,0,0,0,0,0,811,171,3261,21.177
+smol036,typescript,repair,6,0,0,,0,0,0,0,,,,,781,159,3249,20.473
+smol17,blasto,repair,6,0,0,,0,0,0,0,0,0,0,0,811,171,4308,27.409
+smol17,typescript,repair,6,0,0,,0,0,0,0,,,,,781,130,3634,23.225

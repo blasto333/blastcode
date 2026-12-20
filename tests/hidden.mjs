@@ -29,7 +29,7 @@ async function exercise(command, name, file, replyFile) {
   const source = example(file)
   const saved = JSON.parse(example(replyFile))
   const call = q => command === 'fix' ? `total(${price}, ${q})` : `quote(${q}, ${price})`
-  const suite = [4, 7].map(q => `test ${call(q)} == ${price * q}\n`).join('')
+  const suite = [4, 7].map(q => `test(${call(q)} === ${price * q});\n`).join('')
 
   async function run({ text = source, cases = suite, replace = saved.replace, model = false,
     apply = false, change = false, clean = false, failure, calls = model ? 1 : 0 } = {}) {
@@ -90,13 +90,13 @@ async function exercise(command, name, file, replyFile) {
   await run({ apply, cases: suite.padEnd(16 * 1024) })
   await run({ model: true })
   // An entire private rule stays local, including its first failing input.
-  const range = 'test for q in 4..6 { ' + call('q') + ' == 0 }'
+  const range = 'test.each(4, 6, q => ' + call('q') + ' === 0);'
   await run({ model: true, cases: range, apply, failure: 'hidden_regression' })
-  await run({ model: true, cases: range.replace('4..6', '0..257'), calls: 0, failure: 'hidden_tests' })
+  await run({ model: true, cases: range.replace('4, 6', '0, 257'), calls: 0, failure: 'hidden_tests' })
   if (apply) {
-    const text = source + '\ntest for p in 0..255 { total(p, 0) == 0 }\n'
+    const text = source + '\ntest.each(0, 255, p => total(p, 0) === 0);\n'
     await run({ text, cases: range, model: true, calls: 0, failure: 'hidden_tests' })
-    await run({ cases: 'test for p in 0..2 { total(p, 0) == 0 }' })
+    await run({ cases: 'test.each(0, 2, p => total(p, 0) === 0);' })
   }
   await run({ apply, replace: overfit, failure: 'hidden_regression' })
   await run({ apply, model: true, replace: overfit, failure: 'hidden_regression' })
@@ -104,12 +104,12 @@ async function exercise(command, name, file, replyFile) {
 
   for (const cases of [
     '', '// no cases\n', suite.padEnd(16 * 1024 + 1),
-    `test ${call(4)} ==\n`,
-    `test ${call('2 + 2')} == ${price * 4}\n`,
-    `test ${call(4)} == ${price} * 4\n`,
-    `test other(${price}) == ${price}\n`,
-    suite + 'fn extra() -> u32 { 7 }\n',
-    suite + 'record Note { body: str }\n',
+    `test(${call(4)} ===);\n`,
+    `test(${call('2 + 2')} === ${price * 4});\n`,
+    `test(${call(4)} === ${price} * 4);\n`,
+    `test(other(${price}) === ${price});\n`,
+    suite + 'function extra(): u32 { return 7; }\n',
+    suite + 'interface Note { body: string; }\n',
   ]) {
     await run({ cases, apply, model: true, calls: 0, failure: 'hidden_tests' })
   }

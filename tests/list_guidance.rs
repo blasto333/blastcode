@@ -41,13 +41,22 @@ fn wrong_arguments_show_the_list_operation_in_statements_and_guards() {
         ("remove(^)", "basket.remove(index)"),
         ("remove(0^, 1)", "basket.remove(index)"),
     ] {
-        for statement in [
-            format!("    basket.{call};"),
-            format!("    if try basket.{call} {{}} else {{}}"),
+        let guard = format!("try{}{}", call[..1].to_ascii_uppercase(), &call[1..]);
+        let guarded_usage = usage
+            .replace("basket.push", "basket.tryPush")
+            .replace("basket.set", "basket.trySet")
+            .replace("basket.remove", "basket.tryRemove");
+        for (statement, usage) in [
+            (format!("    basket.{call};"), usage),
+            (
+                format!("    if (basket.{guard}) {{}} else {{}}"),
+                guarded_usage.as_str(),
+            ),
         ] {
             let column = statement.find('^').unwrap() + 1;
             let statement = statement.replace('^', "");
-            let source = format!("fn main() {{\n    let mut basket: [u32] = [];\n{statement}\n}}");
+            let source =
+                format!("function main(): void {{\n    let basket: u32[] = [];\n{statement}\n}}");
             let error = check(&source, 1);
             assert_eq!(error["ok"], false, "{statement}: {error}");
             assert_eq!(error["code"], "parse", "{statement}: {error}");
@@ -64,7 +73,7 @@ fn wrong_arguments_show_the_list_operation_in_statements_and_guards() {
 #[test]
 fn errors_inside_an_argument_keep_their_own_guidance() {
     let error = check(
-        "fn main() { let mut basket: [u32] = []; basket.set(0, ?body); }",
+        "function main(): void { let basket: u32[] = []; basket.set(0, ?body); }",
         1,
     );
     assert_eq!(error["message"], "unresolved expression hole");
@@ -76,16 +85,16 @@ fn errors_inside_an_argument_keep_their_own_guidance() {
 
 #[test]
 fn guarded_updates_and_namespaced_helpers_can_share_names() {
-    let source = r#"fn basket.push() -> u32 !pure { 1 }
-fn basket.set(n: u32) -> u32 !pure { n }
-fn basket.remove(a: u32, b: u32) -> u32 !pure { a + b }
-fn total() -> u32 !pure {
-    let mut basket: [u32] = [];
-    if try basket.push(basket.push()) {} else {}
-    if try basket.set(0, basket.set(2)) {} else {}
-    if try basket.remove(0) {} else {}
-    basket.remove(basket.push(), basket.set(2))
+    let source = r#"function basket.push(): u32 { return 1; }
+function basket.set(n: u32): u32 { return n; }
+function basket.remove(a: u32, b: u32): u32 { return a + b; }
+function total(): u32 {
+    let basket: u32[] = [];
+    if (basket.tryPush(basket.push())) {} else {}
+    if (basket.trySet(0, basket.set(2))) {} else {}
+    if (basket.tryRemove(0)) {} else {}
+    return basket.remove(basket.push(), basket.set(2));
 }
-fn main() { print(total()) }"#;
+function main(): void { console.log(total()); }"#;
     assert_eq!(check(source, 0), json!({"ok": true}));
 }
