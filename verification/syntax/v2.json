@@ -958,6 +958,19 @@
       "line": 3
     },
     {
+      "name": "reject-find-last-optional-chain",
+      "source": [
+        "interface Price { item: u32; cents: u32; }",
+        "function quote(prices: Price[], item: u32): u32 {",
+        "    return prices.findLast(row => row.item === item)",
+        "        ?.cents ?? 0;",
+        "}",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 4
+    },
+    {
       "name": "reject-find-last-wrong-fallback",
       "source": [
         "function main(): void {",

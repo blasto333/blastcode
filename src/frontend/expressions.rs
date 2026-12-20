@@ -215,6 +215,12 @@ impl<'a> Parser<'a> {
                         if self.rest.starts_with("??") {
                             return self.fallback(read, depth, fallback);
                         }
+                        if self.rest.starts_with("?.") {
+                            return self.error_with_hint(
+                                format!("optional chaining with `?.` is unsupported after `.{property}()`"),
+                                Hint::OptionalMatch,
+                            );
+                        }
                         self.rest = start;
                         return self.error_with_hint(
                             format!("handle a missing .{property}() match with `??` or `if (const item = ...)`"),

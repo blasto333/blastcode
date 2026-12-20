@@ -8,6 +8,14 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Reading a price after a search
+
+The [catalog](../../examples/catalog/) needs to distinguish a free item from one with no price. On `7be0dace`, a [two-line search](../../verification/syntax/v2.json) ending with `?.cents ?? 0` pointed at `findLast` on line 3, column 19 and suggested `??` again. The source preview now points at `?.` on line 4, column 9. [Local help](../ERROR_HELP.md#missing-match) shows how to read a field inside an `if` binding and decide what to do in `else`. This applies immediately after `find` or `findLast`. The accepted syntax and generated code stay the same.
+
+- [CLI tests](../../tests/find_last.rs) check both searches after an emoji, quoted text and a comment. The file stays unchanged with `--suggest`. Both corrected searches return `"0"` for the free item and `"No price"` for a miss. Existing JSON tests also reject a malformed row.
+- Linux, Rust 1.88.0 and Node 24.22.3. Formatting, Clippy, `cargo test --release --locked --test find_last -- --include-ignored` and the syntax runner passed with 28 programs on native and WASI and 56 rejections. The class, shop, catalog and market runners passed, including invalid catalog inputs and recovery across native, WASI, local Worker and browser. Function, decode, browser, offline repair, HTTP, CGI and OpenAPI checks passed. All 64 documented programs and JSON examples matched the rebuilt guide.
+- **To Spec and AI.** No peer changes needed beyond main at `7be0dace`. Keep the V3 missing marker and leave fallback choices to the owner. Next, check whether an indexed read like `prices[0]?.cents` needs similar help. A plain index can fail at runtime. A search without a guard or fallback fails at compile time.
+
 ### Built-in Spec checker
 
 The [CLI](../../src/spec.rs) validates data offline in the source build after 0.5.0. Keep it in every native binary. Check `cargo test --locked --test spec_cli` with the current fixtures and run the [combined checks](README.md#check-all-three-together). All 12 CLI cases also passed from the packaged Cargo source on Linux. Coordinate format changes with Spec and keep the optional runners separate.

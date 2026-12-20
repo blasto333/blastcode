@@ -14,7 +14,7 @@ The search cases cover empty lists, the first matching item and what happens whe
 
 The [guest list](../../examples/guest-names.blasto) in the source preview after 0.5.0 passes helpers by name. The cases check an empty list with a starting total and reject a local value, a library method, an immediate call and an anonymous function declaration in the callback position.
 
-The `findLast` cases distinguish zero from a missing price. One search stops before dividing by zero and skips an out-of-bounds fallback. The compiler rejects a missing fallback, a fallback of the wrong type and a check that returns a number.
+The `findLast` cases distinguish zero from a missing price. One search stops before dividing by zero and skips an out-of-bounds fallback. The compiler rejects a missing fallback, a fallback of the wrong type and a check that returns a number. If a search continues on the next line with `?.cents`, the error belongs on that line. The [CLI tests](../../tests/find_last.rs) also check the column and run the corrected searches.
 
 The GET cases check minimum and maximum syntax in either order. A call inside Blasto can still pass zero to a helper whose route requires at least one. The [catalog checks](../../examples/catalog/check.mjs) exercise requests and browser calls.
 

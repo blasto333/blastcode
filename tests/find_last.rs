@@ -20,6 +20,7 @@ fn report(source: &str, args: &[&str], status: i32) -> Value {
         .args(["search.blasto", "--json"])
         .output()
         .unwrap();
+    assert_eq!(fs::read_to_string(&file).unwrap(), source);
     fs::remove_file(file).unwrap();
     fs::remove_dir(dir).unwrap();
     assert_eq!(output.status.code(), Some(status), "{source}\n{output:?}");
@@ -93,6 +94,49 @@ fn native() {
 #[ignore = "requires the wasm32-wasip1 Rust target and Node.js 22+"]
 fn wasi() {
     exercise(&["test", "--target", "wasm32-wasip1"]);
+}
+
+#[test]
+fn optional_chaining_points_to_the_operator_and_leaves_the_missing_case_open() {
+    for method in ["find", "findLast"] {
+        let search = format!(r#"prices.{method}(row => row.item === "🍵?.cents")"#);
+        let line = format!(r#"    return {search}?.cents.toString() ?? "No price";"#);
+        let source = format!(
+            r#"interface Price {{ item: string; cents: u32; }}
+function quote(prices: Price[]): string {{
+    // ?.cents in a comment
+{line}
+}}
+test(quote([{{ item: "🍵?.cents", cents: 0 }}]) === "0");
+test(quote([{{ item: "Coffee", cents: 20 }}]) === "No price");
+function main(): void {{}}"#
+        );
+        let error = report(&source, &["check", "--suggest"], 1);
+        assert_eq!(error["code"], "parse", "{error}");
+        assert_eq!(error["file"], "search.blasto", "{error}");
+        assert_eq!(error["line"], 4, "{error}");
+        let before = line.rsplit_once("?.").unwrap().0;
+        assert_eq!(error["column"], before.chars().count() + 1, "{error}");
+        let message = error["message"].as_str().unwrap();
+        assert!(
+            message.contains("?.") && message.contains(&format!(".{method}()")),
+            "{error}"
+        );
+        let hint = error["hint"].as_str().unwrap();
+        assert!(
+            hint.contains("if (const") && hint.contains("else") && !hint.contains("??"),
+            "{error}"
+        );
+        assert!(error["docs"].as_str().unwrap().ends_with("#missing-match"));
+        assert!(error.get("suggestion").is_none(), "{error}");
+
+        let guarded = format!(
+            r#"    if (const price = {search}) {{ return price.cents.toString(); }}
+    else {{ return "No price"; }}"#
+        );
+        let fixed = source.replace(&line, &guarded);
+        assert_eq!(report(&fixed, &["test"], 0)["tests"], 2);
+    }
 }
 
 #[test]
