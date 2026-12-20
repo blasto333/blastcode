@@ -66,3 +66,15 @@ node benchmarks/open-model/training-v2/test-teacher.mjs
 ```
 
 The [duplicate screen](diversity.py) ignores names, literal values and comments but keeps types, operators and repeated uses of variables. It found 673 code patterns in this snapshot. Different programs can look alike, and similar solutions can look different. Keep whole problem families, including translations, out of the exam. Check the [benchmark settings](../compact/ACTIONS.md) for the actual number of questions per model. CI checks the tooling offline without model requests or running generated answers.
+
+## Download practice examples from GitHub
+
+1. The repository owner can open **Actions → [Export Blasto practice examples](https://github.com/blasto333/blasto/actions/workflows/practice.yml) → Run workflow** on `main`. Choose `all`, `short`, `medium` or `long` for the chat files. Start a fresh run for each export.
+2. Check the counts in the run summary. The workflow reproduces `composed.json` and tests both exporters offline. It needs no model keys and never runs the Blasto programs, calls a model or trains one.
+3. Under **Artifacts**, download `blasto-practice-<size>` within 14 days and unzip it. Every download includes the full `pool.jsonl` archive. The size choice filters `read.jsonl` and `write.jsonl`. A chat file can be empty. For example, the first expansion has four long writing examples and no long reading examples.
+
+From the extracted folder, check all three files against the included manifest.
+
+```sh
+sha256sum --check SHA256SUMS
+```
