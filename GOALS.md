@@ -28,7 +28,9 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 
 **Opinionated defaults, your choice of tools.** Start a new project and Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Already have a project? Keep your language, editor, AI assistant and deployment pipeline. Start with one rule you want to protect. That rule stays with the project even when you change models or bring in a developer.
 
-We plan to start with Cloudflare and Docker, then explore AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone. You decide what goes live.
+**You run Vibe in your own account.** We plan to make setup as easy as choosing **Deploy to Cloudflare** or starting Docker Compose on your own server. We’ll provide the software and updates. You control the workspace, access and costs. You won’t need a Blasto account.
+
+We’ll explore guided installs for AWS, Azure and Google Cloud next. Your apps can run elsewhere. Keep your code and rules in your repositories, update Vibe independently and decide what goes live.
 
 ### How much of the app needs a spec?
 

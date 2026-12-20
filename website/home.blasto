@@ -172,7 +172,7 @@ function projects(): string {
         <div>
           <div class="eyebrow"><i></i> Blasto Vibe <span>/</span> Planned</div>
           <h2 id="vibe-title">One place for all your apps.</h2>
-          <p class="vibe-hosts">We plan to let you host Vibe yourself, starting with Cloudflare and Docker.</p>
+          <p class="vibe-hosts">You’ll run Vibe in your own account. We’re planning a Deploy to Cloudflare button and a simple Docker setup for your server.</p>
         </div>
         <div>
           <p>Describe a change in plain English or open your editor. We want to bring all three tools into one private dashboard. Bring your own AI, keep your tools and preview changes across projects.</p>

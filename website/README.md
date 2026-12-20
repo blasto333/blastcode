@@ -34,7 +34,7 @@ The README uses the site’s logo and a preview of the film. The separate banner
 
 ## Daily updates
 
-Review [the homepage](home.blasto), [goals](../GOALS.md), [plan](../PLAN.md) and README together each day. Check what the project actually shipped, what someone can test from source and what remains planned. Keep the waiting list hypothetical. The [rebuild experiment](../ai/README.md#rebuild-and-test-a-seat-counter) handles one rule for a seat counter. Only revise the vision when something changed.
+Review [the homepage](home.blasto), [goals](../GOALS.md), [plan](../PLAN.md) and README together each day. Check what the project actually shipped, what someone can test from source and what remains planned. Keep the waiting list hypothetical. Vibe is a planned self-hosted workspace. Prioritize easy installation in the owner’s own Cloudflare account or on a Docker host. The [rebuild experiment](../ai/README.md#rebuild-and-test-a-seat-counter) handles one rule for a seat counter. Only revise the vision when something changed.
 
 Prepend one short, original note to [updates.json](updates.json) for each New York day. Look at the public work since the last note’s cutoff. Explain a result and why it matters, in plain language. A quiet day can revisit an open question from a public change. Say when nothing new shipped. Never copy private email, raw commit messages, user data, credentials, internal instructions or unverified claims into an update. Use the normal reviewed website PR and publishing process.
 

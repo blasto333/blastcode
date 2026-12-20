@@ -247,6 +247,10 @@ try {
   }
   assert.ok(projects.includes("Blasto Vibe") && projects.includes("Planned"));
   assert.match(projects, /bring your own AI/i);
+  const vibe = projects.slice(projects.indexOf('id="vibe"'));
+  for (const phrase of ["your own account", "Deploy to Cloudflare", "Docker"]) {
+    assert.ok(vibe.includes(phrase) && read("GOALS.md").includes(phrase), phrase);
+  }
   assert.ok(header(rendered).includes('href="/updates/"') && header(rendered).includes('href="/#projects"'));
   assert.ok(rendered.includes('href="#repair"'));
   const daily = join(root, "website/updates.blasto");
