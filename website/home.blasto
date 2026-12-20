@@ -101,7 +101,7 @@ function hero(): string {
       <div>
         <div class="eyebrow"><i></i> Open source <span>/</span> Early preview</div>
         <h1 id="title">Build with AI.<br><em>Run fast.</em></h1>
-        <p>Write Blasto with TypeScript-style syntax. Build a native app or run it in your browser. When a test fails, Blasto can ask AI for a fix and check it on a copy. You decide what to keep.</p>
+        <p>Build a <a href="#projects">class check-in app</a> with TypeScript-style syntax. Run it on your computer or in a browser. If a test fails, you can ask AI for a fix. Blasto checks it on a copy. You decide what to keep.</p>
         <div class="actions">
           <a class="button primary" href="#examples">Try in browser <span aria-hidden="true">↓</span></a>
           <a class="button outline" href="#install">Install Blasto</a>
@@ -126,17 +126,52 @@ function project(name: string, stage: string, detail: string): string {
 test(project("A & B", "In progress", "Save <one> rule").includes("A &amp; B") === true);
 test(project("Blasto", "Today", "Save <one> rule").includes("&lt;one&gt;") === true);
 
+// Three snapshots of the example app. The site never runs a visitor's code.
+function class_snapshot(guests: u32, display: string, check: string): string {
+    const seats = [guests > 0, guests > 1, guests > 2, guests > 3, guests > 4];
+    return html.template(`<div class="class-seats" aria-hidden="true">
+            {% for taken in seats %}{% if taken %}<span class="taken">✓</span>{% else %}<span></span>{% endif %}{% endfor %}
+          </div>
+          <div>
+            <strong>{{ display }}</strong>
+            <p>{{ guests }} of 5 checked in. {{ check }}</p>
+          </div>`);
+}
+
+test(class_snapshot(0, "A & B", "<check>").includes("A &amp; B") === true);
+test(class_snapshot(2, "Class", "<check>").includes("&lt;check&gt;") === true);
+
 function projects(): string {
     return [
         `    <section class="wrap block projects" id="projects" aria-labelledby="projects-title">
       <div class="eyebrow"><i></i> Three projects, one app</div>
-      <h2 id="projects-title">Five seats. Two people check in.</h2>
+      <h2 id="projects-title">Five seats in your pottery class.</h2>
+      <div id="class-tour" hidden>
+        <small>Check-in illustration</small>
+        <div role="status" aria-atomic="true">
+          <div data-action="Check in two">`,
+        class_snapshot(0, "5 seats left", "Matches the first example in Blasto Spec."),
+        `</div>
+          <div data-action="Check in three more" hidden>`,
+        class_snapshot(2, "3 seats left", "Matches the second example in Blasto Spec."),
+        `</div>
+          <div data-action="Start over" hidden>`,
+        class_snapshot(5, "Class full", "The teacher hasn’t set a rule for this yet."),
+        `</div>
+        </div>
+        <button type="button" class="button primary"></button>
+        <details hidden>
+          <summary><span>Review question</span><span>Decide later</span></summary>
+          <p><strong>Blasto AI</strong> · What should the app show when all five seats are taken?</p>
+          <p>Only the teacher can make the answer a rule.</p>
+        </details>
+      </div>
       <ol>`,
-        project("Blasto", "Language · Available now", "Build a check-in app for your class. Tap once for each arrival. The app counts how many seats are left."),
-        project("Blasto Spec", "Rules · Prototype", "Save an example. After two people arrive, you have three open seats. If the app says four, the check fails."),
-        project("Blasto AI", "Assistant · Prototype", "The assistant asks what the app should show when the class fills up. You decide whether to turn that answer into a new rule."),
+        project("Blasto", "Language · Available now", "Build a check-in app. Tap once for each arrival to count the seats left. Tap Undo if you counted someone twice."),
+        project("Blasto Spec", "Rules · Prototype", "Check the app against two examples. Start with five seats. After two arrivals, expect three open seats. If the app says four, the check fails."),
+        project("Blasto AI", "Assistant · Prototype", "The assistant skips cases you’ve already checked. Review one question about the full class and decide what the app should show, now or later."),
         `</ol>
-      <p>This preview uses a saved suggestion. The app runs without AI. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
+      <p>This illustration shows a saved suggestion. It runs no model and saves no answers. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
     </section>`
     ].join("");
 }

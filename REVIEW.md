@@ -2,6 +2,18 @@
 
 **[Blasto 0.5.0](README.md#get-blasto)** is available through [GitHub downloads](https://github.com/blasto333/blasto/releases/tag/v0.5.0), [npm](https://www.npmjs.com/package/blasto/v/0.5.0), [crates.io](https://crates.io/crates/blasto/0.5.0), the [project Homebrew tap](Formula/blasto.rb) and [Docker Hub](https://hub.docker.com/r/blasto333/blasto/tags). Microsoft reviews WinGet separately.
 
+## Which question should the teacher see?
+
+The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. The [homepage](website/home.blasto) illustrates the same choice with three fixed snapshots.
+
+The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. Both check the same saved decisions. The fifth arrival remains open even though the app already says **Class full**.
+
+The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked seven Python measurements against the class, shop and cart. Reusing a report after changing two guests to three failed even with the same example ID and answer. So did changing a limit, a unit or the target. The Blasto reports still need their own input mapping checked separately.
+
+The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its `--public-get` browser tests passed in the combined checkout. This flag is only in the compiler preview.
+
+Offline AI tests and 16 Spec tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. Next, compare usefulness on independent examples and bind each Blasto report to the exact inputs run. These fixtures give no evidence about live model quality. No models, packages or live services changed.
+
 ## First three-project exercise
 
 The [assistant prototype](ai/) asks what happens when a class fills up. It validates one saved suggestion and uses a fixed question template. The draft has no expected answer and no approval mechanism. The [integration check](docs/handoffs/README.md) compares program results and checks the new question separately. The language and Spec files are in independent PRs. The shop case remains a regression test. No model call, package or live service changes.

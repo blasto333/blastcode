@@ -152,12 +152,33 @@ try {
     assert.ok(rendered.includes(text) && read("README.md").includes(text));
   }
   const readme = read("README.md");
+  assert.ok(rendered.includes('href="#projects"'));
   const projects = rendered.match(/<section [^>]*id="projects"[\s\S]*?<\/section>/)[0];
   for (const name of ["Blasto AI", "Blasto Spec", "Blasto"]) {
     assert.ok(projects.includes("<h3>" + name + "</h3>") && readme.includes(name));
   }
   assert.equal(projects.match(/· Prototype/g)?.length, 2);
   assert.ok(projects.includes("Five seats") && projects.includes("three open seats"));
+  const snapshots = [...projects.matchAll(/<div data-action="([^"]+)"[^>]*>([\s\S]*?)<\/p>/g)];
+  assert.deepEqual(snapshots.map(([, action]) => action), ["Check in two", "Check in three more", "Start over"]);
+  for (const [index, guests] of [0, 2, 5].entries()) {
+    const row = snapshots[index][2];
+    assert.equal(row.match(/<span\b/g).length, 5);
+    assert.equal(row.match(/class="taken"/g)?.length ?? 0, guests);
+    assert.ok(row.includes(guests + " of 5 checked in"));
+    assert.ok(row.includes(guests === 5 ? "Class full" : (5 - guests) + " seats left"));
+    assert.equal(row.includes("Matches"), guests !== 5);
+  }
+  const proposals = JSON.parse(execFileSync(process.execPath,
+    ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],
+    { cwd: root, encoding: "utf8" }));
+  assert.equal(proposals.length, 1);
+  const [proposal] = proposals;
+  assert.deepEqual(proposal.inputs, { guests: 5 });
+  const disclosure = projects.match(/<details hidden>([\s\S]*?)<\/details>/)[1];
+  assert.ok(disclosure.includes("Review question") && disclosure.includes("Decide later"));
+  assert.equal(projects.split(proposal.question).length, 2);
+  assert.ok(disclosure.includes(proposal.question));
   assert.ok(readme.includes('href="#blasto-vs-rattle"') && readme.includes("## Blasto vs. Rattle"));
   assert.ok(rendered.includes('href="#rattle"') && rendered.includes('id="rattle"'));
   const comparison = rendered.match(/<section [^>]*id="rattle"[\s\S]*?<\/section>/)[0];

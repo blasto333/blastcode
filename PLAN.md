@@ -1,4 +1,4 @@
-# Blasto · Language and compiler plan
+# Blasto · Language, Spec and AI plan
 
 **Write Blasto with TypeScript-style syntax and compile it through safe Rust.** Our goal is for developers and small coding models to build fast programs, test changes and catch mistakes early. A finished app runs independently of the model. Read [Why Blasto?](GOALS.md) for the high-level design.
 
@@ -8,13 +8,26 @@
 
 ## Three independent projects
 
-See the [workstream handoffs](docs/handoffs/README.md) for ownership, launch prompts and the combined checks.
+Keep the language useful on its own. Let people check apps written in different languages against the same specification and choose whether to involve an assistant. The [class app, Spec and AI](docs/handoffs/README.md) are separate source previews. Each can run against saved examples while the others change.
 
-1. **Blasto** owns the compiler, runtime and adapters for running trusted programs. Preserve TypeScript-style syntax and matching results across targets. Extend the existing language one usable feature at a time.
-2. **Blasto Spec** owns the language-independent record of intent. Start with named operations, bounds, examples and comparison to a saved baseline. Next check a second language and explain how each changed rule affects customers.
-3. **Blasto AI** owns the optional assistant and the shared product story. Start with [one focused question](ai/) and no answer in the prompt. Measure the relevance of questions before expanding model access or the scope of repairs.
+1. **Blasto** runs the seat calculation. Check all six counts from zero through five on native, WASI, a local Worker and the browser module. At five arrivals the sample app should block another check-in. **Undo** should free one seat. The [compiler preview](https://github.com/blasto333/blasto/pull/138) uses `--public-get` to share the public calculation between a Worker and the browser. Keep private helpers out of the bundle and enforce the guest limit on both targets.
+2. **Blasto Spec** compares measured results with the two approved examples. Check that zero arrivals leave five seats and two leave three. Changing the maximum from five to four must still require review even when both examples pass.
+   The [Spec preview](https://github.com/blasto333/blasto/pull/137) can send just the calls and limits to a Python program. The checker verifies the chosen target, exact inputs and units in its version 2 report. Keep checking Blasto’s input mapping separately while it returns version 1 reports.
+3. **Blasto AI** ranks [saved suggestions](ai/README.md) locally. Check that it picks at most one question about a limit, skips covered or deferred inputs even under another name and stays quiet when nothing needs review. Keep approved answers and app results out of the prompt. Measure whether a question helped the owner separately from whether its format was valid.
 
-Each project works against a saved example while its peers evolve. Start with a class of five. Check in two people, fill the room, then undo one arrival. Confirm that the teacher sees the right number at every step. Require an independent human decision before adding an AI suggestion to the spec. Keep cloud infrastructure plans separate from business rules.
+From the repository root, use Node 24 to ask about the fifth guest without calling a model.
+
+```sh
+node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json
+```
+
+Expect a list with one question and no answer. In a local copy of the review file, add `{"guests": 5}` to `deferred`. Repeat with that copy and expect `[]`. The approved examples stay unchanged.
+
+### Next step for the assistant
+
+1. **Understand one task.** For a new app, ask who needs it and what they should see. For an existing app, start with one example the owner permits us to inspect. Remove private details first. Record what the app did separately from what the owner wants.
+2. **Draft a specification.** Turn the owner’s decisions into proposed examples. Ask the owner to confirm each change before it becomes a rule. A teacher might confirm the number of seats left but defer a waiting list. The current Spec format checks numbers only. Test the wording and buttons separately.
+3. **Verify a proposed change.** Keep the approved revision and tests outside the edit. Have an independent runner record the exact inputs, target and results for both versions. Show a wrong calculation failing and a narrow fix passing the same cases. Reject stale results and changes to protected tests. Review the change separately from any decision to release it.
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)
 

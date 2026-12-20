@@ -6,7 +6,7 @@ A teacher checks two people into a pottery class. The screen shows three seats l
 | --- | --- | --- |
 | Blasto | Runs the app. The same seat calculation works on a computer, a Worker and in a browser. | [Blasto PR #138](https://github.com/blasto333/blasto/pull/138) · [Language handoff](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/docs/handoffs/BLASTO.md) |
 | Blasto Spec | Checks that zero arrivals leave five seats and two arrivals leave three. | [Spec PR #137](https://github.com/blasto333/blasto/pull/137) · [Spec handoff](https://github.com/blasto333/blasto/blob/8f1a9dc106c8de95ba5c8b913d771c5858139bc0/docs/handoffs/SPEC.md) |
-| Blasto AI | Asks about a full class. Only the teacher can decide whether to make the answer a rule. | [AI handoff](AI.md) · [Saved reply](../../ai/room-reply.json) |
+| Blasto AI | Skips covered and deferred inputs. Asks about a full class. Only the teacher decides what to do. | [AI PR #139](https://github.com/blasto333/blasto/pull/139) · [AI handoff](AI.md) · [Saved reply](../../ai/room-reply.json) |
 
 [Try the class](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) from the language branch. No model, server or account is required to open a built offline file. The teacher's decision, the app's current behavior and a possible change stay separate. The three projects can ship independently.
 
@@ -23,7 +23,7 @@ All three branches start from the same `main`. Each worktree owns one branch and
 
 The existing Linux build runs the assistant test and checks the other workstreams as they land. Once both directories exist, it runs the combined comparison. A green check before then only covers the parts present. After all three PRs land, make the full comparison unconditional.
 
-Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88 and Node 24. For the initial exercise, start from the AI head and copy only the reviewed `examples/check-in/` and `tests/contract/` from Blasto and `spec/` from Spec into that temporary checkout. Only do this when the destination paths are absent and all three share the same base. For later overlapping changes, reconcile the branches in a temporary integration worktree first. Never push the combined checkout.
+Use a disposable checkout with no credentials. Inspect each head and verify it belongs to the intended repository before running it. Once all three projects are present in one checkout, run the following from the root with Rust 1.88, Node 24 and Python 3.11 or newer. Use the Spec revision with the version 2 plan and Python runner (see below). For the current exercise, start from the AI head. In that disposable worktree apply the reviewed differences from the common base to each peer head, including Blasto’s compiler, language guide and tests. The class now needs the compiler from its own branch. Copying just the example no longer works. Check for overlaps before applying any changes. If the bases diverge, reconcile them in the temporary worktree first. Never push the combined checkout.
 
 ```sh
 rustup target add wasm32-wasip1
@@ -34,6 +34,12 @@ node ai/check-workstreams.mjs
 ```
 
 Expect a successful match for the class and the shop. The check rejects a proposal used as a result. It also verifies that changing an upper bound requires review even when the usual answers still match. The Node runners use fixed, reviewed source files. They never take commands from the spec or the proposal. Try changing the guest count in one spec example in your disposable copy. The runner must reject the mismatch.
+
+### Local question review
+
+On [#139](https://github.com/blasto333/blasto/pull/139), run `node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json`. Only the context belongs in a prompt. The local review file tracks covered IDs and inputs separately from deferrals. A teacher can [decide later](../../ai/README.md#try-the-offline-review). The proposal stays at version 1.
+
+The follow-up run used [Blasto `8f82b2ee77`](https://github.com/blasto333/blasto/blob/8f82b2ee7763838cdd1cabd63a40f79dc6f46a7f/docs/handoffs/BLASTO.md) and [Spec `4b3df1c288`](https://github.com/blasto333/blasto/blob/4b3df1c2887c5215b71fa2ee50dd2448b9bdf35c/docs/handoffs/SPEC.md). Spec rejected a temporary class program that counted pairs on native and WASI. The unchanged program passed the same examples. Both the class and shop suggested one question and stayed quiet after deferral. Spec’s version 2 plan supplied IDs and inputs without answers. Its Python runner agreed with Blasto on both operations and passed the three cart cases. Reusing a Python report after changing the guest count, a limit, the target or a cart unit failed. The Blasto runners still report IDs and outputs. Inspect their input mapping at every new head until they emit a separate version 2 report per target.
 
 ### First combined check
 

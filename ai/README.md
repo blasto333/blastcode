@@ -1,8 +1,32 @@
 # Blasto AI · Ask about one missing case
 
-**What should the app show when all five seats are taken?** Imagine running a small class. You’ve checked how many seats are left after two guests sign up. An assistant can suggest trying all five. You decide what the app should show.
+**What should the app show when all five seats are taken?** The class app says **Class full**. The teacher has only set rules for an empty room and two arrivals. The teacher might want a different message or a waiting list. Leave that choice open.
 
-This source preview works offline with Node 24. It replays a [handwritten reply](room-reply.json). It makes no model requests, runs no app code and changes no project files. Run these commands from the repository root.
+## Try the offline review
+
+Run from the repository root with Node 24. This source preview uses a [handwritten reply](room-reply.json). It makes no model requests, runs no app code and writes no files.
+
+```sh
+node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json
+```
+
+Expect a list with one draft for five guests. It includes the question above and no answer. To decide later, copy [the local review file](room-review.json) to a new file, change `"deferred": []` to `"deferred": [{"guests": 5}]` and run the command with the copy in place of `ai/room-review.json`. Expect `[]`. Remove the entry to reconsider it. Deferring a question changes no rules.
+
+For [a shop](../examples/web.blasto), try a second operation.
+
+```sh
+node ai/propose.mjs ai/context.json --review ai/review.json ai/reply.json
+```
+
+Expect **What should a 500-cent order cost with 100% off?** The person responsible for pricing decides.
+
+## How the assistant chooses
+
+- Supply one to 64 saved reply files after the local review file. Each file must be regular UTF-8 JSON up to 8 KiB. The tool checks every reply, even a repeat. Invalid files, conflicting uses of a scenario ID, extra fields or a stale revision cause exit 1 with no draft.
+- The local file holds the operation, version, revision, up to 64 covered IDs with their inputs and up to 64 deferred inputs. Keep these lists separate from the prompt. A covered ID is reserved. Covered and deferred inputs stay hidden under any name, even if the fields are reordered.
+- For the class, prefer a full room, then an empty room. For a positive order, prefer a full discount, then no discount. Ignore other suggestions. Break ties by scenario ID in ascending order. The result is always an empty list or one draft. These are simple priorities for two examples. They cannot tell whether a question will help a real teacher.
+
+## Where AI fits
 
 ```sh
 node ai/propose.mjs ai/room-context.json
@@ -10,29 +34,23 @@ node ai/propose.mjs ai/room-context.json --reply ai/room-reply.json
 node ai/test.mjs
 ```
 
-The first command prints a prompt. The second prints a draft containing the question above. The third checks valid and invalid replies. A bad reply exits with code 1 and produces no draft.
+The first command prints the prompt a model could receive. A person reviews [the context](room-context.json) first. Include only a short purpose, operation, format version, revision and numeric limits. Even a short purpose can reveal private information. Keep source, logs, credentials, examples and answers out.
 
-## Who decides what happens?
+The second command checks the shape of a single reply and prints a draft **without checking coverage**. A reply supplies an ID and inputs. The tool builds the question from a fixed template. The third command tests both modes and local selection. Use `--review` to decide what to show.
 
-1. **The owner** reviews [the context](room-context.json). It contains one operation, its revision, a short purpose and numeric bounds. Keep the purpose free of private information and answers. Never paste source, logs, test cases or credentials into it.
-2. **An assistant** can propose an example ID and input values. The saved reply plays that role here. The tool checks the operation and revision, rejects extra fields and constructs the question from the numbers. It accepts no answer or instructions from the reply.
-3. **Blasto Spec** checks the draft against the saved examples. A human decides whether the question matters and what result to expect. Keep that decision separate from the current program’s output.
-4. **Blasto** runs the seat calculation separately. This preview does not call the compiler.
+## Check the draft with Blasto Spec
 
-## Try the handoff
-
-When the Blasto Spec files are available in the same checkout, use a new directory for the draft.
+In a [combined checkout](../docs/handoffs/README.md#check-all-three-together), check the context and covered cases against a trusted Spec revision. A matching number alone cannot establish that a file is current. To pass just the selected proposal to Spec, use a fresh directory and stop if the list is empty.
 
 ```sh
 work=$(mktemp -d)
-node ai/propose.mjs ai/room-context.json --reply ai/room-reply.json > "$work/draft.json"
+node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-reply.json > "$work/list.json" &&
+node -e 'const list = require(process.argv[1]); if (list.length !== 1) process.exit(1); console.log(JSON.stringify(list[0]))' "$work/list.json" > "$work/draft.json" &&
 node spec/check.mjs spec/room.json --proposal "$work/draft.json"
 ```
 
-Expect `review-needed` and exit 3 for this new case. The example stays outside the approved rules.
+Expect `review-needed` and exit 3. The teacher can answer separately and review a new specification. The current Spec checks numbers. Wording, buttons and waiting lists need their own decisions and checks.
 
-## Try a second question
+Run `node ai/check-workstreams.mjs` with all three projects, the source-built CLI and Python 3.11 or newer. It compares the measured results with the teacher’s examples. A temporary program that counts pairs instead of people gets the two-arrival case wrong. The original passes the same check. Neither run settles the question about a full class.
 
-For [a shop](../examples/web.blasto), run `node ai/propose.mjs ai/context.json --reply ai/reply.json`. Expect the question **What should a 500-cent order cost with 100% off?**
-
-This preview supports `room.seats.v1` and `shop.price.v1`. The owner must update the revision when the meaning changes and check that the context still matches the approved specification. Matching revision numbers alone cannot confirm that a reply is trustworthy.
+The [Spec preview](https://github.com/blasto333/blasto/pull/137) supplies a version 2 plan with IDs and inputs for a separate Python runner. The integration check compares those cases with the local review file and rejects stale Python reports. Keep the plan, the baseline differences and both programs’ results out of prompts. Blasto’s version 1 reports still rely on a separately checked mapping between IDs and inputs.

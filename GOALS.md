@@ -1,20 +1,20 @@
-# Blasto · An AI-native language built for speed
+# Blasto · Build apps you can check
 
-**Write Blasto with TypeScript-style syntax. Compile it to safe Rust.** Rust builds the final program for your computer or WebAssembly. The Blasto compiler itself is written in Rust. Your program can run offline without Node.js, an AI model or an API key.
-
-Blasto is a **general-purpose programming language**. We want you to be able to build anything from a command-line tool or a website running in Docker to a phone app or the software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
+Blasto is a **general-purpose programming language** for building fast apps. You should be able to read, test and improve the code you ship, even when a small AI model helped write it. Use TypeScript-style syntax and compile through safe Rust to a native app or WebAssembly. Your app can run offline without an AI model or an API key. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
 
 ## Three projects, one class
 
-Imagine you teach a class with five seats. Tap **Check in** as each person arrives. Tap **Undo** if you counted someone twice. After two arrivals you should see three seats left. What should happen when the room fills up? Our goal is to keep your answer clear even when the code, model or hosting changes.
+“I teach pottery. I want to see how many seats are left as people arrive.” Start with one example a teacher can check. In a class of five, two arrivals should leave **three seats**.
 
-| Project | Job | What you can try |
-| --- | --- | --- |
-| **Blasto** | Run the calculation safely and quickly. | Write and test a typed program, then compile it for a computer or WebAssembly. |
-| **Blasto Spec** | Keep a record of what you promised and why. | A source prototype compares exact examples against a result file. We want other languages to supply results too. |
-| **Blasto AI** | Help you discover missing rules and fix mistakes. | The [interview prototype](ai/) turns a saved suggestion into a question. Existing Blasto tools can also test a proposed code fix on a copy. |
+| Project | What the [source previews](docs/handoffs/README.md) show |
+| --- | --- |
+| **Blasto** | Tap **Check in one** twice. The app shows **3 seats left**. Tap **Undo** to free a seat. |
+| **Blasto Spec** | Save the teacher’s examples and compare them with results from the app. Another language can use the same examples. |
+| **Blasto AI** | [Review a question offline](ai/README.md). The assistant uses saved suggestions, skips cases already covered or set aside and asks at most one question. |
 
-You could use just the compiler, keep a spec with an existing app, or ask an assistant for help. A spec is data. It cannot run your app or grant new permissions. A passing example tells you what happened for those inputs. Important exceptions need their own checks.
+**What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two examples so far cover an empty room and two arrivals.
+
+Our goal is to help you build a new app or improve one you already use. With your permission, an assistant could explain what the old app does, flag gaps and draft a specification from your decisions. You would review the examples before anyone changed the code. An independent check would then show which examples each version passed. [See the plan](PLAN.md#three-independent-projects).
 
 ## What you can try today
 
@@ -30,7 +30,11 @@ function main(price: u32, quantity: u32): void {
 }
 ```
 
-[Install Blasto 0.5.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3`. It prints `15`. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
+```output
+15
+```
+
+[Install Blasto 0.5.0](README.md#get-blasto) and run `blasto run main.blasto -- 5 3` to see that total. Blasto 0.5.0 uses only TypeScript-style syntax. Programs written for 0.4.0 need to be rewritten.
 
 Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
 

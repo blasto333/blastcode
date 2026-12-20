@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "operation": "shop.price.v1",
+  "revision": 1,
+  "covered": [
+    { "id": "discount", "inputs": { "cents": 500, "pct": 20 } },
+    { "id": "empty", "inputs": { "cents": 0, "pct": 20 } }
+  ],
+  "deferred": []
+}

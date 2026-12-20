@@ -11,6 +11,8 @@ const context = sample("context.json");
 const reply = sample("reply.json");
 const room = sample("room-context.json");
 const full = sample("room-reply.json");
+const attendance = sample("room-review.json");
+const orders = sample("review.json");
 const cwd = mkdtempSync(join(tmpdir(), "blasto-ai-"));
 const canary = "PRIVATE_KEEP_LOCAL";
 const json = value => typeof value === "string" ? value : JSON.stringify(value);
@@ -38,6 +40,20 @@ function check(request, answer, status = 0) {
   assert.equal(readFileSync(join(cwd, args[2]), "utf8"), json(answer));
   assert.deepEqual(readdirSync(cwd).sort(), ["context.json", "reply.json"]);
   if (!status) return JSON.parse(output);
+}
+
+function review(context, local, replies, status = 0) {
+  const files = [context, local, ...replies].map((value, i) => {
+    const file = join(cwd, "case-" + i + ".json");
+    writeFileSync(file, json(value));
+    return file;
+  });
+  const [brief, state, ...saved] = files;
+  const result = run([brief, "--review", state, ...saved], status);
+  for (const [i, value] of [context, local, ...replies].entries()) {
+    assert.equal(readFileSync(files[i], "utf8"), json(value));
+  }
+  if (!status) return JSON.parse(result);
 }
 
 try {
@@ -85,7 +101,55 @@ try {
     json(reply).replace('"pct":100', '"pct":100.0000000000000001'),
   ]) check(context, raw, 1);
   run([file("context.json"), "--apply", "reply.json"], 1);
-  console.log("Offline proposal passed. Checked scope, boundaries, stale replies and private fields.");
+
+  // Valid suggestions can still be unhelpful. Prefer a full class over an
+  // empty one, skip ordinary counts and ignore duplicates under other names.
+  const guest = (scenario, guests) => ({ ...full, scenario, inputs: { guests } });
+  const empty = guest("empty", 0);
+  const repeat = guest("again", 2);
+  const alias = guest("packed", 5);
+  const batch = [empty, repeat, guest("one", 1), alias, full, full];
+  const question = { ...full, question: "What should the app show when all five seats are taken?" };
+  for (const replies of [batch, [...batch].reverse()]) {
+    assert.deepEqual(review(room, { ...attendance, covered: [] }, replies), [question]);
+    assert.deepEqual(review(room, attendance, replies), [question]);
+    assert.deepEqual(review(room, { ...attendance, deferred: [{ guests: 5 }] }, replies), []);
+  }
+  assert.deepEqual(review(room, { ...attendance, covered: [] }, [empty])[0].inputs, { guests: 0 });
+  assert.deepEqual(review(room, attendance, [guest("two", 5), empty, repeat, guest("ordinary", 4)]), []);
+  const next = { ...attendance, revision: 2, covered: [...attendance.covered, { id: "decided", inputs: full.inputs }] };
+  assert.deepEqual(review({ ...room, revision: 2 }, next, [{ ...full, revision: 2 }]), []);
+
+  const regular = { ...reply, scenario: "regular", inputs: { cents: 500, pct: 0 } };
+  const free = { ...reply, scenario: "free", inputs: { pct: 100, cents: 500 } };
+  const later = { ...orders, deferred: [reply.inputs] };
+  const reordered = { ...reply, inputs: free.inputs };
+  assert.equal(json(review(context, orders, [reordered, reply])), json(review(context, orders, [reply, reordered])));
+  assert.deepEqual(review(context, orders, [regular, reply])[0].inputs, reply.inputs);
+  assert.deepEqual(review(context, later, [free, regular])[0].inputs, regular.inputs);
+  assert.deepEqual(review(context, later, [free, reply]), []);
+  assert.deepEqual(review(context, { ...orders, covered: [{ id: "comped", inputs: free.inputs }] }, [reply]), []);
+  assert.deepEqual(review(context, orders, [{ ...free, inputs: { cents: 0, pct: 100 } }]), []);
+
+  // Even a late, low-ranked or covered reply must fail closed.
+  for (const invalid of [
+    { ...repeat, expected: canary }, { ...repeat, revision: 2 }, { ...repeat, approved: true },
+    guest("full", 4), guest("extra", 6), reply, "null", "{",
+  ]) review(room, attendance, [full, invalid], 1);
+  for (const invalid of [
+    orders, next, { ...attendance, results: [canary] }, { ...attendance, deferred: {} },
+    { ...attendance, deferred: [{ guests: 6 }] }, { ...attendance, deferred: [{ guests: 0 }] },
+    { ...attendance, deferred: [{ guests: 5, reason: canary }] },
+    { ...attendance, covered: [{ id: "a", inputs: { guests: 1 }, expected: 4 }] },
+    { ...attendance, covered: [{ id: "a", inputs: { guests: 1 } }, { id: "a", inputs: { guests: 2 } }] },
+    { ...attendance, covered: Array(65).fill(null) },
+    json(attendance).replace('"deferred":[]', '"deferred":[],"deferred":[]'),
+  ]) review(room, invalid, [full], 1);
+  review(room, attendance, [], 1);
+  review(room, attendance, Array(65).fill(full), 1);
+  run([file("room-context.json"), "--review", file("room-review.json"), "--reply", file("room-reply.json")], 1);
+  assert.equal(run([file("room-context.json")]), request);
+  console.log("Offline proposals passed. Checked boundaries, ranking, repeats, deferral, stale inputs and private fields.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

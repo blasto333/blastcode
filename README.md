@@ -11,11 +11,15 @@
 
 ## Build fast apps. Spend less time fixing bugs.
 
-**Write Blasto using TypeScript-style syntax.** The Blasto compiler checks your code, translates it into safe Rust and uses Rust’s compiler to build a native app or WebAssembly. You can run the finished app without an AI account. No JavaScript engine is needed for native apps.
+**Build a check-in app for a pottery class.** Tap **Check in one** twice and the teacher sees **3 seats left**. Tap **Undo** to correct a mistake.
 
-When a test fails, ask AI for a fix. Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
+- **Blasto** runs the app. Write TypeScript-style code and compile it through safe Rust to a native app or WebAssembly. The app runs without AI.
+- **Blasto Spec** checks the result against the teacher’s examples. The class starts with five seats. Two arrivals leave three.
+- **Blasto AI** can ask one question the examples leave open. *What should the app show when all five seats are taken?* The teacher can decide later.
 
-**Three projects, one simple app.** Build a class check-in app with **Blasto**. Use **Blasto Spec** to check that two arrivals leave three of five seats open. Ask **Blasto AI** to spot a missing decision, like what to do when the class fills up. The language is available today. The assistant and spec examples are source prototypes. [See how they fit together](GOALS.md#three-projects-one-class).
+The class app, Spec and AI are [separate source previews](docs/handoffs/README.md). [Try the assistant offline](ai/README.md) with saved suggestions. It calls no model and changes no files. [See how the three projects fit together](GOALS.md#three-projects-one-class).
+
+When a test fails, you can also [ask AI for a fix](docs/language/fix.md). Blasto tries the change on a copy and shows you what changed. **You decide what ships.**
 
 **Blasto 0.5.0** · [Try the new syntax](#run-a-single-file) · [Read the language guide](docs/language/) · [See how six small models did](benchmarks/open-model/typescript/)
 
