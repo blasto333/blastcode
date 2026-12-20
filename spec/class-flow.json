@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "operation": "room.check-in.v1",
+  "revision": 1,
+  "purpose": "Track the seats left as a teacher checks in guests.",
+  "state": { "guests": { "min": 0, "max": 5, "unit": "guests" } },
+  "actions": { "check-in": {}, "undo": {}, "reset": {} },
+  "output": { "min": 0, "max": 5, "unit": "seats" },
+  "examples": [
+    {
+      "id": "morning",
+      "rule": "Check in two guests, undo the second arrival, then reset the class.",
+      "initial": { "guests": 0 },
+      "expected": 5,
+      "steps": [
+        { "action": "check-in", "inputs": {}, "state": { "guests": 1 }, "expected": 4 },
+        { "action": "check-in", "inputs": {}, "state": { "guests": 2 }, "expected": 3 },
+        { "action": "undo", "inputs": {}, "state": { "guests": 1 }, "expected": 4 },
+        { "action": "reset", "inputs": {}, "state": { "guests": 0 }, "expected": 5 }
+      ]
+    },
+    {
+      "id": "restart",
+      "rule": "Reset an occupied room and check in a guest for the next class.",
+      "initial": { "guests": 2 },
+      "expected": 3,
+      "steps": [
+        { "action": "reset", "inputs": {}, "state": { "guests": 0 }, "expected": 5 },
+        { "action": "check-in", "inputs": {}, "state": { "guests": 1 }, "expected": 4 }
+      ]
+    }
+  ]
+}

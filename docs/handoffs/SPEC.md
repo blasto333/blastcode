@@ -23,6 +23,10 @@ The [migration exercise](../../spec/README.md#check-a-migration) uses existing v
 - A stale or malformed report stops the comparison (1). A changed decision against a trusted `--against` file needs review first (3). Any disagreement with a saved answer returns 4, even if both programs share the mistake or only the source is wrong. The local report includes the case ID, inputs, decision and two observations. Keep it out of prompts.
 - The current examples verify one operation at a time. A target name cannot authenticate a measurement. No check of a customer's screen, transaction, storage migration or deployment is implied.
 
+### Ordered actions proposed for review
+
+[Class](../../spec/class-flow.json) and [cart](../../spec/cart-flow.json) are separate synthetic version 4 examples. Each scenario starts fresh. Plans carry starting values, action names and inputs in order. The runner must report those same calls, the initial output, then the observed state and output at every step. Reject stale or reordered actions before showing differences. An incorrect undo must fail even if a later reset hides it. A lost free sample must fail even when every total is zero. No existing operation or decision changes. Spec will record the implementation in a separate section at the end of shared REVIEW to address the review on `bb333bf`, leaving AI and Blasto's sections intact.
+
 ### Open questions
 
 - If a prior sale displays a historical price, should a receipt keep its original price when the current price changes? The latest-price exercise covers only a fresh catalog lookup. No receipt rule has been adopted.
