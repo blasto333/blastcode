@@ -223,6 +223,8 @@ const rows = shop.seating(5); // "Two rows"
 
 [Build the two files](docs/language/cli.md#call-blasto-from-javascript) with `--emit=browser --function seating`. JavaScript loads `program.wasm` once and calls the Blasto function on your device.
 
+**Source preview.** [Check in a pottery class](examples/check-in/) with one public calculation for the browser and the Worker. The page shows three seats left after two arrivals. Build from this checkout for `export function`.
+
 ### Put the ticket desk on your own site
 
 On a shared host that allows native CGI, [build a small upload folder](examples/browser/cgi/) with the page and a compiled price program. The host starts the program when a customer asks for a price. On your own server, [use Apache or Nginx](examples/browser/proxy/) to send price requests to a running Blasto program. Both use the same [price code](examples/browser/server/quote.blasto).

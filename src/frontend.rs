@@ -4,6 +4,7 @@
 
 mod edits;
 pub(crate) use edits::{suggest_edits, Edit};
+mod exports;
 mod expressions;
 mod growable;
 mod guards;
@@ -53,6 +54,10 @@ pub struct Function {
 /// Public documentation is built from parsed names and types, never body text.
 #[derive(Debug)]
 pub struct Declaration {
+    pub exported: bool,
+    // Only needed for a standalone route selected with --public-get.
+    pub(crate) generated: std::ops::Range<usize>,
+    pub(crate) first_call: Option<(String, usize, usize)>,
     pub name: String,
     pub signature: String,
     pub parameter_types: Vec<String>,
@@ -80,6 +85,7 @@ impl Declaration {
 
 #[derive(Debug, Default)]
 pub struct Translation {
+    exports: exports::Exports,
     pub rust: String,
     /// One-based source line for each generated Rust line.
     pub lines: Vec<usize>,
@@ -144,17 +150,6 @@ pub fn translate_docs(source: &str) -> Result<Translation, Diagnostic> {
 
 pub fn translate_browser(source: &str) -> Result<Translation, Diagnostic> {
     program(source, Mode::Browser)
-}
-
-/// The index comes from a checked documentation pass over the same source.
-pub fn translate_public_get(source: &str, index: usize) -> Result<Translation, Diagnostic> {
-    let mut code = program(source, Mode::PublicGet(index))?;
-    // Keep the selected signature and bound, never the HTTP dispatch table.
-    let public = code.declarations.swap_remove(index);
-    code.declarations.clear();
-    code.declarations.push(public);
-    code.routes.clear();
-    Ok(code)
 }
 
 pub fn translate_server(source: &str) -> Result<Translation, Diagnostic> {
@@ -279,7 +274,6 @@ enum Mode {
     Tests { coverage: bool },
     Documentation,
     Browser,
-    PublicGet(usize),
     Server,
     Replacement,
 }
@@ -343,16 +337,13 @@ fn generate_with_text(
         owned_text: owned,
         ..Translation::default()
     };
-    output.emit(1, "#![forbid(unsafe_code)]");
-    output.emit(
-        1,
-        "#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]",
-    );
+    output.runtime("#![forbid(unsafe_code)]");
+    output.runtime("#![allow(dead_code, unused_variables, unused_parens, non_snake_case)]");
     let mut comparisons = Vec::new();
     let mut remaining = test_ranges::CASE_BUDGET;
     while !parser.rest.is_empty() {
         let line = parser.line();
-        if parser.at_word("interface") {
+        if parser.at_word("interface") || parser.starts_exported_interface() {
             parser.record(&mut output, doc_tests)?;
         } else if parser.take("test") {
             if parser.starts_test_range() {
@@ -391,23 +382,7 @@ fn generate_with_text(
             let start = parser.offset();
             let index = output.functions.len();
             parser.collect_edits = mode == Mode::Edits;
-            let bytes = output.rust.len();
-            let lines = output.lines.len();
-            let declaration = output.declarations.len();
-            let calls = parser.helper_refs.len();
             parser.function(&mut output, replacement)?;
-            if let Mode::PublicGet(selected) = mode {
-                if declaration != selected {
-                    // Drop whole declarations before rustc, even in debug builds.
-                    output.rust.truncate(bytes);
-                    output.lines.truncate(lines);
-                } else if let Some((callee, offset)) = parser.helper_refs.get(calls) {
-                    parser.rest = &source[*offset..];
-                    return parser.error(format!(
-                        "a public GET calculation cannot call `{callee}`. Use a self-contained function"
-                    ));
-                }
-            }
             parser.collect_edits = false;
             if doc_tests {
                 let comments = parser.doc_lines(start, line);
@@ -484,18 +459,19 @@ fn generate_with_text(
             replacement,
         );
     }
+    parser.check_exports(&output.exports)?;
     if parser.conversions {
-        for line in include_str!("conversions.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("conversions.rs.template"));
     }
     if parser.builtins {
-        for line in include_str!("builtins.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("builtins.rs.template"));
         if parser.encodes_json {
             for record in parser.record_types {
+                let start = output.lines.len();
                 record.emit_json(&mut output);
+                if record.exported {
+                    output.export_part(&record.name, start);
+                }
             }
         }
     }
@@ -505,11 +481,13 @@ fn generate_with_text(
         }
     }
     if parser.decodes_json {
-        for line in include_str!("decode.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("decode.rs.template"));
         for record in parser.record_types {
+            let start = output.lines.len();
             record.emit_decoder(&mut output);
+            if record.exported {
+                output.export_part(&record.name, start);
+            }
         }
     }
     output.handles_failure = parser.handles_failure;
@@ -520,9 +498,7 @@ fn generate_with_text(
         || output.has_mutation
         || output.has_list_params
     {
-        for line in include_str!("lists.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("lists.rs.template"));
     }
     // Keep tests in their own scope. In ordinary builds rustc checks the
     // comparisons in an uncalled function, with no reporting code.
@@ -534,9 +510,6 @@ fn generate_with_text(
             1,
             &format!("static BLASTO_CALLS: [std::sync::atomic::AtomicU64; {n}] = [const {{ std::sync::atomic::AtomicU64::new(0) }}; {n}];"),
         );
-    }
-    if matches!(mode, Mode::PublicGet(_)) {
-        comparisons.clear();
     }
     if run_tests || !comparisons.is_empty() {
         if run_tests {
@@ -592,9 +565,7 @@ fn generate_with_text(
         output.emit(1, "}");
     }
     if output.has_loops {
-        for line in include_str!("ranges.rs.template").lines() {
-            output.emit(1, line);
-        }
+        output.runtime(include_str!("ranges.rs.template"));
     }
     if mode == Mode::Edits {
         output.edits = parser.edits;
@@ -800,6 +771,7 @@ struct Parser<'a> {
     edits: Vec<Edit>,
     calls: Vec<String>,
     helper_refs: Vec<(String, usize)>,
+    export_types: Option<Vec<(String, usize)>>,
     void_calls: Vec<(String, usize)>,
     void_helpers: std::collections::HashSet<&'a str>,
     declared: std::collections::HashSet<&'a str>,
@@ -851,6 +823,7 @@ impl<'a> Parser<'a> {
             edits: Vec::new(),
             calls: Vec::new(),
             helper_refs: Vec::new(),
+            export_types: None,
             void_calls: Vec::new(),
             void_helpers: Default::default(),
             declared: Default::default(),
@@ -874,19 +847,23 @@ impl<'a> Parser<'a> {
     }
 
     fn error_with_hint<T>(&self, message: impl Into<String>, hint: Hint) -> Parsed<T> {
-        let line = self.line();
-        let offset = self.offset();
+        let (line, column) = self.location(self.offset());
+        Err(Diagnostic {
+            line,
+            column,
+            message: message.into(),
+            hint,
+        })
+    }
+
+    fn location(&self, offset: usize) -> (usize, usize) {
+        let line = self.newlines.partition_point(|&newline| newline < offset) + 1;
         let start = if line == 1 {
             0
         } else {
             self.newlines[line - 2] + 1
         };
-        Err(Diagnostic {
-            line,
-            column: self.source[start..offset].chars().count() + 1,
-            message: message.into(),
-            hint,
-        })
+        (line, self.source[start..offset].chars().count() + 1)
     }
 
     fn skip(&mut self) {
@@ -1011,6 +988,9 @@ impl<'a> Parser<'a> {
             // Force a second pass even if a type is mentioned but never declared.
             self.needs_text = true;
             if !self.owned || self.record_types.iter().any(|r| r.name == name) {
+                if let Some(types) = &mut self.export_types {
+                    types.push((name.to_owned(), self.source.len() - start.len()));
+                }
                 return Ok(name);
             }
             self.rest = start;
@@ -1086,11 +1066,7 @@ impl<'a> Parser<'a> {
         {
             return self.error("Blasto has no package imports yet. Keep native libraries in the host application and use a local helper.");
         }
-        let describe = matches!(
-            self.mode,
-            Mode::Documentation | Mode::Browser | Mode::PublicGet(_)
-        );
-        let documentation = describe.then(|| {
+        let documentation = matches!(self.mode, Mode::Documentation | Mode::Browser).then(|| {
             let comments = self.doc_lines(self.offset(), self.line());
             let examples = comments
                 .iter()
@@ -1114,8 +1090,15 @@ impl<'a> Parser<'a> {
             None
         };
         let line = self.line();
+        let exported = self.take("export");
+        let first_call = self.helper_refs.len();
+        let first_line = output.lines.len();
+        self.export_types = exported.then(Vec::new);
         let start = self.offset();
         self.expect("function")?;
+        if exported && self.at_word("main") {
+            return self.error("main cannot be exported. Export a helper that returns a value");
+        }
         let main = self.take("main");
         let name = if main {
             if self.saw_main {
@@ -1203,6 +1186,9 @@ impl<'a> Parser<'a> {
             }
         }
         self.expect(":")?;
+        if exported && self.at_word("void") {
+            return self.error("an exported function must return a value. Keep printing and other actions in a private void function");
+        }
         let void = self.take("void");
         let (result, pure) = if main {
             if !void {
@@ -1351,6 +1337,10 @@ impl<'a> Parser<'a> {
         self.bindings.clear();
         output.emit(self.line(), "}");
         self.expect("}")?;
+        if let Some(mut dependencies) = self.export_types.take() {
+            dependencies.extend_from_slice(&self.helper_refs[first_call..]);
+            output.export(name, first_line, dependencies);
+        }
         if let Some((description, doc_examples)) = documentation {
             if main {
                 output.main_inputs = params
@@ -1373,6 +1363,16 @@ impl<'a> Parser<'a> {
             let ty = public_type(result.unwrap_or("void"));
             let signature = format!("function {name}({doc_args}): {ty}");
             output.declarations.push(Declaration {
+                exported,
+                generated: first_line..output.lines.len(),
+                first_call: self
+                    .helper_refs
+                    .get(first_call)
+                    .filter(|_| route.is_some() && !exported)
+                    .map(|(callee, offset)| {
+                        let (line, column) = self.location(*offset);
+                        (callee.clone(), line, column)
+                    }),
                 name: name.to_owned(),
                 signature,
                 parameter_types: params.iter().map(Parameter::label).collect(),

@@ -263,16 +263,10 @@ fn search(query: Query) -> Result<Value, String> {
             }
         };
         for record in data.records.iter().filter(|r| selected(&r.name)) {
-            let fields: Vec<_> = record
-                .fields
-                .iter()
-                .map(|(k, v)| json!({"name":k,"type":v}))
-                .collect();
-            matches.push(json!({"kind":"record","file":key,"line":record.line,"name":record.name,"fields":fields}));
+            matches.push(record.item(key));
         }
         for function in data.functions.iter().filter(|f| selected(&f.name)) {
-            let mut item = json!({"kind":"function","file":key,"line":function.line,
-                                 "name":function.name,"signature":function.signature});
+            let mut item = function.item(key);
             if query.name.is_some() {
                 item["related"] = data.related(&function.name);
             }
@@ -327,8 +321,13 @@ fn display(report: &Value) {
         let label = item["signature"]
             .as_str()
             .unwrap_or_else(|| item["name"].as_str().unwrap());
+        let prefix = if item["exported"] == true {
+            "export "
+        } else {
+            ""
+        };
         println!(
-            "{}:{}  {label}",
+            "{}:{}  {prefix}{label}",
             item["file"].as_str().unwrap(),
             item["line"]
         );

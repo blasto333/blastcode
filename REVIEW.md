@@ -24,6 +24,12 @@ The [ticket reader](examples/read-ticket.blasto) uses the declared interface to 
 
 [Decoder tests](tests/decode.mjs) compare native, WASI and browser results for reordered fields, escaped duplicate names, wrong types, invalid ranges, missing fields and a second JSON value. Direct reader tests count UTF-8 bytes at and just above the 1 MiB limit. Only flat interfaces with scalar fields are supported.
 
+## One calculation for the browser and server
+
+**Source preview.** The [class counter](examples/check-in/) builds both versions from the same file. `export` marks each public helper and interface. The compiler checks the whole file, then links the selected public declarations and runtime for the page. The browser checks the selected route’s limit in JavaScript and WebAssembly. A plain call inside Blasto still uses the parameter type. Keep private decisions on the server.
+
+On Linux with Rust 1.88 and Node 24, native, WASI, local Worker and browser results agreed for all six counts. The browser tests checked private text in debug and release artifacts, mismatched limits, and valid calls after errors. The syntax suite passed 15 programs and 31 rejections. The guide checks ran 57 programs. This covers one file at a time. Cross-file imports and deployment remain separate work.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.

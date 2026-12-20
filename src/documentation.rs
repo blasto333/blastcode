@@ -178,6 +178,9 @@ fn as_json(code: &Translation) -> String {
             f.pure
         )
         .unwrap();
+        if f.exported {
+            out.push_str(r#","exported":true"#);
+        }
         if let Some(route) = &f.route {
             out.push_str(",\"route\":");
             out.push_str(&route.json());
@@ -200,11 +203,15 @@ fn as_json(code: &Translation) -> String {
                 .join(",");
             write!(
                 out,
-                r#"{{"name":{},"line":{},"fields":[{fields}]}}"#,
+                r#"{{"name":{},"line":{},"fields":[{fields}]"#,
                 quoted(&record.name),
                 record.line
             )
             .unwrap();
+            if record.exported {
+                out.push_str(r#","exported":true"#);
+            }
+            out.push('}');
         }
         out.push(']');
     }
@@ -316,6 +323,7 @@ fn literal(description: &str) -> String {
 fn markdown(code: &Translation) -> String {
     let mut out = String::from("# Blasto API\n");
     for record in &code.records {
+        let prefix = if record.exported { "export " } else { "" };
         let fields = record
             .fields
             .iter()
@@ -324,15 +332,16 @@ fn markdown(code: &Translation) -> String {
             .join("; ");
         writeln!(
             out,
-            "\n## Interface `{0}`\n\n`interface {0} {{ {fields}; }}`\n\nLine {1}",
+            "\n## Interface `{0}`\n\n`{prefix}interface {0} {{ {fields}; }}`\n\nLine {1}",
             record.name, record.line
         )
         .unwrap();
     }
     for f in &code.declarations {
+        let prefix = if f.exported { "export " } else { "" };
         writeln!(
             out,
-            "\n## `{}`\n\n`{}`\n\nLine {}",
+            "\n## `{}`\n\n`{prefix}{}`\n\nLine {}",
             f.name, f.signature, f.line
         )
         .unwrap();
@@ -359,6 +368,29 @@ fn markdown(code: &Translation) -> String {
 mod tests {
     use super::*;
     use crate::frontend::translate_docs;
+
+    #[test]
+    fn exports_preserve_the_signature_description_and_route() {
+        let docs = translate_docs(concat!(
+            "export interface Room { seats: u32; }\n",
+            "/// Count open seats.\n",
+            "@GET(\"/seats\", \"left\", guests <= 5)\n",
+            "export function remaining(guests: u32): u32 { return 5 - guests; }\n",
+            "function main(): void {}",
+        ))
+        .unwrap();
+        let report: serde_json::Value = serde_json::from_str(&as_json(&docs)).unwrap();
+        let handler = &report["functions"][0];
+        assert_eq!(handler["exported"], true);
+        assert_eq!(handler["signature"], "function remaining(guests: u32): u32");
+        assert_eq!(handler["description"], "Count open seats.");
+        assert_eq!(handler["route"]["path"], "/seats");
+        assert!(report["functions"][1].get("exported").is_none());
+        assert_eq!(report["records"][0]["exported"], true);
+        let text = markdown(&docs);
+        assert!(text.contains("`export interface Room { seats: u32; }`"));
+        assert!(text.contains("`export function remaining(guests: u32): u32`"));
+    }
 
     #[test]
     fn contiguous_comments_and_normalized_signatures_in_source_order() {

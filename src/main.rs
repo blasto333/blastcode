@@ -97,6 +97,9 @@ Usage:
   blasto --licenses                       Show compiler and third-party licenses
   blasto --version
 
+With exports, select an exported function. Without exports, --public-get
+selects a self-contained @GET handler in a file without interfaces.
+Export only public helpers and interfaces. Keep private code on the server.
 CGI builds handle one @GET request at a time. Your web server starts the program.
 Server builds use Cargo or the offline SDK. Run the server with --port <number>.
 Alerts use Node.js 22+ on Linux/macOS. Loopback HTTP needs BLASTO_ALERT_TOKEN.
@@ -867,13 +870,6 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
     let source = fs::read_to_string(&opt.source)?;
     let mut code = if command == "doc" {
         frontend::translate_docs(&source)?
-    } else if opt.public_get {
-        // Check the complete file, including main and tests, before pruning it.
-        let full = frontend::translate_docs(&source)?;
-        let name = opt.function.as_deref().expect("browser function");
-        let selected = browser::public_get_index(&full, name)?;
-        compile(&Scratch::new(&env::temp_dir())?, &full, opt, true)?;
-        frontend::translate_public_get(&source, selected)?
     } else if matches!(opt.emit, Emit::Browser) {
         frontend::translate_browser(&source)?
     } else if matches!(opt.emit, Emit::Worker | Emit::Cgi) {

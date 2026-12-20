@@ -59,6 +59,8 @@ Next, compare full and selected context across three model families with two siz
 
 ## Development priorities
 
+**Shared calculations (source preview).** Build [one seat counter](examples/check-in/) for the command line, WASI, a Worker and the browser. Check every count, the route limit and recovery after bad input. Export only reviewed functions and interfaces. Check both browser artifacts for private text in debug and release builds. Next, test a useful collection operation across the same targets before extending visibility across files.
+
 **First priority.** Help small open models read, write and repair complete programs. The first milestone is a reliable TypeScript-style language on Linux and WebAssembly. Make the compiler, tests, guides, web examples, importers, packaging and AI tools agree on exactly what the language accepts.
 
 1. **One grammar.** Use [core syntax v2](verification/syntax/) and the [EBNF grammar](docs/language/syntax.md#compact-grammar). Accepted programs must give the same answers on native and WASI. Reject old forms at the source location. Check every project template and code generator with this compiler.

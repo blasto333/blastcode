@@ -3,6 +3,7 @@
 The [programs in v2](v2.json) show Blasto’s TypeScript-style syntax. The first example takes a name, an invitation and a seat count. With an invitation and two seats available, it prints the guest’s name. The cart example prints `15` for a price of 5 and a quantity of 3.
 
 Use a current source build for the full suite. Source previews after 0.5.0 include [checking prices](../../docs/language/syntax.md#check-some-or-all-prices) with `some` and `every`, [picking a snack](../../examples/pick-snack.blasto) with `find` and [turning a number into text](../../docs/language/syntax.md#turn-a-number-into-text) with `toString`.
+The [public calculation preview](../../docs/language/syntax.md#share-a-public-calculation) also needs the source build. Released 0.5.0 cannot run the `export` cases.
 
 ## What the examples protect
 

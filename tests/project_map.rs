@@ -120,6 +120,47 @@ fn refreshes_only_changed_files_and_forgets_old_paths() {
 }
 
 #[test]
+fn exports_agree_across_lookups_source_and_snapshots() {
+    let project = Project::new();
+    project.write(
+        "room.blasto",
+        concat!(
+            "export interface Room { seats: u32; }\n",
+            "@GET(\"/seats\")\n",
+            "export function remaining(n:u32):u32 { return 5 - n; }\n",
+            "function main(): void {}",
+        ),
+    );
+    let cold = project.map(&[]);
+    let warm = project.map(&[]);
+    assert_eq!(warm["refreshed"], 0);
+    assert_eq!(cold["matches"], warm["matches"]);
+    project.map(&["--save"]);
+    project.map(&["--check"]);
+    let bytes = fs::read(project.0.join("project/blasto-map.json")).unwrap();
+    let saved: Value = serde_json::from_slice(&bytes).unwrap();
+    for map in [&warm, &saved] {
+        assert_eq!(map["matches"][0]["exported"], true);
+        assert_eq!(map["matches"][1]["exported"], true);
+        assert_eq!(
+            map["matches"][1]["signature"],
+            "function remaining(n: u32): u32"
+        );
+        assert!(map["matches"][2].get("exported").is_none());
+    }
+    for (name, source) in [
+        ("Room", "export interface Room { seats: u32; }"),
+        (
+            "remaining",
+            "export function remaining(n: u32): u32 { return 5 - n; }",
+        ),
+    ] {
+        let report = project.map(&["--find", name, "--source"]);
+        assert_eq!(report["matches"][0]["source"], source);
+    }
+}
+
+#[test]
 fn cache_omits_source_and_recovers_from_corruption() {
     let project = Project::new();
     project.write(

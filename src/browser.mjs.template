@@ -40,7 +40,11 @@ function argument(value, index) {
     if (typeof value !== 'boolean') throw new TypeError(`${label} expects a boolean`)
     return String(value)
   }
-  return String(integer(type, value, label))
+  const number = integer(type, value, label)
+  if (signature.bound?.index === index && number > signature.bound.max) {
+    throw new RangeError(`${label} exceeds ${signature.bound.max}`)
+  }
+  return String(number)
 }
 
 function result(text) {

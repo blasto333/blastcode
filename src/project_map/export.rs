@@ -122,20 +122,12 @@ pub(super) fn run(root: &Path, check: bool) -> Result<Value, String> {
             Ok(())
         };
         for record in &data.records {
-            let fields: Vec<_> = record
-                .fields
-                .iter()
-                .map(|(k, v)| json!({"name": k, "type": v}))
-                .collect();
-            add(
-                json!({"kind":"record","file":key,"line":record.line,"name":record.name,"fields":fields}),
-            )?;
+            add(record.item(key))?;
         }
         for f in &data.functions {
-            add(
-                json!({"kind":"function","file":key,"line":f.line,"name":f.name,
-                "signature":f.signature,"related":data.related(&f.name)}),
-            )?;
+            let mut item = f.item(key);
+            item["related"] = data.related(&f.name);
+            add(item)?;
         }
     }
     let mut map = json!({"schema": SCHEMA, "generated_by":"blasto map --save", "ok":true,

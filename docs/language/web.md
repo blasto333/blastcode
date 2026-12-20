@@ -196,7 +196,7 @@ Ordinary functions and `main` omit `route`. The [repository example](https://git
 route = "@GET" "(" path [ "," field [ "," parameter "<=" decimal ] ] ")"
 ```
 
-- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. Keep one `main`. Serving skips `main` and the tests.
+- Put `///` comments above `@GET`. Place the annotation immediately before a helper that returns a value. In the [source preview](https://blasto.dev/docs/#share-a-public-calculation), you can put `export` between the annotation and `function` to share that calculation with a browser. Keep one `main`. Serving skips `main` and the tests.
 - Use a unique double-quoted path. Start with `/` and separate segments with slashes. Each segment must match `[A-Za-z0-9_-]+`. Only the root path can end in a slash.
 - Accept zero or more `u8`, `u16` or `u32` parameters. Pass each name once in the query string with unsigned decimal digits. Use raw ASCII without percent encoding. The optional bound limits one named parameter.
 - Return `u8`, `u16`, `u32` or `string`. Write the return type after `):`. The second argument to `@GET` names the response field. It defaults to `result`. For example, `@GET("/price", "cents", pct <= 100)` puts the answer in `cents` and limits `pct` to 100.

@@ -4,6 +4,8 @@ Five people fit in the studio. Click **Check in one** twice and the page shows *
 
 The count stays in this browser tab. Refresh to reset it. There are no names, accounts, saved bookings or calls to an AI model.
 
+**Source preview.** Build the compiler from this branch. The released 0.5.0 compiler does not understand `export function`.
+
 ## Make a single file you can open offline
 
 Build the CLI with Rust 1.88, the WASI target and Node 24 as described below. Run `node examples/check-in/offline.mjs target/class.html` from the repository root. Open the new HTML file in a browser. It includes the compiled program, styles and button logic. Use a fresh filename each time. The website can keep its own security policy because this file runs separately.
@@ -25,7 +27,7 @@ Open [the local class](http://127.0.0.1:8040/). Stop the server with Ctrl+C. Pyt
 
 Both builds use the same page body and button code. [browser.mjs](browser.mjs) loads the styles, scripts and WebAssembly from separate files. [offline.mjs](offline.mjs) puts them all in one HTML file.
 
-In this source preview, [build.mjs](build.mjs) passes the same `room.blasto` file to the compiler with `--emit=browser --function remaining --public-get`. The browser checks the five-guest limit from `@GET` before calling `remaining`. The Worker uses the same limit. Keep the entire calculation public and self-contained. Anyone who downloads the page can inspect its WebAssembly.
+The browser and Worker builds both use [room.blasto](room.blasto) unchanged. `@GET` lets the Worker answer requests. `export function` lets [build.mjs](build.mjs) select the same calculation with `--emit=browser --function remaining --public-get`. Only `remaining` is available to the page. Anyone who downloads it can inspect the calculation, so keep secrets out of it.
 
 ## Try the calculation from a terminal
 
@@ -42,7 +44,7 @@ target/release/blasto test examples/check-in/room.blasto
 node examples/check-in/check.mjs
 ```
 
-The first command runs three examples. The second checks every attendance count from zero through five on native, WASI, a local Worker adapter and the browser WebAssembly module. It also checks that six guests are rejected. The Worker rejects missing and duplicate inputs before calling the helper.
+The first command runs three examples. The second checks every attendance count from zero through five on native, WASI, a local Worker adapter and the browser WebAssembly module. All four reject six guests. The Worker and browser both check the limit in `@GET` before calling `remaining`. The page disables the button when the class is full. Calling `room.remaining(6)` directly throws an error.
 
 The report shares two examples with the Spec and AI workstreams. It contains the results measured by the browser module after all four targets agreed.
 

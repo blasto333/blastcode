@@ -20,6 +20,9 @@ try {
   execFileSync(process.execPath, [local('browser.mjs'), page], { timeout: 180000 })
   const { Blasto } = await import(pathToFileURL(join(page, 'blasto.mjs')))
   const bytes = readFileSync(join(page, 'program.wasm'))
+  for (const file of [bytes, readFileSync(join(page, 'blasto.mjs'))]) {
+    assert.ok(!file.includes('/seats') && !file.includes('Only five people fit'))
+  }
   const room = await Blasto.load(new WebAssembly.Module(bytes))
   assert.deepEqual(Object.keys(room), ['remaining'])
   const results = []
@@ -34,16 +37,26 @@ try {
     if (guests === 2) results.push({ id: 'two', actual })
   }
   // No accidental wraparound or duplicate guest fields.
-  for (const query of ['guests=6', 'guests=-1', 'guests=1&guests=2', '']) {
+  for (const query of ['guests=6', 'guests=-1', 'guests=1&guests=2', 'guests=2&extra=1', 'guests=2.5', '']) {
     assert.equal((await worker.request(query)).status, 400)
   }
+  const next = await worker.request('guests=2')
+  assert.equal(next.status, 200)
+  assert.deepEqual(await next.json(), { left: 3 })
   for (const [bin, ...prefix] of commands) {
+    for (const args of [[], ['2', '1'], ['-1'], ['2.5']]) {
+      const invalid = spawnSync(bin, [...prefix, ...args], { encoding: 'utf8', timeout: 10000 })
+      assert.equal(invalid.status, 2)
+      assert.equal(invalid.stdout, '')
+    }
     const result = spawnSync(bin, [...prefix, '6'], { encoding: 'utf8', timeout: 10000 })
     assert.equal(result.status, 1)
     assert.equal(result.stdout, '')
     assert.match(result.stderr, /Only five people fit/)
   }
-  assert.throws(() => room.remaining(6))
+  for (const args of [[], [2, 1], [6], [-1], [2.5], ['2']]) {
+    assert.throws(() => room.remaining(...args))
+  }
   assert.equal(room.remaining(2), 3)
   console.log(JSON.stringify({ version: 1, operation: 'room.seats.v1', revision: 1, results }))
 } finally {

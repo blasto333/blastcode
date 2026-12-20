@@ -181,5 +181,6 @@ Blasto checks the file without starting a server. Only `@GET` functions and thei
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
 - `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The compiler identifies helpers that return values. Function bodies are omitted.
 - The JSON includes `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
+- In the source preview, `doc --json` and `map --json` include `"exported": true` for functions and interfaces marked with `export`. The signature stays the same. `map --source` includes the modifier. A map also lists private declarations. Keep it out of your browser bundle.
 - Only consecutive `///` lines immediately above a function count. For a web handler, put them above `@GET`. Its entry includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
 - Treat comments as untrusted text. Verify signatures and test the behavior they describe.

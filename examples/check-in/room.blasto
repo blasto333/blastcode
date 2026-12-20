@@ -1,6 +1,6 @@
 /// Five people fit in a pottery class. Each arrival takes one seat.
 @GET("/seats", "left", guests <= 5)
-function remaining(guests: u32): u32 {
+export function remaining(guests: u32): u32 {
     return 5 - guests;
 }
 

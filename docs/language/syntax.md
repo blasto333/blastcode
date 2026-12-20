@@ -29,6 +29,29 @@ Save each example separately. Blasto 0.5.0 accepts only TypeScript-style syntax.
 - Declare helpers in any order. Give each parameter a unique name and a type. Pass arguments in order.
 - Write `return count;` to give a value back. You can return early in a branch. Helpers cannot call `main`. Use a helper with a typed result to keep calculations separate from printing.
 
+## Share a public calculation
+
+**Source preview.** Two people arrive for a class of five. The page and the server can use the same function to show three seats left. Build the compiler with `cargo build --release --locked` and use `target/release/blasto`. Released 0.5.0 lacks `export`.
+
+```blasto
+@GET("/seats", "left", guests <= 5)
+export function remaining(guests: u32): u32 {
+    return capacity() - guests;
+}
+export function capacity(): u32 { return 5; }
+test(remaining(2) === 3);
+function main(): void { console.log(remaining(2)); }
+```
+
+```output
+3
+```
+
+- Put `export` before `function` and after any `@GET` annotation. A route alone makes an HTTP endpoint. Add `export` only when people may inspect the calculation on their device.
+- A public helper can use built-ins and other public helpers. Mark each one, including `capacity` above. If it uses a record, mark the type with `export interface` too. This includes objects whose type Blasto infers. The compiler checks these rules even on the command line.
+- Keep `main`, printing and other `void` functions private. Keep permission checks and sensitive data on the server. Review all public code and strings before sharing.
+- [Choose one browser entry](https://blasto.dev/docs/#choose-a-browser-function) with a plain name and simple inputs and result. A helper it calls can have a dotted name or work with records. These declarations share one file. There are no imports.
+
 ## Give a local value a type
 
 Two tickets at $4 each cost $8. The ticket count is a whole number. Blasto can work out the type of the total from the calculation.
@@ -1199,7 +1222,7 @@ digit   = ? ASCII decimal digit ?
 decimal = digit { digit }
 string  = ? single or double quoted string ?
 template = ? backtick string with optional interpolation ?
-interface = "interface" interface_name "{" field_type { separator field_type } [ separator ] "}"
+interface = [ "export" ] "interface" interface_name "{" field_type { separator field_type } [ separator ] "}"
 separator = ";" | ","
 interface_name = uppercase { letter | digit | "_" }
 field_type = name ":" scalar
@@ -1208,7 +1231,7 @@ object  = "{" field { "," field } [ "," ] "}"
 main    = "function" "main" "(" [ input { "," input } ] ")" ":" "void" block
 input   = name ":" scalar | "@stdin" name ":" "string"
 route   = "@GET" "(" string [ "," string [ "," name "<=" decimal ] ] ")"
-helper  = [ route ] "function" helper_name "(" [ param { "," param } ] ")" ":" (item | "void") block
+helper  = [ route ] [ "export" ] "function" helper_name "(" [ param { "," param } ] ")" ":" (item | "void") block
 helper_name = name [ "." name ]
 param   = name ":" item [ "[" "]" ]
 item    = scalar | interface_name

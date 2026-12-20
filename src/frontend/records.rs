@@ -6,6 +6,7 @@ const MAX_FIELDS: usize = 16;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Record {
+    pub exported: bool,
     pub name: String,
     pub line: usize,
     pub fields: Vec<(String, String)>,
@@ -137,6 +138,14 @@ impl Record {
 }
 
 impl Parser<'_> {
+    pub(super) fn starts_exported_interface(&self) -> bool {
+        if !self.at_word("export") {
+            return false;
+        }
+        let mut probe = self.look_ahead();
+        probe.take("export") && probe.at_word("interface")
+    }
+
     pub(super) fn record(&mut self, output: &mut Translation, doc_tests: bool) -> Parsed<()> {
         if output.records.len() >= MAX_RECORDS {
             return self.error("a file supports at most 32 interfaces");
@@ -150,6 +159,8 @@ impl Parser<'_> {
         {
             return self.error("put `/// test` directly above a helper function");
         }
+        let exported = self.take("export");
+        let first_line = output.lines.len();
         self.expect("interface")?;
         let name = self.name()?;
         if !name.as_bytes()[0].is_ascii_uppercase() {
@@ -223,7 +234,11 @@ impl Parser<'_> {
             &format!("    fn blasto_bytes(&self) -> usize {{ {size} }}"),
         );
         output.emit(line, "}");
+        if exported {
+            output.export(name, first_line, Vec::new());
+        }
         output.records.push(Record {
+            exported,
             name: name.to_owned(),
             line,
             fields,
@@ -333,6 +348,9 @@ impl Parser<'_> {
             };
             record
         };
+        if let Some(types) = &mut self.export_types {
+            types.push((record.name.clone(), self.source.len() - start.len()));
+        }
         for (field, start) in seen.iter().zip(starts) {
             if !record.fields.iter().any(|(key, _)| key == field) {
                 self.rest = start;

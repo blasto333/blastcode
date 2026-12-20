@@ -94,6 +94,8 @@ Imagine writing the price calculation for a shop once. Use it at the checkout co
 - **Docker.** [Package your app](examples/docker/) for Linux on Intel or AMD (x64) and Arm (64-bit).
 - **Web.** [Start a local server](docs/language/web.md), [try the cart in your browser](https://blasto.dev/#examples) or [see Blasto run on Cloudflare](https://blasto.dev/cloudflare/).
 
+The [pottery class preview](examples/check-in/) shows the goal for shared code. Write the seat count once and let the browser and server use it. Choose which calculations people can inspect on their device.
+
 In this checkout, [one cart calculation imported from PHP](examples/migration/) runs on the command line, in a browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). You can also [call Blasto from JavaScript](examples/browser/), [use CGI on a shared host](examples/browser/cgi/) or [put a server behind Apache or Nginx](examples/browser/proxy/).
 
 **Where we want to go next**

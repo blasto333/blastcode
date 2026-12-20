@@ -80,14 +80,22 @@ impl Snapshot {
 fn describe(f: &Declaration, json: bool) -> String {
     if json {
         let route = f.route.as_ref().map_or_else(|| "null".into(), |r| r.json());
+        let export = if f.exported {
+            r#","exported":true"#
+        } else {
+            ""
+        };
         return format!(
-            r#"{{"line":{},"signature":{},"pure":{},"route":{route}}}"#,
+            r#"{{"line":{},"signature":{},"pure":{},"route":{route}{export}}}"#,
             f.line,
             quoted(&f.signature),
             f.pure
         );
     }
     let mut text = f.signature.clone();
+    if f.exported {
+        text.insert_str(0, "export ");
+    }
     if let Some(r) = &f.route {
         text.push_str(&format!("  GET {} -> {}", r.path, r.field));
         for (name, max) in &r.params {
@@ -101,10 +109,10 @@ fn describe(f: &Declaration, json: bool) -> String {
 fn record_changes<'a>(before: &'a [Record], after: &'a [Record]) -> Vec<(&'a str, &'static str)> {
     let mut pairs = BTreeMap::new();
     for r in before {
-        pairs.insert(r.name.as_str(), (Some(&r.fields), None));
+        pairs.insert(r.name.as_str(), (Some((r.exported, &r.fields)), None));
     }
     for r in after {
-        pairs.entry(r.name.as_str()).or_default().1 = Some(&r.fields);
+        pairs.entry(r.name.as_str()).or_default().1 = Some((r.exported, &r.fields));
     }
     pairs
         .into_iter()
@@ -135,7 +143,8 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
     let records = record_changes(&a.code.records, &b.code.records);
     let mut api_changed = !records.is_empty();
     for (name, (before, after)) in pairs {
-        let signature = before.map(|f| &f.signature) != after.map(|f| &f.signature);
+        let signature =
+            before.map(|f| (f.exported, &f.signature)) != after.map(|f| (f.exported, &f.signature));
         // Compare effective HTTP contracts. A line number shift is not a route change.
         let route = |f: &Declaration| f.route.as_ref().map(|r| r.json());
         let get = before.and_then(route) != after.and_then(route);

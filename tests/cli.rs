@@ -3692,3 +3692,24 @@ fn typed_locals_reject_unsupported_types_mismatches_and_out_of_range_values() {
         assert_eq!(error["line"], line, "{body}: {error}");
     }
 }
+
+#[test]
+fn diff_counts_visibility_changes_without_revealing_a_body() {
+    let work = Work::new();
+    let before = "interface Note { text: string; } function label(): string { return \"staff-only\"; } function main(): void {}";
+    let after = before
+        .replace("interface Note", "export interface Note")
+        .replace("function label", "export function label");
+    fs::write(work.0.join("a.blasto"), before).unwrap();
+    fs::write(work.0.join("b.blasto"), after).unwrap();
+    let json = work.ok(&["diff", "a.blasto", "b.blasto", "--json"]);
+    assert!(!json.contains("staff-only"));
+    let report: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(report["api_changed"], true);
+    assert_eq!(report["records"][0]["kind"], "changed");
+    let function = &report["functions"][0];
+    assert_eq!(function["signature_changed"], true);
+    assert_eq!(function["body_changed"], false);
+    assert_eq!(function["after"]["exported"], true);
+    assert!(function["before"].get("exported").is_none());
+}

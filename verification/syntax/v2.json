@@ -410,6 +410,20 @@
       ],
       "stdout": "9\n5\n",
       "tests": 0
+    },
+    {
+      "name": "shared-seats",
+      "source": [
+        "@GET(\"/seats\", \"left\", guests <= 5)",
+        "export function remaining(guests: u32): u32 {",
+        "    return capacity() - guests;",
+        "}",
+        "export function capacity(): u32 { return 5; }",
+        "test(remaining(2) === 3);",
+        "function main(): void { console.log(remaining(2)); }"
+      ],
+      "stdout": "3\n",
+      "tests": 1
     }
   ],
   "reject": [
@@ -787,6 +801,52 @@
       ],
       "code": "parse",
       "line": 2
+    },
+    {
+      "name": "private-dependency",
+      "source": [
+        "export function remaining(): u32 { return capacity(); }",
+        "function capacity(): u32 { return 5; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-void",
+      "source": [
+        "export function greet(): void { console.log(\"Hi\"); }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-main",
+      "source": [
+        "export function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "export-print",
+      "source": [
+        "export function seats(): u32 { console.log(5); return 5; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
+    },
+    {
+      "name": "private-interface",
+      "source": [
+        "export function label(note: Note): string { return note.text; }",
+        "interface Note { text: string; }",
+        "function main(): void {}"
+      ],
+      "code": "parse",
+      "line": 1
     }
   ]
 }

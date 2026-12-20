@@ -86,6 +86,14 @@ impl Failure {
             hint: Hint::None,
         }
     }
+    pub(crate) fn at_line(mut self, line: usize) -> Self {
+        self.line = Some(line);
+        self
+    }
+    pub(crate) fn at_column(mut self, column: usize) -> Self {
+        self.column = Some(column);
+        self
+    }
     pub fn io(message: &str) -> Self {
         Self::new("io", message)
     }

@@ -14,6 +14,8 @@ pub(super) struct Symbols {
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Function {
     pub(super) name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    exported: bool,
     pub(super) line: usize,
     pub(super) signature: String,
     pub(super) calls: Vec<String>,
@@ -23,8 +25,38 @@ pub(super) struct Function {
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Record {
     pub(super) name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    exported: bool,
     pub(super) line: usize,
     pub(super) fields: Vec<(String, String)>,
+}
+
+// Live lookups and portable snapshots show the same declaration metadata.
+impl Function {
+    pub(super) fn item(&self, file: &str) -> Value {
+        let mut item = json!({"kind":"function","file":file,"line":self.line,
+                              "name":self.name,"signature":self.signature});
+        if self.exported {
+            item["exported"] = Value::Bool(true);
+        }
+        item
+    }
+}
+
+impl Record {
+    pub(super) fn item(&self, file: &str) -> Value {
+        let fields: Vec<_> = self
+            .fields
+            .iter()
+            .map(|(name, ty)| json!({"name":name,"type":ty}))
+            .collect();
+        let mut item = json!({"kind":"record","file":file,"line":self.line,
+                              "name":self.name,"fields":fields});
+        if self.exported {
+            item["exported"] = Value::Bool(true);
+        }
+        item
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -59,6 +91,7 @@ pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
             .into_iter()
             .map(|f| Function {
                 name: f.name,
+                exported: f.exported,
                 line: f.line,
                 signature: f.signature,
                 calls: local(f.calls),
@@ -70,6 +103,7 @@ pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
             .into_iter()
             .map(|r| Record {
                 name: r.name,
+                exported: r.exported,
                 line: r.line,
                 fields: r.fields,
             })
@@ -88,7 +122,8 @@ pub(super) fn parse(source: &str) -> Result<Symbols, usize> {
 pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
     let (docs, _) = declarations(source).ok()?;
     if let Some(f) = docs.declarations.into_iter().find(|f| f.name == name) {
-        return Some(format!("{} {}", f.signature, source.get(f.body)?));
+        let prefix = if f.exported { "export " } else { "" };
+        return Some(format!("{prefix}{} {}", f.signature, source.get(f.body)?));
     }
     let record = docs.records.into_iter().find(|r| r.name == name)?;
     let fields = record
@@ -97,7 +132,8 @@ pub(super) fn snippet(source: &str, name: &str) -> Option<String> {
         .map(|(key, ty)| format!("{key}: {ty}"))
         .collect::<Vec<_>>()
         .join("; ");
-    Some(format!("interface {name} {{ {fields}; }}"))
+    let prefix = if record.exported { "export " } else { "" };
+    Some(format!("{prefix}interface {name} {{ {fields}; }}"))
 }
 
 impl Symbols {
