@@ -4,9 +4,23 @@
 
 [Read the one-page PDF](website/public/blasto-vision.pdf) · [See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
-You can start with a conversation. You can also start with a codebase that took years to build. Either way, the real investment is everything you’ve learned about the people who use it. We want those decisions to outlast the chat, the model and even the code itself.
+## How Blasto started
 
-Imagine a pottery teacher adds a waiting list. She wants the first person in line to get the first offer. When someone rewrites the booking app, the test for that rule should still work. The [seat counter](ai/README.md#rebuild-and-test-a-seat-counter) is a first step. The waiting list is a future example.
+I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.
+
+So I did. I called it Blasto.
+
+I wanted a fast language that felt familiar to developers and made sense to small AI models. In our Slack conversations, developer [Serhii Antifieiev](https://github.com/serhii-antifieiev) encouraged me to settle on the syntax early. I started thinking about a harder question. How do you know the AI built what you actually meant?
+
+[We tried six small models](benchmarks/open-model/typescript/). In one experiment, we made two changes to the language and tried the same AI answers again. Seven more programs compiled. All seven still failed their tests.
+
+Those conversations with Serhii helped me see why Blasto had to grow beyond a language. You can spend an hour deciding who gets the last seat in a class. AI can write the code in seconds. **What happens to that hour of thinking when someone rewrites the app?**
+
+I want to keep the decision with the project. Say a pottery teacher wants the first person on the waiting list to get the first offer. If Kim joined before Sam, we should be able to check that Kim gets the offer first, even if someone rebuilds the app from scratch. That’s the idea behind Blasto AI and Blasto Spec.
+
+— Chris Muench, creator of Blasto
+
+The waiting list is where we want to go. The [seat counter](ai/README.md#rebuild-and-test-a-seat-counter) is a first step you can try today.
 
 ## How the three projects fit together
 

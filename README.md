@@ -14,9 +14,13 @@
 
 **Blasto is an open-source programming language for building fast apps. We want the decisions you make with AI to stay with your project, even when you change models or rewrite the code.**
 
-Whether you vibe coded your first app or wrote every line, you know what your users count on. Imagine handing the project to a new developer or a different AI model a year from now. They can see what you decided, why it matters, and whether their changes still work.
+**It started over dinner.** Out of the blue, my friend Charlie suggested I build my own programming language. So I did. I called it Blasto.
 
-That’s [our vision](GOALS.md). **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
+Later, conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) on Slack got me thinking bigger. You can spend an hour deciding how an app should work and watch AI write the code in seconds. What happens to that hour of thinking when someone rewrites the app?
+
+— Chris Muench · [How Blasto started](GOALS.md#how-blasto-started)
+
+We want to turn those decisions into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
 
 [Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private dashboard that brings all three tools together. The plan is to run it in your own Cloudflare account or with Docker on your server. Bring your own AI, keep your editor and preview changes before deciding what goes live.
 

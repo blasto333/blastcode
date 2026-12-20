@@ -107,6 +107,12 @@ In the same checkout, run `target/release/blasto examples/remove-item.blasto`. [
 
 With a source build after 0.5.0, [read one ticket from JSON](https://blasto.dev/docs/#read-one-ticket-from-json). The program asks you to check a ticket with a missing seat.
 
+## How Blasto started
+
+Over dinner, Chris Muench’s friend Charlie suggested he build a programming language. That became Blasto. Later, Slack conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) helped Chris see why the project needed more than a language.
+
+Take the first program in this guide. Adding the price and quantity would still compile, but three $5 tickets would cost $8. A test that expects $15 catches the mistake. Keeping decisions like this with the app is the idea behind Blasto Spec. [Read Chris’s story](https://blasto.dev/#story).
+
 ## Before generating code
 
 For a small local model, try [the short writing guide](https://blasto.dev/llms-short.txt) and [the offline command](https://blasto.dev/docs/#give-a-small-model-a-writing-guide). For text or reading tasks, [pick a focused guide](https://blasto.dev/docs/#pick-a-guide-for-a-specific-task). Always run tests on trusted code to check the result.
