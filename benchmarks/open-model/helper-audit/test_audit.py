@@ -42,7 +42,7 @@ class HelperAudit(unittest.TestCase):
         task = next(t for t in json.loads((HERE.parent / "cards-writing.json").read_bytes())
                     if t["id"] == "tiles")
         example = EXAMPLE.read_text(encoding="utf-8")
-        control = example.replace("print(rows * columns)", "print(area(rows, columns))")
+        control = example.replace("console.log(rows * columns)", "console.log(area(rows, columns))")
         for source, status in [(example, "test-only"), (control, "reachable")]:
             with self.subTest(status=status):
                 report = self.check_status(source, status, task["helper"])
@@ -55,34 +55,34 @@ class HelperAudit(unittest.TestCase):
                     self.assertEqual(output, (expected + "\n").encode())
 
     def test_indirect_main_and_test(self):
-        source = """fn area(n: u32) -> u32 { n * n }
-fn square(n: u32) -> u32 { area(n) }
-test 9 == square(3)
+        source = """function area(n: u32): u32 { return n * n; }
+function square(n: u32): u32 { return area(n); }
+test(9 === square(3));
 """
-        test_only = self.check_status(source + "fn main() { print(9) }", "test-only")
+        test_only = self.check_status(source + "function main(): void { console.log(9); }", "test-only")
         self.assertEqual(test_only["callers"], ["square"])
-        both = self.check_status(source + "fn main() { print(square(3)) }", "reachable")
+        both = self.check_status(source + "function main(): void { console.log(square(3)); }", "reachable")
         self.assertEqual(both["callers"], ["square", "main"])
 
     def test_unused_despite_dead_caller_comments_and_strings(self):
-        self.check_status("""/// test area(3) == 9
-fn area(n: u32) -> u32 { n * n }
-fn dead() -> u32 { area(3) }
-fn main() { print("area(3)") } // area(3)
+        self.check_status("""/// test(area(3) === 9);
+function area(n: u32): u32 { return n * n; }
+function dead(): u32 { return area(3); }
+function main(): void { console.log("area(3)"); } // area(3)
 """, "unused")
 
     def test_exact_name(self):
-        source = "fn cart.area() -> u32 { 9 } fn main() { print(cart.area()) }"
+        source = "function cart.area(): u32 { return 9; } function main(): void { console.log(cart.area()); }"
         self.check_status(source, "reachable", "cart.area")
         self.check_status(source, "missing")
 
     def test_call_in_skipped_branch_is_statically_reachable(self):
-        self.check_status("""fn area() -> u32 { 9 }
-fn main() { print(if false { area() } else { 9 }) }
+        self.check_status("""function area(): u32 { return 9; }
+function main(): void { console.log(false ? area() : 9); }
 """, "reachable")
 
     def test_invalid_program_is_an_error(self):
-        result = self.run_audit("fn main() { print( }", "area")
+        result = self.run_audit("function main(): void { console.log( }", "area")
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, b"")
         self.assertIn(b"blasto doc failed", result.stderr)

@@ -1,16 +1,16 @@
 /// Look up a menu item by its position, starting at zero.
-fn item(position: u32) -> str !pure {
-    let menu = ["Soup", "Bread", "Tea"];
-    if let name = menu[position] { name } else { "Unavailable" }
+function item(position: u32): string {
+    const menu = ["Soup", "Bread", "Tea"];
+    if (const name = menu[position]) { return name; } else { return "Unavailable"; }
 }
 
-test item(0) == "Soup"
-test item(2) == "Tea"
-test item(3) == "Unavailable"
+test(item(0) === "Soup");
+test(item(2) === "Tea");
+test(item(3) === "Unavailable");
 
-fn main() {
-    let prices = [4, 5, 6];
-    print(item(0));
-    print(prices[0]);
-    print(len(prices))
+function main(): void {
+    const prices = [4, 5, 6];
+    console.log(item(0));
+    console.log(prices[0]);
+    console.log(prices.length);
 }

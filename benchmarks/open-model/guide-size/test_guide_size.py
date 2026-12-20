@@ -12,33 +12,47 @@ import guide_size
 
 BENCH = guide_size.BENCH
 SCRIPT = Path(guide_size.__file__)
+ARCHIVED_GUIDES = sorted((BENCH / "contexts").glob("*.txt"))
 
 
 class Examples(unittest.TestCase):
     def test_only_programs_count(self):
-        result = guide_size.examples('''Try `fn main()` or a while loop.
+        result = guide_size.examples('''Try `function main(): void` or a while loop.
 Example:
 ```blasto
-fn main() {
-    // if for text.trim("x")
-    print("while print( text.upper( //");
-    print("again")
+function main(): void {
+    // if for "x".trim()
+    console.log("while console.log( name.toUpperCase( //");
+    console.log(`again if foo.trim()`);
 }
 ```
 ```output
-fn main() { if }
+function main(): void { if }
 ```
 ```blasto
-fn helper() {}
+function helper(): void {}
 ```
 ```blasto
-fn main() {}''')
+function main(): void {}''')
         self.assertEqual(result["examples"], 1)
         self.assertEqual(result["outputs"], 1)
         self.assertEqual(result["coverage"], {"text": 0, "multiple_prints": 1, "if": 0,
                                                "loop": 0, "helper": 0, "test": 0})
 
-    def test_guide_formats(self):
+    def test_current_guides_are_the_default(self):
+        report = {item["guide"]: item for item in guide_size.compare([])}
+        self.assertEqual(report["cards.txt"]["examples"], 4)
+        self.assertEqual(report["cards.txt"]["coverage"]["text"], 2)
+        self.assertEqual(report["cards.txt"]["coverage"]["multiple_prints"], 1)
+        self.assertEqual(report["short.txt"]["coverage"]["test"], 1)
+        self.assertEqual(report["reading.txt"]["outputs"], 2)
+        self.assertEqual(report["text.txt"]["coverage"]["text"], 6)
+        self.assertNotIn("original.txt", report)
+        for name, item in report.items():
+            raw = (guide_size.GUIDES / name).read_bytes()
+            self.assertEqual(item["sha256"], hashlib.sha256(raw).hexdigest())
+
+    def test_archived_guide_formats(self):
         def metrics(name):
             return guide_size.examples((BENCH / "contexts" / name).read_text(encoding="utf-8"))
 
@@ -62,8 +76,8 @@ class Archives(unittest.TestCase):
             contexts = bench / "contexts"
             contexts.mkdir()
             program = b"""```blasto
-fn cart.total(price: u32) -> u32 { price * 2 }
-fn main() { print(cart.total(4)) }
+function cart.total(price: u32): u32 { return price * 2; }
+function main(): void { console.log(cart.total(4)); }
 ```
 """
             (contexts / "shop.txt").write_bytes(program)
@@ -74,7 +88,7 @@ fn main() { print(cart.total(4)) }
             for name in ("first", "second"):
                 archive = bench / f"{name}-results.json"
                 archive.write_text(json.dumps({"model": name, "runs": runs}), encoding="utf-8")
-            guides = {g["guide"]: g for g in guide_size.compare([], bench)}
+            guides = {g["guide"]: g for g in guide_size.compare(sorted(contexts.glob('*.txt')), bench)}
             self.assertEqual(guides["read.txt"]["runs"], [])
             self.assertEqual(guides["shop.txt"]["coverage"]["helper"], 1)
             self.assertEqual([(r["model"], r["run"], r["prompt_tokens"])
@@ -102,7 +116,7 @@ fn main() { print(cart.total(4)) }
 
     def test_saved_usage(self):
         # Independently sum the recorded first replies, excluding compiler replays.
-        guides = guide_size.compare([])
+        guides = guide_size.compare(ARCHIVED_GUIDES)
         actual = {(r["archive"], r["run"], r["model"], guide["sha256"]): r["prompt_tokens"]
                   for guide in guides for r in guide["runs"]}
         for path in BENCH.glob("*-records.jsonl"):
@@ -117,7 +131,7 @@ fn main() { print(cart.total(4)) }
 
     def test_older_summaries(self):
         counts = {(g["guide"], r["archive"], r["run"]): r["prompt_tokens"]
-                  for g in guide_size.compare([]) for r in g["runs"]}
+                  for g in guide_size.compare(ARCHIVED_GUIDES) for r in g["runs"]}
         self.assertEqual(counts["updated.txt", "results.json", "holdout/updated"], 18246)
         self.assertEqual(counts["short.txt", "compiler-trial.json", "short"], 21648)
         self.assertEqual(counts["reading.txt", "compiler-trial.json", "reading_input_placement/before"], 11130)

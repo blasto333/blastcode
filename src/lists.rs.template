@@ -1,5 +1,5 @@
 // Check inferred types so aliases obey the same restrictions as literals.
-#[diagnostic::on_unimplemented(message = "list items must be integers, bool, str or records")]
+#[diagnostic::on_unimplemented(message = "list items must be integers, boolean, string or objects")]
 trait BlastoItem: Clone {
     fn blasto_bytes(&self) -> usize {
         0
@@ -18,7 +18,7 @@ impl<T: BlastoItem> BlastoRead for T {}
 impl<T: BlastoItem, const N: usize> BlastoRead for &[T; N] {}
 impl<T: BlastoItem> BlastoRead for &[T] {}
 
-#[diagnostic::on_unimplemented(message = "mutable values must be integers, bool or str")]
+#[diagnostic::on_unimplemented(message = "mutable values must be integers, boolean or string")]
 trait BlastoScalar: Clone {
     fn text_bytes(&self) -> usize {
         0
@@ -49,8 +49,149 @@ impl BlastoScalar for String {
     }
 }
 
-fn blasto_mutable<T: BlastoScalar>(value: T) -> T {
+// A mutable array binding owns its elements. A local copy never permits
+// mutation through another binding or a borrowed function parameter.
+trait BlastoMutable {
+    type Owned;
+    fn into_mutable(self) -> Self::Owned;
+}
+
+impl<T: BlastoItem> BlastoMutable for T {
+    type Owned = T;
+
+    fn into_mutable(self) -> T {
+        self
+    }
+}
+
+impl<T: BlastoItem> BlastoMutable for &[T] {
+    type Owned = BlastoList<T>;
+
+    fn into_mutable(self) -> Self::Owned {
+        BlastoList::from_items(self)
+    }
+}
+
+impl<T: BlastoItem, const N: usize> BlastoMutable for &[T; N] {
+    type Owned = BlastoList<T>;
+
+    fn into_mutable(self) -> Self::Owned {
+        BlastoList::from_items(self)
+    }
+}
+
+impl<T: BlastoItem> BlastoMutable for &BlastoList<T> {
+    type Owned = BlastoList<T>;
+
+    fn into_mutable(self) -> Self::Owned {
+        BlastoList::from_items(self)
+    }
+}
+
+fn blasto_mutable<T: BlastoMutable>(value: T) -> T::Owned {
+    value.into_mutable()
+}
+
+// Matching types only. In particular, no implicit conversion of a price
+// to text or of a boolean to an integer. Keep the caller's source line
+// when a checked addition fails in a program with text.
+#[diagnostic::on_unimplemented(message = "use + with two strings or two integers of the same type")]
+trait BlastoAdd: Sized {
+    #[track_caller]
+    fn blasto_plus_assign(&mut self, rhs: Self);
+}
+
+macro_rules! blasto_integer_add {
+    ($($ty:ty),+) => {$(
+        impl BlastoAdd for $ty {
+            #[track_caller]
+            fn blasto_plus_assign(&mut self, rhs: Self) {
+                *self += rhs;
+            }
+        }
+    )+};
+}
+blasto_integer_add!(u8, u16, u32, u64, i8, i16, i32, i64);
+
+impl BlastoAdd for String {
+    #[track_caller]
+    fn blasto_plus_assign(&mut self, rhs: Self) {
+        assert!(
+            self.len().saturating_add(rhs.len()) <= BLASTO_LIST_TEXT_LIMIT,
+            "text result exceeds 1 MiB"
+        );
+        self.push_str(&rhs);
+    }
+}
+
+#[track_caller]
+fn blasto_add<T: BlastoAdd>(mut lhs: T, rhs: T) -> T {
+    lhs.blasto_plus_assign(rhs);
+    lhs
+}
+
+// Use Unicode scalars consistently with string.length, chars and slice.
+fn blasto_char_at(value: &str, index: u32) -> Option<String> {
     value
+        .chars()
+        .nth(usize::try_from(index).ok()?)
+        .map(|ch| ch.to_string())
+}
+
+trait BlastoLength {
+    fn blasto_length(&self) -> u32;
+}
+
+impl BlastoLength for String {
+    fn blasto_length(&self) -> u32 {
+        u32::try_from(self.chars().count()).expect("string length exceeds u32")
+    }
+}
+
+impl<T> BlastoLength for [T] {
+    fn blasto_length(&self) -> u32 {
+        u32::try_from(self.len()).expect("array length exceeds u32")
+    }
+}
+
+trait BlastoIncludes<T> {
+    fn blasto_includes(&self, value: T) -> bool;
+}
+
+impl BlastoIncludes<String> for String {
+    fn blasto_includes(&self, value: String) -> bool {
+        self.contains(&value)
+    }
+}
+
+impl<T: PartialEq> BlastoIncludes<T> for [T] {
+    fn blasto_includes(&self, value: T) -> bool {
+        self.contains(&value)
+    }
+}
+
+fn blasto_map<T: BlastoItem, U: BlastoItem>(
+    items: impl Iterator<Item = T>,
+    callback: impl Fn(T) -> U,
+) -> BlastoList<U> {
+    let mut result = BlastoList::new();
+    for item in items {
+        result.blasto_push(callback(item));
+    }
+    result
+}
+
+fn blasto_filter<T: BlastoItem>(
+    items: impl Iterator<Item = T>,
+    callback: impl Fn(T) -> bool,
+) -> BlastoList<T> {
+    let mut result = BlastoList::new();
+    for item in items {
+        if callback(item.clone()) {
+            result.blasto_push(item);
+        }
+    }
+    result
 }
 
 fn blasto_list<T: BlastoItem, const N: usize>(items: [T; N]) -> [T; N] {
@@ -95,7 +236,7 @@ struct BlastoList<T: BlastoItem> {
 
 fn blasto_text_split(value: String, separator: String) -> Result<BlastoList<String>, &'static str> {
     if separator.is_empty() {
-        return Err("text.split needs a nonempty separator");
+        return Err("split needs a nonempty separator");
     }
     let mut result = BlastoList::new();
     for part in value.split(&separator) {
@@ -122,6 +263,14 @@ impl<T: BlastoItem> BlastoList<T> {
             items: Vec::new(),
             text_bytes: 0,
         }
+    }
+
+    fn from_items(items: &[T]) -> Self {
+        let mut list = Self::new();
+        for item in items {
+            list.blasto_push(item.clone());
+        }
+        list
     }
 
     fn blasto_read(&self) -> &[T] {

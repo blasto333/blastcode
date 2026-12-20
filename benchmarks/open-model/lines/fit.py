@@ -16,7 +16,7 @@ import export_pool
 from generate import bound_prompt
 
 
-# Pin the training inventory at 2c0977c. New practice batches need a new trial.
+# Pin the TypeScript-style training inventory at 0f5a573. New practice batches need a new trial.
 FILES = (
     "train.json", "read-train.json", "text-train.json", "focus-train.json",
     "training-v2/helpers/decisions.json", "training-v2/helpers/namespaces.json",
@@ -25,8 +25,8 @@ FILES = (
     *(f"training-v2/generated/train_{name}.json" for name in
       ("books", "bus", "clocks", "groups", "laps", "pencils", "shelf", "tiles")),
 )
-DATA = "28ed48e68f1247c1982d25fb230bf95c19f7d015592725bb1022654090477989"
-GUIDE = "65502383fbddac4a0516399325af6c5f04923fedeb20a7c004633337f74269ab"
+DATA = "22c7171a1a535486e5227166e6db69d9f1aee87802b5b4a0399576ef217acaeb"
+GUIDE = "8ce60c560564c8ee1d0a21f2ba946d4ce647072badb57b2f63e7384aad461ed5"
 WEIGHTS = "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
 TOKENIZER = {
     "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
@@ -58,7 +58,7 @@ def select(records):
 
 
 def pairs():
-    guide = ROOT / "contexts/focus.txt"
+    guide = ROOT / "evaluation/focus.txt"
     verify(guide, GUIDE)
     system = {"role": "system", "content": guide.read_bytes().decode()}
     rows = list(select(practice()))

@@ -1,11 +1,11 @@
-fn main() {
-    let mut cart: [str] = [];
+function main(): void {
+    let cart: string[] = [];
     cart.push("Milk");
 
-    if try cart.remove(1) {
-        print("Removed.")
+    if (cart.tryRemove(1)) {
+        console.log("Removed.");
     } else {
-        print("No second item.")
+        console.log("No second item.");
     }
-    print(json.encode(cart))
+    console.log(JSON.stringify(cart));
 }

@@ -1,13 +1,13 @@
 /// Count seats needed for a group.
 /// Each guest gets one seat. Staff seats are counted separately.
-fn seats(guests: u32, staff: u32) -> u32 !pure {
-    guests + staff
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
 }
 
-test seats(0, 2) == 2
-test seats(3, 1) == 4
+test(seats(0, 2) === 2);
+test(seats(3, 1) === 4);
 
 /// Print the seat count for tonight's event.
-fn main() {
-    print(seats(3, 1))
+function main(): void {
+    console.log(seats(3, 1));
 }

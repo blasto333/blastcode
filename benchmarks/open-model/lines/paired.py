@@ -30,8 +30,12 @@ def head_to_head(base, adapted):
         if data["config"] != CONFIG or data["label"] != MODEL:
             raise ValueError("Different run settings")
         results[variant] = bench.validated(data)
+    return counts_for(*results.values())
+
+
+def counts_for(base, adapted):
     counts = {}
-    for (old, _), (new, _) in zip(*results.values(), strict=True):
+    for (old, _), (new, _) in zip(base, adapted, strict=True):
         if old["request"] != new["request"]:
             raise ValueError("Unpaired model requests")
         key = old["skill"] + "-" + old["arm"]
@@ -50,6 +54,7 @@ def head_to_head(base, adapted):
 
 
 def compare(adapter, output, weights, *, archive=None):
+    bench.verify_inputs()
     if fingerprint() != study.load("pair-design.json"):
         raise ValueError("Writing or reading questions changed")
     output.mkdir()

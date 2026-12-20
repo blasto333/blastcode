@@ -1,20 +1,20 @@
-test text.strip_prefix("Café au lait", "Café ") == "au lait"
-test text.strip_suffix("Un café", " café") == "Un"
-test text.strip_prefix("ééclair", "é") == "éclair"
-test text.strip_suffix("menu.txt.txt", ".txt") == "menu.txt"
+test("Café au lait".stripPrefix("Café ") === "au lait");
+test("Un café".stripSuffix(" café") === "Un");
+test("ééclair".stripPrefix("é") === "éclair");
+test("menu.txt.txt".stripSuffix(".txt") === "menu.txt");
 
-test text.strip_prefix("Iced tea", "tea") == "Iced tea"
-test text.strip_suffix("Iced tea", "Iced") == "Iced tea"
-test text.strip_prefix("Tea", "tea") == "Tea"
-test text.strip_suffix("Café", "e") == "Café"
+test("Iced tea".stripPrefix("tea") === "Iced tea");
+test("Iced tea".stripSuffix("Iced") === "Iced tea");
+test("Tea".stripPrefix("tea") === "Tea");
+test("Café".stripSuffix("e") === "Café");
 
-test text.strip_prefix("Tea", "Tea") == ""
-test text.strip_suffix("Tea", "Tea") == ""
-test text.strip_prefix("Café", "") == "Café"
-test text.strip_suffix("Café", "") == "Café"
-test text.strip_prefix("", "tea") == ""
-test text.strip_suffix("", "tea") == ""
-test text.strip_prefix("", "") == ""
-test text.strip_suffix("", "") == ""
+test("Tea".stripPrefix("Tea") === "");
+test("Tea".stripSuffix("Tea") === "");
+test("Café".stripPrefix("") === "Café");
+test("Café".stripSuffix("") === "Café");
+test("".stripPrefix("tea") === "");
+test("".stripSuffix("tea") === "");
+test("".stripPrefix("") === "");
+test("".stripSuffix("") === "");
 
-fn main() {}
+function main(): void {}

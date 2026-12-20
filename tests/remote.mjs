@@ -44,7 +44,7 @@ function shim() {
     const body = JSON.parse(options.body)
     const evidence = JSON.parse(body.input ?? body.messages?.[0].content ?? body.contents[0].parts[0].text)
     const suggest = Object.keys(evidence).length === 1 &&
-      evidence.signature === 'fn total(price: u32, quantity: u32) -> u32 !pure'
+      evidence.signature === 'function total(price: u32, quantity: u32): u32'
     if (suggest) {
       if (options.body.includes('price + quantity')) record('function body disclosed')
     } else if (evidence.expression === '?body') {
@@ -69,9 +69,9 @@ function shim() {
 const cli = resolve(process.argv[2])
 const example = name => readFileSync(new URL('../examples/' + name, import.meta.url), 'utf8')
 // An earlier indirect failure also passes after repair, but must stay private.
-const cart = example('cart.blasto').replace('test total(5, 3)', `fn privateOrder(n: u32) -> u32 !pure { total(n, 2) }
-test privateOrder(763419) == 1526838
-test total(5, 3)`)
+const cart = example('cart.blasto').replace('test(total(5, 3)', `function privateOrder(n: u32): u32 { return total(n, 2); }
+test(privateOrder(763419) === 1526838);
+test(total(5, 3)`)
 const quote = example('generation/quote.blasto')
 const cwd = mkdtempSync(join(tmpdir(), 'blasto-hosted-'))
 const events = join(cwd, 'events')
@@ -84,7 +84,7 @@ const remote = provider => ['--remote', provider, '--model', 'demo']
 function run(args, { failure, call, missing } = {}) {
   const env = { PATH: cwd + ':' + process.env.PATH, HOME: process.env.HOME, ...keys,
     BLASTO_REMOTE_KEY: 'fixture-key-ambient', BLASTO_ALERT_TOKEN: 'fixture-key-alert', PRIVATE: 'PRIVATE' }
-  for (const name of ['RUSTUP_HOME', 'CARGO_HOME', 'RUSTUP_TOOLCHAIN']) {
+  for (const name of ['RUSTUP_HOME', 'CARGO_HOME', 'RUSTUP_TOOLCHAIN', 'TMPDIR']) {
     if (process.env[name]) env[name] = process.env[name]
   }
   if (args.includes('--configured')) {
@@ -98,7 +98,7 @@ function run(args, { failure, call, missing } = {}) {
   })
   if (result.error) throw result.error
   assert.doesNotMatch(result.stdout + result.stderr, /fixture-key-|PRIVATE/)
-  assert.equal(readFileSync(events, 'utf8'), call ? call + '\n' : '')
+  assert.equal(readFileSync(events, 'utf8'), call ? call + '\n' : '', result.stdout + result.stderr)
   assert.equal(result.status, failure ? 1 : 0, result.stdout + result.stderr)
   const json = JSON.parse(result.stdout)
   assert.equal(json.ok, !failure)
@@ -124,9 +124,9 @@ function checkArithmetic(path, hosted) {
   // crashing test and a failed checked cast, all before a provider request.
   for (const bad of [
     broken.replace('total(n, 2)', 'total(n, 0)'),
-    broken.replace('total(5, 0) == 0', 'total(5, 0) == 2 - 2'),
-    broken.replace('price / quantity', 'let x = price / quantity; x'),
-    broken + '\ntest total(8, 0) == 0',
+    broken.replace('total(5, 0) === 0', 'total(5, 0) === 2 - 2'),
+    broken.replace('return price / quantity', 'const x = price / quantity; return x'),
+    broken + '\ntest(total(8, 0) === 0);',
     broken.replace('price / quantity', 'u32(i64(quantity) - i64(price))')
   ]) {
     writeFileSync(path, bad)
@@ -151,9 +151,9 @@ function checkArithmetic(path, hosted) {
   const small = example('cart.blasto').replace('price + quantity', 'price / quantity')
   saved(small, 'quantity * (price % 10)', 'hidden_regression')
   saved(small, 'price / quantity', 'runtime')
-  saved(small + '\ntest total(5, 3) == total(5, 3)', 'price * quantity', 'regression')
+  saved(small + '\ntest(total(5, 3) === total(5, 3));', 'price * quantity', 'regression')
   const underflow = small.replace('price / quantity', 'price - quantity')
-    .replace('test total(5, 3) == 15', 'test total(3, 5) == 15')
+    .replace('test(total(5, 3) === 15);', 'test(total(3, 5) === 15);')
   const verified = saved(underflow, 'price * quantity')
   assert.equal(verified.crash.got, 'runtime error: subtraction overflow')
   assert.equal(verified.model_called, false)
@@ -168,7 +168,7 @@ try {
   writeFileSync(path, cart)
   writeFileSync(join(cwd, 'quote.blasto'), quote)
   for (const [name, fn] of [['cart', 'total'], ['quote', 'quote']]) {
-    writeFileSync(join(cwd, name + '.tests'), 'test ' + fn + '(906137, 2) == 1812274\n')
+    writeFileSync(join(cwd, name + '.tests'), 'test(' + fn + '(906137, 2) === 1812274);\n')
   }
   for (const [provider, command] of [['openai', fix], ['anthropic', generate], ['gemini', fix]]) {
     const setup = spawnSync(cli, ['connect', 'ai', provider, 'demo'], {
@@ -178,7 +178,7 @@ try {
     assert.equal(readFileSync(join(cwd, '.blasto', 'ai'), 'utf8'), provider + '\ndemo\n')
     assert.equal(run([...command, '--configured'], { call: provider }).applied, false)
     const suggested = run(['suggest-tests', 'cart.blasto', '--function', 'total', '--configured'], { call: provider })
-    assert.deepEqual(suggested.suggestions, ['test total(4, 2) == ?'])
+    assert.deepEqual(suggested.suggestions, ['test(total(4, 2) === ?);'])
     const json = run([...command, ...remote(provider)], { call: provider })
     assert.equal(json.replace, 'price * quantity')
     assert.equal(json.hidden_tests, 1)
@@ -190,10 +190,10 @@ try {
   const hosted = [...fix, ...remote('openai')]
   // Loops and mutation need a different repair contract. Stop before a call,
   // even when an unsupported statement occurs in another function.
-  for (const body of ['for i in 0..2 {}', 'let mut n = 1; n = n + 1;']) {
-    writeFileSync(path, cart.replace('price + quantity', body + ' price + quantity'))
+  for (const body of ['for (let i = 0; i < 2; i++) {}', 'let n = 1; n = n + 1;']) {
+    writeFileSync(path, cart.replace('return price + quantity', body + ' return price + quantity'))
     run(hosted, { failure: 'scope' })
-    writeFileSync(join(cwd, 'quote.blasto'), quote + '\nfn extra()->u8 {' + body + ' 0 }')
+    writeFileSync(join(cwd, 'quote.blasto'), quote + '\nfunction extra(): u8 {' + body + ' return 0; }')
     run([...generate, ...remote('anthropic')], { failure: 'scope' })
   }
   writeFileSync(join(cwd, 'quote.blasto'), quote)

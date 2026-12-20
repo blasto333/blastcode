@@ -12,7 +12,7 @@ function add(int $a, int $b): int
 
 ## Import from a checkout
 
-**Blasto 0.4.0** can import one named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
+The Blasto source preview can import one named function with `int` inputs, an `int` result and a single `return`. The importer reads the file, checks the generated Blasto and prints it. It runs neither program, leaves your files alone and needs no PHP installation or AI model.
 
 Use Rust 1.88+, Cargo and a native linker. The development checkout also needs local C/C++ build tools. The first build downloads Tree-sitter and its PHP grammar. Run these commands from the repository root.
 
@@ -28,14 +28,14 @@ Copy the result into a new `add.blasto` file. Blasto maps PHP `int` to `i64` and
 Add a test and make `main` print the answer. The complete file should look like this.
 
 ```blasto
-fn add(a: i64, b: i64) -> i64 !pure {
-    a + b
+function add(a: i64, b: i64): i64 {
+    return a + b;
 }
 
-test add(2, 3) == 5
+test(add(2, 3) === 5);
 
-fn main() {
-    print(add(2, 3))
+function main(): void {
+    console.log(add(2, 3));
 }
 ```
 
@@ -76,25 +76,25 @@ Blasto checks the whole file for syntax errors. Selecting a function lets you sk
 Copy the result into a new `tickets.blasto` file. Add two tests and replace the empty `main` to try both outcomes.
 
 ```blasto
-fn seats(guests: i64, staff: i64) -> i64 !pure {
-    guests + staff
+function seats(guests: i64, staff: i64): i64 {
+    return guests + staff;
 }
 
-fn admission(guests: i64, staff: i64, available: i64) -> str !pure {
-    let needed = seats(guests, staff);
-    if (needed <= available) {
-        "Welcome"
+function admission(guests: i64, staff: i64, available: i64): string {
+    const needed = seats(guests, staff);
+    if ((needed <= available)) {
+        return "Welcome";
     } else {
-        "Waitlist"
+        return "Waitlist";
     }
 }
 
-test admission(2, 1, 3) == "Welcome"
-test admission(2, 1, 2) == "Waitlist"
+test(admission(2, 1, 3) === "Welcome");
+test(admission(2, 1, 2) === "Waitlist");
 
-fn main() {
-    print(admission(2, 1, 3));
-    print(admission(2, 1, 2))
+function main(): void {
+    console.log(admission(2, 1, 3));
+    console.log(admission(2, 1, 2));
 }
 ```
 
@@ -140,7 +140,7 @@ Look for `Chromium matched PHP for 5 carts`. The page loads the repaired `total`
 
 Three $5 items cost $15. Break the formula in a copy and the page still shows $15. Only a change that passes the checks takes over.
 
-**Source preview after 0.4.0.** Use a trusted local copy of this example on Linux or macOS. You need Python 3.11+, Docker, Node.js 22.19+, Rust and the WASI target. From the project folder, start the preview in one terminal.
+Use a trusted local copy of this example on Linux or macOS. You need Python 3.11+, Docker, Node.js 22.19+, Rust and the WASI target. From the project folder, start the preview in one terminal.
 
 ```sh
 cargo build --release --locked
@@ -173,7 +173,7 @@ target/release/blasto import php examples/migration/add.php --json
   "ok": true,
   "schema": "blasto.import.v1",
   "language": "php",
-  "source": "fn add(a: i64, b: i64) -> i64 !pure {\n    a + b\n}\n\nfn main() {}\n"
+  "source": "function add(a: i64, b: i64): i64 {\n    return a + b;\n}\n\nfunction main(): void {}\n"
 }
 ```
 
@@ -187,17 +187,17 @@ For scripts and agents, put `--json` last. Require exit status 0 and `ok: true`.
 
 Start with a UTF-8 `.php` file containing only named functions. Use ASCII names valid in both languages. The opening `<?php` tag followed by whitespace and `declare(strict_types=1);` are optional. Omit the closing tag and keep input and output in a separate file.
 
-**0.4.0** accepts parameters, decimal integers without leading zeros, parentheses, `+`, `-`, `*` and two-argument `intdiv`. Use lowercase keywords and `//` comments. PHP's `5 / 2` gives `2.5`, so the importer rejects `/`. Use `intdiv` only for whole-number division.
+Blasto accepts parameters, decimal integers without leading zeros, parentheses, `+`, `-`, `*` and two-argument `intdiv`. Use lowercase keywords and `//` comments. PHP's `5 / 2` gives `2.5`, so the importer rejects `/`. Use `intdiv` only for whole-number division.
 
 **The development checkout** also accepts these features.
 
-- Use explicit `int`, `bool` and `string` types. They become `i64`, `bool` and `str`. Keep quoted text free of escapes and embedded variables.
+- Use explicit `int`, `bool` and `string` types. They become `i64`, `boolean` and `string`. Keep quoted text free of escapes and embedded variables.
 - Assign local values before the first `if`. Use `.` between strings to join them. Integer remainder uses `%`. Reassignments must keep the same type. Use boolean conditions, braces around nested branches and a return value on every path. Supported forms include `if`, `elseif`, `else`, early returns and full ternary expressions.
 - Compare integers with `<`, `<=`, `>` or `>=`. Use `===` or `!==` for same-type equality checks. Combine booleans with `!`, `&&` and `||`.
 - Call helpers in the same file by their exact names. Pass arguments in order. Recursion, loops, classes and dynamic calls are blocked.
-- With one integer, boolean, string or short list literal, `json_encode` maps to `json.encode`. A list needs 1 to 64 values of the same type and no explicit keys. The PHP function `strlen` becomes `text.bytes` and counts UTF-8 bytes. See the [built-in functions](https://blasto.dev/docs/syntax.md). JSON flags, extra arguments, floats, general PHP arrays and objects are unsupported. Avoid the minimum signed integer with `abs` or with `% -1`.
-- `str_replace("Tea", "Milk", $order)` becomes `text.replace(order, "Tea", "Milk")`. Use three strings. An empty search leaves the text unchanged. Arrays and the optional replacement count are unsupported. If the importer asks for local variables, save the three arguments in their original order before calling `str_replace`. This preserves the order of calculations that could fail.
-- `str_repeat("Hi", 2)` becomes `text.repeat("Hi", 2)`. Use a string and a nonnegative integer. Both replacements and repeats must fit in 1 MiB of UTF-8 text.
+- With one integer, boolean, string or short list literal, `json_encode` maps to `JSON.stringify`. A list needs 1 to 64 values of the same type and no explicit keys. The PHP function `strlen` becomes `.bytes()` and counts UTF-8 bytes. See the [built-in functions](https://blasto.dev/docs/syntax.md). JSON flags, extra arguments, floats, general PHP arrays and objects are unsupported. Avoid the minimum signed integer with `abs` or with `% -1`.
+- `str_replace("Tea", "Milk", $order)` becomes `order.replaceAll("Tea", "Milk")`. Use three strings. An empty search leaves the text unchanged. Arrays and the optional replacement count are unsupported. If the importer asks for local variables, save the three arguments in their original order before calling `str_replace`. This preserves the order of calculations that could fail.
+- `str_repeat("Hi", 2)` becomes `"Hi".repeat(2)`. Use a string and a nonnegative integer. Both replacements and repeats must fit in 1 MiB of UTF-8 text.
 - Keep files within 256 KiB and 128 functions, with up to 32 parameters per function. Split long or deeply nested calculations into smaller helpers.
 
 Compare results against 64-bit PHP before switching callers. Keep every intermediate value within `i64`. PHP can switch to floating point on overflow. Blasto checks overflow. Keep generated text within the 1 MiB limit per join, replacement, repeat or JSON call. Avoid division by zero and dividing the minimum signed integer by `-1`. The [comparison guide](https://github.com/blasto333/blasto/tree/main/examples/migration) shows how to test a larger function.

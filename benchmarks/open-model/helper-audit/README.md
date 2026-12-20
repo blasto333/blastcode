@@ -1,15 +1,15 @@
 # Does main call the required helper?
 
-The [tiles task](../cards-writing.json) asks `main` to call `area`. With 3 rows and
-5 columns, [this answer](test-only.blasto) prints `15` and passes its test. It
+The archived [tiles task](../cards-writing.json) asks `main` to call `area`. With 3 rows and
+5 columns, [this TypeScript-style Blasto answer](test-only.blasto) prints `15` and passes its test. It
 also passes all five output cases. But `main` multiplies the numbers itself.
 Only the test calls `area`, so the audit flags it as **test-only**.
 
 ## Try it
 
-Use Python 3.12 and the [source build](../../../README.md) with Rust 1.88 or
-newer on your path. The [`--affected` option](../../../docs/language/documentation.md#see-what-a-change-could-affect)
-is a preview after 0.4.0. From the repository root, build once with
+Use Python 3.12 with Rust 1.88 or newer. This example needs the
+[development compiler](../../../README.md#install-from-source) after 0.4.0 and
+its [`--affected` option](../../../docs/language/documentation.md#see-what-a-change-could-affect). From the repository root, build once with
 `cargo build --release --locked`. Once built, the audit works offline.
 
 Run this example first. Exit code **1** is expected.

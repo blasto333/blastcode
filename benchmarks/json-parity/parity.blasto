@@ -1,33 +1,33 @@
-record Item { name: str, count: u8, bought: bool }
+interface Item { name: string; count: u8; bought: boolean; }
 
-fn main(mode: str, input: str) {
-    if mode == "encode" {
-        let tea = Item(bought: false, count: 2, name: input);
-        print(json.encode(input));
-        print(json.encode(-7));
-        print(json.encode(true));
-        print(json.encode([input, "", input]));
-        print(json.encode([false, true]));
-        print(json.encode([1, 0, 1]));
-        print(json.encode(tea));
-        print(json.encode([tea]));
-        let mut cart: [Item] = [];
-        print(json.encode(cart));
+function main(mode: string, input: string): void {
+    if (mode === "encode") {
+        const tea: Item = { bought: false, count: 2, name: input };
+        console.log(JSON.stringify(input));
+        console.log(JSON.stringify(-7));
+        console.log(JSON.stringify(true));
+        console.log(JSON.stringify([input, "", input]));
+        console.log(JSON.stringify([false, true]));
+        console.log(JSON.stringify([1, 0, 1]));
+        console.log(JSON.stringify(tea));
+        console.log(JSON.stringify([tea]));
+        let cart: Item[] = [];
+        console.log(JSON.stringify(cart));
         cart.push(tea);
-        cart.push(Item(name: "Milk", count: 1, bought: true));
-        print(json.encode(cart))
+        cart.push({ name: "Milk", count: 1, bought: true });
+        console.log(JSON.stringify(cart));
     } else {
         // One line per list type. A rejected input is distinct from an empty list.
-        if let items: [str] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [bool] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [i8] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [i16] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [i32] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [i64] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [u8] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [u16] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [u32] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [u64] = json.decode(input) { print(json.encode(items)) } else { print("null") }
-        if let items: [Item] = json.decode(input) { print(json.encode(items)) } else { print("null") }
+        if (const items: string[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: boolean[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: i8[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: i16[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: i32[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: i64[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: u8[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: u16[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: u32[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: u64[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
+        if (const items: Item[] = JSON.parse(input)) { console.log(JSON.stringify(items)); } else { console.log("null"); }
     }
 }

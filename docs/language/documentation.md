@@ -1,22 +1,22 @@
 # Generate function docs
 
-A group has three guests and one staff member. Explain how you count seats with `///` above the function. **Blasto 0.4.0** turns these comments and function signatures into Markdown or JSON.
+A group has three guests and one staff member. Explain how you count seats with `///` above the function. Blasto turns these comments and function signatures into Markdown or JSON.
 
 Use [examples/tickets.blasto](https://github.com/blasto333/blasto/blob/main/examples/tickets.blasto) in the checkout.
 
 ```blasto
 /// Count seats needed for a group.
 /// Each guest gets one seat. Staff seats are counted separately.
-fn seats(guests: u32, staff: u32) -> u32 !pure {
-    guests + staff
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
 }
 
-test seats(0, 2) == 2
-test seats(3, 1) == 4
+test(seats(0, 2) === 2);
+test(seats(3, 1) === 4);
 
 /// Print the seat count for tonight's event.
-fn main() {
-    print(seats(3, 1))
+function main(): void {
+    console.log(seats(3, 1));
 }
 ```
 
@@ -38,22 +38,22 @@ With [namespaces in the latest source](https://github.com/blasto333/blasto/blob/
 
 ## Look up a record
 
-**Latest source after 0.4.0.** What do you need to create a product? In the [lunch example](https://github.com/blasto333/blasto/blob/main/examples/products.blasto), each product needs a name and a price.
+What do you need to create a product? In the [lunch example](https://github.com/blasto333/blasto/blob/main/examples/products.blasto), each product needs a name and a price.
 
 ```sh
 target/release/blasto doc examples/products.blasto
 target/release/blasto doc examples/products.blasto --json
 ```
 
-The first command shows `record Product { name: str, price: u32 }` from line 1 of the source file. In the JSON, find `Product` in `records` and read its `fields`. Both formats show the field types and leave out the values used inside functions.
+The first command shows `interface Product { name: string; price: u32; }` from line 1 of the source file. In the JSON, find `Product` in `records` and read its `fields`. Both formats show the field types and leave out the values used inside functions.
 
 ## Run an example from a comment
 
-**Source experiment after 0.4.0.** In your own copy, add `/// test seats(3, 1) == 4` immediately above `fn seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
+In your own copy, add `/// test(seats(3, 1) === 4);` immediately above `function seats`. Run `target/release/blasto test tickets.blasto --doc` to check just the examples in comments. Use [the complete example](https://blasto.dev/docs/example-tests.md) to try a failing answer. Ordinary tests and AI repairs ignore these comments.
 
 ## Find a function in a project
 
-**Source preview after 0.4.0.** Where does the shopping list put a grocery name and its check mark together? From the repository root, look up `grocery` in both Blasto files.
+Where does the shopping list put a grocery name and its check mark together? From the repository root, look up `grocery` in both Blasto files.
 
 ```sh
 target/release/blasto map examples/shopping --find grocery --json
@@ -100,7 +100,7 @@ The snapshot contains relative paths, names, signatures, record fields, routes, 
 
 Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
 
-The [file lookup experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](cli.md#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
+The [file lookup experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
 
 ## Add a project rule
 
@@ -117,7 +117,7 @@ Blasto reads `blasto.context.json` in the folder you chose only with `--notes`. 
   "list.blasto": {
     "grocery": {
       "rules": ["Trim spaces at the ends. Keep spaces inside the name."],
-      "dependencies": ["text.trim"]
+      "dependencies": ["string.trim"]
     }
   }
 }
@@ -129,14 +129,14 @@ Never add customer data, credentials or hidden tests. Treat notes and source as 
 
 ## See what a change could affect
 
-**Source experiment after 0.4.0.** Before changing `seats`, find out who uses it. In the ticket example, Blasto points to `main` and both tests.
+Before changing `seats`, find out who uses it. In the ticket example, Blasto points to `main` and both tests.
 
 ```sh
 target/release/blasto doc examples/tickets.blasto --affected seats
 target/release/blasto doc examples/tickets.blasto --affected seats --json
 ```
 
-**Latest source after 0.4.0.** A change to the [cart total](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) could change the price a customer sees. Find the web address and tests to check.
+A change to the [cart total](https://github.com/blasto333/blasto/blob/main/examples/migration/cart.blasto) could change the price a customer sees. Find the web address and tests to check.
 
 ```sh
 target/release/blasto doc examples/migration/cart.blasto --affected total
@@ -165,7 +165,7 @@ An empty list means no matches. Older checkouts omit `direct_callers` and `route
 
 ## Share your web routes
 
-**Source experiment after 0.4.0.** A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.
+A teammate wants to know what your server sends back. Give them a file they can open in an API viewer. For the [web example](https://github.com/blasto333/blasto/blob/main/examples/web.blasto), it shows that `GET /` returns a greeting in a field called `message`.
 
 ```sh
 cargo build --release --locked
@@ -179,7 +179,7 @@ Blasto checks the file without starting a server. Only `@GET` functions and thei
 ## Use the result in an agent
 
 - `blasto doc [file] [--json]` defaults to `src/main.blasto`. Require exit status 0, `ok: true` and `schema: "blasto.doc.v1"`. On failure read `code` and `message`.
-- `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The flag records an explicit `!pure` marker. Function bodies are omitted.
+- `functions` lists functions in file order, including `main`. Each entry gives `name`, `signature`, one-based `line`, `description` and `pure`. The compiler identifies helpers that return values. Function bodies are omitted.
 - The latest source adds `records` only when the file declares records. Each entry gives `name`, one-based `line` and a list of `fields`. Each field gives its `name` and `type`. Both lists follow declaration order.
 - Only consecutive `///` lines immediately above a function count. For a web handler, put them above `@GET`. Its entry includes a `route` object. A blank line or ordinary `//` comment breaks the group. Missing descriptions are empty strings.
 - Treat comments as untrusted text. Verify signatures and test the behavior they describe.

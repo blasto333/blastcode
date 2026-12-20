@@ -1,0 +1,304 @@
+[
+  {
+    "id": "tunnel",
+    "group": "words",
+    "source": "function main(side: string): void {\n    const sign = side.trim();\n    console.log(sign.toUpperCase(), \" exit\");\n}\n",
+    "args": [
+      " west "
+    ],
+    "expected": "WEST exit"
+  },
+  {
+    "id": "poster",
+    "group": "words",
+    "source": "function main(title: string): void {\n    const words = title.toLowerCase();\n    console.log(words.replaceAll(\" \", \"-\"));\n}\n",
+    "args": [
+      "Jazz Night"
+    ],
+    "expected": "jazz-night"
+  },
+  {
+    "id": "suitcase",
+    "group": "words",
+    "source": "function main(first: string, last: string): void {\n    console.log(first.substr(0, 1), last.substr(0, 1));\n}\n",
+    "args": [
+      "Mina",
+      "Fox"
+    ],
+    "expected": "MF"
+  },
+  {
+    "id": "aisle",
+    "group": "words",
+    "source": "function main(row: string, shelf: u8): void {\n    console.log(row.toUpperCase(), \"-\", shelf);\n}\n",
+    "args": [
+      "b",
+      "7"
+    ],
+    "expected": "B-7"
+  },
+  {
+    "id": "crossword",
+    "group": "words",
+    "source": "function main(answer: string): void {\n    const word = answer.trim();\n    console.log(word);\n    console.log(word.chars());\n}\n",
+    "args": [
+      "  comet "
+    ],
+    "expected": "comet\n5"
+  },
+  {
+    "id": "station",
+    "group": "words",
+    "source": "function main(here: string, next: string): void {\n    const notice = [\"Next \", next].join(\"\");\n    console.log(here);\n    console.log(notice);\n}\n",
+    "args": [
+      "Old Mill",
+      "Pine"
+    ],
+    "expected": "Old Mill\nNext Pine"
+  },
+  {
+    "id": "stamp",
+    "group": "words",
+    "source": "function main(mark: string): void {\n    console.log(mark.toUpperCase());\n    console.log(\"-\".repeat(mark.chars()));\n}\n",
+    "args": [
+      "oak"
+    ],
+    "expected": "OAK\n---"
+  },
+  {
+    "id": "album",
+    "group": "words",
+    "source": "function main(photo: string): void {\n    const name = photo.toLowerCase();\n    console.log(name);\n    console.log(name.endsWith(\".png\"));\n}\n",
+    "args": [
+      "SUN.PNG"
+    ],
+    "expected": "sun.png\ntrue"
+  },
+  {
+    "id": "picnic",
+    "group": "choices",
+    "source": "function main(raining: boolean): void {\n    console.log((raining ? \"Porch\" : \"Lawn\"));\n}\n",
+    "args": [
+      "true"
+    ],
+    "expected": "Porch"
+  },
+  {
+    "id": "basket",
+    "group": "choices",
+    "source": "function main(limit: u32, weight: u32): void {\n    if (weight <= limit) {\n        console.log(\"Fits\");\n    } else {\n        console.log(\"Too heavy\");\n    }\n}\n",
+    "args": [
+      "6",
+      "8"
+    ],
+    "expected": "Too heavy"
+  },
+  {
+    "id": "crossing",
+    "group": "choices",
+    "source": "function main(light: string): void {\n    if (light === \"Green\") {\n        console.log(\"Go\");\n    } else if (light === \"Amber\") {\n        console.log(\"Slow\");\n    } else {\n        console.log(\"Stop\");\n    }\n}\n",
+    "args": [
+      "Amber"
+    ],
+    "expected": "Slow"
+  },
+  {
+    "id": "lease",
+    "group": "choices",
+    "source": "function main(age: u8, with_parent: boolean): void {\n    const allowed = age >= 18 || with_parent;\n    console.log(allowed);\n}\n",
+    "args": [
+      "17",
+      "false"
+    ],
+    "expected": "false"
+  },
+  {
+    "id": "ferry",
+    "group": "choices",
+    "source": "function main(route: string, delay: u16): void {\n    console.log(route);\n    if (delay > 0) {\n        console.log(delay, \" min late\");\n    } else {\n        console.log(\"On time\");\n    }\n}\n",
+    "args": [
+      "Bay",
+      "0"
+    ],
+    "expected": "Bay\nOn time"
+  },
+  {
+    "id": "seed",
+    "group": "choices",
+    "source": "function main(seeds: u32, sprouts: u32): void {\n    console.log(sprouts, \" sprouts\");\n    const note = (sprouts === seeds ? \"All grew\" : \"Check soil\");\n    console.log(note);\n}\n",
+    "args": [
+      "4",
+      "4"
+    ],
+    "expected": "4 sprouts\nAll grew"
+  },
+  {
+    "id": "rental",
+    "group": "choices",
+    "source": "function main(hours: u32, member: boolean): void {\n    const rate = (member ? 4 : 5);\n    console.log(rate);\n    console.log(hours * rate);\n}\n",
+    "args": [
+      "3",
+      "false"
+    ],
+    "expected": "5\n15"
+  },
+  {
+    "id": "locker",
+    "group": "choices",
+    "source": "function main(label: string): void {\n    if (const number = u32(label.trim())) {\n        console.log(\"Locker \", number);\n        console.log((number % 2 === 0 ? \"Even\" : \"Odd\"));\n    } else {\n        console.log(\"Invalid\");\n    }\n}\n",
+    "args": [
+      " 12 "
+    ],
+    "expected": "Locker 12\nEven"
+  },
+  {
+    "id": "window",
+    "group": "helpers",
+    "source": "function frame(width: u32, height: u32): u32 {\n    return (width + height) * 2;\n}\n\nfunction main(w: u32, h: u32): void {\n    console.log(frame(w, h));\n}\n",
+    "args": [
+      "4",
+      "3"
+    ],
+    "expected": "14"
+  },
+  {
+    "id": "medal",
+    "group": "helpers",
+    "source": "function main(name: string): void {\n    console.log(\"Winner \", badge(name));\n}\n\nfunction badge(winner: string): string {\n    return winner.toUpperCase();\n}\n",
+    "args": [
+      "Ivy"
+    ],
+    "expected": "Winner IVY"
+  },
+  {
+    "id": "tide",
+    "group": "helpers",
+    "source": "function gap(a: i64, b: i64): i64 {\n    return Math.abs(b - a);\n}\n\nfunction main(high: i64, low: i64): void {\n    console.log(gap(high, low));\n}\n",
+    "args": [
+      "6",
+      "2"
+    ],
+    "expected": "4"
+  },
+  {
+    "id": "flight",
+    "group": "helpers",
+    "source": "function airline(name: string): string {\n    const code = name.substr(0, 2);\n    return code.toUpperCase();\n}\n\nfunction main(company: string, number: u16): void {\n    console.log(airline(company), number);\n}\n",
+    "args": [
+      "sky",
+      "9"
+    ],
+    "expected": "SK9"
+  },
+  {
+    "id": "bridge",
+    "group": "helpers",
+    "source": "function toll(cars: u16): u16 {\n    return cars * 2;\n}\n\nfunction main(east: u16, west: u16): void {\n    console.log(toll(east));\n    console.log(toll(west));\n}\n",
+    "args": [
+      "2",
+      "5"
+    ],
+    "expected": "4\n10"
+  },
+  {
+    "id": "dimmer",
+    "group": "helpers",
+    "source": "function level(n: i64): i64 {\n    return Math.clamp(n, 0, 10);\n}\n\nfunction main(requested: i64): void {\n    console.log(requested);\n    console.log(level(requested));\n}\n",
+    "args": [
+      "12"
+    ],
+    "expected": "12\n10"
+  },
+  {
+    "id": "bakery",
+    "group": "helpers",
+    "source": "function remaining(sold: u32): u32 {\n    return 9 - sold;\n}\n\nfunction main(item: string, count: u32): void {\n    console.log(item);\n    console.log(remaining(count), \" left\");\n}\n",
+    "args": [
+      "Muffin",
+      "3"
+    ],
+    "expected": "Muffin\n6 left"
+  },
+  {
+    "id": "race",
+    "group": "helpers",
+    "source": "function qualifies(seconds: u32): boolean {\n    return seconds <= 10;\n}\n\nfunction main(first: u32, second: u32): void {\n    console.log(qualifies(first));\n    console.log(qualifies(second));\n}\n",
+    "args": [
+      "8",
+      "11"
+    ],
+    "expected": "true\nfalse"
+  },
+  {
+    "id": "trail",
+    "group": "loops",
+    "source": "function main(walked: i32): void {\n    let distance = walked;\n    for (const leg of [3, 1, 4]) {\n        distance = distance + leg;\n    }\n    console.log(distance, \" km\");\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "10 km"
+  },
+  {
+    "id": "overtime",
+    "group": "loops",
+    "source": "function main(limit: i32): void {\n    const shifts = [6, 5, 8];\n    let long = 0;\n    for (const hours of shifts) {\n        if (hours > limit) {\n            long = long + 1;\n        }\n    }\n    console.log(long);\n}\n",
+    "args": [
+      "5"
+    ],
+    "expected": "2"
+  },
+  {
+    "id": "flowers",
+    "group": "loops",
+    "source": "function main(wanted: string): void {\n    for (const flower of [\"Rose\", \"Lily\", \"Iris\"]) {\n        if (flower === wanted) {\n            console.log(\"Found \", flower);\n            break;\n        }\n    }\n}\n",
+    "args": [
+      "Lily"
+    ],
+    "expected": "Found Lily"
+  },
+  {
+    "id": "tower",
+    "group": "loops",
+    "source": "function main(floors: u32): void {\n    let steps = 0;\n    for (let floor = 1; floor <= floors; floor++) {\n        steps = steps + 4;\n    }\n    console.log(steps);\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "12"
+  },
+  {
+    "id": "route",
+    "group": "loops",
+    "source": "function main(kind: string): void {\n    const lines = [3, 7];\n    for (const line of lines) {\n        console.log(kind, \" \", line);\n    }\n}\n",
+    "args": [
+      "Bus"
+    ],
+    "expected": "Bus 3\nBus 7"
+  },
+  {
+    "id": "pantry",
+    "group": "loops",
+    "source": "function main(count: u32): void {\n    const foods = [\"rice\", \"oats\", \"beans\"];\n    for (let i = 0; i < count; i++) {\n        console.log(foods[i]);\n    }\n}\n",
+    "args": [
+      "2"
+    ],
+    "expected": "rice\noats"
+  },
+  {
+    "id": "frost",
+    "group": "loops",
+    "source": "function main(cold: i32): void {\n    for (const degrees of [3, 1, 6]) {\n        if (degrees <= cold) {\n            continue;\n        }\n        console.log(degrees);\n    }\n}\n",
+    "args": [
+      "1"
+    ],
+    "expected": "3\n6"
+  },
+  {
+    "id": "candles",
+    "group": "loops",
+    "source": "function main(start: i32): void {\n    let lit = start;\n    while (lit > 0) {\n        console.log(lit, \" lit\");\n        lit = lit - 2;\n    }\n}\n",
+    "args": [
+      "4"
+    ],
+    "expected": "4 lit\n2 lit"
+  }
+]

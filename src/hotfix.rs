@@ -31,13 +31,17 @@ pub fn serve(source: &str, opt: &Options) -> Result<ExitCode, Failure> {
     let function = tests
         .functions
         .iter()
-        .find(|f| f.name == name && f.pure)
-        .ok_or_else(|| Failure::new("scope", "expected a pure helper"))?;
+        .find(|f| f.name == name && f.pure && !f.body.is_empty())
+        .ok_or_else(|| Failure::new("scope", "expected a pure helper with a final return"))?;
     let original = &source[function.body.clone()];
     let hidden = Suite::load(opt, source, &tests)?;
     let id = format!("{name}.body");
     let (rev, edit) = replay::proposal(source, &id, opt.reply.as_deref())?;
-    let candidate = replay::candidate(source, function, &edit)?;
+    let replay::Candidate {
+        edit,
+        source: after,
+        code,
+    } = replay::candidate(source, function, &edit)?;
     let baseline = replay::cross_check(&tests)?;
     // Every failure has to be reproducible on the trial route alone. An edit
     // to a helper reached indirectly from another route won't repair that route.
@@ -56,9 +60,7 @@ pub fn serve(source: &str, opt: &Options) -> Result<ExitCode, Failure> {
             "no failing route test to repair",
         ));
     }
-    replay::verify_results(&candidate, &baseline)?;
-    let mut after = source.to_owned();
-    after.replace_range(function.body.clone(), &edit);
+    replay::verify_results(&code, &baseline)?;
     hidden.verify(&after)?;
     let changed = frontend::translate_server(&after)?;
     if changed.routes != tests.routes {

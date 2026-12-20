@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from generate import live_path
 
 
 def score(tasks, replies, trace=False):
@@ -56,5 +57,5 @@ if __name__ == "__main__":
         if args.trace:
             parser.error("Use direct reading prompts for this study")
         name = "fresh-reading-v2/reading.json" if args.study == "fresh-v2" else args.study + "-reading.json"
-    rows = score(Path(__file__).parent / name, args.replies, args.trace)
+    rows = score(live_path(Path(__file__).parent / name), args.replies, args.trace)
     print(json.dumps({"correct": sum(row["success"] for row in rows), "total": len(rows), "rows": rows}, indent=2))

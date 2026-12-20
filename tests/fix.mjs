@@ -133,7 +133,7 @@ try {
   assert.ok(!existsSync(join(cwd, file + '.bak')))
 
   // The same short name can still be selected explicitly in a mixed file.
-  writeFileSync(join(cwd, file), source + '\nfn cart.total(n: u32) -> u32 !pure { n }\n')
+  writeFileSync(join(cwd, file), source + '\nfunction cart.total(n: u32): u32 { return n; }\n')
   await run(['fix', file], 'ollama', 'scope')
   const selected = await run(['fix', file, '--function', 'total'], 'ollama')
   assert.equal(selected.id, 'total.body')

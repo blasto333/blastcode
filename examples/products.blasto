@@ -1,20 +1,20 @@
-record Product { name: str, price: u32 }
+interface Product { name: string; price: u32; }
 
 /// Add the prices of tea and soup.
-/// test lunch(5) == 9
-fn lunch(soup_price: u32) -> u32 !pure {
-    let tea = Product(name: "Tea", price: 4);
-    let soup = Product(name: "Soup", price: soup_price);
-    let mut total = 0;
-    for item in [tea, soup] {
+/// test(lunch(5) === 9);
+function lunch(soup_price: u32): u32 {
+    const tea: Product = { name: "Tea", price: 4 };
+    const soup: Product = { name: "Soup", price: soup_price };
+    let total = 0;
+    for (const item of [tea, soup]) {
         total = total + item.price;
     }
-    total
+    return total;
 }
 
-test lunch(3) == 7
-test lunch(5) == 9
+test(lunch(3) === 7);
+test(lunch(5) === 9);
 
-fn main() {
-    print(lunch(5))
+function main(): void {
+    console.log(lunch(5));
 }

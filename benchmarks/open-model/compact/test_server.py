@@ -92,8 +92,9 @@ class Server(unittest.TestCase):
                 start.assert_not_called()
                 with patch.dict(server.MODELS["qwen05"], bytes=7,
                                 sha256=hashlib.sha256(b"weights").hexdigest()):
-                    with server.running("qwen05", **opts):
+                    with server.running("qwen05", threads=1, **opts):
                         command, = start.call_args.args
+                        self.assertEqual(command[command.index("-t") + 1], "1")
                         self.assertEqual(command[-2:], ["--lora", adapter.resolve()])
                         self.assertEqual(command[2], model.resolve())
                     with server.running("qwen05", **dict(opts, adapter=None)):

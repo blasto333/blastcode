@@ -1,16 +1,16 @@
 [
   {
     "id": "honey-stall",
-    "task": "Give main these inputs in order, flavor (str), jars (u32). Print the honey flavor in uppercase on line one. Each jar weighs 8 ounces. On line two print the total weight followed by \" oz\".",
+    "task": "Give main these inputs in order, flavor (string), jars (u32). Print the honey flavor in uppercase on line one. Each jar weighs 8 ounces. On line two print the total weight followed by \" oz\".",
     "names": [
       "flavor",
       "jars"
     ],
     "params": [
-      "str",
+      "string",
       "u32"
     ],
-    "source": "fn main(flavor: str, jars: u32) {\n    print(text.upper(flavor));\n    print(jars * 8, \" oz\")\n}\n",
+    "source": "function main(flavor: string, jars: u32): void {\n    console.log(flavor.toUpperCase());\n    console.log(jars * 8, \" oz\");\n}\n",
     "cases": [
       [
         [
@@ -60,7 +60,7 @@
       "u32",
       "u32"
     ],
-    "source": "fn main(inflated: u32, popped: u32) {\n    let left = inflated - popped;\n    print(left);\n    print(if left >= 12 { \"Ready\" } else { \"Blow more\" })\n}\n",
+    "source": "function main(inflated: u32, popped: u32): void {\n    const left = inflated - popped;\n    console.log(left);\n    console.log(left >= 12 ? \"Ready\" : \"Blow more\");\n}\n",
     "cases": [
       [
         [
@@ -101,14 +101,14 @@
   },
   {
     "id": "radio-dial",
-    "task": "Give main one input, station (str). Remove spaces at both ends of the station name. On line one print the cleaned name in parentheses. On line two print its character count, including spaces inside the name and excluding the parentheses.",
+    "task": "Give main one input, station (string). Remove spaces at both ends of the station name. On line one print the cleaned name in parentheses. On line two print its character count, including spaces inside the name and excluding the parentheses.",
     "names": [
       "station"
     ],
     "params": [
-      "str"
+      "string"
     ],
-    "source": "fn main(station: str) {\n    let clean = text.trim(station);\n    print(\"(\", clean, \")\");\n    print(text.chars(clean))\n}\n",
+    "source": "function main(station: string): void {\n    const clean = station.trim();\n    console.log(\"(\", clean, \")\");\n    console.log(clean.chars());\n}\n",
     "cases": [
       [
         [
@@ -153,7 +153,7 @@
       "u32",
       "u32"
     ],
-    "source": "fn main(red: u32, blue: u32) {\n    print(\"Links \", red + blue);\n    print(if red == blue { \"Balanced\" } else { \"Mixed\" })\n}\n",
+    "source": "function main(red: u32, blue: u32): void {\n    console.log(\"Links \", red + blue);\n    console.log(red === blue ? \"Balanced\" : \"Mixed\");\n}\n",
     "cases": [
       [
         [
@@ -194,16 +194,16 @@
   },
   {
     "id": "sound-effect",
-    "task": "Give main these inputs in order, sound (str), times (i64). Use a nonnegative repetition count. On line one print the sound once in lowercase. On line two print the original sound repeated the requested number of times without spaces, followed by a single exclamation mark.",
+    "task": "Give main these inputs in order, sound (string), times (i64). Use a nonnegative repetition count. On line one print the sound once in lowercase. On line two print the original sound repeated the requested number of times without spaces, followed by a single exclamation mark.",
     "names": [
       "sound",
       "times"
     ],
     "params": [
-      "str",
+      "string",
       "i64"
     ],
-    "source": "fn main(sound: str, times: i64) {\n    print(text.lower(sound));\n    print(text.repeat(sound, times), \"!\")\n}\n",
+    "source": "function main(sound: string, times: i64): void {\n    console.log(sound.toLowerCase());\n    console.log(sound.repeat(times), \"!\");\n}\n",
     "cases": [
       [
         [
@@ -253,7 +253,7 @@
       "i32",
       "i32"
     ],
-    "source": "fn main(floor: i32, change: i32) {\n    let finish = floor + change;\n    print(finish);\n    print(if finish < 0 { \"Basement\" } else { \"Lobby or higher\" })\n}\n",
+    "source": "function main(floor: i32, change: i32): void {\n    const finish = floor + change;\n    console.log(finish);\n    console.log(finish < 0 ? \"Basement\" : \"Lobby or higher\");\n}\n",
     "cases": [
       [
         [
@@ -294,16 +294,16 @@
   },
   {
     "id": "score-slip",
-    "task": "Give main these inputs in order, team (str), points (u32). Print the team name with every slash replaced by a plus sign on line one. On line two print the points in square brackets with no spaces inside.",
+    "task": "Give main these inputs in order, team (string), points (u32). Print the team name with every slash replaced by a plus sign on line one. On line two print the points in square brackets with no spaces inside.",
     "names": [
       "team",
       "points"
     ],
     "params": [
-      "str",
+      "string",
       "u32"
     ],
-    "source": "fn main(team: str, points: u32) {\n    print(text.replace(team, \"/\", \"+\"));\n    print(\"[\", points, \"]\")\n}\n",
+    "source": "function main(team: string, points: u32): void {\n    console.log(team.replaceAll(\"/\", \"+\"));\n    console.log(\"[\", points, \"]\");\n}\n",
     "cases": [
       [
         [
@@ -344,16 +344,16 @@
   },
   {
     "id": "beach-flag",
-    "task": "Give main these inputs in order, wind (u32), thunder (bool). Print the wind speed followed by \" mph\" on line one. Print \"Closed\" on line two if there is thunder or the wind speed is above 25. Otherwise print \"Open\".",
+    "task": "Give main these inputs in order, wind (u32), thunder (boolean). Print the wind speed followed by \" mph\" on line one. Print \"Closed\" on line two if there is thunder or the wind speed is above 25. Otherwise print \"Open\".",
     "names": [
       "wind",
       "thunder"
     ],
     "params": [
       "u32",
-      "bool"
+      "boolean"
     ],
-    "source": "fn main(wind: u32, thunder: bool) {\n    print(wind, \" mph\");\n    print(if thunder || wind > 25 { \"Closed\" } else { \"Open\" })\n}\n",
+    "source": "function main(wind: u32, thunder: boolean): void {\n    console.log(wind, \" mph\");\n    console.log(thunder || wind > 25 ? \"Closed\" : \"Open\");\n}\n",
     "cases": [
       [
         [
@@ -403,7 +403,7 @@
       "u32",
       "u32"
     ],
-    "source": "fn fee(count: u32) -> u32 {\n    count * 9\n}\n\nfn main(visits: u32, tip: u32) {\n    let base = fee(visits);\n    print(base);\n    print(base + tip)\n}\n",
+    "source": "function fee(count: u32): u32 {\n    return count * 9;\n}\n\nfunction main(visits: u32, tip: u32): void {\n    const base = fee(visits);\n    console.log(base);\n    console.log(base + tip);\n}\n",
     "cases": [
       [
         [
@@ -445,16 +445,16 @@
   },
   {
     "id": "audition-pass",
-    "task": "Give main these inputs in order, role (str), age (u32). Write and call a helper that returns \"Junior\" for ages under 16 and \"Senior\" for all other ages. Print the age group on line one. On line two print \"Role \" followed by the role as supplied.",
+    "task": "Give main these inputs in order, role (string), age (u32). Write and call a helper that returns \"Junior\" for ages under 16 and \"Senior\" for all other ages. Print the age group on line one. On line two print \"Role \" followed by the role as supplied.",
     "names": [
       "role",
       "age"
     ],
     "params": [
-      "str",
+      "string",
       "u32"
     ],
-    "source": "fn group(years: u32) -> str {\n    if years < 16 { \"Junior\" } else { \"Senior\" }\n}\n\nfn main(role: str, age: u32) {\n    print(group(age));\n    print(\"Role \", role)\n}\n",
+    "source": "function group(years: u32): string {\n    return years < 16 ? \"Junior\" : \"Senior\";\n}\n\nfunction main(role: string, age: u32): void {\n    console.log(group(age));\n    console.log(\"Role \", role);\n}\n",
     "cases": [
       [
         [
@@ -503,7 +503,7 @@
     "params": [
       "u32"
     ],
-    "source": "fn main(limit: u32) {\n    let readings = [2, 0, 8, 3, 8];\n    let mut high = 0;\n    for value in readings {\n        if value > limit {\n            high = high + 1;\n        }\n    }\n    print(high);\n    print(5 - high)\n}\n",
+    "source": "function main(limit: u32): void {\n    const readings = [2, 0, 8, 3, 8];\n    let high = 0;\n    for (const value of readings) {\n        if (value > limit) {\n            high = high + 1;\n        }\n    }\n    console.log(high);\n    console.log(5 - high);\n}\n",
     "cases": [
       [
         [
@@ -547,7 +547,7 @@
     "params": [
       "u32"
     ],
-    "source": "fn main(days: u32) {\n    let mut total = 0;\n    for day in 0..days {\n        total = total + (day + 1) * 2;\n    }\n    print(\"Days \", days);\n    print(\"Minutes \", total)\n}\n",
+    "source": "function main(days: u32): void {\n    let total = 0;\n    for (let day = 0; day < days; day++) {\n        total = total + (day + 1) * 2;\n    }\n    console.log(\"Days \", days);\n    console.log(\"Minutes \", total);\n}\n",
     "cases": [
       [
         [

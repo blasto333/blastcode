@@ -1,0 +1,27 @@
+Predict the output of a Blasto program. Start in main with the named inputs. Follow each call to its return. Use position 0 for the first array item. A for...of loop visits each item. Integer division drops the fractional part.
+
+Each console.log writes one line. Print strings without quotes. In a template string replace each ${...} with its value. Return only the printed lines, in order.
+
+Example:
+function main(boxes: u32, animal: string): void {
+    const toys = boxes * 3;
+    console.log(animal.toUpperCase());
+    console.log(toys);
+}
+boxes = 2
+animal = "cat"
+Output:
+CAT
+6
+
+Example:
+function main(age: u32): void {
+    let next = age;
+    next += 1;
+    console.log(next);
+}
+age = 7
+Output:
+8
+
+For the next program return the printed lines alone.

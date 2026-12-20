@@ -53,7 +53,7 @@ impl Snapshot {
             .code
             .functions
             .iter()
-            .find(|f| f.name == name && f.pure)?
+            .find(|f| f.name == name && f.pure && !f.body.is_empty())?
             .body;
         Some((
             &self.source[..expr.start],
@@ -187,7 +187,7 @@ fn review(a: &Snapshot, b: &Snapshot, only: Option<&str>, json: bool) -> bool {
         } else {
             "loops or mutable locals"
         };
-        format!("Change only the final expression of the selected !pure helper using a valid repair expression. Files with {limits} are out of scope.")
+        format!("Change only the final expression of the selected pure helper using a valid repair expression. Files with {limits} are out of scope.")
     };
     if json {
         let paths = |x: &BTreeSet<&str>, y: &BTreeSet<&str>| {
@@ -311,21 +311,21 @@ mod tests {
     #[test]
     fn records_compare_field_names_types_and_order_but_ignore_line_numbers() {
         let before = frontend::translate_docs(
-            "record Product { name: str, price: u32 }
-             record Stock { count: u8 }
-             record Guest { first: str }
-             record Ticket { seat: u8 }
-             record Old { id: u8 }
-             fn main() {}",
+            "interface Product { name: string; price: u32; }
+             interface Stock { count: u8; }
+             interface Guest { first: string; }
+             interface Ticket { seat: u8; }
+             interface Old { id: u8; }
+             function main(): void {}",
         )
         .unwrap();
         let after = frontend::translate_docs(
-            "record Ticket {seat:u8}
-             record Guest { last: str }
-             record Product { price: u32, name: str }
-             record Stock { count: u16 }
-             record New { id: u8 }
-             fn main() {}",
+            "interface Ticket {seat:u8;}
+             interface Guest { last: string; }
+             interface Product { price: u32; name: string; }
+             interface Stock { count: u16; }
+             interface New { id: u8; }
+             function main(): void {}",
         )
         .unwrap();
         assert_eq!(

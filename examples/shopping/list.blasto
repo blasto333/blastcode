@@ -1,18 +1,18 @@
-record Item { name: str, bought: bool }
+interface Item { name: string; bought: boolean; }
 
 /// Keep the name and the check mark together.
-fn grocery(name: str, bought: bool) -> Item !pure {
-    Item(name: text.trim(name), bought: bought)
+function grocery(name: string, bought: boolean): Item {
+    return { name: name.trim(), bought: bought };
 }
 
 /// Give the browser a copy it can read.
-fn item(name: str, bought: bool) -> str !pure {
-    json.encode(grocery(name, bought))
+function item(name: string, bought: boolean): string {
+    return JSON.stringify(grocery(name, bought));
 }
 
-test item("  Bread  ", false) == """{"name":"Bread","bought":false}"""
-test item("Milk", true) == """{"name":"Milk","bought":true}"""
+test(item("  Bread  ", false) === `{"name":"Bread","bought":false}`);
+test(item("Milk", true) === `{"name":"Milk","bought":true}`);
 
-fn main() {
-    print(item("Milk", true))
+function main(): void {
+    console.log(item("Milk", true));
 }

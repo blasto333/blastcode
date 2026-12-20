@@ -1,5 +1,5 @@
 {
-  "checksum": "4e76c624447ffd6a",
+  "checksum": "bf69f401e23fceaa",
   "files": 2,
   "generated_by": "blasto map --save",
   "matches": [
@@ -7,11 +7,11 @@
       "fields": [
         {
           "name": "name",
-          "type": "str"
+          "type": "string"
         },
         {
           "name": "bought",
-          "type": "bool"
+          "type": "boolean"
         }
       ],
       "file": "list.blasto",
@@ -36,7 +36,7 @@
           14
         ]
       },
-      "signature": "fn grocery(name: str, bought: bool) -> Item !pure"
+      "signature": "function grocery(name: string, bought: boolean): Item"
     },
     {
       "file": "list.blasto",
@@ -56,7 +56,7 @@
           14
         ]
       },
-      "signature": "fn item(name: str, bought: bool) -> str !pure"
+      "signature": "function item(name: string, bought: boolean): string"
     },
     {
       "file": "list.blasto",
@@ -71,7 +71,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main()"
+      "signature": "function main(): void"
     },
     {
       "file": "page.blasto",
@@ -87,7 +87,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn main(head: bool)"
+      "signature": "function main(head: boolean): void"
     },
     {
       "file": "page.blasto",
@@ -102,7 +102,7 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn heading(title: str) -> str"
+      "signature": "function heading(title: string): string"
     },
     {
       "file": "page.blasto",
@@ -117,11 +117,11 @@
         "routes": [],
         "tests": []
       },
-      "signature": "fn market_bag() -> str"
+      "signature": "function market_bag(): string"
     }
   ],
   "ok": true,
-  "revision": "fb1b3380cd3cb72d",
+  "revision": "b316556c7bf6cf86",
   "schema": "blasto.map.v1",
   "skipped": []
 }

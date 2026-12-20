@@ -7,17 +7,17 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "compact")]
-import infer
-import server
+import bench
+from bench import infer, server
 
 READ = ("public", "named", "demo")
 FIND = ("files", "files-list", "map", "map-list")
 ARMS = READ + FIND
 DEMO = """
 Example:
-fn main(name: str, cups: u32) {
-    print("Guest ", name);
-    print("Cups ", cups)
+function main(name: string, cups: u32): void {
+    console.log("Guest ", name);
+    console.log("Cups ", cups);
 }
 name = "Mia"
 cups = 7
@@ -30,12 +30,12 @@ Now return every printed line of the next program.
 
 
 def load(name):
-    return json.loads((HERE / name).read_bytes())
+    return json.loads((HERE / name).read_bytes(), object_pairs_hook=bench.report.unique)
 
 
-def options(task):
+def options(task, signatures=None):
     """Six fixed, disjoint menus of four. No shuffling based on the right answer."""
-    names = sorted(load("signatures.json"))
+    names = sorted(load("signatures.json") if signatures is None else signatures)
     menus = [names[i::6] for i in range(6)]
     return next(group for group in menus if task["id"] + ".blasto" in group)
 
@@ -43,14 +43,17 @@ def options(task):
 def request(model, task, arm):
     if arm in READ:
         base = "public" if arm == "public" else "compact"
-        message = json.loads(infer.request(model, "read", base, task))
+        message = bench.messages(model, {"budget": "standard"}, base, "read", task)
         if arm == "demo":
             message["messages"][0]["content"] += DEMO
         return message
+    return file_request(model, task, arm, load("signatures.json"))
+
+
+def file_request(model, task, arm, signatures):
     if arm not in FIND:
         raise ValueError("Unknown comparison")
-    names = options(task)
-    signatures = load("signatures.json")
+    names = options(task, signatures)
     menu = "\n".join(name + (" | " + signatures[name] if arm.startswith("map") else "")
                      for name in names)
     prompt = load("find.json")[task["id"]] + "\n\nAvailable files\n" + menu
@@ -74,8 +77,8 @@ def requests(model, arms):
 
 
 def frozen():
-    files = ["read.json", "signatures.json", "find.json", "../compact/llms.txt",
-             "../compact/models.json", "../contexts/focus.txt"]
+    files = ["read.json", "signatures.json", "find.json", "../evaluation/llms.txt",
+             "../compact/models.json", "../evaluation/focus.txt"]
     return dict(files={p: infer.digest((HERE / p).read_bytes()) for p in files},
                 requests={m: infer.digest(b"\n".join(body for _, body in requests(m, ARMS)))
                           for m in infer.MODELS})
@@ -97,5 +100,6 @@ if __name__ == "__main__":
     parser.add_argument("model", choices=list(infer.MODELS))
     parser.add_argument("output", type=Path)
     opts = parser.parse_args()
+    bench.verify_inputs()
     with server.running(opts.model):
         collect(opts.model, ARMS, opts.output)

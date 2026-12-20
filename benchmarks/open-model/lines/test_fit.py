@@ -19,7 +19,9 @@ class Practice(unittest.TestCase):
         allowed = {path.relative_to(fit.ROOT).as_posix()
                    for _, path in fit.export_pool.inputs(fit.ROOT)}
         self.assertTrue(set(fit.FILES) <= allowed)
-        entries = list(fit.select(fit.practice()))
+        inventory = list(fit.practice())
+        self.assertEqual(len(inventory), 516)
+        entries = list(fit.select(inventory))
         self.assertEqual(len(entries), 177)
         self.assertEqual(len({item[1] for item in entries}), 177)
         self.assertEqual(len({item[3] for item in entries}), 177)
@@ -27,18 +29,21 @@ class Practice(unittest.TestCase):
         self.assertEqual(sum("helpers/" in item[0] for item in entries), 7)
         pairs = list(fit.pairs())
         self.assertEqual(len(pairs), 177)
+        guide = (fit.ROOT / "evaluation/focus.txt").read_text()
         for system, question, answer in pairs:
             self.assertEqual([system["role"], question["role"], answer["role"]],
                              ["system", "user", "assistant"])
+            self.assertEqual(system["content"], guide)
+            self.assertIn("function main(", question["content"])
             self.assertTrue(question["content"].endswith("Output:"))
             self.assertIn("\n", answer["content"])
 
     def test_first_multiline_ignores_writing_request_and_single_line(self):
-        row = {"id": "demo", "source": "fn main(n: i32) {}", "task": "Never send this",
+        row = {"id": "demo", "source": "function main(n: i32): void {}", "task": "Never send this",
                "cases": [[["1"], "one"], [["2"], "a\nb"], [["3"], "c\nd"]]}
         other = dict(row, id="skip", cases=row["cases"][:1])
         selected = list(fit.select([("file", row), ("file", other)]))
-        self.assertEqual(selected, [["file", "demo", 1, "fn main(n: i32) {}\nn = 2\nOutput:", "a\nb"]])
+        self.assertEqual(selected, [["file", "demo", 1, "function main(n: i32): void {}\nn = 2\nOutput:", "a\nb"]])
 
     def test_modified_training_prompts_fail_before_use(self):
         with mock.patch.object(fit, "bound_prompt", return_value="changed"):

@@ -1,8 +1,10 @@
 # Help a small model read and write Blasto
 
+> Historical study using earlier syntax. See the [current language comparison](typescript/) and [current examples](evaluation/) for new runs. Use the [original snapshot](https://github.com/blasto333/blasto/tree/2c0977c/benchmarks/open-model) for historical commands.
+
 **Give the model a short writing guide. When asking it to read code, label the inputs. Run trusted code to check the answer.** Our [text adapter](#text-adapter) improved writing on a small set of text requests but made reading worse. Keep LoRA adapters experimental.
 
-Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](contexts/short-v3.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
+Try `target/release/blasto doc --agent` in the development checkout after 0.4.0. It prints the [current guide](../../src/agent/short.txt) offline. The first writing comparison used the [original short guide](contexts/short.txt). [The original study](README.md) explains the model, compiler and isolated environment. [The follow-up results](followup.json) list the successful task IDs and token counts.
 
 [Six local models](compact/) tried the same eight reading questions and eight writing requests. The earlier reading adapter lost one answer and gained one working program. [Run a manual comparison](compact/ACTIONS.md) with the same guides.
 

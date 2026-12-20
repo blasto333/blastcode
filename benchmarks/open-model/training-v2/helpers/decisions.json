@@ -2,8 +2,8 @@
   {
     "id": "helpdecorder",
     "kind": "write",
-    "task": "Take two lowercase English words (str, str) in order. Write a !pure helper named in_order that returns true if the first word comes before the second in dictionary order or the words are equal. Call it from main and print its boolean result.",
-    "source": "fn in_order(first: str, second: str) -> bool !pure {\n    first <= second\n}\n\nfn main(first: str, second: str) {\n    print(in_order(first, second))\n}\n",
+    "task": "Take two lowercase English words (string, string) in order. Write a helper named in_order that returns true if the first word comes before the second in dictionary order or the words are equal. Call it from main and print its boolean result.",
+    "source": "function in_order(first: string, second: string): boolean {\n    return first <= second;\n}\n\nfunction main(first: string, second: string): void {\n    console.log(in_order(first, second));\n}\n",
     "cases": [
       [
         [
@@ -31,8 +31,8 @@
   {
     "id": "helpdecchime",
     "kind": "write",
-    "task": "A doorbell rings only when the button is pressed and the bell is not muted. Take pressed (bool) then muted (bool). In main, call the !pure helper should_ring and print ring for true or silent for false.",
-    "source": "fn should_ring(pressed: bool, muted: bool) -> bool !pure {\n    pressed && !muted\n}\n\nfn main(pressed: bool, muted: bool) {\n    if should_ring(pressed, muted) {\n        print(\"ring\")\n    } else {\n        print(\"silent\")\n    }\n}\n",
+    "task": "A doorbell rings only when the button is pressed and the bell is not muted. Take pressed (boolean) then muted (boolean). In main, call the helper should_ring and print ring for true or silent for false.",
+    "source": "function should_ring(pressed: boolean, muted: boolean): boolean {\n    return pressed && !muted;\n}\n\nfunction main(pressed: boolean, muted: boolean): void {\n    if (should_ring(pressed, muted)) {\n        console.log(\"ring\");\n    } else {\n        console.log(\"silent\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -60,8 +60,8 @@
   {
     "id": "helpdecgap",
     "kind": "write",
-    "task": "Read the home score (u16) followed by the away score (u16). Have main call a !pure helper named gap to find the larger score minus the smaller one. Print the difference, which is zero for a tie.",
-    "source": "fn gap(home: u16, away: u16) -> u16 !pure {\n    if home >= away { home - away } else { away - home }\n}\n\nfn main(home: u16, away: u16) {\n    print(gap(home, away))\n}\n",
+    "task": "Read the home score (u16) followed by the away score (u16). Have main call a helper named gap to find the larger score minus the smaller one. Print the difference, which is zero for a tie.",
+    "source": "function gap(home: u16, away: u16): u16 {\n    return home >= away ? home - away : away - home;\n}\n\nfunction main(home: u16, away: u16): void {\n    console.log(gap(home, away));\n}\n",
     "cases": [
       [
         [
@@ -89,8 +89,8 @@
   {
     "id": "helpdeclamp",
     "kind": "write",
-    "task": "A lamp can run on wall power or any charge left in its battery. Read plugged (bool) then charge (u8). Call the !pure helper has_power from main and print true if plugged is true or charge is above zero, otherwise false.",
-    "source": "fn has_power(plugged: bool, charge: u8) -> bool !pure {\n    plugged || charge > 0\n}\n\nfn main(plugged: bool, charge: u8) {\n    print(has_power(plugged, charge))\n}\n",
+    "task": "A lamp can run on wall power or any charge left in its battery. Read plugged (boolean) then charge (u8). Call the helper has_power from main and print true if plugged is true or charge is above zero, otherwise false.",
+    "source": "function has_power(plugged: boolean, charge: u8): boolean {\n    return plugged || charge > 0;\n}\n\nfunction main(plugged: boolean, charge: u8): void {\n    console.log(has_power(plugged, charge));\n}\n",
     "cases": [
       [
         [
@@ -118,8 +118,8 @@
   {
     "id": "helpdecturn",
     "kind": "write",
-    "task": "Take a turn number (u32, starting at 1) and two player names (str, str) in order. Define a !pure helper called player that picks the first name on odd turns and the second on even turns. In main, call player and print the chosen name.",
-    "source": "fn player(turn: u32, first: str, second: str) -> str !pure {\n    if turn % 2 == 1 { first } else { second }\n}\n\nfn main(turn: u32, first: str, second: str) {\n    let name = player(turn, first, second);\n    print(name)\n}\n",
+    "task": "Take a turn number (u32, starting at 1) and two player names (string, string) in order. Define a helper called player that picks the first name on odd turns and the second on even turns. In main, call player and print the chosen name.",
+    "source": "function player(turn: u32, first: string, second: string): string {\n    return turn % 2 === 1 ? first : second;\n}\n\nfunction main(turn: u32, first: string, second: string): void {\n    const name = player(turn, first, second);\n    console.log(name);\n}\n",
     "cases": [
       [
         [
@@ -150,8 +150,8 @@
   {
     "id": "helpdecparking",
     "kind": "write",
-    "task": "Parking costs money from hour 9 up to but excluding hour 17. Read the hour (u8, 0 through 23). In main, call a !pure helper named paid_hour and print pay during those hours or free otherwise.",
-    "source": "fn paid_hour(hour: u8) -> bool !pure {\n    hour >= 9 && hour < 17\n}\n\nfn main(hour: u8) {\n    print(if paid_hour(hour) { \"pay\" } else { \"free\" })\n}\n",
+    "task": "Parking costs money from hour 9 up to but excluding hour 17. Read the hour (u8, 0 through 23). In main, call a helper named paid_hour and print pay during those hours or free otherwise.",
+    "source": "function paid_hour(hour: u8): boolean {\n    return hour >= 9 && hour < 17;\n}\n\nfunction main(hour: u8): void {\n    console.log((paid_hour(hour) ? \"pay\" : \"free\"));\n}\n",
     "cases": [
       [
         [
@@ -176,8 +176,8 @@
   {
     "id": "helpdecpaint",
     "kind": "write",
-    "task": "Read the current paint color (str) then the next color (str). Use a !pure helper called needs_rinse to tell if the names differ, including case and spaces. Call it from main and print true if they differ or false if they match.",
-    "source": "fn needs_rinse(current: str, next: str) -> bool !pure {\n    current != next\n}\n\nfn main(current: str, next: str) {\n    print(needs_rinse(current, next))\n}\n",
+    "task": "Read the current paint color (string) then the next color (string). Use a helper called needs_rinse to tell if the names differ, including case and spaces. Call it from main and print true if they differ or false if they match.",
+    "source": "function needs_rinse(current: string, next: string): boolean {\n    return current !== next;\n}\n\nfunction main(current: string, next: string): void {\n    console.log(needs_rinse(current, next));\n}\n",
     "cases": [
       [
         [
@@ -205,8 +205,8 @@
   {
     "id": "helpdectune",
     "kind": "write",
-    "task": "Take the pitch of a string (u16) then its target pitch (u16). Write a !pure helper named tune that returns tighten if the pitch is low, loosen if high and ready if equal. Call tune in main and print its answer.",
-    "source": "fn tune(pitch: u16, target: u16) -> str !pure {\n    if pitch < target {\n        \"tighten\"\n    } else {\n        if pitch > target { \"loosen\" } else { \"ready\" }\n    }\n}\n\nfn main(pitch: u16, target: u16) {\n    print(tune(pitch, target))\n}\n",
+    "task": "Take the pitch of a string (u16) then its target pitch (u16). Write a helper named tune that returns tighten if the pitch is low, loosen if high and ready if equal. Call tune in main and print its answer.",
+    "source": "function tune(pitch: u16, target: u16): string {\n    if (pitch < target) {\n        return \"tighten\";\n    } else {\n        return pitch > target ? \"loosen\" : \"ready\";\n    }\n}\n\nfunction main(pitch: u16, target: u16): void {\n    console.log(tune(pitch, target));\n}\n",
     "cases": [
       [
         [
@@ -234,8 +234,8 @@
   {
     "id": "helpdecshare",
     "kind": "write",
-    "task": "Read the number of stickers (u32) then the number of children (u32). Call a !pure helper named share from main. It should return zero if there are no children, otherwise the number of whole stickers each child gets in an equal split. Print that number.",
-    "source": "fn share(stickers: u32, children: u32) -> u32 !pure {\n    if children == 0 { 0 } else { stickers / children }\n}\n\nfn main(stickers: u32, children: u32) {\n    print(share(stickers, children))\n}\n",
+    "task": "Read the number of stickers (u32) then the number of children (u32). Call a helper named share from main. It should return zero if there are no children, otherwise the number of whole stickers each child gets in an equal split. Print that number.",
+    "source": "function share(stickers: u32, children: u32): u32 {\n    return children === 0 ? 0 : stickers / children;\n}\n\nfunction main(stickers: u32, children: u32): void {\n    console.log(share(stickers, children));\n}\n",
     "cases": [
       [
         [
@@ -263,8 +263,8 @@
   {
     "id": "helpdecvolume",
     "kind": "write",
-    "task": "Read a volume setting (str) and a saved volume (u8), in order. Make a !pure helper named volume use if let to parse the setting as a u8 without trimming. Return the saved volume if parsing fails. Call volume from main and print the resulting number.",
-    "source": "fn volume(setting: str, saved: u8) -> u8 !pure {\n    if let level = u8(setting) { level } else { saved }\n}\n\nfn main(setting: str, saved: u8) {\n    print(volume(setting, saved))\n}\n",
+    "task": "Read a volume setting (string) and a saved volume (u8), in order. Make a helper named volume use if let to parse the setting as a u8 without trimming. Return the saved volume if parsing fails. Call volume from main and print the resulting number.",
+    "source": "function volume(setting: string, saved: u8): u8 {\n    if (const level = u8(setting)) { return level; } else { return saved; }\n}\n\nfunction main(setting: string, saved: u8): void {\n    console.log(volume(setting, saved));\n}\n",
     "cases": [
       [
         [
@@ -292,8 +292,8 @@
   {
     "id": "helpdecvote",
     "kind": "write",
-    "task": "Read three votes in order (bool, bool, bool), with true meaning yes. Define a !pure helper named majority that counts yes votes and returns true for at least two, false otherwise. Call majority from main to print pass for true or fail for false.",
-    "source": "fn majority(a: bool, b: bool, c: bool) -> bool !pure {\n    let votes = u8(a) + u8(b) + u8(c);\n    votes >= 2\n}\n\nfn main(a: bool, b: bool, c: bool) {\n    let passed = majority(a, b, c);\n    print(if passed { \"pass\" } else { \"fail\" })\n}\n",
+    "task": "Read three votes in order (boolean, boolean, boolean), with true meaning yes. Define a helper named majority that counts yes votes and returns true for at least two, false otherwise. Call majority from main to print pass for true or fail for false.",
+    "source": "function majority(a: boolean, b: boolean, c: boolean): boolean {\n    const votes = u8(a) + u8(b) + u8(c);\n    return votes >= 2;\n}\n\nfunction main(a: boolean, b: boolean, c: boolean): void {\n    const passed = majority(a, b, c);\n    console.log((passed ? \"pass\" : \"fail\"));\n}\n",
     "cases": [
       [
         [
@@ -324,8 +324,8 @@
   {
     "id": "helpdecsocks",
     "kind": "write",
-    "task": "Take two sock counts (u16, u16) for two drawers in order. Write a !pure helper called unit that returns sock for 1 and socks for any other count. In main, call unit once per drawer. Print each count, a space and its word on a separate line in input order.",
-    "source": "fn unit(count: u16) -> str !pure {\n    if count == 1 { \"sock\" } else { \"socks\" }\n}\n\nfn main(top: u16, bottom: u16) {\n    print(top, \" \", unit(top));\n    print(bottom, \" \", unit(bottom))\n}\n",
+    "task": "Take two sock counts (u16, u16) for two drawers in order. Write a helper called unit that returns sock for 1 and socks for any other count. In main, call unit once per drawer. Print each count, a space and its word on a separate line in input order.",
+    "source": "function unit(count: u16): string {\n    return count === 1 ? \"sock\" : \"socks\";\n}\n\nfunction main(top: u16, bottom: u16): void {\n    console.log(top, \" \", unit(top));\n    console.log(bottom, \" \", unit(bottom));\n}\n",
     "cases": [
       [
         [

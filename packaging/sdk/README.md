@@ -1,5 +1,7 @@
 # Blasto offline SDK for Linux x64
 
+For TypeScript-style Blasto, build the kit from this checkout and keep the bundled examples with it. Older 0.4.0 artifacts use earlier syntax. Check the commit before downloading.
+
 This optional SDK runs on x86-64 GNU/Linux with glibc. The manual GitHub Actions workflow packages the SDK as a build artifact. The standard package registries distribute the thin CLI, which uses the host's Rust compiler.
 
 For the Windows x64 CLI, [download the signed 0.4.0 MSI](https://github.com/blasto333/blasto/releases/download/v0.4.0/Blasto-0.4.0-x64.msi) while [WinGet review is pending](https://github.com/microsoft/winget-pkgs/pull/511276). After the catalog lists Blasto, you can use `winget install --id Blasto333.Blasto --exact --source winget`. See the [Windows guide](../windows/README.md) for build tools.

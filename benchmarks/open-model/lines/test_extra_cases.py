@@ -31,9 +31,9 @@ class ExtraCases(unittest.TestCase):
                     self.assertEqual(len(args), len(old["params"]))
                     self.assertEqual(answer.count("\n"), 1)
                     for arg, kind in zip(args, new["params"], strict=True):
-                        if kind == "bool":
+                        if kind == "boolean":
                             self.assertIn(arg, ("true", "false"))
-                        elif kind != "str":
+                        elif kind != "string":
                             self.assertEqual(str(int(arg)), arg)
                             if kind == "u32":
                                 self.assertGreaterEqual(int(arg), 0)

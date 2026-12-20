@@ -70,7 +70,7 @@ def check_attempts(pairs, runs, edits):
     return scores
 
 
-def verify(folder, journal, variant):
+def verify(folder, journal, variant, validate):
     require(stat.S_ISDIR(folder.lstat().st_mode), "expected a score directory")
     names = {"source.json", "observations.json"}
     names.update(p.name for p in folder.iterdir() if p.name in ("suggestions.json", "summary.json"))
@@ -87,7 +87,6 @@ def verify(folder, journal, variant):
     data = load(journal, meta["reviewed"])
     require(data.keys() == {"model_id", "label", "config", "rows"} and
             data["config"] == paired.CONFIG and data["label"] == paired.MODEL, "wrong trial")
-    pairs = bench.validated(data)
     for row in data["rows"]:
         budget = bench.LIMITS[paired.CONFIG["budget"]][int(row["skill"] == "write")]
         require(row.keys() == IDENTITY | {"skill", "request", "text", "finish", "elapsed_ms",
@@ -97,7 +96,7 @@ def verify(folder, journal, variant):
                 "local response")
     summary = load(folder / "summary.json") if "summary.json" in names else None
     seed = summary.get("seed", "0") if summary is not None else meta.get("seed", "0")
-    pairs = bench.scoring_inputs(pairs, "lines", seed)
+    pairs = validate(data, seed)
     runs = load(folder / "observations.json", meta["observations"])
     require(isinstance(runs, list), "observations")
     if "suggestions.json" in names:
@@ -117,18 +116,26 @@ def verify(folder, journal, variant):
                 same(summary, dict(summary=metrics, config=paired.CONFIG, label=paired.MODEL,
                                    model_id=paired.MODEL, commit=commit,
                                    **({"seed": seed} if seed != "0" else {}))), "score summary")
-    return (meta["run_id"], commit, seed), data, hits, metrics["write"]
+    return (meta["run_id"], commit, seed), pairs, hits, metrics["write"]
 
 
 def compare(comparison, base, adapter):
     require(paired.fingerprint() == paired.study.load("pair-design.json"), "changed comparison")
+
+    def validate(data, seed):
+        return bench.scoring_inputs(bench.validated(data), "lines", seed)
+
+    return compare_validated(comparison, base, adapter, validate)
+
+
+def compare_validated(comparison, base, adapter, validate):
     inventory(comparison, ["base.json", "adapter.json", "summary.json"])
-    origin, old, before, original = verify(base, comparison / "base.json", "base")
-    other, new, after, adapted = verify(adapter, comparison / "adapter.json", "adapter")
+    origin, old, before, original = verify(base, comparison / "base.json", "base", validate)
+    other, new, after, adapted = verify(adapter, comparison / "adapter.json", "adapter", validate)
     require(origin == other, "different source runs, commits or seeds")
     summary = load(comparison / "summary.json")
     digest = summary["adapter_sha256"]
-    counts = paired.head_to_head(old, new)
+    counts = paired.counts_for(old, new)
     require(re.fullmatch("[0-9a-f]{64}", digest) and
             same(summary, dict(adapter_sha256=digest, comparisons=counts)), "comparison summary")
     reading, writing = {}, {}

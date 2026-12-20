@@ -2,7 +2,7 @@
 
 Does your assistant know what a program prints? Can it build a new one? If you give it a bug, can it fix the right line and leave everything else working?
 
-Pick a row below. Open **Actions** in GitHub, choose the named workflow and select **Run workflow** on `main` as the repository owner. Start with a CPU model. No API key is needed. A workflow appears on the default branch once its change lands.
+Use these recipes for TypeScript-style Blasto. The [archived results](lines/evidence/) used earlier syntax. Pick a row below. Open **Actions** in GitHub, choose the named workflow and select **Run workflow** on `main` as the repository owner. Start with a CPU model. No API key is needed. A workflow appears on the default branch once its change lands.
 
 ## Start small
 
@@ -16,9 +16,9 @@ Pick a row below. Open **Actions** in GitHub, choose the named workflow and sele
 | Check whether training helps | [Train and compare the Blasto reading adapter](compact/ACTIONS.md#compare-writing-before-and-after-training) | Use the same 24 reading and 12 writing tasks twice with each guide. Review and score both sets of programs. Compare the paired scores. |
 | Practice a repair without a provider | [Test Blasto examples](../../docs/GITHUB_ACTIONS.md#see-a-fix-without-a-paid-api) | Try the intentionally broken cart. The demo stays broken so you can run it again. |
 
-**Check the code as well as the result.** Try `qwen15` with `lines`, `write`, `all` guides, limit `all` and one repeat. In [our run](lines/#does-giving-a-larger-model-the-first-line-help), every guide answered the audition question correctly but skipped the requested helper function.
+**Check the code as well as the result.** Try `qwen15` with `lines`, `write`, `all` guides, limit `all` and one repeat. In [our earlier run](lines/evidence/#does-giving-a-larger-model-the-first-line-help), every guide answered the audition question correctly but skipped the requested helper function.
 
-The baseline uses a [saved copy of llms.txt](compact/llms.txt) and the question. Keep the same questions, version, model, guide, limits and machine when comparing one change. A repeat tells you about timing variation. It adds no new questions.
+The baseline uses a [saved copy of llms.txt](evaluation/llms.txt) and the question. Keep the same questions, version, model, guide, limits and machine when comparing one change. A repeat tells you about timing variation. It adds no new questions.
 
 ## Work on a project
 

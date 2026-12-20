@@ -174,7 +174,7 @@ impl Module {
                 output.push_str("\n\n");
             }
         }
-        output.push_str("fn main() {}\n");
+        output.push_str("function main(): void {}\n");
         Ok(output)
     }
 

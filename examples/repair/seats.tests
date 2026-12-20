@@ -1,1 +1,1 @@
-test seats(4, 2) == 6
+test(seats(4, 2) === 6);

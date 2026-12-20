@@ -1,5 +1,7 @@
 # Run Blasto tests on GitHub
 
+Use the workflow, compiler, examples and saved replies from the same commit. This checkout uses TypeScript-style Blasto. A reply made for an older source revision fails the revision check.
+
 **Start without an API key.** In [Test Blasto examples](https://github.com/blasto333/blasto/actions/workflows/repair.yml), select **Run workflow**. Pick the branch `main` and keep the defaults. Select **Run workflow** again.
 
 Blasto checks five working examples on Linux and in WebAssembly. The summary shows how many tests passed. **Try a fix** starts unchecked. A test-only run never downloads a model or requests provider credentials.
@@ -119,6 +121,10 @@ gh api repos/blasto333/blasto/actions/permissions/workflow --jq .can_approve_pul
 - **Missing key or model.** Check the names above in `blasto-models`, the provider menu and your access to the model. Confirm the environment allows the `main` branch.
 - **No verified repair.** Review the failure. The model may have returned an invalid answer or failed a test. Nothing was saved to the repository.
 - **Ready to use a patch.** Inspect it on a new branch. Run the tests, open a PR and resolve every review before merging. Clear **Auto PR** before the run for a downloadable patch only.
+
+## Benchmark model behavior
+
+[Benchmark Blasto models](../.github/workflows/benchmark.yml) lets the owner choose the model, tasks, guide and limits. For a local comparison on the runner, use the same tasks and limits for each model. Check reading accuracy, compilation and correct output separately. A successful type check can still give the wrong answer. Compare results from the same syntax revision, keep benchmark prompts and expected outputs out of training, and get permission before selecting a paid model. See the [benchmark instructions](../benchmarks/open-model/compact/ACTIONS.md).
 
 ## Generate training examples with a larger model
 

@@ -52,7 +52,7 @@ fn suggestions(
     compile(scratch, program, &Options::default(), true).map_err(|_| inputs_error())?;
     Ok(calls
         .into_iter()
-        .map(|call| format!("test {call} == ?"))
+        .map(|call| format!("test({call} === ?);"))
         .collect())
 }
 
@@ -66,7 +66,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
             if !d.has_scalar_signature() {
                 return Err(Failure::new(
                     "scope",
-                    "choose a helper with only integer, bool or str inputs and result",
+                    "choose a helper with only integer, boolean or string inputs and result",
                 ));
             }
             &d.signature
@@ -74,7 +74,7 @@ pub fn execute(opt: &Options) -> Result<ExitCode, Failure> {
         _ => {
             return Err(Failure::new(
                 "scope",
-                "select one !pure helper with parameters",
+                "select one pure helper with parameters",
             ))
         }
     };

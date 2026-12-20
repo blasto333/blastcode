@@ -144,7 +144,8 @@ def main():
     infer.verify()
     tasks, references = {}, []
     for skill in ("read", "write"):
-        for task in infer.tasks(skill):
+        fixtures = HERE.parent / "evaluation" / f"compact-{skill}.json"
+        for task in json.loads(fixtures.read_bytes()) if args.references else infer.tasks(skill):
             if skill == "read":
                 task["cases"] = [(task["args"], task["expected"])]
             tasks[task["id"]] = task

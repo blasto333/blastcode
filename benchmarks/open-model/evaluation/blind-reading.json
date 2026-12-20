@@ -1,0 +1,311 @@
+[
+  {
+    "id": "orchard",
+    "group": "basics",
+    "source": "function main(pears: u32, shared: u32): void {\n    const left = pears - shared;\n    console.log(left / 4);\n    console.log(left % 4);\n}\n",
+    "args": [
+      "28",
+      "7"
+    ],
+    "expected": "5\n1"
+  },
+  {
+    "id": "memo",
+    "group": "basics",
+    "source": "function main(topic: string): void {\n    const heading = topic.trim();\n    console.log([\"Re: \", heading].join(\"\"));\n}\n",
+    "args": [
+      "  Lunch  "
+    ],
+    "expected": "Re: Lunch"
+  },
+  {
+    "id": "elevator",
+    "group": "basics",
+    "source": "function main(floor: i32, down: i32): void {\n    const lobby = floor - down;\n    console.log(lobby);\n    console.log(lobby + 10);\n}\n",
+    "args": [
+      "2",
+      "8"
+    ],
+    "expected": "-6\n4"
+  },
+  {
+    "id": "studio",
+    "group": "basics",
+    "source": "function main(artist: string, room: string): void {\n    const label = room.toUpperCase();\n    console.log([label, \" \", artist].join(\"\"));\n}\n",
+    "args": [
+      "Ravi",
+      "west"
+    ],
+    "expected": "WEST Ravi"
+  },
+  {
+    "id": "mural",
+    "group": "basics",
+    "source": "function main(panels: u32): void {\n    let width = 4;\n    for (let panel = 0; panel < panels; panel++) {\n        width = width + 6;\n    }\n    console.log(width);\n}\n",
+    "args": [
+      "3"
+    ],
+    "expected": "22"
+  },
+  {
+    "id": "coffee",
+    "group": "basics",
+    "source": "function main(size: u32, refill: u32): void {\n    let cup = size;\n    cup = cup - 5;\n    console.log(cup);\n    cup = cup + refill;\n    console.log(cup);\n}\n",
+    "args": [
+      "14",
+      "3"
+    ],
+    "expected": "9\n12"
+  },
+  {
+    "id": "parcelcode",
+    "group": "basics",
+    "source": "function main(prefix: string, zone: string): void {\n    const code = [prefix, \"-\", zone].join(\"\");\n    console.log(code.toLowerCase());\n    console.log(code.bytes());\n}\n",
+    "args": [
+      "TX",
+      "NORTH"
+    ],
+    "expected": "tx-north\n8"
+  },
+  {
+    "id": "clocktower",
+    "group": "basics",
+    "source": "function main(hour: u32): void {\n    const bells = hour * 2 + 3;\n    console.log(bells);\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "19"
+  },
+  {
+    "id": "carwash",
+    "group": "branches",
+    "source": "function main(price: u32, wax: boolean): void {\n    const extra = (wax ? 5 : 0);\n    console.log(price + extra);\n}\n",
+    "args": [
+      "9",
+      "true"
+    ],
+    "expected": "14"
+  },
+  {
+    "id": "antenna",
+    "group": "branches",
+    "source": "function main(signal: u32): void {\n    if (signal < 4) {\n        console.log(signal + 5);\n    } else if (signal < 9) {\n        console.log(signal + 2);\n    } else {\n        console.log(signal - 1);\n    }\n}\n",
+    "args": [
+      "9"
+    ],
+    "expected": "8"
+  },
+  {
+    "id": "theater",
+    "group": "branches",
+    "source": "function main(row: string, balcony: boolean): void {\n    if (balcony) {\n        console.log([\"Upper \", row].join(\"\"));\n    } else {\n        console.log([\"Lower \", row].join(\"\"));\n    }\n}\n",
+    "args": [
+      "D",
+      "true"
+    ],
+    "expected": "Upper D"
+  },
+  {
+    "id": "tide",
+    "group": "branches",
+    "source": "function main(height: i32, change: i32): void {\n    const level = height + change;\n    if (level < 0) {\n        console.log(0 - level);\n    } else {\n        console.log(level);\n    }\n}\n",
+    "args": [
+      "3",
+      "-8"
+    ],
+    "expected": "5"
+  },
+  {
+    "id": "museum",
+    "group": "branches",
+    "source": "function main(rooms: u32, weekday: boolean): void {\n    let time = rooms * 3;\n    if (weekday && rooms > 2) {\n        time = time + 5;\n    }\n    console.log(time);\n    console.log(time + 1);\n}\n",
+    "args": [
+      "4",
+      "false"
+    ],
+    "expected": "12\n13"
+  },
+  {
+    "id": "boarding",
+    "group": "branches",
+    "source": "function main(pass: string, town: string): void {\n    if (pass === \"Gold\" || pass === \"Blue\") {\n        console.log(town.toUpperCase());\n    } else {\n        console.log(town.toLowerCase());\n    }\n}\n",
+    "args": [
+      "Blue",
+      "Austin"
+    ],
+    "expected": "AUSTIN"
+  },
+  {
+    "id": "screen",
+    "group": "branches",
+    "source": "function main(brightness: u32): void {\n    const high = brightness >= 60;\n    const next = (high ? brightness - 10 : brightness + 10);\n    console.log(next);\n}\n",
+    "args": [
+      "60"
+    ],
+    "expected": "50"
+  },
+  {
+    "id": "package",
+    "group": "branches",
+    "source": "function main(label: string): void {\n    if (label.startsWith(\"Air\")) {\n        console.log([label, \" express\"].join(\"\"));\n    } else {\n        console.log([label, \" local\"].join(\"\"));\n    }\n}\n",
+    "args": [
+      "Rail"
+    ],
+    "expected": "Rail local"
+  },
+  {
+    "id": "bowling",
+    "group": "lists",
+    "source": "function main(bonus: u32): void {\n    const pins = [5, 7, bonus];\n    let score = 0;\n    for (const count of pins) {\n        score = score + count;\n    }\n    console.log(score);\n}\n",
+    "args": [
+      "6"
+    ],
+    "expected": "18"
+  },
+  {
+    "id": "quilt",
+    "group": "lists",
+    "source": "function main(first: string, last: string): void {\n    const squares = [last, first, last];\n    console.log(squares.join(\"\"));\n}\n",
+    "args": [
+      "B",
+      "A"
+    ],
+    "expected": "ABA"
+  },
+  {
+    "id": "classroom",
+    "group": "lists",
+    "source": "function main(a: string, b: string, c: string): void {\n    let seats: string[] = [];\n    seats.push(a);\n    seats.push(b);\n    seats.push(c);\n    seats.remove(0);\n    console.log(seats[0].toUpperCase());\n    console.log(seats[1].toUpperCase());\n}\n",
+    "args": [
+      "Iris",
+      "Cleo",
+      "Hugo"
+    ],
+    "expected": "CLEO\nHUGO"
+  },
+  {
+    "id": "ink",
+    "group": "lists",
+    "source": "function main(red: u32, blue: u32): void {\n    let cans: u32[] = [];\n    cans.push(4);\n    cans.push(blue);\n    cans.set(0, red);\n    console.log(cans[0] + cans[1]);\n    console.log(cans[0] - cans[1]);\n}\n",
+    "args": [
+      "13",
+      "7"
+    ],
+    "expected": "20\n6"
+  },
+  {
+    "id": "hike",
+    "group": "lists",
+    "source": "function main(index: u32): void {\n    const miles = [3, 6, 8];\n    if (const distance = miles[index]) {\n        console.log(distance + 1);\n    } else {\n        console.log(0);\n    }\n}\n",
+    "args": [
+      "1"
+    ],
+    "expected": "7"
+  },
+  {
+    "id": "typeface",
+    "group": "lists",
+    "source": "function main(left: string, right: string): void {\n    const words = [left, right];\n    for (const word of words) {\n        console.log(word.bytes());\n    }\n}\n",
+    "args": [
+      "Lake",
+      "Hills"
+    ],
+    "expected": "4\n5"
+  },
+  {
+    "id": "folder",
+    "group": "lists",
+    "source": "function main(year: string, month: string, day: string): void {\n    const parts = [year, month, day];\n    console.log([parts[2], \" \", parts[1], \" \", parts[0]].join(\"\"));\n}\n",
+    "args": [
+      "2025",
+      "May",
+      "17"
+    ],
+    "expected": "17 May 2025"
+  },
+  {
+    "id": "fuel",
+    "group": "lists",
+    "source": "function main(start: u32): void {\n    const trips = [4, 3, 2];\n    let tank = start;\n    for (const used of trips) {\n        tank = tank - used;\n    }\n    console.log(tank);\n}\n",
+    "args": [
+      "26"
+    ],
+    "expected": "17"
+  },
+  {
+    "id": "booth",
+    "group": "helpers",
+    "source": "function tax(price: u32): u32 {\n    return price / 5;\n}\n\nfunction main(base: u32): void {\n    console.log(tax(base));\n    console.log(base + tax(base));\n}\n",
+    "args": [
+      "30"
+    ],
+    "expected": "6\n36"
+  },
+  {
+    "id": "bakerybox",
+    "group": "helpers",
+    "source": "function pack(flavor: string, size: string): string {\n    return [size, \" \", flavor.toLowerCase()].join(\"\");\n}\n\nfunction main(flavor: string): void {\n    console.log(pack(flavor, \"Small\"));\n}\n",
+    "args": [
+      "Lemon"
+    ],
+    "expected": "Small lemon"
+  },
+  {
+    "id": "calendar",
+    "group": "helpers",
+    "source": "function week(day: u32): u32 {\n    return day + 7;\n}\n\nfunction main(day: u32): void {\n    const next = week(day);\n    console.log(next);\n    console.log(week(next));\n}\n",
+    "args": [
+      "8"
+    ],
+    "expected": "15\n22"
+  },
+  {
+    "id": "engine",
+    "group": "helpers",
+    "source": "interface Trip { start: u32; finish: u32; }\n\nfunction miles(t: Trip): u32 {\n    return t.finish - t.start;\n}\n\nfunction main(end: u32): void {\n    const ride: Trip = { start: 12, finish: end };\n    console.log(miles(ride));\n}\n",
+    "args": [
+      "41"
+    ],
+    "expected": "29"
+  },
+  {
+    "id": "ticketdesk",
+    "group": "helpers",
+    "source": "function fare(age: u32): u32 {\n    return age < 12 ? 4 : 9;\n}\n\nfunction main(a: u32, b: u32): void {\n    console.log(fare(a) + fare(b));\n}\n",
+    "args": [
+      "10",
+      "12"
+    ],
+    "expected": "13"
+  },
+  {
+    "id": "locker",
+    "group": "helpers",
+    "source": "function key(letter: string, number: string): string {\n    return [letter.toUpperCase(), number].join(\"\");\n}\n\nfunction main(row: string, spot: string): void {\n    console.log(key(row, spot));\n    console.log(key(row, \"0\"));\n}\n",
+    "args": [
+      "c",
+      "19"
+    ],
+    "expected": "C19\nC0"
+  },
+  {
+    "id": "pottery",
+    "group": "helpers",
+    "source": "function glaze(cups: u32, bowls: u32): u32 {\n    const jars = bowls * 3;\n    return jars + cups;\n}\n\nfunction main(cups: u32, bowls: u32): void {\n    console.log(glaze(cups, bowls));\n}\n",
+    "args": [
+      "5",
+      "7"
+    ],
+    "expected": "26"
+  },
+  {
+    "id": "chess",
+    "group": "helpers",
+    "source": "function pair(a: string, b: string): string {\n    return [a, \" vs \", b].join(\"\");\n}\n\nfunction main(white: string, black: string): void {\n    console.log(pair(white, black));\n    console.log(pair(black, white));\n}\n",
+    "args": [
+      "Nina",
+      "Sam"
+    ],
+    "expected": "Nina vs Sam\nSam vs Nina"
+  }
+]

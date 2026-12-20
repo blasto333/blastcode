@@ -156,24 +156,29 @@ impl Failure {
     }
     fn compiler(stderr: &str, code: &Translation) -> Self {
         // rustc --error-format=short uses input.rs:LINE:COLUMN: error[...].
-        // Rust columns refer to generated syntax, so only report mapped lines.
+        // Recover a column only when the offending token is unambiguous in the source.
         for msg in stderr.lines() {
             if let Some(raw) = msg.strip_prefix("input.rs:") {
                 let mut pieces = raw.splitn(3, ':');
                 let line = pieces.next().and_then(|s| s.parse::<usize>().ok());
-                let _col = pieces.next();
+                let col = pieces.next().and_then(|s| s.parse::<usize>().ok());
                 if let Some(message) = pieces
                     .next()
                     .map(str::trim)
                     .filter(|s| s.starts_with("error"))
                 {
-                    let restored = source_names(message);
+                    let restored = compiler_message(message);
+                    let generated = line.and_then(|i| i.checked_sub(1));
+                    let line = generated.and_then(|i| code.lines.get(i).copied());
+                    let column = (|| {
+                        let source = code.source_lines.get(line?.checked_sub(1)?)?;
+                        let rust = code.rust.lines().nth(generated?)?;
+                        source_column(source, rust, col?)
+                    })();
                     return Self {
                         code: "compile",
-                        line: line
-                            .and_then(|i| i.checked_sub(1))
-                            .and_then(|i| code.lines.get(i).copied()),
-                        column: None,
+                        line,
+                        column,
                         hint: Hint::compiler(message, &restored),
                         message: restored,
                     };
@@ -190,6 +195,140 @@ impl Failure {
     }
 }
 
+/// Decode the length-prefixed namespace used by frontend::rust_helper.
+fn qualified_name(part: &str) -> Option<(&str, &str)> {
+    let (len, name) = part.strip_prefix("ns_")?.split_once('_')?;
+    let (prefix, rest) = name.split_at_checked(len.parse().ok()?)?;
+    let helper = rest.strip_prefix('_')?;
+    Some((prefix, helper))
+}
+
+// A Rust diagnostic column describes generated code. Match only source
+// identifiers or simple literals carried through the emitter, skipping
+// comments and quoted text. Repeated occurrences leave the column unset.
+fn source_column(source: &str, rust: &str, column: usize) -> Option<usize> {
+    fn ident(ch: char) -> bool {
+        ch == '_' || ch.is_ascii_alphanumeric()
+    }
+    let start = rust.char_indices().nth(column.checked_sub(1)?)?.0;
+    let token = rust[start..].split(|ch| !ident(ch)).next()?;
+    // A string literal may be borrowed or lowered to an owned String.
+    // Match only the same simple literal. Escapes can change spellings.
+    let tail = &rust[start..];
+    let literal = tail
+        .strip_prefix("String::from(")
+        .unwrap_or(tail)
+        .strip_prefix('"')
+        .and_then(|text| text.split_once('"'))
+        .map(|(text, _)| text)
+        .filter(|text| !text.contains('\\'));
+    let qualified = qualified_name(token);
+    let spelling = if literal.is_some() {
+        ""
+    } else if let Some((prefix, _)) = qualified {
+        prefix
+    } else if let Some(name) = token
+        .strip_prefix("v_")
+        .or_else(|| token.strip_prefix("field_"))
+        .or_else(|| token.strip_prefix("f_"))
+    {
+        name
+    } else if matches!(token, "true" | "false") || token.bytes().all(|b| b.is_ascii_digit()) {
+        token
+    } else {
+        return None;
+    };
+    if spelling.is_empty() && literal.is_none() {
+        return None;
+    }
+    let mut found = None;
+    let mut chars = source.char_indices().peekable();
+    while let Some((offset, ch)) = chars.next() {
+        match ch {
+            '/' if chars.peek().is_some_and(|(_, c)| *c == '/') => break,
+            '"' | '\'' | '`' => {
+                // A backtick can contain multiline or nested interpolations.
+                // Keep just the line when a complete token cannot be located.
+                if ch == '`' {
+                    return None;
+                }
+                loop {
+                    let (end, next) = chars.next()?;
+                    if next == ch {
+                        if literal == Some(&source[offset + 1..end])
+                            && found.replace(offset).is_some()
+                        {
+                            return None;
+                        }
+                        break;
+                    }
+                    if next == '\\' {
+                        chars.next()?;
+                    }
+                }
+            }
+            ch if ident(ch) => {
+                while chars.peek().is_some_and(|(_, c)| ident(*c)) {
+                    chars.next();
+                }
+                let end = chars.peek().map_or(source.len(), |(i, _)| *i);
+                if &source[offset..end] != spelling {
+                    continue;
+                }
+                if let Some((_, method)) = qualified {
+                    // Namespaces have a contiguous dot and a complete identifier.
+                    let suffix = source[end..]
+                        .strip_prefix('.')
+                        .and_then(|s| s.strip_prefix(method));
+                    if suffix.is_none_or(|rest| rest.starts_with(ident)) {
+                        continue;
+                    }
+                }
+                if found.replace(offset).is_some() {
+                    return None;
+                }
+            }
+            _ => {}
+        }
+    }
+    found.map(|i| source[..i].chars().count() + 1)
+}
+
+// Keep the compiler's type information without rustc's repeated labels or
+// implementation details of operations performed by generated helpers.
+fn compiler_message(message: &str) -> String {
+    if message.starts_with("error[E0689]") || message.starts_with("error[E0599]") {
+        if message.contains("`blasto_length`") {
+            return "`.length` requires a string or an array".into();
+        }
+        if message.contains("`blasto_includes`") {
+            return "`.includes()` requires a string or an array".into();
+        }
+    }
+    if message.starts_with("error[E0277]") {
+        if message.contains("`std::fmt::Display`") {
+            return "cannot print this value directly. Use JSON.stringify(value) for arrays and objects".into();
+        }
+        if message.contains("cannot add `") {
+            return "use + with two strings or two integers of the same type".into();
+        }
+    }
+    let mut text = source_names(message);
+    for label in [
+        ": cannot assign twice to immutable variable",
+        ": cannot assign twice to immutable argument",
+        ": cannot assign to immutable argument",
+        ": cannot borrow as mutable",
+        ": not found in this scope",
+    ] {
+        if text.ends_with(label) {
+            text.truncate(text.len() - label.len());
+            break;
+        }
+    }
+    text
+}
+
 // Restore source names in rustc's quoted identifiers, including typos
 // that never had a matching declaration. Leave unrelated diagnostics intact.
 fn source_names(message: &str) -> String {
@@ -202,24 +341,25 @@ fn source_names(message: &str) -> String {
             result.push_str(part);
             continue;
         }
-        let qualified = || {
-            let (len, name) = part.strip_prefix("ns_")?.split_once('_')?;
-            let (prefix, rest) = name.split_at_checked(len.parse().ok()?)?;
-            let helper = rest.strip_prefix('_')?;
-            Some((prefix, helper))
-        };
         if let Some(name) = part
             .trim_start_matches('&')
             .strip_prefix("Record_")
             .or_else(|| part.strip_prefix("field_"))
+            .or_else(|| part.strip_prefix("v_"))
+            .or_else(|| part.strip_prefix("f_"))
         {
             result.push_str(name);
-        } else if let Some((prefix, helper)) = qualified() {
+        } else if let Some((prefix, helper)) = qualified_name(part) {
             result.push_str(prefix);
             result.push('.');
             result.push_str(helper);
         } else {
-            result.push_str(part);
+            result.push_str(match part {
+                "bool" => "boolean",
+                "&str" | "str" | "String" | "std::string::String" => "string",
+                "()" => "void",
+                _ => part,
+            });
         }
     }
     result
@@ -421,10 +561,105 @@ mod tests {
     fn reports_qualified_names_without_guessing_at_underscores() {
         assert_eq!(
             super::source_names("`ns_3_a_b_c` and `ns_1_a_b_c` and `f_ns_3_a_b_c`"),
-            "`a_b.c` and `a.b_c` and `f_ns_3_a_b_c`"
+            "`a_b.c` and `a.b_c` and `ns_3_a_b_c`"
         );
         for other in ["ns_4_cart_total", "`ns_1_ß_f`", "`ns_99_a`", "`ns_hello`"] {
             assert_eq!(super::source_names(other), other);
+        }
+    }
+
+    #[test]
+    fn diagnostic_columns_use_unicode_source_tokens_only() {
+        use super::source_column;
+        let rust = "    v_missing";
+        let line = "console.log('π missing', missing); // missing";
+        assert_eq!(source_column(line, rust, 5), Some(26));
+        assert_eq!(source_column("missing + missing", rust, 5), None);
+        assert_eq!(source_column("is_missing", rust, 5), None);
+        let call = "ns_4_cart_total(1)";
+        assert_eq!(
+            source_column("cart.totals(); cart.total(1);", call, 1),
+            Some(16)
+        );
+        assert_eq!(
+            source_column("cart.total(1) + cart.total(2)", call, 1),
+            None
+        );
+        assert_eq!(source_column("cart.totalled(1)", call, 1), None);
+        assert_eq!(source_column("return true;", "    true", 5), Some(8));
+        assert_eq!(
+            source_column("const x: u8 = 256;", "let v_x = 256;", 11),
+            Some(15)
+        );
+        assert_eq!(
+            source_column("value.cost", "v_value.field_cost", 9),
+            Some(7)
+        );
+        assert_eq!(source_column("const x = 1;", "let v_x = 1;", 1), None);
+        assert_eq!(
+            super::source_names("expected `bool`, found `&str`"),
+            "expected `boolean`, found `string`"
+        );
+    }
+
+    #[test]
+    fn match_only_unambiguous_string_literals() {
+        use super::source_column;
+        let rust = r#"let v_x: u8 = String::from("Tea");"#;
+        assert_eq!(source_column("const x: u8 = 'Tea';", rust, 15), Some(15));
+        assert_eq!(
+            source_column("const x: u8 = 'Tea' + 'Tea';", rust, 15),
+            None
+        );
+        assert_eq!(source_column("const x: u8 = 'Coffee';", rust, 15), None);
+        assert_eq!(
+            source_column("const x: u8 = 'Tea';", r#""Tea""#, 1),
+            Some(15)
+        );
+    }
+
+    #[test]
+    fn json_errors_keep_source_names_and_useful_hints() {
+        use crate::frontend::Translation;
+        use std::path::Path;
+        let mut code = Translation::default();
+        code.source_lines.push("console.log(city.len());".into());
+        code.emit(1, "ns_4_city_len();");
+        let error = super::Failure::compiler(
+            "input.rs:1:1: error[E0425]: cannot find function `ns_4_city_len` in this scope: not found in this scope",
+            &code,
+        );
+        let data: serde_json::Value =
+            serde_json::from_str(&error.json(Path::new("city.blasto"))).unwrap();
+        assert_eq!(data["code"], "compile");
+        assert_eq!(data["line"], 1);
+        assert_eq!(data["column"], 13);
+        let message = data["message"].as_str().unwrap();
+        assert!(message.contains("`city.len`"));
+        assert!(!message.contains("ns_") && !message.contains("not found"));
+        assert!(data["hint"].as_str().unwrap().contains(".length"));
+        assert!(data["docs"].as_str().unwrap().ends_with("#text-functions"));
+        for (code, msg, hint) in [
+            (
+                "E0308",
+                "mismatched types: expected `bool`, found integer",
+                "count > 0",
+            ),
+            (
+                "E0308",
+                "mismatched types: expected `String`, found integer",
+                "template string",
+            ),
+            (
+                "E0425",
+                "cannot find function `ns_4_city_contains`",
+                "includes(",
+            ),
+        ] {
+            let message = format!("error[{code}]: {msg}");
+            let restored = super::compiler_message(&message);
+            let help = super::Hint::compiler(&message, &restored).suffix(false);
+            assert!(help.contains(hint), "{help}");
         }
     }
 

@@ -23,15 +23,15 @@ Blasto is a programming language. Its tools can suggest a fix, test it on a copy
 The repair station has an optional **See the code** tab. On the coaster show the real Blasto rule below. Animate the change from `+` to `*`. Show a green light next to each passing example.
 
 ```blasto
-fn seats(rows: u32, per_row: u32) -> u32 !pure {
-    rows * per_row
+function seats(rows: u32, per_row: u32): u32 {
+    return rows * per_row;
 }
 
-test seats(2, 3) == 6
-test seats(3, 4) == 12
+test(seats(2, 3) === 6);
+test(seats(3, 4) === 12);
 
-fn main() {
-    print(seats(2, 3))
+function main(): void {
+    console.log(seats(2, 3));
 }
 ```
 

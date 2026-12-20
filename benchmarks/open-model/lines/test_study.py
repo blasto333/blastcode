@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import archive
 import compare_scores
 import fit
 import index
@@ -24,7 +25,17 @@ from study import load
 
 class Study(unittest.TestCase):
     def test_saved_trials(self):
-        self.assertEqual(results.audit(HERE / "evidence"), load("results.json"))
+        self.assertEqual(archive.reading(), load("evidence/results.json"))
+
+    def test_old_answers_are_excluded_from_current_trials(self):
+        evidence = HERE / "evidence"
+        with self.assertRaisesRegex(ValueError, "mismatched request"):
+            results.scores("qwen05", report.load(evidence / "qwen05.jsonl"))
+        for name in ("writing/answers", "comparison/base", "comparison/adapter"):
+            with self.assertRaisesRegex(ValueError, "changed request"):
+                bench.validated(load(f"evidence/{name}.json"))
+        with self.assertRaisesRegex(ValueError, "changed request"):
+            compare_scores.compare(evidence / "comparison", evidence / "base-scores", evidence / "adapter-scores")
 
     def test_reviewed_writing(self):
         report = writing.rebuild(HERE / "evidence/writing")
@@ -35,12 +46,12 @@ class Study(unittest.TestCase):
     def test_reviewed_adapter_scores(self):
         evidence = HERE / "evidence"
         for suffix in ("", "42"):
-            actual = compare_scores.compare(evidence / "comparison", evidence / ("base-scores" + suffix),
-                                            evidence / ("adapter-scores" + suffix))
+            actual = archive.paired(suffix or "0")
             self.assertEqual(actual, load(f"evidence/paired{suffix}.json"))
             self.assertEqual(actual["seed"], suffix or "0")
         log = (evidence / "training.txt").read_text()
-        self.assertIn(fit.DATA, log)
+        self.assertIn(archive.TRAINING, log)
+        self.assertNotEqual(fit.DATA, archive.TRAINING)
         self.assertIn(actual["adapter_sha256"] + "  reader.gguf", log)
 
     def test_reference_answers(self):
@@ -49,6 +60,14 @@ class Study(unittest.TestCase):
         self.assertEqual(Counter(r.get("requires") for r in write), {None: 8, "helper": 2, "loop": 2})
         self.assertEqual(len({r["id"] for r in read + write}), 36)
         verified = report.load(HERE / "controls.jsonl")
+        originals = report.load(archive.FIXTURES / "controls.jsonl")
+        old = archive.fixture("read.json") + archive.fixture("write.json")
+        for current, prior, control, earlier in zip(read + write, old, verified, originals, strict=True):
+            self.assertIn("function main(", current["source"])
+            self.assertEqual(earlier["source"], study.infer.digest(prior["source"].encode()))
+            self.assertEqual(control, dict(earlier, source=control["source"]))
+            for field in ("id", "args", "expected", "names", "cases", "requires"):
+                self.assertEqual(current.get(field), prior.get(field))
         for row, item in zip(read + write, verified, strict=True):
             self.assertRegex(row["id"], r"^[a-z][a-z0-9-]{1,50}$")
             self.assertEqual(item["id"], row["id"])
@@ -69,6 +88,7 @@ class Study(unittest.TestCase):
                              "Keep new training batches separate from the evaluation set")
 
     def test_request_freeze_and_leakage(self):
+        bench.verify_inputs()
         self.assertEqual(study.frozen(), load("design.json"))
         self.assertEqual(paired.fingerprint(), load("pair-design.json"))
         for row in load("read.json"):
@@ -82,10 +102,17 @@ class Study(unittest.TestCase):
                 else:
                     self.assertIn(row["source"], old["messages"][1]["content"])
             public = study.request("qwen05", row, "public")
-            self.assertEqual(public["messages"][0]["content"], (HERE.parent / "compact/llms.txt").read_text())
+            self.assertEqual(public["messages"][0]["content"], (bench.INPUTS / "llms.txt").read_text())
             named = study.request("qwen05", row, "named")
+            self.assertEqual(named["messages"][0]["content"], (bench.INPUTS / "focus.txt").read_text())
             named["messages"][0]["content"] += study.DEMO
             self.assertEqual(named, study.request("qwen05", row, "demo"))
+
+    def test_worked_example_matches_the_guide(self):
+        source = study.DEMO.split("Example:\n")[1].split("name =")[0]
+        self.assertIn("function main(", source)
+        self.assertEqual(source.count("console.log("), 2)
+        self.assertIn(source, (HERE / "README.md").read_text())
 
     def test_selection_is_balanced(self):
         rows = load("read.json")

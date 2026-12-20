@@ -15,14 +15,14 @@ BASELINES = {"named": "public", "demo": "named", "map": "files",
              "files-list": "files", "map-list": "map"}
 
 
-def status(row, task):
+def status(row, task, signatures=None):
     text = row["text"]
     reading = row["arm"] in study.READ
     if reading:
         valid = len(text.removesuffix("\n").split("\n")) == len(task["expected"].split("\n"))
         hit = report.exact(text, task["expected"])
     else:
-        valid = text.strip() in study.options(task)
+        valid = text.strip() in study.options(task, signatures)
         hit = text.strip() == task["id"] + ".blasto"
     return row["finish"] == "stop" and valid, row["finish"] == "stop" and hit
 
@@ -30,18 +30,22 @@ def status(row, task):
 def scores(model, rows):
     if study.frozen() != study.load("design.json"):
         raise ValueError("Changed model, prompt or fixtures")
-    tasks = {t["id"]: t for t in study.load("read.json")}
+    return summarize(rows, study.requests(model, study.ARMS), study.load("read.json"), study.load("signatures.json"))
+
+
+def summarize(rows, requests, programs, signatures):
+    tasks = {t["id"]: t for t in programs}
     totals = {a: Counter() for a in study.ARMS}
     correct = {a: set() for a in study.ARMS}
     times = {a: [] for a in study.ARMS}
-    for row, (info, _) in zip(rows, study.requests(model, study.ARMS), strict=True):
+    for row, (info, _) in zip(rows, requests, strict=True):
         report.require(all(row[k] == v for k, v in info.items()), "mismatched request")
         report.require(row["finish"] in ("stop", "length") and isinstance(row["text"], str)
                        and all(type(row[k]) is int and 0 <= row[k] < 100_000_000 for k in
                                ("prompt_tokens", "completion_tokens", "ms")), "reply metadata")
         arm = row["arm"]
         times[arm].append(row["ms"])
-        valid, hit = status(row, tasks[row["id"]])
+        valid, hit = status(row, tasks[row["id"]], signatures)
         totals[arm].update(attempts=1, valid=int(valid), correct=int(hit),
                            unfinished=int(row["finish"] != "stop"),
                            input=row["prompt_tokens"], output=row["completion_tokens"])

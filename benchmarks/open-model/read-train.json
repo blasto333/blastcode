@@ -3,7 +3,7 @@
     "id": "trace_mail0",
     "kind": "read",
     "task": "",
-    "source": "fn main(letters: u32) {\n    let flyers = 1;\n    let mail = flyers + letters;\n    print(mail)\n}\n",
+    "source": "function main(letters: u32): void {\n    const flyers = 1;\n    const mail = flyers + letters;\n    console.log(mail);\n}\n",
     "cases": [
       [
         [
@@ -17,7 +17,7 @@
     "id": "trace_trays0",
     "kind": "read",
     "task": "",
-    "source": "fn main(boxes: u32, loose: u32) {\n    let trays = loose + boxes * 3;\n    print(trays)\n}\n",
+    "source": "function main(boxes: u32, loose: u32): void {\n    const trays = loose + boxes * 3;\n    console.log(trays);\n}\n",
     "cases": [
       [
         [
@@ -32,7 +32,7 @@
     "id": "trace_steps0",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    let after = (start + 2) * 3;\n    print(start);\n    print(after)\n}\n",
+    "source": "function main(start: u32): void {\n    const after = (start + 2) * 3;\n    console.log(start);\n    console.log(after);\n}\n",
     "cases": [
       [
         [
@@ -46,7 +46,7 @@
     "id": "trace_beads0",
     "kind": "read",
     "task": "",
-    "source": "fn main(red: u32, gold: u32) {\n    let beads = red + gold;\n    print(beads / 3);\n    print(beads % 3)\n}\n",
+    "source": "function main(red: u32, gold: u32): void {\n    const beads = red + gold;\n    console.log(beads / 3);\n    console.log(beads % 3);\n}\n",
     "cases": [
       [
         [
@@ -61,7 +61,7 @@
     "id": "trace_bank0",
     "kind": "read",
     "task": "",
-    "source": "fn main(given: u32) {\n    let mut coins = 1;\n    coins = coins + given;\n    coins = coins - 2;\n    print(coins)\n}\n",
+    "source": "function main(given: u32): void {\n    let coins = 1;\n    coins = coins + given;\n    coins = coins - 2;\n    console.log(coins);\n}\n",
     "cases": [
       [
         [
@@ -75,7 +75,7 @@
     "id": "trace_jars0",
     "kind": "read",
     "task": "",
-    "source": "fn main(glass: u32) {\n    let mut jars = glass;\n    let before = jars;\n    jars = jars * 3;\n    print(jars);\n    print(before)\n}\n",
+    "source": "function main(glass: u32): void {\n    let jars = glass;\n    const before = jars;\n    jars = jars * 3;\n    console.log(jars);\n    console.log(before);\n}\n",
     "cases": [
       [
         [
@@ -89,7 +89,7 @@
     "id": "trace_bells0",
     "kind": "read",
     "task": "",
-    "source": "fn main(silent: bool) {\n    let mut quiet = silent;\n    quiet = !quiet;\n    print(quiet);\n    print(1)\n}\n",
+    "source": "function main(silent: boolean): void {\n    let quiet = silent;\n    quiet = !quiet;\n    console.log(quiet);\n    console.log(1);\n}\n",
     "cases": [
       [
         [
@@ -103,7 +103,7 @@
     "id": "trace_wind0",
     "kind": "read",
     "task": "",
-    "source": "fn main(speed: i32) {\n    let gust = speed + 2;\n    print(gust - 3)\n}\n",
+    "source": "function main(speed: i32): void {\n    const gust = speed + 2;\n    console.log(gust - 3);\n}\n",
     "cases": [
       [
         [
@@ -117,7 +117,7 @@
     "id": "trace_boat0",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let color = \"Sky\";\n    print(text.join([color, \" \", name]))\n}\n",
+    "source": "function main(name: string): void {\n    const color = \"Sky\";\n    console.log([color, \" \", name].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -131,7 +131,7 @@
     "id": "trace_cups0",
     "kind": "read",
     "task": "",
-    "source": "fn main(cup: str) {\n    let label = text.upper(cup);\n    print(label);\n    print(\"Cake\")\n}\n",
+    "source": "function main(cup: string): void {\n    const label = cup.toUpperCase();\n    console.log(label);\n    console.log(\"Cake\");\n}\n",
     "cases": [
       [
         [
@@ -145,7 +145,7 @@
     "id": "trace_knit0",
     "kind": "read",
     "task": "",
-    "source": "fn main(design: str) {\n    let wool = \"Sky\";\n    print(text.lower(wool));\n    print(text.upper(design))\n}\n",
+    "source": "function main(design: string): void {\n    const wool = \"Sky\";\n    console.log(wool.toLowerCase());\n    console.log(design.toUpperCase());\n}\n",
     "cases": [
       [
         [
@@ -159,7 +159,7 @@
     "id": "trace_key0",
     "kind": "read",
     "task": "",
-    "source": "fn main(code: str) {\n    let value = text.trim(code);\n    print(text.join([\"Cake-\", value]))\n}\n",
+    "source": "function main(code: string): void {\n    const value = code.trim();\n    console.log([\"Cake-\", value].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -173,7 +173,7 @@
     "id": "trace_bag0",
     "kind": "read",
     "task": "",
-    "source": "fn main(first: str, last: str) {\n    let tag = \"Cake\";\n    print(text.join([last, tag, first]))\n}\n",
+    "source": "function main(first: string, last: string): void {\n    const tag = \"Cake\";\n    console.log([last, tag, first].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -188,7 +188,7 @@
     "id": "trace_fair0",
     "kind": "read",
     "task": "",
-    "source": "fn main(ride: str) {\n    let next = text.join([ride, \"1\"]);\n    print(ride);\n    print(next)\n}\n",
+    "source": "function main(ride: string): void {\n    const next = [ride, \"1\"].join(\"\");\n    console.log(ride);\n    console.log(next);\n}\n",
     "cases": [
       [
         [
@@ -202,7 +202,7 @@
     "id": "trace_news0",
     "kind": "read",
     "task": "",
-    "source": "fn main(word: str) {\n    let result = text.lower(word);\n    print(result == \"sky\")\n}\n",
+    "source": "function main(word: string): void {\n    const result = word.toLowerCase();\n    console.log(result === \"sky\");\n}\n",
     "cases": [
       [
         [
@@ -216,7 +216,7 @@
     "id": "trace_distance0",
     "kind": "read",
     "task": "",
-    "source": "fn main(miles: u32) {\n    let miles_left = 13 - miles;\n    print(miles_left);\n    print(miles_left >= 5)\n}\n",
+    "source": "function main(miles: u32): void {\n    const miles_left = 13 - miles;\n    console.log(miles_left);\n    console.log(miles_left >= 5);\n}\n",
     "cases": [
       [
         [
@@ -230,7 +230,7 @@
     "id": "trace_mail1",
     "kind": "read",
     "task": "",
-    "source": "fn main(letters: u32) {\n    let flyers = 6;\n    let mail = flyers + letters;\n    print(mail)\n}\n",
+    "source": "function main(letters: u32): void {\n    const flyers = 6;\n    const mail = flyers + letters;\n    console.log(mail);\n}\n",
     "cases": [
       [
         [
@@ -244,7 +244,7 @@
     "id": "trace_trays1",
     "kind": "read",
     "task": "",
-    "source": "fn main(boxes: u32, loose: u32) {\n    let trays = loose + boxes * 2;\n    print(trays)\n}\n",
+    "source": "function main(boxes: u32, loose: u32): void {\n    const trays = loose + boxes * 2;\n    console.log(trays);\n}\n",
     "cases": [
       [
         [
@@ -259,7 +259,7 @@
     "id": "trace_steps1",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    let after = (start + 4) * 2;\n    print(start);\n    print(after)\n}\n",
+    "source": "function main(start: u32): void {\n    const after = (start + 4) * 2;\n    console.log(start);\n    console.log(after);\n}\n",
     "cases": [
       [
         [
@@ -273,7 +273,7 @@
     "id": "trace_beads1",
     "kind": "read",
     "task": "",
-    "source": "fn main(red: u32, gold: u32) {\n    let beads = red + gold;\n    print(beads / 2);\n    print(beads % 2)\n}\n",
+    "source": "function main(red: u32, gold: u32): void {\n    const beads = red + gold;\n    console.log(beads / 2);\n    console.log(beads % 2);\n}\n",
     "cases": [
       [
         [
@@ -288,7 +288,7 @@
     "id": "trace_bank1",
     "kind": "read",
     "task": "",
-    "source": "fn main(given: u32) {\n    let mut coins = 6;\n    coins = coins + given;\n    coins = coins - 4;\n    print(coins)\n}\n",
+    "source": "function main(given: u32): void {\n    let coins = 6;\n    coins = coins + given;\n    coins = coins - 4;\n    console.log(coins);\n}\n",
     "cases": [
       [
         [
@@ -302,7 +302,7 @@
     "id": "trace_jars1",
     "kind": "read",
     "task": "",
-    "source": "fn main(glass: u32) {\n    let mut jars = glass;\n    let before = jars;\n    jars = jars * 2;\n    print(jars);\n    print(before)\n}\n",
+    "source": "function main(glass: u32): void {\n    let jars = glass;\n    const before = jars;\n    jars = jars * 2;\n    console.log(jars);\n    console.log(before);\n}\n",
     "cases": [
       [
         [
@@ -316,7 +316,7 @@
     "id": "trace_bells1",
     "kind": "read",
     "task": "",
-    "source": "fn main(silent: bool) {\n    let mut quiet = silent;\n    quiet = !quiet;\n    print(quiet);\n    print(6)\n}\n",
+    "source": "function main(silent: boolean): void {\n    let quiet = silent;\n    quiet = !quiet;\n    console.log(quiet);\n    console.log(6);\n}\n",
     "cases": [
       [
         [
@@ -330,7 +330,7 @@
     "id": "trace_wind1",
     "kind": "read",
     "task": "",
-    "source": "fn main(speed: i32) {\n    let gust = speed + 4;\n    print(gust - 2)\n}\n",
+    "source": "function main(speed: i32): void {\n    const gust = speed + 4;\n    console.log(gust - 2);\n}\n",
     "cases": [
       [
         [
@@ -344,7 +344,7 @@
     "id": "trace_boat1",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let color = \"Blue\";\n    print(text.join([color, \" \", name]))\n}\n",
+    "source": "function main(name: string): void {\n    const color = \"Blue\";\n    console.log([color, \" \", name].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -358,7 +358,7 @@
     "id": "trace_cups1",
     "kind": "read",
     "task": "",
-    "source": "fn main(cup: str) {\n    let label = text.upper(cup);\n    print(label);\n    print(\"Bird\")\n}\n",
+    "source": "function main(cup: string): void {\n    const label = cup.toUpperCase();\n    console.log(label);\n    console.log(\"Bird\");\n}\n",
     "cases": [
       [
         [
@@ -372,7 +372,7 @@
     "id": "trace_knit1",
     "kind": "read",
     "task": "",
-    "source": "fn main(design: str) {\n    let wool = \"Blue\";\n    print(text.lower(wool));\n    print(text.upper(design))\n}\n",
+    "source": "function main(design: string): void {\n    const wool = \"Blue\";\n    console.log(wool.toLowerCase());\n    console.log(design.toUpperCase());\n}\n",
     "cases": [
       [
         [
@@ -386,7 +386,7 @@
     "id": "trace_key1",
     "kind": "read",
     "task": "",
-    "source": "fn main(code: str) {\n    let value = text.trim(code);\n    print(text.join([\"Bird-\", value]))\n}\n",
+    "source": "function main(code: string): void {\n    const value = code.trim();\n    console.log([\"Bird-\", value].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -400,7 +400,7 @@
     "id": "trace_bag1",
     "kind": "read",
     "task": "",
-    "source": "fn main(first: str, last: str) {\n    let tag = \"Bird\";\n    print(text.join([last, tag, first]))\n}\n",
+    "source": "function main(first: string, last: string): void {\n    const tag = \"Bird\";\n    console.log([last, tag, first].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -415,7 +415,7 @@
     "id": "trace_fair1",
     "kind": "read",
     "task": "",
-    "source": "fn main(ride: str) {\n    let next = text.join([ride, \"2\"]);\n    print(ride);\n    print(next)\n}\n",
+    "source": "function main(ride: string): void {\n    const next = [ride, \"2\"].join(\"\");\n    console.log(ride);\n    console.log(next);\n}\n",
     "cases": [
       [
         [
@@ -429,7 +429,7 @@
     "id": "trace_news1",
     "kind": "read",
     "task": "",
-    "source": "fn main(word: str) {\n    let result = text.lower(word);\n    print(result == \"bird\")\n}\n",
+    "source": "function main(word: string): void {\n    const result = word.toLowerCase();\n    console.log(result === \"bird\");\n}\n",
     "cases": [
       [
         [
@@ -443,7 +443,7 @@
     "id": "trace_distance1",
     "kind": "read",
     "task": "",
-    "source": "fn main(miles: u32) {\n    let miles_left = 12 - miles;\n    print(miles_left);\n    print(miles_left >= 3)\n}\n",
+    "source": "function main(miles: u32): void {\n    const miles_left = 12 - miles;\n    console.log(miles_left);\n    console.log(miles_left >= 3);\n}\n",
     "cases": [
       [
         [
@@ -457,7 +457,7 @@
     "id": "trace_mail2",
     "kind": "read",
     "task": "",
-    "source": "fn main(letters: u32) {\n    let flyers = 3;\n    let mail = flyers + letters;\n    print(mail)\n}\n",
+    "source": "function main(letters: u32): void {\n    const flyers = 3;\n    const mail = flyers + letters;\n    console.log(mail);\n}\n",
     "cases": [
       [
         [
@@ -471,7 +471,7 @@
     "id": "trace_trays2",
     "kind": "read",
     "task": "",
-    "source": "fn main(boxes: u32, loose: u32) {\n    let trays = loose + boxes * 4;\n    print(trays)\n}\n",
+    "source": "function main(boxes: u32, loose: u32): void {\n    const trays = loose + boxes * 4;\n    console.log(trays);\n}\n",
     "cases": [
       [
         [
@@ -486,7 +486,7 @@
     "id": "trace_steps2",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    let after = (start + 1) * 4;\n    print(start);\n    print(after)\n}\n",
+    "source": "function main(start: u32): void {\n    const after = (start + 1) * 4;\n    console.log(start);\n    console.log(after);\n}\n",
     "cases": [
       [
         [
@@ -500,7 +500,7 @@
     "id": "trace_beads2",
     "kind": "read",
     "task": "",
-    "source": "fn main(red: u32, gold: u32) {\n    let beads = red + gold;\n    print(beads / 4);\n    print(beads % 4)\n}\n",
+    "source": "function main(red: u32, gold: u32): void {\n    const beads = red + gold;\n    console.log(beads / 4);\n    console.log(beads % 4);\n}\n",
     "cases": [
       [
         [
@@ -515,7 +515,7 @@
     "id": "trace_bank2",
     "kind": "read",
     "task": "",
-    "source": "fn main(given: u32) {\n    let mut coins = 3;\n    coins = coins + given;\n    coins = coins - 1;\n    print(coins)\n}\n",
+    "source": "function main(given: u32): void {\n    let coins = 3;\n    coins = coins + given;\n    coins = coins - 1;\n    console.log(coins);\n}\n",
     "cases": [
       [
         [
@@ -529,7 +529,7 @@
     "id": "trace_jars2",
     "kind": "read",
     "task": "",
-    "source": "fn main(glass: u32) {\n    let mut jars = glass;\n    let before = jars;\n    jars = jars * 4;\n    print(jars);\n    print(before)\n}\n",
+    "source": "function main(glass: u32): void {\n    let jars = glass;\n    const before = jars;\n    jars = jars * 4;\n    console.log(jars);\n    console.log(before);\n}\n",
     "cases": [
       [
         [
@@ -543,7 +543,7 @@
     "id": "trace_bells2",
     "kind": "read",
     "task": "",
-    "source": "fn main(silent: bool) {\n    let mut quiet = silent;\n    quiet = !quiet;\n    print(quiet);\n    print(3)\n}\n",
+    "source": "function main(silent: boolean): void {\n    let quiet = silent;\n    quiet = !quiet;\n    console.log(quiet);\n    console.log(3);\n}\n",
     "cases": [
       [
         [
@@ -557,7 +557,7 @@
     "id": "trace_wind2",
     "kind": "read",
     "task": "",
-    "source": "fn main(speed: i32) {\n    let gust = speed + 1;\n    print(gust - 4)\n}\n",
+    "source": "function main(speed: i32): void {\n    const gust = speed + 1;\n    console.log(gust - 4);\n}\n",
     "cases": [
       [
         [
@@ -571,7 +571,7 @@
     "id": "trace_boat2",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let color = \"Robin\";\n    print(text.join([color, \" \", name]))\n}\n",
+    "source": "function main(name: string): void {\n    const color = \"Robin\";\n    console.log([color, \" \", name].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -585,7 +585,7 @@
     "id": "trace_cups2",
     "kind": "read",
     "task": "",
-    "source": "fn main(cup: str) {\n    let label = text.upper(cup);\n    print(label);\n    print(\"Boat\")\n}\n",
+    "source": "function main(cup: string): void {\n    const label = cup.toUpperCase();\n    console.log(label);\n    console.log(\"Boat\");\n}\n",
     "cases": [
       [
         [
@@ -599,7 +599,7 @@
     "id": "trace_knit2",
     "kind": "read",
     "task": "",
-    "source": "fn main(design: str) {\n    let wool = \"Robin\";\n    print(text.lower(wool));\n    print(text.upper(design))\n}\n",
+    "source": "function main(design: string): void {\n    const wool = \"Robin\";\n    console.log(wool.toLowerCase());\n    console.log(design.toUpperCase());\n}\n",
     "cases": [
       [
         [
@@ -613,7 +613,7 @@
     "id": "trace_key2",
     "kind": "read",
     "task": "",
-    "source": "fn main(code: str) {\n    let value = text.trim(code);\n    print(text.join([\"Boat-\", value]))\n}\n",
+    "source": "function main(code: string): void {\n    const value = code.trim();\n    console.log([\"Boat-\", value].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -627,7 +627,7 @@
     "id": "trace_bag2",
     "kind": "read",
     "task": "",
-    "source": "fn main(first: str, last: str) {\n    let tag = \"Boat\";\n    print(text.join([last, tag, first]))\n}\n",
+    "source": "function main(first: string, last: string): void {\n    const tag = \"Boat\";\n    console.log([last, tag, first].join(\"\"));\n}\n",
     "cases": [
       [
         [
@@ -642,7 +642,7 @@
     "id": "trace_fair2",
     "kind": "read",
     "task": "",
-    "source": "fn main(ride: str) {\n    let next = text.join([ride, \"3\"]);\n    print(ride);\n    print(next)\n}\n",
+    "source": "function main(ride: string): void {\n    const next = [ride, \"3\"].join(\"\");\n    console.log(ride);\n    console.log(next);\n}\n",
     "cases": [
       [
         [
@@ -656,7 +656,7 @@
     "id": "trace_news2",
     "kind": "read",
     "task": "",
-    "source": "fn main(word: str) {\n    let result = text.lower(word);\n    print(result == \"robin\")\n}\n",
+    "source": "function main(word: string): void {\n    const result = word.toLowerCase();\n    console.log(result === \"robin\");\n}\n",
     "cases": [
       [
         [
@@ -670,7 +670,7 @@
     "id": "trace_distance2",
     "kind": "read",
     "task": "",
-    "source": "fn main(miles: u32) {\n    let miles_left = 14 - miles;\n    print(miles_left);\n    print(miles_left >= 8)\n}\n",
+    "source": "function main(miles: u32): void {\n    const miles_left = 14 - miles;\n    console.log(miles_left);\n    console.log(miles_left >= 8);\n}\n",
     "cases": [
       [
         [
@@ -684,7 +684,7 @@
     "id": "trace_lamp0",
     "kind": "read",
     "task": "",
-    "source": "fn main(lit: bool) {\n    let state = if lit { \"Bright\" } else { \"Dim\" };\n    print(state);\n    print(\"Fox\")\n}\n",
+    "source": "function main(lit: boolean): void {\n    const state = (lit ? \"Bright\" : \"Dim\");\n    console.log(state);\n    console.log(\"Fox\");\n}\n",
     "cases": [
       [
         [
@@ -698,7 +698,7 @@
     "id": "trace_chess0",
     "kind": "read",
     "task": "",
-    "source": "fn main(pieces: u32) {\n    if pieces > 7 {\n        print(\"More\")\n    } else {\n        print(\"Enough\")\n    }\n}\n",
+    "source": "function main(pieces: u32): void {\n    if (pieces > 7) {\n        console.log(\"More\");\n    } else {\n        console.log(\"Enough\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -712,7 +712,7 @@
     "id": "trace_ball0",
     "kind": "read",
     "task": "",
-    "source": "fn main(score: u32, lead: bool) {\n    let gold = lead && score >= 2;\n    print(if gold { \"Fox\" } else { \"Pine\" })\n}\n",
+    "source": "function main(score: u32, lead: boolean): void {\n    const gold = lead && score >= 2;\n    console.log((gold ? \"Fox\" : \"Pine\"));\n}\n",
     "cases": [
       [
         [
@@ -727,7 +727,7 @@
     "id": "trace_tail0",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    if n % 2 == 0 {\n        print(\"Pine\")\n    } else {\n        print(\"Fox\")\n    }\n    print(n)\n}\n",
+    "source": "function main(n: u32): void {\n    if (n % 2 === 0) {\n        console.log(\"Pine\");\n    } else {\n        console.log(\"Fox\");\n    }\n    console.log(n);\n}\n",
     "cases": [
       [
         [
@@ -741,7 +741,7 @@
     "id": "trace_garden_row0",
     "kind": "read",
     "task": "",
-    "source": "fn main(tree: str) {\n    let trees = [\"Ash\", tree, \"Pine\"];\n    print(trees[0]);\n    print(trees[1])\n}\n",
+    "source": "function main(tree: string): void {\n    const trees = [\"Ash\", tree, \"Pine\"];\n    console.log(trees[0]);\n    console.log(trees[1]);\n}\n",
     "cases": [
       [
         [
@@ -755,7 +755,7 @@
     "id": "trace_tiles0",
     "kind": "read",
     "task": "",
-    "source": "fn main(tile: u32) {\n    let stack = [7, tile, 3];\n    print(stack[0] + stack[1]);\n    print(stack[2])\n}\n",
+    "source": "function main(tile: u32): void {\n    const stack = [7, tile, 3];\n    console.log(stack[0] + stack[1]);\n    console.log(stack[2]);\n}\n",
     "cases": [
       [
         [
@@ -769,7 +769,7 @@
     "id": "trace_snap0",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    let codes = [\"Fox\", \"Pine\"];\n    if let code = codes[n] {\n        print(code)\n    } else {\n        print(\"Out\")\n    }\n}\n",
+    "source": "function main(n: u32): void {\n    const codes = [\"Fox\", \"Pine\"];\n    if (const code = codes[n]) {\n        console.log(code);\n    } else {\n        console.log(\"Out\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -783,7 +783,7 @@
     "id": "trace_marbles0",
     "kind": "read",
     "task": "",
-    "source": "fn main(blue: u32) {\n    let jars = [blue, 3, 7];\n    let mut best = 0;\n    for jar in jars {\n        if jar > best {\n            best = jar;\n        }\n    }\n    print(best)\n}\n",
+    "source": "function main(blue: u32): void {\n    const jars = [blue, 3, 7];\n    let best = 0;\n    for (const jar of jars) {\n        if (jar > best) {\n            best = jar;\n        }\n    }\n    console.log(best);\n}\n",
     "cases": [
       [
         [
@@ -797,7 +797,7 @@
     "id": "trace_draw0",
     "kind": "read",
     "task": "",
-    "source": "fn main(count: u32) {\n    let mut points = 3;\n    for turn in 0..count {\n        points = points + 2;\n    }\n    print(points)\n}\n",
+    "source": "function main(count: u32): void {\n    let points = 3;\n    for (let turn = 0; turn < count; turn++) {\n        points = points + 2;\n    }\n    console.log(points);\n}\n",
     "cases": [
       [
         [
@@ -811,7 +811,7 @@
     "id": "trace_tent_seat0",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    for seat in start..(start + 2) {\n        print(seat + 7)\n    }\n}\n",
+    "source": "function main(start: u32): void {\n    for (let seat = start; seat < (start + 2); seat++) {\n        console.log(seat + 7);\n    }\n}\n",
     "cases": [
       [
         [
@@ -825,7 +825,7 @@
     "id": "trace_party0",
     "kind": "read",
     "task": "",
-    "source": "fn main(guests: u32) {\n    let mut balloons = guests;\n    while balloons < 3 {\n        balloons = balloons + 2;\n    }\n    print(guests);\n    print(balloons)\n}\n",
+    "source": "function main(guests: u32): void {\n    let balloons = guests;\n    while (balloons < 3) {\n        balloons = balloons + 2;\n    }\n    console.log(guests);\n    console.log(balloons);\n}\n",
     "cases": [
       [
         [
@@ -839,7 +839,7 @@
     "id": "trace_songs0",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let songs = [\"Fox\", name, \"Last\"];\n    for song in songs {\n        if song == \"Last\" {\n            break;\n        }\n        print(song)\n    }\n}\n",
+    "source": "function main(name: string): void {\n    const songs = [\"Fox\", name, \"Last\"];\n    for (const song of songs) {\n        if (song === \"Last\") {\n            break;\n        }\n        console.log(song);\n    }\n}\n",
     "cases": [
       [
         [
@@ -853,7 +853,7 @@
     "id": "trace_repair0",
     "kind": "read",
     "task": "",
-    "source": "fn spares(amount: u32) -> u32 !pure {\n    amount + 2\n}\n\nfn main(packs: u32) {\n    print(spares(packs))\n}\n",
+    "source": "function spares(amount: u32): u32 {\n    return amount + 2;\n}\n\nfunction main(packs: u32): void {\n    console.log(spares(packs));\n}\n",
     "cases": [
       [
         [
@@ -867,7 +867,7 @@
     "id": "trace_stairs0",
     "kind": "read",
     "task": "",
-    "source": "fn step(level: u32) -> u32 !pure {\n    level + 7\n}\n\nfn main(floor: u32) {\n    print(floor);\n    print(step(step(floor)))\n}\n",
+    "source": "function step(level: u32): u32 {\n    return level + 7;\n}\n\nfunction main(floor: u32): void {\n    console.log(floor);\n    console.log(step(step(floor)));\n}\n",
     "cases": [
       [
         [
@@ -881,7 +881,7 @@
     "id": "trace_school0",
     "kind": "read",
     "task": "",
-    "source": "fn classroom(name: str) -> str !pure {\n    text.join([\"Pine \", name])\n}\n\nfn main(kid: str) {\n    print(classroom(kid))\n}\n",
+    "source": "function classroom(name: string): string {\n    return [\"Pine \", name].join(\"\");\n}\n\nfunction main(kid: string): void {\n    console.log(classroom(kid));\n}\n",
     "cases": [
       [
         [
@@ -895,7 +895,7 @@
     "id": "trace_medal0",
     "kind": "read",
     "task": "",
-    "source": "fn awarded(value: u32) -> bool !pure {\n    value >= 3\n}\n\nfn main(score: u32) {\n    let result = awarded(score);\n    print(result);\n    print(awarded(7))\n}\n",
+    "source": "function awarded(value: u32): boolean {\n    return value >= 3;\n}\n\nfunction main(score: u32): void {\n    const result = awarded(score);\n    console.log(result);\n    console.log(awarded(7));\n}\n",
     "cases": [
       [
         [
@@ -909,7 +909,7 @@
     "id": "trace_lamp1",
     "kind": "read",
     "task": "",
-    "source": "fn main(lit: bool) {\n    let state = if lit { \"Bright\" } else { \"Dim\" };\n    print(state);\n    print(\"Bear\")\n}\n",
+    "source": "function main(lit: boolean): void {\n    const state = (lit ? \"Bright\" : \"Dim\");\n    console.log(state);\n    console.log(\"Bear\");\n}\n",
     "cases": [
       [
         [
@@ -923,7 +923,7 @@
     "id": "trace_chess1",
     "kind": "read",
     "task": "",
-    "source": "fn main(pieces: u32) {\n    if pieces > 2 {\n        print(\"More\")\n    } else {\n        print(\"Enough\")\n    }\n}\n",
+    "source": "function main(pieces: u32): void {\n    if (pieces > 2) {\n        console.log(\"More\");\n    } else {\n        console.log(\"Enough\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -937,7 +937,7 @@
     "id": "trace_ball1",
     "kind": "read",
     "task": "",
-    "source": "fn main(score: u32, lead: bool) {\n    let gold = lead && score >= 3;\n    print(if gold { \"Bear\" } else { \"Elm\" })\n}\n",
+    "source": "function main(score: u32, lead: boolean): void {\n    const gold = lead && score >= 3;\n    console.log((gold ? \"Bear\" : \"Elm\"));\n}\n",
     "cases": [
       [
         [
@@ -952,7 +952,7 @@
     "id": "trace_tail1",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    if n % 2 == 0 {\n        print(\"Elm\")\n    } else {\n        print(\"Bear\")\n    }\n    print(n)\n}\n",
+    "source": "function main(n: u32): void {\n    if (n % 2 === 0) {\n        console.log(\"Elm\");\n    } else {\n        console.log(\"Bear\");\n    }\n    console.log(n);\n}\n",
     "cases": [
       [
         [
@@ -966,7 +966,7 @@
     "id": "trace_garden_row1",
     "kind": "read",
     "task": "",
-    "source": "fn main(tree: str) {\n    let trees = [\"Ash\", tree, \"Elm\"];\n    print(trees[1]);\n    print(trees[2])\n}\n",
+    "source": "function main(tree: string): void {\n    const trees = [\"Ash\", tree, \"Elm\"];\n    console.log(trees[1]);\n    console.log(trees[2]);\n}\n",
     "cases": [
       [
         [
@@ -980,7 +980,7 @@
     "id": "trace_tiles1",
     "kind": "read",
     "task": "",
-    "source": "fn main(tile: u32) {\n    let stack = [2, tile, 6];\n    print(stack[0] + stack[1]);\n    print(stack[2])\n}\n",
+    "source": "function main(tile: u32): void {\n    const stack = [2, tile, 6];\n    console.log(stack[0] + stack[1]);\n    console.log(stack[2]);\n}\n",
     "cases": [
       [
         [
@@ -994,7 +994,7 @@
     "id": "trace_snap1",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    let codes = [\"Bear\", \"Elm\"];\n    if let code = codes[n] {\n        print(code)\n    } else {\n        print(\"Out\")\n    }\n}\n",
+    "source": "function main(n: u32): void {\n    const codes = [\"Bear\", \"Elm\"];\n    if (const code = codes[n]) {\n        console.log(code);\n    } else {\n        console.log(\"Out\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1008,7 +1008,7 @@
     "id": "trace_marbles1",
     "kind": "read",
     "task": "",
-    "source": "fn main(blue: u32) {\n    let jars = [blue, 6, 2];\n    let mut best = 0;\n    for jar in jars {\n        if jar > best {\n            best = jar;\n        }\n    }\n    print(best)\n}\n",
+    "source": "function main(blue: u32): void {\n    const jars = [blue, 6, 2];\n    let best = 0;\n    for (const jar of jars) {\n        if (jar > best) {\n            best = jar;\n        }\n    }\n    console.log(best);\n}\n",
     "cases": [
       [
         [
@@ -1022,7 +1022,7 @@
     "id": "trace_draw1",
     "kind": "read",
     "task": "",
-    "source": "fn main(count: u32) {\n    let mut points = 6;\n    for turn in 0..count {\n        points = points + 3;\n    }\n    print(points)\n}\n",
+    "source": "function main(count: u32): void {\n    let points = 6;\n    for (let turn = 0; turn < count; turn++) {\n        points = points + 3;\n    }\n    console.log(points);\n}\n",
     "cases": [
       [
         [
@@ -1036,7 +1036,7 @@
     "id": "trace_tent_seat1",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    for seat in start..(start + 2) {\n        print(seat + 2)\n    }\n}\n",
+    "source": "function main(start: u32): void {\n    for (let seat = start; seat < (start + 2); seat++) {\n        console.log(seat + 2);\n    }\n}\n",
     "cases": [
       [
         [
@@ -1050,7 +1050,7 @@
     "id": "trace_party1",
     "kind": "read",
     "task": "",
-    "source": "fn main(guests: u32) {\n    let mut balloons = guests;\n    while balloons < 6 {\n        balloons = balloons + 2;\n    }\n    print(guests);\n    print(balloons)\n}\n",
+    "source": "function main(guests: u32): void {\n    let balloons = guests;\n    while (balloons < 6) {\n        balloons = balloons + 2;\n    }\n    console.log(guests);\n    console.log(balloons);\n}\n",
     "cases": [
       [
         [
@@ -1064,7 +1064,7 @@
     "id": "trace_songs1",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let songs = [\"Bear\", name, \"Last\"];\n    for song in songs {\n        if song == \"Last\" {\n            break;\n        }\n        print(song)\n    }\n}\n",
+    "source": "function main(name: string): void {\n    const songs = [\"Bear\", name, \"Last\"];\n    for (const song of songs) {\n        if (song === \"Last\") {\n            break;\n        }\n        console.log(song);\n    }\n}\n",
     "cases": [
       [
         [
@@ -1078,7 +1078,7 @@
     "id": "trace_repair1",
     "kind": "read",
     "task": "",
-    "source": "fn spares(amount: u32) -> u32 !pure {\n    amount + 3\n}\n\nfn main(packs: u32) {\n    print(spares(packs))\n}\n",
+    "source": "function spares(amount: u32): u32 {\n    return amount + 3;\n}\n\nfunction main(packs: u32): void {\n    console.log(spares(packs));\n}\n",
     "cases": [
       [
         [
@@ -1092,7 +1092,7 @@
     "id": "trace_stairs1",
     "kind": "read",
     "task": "",
-    "source": "fn step(level: u32) -> u32 !pure {\n    level + 2\n}\n\nfn main(floor: u32) {\n    print(floor);\n    print(step(step(floor)))\n}\n",
+    "source": "function step(level: u32): u32 {\n    return level + 2;\n}\n\nfunction main(floor: u32): void {\n    console.log(floor);\n    console.log(step(step(floor)));\n}\n",
     "cases": [
       [
         [
@@ -1106,7 +1106,7 @@
     "id": "trace_school1",
     "kind": "read",
     "task": "",
-    "source": "fn classroom(name: str) -> str !pure {\n    text.join([\"Elm \", name])\n}\n\nfn main(kid: str) {\n    print(classroom(kid))\n}\n",
+    "source": "function classroom(name: string): string {\n    return [\"Elm \", name].join(\"\");\n}\n\nfunction main(kid: string): void {\n    console.log(classroom(kid));\n}\n",
     "cases": [
       [
         [
@@ -1120,7 +1120,7 @@
     "id": "trace_medal1",
     "kind": "read",
     "task": "",
-    "source": "fn awarded(value: u32) -> bool !pure {\n    value >= 6\n}\n\nfn main(score: u32) {\n    let result = awarded(score);\n    print(result);\n    print(awarded(2))\n}\n",
+    "source": "function awarded(value: u32): boolean {\n    return value >= 6;\n}\n\nfunction main(score: u32): void {\n    const result = awarded(score);\n    console.log(result);\n    console.log(awarded(2));\n}\n",
     "cases": [
       [
         [
@@ -1134,7 +1134,7 @@
     "id": "trace_lamp2",
     "kind": "read",
     "task": "",
-    "source": "fn main(lit: bool) {\n    let state = if lit { \"Bright\" } else { \"Dim\" };\n    print(state);\n    print(\"Deer\")\n}\n",
+    "source": "function main(lit: boolean): void {\n    const state = (lit ? \"Bright\" : \"Dim\");\n    console.log(state);\n    console.log(\"Deer\");\n}\n",
     "cases": [
       [
         [
@@ -1148,7 +1148,7 @@
     "id": "trace_chess2",
     "kind": "read",
     "task": "",
-    "source": "fn main(pieces: u32) {\n    if pieces > 1 {\n        print(\"More\")\n    } else {\n        print(\"Enough\")\n    }\n}\n",
+    "source": "function main(pieces: u32): void {\n    if (pieces > 1) {\n        console.log(\"More\");\n    } else {\n        console.log(\"Enough\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1162,7 +1162,7 @@
     "id": "trace_ball2",
     "kind": "read",
     "task": "",
-    "source": "fn main(score: u32, lead: bool) {\n    let gold = lead && score >= 4;\n    print(if gold { \"Deer\" } else { \"Birch\" })\n}\n",
+    "source": "function main(score: u32, lead: boolean): void {\n    const gold = lead && score >= 4;\n    console.log((gold ? \"Deer\" : \"Birch\"));\n}\n",
     "cases": [
       [
         [
@@ -1177,7 +1177,7 @@
     "id": "trace_tail2",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    if n % 2 == 0 {\n        print(\"Birch\")\n    } else {\n        print(\"Deer\")\n    }\n    print(n)\n}\n",
+    "source": "function main(n: u32): void {\n    if (n % 2 === 0) {\n        console.log(\"Birch\");\n    } else {\n        console.log(\"Deer\");\n    }\n    console.log(n);\n}\n",
     "cases": [
       [
         [
@@ -1191,7 +1191,7 @@
     "id": "trace_garden_row2",
     "kind": "read",
     "task": "",
-    "source": "fn main(tree: str) {\n    let trees = [\"Ash\", tree, \"Birch\"];\n    print(trees[2]);\n    print(trees[0])\n}\n",
+    "source": "function main(tree: string): void {\n    const trees = [\"Ash\", tree, \"Birch\"];\n    console.log(trees[2]);\n    console.log(trees[0]);\n}\n",
     "cases": [
       [
         [
@@ -1205,7 +1205,7 @@
     "id": "trace_tiles2",
     "kind": "read",
     "task": "",
-    "source": "fn main(tile: u32) {\n    let stack = [1, tile, 5];\n    print(stack[0] + stack[1]);\n    print(stack[2])\n}\n",
+    "source": "function main(tile: u32): void {\n    const stack = [1, tile, 5];\n    console.log(stack[0] + stack[1]);\n    console.log(stack[2]);\n}\n",
     "cases": [
       [
         [
@@ -1219,7 +1219,7 @@
     "id": "trace_snap2",
     "kind": "read",
     "task": "",
-    "source": "fn main(n: u32) {\n    let codes = [\"Deer\", \"Birch\"];\n    if let code = codes[n] {\n        print(code)\n    } else {\n        print(\"Out\")\n    }\n}\n",
+    "source": "function main(n: u32): void {\n    const codes = [\"Deer\", \"Birch\"];\n    if (const code = codes[n]) {\n        console.log(code);\n    } else {\n        console.log(\"Out\");\n    }\n}\n",
     "cases": [
       [
         [
@@ -1233,7 +1233,7 @@
     "id": "trace_marbles2",
     "kind": "read",
     "task": "",
-    "source": "fn main(blue: u32) {\n    let jars = [blue, 5, 1];\n    let mut best = 0;\n    for jar in jars {\n        if jar > best {\n            best = jar;\n        }\n    }\n    print(best)\n}\n",
+    "source": "function main(blue: u32): void {\n    const jars = [blue, 5, 1];\n    let best = 0;\n    for (const jar of jars) {\n        if (jar > best) {\n            best = jar;\n        }\n    }\n    console.log(best);\n}\n",
     "cases": [
       [
         [
@@ -1247,7 +1247,7 @@
     "id": "trace_draw2",
     "kind": "read",
     "task": "",
-    "source": "fn main(count: u32) {\n    let mut points = 5;\n    for turn in 0..count {\n        points = points + 4;\n    }\n    print(points)\n}\n",
+    "source": "function main(count: u32): void {\n    let points = 5;\n    for (let turn = 0; turn < count; turn++) {\n        points = points + 4;\n    }\n    console.log(points);\n}\n",
     "cases": [
       [
         [
@@ -1261,7 +1261,7 @@
     "id": "trace_tent_seat2",
     "kind": "read",
     "task": "",
-    "source": "fn main(start: u32) {\n    for seat in start..(start + 2) {\n        print(seat + 1)\n    }\n}\n",
+    "source": "function main(start: u32): void {\n    for (let seat = start; seat < (start + 2); seat++) {\n        console.log(seat + 1);\n    }\n}\n",
     "cases": [
       [
         [
@@ -1275,7 +1275,7 @@
     "id": "trace_party2",
     "kind": "read",
     "task": "",
-    "source": "fn main(guests: u32) {\n    let mut balloons = guests;\n    while balloons < 5 {\n        balloons = balloons + 2;\n    }\n    print(guests);\n    print(balloons)\n}\n",
+    "source": "function main(guests: u32): void {\n    let balloons = guests;\n    while (balloons < 5) {\n        balloons = balloons + 2;\n    }\n    console.log(guests);\n    console.log(balloons);\n}\n",
     "cases": [
       [
         [
@@ -1289,7 +1289,7 @@
     "id": "trace_songs2",
     "kind": "read",
     "task": "",
-    "source": "fn main(name: str) {\n    let songs = [\"Deer\", name, \"Last\"];\n    for song in songs {\n        if song == \"Last\" {\n            break;\n        }\n        print(song)\n    }\n}\n",
+    "source": "function main(name: string): void {\n    const songs = [\"Deer\", name, \"Last\"];\n    for (const song of songs) {\n        if (song === \"Last\") {\n            break;\n        }\n        console.log(song);\n    }\n}\n",
     "cases": [
       [
         [
@@ -1303,7 +1303,7 @@
     "id": "trace_repair2",
     "kind": "read",
     "task": "",
-    "source": "fn spares(amount: u32) -> u32 !pure {\n    amount + 4\n}\n\nfn main(packs: u32) {\n    print(spares(packs))\n}\n",
+    "source": "function spares(amount: u32): u32 {\n    return amount + 4;\n}\n\nfunction main(packs: u32): void {\n    console.log(spares(packs));\n}\n",
     "cases": [
       [
         [
@@ -1317,7 +1317,7 @@
     "id": "trace_stairs2",
     "kind": "read",
     "task": "",
-    "source": "fn step(level: u32) -> u32 !pure {\n    level + 1\n}\n\nfn main(floor: u32) {\n    print(floor);\n    print(step(step(floor)))\n}\n",
+    "source": "function step(level: u32): u32 {\n    return level + 1;\n}\n\nfunction main(floor: u32): void {\n    console.log(floor);\n    console.log(step(step(floor)));\n}\n",
     "cases": [
       [
         [
@@ -1331,7 +1331,7 @@
     "id": "trace_school2",
     "kind": "read",
     "task": "",
-    "source": "fn classroom(name: str) -> str !pure {\n    text.join([\"Birch \", name])\n}\n\nfn main(kid: str) {\n    print(classroom(kid))\n}\n",
+    "source": "function classroom(name: string): string {\n    return [\"Birch \", name].join(\"\");\n}\n\nfunction main(kid: string): void {\n    console.log(classroom(kid));\n}\n",
     "cases": [
       [
         [
@@ -1345,7 +1345,7 @@
     "id": "trace_medal2",
     "kind": "read",
     "task": "",
-    "source": "fn awarded(value: u32) -> bool !pure {\n    value >= 5\n}\n\nfn main(score: u32) {\n    let result = awarded(score);\n    print(result);\n    print(awarded(1))\n}\n",
+    "source": "function awarded(value: u32): boolean {\n    return value >= 5;\n}\n\nfunction main(score: u32): void {\n    const result = awarded(score);\n    console.log(result);\n    console.log(awarded(1));\n}\n",
     "cases": [
       [
         [

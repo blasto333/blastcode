@@ -17,6 +17,19 @@ def suite_path(study, reading):
     return HERE / (study + ("-reading.json" if reading else "-writing.json"))
 
 
+def live_path(path):
+    """Map the original task names to the checked, current source fixtures."""
+    name = str(path.resolve().relative_to(HERE))
+    if name in ("probes.json", "tasks.json", "holdout.json") or name.endswith("train.json"):
+        return path  # Language-neutral questions or the current training pool.
+    names = {"fresh-reading-v2/reading.json": "fresh-v2-read.json",
+             "fresh-writing-v2/tasks.json": "fresh-v2-write.json"}
+    for suite in ("cards", "mixed", "focus"):
+        names[suite + "-reading.json"] = suite + "-read.json"
+        names[suite + "-writing.json"] = suite + "-write.json"
+    return HERE / "evaluation" / names.get(name, name)
+
+
 def writing_prompt(task, quote=False, *, literal=False, header=False):
     text = task["literal_task" if literal else "task"]
     if quote:
@@ -26,7 +39,7 @@ def writing_prompt(task, quote=False, *, literal=False, header=False):
                 raise ValueError(f"Ambiguous output word in {task['id']}")
     if header:
         fields = ", ".join(n + ": " + t for n, t in zip(task["names"], task["params"], strict=True))
-        text += "\nStart main with this line:\nfn main(" + fields + ") {"
+        text += "\nStart main with this line:\nfunction main(" + fields + "): void {"
     return INSTRUCTION + text
 
 
@@ -38,11 +51,11 @@ def reading_prompt(source, args):
 
 def bound_prompt(source, args):
     """These fixtures use one simple typed main signature and positional inputs."""
-    fields = source.split("fn main(", 1)[1].split(")", 1)[0].strip()
+    fields = source.split("function main(", 1)[1].split(")", 1)[0].strip()
     values = []
     for param, value in zip(fields.split(",") if fields else [], args, strict=True):
         name, ty = param.split(":")
-        literal = json.dumps(value, ensure_ascii=False) if ty.strip() == "str" else value
+        literal = json.dumps(value, ensure_ascii=False) if ty.strip() == "string" else value
         values.append(f"{name.strip()} = {literal}")
     return source.rstrip() + "\n" + "\n".join(values) + "\nOutput:"
 
@@ -145,7 +158,7 @@ def main():
     digest = hashlib.sha256(context).hexdigest()
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / "llms.txt").write_bytes(context)
-    data = tasks.read_bytes()
+    data = live_path(tasks).read_bytes()
     suite = hashlib.sha256(data).hexdigest()
     for task in json.loads(data):
         prompt = (reading_prompt(task["source"], task["args"]) if args.read

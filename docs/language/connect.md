@@ -2,7 +2,7 @@
 
 Two staff members arrive before the guests. The ticket app crashes when it tries to count their seats. Blasto can ask AI for one change, test it and open a draft pull request (PR) on GitHub. You decide whether to merge it.
 
-**Blasto 0.4.0.** Use Rust 1.88+, a native linker and Node.js 22+. In the [Blasto source folder](https://github.com/blasto333/blasto), build the CLI and put it first in this terminal’s search path. These commands use Bash.
+**Source preview.** Use Rust 1.88+, a native linker and Node.js 22+. In the [Blasto source folder](https://github.com/blasto333/blasto), build the CLI and put it first in this terminal’s search path. These commands use Bash.
 
 ```sh
 cargo build --release --locked
@@ -36,14 +36,14 @@ Add `--configured` to `fix`, `suggest-tests` or [generate](https://blasto.dev/do
 Save this working example as `tickets.blasto` in your practice project. Three guests and one staff member need four seats.
 
 ```blasto
-fn seats(guests: u32, staff: u32) -> u32 !pure {
-    guests + staff
+function seats(guests: u32, staff: u32): u32 {
+    return guests + staff;
 }
 
-test seats(0, 2) == 2
-test seats(3, 1) == 4
+test(seats(0, 2) === 2);
+test(seats(3, 1) === 4);
 
-fn main() { print(seats(3, 1)) }
+function main(): void { console.log(seats(3, 1)); }
 ```
 
 ```output
@@ -55,10 +55,10 @@ blasto test tickets.blasto
 blasto suggest-tests tickets.blasto --function seats --configured
 ```
 
-The first command runs the tests locally. The second sends only the function signature to your model. It might suggest `test seats(2, 0) == ?`. You supply the answer. Two guests without staff need two seats. For the repair, choose a separate example yourself. Five guests and four staff need nine seats. Save this one line in `../seats.tests`, outside your repository.
+The first command runs the tests locally. The second sends only the function signature to your model. It might suggest `test(seats(2, 0) === ?);`. You supply the answer. Two guests without staff need two seats. For the repair, choose a separate example yourself. Five guests and four staff need nine seats. Save this one line in `../seats.tests`, outside your repository.
 
 ```text
-test seats(5, 4) == 9
+test(seats(5, 4) === 9);
 ```
 
 ## Preview a repair

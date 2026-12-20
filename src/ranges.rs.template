@@ -1,6 +1,6 @@
 // Share the allowance across every loop in one synchronous entry point.
-// Ranges and lists reserve their full length up front, even with a break.
-// A while loop charges one iteration after each successful condition.
+// Array iteration reserves its full length up front, even with a break.
+// Counted and while loops charge one turn per successful condition.
 const BLASTO_LIMIT: i128 = 1_000_000;
 std::thread_local! {
     static BLASTO_REMAINING: std::cell::Cell<i128> = const { std::cell::Cell::new(BLASTO_LIMIT) };
@@ -16,18 +16,10 @@ fn blasto_charge(count: i128) {
     BLASTO_REMAINING.set(remaining - count);
 }
 
-#[track_caller]
-fn blasto_range<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::Range<T> {
-    // i128 can represent the difference of any two Blasto integers.
-    blasto_charge((end.into() - start.into()).max(0));
-    start..end
-}
-
-#[track_caller]
-fn blasto_range_inclusive<T: Copy + Into<i128>>(start: T, end: T) -> std::ops::RangeInclusive<T> {
-    // Count in i128 so the last value can be the maximum of its type.
-    blasto_charge((end.into() - start.into() + 1).max(0));
-    start..=end
+// Apply the integer-only counter rule even without a type annotation.
+// Copy and AddAssign exclude strings, booleans and user interfaces.
+fn blasto_counter<T: Copy + std::ops::AddAssign>(value: T) -> T {
+    value
 }
 
 // A template borrows each item. A regular loop takes its own copy.

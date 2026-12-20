@@ -1,7 +1,7 @@
 [
   {
     "id": "locker-note",
-    "source": "fn main(owner: str, locker: u32) {\n    print(\"Locker \", locker);\n    print(owner)\n}\n",
+    "source": "function main(owner: string, locker: u32): void {\n    console.log(\"Locker \", locker);\n    console.log(owner);\n}\n",
     "args": [
       "Tia",
       "16"
@@ -10,7 +10,7 @@
   },
   {
     "id": "wood-shop",
-    "source": "fn legs(stools: u32) -> u32 {\n    stools * 3\n}\n\nfn main(stools: u32, shelves: u32) {\n    print(\"Legs \", legs(stools));\n    print(\"Shelves \", shelves);\n    print(\"Seats \", stools)\n}\n",
+    "source": "function legs(stools: u32): u32 {\n    return stools * 3;\n}\n\nfunction main(stools: u32, shelves: u32): void {\n    console.log(\"Legs \", legs(stools));\n    console.log(\"Shelves \", shelves);\n    console.log(\"Seats \", stools);\n}\n",
     "args": [
       "4",
       "3"
@@ -19,7 +19,7 @@
   },
   {
     "id": "band-poster",
-    "source": "fn main(band: str, night: str) {\n    print(text.upper(band));\n    print(\"Live on \", night)\n}\n",
+    "source": "function main(band: string, night: string): void {\n    console.log(band.toUpperCase());\n    console.log(\"Live on \", night);\n}\n",
     "args": [
       "opal",
       "Friday"
@@ -28,7 +28,7 @@
   },
   {
     "id": "hot-mug",
-    "source": "fn direction(minutes: u32, wait: u32) -> str {\n    if minutes >= wait { \"Pour\" } else { \"Wait\" }\n}\n\nfn main(wait: u32, elapsed: u32) {\n    print(elapsed, \" min\");\n    print(direction(elapsed, wait))\n}\n",
+    "source": "function direction(minutes: u32, wait: u32): string {\n    return minutes >= wait ? \"Pour\" : \"Wait\";\n}\n\nfunction main(wait: u32, elapsed: u32): void {\n    console.log(elapsed, \" min\");\n    console.log(direction(elapsed, wait));\n}\n",
     "args": [
       "5",
       "5"
@@ -37,7 +37,7 @@
   },
   {
     "id": "stitch-card",
-    "source": "fn main(count: i64, stitch: str) {\n    let line = text.repeat(stitch, count);\n    print(\"[\", line, \"]\");\n    print(\"Width \", count)\n}\n",
+    "source": "function main(count: i64, stitch: string): void {\n    const line = stitch.repeat(count);\n    console.log(\"[\", line, \"]\");\n    console.log(\"Width \", count);\n}\n",
     "args": [
       "3",
       "x"
@@ -46,7 +46,7 @@
   },
   {
     "id": "side-door",
-    "source": "fn main(bell: bool, locked: bool) {\n    print(\"Locked \", locked);\n    print(if bell && !locked { \"Enter\" } else { \"Knock\" })\n}\n",
+    "source": "function main(bell: boolean, locked: boolean): void {\n    console.log(\"Locked \", locked);\n    console.log(bell && !locked ? \"Enter\" : \"Knock\");\n}\n",
     "args": [
       "true",
       "false"
@@ -55,7 +55,7 @@
   },
   {
     "id": "morning-mail",
-    "source": "fn main(letters: u32, sent: u32, new_mail: u32) {\n    let mut pile = letters;\n    pile = pile - sent;\n    print(pile);\n    pile = pile + new_mail;\n    print(pile)\n}\n",
+    "source": "function main(letters: u32, sent: u32, new_mail: u32): void {\n    let pile = letters;\n    pile = pile - sent;\n    console.log(pile);\n    pile = pile + new_mail;\n    console.log(pile);\n}\n",
     "args": [
       "8",
       "2",
@@ -65,7 +65,7 @@
   },
   {
     "id": "framed-art",
-    "source": "fn main(title: str) {\n    let label = text.trim(title);\n    print(\"<\", label, \">\");\n    print(text.chars(label), \" letters and spaces\")\n}\n",
+    "source": "function main(title: string): void {\n    const label = title.trim();\n    console.log(\"<\", label, \">\");\n    console.log(label.chars(), \" letters and spaces\");\n}\n",
     "args": [
       "  Wild Iris  "
     ],
@@ -73,7 +73,7 @@
   },
   {
     "id": "pottery-box",
-    "source": "fn main(mugs: u32, slots: u32) {\n    let boxes = mugs / slots;\n    print(boxes, \" full boxes\");\n    print(mugs % slots, \" loose\")\n}\n",
+    "source": "function main(mugs: u32, slots: u32): void {\n    const boxes = mugs / slots;\n    console.log(boxes, \" full boxes\");\n    console.log(mugs % slots, \" loose\");\n}\n",
     "args": [
       "11",
       "4"
@@ -82,7 +82,7 @@
   },
   {
     "id": "lake-path",
-    "source": "fn main(start: str, middle: str, end: str) {\n    let route = [start, \" to \", middle, \" to \", end];\n    print(text.join(route));\n    print(\"Meet at \", route[0])\n}\n",
+    "source": "function main(start: string, middle: string, end: string): void {\n    const route = [start, \" to \", middle, \" to \", end];\n    console.log(route.join(\"\"));\n    console.log(\"Meet at \", route[0]);\n}\n",
     "args": [
       "Fern",
       "Lake",
@@ -92,7 +92,7 @@
   },
   {
     "id": "knitting-label",
-    "source": "fn color(tag: str) -> str {\n    text.replace(tag, \"_\", \" \")\n}\n\nfn main(tag: str) {\n    print(\"Tag \", tag);\n    print(\"Shade \", color(tag))\n}\n",
+    "source": "function color(tag: string): string {\n    return tag.replaceAll(\"_\", \" \");\n}\n\nfunction main(tag: string): void {\n    console.log(\"Tag \", tag);\n    console.log(\"Shade \", color(tag));\n}\n",
     "args": [
       "Soft_Green"
     ],
@@ -100,7 +100,7 @@
   },
   {
     "id": "book-spine",
-    "source": "fn main(author: str, volume: u32) {\n    let code = text.slice(author, 0, 2);\n    print(author);\n    print(text.upper(code), \"-\", volume)\n}\n",
+    "source": "function main(author: string, volume: u32): void {\n    const code = author.slice(0, 2);\n    console.log(author);\n    console.log(code.toUpperCase(), \"-\", volume);\n}\n",
     "args": [
       "Moss",
       "12"
@@ -109,7 +109,7 @@
   },
   {
     "id": "choir-rooms",
-    "source": "fn main(parts: str) {\n    let mut groups: [str] = text.split(parts, \"|\");\n    print(\"Room B \", groups[1]);\n    print(\"Rooms \", len(groups))\n}\n",
+    "source": "function main(parts: string): void {\n    const groups: string[] = parts.split(\"|\");\n    console.log(\"Room B \", groups[1]);\n    console.log(\"Rooms \", groups.length);\n}\n",
     "args": [
       "alto|tenor|bass"
     ],
@@ -117,7 +117,7 @@
   },
   {
     "id": "read-a-thon",
-    "source": "fn main(goal: u32) {\n    let pages = [3, 6, 5, 2];\n    let mut days = 0;\n    for count in pages {\n        if count >= goal {\n            days = days + 1;\n        }\n    }\n    print(\"Days \", len(pages));\n    print(\"Goal met \", days)\n}\n",
+    "source": "function main(goal: u32): void {\n    const pages = [3, 6, 5, 2];\n    let days = 0;\n    for (const count of pages) {\n        if (count >= goal) {\n            days = days + 1;\n        }\n    }\n    console.log(\"Days \", pages.length);\n    console.log(\"Goal met \", days);\n}\n",
     "args": [
       "5"
     ],
@@ -125,7 +125,7 @@
   },
   {
     "id": "seed-trays",
-    "source": "fn main(trays: u32, seeds: u32) {\n    let mut planted = 0;\n    for tray in 0..trays {\n        planted = planted + seeds;\n    }\n    print(\"Trays \", trays);\n    print(\"Seeds \", planted)\n}\n",
+    "source": "function main(trays: u32, seeds: u32): void {\n    let planted = 0;\n    for (let tray = 0; tray < trays; tray++) {\n        planted = planted + seeds;\n    }\n    console.log(\"Trays \", trays);\n    console.log(\"Seeds \", planted);\n}\n",
     "args": [
       "3",
       "4"
@@ -134,7 +134,7 @@
   },
   {
     "id": "courtyard-lights",
-    "source": "fn main(lamps: u32, step: u32) {\n    let mut lit = lamps;\n    print(\"Start \", lit);\n    while step > 0 && lit > step {\n        lit = lit - step;\n    }\n    print(\"Still on \", lit)\n}\n",
+    "source": "function main(lamps: u32, step: u32): void {\n    let lit = lamps;\n    console.log(\"Start \", lit);\n    while (step > 0 && lit > step) {\n        lit = lit - step;\n    }\n    console.log(\"Still on \", lit);\n}\n",
     "args": [
       "9",
       "3"
@@ -143,7 +143,7 @@
   },
   {
     "id": "kit-drawer",
-    "source": "fn main(slot: u32) {\n    let tools = [\"tape\", \"glue\", \"chalk\"];\n    let item = if let tool = tools[slot] { tool } else { \"empty\" };\n    print(\"Slot \", slot);\n    print(item)\n}\n",
+    "source": "function main(slot: u32): void {\n    const tools = [\"tape\", \"glue\", \"chalk\"];\n    const item = tools[slot] ?? \"empty\";\n    console.log(\"Slot \", slot);\n    console.log(item);\n}\n",
     "args": [
       "3"
     ],
@@ -151,7 +151,7 @@
   },
   {
     "id": "paint-rounds",
-    "source": "fn coats(rounds: u32) -> u32 {\n    let mut total = 0;\n    for round in 1..=rounds {\n        total = total + round;\n    }\n    total\n}\n\nfn main(rounds: u32) {\n    print(rounds, \" rounds\");\n    print(coats(rounds), \" coats\")\n}\n",
+    "source": "function coats(rounds: u32): u32 {\n    let total = 0;\n    for (let round = 1; round <= rounds; round++) {\n        total = total + round;\n    }\n    return total;\n}\n\nfunction main(rounds: u32): void {\n    console.log(rounds, \" rounds\");\n    console.log(coats(rounds), \" coats\");\n}\n",
     "args": [
       "3"
     ],
@@ -159,7 +159,7 @@
   },
   {
     "id": "return-bin",
-    "source": "fn main(label: str, damaged: bool) {\n    print(\"Copy \", text.strip_prefix(label, \"BOOK-\"));\n    print(if damaged { \"Repair\" } else { \"Shelve\" })\n}\n",
+    "source": "function main(label: string, damaged: boolean): void {\n    console.log(\"Copy \", label.stripPrefix(\"BOOK-\"));\n    console.log(damaged ? \"Repair\" : \"Shelve\");\n}\n",
     "args": [
       "BOOK-28",
       "true"
@@ -168,7 +168,7 @@
   },
   {
     "id": "file-cabinet",
-    "source": "fn main(file: str) {\n    print(\"PDF \", text.ends_with(file, \".pdf\"));\n    print(\"Folder \", text.strip_suffix(file, \".pdf\"))\n}\n",
+    "source": "function main(file: string): void {\n    console.log(\"PDF \", file.endsWith(\".pdf\"));\n    console.log(\"Folder \", file.stripSuffix(\".pdf\"));\n}\n",
     "args": [
       "June.pdf"
     ],
@@ -176,7 +176,7 @@
   },
   {
     "id": "dairy-check",
-    "source": "fn main(item: str, word: str) {\n    print(item);\n    print(text.contains(item, word));\n    print(text.contains(text.lower(item), word))\n}\n",
+    "source": "function main(item: string, word: string): void {\n    console.log(item);\n    console.log(item.includes(word));\n    console.log(item.toLowerCase().includes(word));\n}\n",
     "args": [
       "OAT Milk",
       "oat"
@@ -185,7 +185,7 @@
   },
   {
     "id": "kite-line",
-    "source": "fn longer(a: u32, b: u32) -> u32 {\n    if a > b { a } else { b }\n}\n\nfn main(red: u32, blue: u32) {\n    let longest = longer(red, blue);\n    print(\"Longest \", longest);\n    print(\"Extra for blue \", longest - blue)\n}\n",
+    "source": "function longer(a: u32, b: u32): u32 {\n    return a > b ? a : b;\n}\n\nfunction main(red: u32, blue: u32): void {\n    const longest = longer(red, blue);\n    console.log(\"Longest \", longest);\n    console.log(\"Extra for blue \", longest - blue);\n}\n",
     "args": [
       "14",
       "9"
@@ -194,7 +194,7 @@
   },
   {
     "id": "plant-log",
-    "source": "fn main(plant: str, day: u32) {\n    let dates = [1, 4, 7, 10];\n    let mut next = 0;\n    for date in dates {\n        if date > day {\n            next = date;\n            break;\n        }\n    }\n    print(plant);\n    print(\"Today \", day);\n    print(\"Water on day \", next)\n}\n",
+    "source": "function main(plant: string, day: u32): void {\n    const dates = [1, 4, 7, 10];\n    let next = 0;\n    for (const date of dates) {\n        if (date > day) {\n            next = date;\n            break;\n        }\n    }\n    console.log(plant);\n    console.log(\"Today \", day);\n    console.log(\"Water on day \", next);\n}\n",
     "args": [
       "mint",
       "4"
@@ -203,7 +203,7 @@
   },
   {
     "id": "frozen-pond",
-    "source": "fn main(morning: i32, drop: i32) {\n    let evening = morning - drop;\n    print(\"Evening \", evening);\n    print(if evening < 0 { \"Frost\" } else { \"Clear\" })\n}\n",
+    "source": "function main(morning: i32, drop: i32): void {\n    const evening = morning - drop;\n    console.log(\"Evening \", evening);\n    console.log(evening < 0 ? \"Frost\" : \"Clear\");\n}\n",
     "args": [
       "2",
       "5"

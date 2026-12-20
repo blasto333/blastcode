@@ -1,9 +1,9 @@
-fn area(rows: u32, columns: u32) -> u32 !pure {
-    rows * columns
+function area(rows: u32, columns: u32): u32 {
+    return rows * columns;
 }
 
-test area(3, 5) == 15
+test(area(3, 5) === 15);
 
-fn main(rows: u32, columns: u32) {
-    print(rows * columns)
+function main(rows: u32, columns: u32): void {
+    console.log(rows * columns);
 }

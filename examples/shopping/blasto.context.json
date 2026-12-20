@@ -2,7 +2,7 @@
   "list.blasto": {
     "grocery": {
       "rules": ["Trim spaces at the ends. Keep spaces inside the name."],
-      "dependencies": ["text.trim"]
+      "dependencies": ["string.trim"]
     }
   }
 }

@@ -17,7 +17,25 @@ import replay
 import report
 import runner_sandbox
 import server
-from generate import suite_path
+from generate import bound_prompt, reading_prompt, writing_prompt
+
+INPUTS = HERE.parent / "evaluation"
+
+
+def task_file(suite, skill):
+    if suite == "lines":
+        return HERE.parent / "lines" / f"{skill}.json"
+    return INPUTS / f"{suite}-{skill}.json"
+
+
+def verify_inputs():
+    pins = json.loads((INPUTS / "sha256.txt").read_bytes(), object_pairs_hook=report.unique)
+    files = [task_file(suite, skill) for suite in SUITES for skill in SKILLS["both"]]
+    files += [INPUTS / name for name in ("llms.txt", "reading.txt", "focus.txt", "cards.txt")]
+    files.append(HERE / "models.json")
+    require({path.name: infer.digest(path.read_bytes()) for path in files} == pins,
+            "benchmark fixtures, guides or model settings changed")
+
 
 HOSTED = ("openai", "anthropic", "gemini")
 SUITES = ("compact", "focus", "fresh-v2", "mixed", "cards", "lines")
@@ -33,25 +51,20 @@ require = report.require
 
 def tasks(suite, skill):
     require(suite in SUITES and skill in SKILLS["both"], "unknown suite")
-    if suite == "compact":
-        return infer.tasks(skill)
+    rows = json.loads(task_file(suite, skill).read_bytes(), object_pairs_hook=report.unique)
     if suite == "lines":
-        # The requested signature is part of the task. Keep the solution and
-        # its five cases for the scorer, even when building the header guide.
-        rows = json.loads((HERE.parent / "lines" / f"{skill}.json").read_bytes(),
-                          object_pairs_hook=report.unique)
         count = 24 if skill == "read" else 12
         require(len(rows) == len({row["id"] for row in rows}) == count, "lines task count")
+        # Only use the requested signature, never the reference source, in a writing prompt.
         if skill == "write":
             for row in rows:
                 require(all(f"{name} ({kind})" in row["task"] for name, kind in
                             zip(row["names"], row["params"], strict=True)), "unstated input")
         return rows
-    rows = json.loads(suite_path(suite, skill == "read").read_bytes())
     if skill == "write":
         for row in rows:
             # Only names already stated in the request can appear in a header.
-            signature = row["source"].split("fn main(", 1)[1].split(")", 1)[0]
+            signature = row["source"].split("function main(", 1)[1].split(")", 1)[0]
             names = [arg.split(":")[0].strip() for arg in signature.split(",")]
             require(len(names) == len(row["params"]) and
                     all(re.search(r"\b" + re.escape(n) + r"\b", row["task"]) for n in names),
@@ -106,9 +119,19 @@ def preflight(spec, env):
 
 
 def messages(model, config, arm, skill, task):
-    body = json.loads(infer.request(model, skill, arm, task))
-    body["max_tokens"] = LIMITS[config["budget"]][int(skill == "write")]
-    return body
+    reading = skill == "read"
+    if reading:
+        guide = "reading" if arm == "examples" else "focus"
+        make = reading_prompt if arm == "public" else bound_prompt
+        user = make(task["source"], task["args"])
+    else:
+        guide = "cards"
+        user = writing_prompt(task, header=arm == "header")
+    path = INPUTS / ("llms.txt" if arm == "public" else guide + ".txt")
+    return dict(model=model, temperature=0, seed=42,
+                max_tokens=LIMITS[config["budget"]][int(not reading)],
+                messages=[{"role": "system", "content": path.read_bytes().decode()},
+                          {"role": "user", "content": user}])
 
 
 def fingerprint(label, request):
@@ -142,18 +165,25 @@ def collect(config, label, model, key, *, already_running=False):
 
 
 def validated(data):
-    config, label, model = data["config"], data["label"], data["model_id"]
+    config, model, label = data["config"], data["model_id"], data["label"]
+    expected = ((repeat, arm, skill, task, fingerprint(label, messages(model, config, arm, skill, task)))
+                for repeat, arm, skill, task in selection(config))
+    return validate_rows(data, expected)
+
+
+def validate_rows(data, expected):
+    """Check a journal against the exact ordered requests in a given study."""
+    label, model = data["label"], data["model_id"]
     require(label in (*infer.MODELS, *HOSTED) and re.fullmatch(r"[a-zA-Z0-9][\w.-]{0,127}", model, re.ASCII),
             "model ID")
     require(label in HOSTED or model == label, "model mismatch")
     rows = data["rows"]
     require(0 < len(rows) <= (48 if label in HOSTED else 192), "count")
     checked = []
-    for row, (repeat, arm, skill, task) in zip(rows, selection(config), strict=True):
+    for row, (repeat, arm, skill, task, digest) in zip(rows, expected, strict=True):
         for k, value in dict(repeat=repeat, arm=arm, skill=skill, id=task["id"], model=label).items():
-            require(row[k] == value, "unexpected order or task")
-        request = messages(model, config, arm, skill, task)
-        require(fingerprint(label, request) == row["request"], "changed request")
+            require(type(row[k]) is type(value) and row[k] == value, "unexpected order or task")
+        require(digest == row["request"], "changed request")
         require(row["finish"] in ("stop", "length", "blocked")
                 and isinstance(row["text"], str) and len(row["text"].encode()) <= 65536
                 and all(type(row[k]) is int and 0 <= row[k] < 100_000_000
@@ -195,13 +225,15 @@ def scoring(pairs, command, approved):
     return runs, edits
 
 
-def scoring_inputs(pairs, suite, seed):
+def scoring_inputs(pairs, suite, seed, *, writing=None):
     """Change only the scorer's cases. The model never sees the seed or answers."""
     if seed == "0":
         return pairs
     require(suite == "lines" and re.fullmatch(r"[1-9][0-9]{0,5}", seed), "expected a lines test seed")
     from lines.extra_cases import expand
-    generated = {task["id"]: task for task in expand(tasks(suite, "write"), int(seed))}
+    if writing is None:
+        writing = tasks(suite, "write")
+    generated = {task["id"]: task for task in expand(writing, int(seed))}
     return [(row, generated[task["id"]] if row["skill"] == "write" else task) for row, task in pairs]
 
 
@@ -247,7 +279,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "preflight", "collect", "score"))
     args = parser.parse_args()
-    infer.verify()
+    verify_inputs()
     env = os.environ
     if args.action == "score":
         require(re.fullmatch(r"[a-f0-9]{64}", env["REVIEWED"]) and

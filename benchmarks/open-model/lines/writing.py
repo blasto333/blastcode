@@ -5,6 +5,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import archive
 import compare_scores as audit
 from compare_scores import bench
 
@@ -15,11 +16,10 @@ def rebuild(folder):
     digests = audit.load(folder / "review.json")
     journal = audit.load(folder / "answers.json", digests["answers"])
     audit.require(journal["label"] == "qwen15" and journal["config"] == CONFIG, "writing trial")
-    pairs = bench.validated(journal)
     scores = {}
     for seed in ("0", "42"):
         attempt = folder / seed
-        tasks = bench.scoring_inputs(pairs, "lines", seed)
+        tasks = archive.validated(journal, seed)
         runs = audit.load(attempt / "observations.json", digests["observations"][seed])
         edits = audit.load(folder / "suggestions.json", digests["edits"])
         hits = audit.check_attempts(tasks, runs, edits)

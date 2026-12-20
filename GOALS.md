@@ -1,52 +1,48 @@
 # Blasto · An AI-native language built for speed
 
-**Build with AI. Run fast.** Ask for help with a bug and [watch a fix in 24 seconds](https://blasto.dev/#film). Your app can run on its own, even offline.
+**Write Blasto with TypeScript-style syntax. Compile it to safe Rust.** Rust builds the final program for your computer or WebAssembly. The Blasto compiler itself is written in Rust. Your program can run offline without Node.js, an AI model or an API key.
 
-Blasto is a **general-purpose programming language**. Our goal is to let you build any kind of software and run it in any environment. That could be a command-line tool on your laptop, a website running in Docker, a phone app or the embedded software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
-
-We want the [language to stay small](PLAN.md#keep-the-language-small). One clear way to do a job makes code easier to learn and easier for AI to check. A first program should fit in one file. Larger projects can add structure when they need it.
-
-Imagine a cashier searching for a blue mug while the store’s internet connection is down. With the catalog on the laptop, the cashier should still see the right products and prices as they type. The store search is a goal for Blasto. The compiler and smaller examples are available today.
+Blasto is a **general-purpose programming language**. We want you to be able to build anything from a command-line tool or a website running in Docker to a phone app or the software inside a tiny sensor. [See what runs today and what’s planned.](#one-codebase-optimized-for-each-target)
 
 ## What you can try today
 
-- **Cargo, npm, Homebrew and Docker · 0.4.0.** [Install Blasto](README.md#install-with-cargo). Save a program as `main.blasto` and run `blasto main.blasto`.
-- **Windows x64 · 0.4.0.** [Get the signed Windows download or check WinGet](README.md#get-blasto) or [build from source](README.md#install-from-source) to try [an interactive guest list](https://blasto.dev/#examples), [a local web server](docs/language/web.md), [a PHP import](docs/language/migration.md) or [a tested AI suggestion](README.md#test-and-replay-a-saved-repair).
-- **Test coverage in 0.4.0.** [See which functions your tests called](README.md#find-a-missing-test). Ask AI for other inputs if you want ideas. You decide what the answers should be.
+Three items at $5 each cost $15. Save this as `main.blasto`.
 
-**After 0.4.0, in the development checkout.** You can [add up a lunch order](examples/order.blasto) using a list and a loop. Or [count the items you can afford](examples/affordable.blasto) with `for price in prices` and a simple `if`. When two fixes pass the same test, [ask Blasto where they disagree](docs/EXPLORE.md). You choose the right answer and [keep that example as a test](docs/EXPLORE.md#keep-the-example-as-a-test).
+```blasto
+function total(price: u32, quantity: u32): u32 {
+    return price * quantity;
+}
+
+function main(price: u32, quantity: u32): void {
+    console.log(total(price, quantity));
+}
+```
+
+[Build the compiler from this checkout](README.md#install-from-source) with `cargo build --release --locked`. Run `target/release/blasto run main.blasto -- 5 3`. It prints `15`. The published 0.4.0 packages use the earlier grammar. This compiler accepts only the new syntax.
+
+Here `u32` means a whole number from 0 through 4,294,967,295. If the total is too big, Blasto stops with an error. When a [menu item is missing](examples/menu.blasto), you can choose the message to show. You never get a made-up price of zero.
+
+- [Count guests](examples/guests.blasto) with `for (const name of names)` and `name.trim()`. [Add up lunch](examples/order.blasto) with a counted loop.
+- [Describe a product](examples/tea.blasto) with an interface. [Edit a shopping list](examples/groceries.blasto) or [check a saved list](examples/first-item.blasto). [Try the browser version](examples/shopping/).
+- [Start a web server](docs/language/web.md), [import a PHP function](docs/language/migration.md) or [test a saved AI suggestion](docs/language/fix.md).
+
+## Help small models get the right answer
 
 An assistant should find the right file, explain what happens and fix a mistake without breaking another feature. [Try each step separately](benchmarks/open-model/RECIPES.md) to see where it needs help.
 
-Our top priority is helping small, open models **read and write Blasto**. Can a model tell you what a program prints? Can it write a program that works on the first try? We [check both skills on new programs](benchmarks/open-model/REPEAT.md) and count how often a [compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) helps.
+A coding assistant should recognize familiar names, get a short [language guide](docs/language/) and ask the compiler for exact types. Keep [one grammar](verification/syntax/) for people and models. Use `const` for fixed names and `let` when a value changes. [Write a type](docs/language/syntax.md#give-a-local-value-a-type) when the compiler needs help.
 
-A larger model can help [write practice programs](benchmarks/open-model/training-v2/). Blasto tests them on two builds and saves the ones that pass for review. The small model gets its own exam with new problems.
+In [PR #117](https://github.com/blasto333/blasto/pull/117), familiar syntax and library calls took the models from 2 working programs to 11 in 192 attempts. That was an early experiment. In a [separate six-model study](benchmarks/open-model/typescript/), accepting `+` between two strings helped six more attempts compile. None of those six gave all the right answers. That’s why we check reading, writing and repairs separately and run the finished Blasto code on Linux and WebAssembly.
 
-Try [four short examples](https://blasto.dev/llms-examples.txt) for writing and [input names beside their values](docs/language/cli.md#ask-what-a-program-prints) for reading. Both [Qwen and SmolLM2](benchmarks/open-model/SMOL.md) benefited from shorter guides on an earlier test. A small model add-on called LoRA helped with [some text programs](benchmarks/open-model/COMPOSE.md) and hurt other tasks. With the same short instructions, a [reading adapter](benchmarks/open-model/REPEAT.md) got three more answers right on each of two sets. A longer guide beat it on one set. We keep LoRA optional.
-
-A smaller prompt can save money and still miss important cases. In a [six-model trial](benchmarks/open-model/compact/), four examples used 84% fewer input tokens for writing. Both guides produced six working programs in 48 attempts, but they solved different problems. Track what improves and what breaks.
-
-**Keep the rules simple.** Use `let` for local values. [Add a type](docs/language/syntax.md#give-a-local-value-a-type) when it matters. If a coding assistant writes `name.strip()`, the development compiler can [save a checked copy](docs/language/cli.md#save-a-suggested-fix) using `text.trim(name)`. You can review it before you run it.
-
-We want everyday programs to be easy to write. [Check amounts from a file](examples/expenses.blasto), [count guests](examples/guests.blasto), [number seats](examples/seat-numbers.blasto), [pass a list to a function](examples/prices.blasto) or look up [24 library functions](https://blasto.dev/docs/builtins.json). Rust supplies the underlying tools. You write Blasto. We [check old programs](verification/syntax/) on every compiler change so common forms stay familiar.
-
-The development checkout also lets you [keep an item’s name and price together](examples/products.blasto) in a record. You can [pass the whole item to a function](examples/tea.blasto), add up a list of prices or turn the items into JSON for another app. A function that just checks the price can [avoid copying a long name](benchmarks/README.md#does-passing-a-whole-product-cost-more).
-
-A model often tries to put a label and a number in the same `print`. The development build now accepts [`print("Stop ", 7)`](docs/language/syntax.md#print-a-label-and-a-number). [See how the model did](benchmarks/open-model/PRINT.md) when we taught it this form. Even [showing the exact space](benchmarks/open-model/SPACING.md) helped it write more working programs.
-
-A list can now [start empty and grow](examples/groceries.blasto) in the source preview. It can also [reopen a list from JSON](examples/reload.blasto) and [save a new copy of a file you choose](docs/language/cli.md#read-a-grocery-list-from-a-file). The program can [notice a damaged file](examples/first-item.blasto) and stop before saving. A command can also [point to the bad item](docs/language/cli.md#find-the-bad-item) without printing your shopping list. A [menu](examples/menu.blasto) can use the same `if let` check to tell you when an item is missing. Two cartons of milk can have different check marks. If you try to [remove an item that’s already gone](examples/remove-item.blasto), the program can explain what happened and keep going.
-
-Try the [shopping list](examples/shopping/). Blasto runs in the browser and makes each item. JavaScript saves the list so you can close the page and pick up where you left off. A Blasto program that manages its own storage is still a goal.
-
-As a program grows, give related functions a shared name. In the latest checkout, [`cart.total` and `invoice.total`](examples/totals.blasto) keep the price of the books separate from the price with delivery. A small program can still use a plain `total`.
+[Practice programs](benchmarks/open-model/training-v2/) need checked answers. Keep exam questions out of training. Measure how many answers improve with [a compiler suggestion](docs/language/cli.md#preview-a-compiler-suggestion) or a short guide before adding model training.
 
 ## What happens when AI gets it wrong?
 
 Three items at $5 each should cost $15. The [cart example](examples/cart.blasto) returns $8 because it adds the price and quantity. The test describes the expected answer.
 
-In 0.4.0, `blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
+`blasto fix` runs the tests and can ask a local model for a change. You can also [choose OpenAI, Anthropic or Gemini](docs/language/fix.md#use-a-hosted-model) directly. You decide when code leaves your computer and when to spend money on an API call. You can also try the saved answer offline. It replaces addition with multiplication. Blasto tests the change both on your computer and in WebAssembly. You review the result and decide whether to save it.
 
-One rule can cover many examples. In the source preview after 0.4.0, [check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
+One rule can cover many examples. [Check that an empty cart costs $0](examples/empty-cart.blasto) at every whole-dollar price from $0 through $15. Blasto checks those prices before it offers a fix. A price outside that range still needs a check. [Compare Blasto’s tests with Rattle’s proofs.](README.md#blasto-vs-rattle)
 
 **We want a [fully verified Blasto compiler in Rattle](verification/rattle/COMPILER.md).** If you write a program that prints `6`, we want a proof that the compiled program prints `6` under the same conditions. Start with a small language on Linux and prove each additional feature and target separately.
 
@@ -62,7 +58,7 @@ What if a test in Chrome finds the mistake first? In the latest development chec
 
 ## Give AI just the code it needs
 
-If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) in the development checkout after 0.4.0 can find a function or record across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
+If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) can find a function or interface across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
 
 ## How a fix can help the next developer
 
@@ -90,7 +86,7 @@ Imagine writing the price calculation for a shop once. Use it at the checkout co
 - **Docker.** [Package your app](examples/docker/) for Linux on Intel or AMD (x64) and Arm (64-bit).
 - **Web.** [Start a local server](docs/language/web.md), [try the cart in your browser](https://blasto.dev/#examples) or [see Blasto run on Cloudflare](https://blasto.dev/cloudflare/).
 
-In the source preview after 0.4.0, [one cart calculation imported from PHP](examples/migration/) runs on the command line, in a browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). You can also [call Blasto from JavaScript](examples/browser/), [use CGI on a shared host](examples/browser/cgi/) or [put a server behind Apache or Nginx](examples/browser/proxy/).
+In this checkout, [one cart calculation imported from PHP](examples/migration/) runs on the command line, in a browser, on a native server and in a [local Cloudflare Worker](docs/language/worker.md). You can also [call Blasto from JavaScript](examples/browser/), [use CGI on a shared host](examples/browser/cgi/) or [put a server behind Apache or Nginx](examples/browser/proxy/).
 
 **Where we want to go next**
 
@@ -99,7 +95,7 @@ In the source preview after 0.4.0, [one cart calculation imported from PHP](exam
 
 ## How Docker picks the right binary
 
-Docker selects the [Blasto image](README.md#run-with-docker) for your processor. One command works on both Intel and Apple Silicon Macs using Linux containers. The [Docker example](examples/docker/) shows how to package your own program.
+Docker selects a Linux image for your processor. The same image name works on both Intel and Apple Silicon Macs. [Build the image from this checkout](examples/docker/) for TypeScript-style Blasto. The public 0.4.0 image uses the earlier language.
 
 ## One request, several operating systems
 
@@ -115,7 +111,7 @@ Keep a working checkout system. Move one calculation into Blasto, compare the an
 
 ## What can realistically be converted?
 
-Blasto 0.4.0 [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. In the source preview you can [check the fix against PHP in a browser](docs/language/migration.md#check-the-repaired-cart-in-a-browser) and [keep the last working cart open while you edit](docs/language/migration.md#keep-the-cart-open-while-you-edit). An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`json.encode`](docs/language/syntax.md#built-in-functions) for supported values.
+Blasto [imports a small PHP function](docs/language/migration.md) with integer inputs and an integer result. The [comparison](examples/migration/) checks 606 prices. In the source preview you can [check the fix against PHP in a browser](docs/language/migration.md#check-the-repaired-cart-in-a-browser) and [keep the last working cart open while you edit](docs/language/migration.md#keep-the-cart-open-while-you-edit). An entire application also depends on databases, libraries and user sessions. The development build lists functions in a PHP file and explains which ones are blocked. Choosing one calculation brings along the helpers it needs. A familiar operation such as `json_encode` becomes [`JSON.stringify`](docs/language/syntax.md#built-in-functions) for supported values.
 
 ## Can Blasto build a real website?
 
@@ -123,7 +119,7 @@ Our [homepage](website/home.blasto) is the first example. A Blasto function crea
 
 ## Ideas we're borrowing from other languages
 
-We like Rust’s memory checks, Go’s built-in tools and Python’s simple examples. We want Blasto to explain errors in terms of the code you wrote and make it easy to test a change before accepting it.
+We pair TypeScript’s familiar syntax with Rust’s memory checks, Go’s built-in tools and Python’s simple examples. We want Blasto to explain errors in terms of the code you wrote and make it easy to test a change before accepting it.
 
 ## How we'll know whether this helps
 
