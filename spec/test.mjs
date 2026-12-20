@@ -35,7 +35,6 @@ function run(code, ...args) {
 
 test("the full class stays an open question until a person records a new example", () => {
   const room = read("room.json");
-  const actual = read("room-results.json");
   const draft = read("room-proposal.json");
   assert.deepEqual(run(0, "room.json", "--results", "room-results.json"),
     { state: "examples-match", examples: 2 });
@@ -47,16 +46,28 @@ test("the full class stays an open question until a person records a new example
   run(1, "room.json", "--proposal", write({ ...draft, approved: true }));
   run(1, write({ ...room, examples: [...room.examples, draft] }));
 
-  // Simulate a separate human decision in the next revision.
-  const full = { id: "full", rule: "A full class has no seats left.", inputs: { guests: 5 }, expected: 0 };
-  const candidate = write({ ...room, revision: 2, examples: [...room.examples, full] }, "candidate.json");
-  const next = write({ ...actual, revision: 2, results: [...actual.results, { id: "full", actual: 0 }] });
-  const changes = run(3, candidate, "--against", "room.json", "--results", next).changes;
-  assert.ok(changes.includes("Added full (guests=5 → 0)."));
-  assert.deepEqual(run(0, candidate, "--results", next), { state: "examples-match", examples: 3 });
-  run(1, candidate, "--results", "room-results.json");
-  run(1, candidate, "--proposal", "room-proposal.json");
   assert.deepEqual(read("room.json"), room);
+});
+
+test("a matching revision 2 measurement cannot approve the new one-guest rule", () => {
+  const candidate = "room-candidate.json";
+  const against = ["--against", "room.json"];
+  const plan = run(0, candidate, "--plan");
+  assert.equal(plan.revision, 2);
+  const report = write(measure(plan), "candidate-results.json");
+  const args = ["--results", report, ...target];
+  assert.deepEqual(run(0, candidate, ...args), { state: "examples-match", target: "python", examples: 3 });
+  assert.deepEqual(run(3, candidate, ...against, ...args), {
+    state: "review-needed", changes: ["Changed revision from 1 to 2.", "Added one (guests=1 → 4)."],
+  });
+  assert.deepEqual(run(3, candidate, ...against, "--plan"), { state: "review-needed" });
+  run(1, "room.json", ...args);
+  run(1, candidate, "--results", "room-results-v2.json", ...target);
+  run(1, candidate, "--proposal", "room-proposal.json");
+
+  const fresh = { ...read("room-proposal.json"), revision: 2 };
+  assert.equal(run(3, candidate, "--proposal", write(fresh)).scenario, "full");
+  run(1, candidate, "--proposal", write({ ...fresh, scenario: "first", inputs: { guests: 1 } }));
 });
 
 test("reject overbooking, integer overflow and stale class reports", () => {
@@ -208,6 +219,16 @@ test("pin the target and require the complete interface and exact arguments", ()
   run(1, "room.json", ...target);
   run(1, "room.json", "--plan", "--proposal", "room-proposal.json");
   run(1, "room.json", "--plan", "--plan");
+});
+
+test("a missing price cannot stand in for a known zero", () => {
+  const report = measure(run(0, "cart.json", "--plan"));
+  const free = report.results.find(row => row.id === "free");
+  assert.equal(free.actual, 0);
+  for (const actual of [null, undefined]) {
+    free.actual = actual;
+    run(1, "cart.json", "--results", write(report), ...target);
+  }
 });
 
 test("unit changes need review even when the same numbers come back in a different order", () => {

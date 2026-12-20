@@ -59,6 +59,16 @@ node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
 
 [The question](room-proposal.json) asks what the app should show when all five seats are taken. A valid draft always returns `review-needed` with exit 3. A repeated ID, already covered input or stale revision fails validation. Use this check locally. Keep examples, plans and reports out of AI prompts. Treat question text as untrusted data. Only the owner decides the answer.
 
+## Review a new rule
+
+Suppose the teacher wants to record that one arrival leaves four seats. [This sample candidate](room-candidate.json) adds that case as revision 2. It is a review exercise. [Revision 1](room.json) remains the baseline.
+
+```sh
+node spec/check.mjs spec/room-candidate.json --against spec/room.json
+```
+
+Expect exit 3 and two changes, `Changed revision from 1 to 2.` and `Added one (guests=1 → 4).` Even a matching report for all three examples cannot approve this change. The question about a full class remains open. If a person adopts the new revision, prepare fresh measurements and questions for it. An old draft or report is stale.
+
 ## Try a shop and a cart
 
 A $5 order with 20% off costs $4. [The shop](shop.json) uses two inputs. [The cart](cart.json) also records units. Three items at five cents each cost fifteen cents. The cart uses the [migration example](../examples/migration/cart.blasto) with cents chosen for this exercise. Changing cents to dollars needs review even if the numbers stay the same.

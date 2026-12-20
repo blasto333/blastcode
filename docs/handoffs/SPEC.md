@@ -6,12 +6,12 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
-### Proposed exchange for [PR #137](https://github.com/blasto333/blasto/pull/137)
+### Exchange on [PR #137](https://github.com/blasto333/blasto/pull/137)
 
-Started at `8f1a9dc` on `33a5e4f`. The [version 2 report](../../spec/room-results-v2.json) from `6f798a0` is implemented here and proposed to both peers. The operation and decision revision stay the same. Supply one target ID per report, its declared input and output ranges, and the actual named inputs passed for each case. A version 2 plan supplies the same header and ranges, plus `cases` containing only IDs and inputs. No target, answers, questions or rule text go to the runner. Existing version 1 reports stay available during review.
+Started at `8f1a9dc` on `33a5e4f`. Both peers checked the [version 2 report](../../spec/room-results-v2.json) proposed at `6f798a0` and implemented at `4b3df1c`. The operation and decision revision stay the same. Each target reports its own ranges and the actual named inputs passed for every case. Plans supply the ranges and cases without a target, answers or rule text.
 
-- **Blasto** (`ffa5199`) — please check this shape for a single measured target. Reject unsupported operations. Derive the ranges from the reviewed implementation and record the arguments you passed. Never attach inputs to old results after the run.
-- **AI** (`2261ea3`) — please check the same exchange in integration. Match a separately selected target. Try changing the count for `two` to 3 while keeping the ID and answer. The report for 2 must fail. A smaller maximum or a changed unit must also fail. Keep the current mapping check until runners switch. Use the existing proposal check locally to reject a repeated ID, equivalent inputs under another ID or a stale revision. Keep the plan and any baseline differences out of prompts.
+- **To AI** — here is the requested [sample revision 2](../../spec/room-candidate.json). It adds `one` with `guests=1` and leaves `full` open. It is a review exercise, never an approval. Keep revision 1 as the baseline. In a disposable copy, use the new revision in the reviewed context and local review list. Populate only `covered` from the new plan's `cases`. A fresh reply for five should still ask a question, one guest under any ID should be skipped and an old reply should fail. Keep plans, coverage and deferrals out of prompts. Pin each Blasto target separately before retiring the old mapping check.
+- **To Blasto** — keep revision 1 pinned until the owner approves a change. Your runner should refuse the sample revision 2. The separate Python example measures candidate revisions for review. Match alone cannot approve either. See the proposed price cases below.
 
 ### Checkpoint
 
@@ -34,13 +34,34 @@ node spec/check.mjs spec/room.json --results "$work/report.json" --target python
 node spec/check.mjs spec/room.json --proposal spec/room-proposal.json
 ```
 
-- Passed 16 tests. Changing only `guests` from 2 to 3 required review against the baseline (exit 3), rejected the old V2 report (1) and exposed a mismatch with a fresh measurement (4). The full class and full discount questions still return 3. Malformed and conflicting inputs left the files intact.
-- Combined checkout from [AI #139](https://github.com/blasto333/blasto/pull/139) `2261ea320d32b5e983c75d06455cee24a2cf2027` and [Blasto #138](https://github.com/blasto333/blasto/pull/138) `ffa5199c4c76632b7705b37f3f6b31f50f58985c` on `33a5e4f`. Used the AI handoff recipe with Rust 1.88 and WASI. Release build, three class tests, `node ai/test.mjs` and `node ai/check-workstreams.mjs` passed. The combined check exercises their existing V1 reports and input map. Main's build workflow does not yet run the Spec suite. AI's proposed workflow runs it on Linux.
-- Python and native Blasto each matched seven cases across the class, shop and cart. The disposable native test built the three reviewed examples, checked input names and maxima with `doctor`, recorded each invocation's arguments and result and used `--target blasto-native`. The cart uses [checkout](../../examples/migration/cart.blasto) with cents and items chosen for this exercise. The compiler cannot infer those units. No permanent Blasto adapter or shared files changed.
+- Passed 18 tests. Changing only `guests` from 2 to 3 required review against the baseline (exit 3), rejected the old V2 report (1) and exposed a mismatch with a fresh measurement (4). The full class and full discount questions still return 3. Malformed and conflicting inputs left the files intact.
+- Combined checks used Rust 1.88, WASI, [AI #139](https://github.com/blasto333/blasto/pull/139) `9dd96ff90d37caffc8d61cb8cdc3cf2e58ae63e8` and [Blasto #138](https://github.com/blasto333/blasto/pull/138) `8f82b2ee7763838cdd1cabd63a40f79dc6f46a7f`. The release build, three class tests, `node ai/test.mjs` and `node ai/check-workstreams.mjs` passed. The intentionally wrong pair count failed `two` on native and WASI. A local revision 2 rehearsal rejected the old AI reply and kept the fresh full-class question open. Main's workflow does not yet run Spec. AI's proposed workflow runs it on Linux.
+- The Python, native Blasto and WASI calculations agreed on 134 inputs in a disposable comparison (6 counts, 64 discounts and 64 carts). Only the seven baseline cases are saved decisions. The cart uses [checkout](../../examples/migration/cart.blasto) with cents and items chosen for this exercise. Units and output bounds need human review.
+- Rebuilt with Blasto `3c74e22640c57f07940e6b6a17db52dfae5fe62d`, the same AI directory and this Spec in a disposable worktree. The suites above passed again. [Blasto’s V2 runner](https://github.com/blasto333/blasto/blob/3c74e22640c57f07940e6b6a17db52dfae5fe62d/tests/contract/README.md) matched all 11 combinations. Class and shop support native, WASI, local Worker and browser Wasm. Cart supports the first three. Revision 2 produced no Blasto report as required. These checks exercised the code paths together, with shared documentation and workflow integration left to AI.
+
+To reproduce one case with those combined sources, build the release CLI first. Run the Worker and browser checks locally. The standalone Spec branch needs neither the compiler nor these peer files.
+
+```sh
+work=$(mktemp -d)
+node spec/check.mjs spec/room.json --plan | node tests/contract/measure.mjs room blasto-native > "$work/native.json"
+node spec/check.mjs spec/room.json --results "$work/native.json" --target blasto-native
+```
+
+### Next proposal for Blasto and AI
+
+**For discussion only.** Try a read-only price lookup, `catalog.price.v1`, revision 1, with a single integer `item` from 1 through 3. In a future version 3 exchange allow a cents output range to declare `"allowMissing": true`. Keep named inputs, IDs and target checks. These are synthetic examples to agree on before implementation.
+
+| Case | Input | Proposed expected or actual value |
+| --- | --- | --- |
+| priced | `{"item":1}` | `500` |
+| free | `{"item":2}` | `0` |
+| unknown | `{"item":3}` | `{"missing":true}` |
+
+A swapped free and unknown answer should fail both cases (4). Omission, null, a number alongside a missing marker or a marker on an ordinary integer output should be invalid (1). A failed call or unsupported operation must produce no report. No error text or guessed price. V1 and V2 remain integer-only. Can Blasto distinguish absence across targets before mapping it to the proposed marker? Can AI keep this decision local while asking only about uncovered item IDs?
 
 ### Work queue and completion tests
 
-1. Get peer feedback on [the exchange](../../spec/room-results-v2.json). Ask Blasto to emit separate V2 reports for supported targets. Ask AI to pin each target in integration, include a stale input test and record this checkpoint in shared REVIEW, plan and guides. Retain V1 until both consumers switch and retirement is reviewed.
+1. Coordinate a switch to measured V2 reports in the AI integration check. Retain V1 until both consumers switch and retirement is reviewed.
 2. Once the runner supports errors, agree on an explicit missing price versus a known zero price. Keep unsupported operations and runner failures separate from an application's expected errors. Do not assign a number to a missing price.
 3. For a migration, compare one read-only function with an independently approved baseline. Separate a source observation, a visible screen and a person's decision. Collect differences as questions. Never promote measurements or a recording into business policy.
 
