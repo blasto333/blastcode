@@ -161,9 +161,11 @@ def ask(body, port):
                 seconds=round(seconds, 6))
 
 
-def collect(model, port, stamp, out):
+def collect(model, port, stamp, out, ordered=None):
     # A batch includes all tasks in one skill and arm. Request times overlap.
-    batches = groupby(trials(model, list(tasks())), key=lambda t: (t[0]["skill"], t[1]))
+    if ordered is None:
+        ordered = trials(model, list(tasks()))
+    batches = groupby(ordered, key=lambda t: (t[0]["skill"], t[1]))
     with ThreadPoolExecutor(max_workers=WORKERS) as workers:
         for (skill, arm), batch in batches:
             group = list(batch)

@@ -1,0 +1,13 @@
+{
+  "original_manifest_sha256": "30c3cc8db07f47e798ed14b0ef8f0a2aeaf18c222cab08c51a3c8412b4902a36",
+  "tasks_sha256": "3cffd21702e03fd77d510afd52c03b2ae01babb6de68cb6490396c2ee8a7f829",
+  "requests_per_model": 96,
+  "requests_sha256": {
+    "smol0135": "c54887f615f7f86489e4a69765c3aeec6c43db1580e1a20928e554dc1a787cde",
+    "lfm035": "0c098e5459afe36b446f4b8510effb65748efba764026e0da28b7b8d95a9ef18",
+    "qwen05": "12362d7b9fcf68f4b33de926f602b490e7b7e65725ec401be4d94839fd1a4445",
+    "lfm070": "cb0cc77b5b510c98ade12d75d4e41de0fd5cb83d55a65a320451f898a2678bc2",
+    "qwen15": "0bffad63962ee7fe0282a2b952fed61f9b55388df3f731cb751c7ec0a7849b75",
+    "smol036": "7be2eca41b8d1fd1f18c9151071a19947877a441e7a763cb0eb930540a80ead3"
+  }
+}
