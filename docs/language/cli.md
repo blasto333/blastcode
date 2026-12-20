@@ -151,6 +151,8 @@ Use the second command for the [reading guide](https://blasto.dev/llms-read.txt)
 
 Each command prints instructions. It never reads your project, runs code or contacts a model. Add `--json` for the same `blasto.agent.v1` format. Choose one guide at a time. Keep private code and inputs out of prompts sent to external services.
 
+Want to teach a model? [Download practice programs from GitHub](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/training-v2). Start with a short calculation or try a whole cabin booking report. Keep practice separate from the new problems you use to measure progress.
+
 Start with the plain model. In [a small experiment](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/EXPERIMENTS.md#text-adapter), an optional add-on called LoRA helped a model write text programs but made it worse at predicting what code prints. The guides work without any extra training.
 
 [Two small models](https://github.com/blasto333/blasto/blob/main/benchmarks/open-model/SMOL.md) did better with the short guides. Still, try an input that could expose a mistake. We asked for a lowercase file name. One program ran and turned `Soup` into `Soup.txt`. It should have printed `soup.txt`.

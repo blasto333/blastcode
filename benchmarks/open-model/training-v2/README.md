@@ -1,27 +1,43 @@
-# Give small models more kinds of practice
+# Practice reading and writing Blasto
 
-A small model should learn to count bus stops, skip blank names and handle a bus that comes back to the same stop. Changing “Hill” to “Park” adds a new input. Removing repeated stops teaches a new operation. See the [12 mixed programs](mixed/programs.json).
+Start with a [crate label](projects/short.json). Try a [ferry timetable](projects/group_a.json). Then try a [cabin booking report](projects/large_a.json). These are practice programs. To measure what a model can do on its own, [give it different problems](../compact/ACTIONS.md).
 
 ## Use the saved examples
 
-The current export has **516 TypeScript-style Blasto programs** and **1,322 inputs**. It includes 354 reading and 162 writing programs. Eight [generated programs](generated/) added 50 inputs to the initial count below. We ran all 1,322 cases on Linux and WebAssembly. The [benchmark questions](../evaluation/) and [TypeScript comparison](../typescript/) are evaluation data. Keep them out of all training and teacher prompts.
+The archive has **880 TypeScript-style Blasto programs** and **6,413 test inputs**. Use [the compiler from this checkout](../../../README.md#install-from-source) to run these programs. The published 0.4.0 packages use the earlier syntax. Keep the [benchmark questions](../evaluation/) and [TypeScript comparison](../typescript/) out of all training and teacher prompts.
 
-From the repository root with Python 3.12 or newer, choose a new output file.
+The [offline checks](test_separation.py) compare training examples with the [multiline tasks](../lines/) and [project tasks](../project-tasks/). They flag repeated prompts, IDs and code patterns, including renamed variables and changed constants. Review related tasks by hand too.
+
+Run these offline exports from the repository root with Python 3.12 or newer. Choose new filenames each time.
 
 ```sh
 python3 -IB benchmarks/open-model/training-v2/export_pool.py --out pool.jsonl
+python3 -IB benchmarks/open-model/training-v2/practice.py --skill read --out read.jsonl
+python3 -IB benchmarks/open-model/training-v2/practice.py --skill read --all-reading --out read-all.jsonl
+python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --out write.jsonl
+python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --size long --out apps.jsonl
 ```
 
-Each line contains a program's original `file`, its `origin` and one `row` with `id`, `kind`, `task`, `source` and `cases`. For writing, pair the request with the program. For reading, pair the program and one input with the expected output. Each case is a pair of argument strings and the printed answer, without its final newline. Keep the whole file together when comparing training sets. The exporter leaves existing files intact. It never runs code or trains a model.
+- **Archive.** Each line in `pool.jsonl` contains the original `file`, `origin` and a `row` with `id`, `kind`, `task`, `source` and `cases`. A case holds the list of arguments and the expected printed text without the final newline.
+- **Reading.** Each line in `read.jsonl` contains two chat messages. The user provides the code with named inputs. The reading export leaves out standalone test assertions so they cannot give away the answer. The original programs and writing answers keep those tests. The assistant predicts exactly what it prints. Each reading case becomes one example.
+- **Writing.** In `write.jsonl` the user requests a program. The assistant gives the complete code. The test answers stay out of the prompt. One program with 15 test inputs gives one writing example.
+- **Size.** Choose `short` for 1–12 nonblank lines, `medium` for 13–49 or `long` for 50 or more. The default is `all`. Check the number of tokens with the model's tokenizer before training. The exporters preserve complete examples and never run the programs, contact a model or train one.
 
-| Available at the first export | Programs | Test inputs |
+### Snapshot after the first expansion
+
+| Source | Programs | Test inputs |
 | --- | ---: | ---: |
-| Four separate [previous experiments](../EXPERIMENTS.md) | 400 | 937 |
+| Four [earlier experiments](../EXPERIMENTS.md) | 400 | 937 |
 | [Helper writing](helpers/REVIEW.md) and [loop reading](loops/REVIEW.md) | 96 | 288 |
 | [Mixed writing](mixed/programs.json) | 12 | 47 |
-| Total | 508 | 1,272 |
+| [First hosted batch](generated/) | 8 | 50 |
+| [Small programs and apps](projects/) | 44 | 291 |
+| [Two-step calculations](composed.json) | 320 | 4,800 |
+| **Total** | **880** | **6,413** |
 
-The first export included 354 reading programs and 154 writing programs. The [192-program set](../FOCUS.md) was one of the four experiments. Its 48 patterns each had four variations. We have not trained one model on the full pool. The original `train.py` still uses its pinned files. This export is for a future training run after checking lengths, coverage, data rights and the evaluation split.
+The 354 reading programs give 834 reading examples. The other 526 programs teach writing. Four are 93–96 nonblank lines. Use `read-all.jsonl` to turn every verified input into a reading exercise, including the writing programs. It contains 6,413 predictions, with 39 from the four longest apps. This includes the 834 original reading pairs. Pick one reading file to avoid duplicates. Sample across families so the 4,800 calculation pairs do not dominate. We still need more long programs and multi-file apps. [Two public exercises](external/) are separate from this pool.
+
+A new practice set does not change an existing model. The [192-program trial](../FOCUS.md) used 48 patterns with four variations each. The original `train.py` still uses its pinned inputs. The full pool has not been used to train an adapter. Before doing so, check the rights for the intended model, group related exercises together and balance skills. Start with the untuned model and keep the same independent exam after training.
 
 ### Check the pilot adapter inputs
 
@@ -31,27 +47,45 @@ With the local Qwen2.5-Coder 1.5B chat tokenizer, the 576 complete reading pairs
 
 ## Generate a new batch
 
-Once the [workflow](../../../.github/workflows/training.yml) is on `main`, the owner can request one hosted call. Choose a model that supports structured JSON. Confirm that its provider terms permit your intended training and publication. Keep all keys in the [blasto-models environment](../../../docs/GITHUB_ACTIONS.md#set-up-claude-openai-or-gemini-manually). The existing repair credentials can be reused.
+### Without a model
 
-1. Go to **Actions → Generate Blasto training programs → Run workflow** on `main`. Pick OpenAI, Anthropic or Gemini and a maximum of 1, 4 or 8 lessons. Start with one. Check the box to allow the cost. Approve the protected environment after checking the commit.
-2. The large model sees a short guide plus each lesson's name, task and first line. Tests and expected answers stay out of the request. It has one request with up to 4,096 output tokens and a 60-second timeout. Input tokens may also cost money. A full rerun cannot make a second paid request. Start a fresh run to ask again.
-3. A separate job has no model key. It screens the source, supplies a fixed `main` and adds tests from [lessons.json](lessons.json). Only a numeric helper with the requested signature is allowed. The Linux SDK runs the tests on native code and WASI in separate offline Docker containers. If Docker cannot enforce isolation, verification stops. Nothing falls back to running a proposal directly on the runner.
-4. The last job has no provider key and executes no candidate. It reconstructs each data row, checks for duplicates and writes new `generated/train_*.json` files on a fresh branch. It opens a draft PR. Review the actual code and cases for hardcoded answers, unintended behavior and overlap. Confirm code review and CI before merging. A later export includes the accepted files.
+[Twenty starting calculations](amounts.py) including [eight activities](activities.py) combine with [16 follow-up steps](adjustments.py) to make 320 practice programs. Each has 15 cases built from separate Python calculations. These share parts. They do not represent 320 unrelated problems.
 
-The draft uses GitHub's built-in token. Under **Settings → Actions → General → Workflow permissions**, the repository must allow GitHub Actions to create pull requests. If creation is blocked, check the logged comparison link and commit before opening one manually. No token with broader access is needed.
+```sh
+python3 -IB benchmarks/open-model/training-v2/compose.py > practice-copy.json
+cmp practice-copy.json benchmarks/open-model/training-v2/composed.json
+```
 
-Eight initial lessons cover different calculations and branches. Each has independently checked examples. The workflow takes the first unsaved lessons in order. Finish or close a draft before requesting another batch. A malformed batch can stop the request. Individual helpers that fail the second job's duplicate, structure or behavior checks are dropped. If none survive, no draft opens. Extend the lesson file and the independent calculations in `test_separation.py` through review to teach another skill.
+To add a skill, add a new calculation, matching Blasto source and independent checks. Review the new programs and compare outputs in isolation on native Linux and WASI before adding them to the archive.
+
+### With GPT, Claude or Gemini
+
+1. On `main` open **Actions → [Generate Blasto training programs](https://github.com/blasto333/blasto/actions/workflows/training.yml) → Run workflow**. Only the owner can request a batch. Choose a provider and 1, 4 or 8 programs. Leave **Allow one paid call** off for a preview. The summary shows the number left and maximum request count.
+2. Pick a model supporting structured JSON. Leave `model_id` blank for your [environment default](../../../docs/GITHUB_ACTIONS.md#set-up-claude-openai-or-gemini-manually) or supply a model ID for this run. Check the provider's terms on training and publication. To spend money, start with one, check the cost box and approve the protected environment if prompted.
+3. The teacher gets a guide and up to eight numeric exercises. It sees names, tasks and function headers. Tests and answers stay private to the verifier. A confirmed run allows one request with up to 4,096 output tokens and a 60-second timeout. Input tokens may also cost money. There are no automatic retries. A rerun cannot make another call.
+4. A separate job without a model key checks the structure, supplies `main` and tests the proposed helpers on native Linux and WASI in isolated Docker containers. The job stops if isolation fails. Failed or duplicate helpers are dropped. If none pass, no PR opens.
+5. A writer without model credentials reconstructs the accepted rows and opens a draft with new `generated/train_*.json` files. It never executes the proposed code. Review for hardcoded answers and repeated ideas. Finish or close the draft before starting another batch. Only files already on `main` are skipped. The owner must permit Actions to create PRs in **Settings → Actions → General → Workflow permissions**.
+
+The first eight [lessons](lessons.json) are saved. There are 320 further prompts using [different follow-up steps](teacher_steps.py). `start` is a zero-based position in the full list of 328. Leave it at 0 or choose a later starting point to skip a difficult group. The search wraps around. If all lessons are saved, the action makes no request. Add new rules through review.
 
 ## Check variety before training
 
 ```sh
-python3 -IB benchmarks/open-model/training-v2/diversity.py --candidates benchmarks/open-model/training-v2/mixed/programs.json
+python3 -IB benchmarks/open-model/training-v2/curriculum.py --count 8
 python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
 node benchmarks/open-model/training-v2/test-teacher.mjs
 ```
 
-The first command compares a candidate file to the 496 historical programs. It flags repeated text and similar structures after hiding names, comments and literal values. It keeps operators, types and repeated uses of variables. The historical programs have 289 different token patterns. The 12 mixed programs added 12. The live verifier also checks mixed and previously generated files.
+The [duplicate screen](diversity.py) ignores names, literal values and comments but keeps types, operators and repeated uses of variables. It found 673 code patterns in this snapshot. Different programs can look alike, and similar solutions can look different. Keep whole problem families, including translations, out of the exam. Check the [benchmark settings](../compact/ACTIONS.md) for the actual number of questions per model. CI checks the tooling offline without model requests or running generated answers.
 
-This is an estimate. Different programs can look alike, and similar solutions can look different. The offline tests check for exact source reuse against the existing reading and writing references that include code. A separate author should hold back whole problem families, including paraphrases, before training. Never include benchmark answers in lessons. Compare the plain and trained small models on the same unseen tasks. Measure reading, writing and repair separately.
+## Download practice examples from GitHub
 
-The new mixed cases passed on native Linux and WASI. To recheck those reviewed programs locally in a disposable environment, build a current CLI and run `python3 -IB benchmarks/open-model/training-v2/mixed/verify.py --blasto target/release/blasto`. Never use this local command on an unreviewed batch. Ordinary CI tests the adapters, filters, archive and writer offline. It sends no requests and executes no model replies.
+1. The repository owner can open **Actions → [Export Blasto practice examples](https://github.com/blasto333/blasto/actions/workflows/practice.yml) → Run workflow** on `main`. Choose `all`, `short`, `medium` or `long` for the chat files. Start a fresh run for each export.
+2. Check the counts in the run summary. The workflow reproduces `composed.json` and tests both exporters offline. It needs no model keys and never runs the Blasto programs, calls a model or trains one.
+3. Under **Artifacts**, download `blasto-practice-<size>` within 14 days and unzip it. Every download includes the full `pool.jsonl` archive. The size choice filters `read.jsonl`, `read-all.jsonl` and `write.jsonl`. Choose `long` for four writing examples and 39 predictions in `read-all.jsonl`. The original reading-only file is empty for that size.
+
+From the extracted folder, check all four files against the included manifest.
+
+```sh
+sha256sum --check SHA256SUMS
+```

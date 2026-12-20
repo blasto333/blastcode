@@ -355,6 +355,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 **Working with a small model?** Use `target/release/blasto doc --agent=examples` for [four examples](src/agent/cards.txt) or `target/release/blasto doc --agent` for the [short guide](src/agent/short.txt). Use `doc --builtins --json` for exact calls. The [reading guide](src/agent/reading.txt) shows how to follow a program by hand. These guides work offline.
 
+[Practice reading and writing Blasto](benchmarks/open-model/training-v2/), from a crate label to a cabin booking report. Keep new questions aside to see what a model learned.
+
 [Compare six local models with TypeScript](benchmarks/open-model/typescript/) or [run a benchmark in GitHub Actions](benchmarks/open-model/compact/ACTIONS.md). We count a program that compiles separately from one that gives the right answers. We only check TypeScript statically. Hosted requests require the owner’s approval and can cost money.
 
 [Try a project with 12 files](benchmarks/open-model/project-tasks/). Can an assistant find the file that handles a train transfer, predict what it prints and correct the walking time? Compare its work with and without a project map.

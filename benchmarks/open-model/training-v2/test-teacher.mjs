@@ -21,18 +21,24 @@ const gemini = text => ({ candidates: [{ finishReason: 'STOP', content: {
   role: 'model', parts: [{ text: 'PRIVATE', thought: true }, { text, thoughtSignature: 'PRIVATE' }]
 } }] })
 
-async function exercise({ config, rows = lessons, files = [], response = openai(raw), failure, expected }) {
+async function exercise({ config, rows = lessons, files = [], response = openai(raw), failure, expected, exhausted }) {
   const env = {
     PROVIDER: 'openai', MODEL: 'teacher-1.2', TEACHER_KEY: key, COUNT: '1',
     GITHUB_OUTPUT: 'mock-output', UNUSED: 'PRIVATE-value', ...config
   }
-  const calls = [], writes = []
+  const calls = [], writes = [], reads = [], lists = []
   const attempt = run(env, {
-    async read(url) {
+    async read(url, encoding) {
+      reads.push([url, encoding])
+      if (env.LESSON_PLAN !== undefined) {
+        if (rows instanceof Error) throw rows
+        return typeof rows === 'string' ? rows : JSON.stringify(rows)
+      }
       assert.equal(url.href, new URL('./lessons.json', import.meta.url).href)
       return JSON.stringify(rows)
     },
     async list(url) {
+      lists.push(url)
       assert.equal(url.href, new URL('./generated/', import.meta.url).href)
       if (files instanceof Error) throw files
       return files
@@ -54,6 +60,17 @@ async function exercise({ config, rows = lessons, files = [], response = openai(
       return true
     })
   } else await attempt
+  if (env.LESSON_PLAN !== undefined) {
+    assert.deepEqual(lists, [])
+    if (env.LESSON_PLAN === planFile && ['1', '4', '8'].includes(env.COUNT)) {
+      assert.deepEqual(reads, [[planFile, 'utf8']])
+    } else assert.deepEqual(reads, [])
+  }
+  if (exhausted) {
+    assert.deepEqual(calls, [])
+    assert.deepEqual(writes, [])
+    return
+  }
   assert.equal(calls.length, failure === 'before' ? 0 : 1)
   if (failure && failure !== 'write') assert.deepEqual(writes, [])
   if (failure === 'before') return
@@ -104,14 +121,14 @@ for (const [provider, reply, count, endpoint, auth, credential] of [
 test('missing directory, partially filled and exhausted lesson sets', async () => {
   await exercise({ files: Object.assign(Error(), { code: 'ENOENT' }), expected: [programs[0]] })
   await exercise({ config: { COUNT: '8' }, rows: lessons.slice(0, 2), files: ['train_1.json'], expected: [programs[0]] })
-  await exercise({ files: lessons.map(item => item.id + '.json'), failure: 'before' })
+  await exercise({ files: lessons.map(item => item.id + '.json'), exhausted: true })
   await exercise({ files: Error('PRIVATE'), failure: 'before' })
 })
 
 test('invalid configuration, malformed lessons or oversized prompt fail before contact', async () => {
   for (const config of [
     { PROVIDER: 'local' }, { MODEL: '' }, { MODEL: '../x' }, { MODEL: 'a?key=b' }, { MODEL: 'x'.repeat(129) },
-    { COUNT: '2' }, { COUNT: '08' }, { COUNT: '9' }, { TEACHER_KEY: '' }, { TEACHER_KEY: 'bad\nkey' },
+    { COUNT: '16' }, { COUNT: '32' }, { COUNT: '2' }, { COUNT: '08' }, { COUNT: '9' }, { TEACHER_KEY: '' }, { TEACHER_KEY: 'bad\nkey' },
     { GITHUB_OUTPUT: '' }, { MODEL: key }
   ]) await exercise({ config, failure: 'before' })
   const bad = [
@@ -171,4 +188,35 @@ test('reject invalid batches, extra fields, repeated keys and reflected credenti
   ]) await exercise({ response: openai(text), failure: 'after' })
   const repeated = [...programs.slice(0, 3), programs[1]]
   await exercise({ config: { COUNT: '4' }, response: openai(JSON.stringify({ programs: repeated })), failure: 'after' })
+})
+
+const planFile = '/runner/temp/selected-lessons.json'
+const plan = lessons.slice(1).map(({ id, task, header }) => ({ id, task, header })).reverse()
+const planned = { COUNT: '8', LESSON_PLAN: planFile }
+
+test('honor a supplied plan in order, with at most one call and no automatic retries', async () => {
+  const expected = programs.slice(1).reverse()
+  const { body } = await exercise({
+    config: planned, rows: plan, response: openai(JSON.stringify({ programs: expected })), expected
+  })
+  assert.deepEqual(JSON.parse(body.input), plan)
+  assert.equal(body.max_output_tokens, 4096)
+  await exercise({ config: planned, rows: [], exhausted: true })
+  for (const response of [
+    Error('PRIVATE'), openai(JSON.stringify({ programs: expected.slice(1) })),
+    openai(JSON.stringify({ programs: expected.slice().reverse() }))
+  ]) await exercise({ config: planned, rows: plan, response, failure: 'after' })
+})
+
+test('fail closed on missing, unsafe or over-budget plans before sending any request', async () => {
+  for (const change of [
+    { LESSON_PLAN: '' }, { LESSON_PLAN: 'relative.json' }, { LESSON_PLAN: 'https://example.invalid/' },
+    { COUNT: '16' }, { COUNT: '32' }, { COUNT: '4' }
+  ]) await exercise({ config: { ...planned, ...change }, rows: plan, failure: 'before' })
+  for (const rows of [
+    Error('PRIVATE missing'), [...plan, plan[0]], [plan[0], plan[0]],
+    JSON.stringify(plan).replace('"id"', '"id":"wrong","\\u0069d"'),
+    ...[{ task: key }, { task: 'x'.repeat(65536) }, { header: 'function main(): void {' },
+      { cases: ['PRIVATE'] }].map(change => [...plan.slice(0, 7), { ...plan[7], ...change }])
+  ]) await exercise({ config: planned, rows, failure: 'before' })
 })

@@ -40,6 +40,15 @@ class Export(unittest.TestCase):
         records = [json.loads(line) for line in data.split(b"\n")[:-1]]
         counts = Counter(r["origin"] for r in records)
         self.assertEqual((counts["pilot"], counts["extra_v2"], counts["mixed"]), (400, 96, 12))
+        self.assertEqual(counts["projects"], 44)
+        self.assertEqual(counts["composed"], 320)
+        for origin, total in (("projects", 291), ("composed", 4800)):
+            additions = [r["row"] for r in records if r["origin"] == origin]
+            self.assertEqual(sum(len(r["cases"]) for r in additions), total)
+            for row in additions:
+                self.assertEqual(row["kind"], "write")
+                self.assertRegex(row["source"], r"(?m)^function main\([^()]*\): void \{")
+                self.assertNotRegex(row["source"], r"\bfn |!pure|\blet mut |\bprint\(")
         self.assertEqual(len({r["row"]["id"] for r in records}), len(records))
         self.assertEqual(len({r["row"]["source"].strip() for r in records}), len(records))
         expected = []
@@ -63,7 +72,7 @@ class Export(unittest.TestCase):
         (self.generated / "a.json").write_text(json.dumps([example("a")]))
         pool.export(self.out, self.root)
         lines = [json.loads(line) for line in self.out.read_bytes().splitlines()]
-        self.assertEqual(len(lines), 12)
+        self.assertEqual(len(lines), 18)
         self.assertEqual(lines[-2]["row"], dict(example("a"), kind="read"))
         self.assertEqual(lines[-1], dict(file="training-v2/generated/z.json", origin="generated",
                                         row=dict(row, kind="write")))

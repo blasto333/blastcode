@@ -1,0 +1,199 @@
+[
+  {
+    "id": "train_large_b_tailor",
+    "kind": "write",
+    "task": "Print a tailor's work order. Read customer (string), repairs (string, up to 10 comma-separated entries), start (u32 minutes after 09:00, 0 to 479) and deposit (u32 dollars, 0 to 200), in order. Use one line per item. First print \"Order NAME\" with the trimmed customer name, using \"Walk-in\" if blank. Trim each repair and lowercase ASCII letters. A hem takes 20 minutes and costs $12, a zip takes 35 minutes and costs $18, and a patch takes 10 minutes and costs $6. Print \"repair $N\" for each recognized entry in order, using its lowercase name. Count repeats separately. Skip blanks. Print \"Unknown N\" for the number of other entries. If there are no recognized repairs, print \"No repairs\". Otherwise print \"Work N min\" for total minutes, then \"Ready today HH:MM\" or \"Ready tomorrow HH:MM\" in two-digit 24-hour time. Work starts at the given time and continues until finished. Finishing exactly at 17:00 counts as today. Resume any remaining work at 09:00 tomorrow. Always print \"Total $N\" before the deposit, then \"Due $N\" for the unpaid amount, \"Refund $N\" for an overpayment, or \"Paid\" for an exact payment.",
+    "source": "interface Repair {\n    name: string;\n    minutes: u32;\n    price: u32;\n}\n\ninterface Order {\n    minutes: u32;\n    total: u32;\n}\n\ninterface Pickup {\n    tomorrow: boolean;\n    hour: u32;\n    minute: u32;\n}\n\nfunction customer_name(customer: string): string {\n    const name = customer.trim();\n    return name === \"\" ? \"Walk-in\" : name;\n}\n\nfunction service(name: string): Repair {\n    let minutes: u32 = 0;\n    let price: u32 = 0;\n    if (name === \"hem\") {\n        minutes = 20;\n        price = 12;\n    } else if (name === \"zip\") {\n        minutes = 35;\n        price = 18;\n    } else if (name === \"patch\") {\n        minutes = 10;\n        price = 6;\n    }\n    return { name: name, minutes: minutes, price: price };\n}\n\nfunction summarize(jobs: Repair[]): Order {\n    let minutes: u32 = 0;\n    let total: u32 = 0;\n    for (const job of jobs) {\n        minutes = minutes + job.minutes;\n        total = total + job.price;\n    }\n    return { minutes: minutes, total: total };\n}\n\nfunction pickup(start: u32, order: Order): Pickup {\n    const finish = start + order.minutes;\n    const tomorrow = finish > 480;\n    const elapsed = (tomorrow ? finish - 480 : finish);\n    const hour = 9 + elapsed / 60;\n    const minute = elapsed % 60;\n    return { tomorrow: tomorrow, hour: hour, minute: minute };\n}\n\nfunction padding(value: u32): string {\n    return value < 10 ? \"0\" : \"\";\n}\n\nfunction main(customer: string, repairs: string, start: u32, deposit: u32): void {\n    let entries: string[] = repairs.split(\",\");\n    let jobs: Repair[] = [];\n    let unknown: u32 = 0;\n    for (const entry of entries) {\n        const name = entry.trim().toLowerCase();\n        if (name === \"\") {\n            continue;\n        }\n        const job = service(name);\n        if (job.minutes === 0) {\n            unknown = unknown + 1;\n        } else {\n            jobs.push(job);\n        }\n    }\n\n    console.log(\"Order \", customer_name(customer));\n    for (const job of jobs) {\n        console.log(job.name, \" $\", job.price);\n    }\n    console.log(\"Unknown \", unknown);\n\n    const order = summarize(jobs);\n    if (order.minutes === 0) {\n        console.log(\"No repairs\");\n    } else {\n        const ready = pickup(start, order);\n        const day = (ready.tomorrow ? \"tomorrow\" : \"today\");\n        const hour_pad = padding(ready.hour);\n        const minute_pad = padding(ready.minute);\n        console.log(\"Work \", order.minutes, \" min\");\n        console.log(\"Ready \", day, \" \", hour_pad, ready.hour, \":\", minute_pad, ready.minute);\n    }\n\n    console.log(\"Total $\", order.total);\n    if (deposit < order.total) {\n        console.log(\"Due $\", order.total - deposit);\n    } else if (deposit > order.total) {\n        console.log(\"Refund $\", deposit - order.total);\n    } else {\n        console.log(\"Paid\");\n    }\n}\n",
+    "cases": [
+      [
+        [
+          "  ",
+          " , ",
+          "0",
+          "0"
+        ],
+        "Order Walk-in\nUnknown 0\nNo repairs\nTotal $0\nPaid"
+      ],
+      [
+        [
+          " Uma ",
+          "shoe,, Dye",
+          "75",
+          "20"
+        ],
+        "Order Uma\nUnknown 2\nNo repairs\nTotal $0\nRefund $20"
+      ],
+      [
+        [
+          " Dan ",
+          " HeM ",
+          "0",
+          "0"
+        ],
+        "Order Dan\nhem $12\nUnknown 0\nWork 20 min\nReady today 09:20\nTotal $12\nDue $12"
+      ],
+      [
+        [
+          "Inez",
+          "zip,patch",
+          "435",
+          "24"
+        ],
+        "Order Inez\nzip $18\npatch $6\nUnknown 0\nWork 45 min\nReady today 17:00\nTotal $24\nPaid"
+      ],
+      [
+        [
+          "Pip",
+          "patch",
+          "475",
+          "8"
+        ],
+        "Order Pip\npatch $6\nUnknown 0\nWork 10 min\nReady tomorrow 09:05\nTotal $6\nRefund $2"
+      ],
+      [
+        [
+          "River Song",
+          "ZIP, ,hem,zip,bow , patch",
+          "60",
+          "10"
+        ],
+        "Order River Song\nzip $18\nhem $12\nzip $18\npatch $6\nUnknown 1\nWork 100 min\nReady today 11:40\nTotal $54\nDue $44"
+      ],
+      [
+        [
+          "Sol",
+          "patch, patch, hem",
+          "20",
+          "19"
+        ],
+        "Order Sol\npatch $6\npatch $6\nhem $12\nUnknown 0\nWork 40 min\nReady today 10:00\nTotal $24\nDue $5"
+      ],
+      [
+        [
+          "Éva",
+          " ZIP ,bad, zipper",
+          "446",
+          "25"
+        ],
+        "Order Éva\nzip $18\nUnknown 2\nWork 35 min\nReady tomorrow 09:01\nTotal $18\nRefund $7"
+      ],
+      [
+        [
+          "Mo",
+          "zip,zip,zip,zip,zip,zip,zip,zip,zip,zip",
+          "479",
+          "200"
+        ],
+        "Order Mo\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nzip $18\nUnknown 0\nWork 350 min\nReady tomorrow 14:49\nTotal $180\nRefund $20"
+      ]
+    ]
+  },
+  {
+    "id": "train_large_b_harvest",
+    "kind": "write",
+    "task": "Make a community garden harvest report. Read plot (string, nonblank), carrots, tomatoes, beans and families (four u32 counts from 0 to 100) in that order. Use separate lines and the lowercase crop names in input order throughout. Print \"Garden NAME\" with the plot trimmed and ASCII letters in uppercase. Pack as many complete baskets as possible, at most one per family. Each takes 2 carrots, 3 tomatoes and 5 beans. Print \"Baskets N\" for the number packed and \"Waiting N\" for families without a basket. If everyone was served, print \"All served\". Otherwise, for each crop in short supply print \"Need CROP N\" with the extra pieces needed to serve all families, based on the original harvest. Do not add those pieces. Use all actual leftovers after packing baskets for donations. Make as many full pantry packs as possible for each crop separately. A pack holds 4 carrots, 5 tomatoes or 6 beans. Loose pieces go to the kitchen. For each crop, even with no leftovers, print \"CROP P packs L loose\". Keep the word \"packs\" even for one. Print the totals \"Pantry P packs\" and \"Kitchen L loose\". Finish with \"Most CROP\" for the crop with the most leftover pieces, counting packed and loose pieces together. Keep the first crop on a tie. If no pieces remained after making baskets, finish with \"No leftovers\" instead.",
+    "source": "interface Crop {\n    name: string;\n    picked: u32;\n    per_basket: u32;\n    per_pack: u32;\n}\n\ninterface Donation {\n    name: string;\n    items: u32;\n    packs: u32;\n    loose: u32;\n}\n\ninterface Report {\n    packs: u32;\n    loose: u32;\n    most: string;\n}\n\nfunction heading(plot: string): string {\n    const name = plot.trim().toUpperCase();\n    return [\"Garden \", name].join(\"\");\n}\n\nfunction basket_count(crops: Crop[], families: u32): u32 {\n    let count = families;\n    for (const crop of crops) {\n        const possible = crop.picked / crop.per_basket;\n        if (possible < count) {\n            count = possible;\n        }\n    }\n    return count;\n}\n\nfunction shortage(crop: Crop, families: u32): u32 {\n    const target = families * crop.per_basket;\n    return target > crop.picked ? target - crop.picked : 0;\n}\n\nfunction donate(crop: Crop, baskets: u32): Donation {\n    const used = baskets * crop.per_basket;\n    const left = crop.picked - used;\n    return {\n        name: crop.name,\n        items: left,\n        packs: left / crop.per_pack,\n        loose: left % crop.per_pack\n    };\n}\n\nfunction summarize(gifts: Donation[]): Report {\n    let packs: u32 = 0;\n    let loose: u32 = 0;\n    let largest: u32 = 0;\n    let most = \"\";\n    for (const gift of gifts) {\n        packs = packs + gift.packs;\n        loose = loose + gift.loose;\n        if (gift.items > largest) {\n            largest = gift.items;\n            most = gift.name;\n        }\n    }\n    return { packs: packs, loose: loose, most: most };\n}\n\nfunction main(plot: string, carrots: u32, tomatoes: u32, beans: u32, families: u32): void {\n    const roots: Crop = { name: \"carrots\", picked: carrots, per_basket: 2, per_pack: 4 };\n    const fruit: Crop = { name: \"tomatoes\", picked: tomatoes, per_basket: 3, per_pack: 5 };\n    const pods: Crop = { name: \"beans\", picked: beans, per_basket: 5, per_pack: 6 };\n    const crops = [roots, fruit, pods];\n    const baskets = basket_count(crops, families);\n    const waiting = families - baskets;\n\n    console.log(heading(plot));\n    console.log(\"Baskets \", baskets);\n    console.log(\"Waiting \", waiting);\n    if (waiting === 0) {\n        console.log(\"All served\");\n    } else {\n        for (const crop of crops) {\n            const need = shortage(crop, families);\n            if (need > 0) {\n                console.log(\"Need \", crop.name, \" \", need);\n            }\n        }\n    }\n\n    let gifts: Donation[] = [];\n    for (const crop of crops) {\n        const gift = donate(crop, baskets);\n        gifts.push(gift);\n        console.log(gift.name, \" \", gift.packs, \" packs \", gift.loose, \" loose\");\n    }\n    const report = summarize(gifts);\n    console.log(\"Pantry \", report.packs, \" packs\");\n    console.log(\"Kitchen \", report.loose, \" loose\");\n    if (report.most === \"\") {\n        console.log(\"No leftovers\");\n    } else {\n        console.log(\"Most \", report.most);\n    }\n}\n",
+    "cases": [
+      [
+        [
+          " creek ",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "Garden CREEK\nBaskets 0\nWaiting 0\nAll served\ncarrots 0 packs 0 loose\ntomatoes 0 packs 0 loose\nbeans 0 packs 0 loose\nPantry 0 packs\nKitchen 0 loose\nNo leftovers"
+      ],
+      [
+        [
+          "Pine",
+          "0",
+          "0",
+          "0",
+          "3"
+        ],
+        "Garden PINE\nBaskets 0\nWaiting 3\nNeed carrots 6\nNeed tomatoes 9\nNeed beans 15\ncarrots 0 packs 0 loose\ntomatoes 0 packs 0 loose\nbeans 0 packs 0 loose\nPantry 0 packs\nKitchen 0 loose\nNo leftovers"
+      ],
+      [
+        [
+          "Elm",
+          "4",
+          "6",
+          "10",
+          "2"
+        ],
+        "Garden ELM\nBaskets 2\nWaiting 0\nAll served\ncarrots 0 packs 0 loose\ntomatoes 0 packs 0 loose\nbeans 0 packs 0 loose\nPantry 0 packs\nKitchen 0 loose\nNo leftovers"
+      ],
+      [
+        [
+          "Fox",
+          "11",
+          "9",
+          "15",
+          "3"
+        ],
+        "Garden FOX\nBaskets 3\nWaiting 0\nAll served\ncarrots 1 packs 1 loose\ntomatoes 0 packs 0 loose\nbeans 0 packs 0 loose\nPantry 1 packs\nKitchen 1 loose\nMost carrots"
+      ],
+      [
+        [
+          "Mint",
+          "3",
+          "10",
+          "8",
+          "4"
+        ],
+        "Garden MINT\nBaskets 1\nWaiting 3\nNeed carrots 5\nNeed tomatoes 2\nNeed beans 12\ncarrots 0 packs 1 loose\ntomatoes 1 packs 2 loose\nbeans 0 packs 3 loose\nPantry 1 packs\nKitchen 6 loose\nMost tomatoes"
+      ],
+      [
+        [
+          "Oak",
+          "10",
+          "8",
+          "24",
+          "4"
+        ],
+        "Garden OAK\nBaskets 2\nWaiting 2\nNeed tomatoes 4\ncarrots 1 packs 2 loose\ntomatoes 0 packs 2 loose\nbeans 2 packs 2 loose\nPantry 3 packs\nKitchen 6 loose\nMost beans"
+      ],
+      [
+        [
+          "north hill",
+          "10",
+          "12",
+          "16",
+          "2"
+        ],
+        "Garden NORTH HILL\nBaskets 2\nWaiting 0\nAll served\ncarrots 1 packs 2 loose\ntomatoes 1 packs 1 loose\nbeans 1 packs 0 loose\nPantry 3 packs\nKitchen 3 loose\nMost carrots"
+      ],
+      [
+        [
+          "Row 7",
+          "4",
+          "5",
+          "6",
+          "0"
+        ],
+        "Garden ROW 7\nBaskets 0\nWaiting 0\nAll served\ncarrots 1 packs 0 loose\ntomatoes 1 packs 0 loose\nbeans 1 packs 0 loose\nPantry 3 packs\nKitchen 0 loose\nMost beans"
+      ],
+      [
+        [
+          "Ash",
+          "2",
+          "13",
+          "15",
+          "5"
+        ],
+        "Garden ASH\nBaskets 1\nWaiting 4\nNeed carrots 8\nNeed tomatoes 2\nNeed beans 10\ncarrots 0 packs 0 loose\ntomatoes 2 packs 0 loose\nbeans 1 packs 4 loose\nPantry 3 packs\nKitchen 4 loose\nMost tomatoes"
+      ],
+      [
+        [
+          "Hill",
+          "100",
+          "100",
+          "100",
+          "100"
+        ],
+        "Garden HILL\nBaskets 20\nWaiting 80\nNeed carrots 100\nNeed tomatoes 200\nNeed beans 400\ncarrots 15 packs 0 loose\ntomatoes 8 packs 0 loose\nbeans 0 packs 0 loose\nPantry 23 packs\nKitchen 0 loose\nMost carrots"
+      ]
+    ]
+  }
+]

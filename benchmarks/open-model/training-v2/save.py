@@ -108,7 +108,7 @@ def main():
     tree = sha(tree)
     entries = changes(os.environ.get("VERIFIED", ""))
     branch = f"blasto-training/{run}-{attempt}"
-    title = "Add verified Blasto training examples"
+    title = f"Add {len(entries)} verified Blasto training program{'s' if len(entries) != 1 else ''}"
     body = (f"[Training run]({URL}/actions/runs/{run}/attempts/{attempt}) checked "
             f"{len(entries)} programs against {base}. Each new file contains one writing example.\n\n"
             "Review each program, its task and expected answers before accepting it. "
