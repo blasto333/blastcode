@@ -113,6 +113,27 @@ try {
     }
   }
 
+  const catalog = sample("catalog-context.json");
+  const items = sample("catalog-review.json");
+  const lookup = sample("catalog-reply.json");
+  const promptForLookup = run([file("catalog-context.json")]);
+  assert.deepEqual(JSON.parse(promptForLookup.trim().split("\n").at(-1)), catalog);
+  assert.doesNotMatch(promptForLookup, /item-3|500|expected|examples|"missing"|deferred|covered/);
+  for (const invalid of [
+    { version: 1 }, { purpose: canary }, { output: { ...catalog.output, allowMissing: false } },
+    { inputs: { item: { ...catalog.inputs.item, unit: "cents" } } },
+  ]) check({ ...catalog, ...invalid }, lookup, 1);
+  for (const inputs of [{ item: 0 }, { item: 4 }, { item: 3, missing: true }]) {
+    check(catalog, { ...lookup, inputs }, 1);
+  }
+  assert.deepEqual(review(catalog, items, [lookup]), []);
+  const partial = { ...items, covered: items.covered.slice(0, 2) };
+  assert.deepEqual(review(catalog, partial, [lookup]), [
+    { ...lookup, question: "What should the catalog show for item 3?" },
+  ]);
+  assert.deepEqual(review(catalog, { ...partial, deferred: [lookup.inputs] }, [lookup]), []);
+  review(catalog, partial, [{ ...lookup, version: 1 }], 1);
+
   // Valid suggestions can still be unhelpful. Prefer a full class over an
   // empty one, skip ordinary counts and ignore duplicates under other names.
   review({ ...room, purpose: canary }, attendance, [full], 1);
@@ -142,6 +163,16 @@ try {
   assert.deepEqual(review(context, later, [free, reply]), []);
   assert.deepEqual(review(context, { ...orders, covered: [{ id: "comped", inputs: free.inputs }] }, [reply]), []);
   assert.deepEqual(review(context, orders, [{ ...free, inputs: { cents: 0, pct: 100 } }]), []);
+  const rounding = sample("rounding-reply.json");
+  const questionAboutRounding = review(context, orders, [regular, rounding]);
+  assert.deepEqual(questionAboutRounding, [{
+    ...rounding, question: "How should the shop round half a cent when a 101-cent order is 50% off?",
+  }]);
+  assert.deepEqual(review(context, orders, [rounding, reply])[0].inputs, reply.inputs);
+  assert.deepEqual(review(context, { ...orders, deferred: [rounding.inputs] }, [rounding]), []);
+  for (const [cents, pct, count] of [[2, 50, 0], [99, 1, 1], [100, 99, 0], [4294967295, 99, 1]]) {
+    assert.equal(review(context, orders, [{ ...rounding, inputs: { cents, pct } }]).length, count);
+  }
 
   // Even a late, low-ranked or covered reply must fail closed.
   for (const invalid of [

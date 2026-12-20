@@ -179,6 +179,19 @@ try {
   assert.ok(disclosure.includes("Review question") && disclosure.includes("Decide later"));
   assert.equal(projects.split(proposal.question).length, 2);
   assert.ok(disclosure.includes(proposal.question));
+  const choices = [...disclosure.matchAll(/<option>([^<]+)<\/option>/g)].map(match => match[1]);
+  assert.equal(choices.length, 6);
+  assert.ok(disclosure.includes('<option value="">Choose a number</option>'));
+  for (const [seatsLeft, label] of choices.entries()) {
+    const notes = join(cwd, "try-rule.json");
+    writeFileSync(notes, JSON.stringify({
+      version: 1, operation: "room.seats.v1", baseRevision: 0,
+      decisions: [{ id: "example", guests: 5, seatsLeft }],
+    }));
+    const candidate = JSON.parse(execFileSync(process.execPath,
+      ["ai/define.mjs", "ai/room-context.json", notes], { ...options, cwd: root }));
+    assert.equal(candidate.examples[0].rule, "After 5 arrivals, show " + label + ".");
+  }
   assert.ok(readme.includes('href="#blasto-vs-rattle"') && readme.includes("## Blasto vs. Rattle"));
   assert.ok(rendered.includes('href="#rattle"') && rendered.includes('id="rattle"'));
   const comparison = rendered.match(/<section [^>]*id="rattle"[\s\S]*?<\/section>/)[0];

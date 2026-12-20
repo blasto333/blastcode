@@ -78,6 +78,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node ai/test.mjs
+          node ai/test-define.mjs
+          node ai/evaluate.mjs
           # The Spec and Blasto examples land in independent PRs.
           if [[ -d spec ]]; then
             node --test spec/test.mjs

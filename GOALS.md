@@ -10,11 +10,11 @@ Blasto is a **general-purpose programming language** for building fast apps. You
 | --- | --- |
 | **Blasto** | Tap **Check in one** twice. The app shows **3 seats left**. Tap **Undo** to free a seat. |
 | **Blasto Spec** | Save the teacher’s examples and compare them with results from the app. Another language can use the same examples. |
-| **Blasto AI** | [Review a question offline](ai/README.md). The assistant uses a fixed description and saved suggestions, skips cases already covered or set aside and asks at most one question. |
+| **Blasto AI** | [Review one question offline](ai/README.md). Start with a fixed description and saved suggestions. Skip cases already covered or set aside. Draft examples from the teacher’s answers. |
 
 **What should the app show when all five seats are taken?** The sample app says **Class full**. The teacher may want a waiting list. Only the teacher can settle that question. The two examples so far cover an empty room and two arrivals.
 
-Our goal is to help you build a new app or improve one you already use. With your permission, an assistant could explain what the old app does, flag gaps and draft a specification from your decisions. You would review the examples before anyone changed the code. An independent check would then show which examples each version passed. [See the plan](PLAN.md#three-independent-projects).
+Our goal is to help you build a new app or improve one you already use. The assistant can already [draft a specification from numbers](ai/README.md#draft-a-specification-from-decisions) for two sample apps. Next, with your permission, it should explain what an existing app does and point out [decisions you still need to make](ai/QUESTIONS.md). You would review the examples before anyone changed the code. An independent check would show which examples each version passed. [See the plan](PLAN.md#three-independent-projects).
 
 ## What you can try today
 

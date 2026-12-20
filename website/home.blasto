@@ -163,13 +163,24 @@ function projects(): string {
         <details hidden>
           <summary><span>Review question</span><span>Decide later</span></summary>
           <p><strong>Blasto AI</strong> · What should the app show when all five seats are taken?</p>
-          <p>Only the teacher can make the answer a rule.</p>
+          <label for="class-left">Seats left after five arrivals</label>
+          <select id="class-left" autocomplete="off">
+            <option value="">Choose a number</option>
+            <option>0 seats left</option>
+            <option>1 seat left</option>
+            <option>2 seats left</option>
+            <option>3 seats left</option>
+            <option>4 seats left</option>
+            <option>5 seats left</option>
+          </select>
+          <output for="class-left" id="class-draft"></output>
+          <p>The teacher decides separately what the message says and whether to offer a waiting list.</p>
         </details>
       </div>
       <ol>`,
         project("Blasto", "Language · Available now", "Build a check-in app. Tap once for each arrival to count the seats left. Tap Undo if you counted someone twice."),
         project("Blasto Spec", "Rules · Prototype", "Check the app against two examples. Start with five seats. After two arrivals, expect three open seats. If the app says four, the check fails."),
-        project("Blasto AI", "Assistant · Prototype", "The assistant skips cases you’ve already checked. Review one question about the full class and decide what the app should show, now or later."),
+        project("Blasto AI", "Assistant · Prototype", "Review one question about the full class. The assistant can draft a rule from the number you choose. Only the teacher can approve it."),
         `</ol>
       <p>This illustration shows a saved suggestion. It runs no model and saves no answers. <a class="textlink" href="https://github.com/blasto333/blasto/blob/main/GOALS.md">Read the vision</a></p>
     </section>`

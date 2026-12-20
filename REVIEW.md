@@ -4,7 +4,9 @@
 
 ## Which question should the teacher see?
 
-The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview now requires the exact class or shop purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review. The [homepage](website/home.blasto) illustrates the same choice with three fixed snapshots.
+The [offline review](ai/README.md) selects at most one question from saved replies. A full class takes priority over an empty one. A covered ID, covered inputs or a deferral suppresses the suggestion. The assistant validates the whole batch first. Rules, results and deferrals stay out of the prompt. A short description could still contain an answer. The preview requires the exact class, shop or catalog purpose and builds the prompt from the matching built-in description and limits. The revision still needs independent review.
+
+On [12 synthetic tasks](ai/evaluate.mjs), taking the first valid suggestion matched 4. Reviewing the suggestions matched 10 before we added questions about fractions of a cent and 11 afterward. The assistant asked six requested questions and stayed quiet on five tasks. It missed a [last-seat reminder](ai/QUESTIONS.md). Three invalid replies were rejected separately. These examples guided development. We still need independent tasks and feedback from people.
 
 The [combined check](docs/handoffs/README.md#local-question-review) tried a temporary calculation that counts pairs. It gave four seats left after two arrivals. Blasto Spec flagged that case on native and WASI. The original program gave three and passed. Both check the same saved decisions. The fifth arrival remains open even though the app already says **Class full**.
 
@@ -12,9 +14,11 @@ The [Spec preview](https://github.com/blasto333/blasto/pull/137) also checked se
 
 The [Blasto preview](https://github.com/blasto333/blasto/pull/138) built both versions of the class page from the same source as the Worker. Its browser tests passed in the combined checkout. The class uses `export function`, available only in that preview.
 
-A separate [candidate specification](https://github.com/blasto333/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json) adds a case for one guest. In that exercise the assistant skipped the new case and still asked about a full room. The Blasto runner refused the unapproved revision.
+The [draft command](ai/define.mjs) turned two sample decisions into the same cases as Spec. It preserved both when adding one guest. IDs, inputs and expected counts matched the independent [candidate specification](https://github.com/blasto333/blasto/blob/ba82b37b57af0f4d3782d2a724d49bc519a295b4/spec/room-candidate.json). Wording can differ. AI skipped the new case and still asked about five. Spec required review and the Blasto runner refused the candidate. The [homepage](website/home.blasto) lets the teacher preview any of six possible counts without saving a decision.
 
-Offline AI tests, 18 Spec tests and 15 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide added one more program. Next, compare question usefulness on independent examples. These fixtures give no evidence about live model quality. No models, packages or live services changed.
+The [version 3 catalog check](ai/check-catalog.mjs) matched all three Python lookups. Swapping a free item with a missing price failed two cases. Substituting zero for missing failed one. A failed run produced no report. AI asked about an item only after removing it from a temporary copy. The shared Blasto runner still lacks catalog support.
+
+Offline AI tests, 24 Spec tests and 15 measurement tests passed. The local Worker, three demos, 16 chapters and 56 documented programs passed their checks. We tried the class with a keyboard at widths from 320 to 1600 pixels. The combined language guide added one more program. These fixtures give no evidence about live model quality. No models, packages or live services changed.
 
 ## First three-project exercise
 

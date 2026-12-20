@@ -8,11 +8,11 @@ The [file lookup guide](../docs/language/documentation.md#help-an-assistant-pick
 
 The [three projects](../GOALS.md#three-projects-one-class) share one class check-in example in the homepage section `#projects`. Keep the language distinct from the optional Spec and AI prototypes. Update the release labels only when the relevant feature ships.
 
-Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. The full class still needs a decision. Open **Review question** and choose **Decide later** to close it. **Start over** resets the illustration. Try the controls with Tab and Enter on a phone-sized and a desktop screen.
+Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. Open **Review question**. The counter starts blank. Pick a number to preview a rule while the app’s current message stays visible. **Decide later** clears the choice and closes the question. **Start over** resets the illustration. Try Tab, Enter and the arrow keys on a phone-sized and a desktop screen.
 
 Keep the illustration separate from the [assistant’s prompt preview](../ai/README.md). Run `node ai/propose.mjs ai/room-context.json` from the repository root. Look for the fixed class description and seat limits. The screen labels, teacher’s examples and saved question belong outside that prompt.
 
-[The homepage](home.blasto) draws three snapshots at build time. [The walkthrough script](public/walkthrough.js) switches between them. The buttons make no requests or saved changes. This page illustrates the [check-in app](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) and [offline assistant](../ai/README.md). It runs neither tool. The docs test compares the question with the one selected by the offline assistant and checks the seat counts.
+[The homepage](home.blasto) draws three snapshots at build time. [The walkthrough script](public/walkthrough.js) switches between them. The buttons make no requests or saved changes. This page illustrates the [check-in app](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) and [offline assistant](../ai/README.md). It runs neither tool. The docs test compares the question with the one selected by the offline assistant and checks all six count labels against the draft command.
 
 Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 

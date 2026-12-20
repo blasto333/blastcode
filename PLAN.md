@@ -13,7 +13,7 @@ Keep the language useful on its own. Let people check apps written in different 
 1. **Blasto** runs the seat calculation. Check all six counts from zero through five on native, WASI, a local Worker and the browser module. At five arrivals the sample app should block another check-in. **Undo** should free one seat. The [compiler preview](https://github.com/blasto333/blasto/pull/138) uses `export function` to share the public calculation between a Worker and the browser. Keep private helpers out of the bundle and enforce the guest limit on both targets.
 2. **Blasto Spec** compares measured results with the two approved examples. Check that zero arrivals leave five seats and two leave three. Changing the maximum from five to four must still require review even when both examples pass.
    The [Spec preview](https://github.com/blasto333/blasto/pull/137) can send just the calls and limits to Blasto and Python programs. Check each version 2 report against the chosen target, exact inputs and units. Keep checking the older version 1 input mapping separately until both projects agree to retire it.
-3. **Blasto AI** ranks [saved suggestions](ai/README.md) locally. Check that it picks at most one question about a limit, skips covered or deferred inputs even under another name and stays quiet when nothing needs review. Keep approved answers and app results out of the prompt. Append a synthetic private note to the class purpose and try the shop description in its place. Both must fail with empty output and no copy of the text in the error. Measure whether a question helped the owner separately from whether its format was valid.
+3. **Blasto AI** ranks [saved suggestions](ai/README.md) locally. Check that it picks at most one question, skips covered or deferred inputs even under another name and stays quiet when nothing needs review. Keep approved answers and app results out of the prompt. Append a synthetic private note to the class purpose and try the shop description in its place. Both must fail with empty output and no copy of the text in the error. Measure whether a question helped the owner separately from whether its format was valid.
 
 From the repository root, use Node 24 to ask about the fifth guest without calling a model.
 
@@ -23,10 +23,16 @@ node ai/propose.mjs ai/room-context.json --review ai/room-review.json ai/room-re
 
 Expect a list with one question and no answer. In a local copy of the review file, add `{"guests": 5}` to `deferred`. Repeat with that copy and expect `[]`. The approved examples stay unchanged.
 
-### Next step for the assistant
+### From a question to a decision
+
+The [offline draft command](ai/README.md#draft-a-specification-from-decisions) takes separate owner decisions for the class or shop. Check the resulting examples against independently written Spec fixtures. Adding one arrival must preserve the previous cases, advance the revision and require review. Reject stale revisions, duplicate inputs, model replies and measured reports. Leave the counter at five arrivals, the wording and any waiting list [open for the teacher](ai/QUESTIONS.md).
+
+The [version 3 catalog preview](https://github.com/blasto333/blasto/pull/137) distinguishes a free item from an item with no known price. Check the three lookups against Python. Reject a zero substituted for a missing price. A failed query must produce no report. The assistant should stay quiet for all three covered inputs. Add each Blasto target once its runner supports the exchange.
+
+### Next steps for the assistant
 
 1. **Understand one task.** For a new app, ask who needs it and what they should see. For an existing app, start with one example the owner permits us to inspect. Remove private details first. Record what the app did separately from what the owner wants.
-2. **Draft a specification.** Turn the owner’s decisions into proposed examples. Ask the owner to confirm each change before it becomes a rule. A teacher might confirm the number of seats left but defer a waiting list. The current Spec format checks numbers only. Test the wording and buttons separately.
+2. **Test the questions with people.** Compare the current priorities with new, independently labeled tasks. Count missed questions, repeats and interruptions. Ask a teacher whether a reminder with one seat left is helpful. Test wording and buttons separately from numbers.
 3. **Verify a proposed change.** Keep the approved revision and tests outside the edit. Have an independent runner record the exact inputs, target and results for both versions. Show a wrong calculation failing and a narrow fix passing the same cases. Reject stale results and changes to protected tests. Review the change separately from any decision to release it.
 
 [Install the CLI](#11-installation-and-package-manager-rollout) · [Blasto Heal and the worked repair example](#blasto-heal) · [Deployment, concurrency, Docker, Workers and assembly targets](#10-deploy-one-web-application-across-hosts)

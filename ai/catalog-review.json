@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "operation": "catalog.price.v1",
+  "revision": 1,
+  "covered": [
+    { "id": "item-1", "inputs": { "item": 1 } },
+    { "id": "item-2", "inputs": { "item": 2 } },
+    { "id": "item-3", "inputs": { "item": 3 } }
+  ],
+  "deferred": []
+}

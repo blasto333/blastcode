@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { compile } from "../tests/contract/targets.mjs";
+import { checkCatalog } from "./check-catalog.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const work = mkdtempSync(join(tmpdir(), "blasto-streams-"));
@@ -76,10 +77,73 @@ function rejectStale(spec, edit, reports) {
   }
 }
 
+function rejectWithoutOutput(args, input = "") {
+  const result = spawnSync(process.execPath, args, { cwd: root, input, timeout: 10000, encoding: "utf8" });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+}
+
+// Compare independently written examples by ID, inputs and required number.
+// The generated sentence is a draft. Prior rules must survive byte for byte.
+function checkOwnerDraft() {
+  const base = "spec/room.json";
+  const define = ["ai/define.mjs", "ai/room-context.json"];
+  const original = read(base);
+  const cases = spec => spec.examples.map(({ id, inputs, expected }) => ({ id, inputs, expected }));
+  const initial = run(0, ...define, "ai/room-decisions.json");
+  assert.deepEqual(cases(initial), cases(original));
+  const created = save("new-class.json", initial);
+  assert.deepEqual(calls(created), calls(base));
+
+  const extend = [...define, "ai/room-addition.json", "--extend"];
+  const candidate = run(0, ...extend, base);
+  assert.deepEqual(candidate.examples.slice(0, original.examples.length), original.examples);
+  assert.deepEqual(cases(candidate), cases(read("spec/room-candidate.json")));
+  assert.deepEqual(read(base), original);
+  const path = save("proposed-class.json", candidate);
+  assert.deepEqual(calls(path), calls("spec/room-candidate.json"));
+  rejectWithoutOutput([...extend, path]); // old revision
+  rejectWithoutOutput([...extend, save("wrong-purpose.json", { ...original, purpose: "Different job" })]);
+  rejectWithoutOutput([...extend, save("bad-example.json", { ...original, examples: [{ id: "invalid" }] })]);
+  const owner = read("ai/room-addition.json");
+  for (const fields of [{ guests: 2 }, { id: "two" }]) {
+    const file = save("duplicate-" + Object.keys(fields)[0], {
+      ...owner, decisions: [{ ...owner.decisions[0], ...fields }],
+    });
+    rejectWithoutOutput([...define, file, "--extend", base]);
+  }
+  return path;
+}
+
+// A short decision sheet can expand past the context limit when formatted.
+function checkShopDraft() {
+  const define = ["ai/define.mjs", "ai/context.json"];
+  const item = cents => ({ id: "order-" + cents, cents, pct: 0, totalCents: cents });
+  const owner = { version: 1, operation: "shop.price.v1", baseRevision: 0,
+    decisions: Array.from({ length: 50 }, (_, i) => item(i + 1)) };
+  const original = run(0, ...define, save("orders.json", owner));
+  const text = JSON.stringify(original, null, 2) + "\n";
+  assert.ok(Buffer.byteLength(text) > 8192);
+  const path = join(work, "prices.json");
+  writeFileSync(path, text);
+  const more = save("more.json", { ...owner, baseRevision: 1, decisions: [item(51)] });
+  const extend = [...define, more, "--extend", path];
+  const next = run(0, ...extend);
+  assert.deepEqual(next.examples.slice(0, 50), original.examples);
+  assert.equal(next.examples.length, 51);
+  writeFileSync(path, text.padEnd(65537));
+  rejectWithoutOutput(extend);
+
+  const [rounding] = run(0, "ai/propose.mjs", "ai/context.json", "--review", "ai/review.json", "ai/rounding-reply.json");
+  assert.deepEqual(rounding, read("spec/rounding-proposal.json"));
+  assert.equal(run(3, "spec/check.mjs", "spec/shop.json", "--proposal", save("rounding.json", rounding)).state,
+    "review-needed");
+}
+
 // Exercise a separate, unapproved revision in temporary files. Only a human
 // can decide to replace the baseline. Never relabel an old reply or result.
 function checkCandidate() {
-  const spec = "spec/room-candidate.json";
+  const spec = checkOwnerDraft();
   assert.deepEqual(run(3, "spec/check.mjs", spec, "--against", "spec/room.json", "--plan"),
     { state: "review-needed" });
   const plan = calls(spec);
@@ -102,14 +166,8 @@ function checkCandidate() {
   assert.equal(run(3, "spec/check.mjs", spec, "--proposal", draft).scenario, "full");
 
   // A stale reply or unsupported decision revision must leave no output.
-  for (const [args, input] of [
-    [[...review, "ai/room-reply.json"], ""],
-    [["tests/contract/measure.mjs", "room", "blasto-native"], JSON.stringify(plan)],
-  ]) {
-    const result = spawnSync(process.execPath, args, { cwd: root, input, timeout: 10000, encoding: "utf8" });
-    assert.equal(result.status, 1);
-    assert.equal(result.stdout, "");
-  }
+  rejectWithoutOutput([...review, "ai/room-reply.json"]);
+  rejectWithoutOutput(["tests/contract/measure.mjs", "room", "blasto-native"], JSON.stringify(plan));
   console.log("Revision 2 still needs review. The full class question remains open.");
 }
 
@@ -207,6 +265,8 @@ try {
   rejectStale("spec/cart.json", save("changed-unit.json", cart), reports);
   console.log("Changed inputs, limits, units and wrong targets were rejected.");
   checkCandidate();
+  checkShopDraft();
+  checkCatalog();
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

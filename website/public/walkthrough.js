@@ -32,7 +32,20 @@ const tour = document.getElementById("class-tour");
 const snapshots = [...tour.querySelectorAll("[data-action]")];
 const advance = tour.querySelector("button");
 const review = tour.querySelector("details");
+const left = document.getElementById("class-left");
+const draft = document.getElementById("class-draft");
+function clearChoice() {
+  left.value = "";
+  draft.textContent = "";
+}
+left.addEventListener("change", () => {
+  draft.textContent = left.value ? "Draft · After 5 arrivals, show " + left.value + "." : "";
+});
+review.addEventListener("toggle", () => {
+  if (!review.open) clearChoice();
+});
 function showClass(index) {
+  clearChoice();
   snapshots.forEach((row, i) => { row.hidden = index !== i; });
   advance.textContent = snapshots[index].dataset.action;
   review.open = false;
