@@ -30,6 +30,15 @@ function allowed(node, inputs) {
   return false
 }
 
+// Comments and whitespace alone cannot turn the starter into a repair.
+// Tokenize so that spaces inside a quoted value remain significant.
+function tokens(text) {
+  const scanner = ts.createScanner(ts.ScriptTarget.ES2022, true, ts.LanguageVariant.Standard, text)
+  const result = []
+  while (scanner.scan() !== K.EndOfFileToken) result.push(scanner.getTokenText())
+  return JSON.stringify(result)
+}
+
 export function repair(source, starter) {
   const file = ts.createSourceFile('answer.ts', source, ts.ScriptTarget.ES2022, true)
   if (file.parseDiagnostics.length || file.statements.length !== 1) return null
@@ -47,6 +56,7 @@ export function repair(source, starter) {
   if (compact(source.slice(0, arg.getStart())) !== compact(starter.slice(0, cut)) ||
       compact(source.slice(arg.end)) !== compact(starter.slice(starter.lastIndexOf(');')))) return null
   if (!allowed(arg, new Set(fn.parameters.map(p => p.name.getText())))) return null
-  const copy = starter.slice(0, cut) + arg.getText() + starter.slice(starter.lastIndexOf(');'))
-  return copy === starter ? null : copy
+  const end = starter.lastIndexOf(');')
+  if (tokens(arg.getText()) === tokens(starter.slice(cut, end))) return null
+  return starter.slice(0, cut) + arg.getText() + starter.slice(end)
 }

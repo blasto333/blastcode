@@ -45,6 +45,11 @@ jobs:
           python3 -IB benchmarks/open-model/typescript/test_measure.py
           node benchmarks/open-model/training-v2/test-teacher.mjs
           python3 -IB -m unittest discover -s benchmarks/open-model/training-v2 -p 'test_*.py'
+      - name: Check TypeScript benchmark tools without executing generated programs
+        if: runner.os == 'Linux'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/open-model/typescript
+          npm test --prefix benchmarks/open-model/typescript
       - name: Install compiler toolchain
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy --no-self-update
       - name: Check and build

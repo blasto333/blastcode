@@ -77,7 +77,10 @@ test('only the expression of one console.log may change in a complete answer', (
   const starter = 'function main(k: i32): void { console.log(k + 1); }'
   const expected = starter.replace('k + 1', 'k % 2')
   assert.equal(repair(expected.replace('; }', '\n}'), starter), expected)
-  for (const reply of [starter, expected + 'console.log(1);', 'k % 2', expected.replace('i32', 'u8'),
+  const quoted = starter.replace('k + 1', '"a b"')
+  assert.equal(repair(quoted, quoted.replace('a b', 'ab')), quoted)
+  for (const reply of [starter, starter.replace('k + 1', 'k+1'), starter.replace('k + 1', 'k /* fix */+1'),
+    expected + 'console.log(1);', 'k % 2', expected.replace('i32', 'u8'),
     expected.replace('k % 2', 'k = 4'), expected.replace('k % 2', 'k, k'), expected.replace('console.log', 'print'),
     expected.replace('k % 2', 'k++'), expected.replace('k % 2', 'other(k)')])
     assert.equal(repair(reply, starter), null, reply)

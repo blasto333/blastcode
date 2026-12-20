@@ -44,6 +44,17 @@ We originally rejected 22 of 48 Blasto repair answers because they just repeated
 
 The [follow-up protocol](probe-protocol.json) used the same six models, prompts and token limits as its [control](control-protocol.json). Both used a single CPU thread to avoid contention after stopping an incomplete four-thread follow-up. We ran both conditions again from scratch and alternated which went first across models. We kept the original hidden cases and the extra boundary probes separate from the public examples. We verified that the broken and fixed programs produce the public outputs. These 36 pairs per language are exploratory, since the tasks and the earlier replies were already known.
 
+| Out of 36 repair attempts | [Without an example](control.csv) | [With an example](example.csv) | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: |
+| Blasto passed the signature and all tests on both targets | 8 | 10 | 3 | 1 |
+| TypeScript passed static checks and matched the signature | 11 | 16 | 5 | 0 |
+
+Showing that one degree calls for a coat helped both Llama sizes swap the two labels. Qwen 1.5B fixed a prefix check. Qwen 0.5B had answered the nails question correctly but switched to Python when shown an example.
+
+Both Blasto groups had 13 answers that passed static checks and 18 that repeated the bug. The example used 19% more prompt tokens across the 36 Blasto requests. Median generation time rose from 3.69 to 4.46 seconds on a shared CPU. Keep examples optional and repeat this on fresh tasks before changing the default.
+
+[Control replies](control.jsonl) · [Replies with an example](example.jsonl)
+
 ## Replay of PR #117
 
 The [earlier experiment](https://github.com/blasto333/blasto/pull/117) measured different models and tasks. Its 96 questions were already known when this compiler was built. Six reference programs shared an approximate code shape with the converted training pool. None matched token for token. These models ran without Blasto training. Its repair prompts required a single replacement line. On the Blasto side, 73 of 192 repairs hit the token limit and only 20 replies fit the one-line rule. None passed checking. We kept the old protocol for this replay.

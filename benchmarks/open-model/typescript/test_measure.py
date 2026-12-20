@@ -85,6 +85,18 @@ class Study(unittest.TestCase):
             cases = left["cases"] + measure.EXTRA[left["id"]]
             self.assertEqual(len(cases), len({tuple(args) for args, _ in cases}))
 
+    def test_probe_records_are_paired(self):
+        control = measure.holdout(HERE / "control.jsonl", control=True)
+        example = measure.holdout(HERE / "example.jsonl", example=True)
+        self.assertEqual(len(control), 72)
+        key = lambda r: (r["model"], r["arm"], r["id"])
+        for left, right in zip(sorted(control, key=key), sorted(example, key=key), strict=True):
+            self.assertEqual(key(left), key(right))
+            self.assertEqual(left["cases"], right["cases"])
+            self.assertNotEqual(left["prompt_sha256"], right["prompt_sha256"])
+        with self.assertRaises(ValueError):
+            measure.holdout(HERE / "control.jsonl", example=True)
+
     def test_reply_cannot_become_approval_by_filling_in_a_score(self):
         path = HERE / "holdout.jsonl"
         first, rest = path.read_bytes().split(b"\n", 1)

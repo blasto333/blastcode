@@ -22,6 +22,8 @@ This source preview breaks compatibility with 0.4.0. [Build from this checkout](
 - In a [new paired study](benchmarks/open-model/typescript/) with three local model families and two sizes each, both languages got 11 of 48 reading questions right. Blasto passed 30 of 48 static writing checks initially and 37 on replay after two text changes. The same 13 programs passed behavior tests both times. TypeScript passed 47 static checks and 46 full signatures. We never executed TypeScript answers. One of 11 successful Blasto repairs failed an extra boundary check. Keep the frozen result separate from the 10 that survived the added checks.
 - On the earlier PR #117 data, the Rust frontend checked three extra writing responses and matched the previous 11 working programs out of 192. The extra three had the wrong signatures. The new questions became development data once we studied the answers. Assess the next guide or compiler change on fresh questions before claiming a gain.
 
+In a follow-up with the same six models, showing one separate failing example helped three repairs and hurt one. Verified repairs went from 8 to 10 out of 36, at a 19% increase in prompt tokens. These tasks were already known, so the follow-up warrants a fresh test before changing defaults.
+
 ### Earlier development notes
 
 The sections below record previous decisions and measurements at the time of each change. Their older syntax and compatibility assumptions are superseded by the [current language guide](docs/language/).
