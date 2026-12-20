@@ -19,7 +19,7 @@ python3 -IB benchmarks/open-model/training-v2/practice.py --skill write --size l
 ```
 
 - **Archive.** Each line in `pool.jsonl` contains the original `file`, `origin` and a `row` with `id`, `kind`, `task`, `source` and `cases`. A case holds the list of arguments and the expected printed text without the final newline.
-- **Reading.** Each line in `read.jsonl` contains two chat messages. The user provides the code with named inputs. The assistant predicts exactly what it prints. Each reading case becomes one example.
+- **Reading.** Each line in `read.jsonl` contains two chat messages. The user provides the code with named inputs. The reading export leaves out standalone test assertions so they cannot give away the answer. The original programs and writing answers keep those tests. The assistant predicts exactly what it prints. Each reading case becomes one example.
 - **Writing.** In `write.jsonl` the user requests a program. The assistant gives the complete code. The test answers stay out of the prompt. One program with 15 test inputs gives one writing example.
 - **Size.** Choose `short` for 1–12 nonblank lines, `medium` for 13–49 or `long` for 50 or more. The default is `all`. Check the number of tokens with the model's tokenizer before training. The exporters preserve complete examples and never run the programs, contact a model or train one.
 

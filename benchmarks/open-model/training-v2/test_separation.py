@@ -69,9 +69,24 @@ class Separation(unittest.TestCase):
         references.extend(json.loads(p.read_bytes()) for p in builds)
         references.extend({"source": p.read_text(encoding="utf-8")} for p in fixtures)
 
+        # Include the corrected projects as well as their deliberately broken inputs.
+        for size in ("small", "medium", "large"):
+            spec = json.loads((projects / "fixtures" / f"{size}.json").read_bytes())
+            original = (projects / "fixtures" / size / spec["entry"]).read_text(encoding="utf-8")
+            self.assertEqual(original.count(spec["before"]), 1)
+            references.append({"source": original.replace(spec["before"], spec["after"]),
+                               "task": spec["repair_task"]})
+            references.append({"source": original, "task": spec["read_task"]})
+
         shapes = {diversity.shape(r["source"]) for r in references}
         prompts = {r["task"].strip() for r in references if r.get("task")}
+        questions = json.loads((root / "lines" / "find.json").read_bytes())
+        self.assertEqual(len(questions), 24)
+        prompts.update(question.strip() for question in questions.values())
         ids = {r["id"] for r in references if r.get("id")}
+        for lesson in verify_teacher.LESSONS.values():
+            self.assertNotIn(lesson["task"].strip(), prompts)
+            self.assertNotIn(lesson["id"], ids)
         for item in export_pool.records():
             row = item["row"]
             self.assertNotIn(row["id"], ids)

@@ -66,6 +66,21 @@ class Practice(unittest.TestCase):
         self.assertNotIn("Assign cabins to groups", messages[0][0]["content"])
         self.assertIn("Guests 15", messages[0][1]["content"])
 
+    def test_reading_prompts_omit_assertions_but_writing_keeps_them(self):
+        row = next(item["row"] for item in practice.export_pool.records() if item["row"]["id"] == "rooms")
+        text = row["source"]
+        self.assertIn('"West/A2"', text)
+        self.assertEqual(next(practice.examples(row))[1], text)
+        for prompt, answer in practice.examples(dict(row, kind="read")):
+            self.assertNotIn("test(", prompt)
+            self.assertNotIn('"West/A2"', prompt)
+            self.assertIn("function location(", prompt)
+        self.assertEqual(row["source"], text)
+        literal = 'function main(): void { console.log("test(1);"); }'
+        self.assertEqual(practice.reading_source(literal), literal)
+        with self.assertRaises(ValueError):
+            practice.reading_source("test(\nfoo() === 0);")
+
     def test_named_inputs_and_exact_answers(self):
         source = "function main(label: string, show: boolean, n: i8, k: u64): void {\n    console.log(label);\n}\n"
         label = 'Café "line"\n  '

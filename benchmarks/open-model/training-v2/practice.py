@@ -34,13 +34,32 @@ def valid_argument(value, ty):
     return (-limit if signed else 0) <= int(value) < limit
 
 
+def reading_source(source):
+    """Remove the archive's standalone checks, which can reveal a requested answer."""
+    parts, start = [], 0
+    for token in export_pool.diversity.TOKEN.finditer(source):
+        if token[0] != "test":
+            continue
+        offset = token.start()
+        end = source.find("\n", offset)
+        if end < 0:
+            end = len(source)
+        line = source[offset:end].rstrip()
+        if (source[source.rfind("\n", 0, offset) + 1:offset].strip()
+                or not re.fullmatch(r"test(?:\.each)?\([^;]*\);", line)):
+            raise ValueError("Expected one complete test per line in the practice archive")
+        parts.append(source[start:offset])
+        start = end + 1
+    return "".join(parts) + source[start:]
+
+
 def examples(row):
     if row["kind"] == "write":
         yield INSTRUCTION + row["task"], row["source"]
         return
 
     # bound_prompt assumes a single, simple main with positional arguments.
-    source = row["source"]
+    source = reading_source(row["source"])
     header = re.search(r"(?m)^[ \t]*function main\(([^()]*)\)\s*:\s*void\s*\{", source)
     if not header or source.count("function main(") != 1:
         raise ValueError(f"{row['id']}: expected one simple main signature")
