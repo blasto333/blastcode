@@ -8,6 +8,10 @@
 
 [The syntax guide](docs/language/syntax.md) describes what the development compiler accepts. The rest of this plan includes proposals and performance targets. The compiler and examples in this checkout must be used together.
 
+## Keep the public vision current
+
+Review the [homepage](website/home.blasto) against the language, Spec, AI and Vibe plans daily. Keep released features, limited previews and longer-term goals distinct. Use the [updates page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) to show the evidence behind that progress. Each day has one stable link and a public source. Follow the [editorial and build checks](website/README.md#daily-updates) before publishing.
+
 ## Three independent projects
 
 Keep the language useful on its own. Let people check apps written in different languages against the same specification and choose whether to involve an assistant. The [class app, Spec and AI](docs/handoffs/README.md) are separate source previews. Each can run against saved examples while the others change.
@@ -92,6 +96,10 @@ Store approved decisions, specs, tests and change history with the project so a 
 
 ### Where to run Blasto Vibe
 
+**Self-hosted only.** Blasto will distribute the software, setup templates and versioned updates. Each owner runs the workspace in their own cloud account or on their server. There is no Blasto-operated service or central account to sign up for. Project data and credentials stay under the owner’s control.
+
+**Make the first install easy.** Choose Deploy to Cloudflare, confirm the account and costs, sign in with the configured identity provider and open a private dashboard. Try a sample project without an AI key. For Docker, offer a Compose file with the same setup steps. Test both from a clean account, including a cancelled install. Explain how to update, export and uninstall without deleting any connected apps. Publish a button only after a fresh install and access checks pass.
+
 Where the workspace runs and where each app runs are separate choices. One installation should manage two Workers in different Cloudflare accounts and a third project on a private server. Switching projects must also switch the repository, model context, permissions, previews and release history.
 
 | Option | What we want to offer | First successful check |
@@ -101,9 +109,8 @@ Where the workspace runs and where each app runs are separate choices. One insta
 | AWS | Test a guided install in the owner’s account using Amazon ECS on Fargate. | Replace the dashboard task and recover project settings from persistent storage. |
 | Microsoft Azure | Test a deployment template for Azure Container Apps. | Roll back a dashboard revision without changing any connected app. |
 | Google Cloud | Test a Cloud Run deployment with project records stored separately. | Restart the service and verify that project permissions still apply. |
-| Blasto Cloud | Explore an optional hosted edition of Vibe. Blasto would operate the dashboard and handle upgrades. Customers would still choose their models, repositories and app hosts. | Verify isolation between customers, document where data goes and test moving to a self-hosted install before inviting users. |
 
-Start with Cloudflare and Docker. Treat the other installs as candidates. Check costs, access rules and recovery on each platform before recommending it. Keep build jobs separate even when Blasto hosts the dashboard.
+Start with Cloudflare and Docker. Treat the other installs as candidates. Check costs, access rules and recovery on each platform before recommending it. Keep build jobs separate from the dashboard on every host.
 
 ### Where to deploy the apps
 

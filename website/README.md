@@ -10,7 +10,7 @@ Start with the [draft spec for blasto.dev](spec/). The homepage links to it at `
 
 Introduce [the three projects](../GOALS.md#how-the-three-projects-fit-together) in the same order as the film. Blasto AI asks what you mean. Blasto Spec turns answers into tests. Blasto is the language for building the app. Keep both prototypes labeled. A spec can start with one rule. Checking a whole app is a goal.
 
-Under `#projects`, expand **See how they work together in a check-in app**. Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. Open **Review question**. The counter starts blank. Pick a number to preview a rule while the app’s current message stays visible. **Decide later** clears the choice and closes the question. **Start over** resets the illustration. Try Tab, Enter and the arrow keys on a phone-sized and a desktop screen.
+Under `#projects`, expand **Try a class check-in example**. Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. Open **Review question**. The counter starts blank. Pick a number to preview a rule while the app’s current message stays visible. **Decide later** clears the choice and closes the question. **Start over** resets the illustration. Try Tab, Enter and the arrow keys on a phone-sized and a desktop screen.
 
 Keep the illustration separate from the [assistant’s prompt preview](../ai/README.md). Run `node ai/propose.mjs ai/room-context.json` from the repository root. Look for the fixed class description and seat limits. The screen labels, teacher’s examples and saved question belong outside that prompt.
 
@@ -18,7 +18,7 @@ Try the [local comparison](../ai/README.md#explain-what-the-app-did) to see a bu
 
 [The homepage](home.blasto) draws three snapshots at build time. [The walkthrough script](public/walkthrough.js) switches between them. The buttons make no requests or saved changes. This page illustrates the [check-in app](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) and [offline assistant](../ai/README.md). It runs neither tool. The docs test compares the question with the one selected by the offline assistant and checks all six count labels against the draft command.
 
-Edit [home.blasto](home.blasto) using Blasto 0.5.0. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
+Use the current source compiler to edit [home.blasto](home.blasto). The homepage, updates and Cloudflare guide import [their navigation](navigation.blasto). The 0.5.0 download predates imports. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
 
@@ -32,6 +32,17 @@ The compiler runs only during the build. Cloudflare serves the resulting static 
 
 The README uses the site’s logo and a preview of the film. The separate banner and 1200 × 630 social card are also available for sharing. Keep the image descriptions and site metadata current. The deploy check compares both PNGs with the tested files.
 
+## Daily updates
+
+Review [the homepage](home.blasto), [goals](../GOALS.md), [plan](../PLAN.md) and README together each day. Check what the project actually shipped, what someone can test from source and what remains planned. Keep the waiting list hypothetical. Vibe is a planned self-hosted workspace. Prioritize easy installation in the owner’s own Cloudflare account or on a Docker host. The [rebuild experiment](../ai/README.md#rebuild-and-test-a-seat-counter) handles one rule for a seat counter. Only revise the vision when something changed.
+
+Prepend one short, original note to [updates.json](updates.json) for each New York day. Look at the public work since the last note’s cutoff. Explain a result and why it matters, in plain language. A quiet day can revisit an open question from a public change. Say when nothing new shipped. Never copy private email, raw commit messages, user data, credentials, internal instructions or unverified claims into an update. Use the normal reviewed website PR and publishing process.
+
+- Use a UTC cutoff in `through` like `2026-12-20T21:10:17Z`. It sets the date in New York and the RSS timestamp. Keep earlier dates stable.
+- Write plain text in `topic`, `title` and `summary` (up to 36, 96 and 460 characters). Use a verified Blasto pull request number for `pr`. The site makes the link. Check the actual diff and release or deployment status before describing a feature as available.
+- Run `node website/test-updates.mjs` and [build the site](#build-the-demos-and-documentation). The validator checks dates, ordering, duplicate days, fields and limits. [updates.blasto](updates.blasto) turns the same checked input into the [HTML page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) with stable links. Every date also has a page such as `/updates/2026-12-20/` with a unique title and description for sharing. The program never contacts GitHub or an AI model.
+- Review the generated text, links and mobile layout. After publishing, run `node website/check-updates-live.mjs` from the same freshly built revision to compare the public page, RSS, styles and latest date link against the built files. Never commit generated files. Keep well under the compiler’s 1 MiB input and 1,024 entry limits. Archive older years before reaching either limit.
+
 ## Run Blasto on Cloudflare
 
 [Try the greeting](https://blasto.dev/cloudflare/). The [guide page](cloudflare.blasto) builds like the homepage. Its button sends a GET request without inputs to `/api/greeting`. The [Worker](edge.mjs) reads the time in UTC and passes only the hour to [greeting.blasto](greeting.blasto). The response includes a greeting, the time and an optional Cloudflare data center code. The browser displays text. There is no polling, request body, database or model call. Each click counts as a Worker request and is subject to Cloudflare usage limits.
@@ -40,7 +51,7 @@ The README uses the site’s logo and a preview of the film. The separate banner
 
 Cloudflare Workers Static Assets serves [public/](public/). The page, fonts, scripts, and demos are self-hosted. The browser runs three precompiled WebAssembly programs through [runner.js](public/runner.js), which starts a fresh [Web Worker](demo-worker.js) for the selected program. No source code is sent to a compilation service.
 
-The [32-second film](public/blasto.mp4) plays on demand with original music and sound effects. The words appear on screen. Keep the poster, video description and [text version](../GOALS.md#the-film-in-words) in sync. **Meet the three projects** pauses the film and jumps to `#projects`. From there **See how AI helps fix a bug** opens a separate walkthrough. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
+The [32-second film](public/blasto.mp4) plays on demand with original music and sound effects. The words appear on screen. Keep the poster, video description and [text version](../GOALS.md#the-film-in-words) in sync. **Explore the vision** pauses the film and jumps to `#projects`. From there **See how AI helps fix a bug** opens a separate walkthrough. Test playback, seeking and the narrow layout. Only the main page can load same-origin media. Demo workers keep their separate policy.
 
 GitHub shows a [short, silent preview](../docs/blasto-demo.webp) from the same film. Its reduced-motion alternative uses the poster. Keep links to the MP4 and the text version next to the animation.
 

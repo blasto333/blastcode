@@ -1,5 +1,13 @@
 # Blasto development review
 
+## Show the vision and publish daily updates
+
+The homepage leads with what should survive an AI rewrite. A hypothetical pottery waiting list connects the assistant, Spec and language. The page links to the narrower seat counter exercise and labels Blasto Vibe as planned. The website and CLI downloads are separate. The new shared menu uses local imports from the current compiler.
+
+[Daily updates](website/README.md#daily-updates) are reviewed public notes, distinct from private progress reports. The first three dates use [the cart](https://github.com/blasto333/blasto/pull/4), [TypeScript-style syntax](https://github.com/blasto333/blasto/pull/129) and [the seat counter](https://github.com/blasto333/blasto/pull/147). Blasto renders the page and RSS from one input. Each date has a stable link. No runtime requests, tracking scripts or subscription accounts are needed.
+
+Check the order, time zone boundaries, rejected input, escaping and native/WASI output in the docs suite. Compare all five headers. Local Chromium checks covered 17 widths from 320 to 1600 pixels, the update links, class exercise, repair walkthrough and browser demo. The existing release commands and workflow files are unchanged.
+
 ## Rebuild a seat counter and test it independently
 
 The [offline exercise](ai/README.md#rebuild-and-test-a-seat-counter) starts with the checked limits for a five-seat class and a separate assumption that each guest takes one seat. It builds a fresh Blasto program without reading the old source. The builder gets no test cases. The checker receives measured reports for native Linux and WASI. No model, service, teacher decision or Spec format change is involved.
@@ -10,7 +18,7 @@ On base `2b600cd` the offline assistant checks, cross-project tests, 41 native-b
 
 ## Blasto Vibe roadmap
 
-[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Vibe from deploying an app. It puts Cloudflare and Docker first and treats Blasto Cloud as a possible hosted edition. Owners choose a model and permissions per project. The first proposed trial uses two local projects and saved replies to check that decisions follow a project and access stays separate.
+[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Vibe from deploying an app. The owner chose self-hosting only. Prioritize a Deploy to Cloudflare button for the owner’s account and a Docker Compose setup on their own server. Blasto provides software and updates. Each owner operates their own workspace. Owners choose a model and permissions per project. The first proposed trial uses two local projects and saved replies to check that decisions follow a project and access stays separate.
 
 The default workflow pairs Blasto AI with Spec and the compiler. An existing team could keep its own tools and start with one rule. Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. The Vibe installer, provider connections, isolation and recovery tests remain future work.
 

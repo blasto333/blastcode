@@ -1,6 +1,8 @@
 // Publish each chapter once for selective retrieval and combine them for the reader.
+import { prepareUpdates } from "./updates.mjs";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +21,32 @@ for (const [file, destination] of [
     throw new Error("Incomplete page output from " + file);
   }
   publish(destination, html);
+}
+
+// Build the daily page and subscription feed from the same reviewed text.
+const updates = prepareUpdates(readFileSync(join(root, "website/updates.json"), "utf8"));
+const scratch = mkdtempSync(join(tmpdir(), "blasto-updates-"));
+try {
+  const binary = join(scratch, process.platform === "win32" ? "updates.exe" : "updates");
+  execFileSync(compiler, ["build", "website/updates.blasto", "-o", binary], { cwd: root, timeout: 60000 });
+  function render(format, file, rows) {
+    const output = execFileSync(binary, [format], {
+      cwd: root, encoding: "utf8", timeout: 60000, maxBuffer: 4 * 1024 * 1024,
+      input: JSON.stringify(rows),
+    });
+    const end = format === "rss" ? "</rss>" : "</html>";
+    if (!output.trimEnd().endsWith(end)) throw new Error("Incomplete " + file);
+    publish("updates/" + file, output);
+  }
+  render("html", "index.html", updates);
+  render("rss", "feed.xml", updates);
+  for (const item of updates) {
+    // Only the date derived by prepareUpdates can select the output folder.
+    mkdirSync(join(root, "website/public/updates", item.day), { recursive: true });
+    render("note", item.day + "/index.html", [item]);
+  }
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
 }
 
 const chapters = [

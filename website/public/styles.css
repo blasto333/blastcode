@@ -14,7 +14,8 @@ header,nav,.wordmark,.git,.actions,.button,footer,.eyebrow,.section-heading,.fil
 header{height:92px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .wordmark{gap:9px;font-size:32px;letter-spacing:-1.9px;line-height:1}
 .wordmark:hover{color:var(--ink)}
-nav{gap:36px}
+nav{gap:32px}
+header [aria-current]{color:#ad330c}
 nav a,.git,footer a{font-size:14px;font-weight:550}
 .git{gap:9px;border:1px solid #cacac1;padding:8px 15px;border-radius:8px}
 .git span{font-size:16px;color:var(--muted)}
@@ -46,7 +47,22 @@ p{margin:0;color:var(--muted);letter-spacing:-.016em}
 .projects>p{max-width:70ch;font-size:clamp(17px,1.35vw,19px)}
 .vision-intro{margin-top:18px}
 .vision-close{padding-top:26px;border-top:1px solid var(--line)}
-.vision-close strong{color:var(--ink)}
+.projects strong{color:var(--ink)}
+.projects .today{margin-top:14px}
+.today a{text-decoration:underline;text-underline-offset:3px}
+#vibe{display:grid;grid-template-columns:2fr 3fr;gap:5%;margin-top:42px;padding:clamp(22px,3.6vw,50px);background:#1c1e1b;color:var(--paper);border-radius:16px;scroll-margin-top:24px}
+#vibe h2{font-size:clamp(32px,3.3vw,48px);text-wrap:balance}
+#vibe .eyebrow{color:#ff976a}
+#vibe .eyebrow i{box-shadow:none;background:currentColor}
+#vibe p{color:#ddded6;font-size:clamp(16px,1.35vw,18px);text-wrap:pretty}
+#vibe p+p{margin-top:16px}
+#vibe p.vibe-hosts{margin-top:18px;max-width:33ch;color:#bdbeb6;font-size:15px}
+#projects-title{text-wrap:balance}
+#vibe strong{color:#fff}
+#vibe .vision-links{gap:8px 24px;margin-top:24px}
+#vibe .textlink:hover,#vibe .textlink span{color:#ff976a}
+@media(max-width:800px){#vibe{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:28px}}
+@media(max-width:390px){#vibe .eyebrow{font-size:10px;gap:6px}}
 .vision-links{display:flex;gap:8px 30px;flex-wrap:wrap;margin-top:16px}
 .vision-links span{color:#c63708}
 #site-spec{margin:32px 0;scroll-margin-top:20px;padding:clamp(20px,3vw,36px);border-left:4px solid var(--accent);background:#fff1e6}
@@ -116,7 +132,7 @@ pre{font:15px/1.8 var(--mono);margin:0;overflow:auto;tab-size:4;scrollbar-color:
 #result{color:#bfc0ba;white-space:pre-wrap;overflow-wrap:anywhere}
 .split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8%;align-items:center}
 .split>div:first-child p{margin:22px 0 26px;max-width:430px;font-size:17px}
-.hero h1{font-size:min(5.9vw,79px)}
+.hero h1{font-size:min(5.62vw,75px)}
 .film video{display:block;width:100%;height:auto;border-radius:16px;background:#0b0b0f;box-shadow:0 12px 30px #22211114}
 .hero p a,.split p a{text-decoration:underline;text-underline-offset:4px}
 p code{font:500 .88em var(--mono);color:var(--ink)}
@@ -142,7 +158,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
 @media(max-width:970px){
  .wrap{width:90%}
  .hero{grid-template-columns:1.1fr 1fr}
- .hero h1{font-size:6.25vw}
+ .hero h1{font-size:5.92vw}
  .button{font-size:14px;padding:0 14px}
  .section-heading p{max-width:320px}
  .split{gap:4%}
@@ -157,11 +173,11 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .git{border:0;padding:6px 0}
  header nav{gap:16px}
  nav a,.git{font-size:13px}
- nav a[href$="/PLAN.md"],nav a[href="#repair"],nav a[href="/#repair"],.git span{display:none}
+ nav a[href="/#examples"],.git span{display:none}
  .hero,.split{grid-template-columns:minmax(0,1fr);gap:30px}
  .split>div:first-child p{max-width:100%;margin:16px 0}
  .hero{padding-block:52px 24px}
- .hero h1{font-size:min(11.7vw,78px);margin:23px 0}
+ .hero h1{font-size:min(11.4vw,78px);margin:23px 0}
  .hero p{max-width:550px}
  .actions{gap:9px;margin-top:25px}
  .button{min-height:48px;gap:8px}
@@ -183,8 +199,12 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer{gap:15px}
  footer a{font-size:12px}
 }
+@media(max-width:560px){
+ nav a[href="/#install"]{display:none}
+}
 @media(max-width:470px){
- nav a[href="#install"],nav a[href="/#install"]{display:none}
+ header nav{gap:14px}
+ .git svg{display:none}
  .files{gap:0;padding:0 8px}
  .actions .button{padding-inline:11px;font-size:13px}
  .files button{font-size:11px;padding:0 4px}
@@ -195,9 +215,15 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer .wordmark{font-size:21px}
  footer{gap:12px}
 }
+@media(max-width:405px){
+ .git{font-size:0;gap:0;padding:10px 2px}
+ .git svg{display:block;width:21px;height:21px}
+ header nav{gap:11px}
+}
 @media(max-width:360px){
- header nav a[href="#examples"],header nav a[href="/#examples"]{display:none}
  .eyebrow{font-size:11px;gap:7px}
+ header .wordmark{font-size:23px}
+ header nav a{font-size:12px}
  .files button{font-size:10px}
  #run svg,footer .wordmark img{display:none}
 }

@@ -5,16 +5,19 @@
   <a href="#get-blasto">Install Blasto</a> ·
   <a href="https://blasto.dev/docs/">Read the docs</a> ·
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
-  <a href="GOALS.md">Our vision</a>
+  <a href="GOALS.md">Our vision</a> ·
+  <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
 
-## Software that grows with you
+## Your app should outlast the chat
 
-**AI is changing who can build software. What happens after the first version?**
+**Blasto is an open-source programming language for building fast apps. We want the decisions you make with AI to stay with your project, even when you change models or rewrite the code.**
 
 Whether you vibe coded your first app or wrote every line, you know what your users count on. Imagine handing the project to a new developer or a different AI model a year from now. They can see what you decided, why it matters, and whether their changes still work.
 
 That’s [our vision](GOALS.md). **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
+
+[Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private dashboard that brings all three tools together. The plan is to run it in your own Cloudflare account or with Docker on your server. Bring your own AI, keep your editor and preview changes before deciding what goes live.
 
 <p align="center">
   <a href="website/public/blasto.mp4">
@@ -184,7 +187,7 @@ In Blasto 0.5.0, [two books](examples/totals.blasto) cost $10 in the cart and $1
 
 ## Build a page with Blasto
 
-[The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. Visitors never have to compile anything.
+[The homepage](website/home.blasto) is a Blasto program. It puts the navigation, video, examples and install commands together as HTML. The [website build](website/) saves the page once and Cloudflare serves it. The [daily updates page](website/updates.blasto) and [RSS feed](https://blasto.dev/updates/feed.xml) come from the same program. These pages use local imports, so build the compiler from the current checkout. Visitors never have to compile anything.
 
 [Build from source](#install-from-source) and try these commands in the repository.
 

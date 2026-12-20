@@ -1,8 +1,12 @@
-# Blasto · Software that grows with you
+# Blasto · Your app should outlast the chat
 
-**AI is changing who can build software. Blasto is reimagining what that software can become.**
+**Could you hand your app to a different AI a year from now and still trust it to keep the promises you made today?**
+
+[See the vision on blasto.dev](https://blasto.dev/#projects) · [Follow daily progress](https://blasto.dev/updates/) · [Subscribe via RSS](https://blasto.dev/updates/feed.xml)
 
 You can start with a conversation. You can also start with a codebase that took years to build. Either way, the real investment is everything you’ve learned about the people who use it. We want those decisions to outlast the chat, the model and even the code itself.
+
+Imagine a pottery teacher adds a waiting list. She wants the first person in line to get the first offer. When someone rewrites the booking app, the test for that rule should still work. The [seat counter](ai/README.md#rebuild-and-test-a-seat-counter) is a first step. The waiting list is a future example.
 
 ## How the three projects fit together
 
@@ -24,7 +28,9 @@ Imagine opening a browser and picking up any app you’ve built, even a year aft
 
 **Opinionated defaults, your choice of tools.** Start a new project and Blasto AI would help you spot a missing decision, Blasto Spec would turn your answer into a test, and Blasto would build the app. Already have a project? Keep your language, editor, AI assistant and deployment pipeline. Start with one rule you want to protect. That rule stays with the project even when you change models or bring in a developer.
 
-We plan to start with Cloudflare and Docker, then explore AWS, Azure and Google Cloud. Prefer someone else to handle updates? **Blasto Cloud** is a proposed hosted edition of Vibe. Either way, you could manage apps across hosts and keep your code and rules in your repositories. Updating Vibe should leave your running apps alone. You decide what goes live.
+**You run Vibe in your own account.** We plan to make setup as easy as choosing **Deploy to Cloudflare** or starting Docker Compose on your own server. We’ll provide the software and updates. You control the workspace, access and costs. You won’t need a Blasto account.
+
+We’ll explore guided installs for AWS, Azure and Google Cloud next. Your apps can run elsewhere. Keep your code and rules in your repositories, update Vibe independently and decide what goes live.
 
 ### How much of the app needs a spec?
 
