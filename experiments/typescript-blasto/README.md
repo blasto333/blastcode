@@ -1,5 +1,7 @@
 # TypeScript-style Blasto
 
+See the [six-model comparison](REPORT.md) for the results and limitations.
+
 Five items at three dollars each cost 15 dollars. [total.ts](examples/total.ts) prints `15` on Linux and WebAssembly.
 
 ```ts

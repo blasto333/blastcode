@@ -12,7 +12,7 @@ The eight lookup tests cover equal-size edits with preserved timestamps, deleted
 
 ## Test TypeScript-style Blasto separately
 
-The [opt-in frontend](experiments/typescript-blasto/) uses the TypeScript parser to translate a subset into checked Blasto. Only the experimental CLI accepts this spelling. The default language, website and packages are unchanged. The [study](experiments/typescript-blasto/study/) freezes six local models and 32 new tasks per skill. All 288 reference programs passed on native Linux and WASI. All 96 one-line defects compiled and failed at least one case. Compare more varied programs and unrestricted debugging before drawing conclusions about a language change.
+The [opt-in frontend](experiments/typescript-blasto/) uses the TypeScript parser to translate a subset into checked Blasto. Only the experimental CLI accepts this spelling. The default language, website and packages are unchanged. The [six-model comparison](experiments/typescript-blasto/REPORT.md) found more successful programs for Qwen 1.5B with familiar APIs, mixed reading results and no successful one-line repairs. All 288 reference programs passed on native Linux and WASI. All 96 one-line defects compiled and failed at least one case. Compare more varied programs and unrestricted debugging before drawing conclusions about a language change.
 
 ## Remove one prefix or suffix
 

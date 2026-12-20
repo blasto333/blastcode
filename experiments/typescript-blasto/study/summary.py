@@ -1,10 +1,12 @@
 """Compare complete sets of scored replies. No models, compilers or generated code."""
 import argparse
 from collections import defaultdict
+import csv
 from itertools import combinations
 import json
 import math
 from pathlib import Path
+import sys
 
 from collect import ARMS, CONTEXT, HERE, LIMITS, MODELS, digest, request, verify
 from tasks import tasks
@@ -107,16 +109,31 @@ def markdown(report):
             print("| " + " | ".join(cells) + " |")
 
 
+def table(report):
+    fields = ["model", "skill", "arm", "tasks", "correct", "compiled", "behavior", "types",
+              "names", "unfinished", *COSTS]
+    writer = csv.DictWriter(sys.stdout, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    for model, skills in report["models"].items():
+        for skill, result in skills.items():
+            for arm, counts in result["totals"].items():
+                writer.writerow(dict(model=model, skill=skill, arm=arm, **counts))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scores", nargs="+", type=Path)
     parser.add_argument("--manifest", type=Path, default=HERE / "manifest.json")
-    parser.add_argument("--markdown", action="store_true")
+    formats = parser.add_mutually_exclusive_group()
+    formats.add_argument("--markdown", action="store_true")
+    formats.add_argument("--csv", action="store_true")
     args = parser.parse_args()
     rows = (json.loads(line) for path in args.scores for line in path.read_bytes().splitlines())
     report = summarize(rows, verify(args.manifest))
     if args.markdown:
         markdown(report)
+    elif args.csv:
+        table(report)
     else:
         print(json.dumps(report, indent=2))
 

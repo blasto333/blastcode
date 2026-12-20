@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 import io
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -28,6 +29,29 @@ class StudyTests(unittest.TestCase):
                 collect.verify(path)
             with self.assertRaises(ValueError):
                 collect.verify_weights(MODEL, path)
+
+    def test_training_separation(self):
+        # These local JSON corpora include nested records in several formats.
+        def programs(value):
+            if isinstance(value, str) and "fn main(" in value:
+                yield re.sub(r"[;\s]+", "", value)
+            elif isinstance(value, dict):
+                yield from programs(list(value.values()))
+            elif isinstance(value, list):
+                for child in value:
+                    yield from programs(child)
+
+        held_out = set()
+        for task in collect.tasks():
+            held_out.update(programs(task["source"]["current"]))
+            if "broken" in task:
+                held_out.update(programs(task["broken"]["current"]))
+        self.assertEqual(len(held_out), 128)
+        root = score.ROOT / "benchmarks/open-model"
+        for pattern in ("*train.json", "training-v2/**/*.json"):
+            for path in root.glob(pattern):
+                with self.subTest(path=path):
+                    self.assertTrue(held_out.isdisjoint(programs(json.loads(path.read_bytes()))))
 
     def test_shared_tasks_and_hidden_answers(self):
         for task in collect.tasks():

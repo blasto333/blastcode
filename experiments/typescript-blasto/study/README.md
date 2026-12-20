@@ -94,3 +94,25 @@ The scorer builds in temporary directories. [isolate.py](isolate.py) runs each n
 - Writing allows one outer Markdown fence. Repair accepts only a nonblank single replacement line, with an optional final newline. The scorer inserts that line verbatim at the assigned position. No retries, compiler suggestions, test edits or model edits to other files.
 - Compilation requires successful Linux and WASI builds. Behavior requires exit zero and byte-exact stdout on **all** hidden cases on both targets. Input types and names are scored separately from the compiled signature in declaration order. Unbuilt programs earn no signature or behavior credit. Writing and repair success require all four checks. These tests sample behavior and cannot prove a general solution.
 - The summary checks for complete paired arms and reports successful task counts, IDs gained and lost in each direction, latency, batch seconds, and prompt and completion tokens separately. An unfinished or invalid reply remains in the denominator. A change in example spelling and tokenization accompanies the syntax change.
+
+## Recheck the saved run
+
+[records.jsonl](records.jsonl) contains untrusted model text as JSON strings, timings, token counts and per-task scores. It also records the hash of each reviewed pair that reached the compiler. Summarize those records with Python alone. The full JSON includes the task IDs behind every gain and loss.
+
+```sh
+python3 -B summary.py --markdown records.jsonl
+python3 -B summary.py records.jsonl > "$out/summary.json"
+python3 -B summary.py --csv records.jsonl | diff -u metrics.csv -
+```
+
+To independently rerun the checks, extract the original collector fields as data. Use a new review and the same isolation steps above, substituting `"$out/raw.jsonl"` for the raw file glob. Compare the new scores to the saved ones. Diagnostic wording can vary with the toolchain.
+
+```sh
+python3 -B - > "$out/raw.jsonl" <<'PY'
+import json
+from score import FIELDS
+with open("records.jsonl") as records:
+    for row in map(json.loads, records):
+        print(json.dumps({k: row[k] for k in sorted(FIELDS)}))
+PY
+```
