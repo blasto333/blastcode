@@ -1,4 +1,4 @@
-// Offline development examples with hypothetical priorities. Real people may
+// Offline examples with hypothetical priorities. Real people may
 // prefer different questions. Keep these labels out of prompts and training.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -11,6 +11,7 @@ import { isDeepStrictEqual as same } from "node:util";
 const file = name => fileURLToPath(new URL(name, import.meta.url));
 const seats = guests => ({ guests });
 const price = (cents, pct) => ({ cents, pct });
+const item = id => ({ item: id });
 
 // Each row names a task, the suggested inputs in order, the desired question
 // inputs (null means stay quiet), and any inputs set aside by this owner.
@@ -31,6 +32,32 @@ const shop = [
   ["Check how to round half a cent", [price(1, 50)], price(1, 50)],
 ];
 
+// Score these separately from the examples used to develop the priorities.
+// Two teachers get identical replies. Only their local scoring labels differ.
+const fresh = [
+  ["room-", [
+    ["Skip a reminder during check-in", [seats(2), seats(4)], null],
+    ["Ask about the last seat during check-in", [seats(2), seats(4)], seats(4)],
+    ["Leave capacity for later and skip a routine arrival", [seats(5), seats(1)], null, [seats(5)]],
+    ["Ask about capacity before a last-seat reminder", [seats(4), seats(5)], seats(5)],
+  ]],
+  ["", [
+    ["Only the second order needs rounding", [price(240, 25), price(241, 25)], price(241, 25)],
+    ["This owner wants rounding before a full discount", [price(603, 25), price(603, 100)], price(603, 25)],
+    ["Skip a covered empty order and an exact discount", [price(0, 20), price(240, 25)], null],
+    ["Set aside only the larger order", [price(630, 100), price(620, 100)], price(620, 100), [price(630, 100)]],
+    ["Neither half-price order needs rounding", [price(90, 50), price(100, 50)], null],
+  ]],
+  ["catalog-", [
+    ["All three items are covered under other names", [item(1), item(3), item(2)], null],
+  ]],
+  // Omit item 2 only in a temporary local review, never in the catalog spec.
+  ["catalog-", [
+    ["Ask about the gap after a covered item", [item(3), item(2)], item(2)],
+    ["The owner put off the only gap", [item(2), item(1)], null, [item(2)]],
+  ], "item-2"],
+];
+
 function outcome(actual, wanted, { covered, deferred }) {
   if (!actual) return wanted ? "missed" : "quiet";
   if (covered.some(row => same(row.inputs, actual.inputs))) return "repeat";
@@ -49,22 +76,29 @@ function run(status, ...args) {
     { cwd, env: {}, encoding: "utf8", timeout: 5000 });
   if (result.error) throw result.error;
   assert.equal(result.status, status, result.stderr);
-  if (status === 0) return JSON.parse(result.stdout);
+  if (status === 0) return args.length === 1 ? result.stdout : JSON.parse(result.stdout);
   assert.equal(result.stdout, "");
   assert.ok(result.stderr.trim());
 }
 
 const counts = () => ({ asked: 0, quiet: 0, repeat: 0, deferred: 0, noise: 0, lowerPriority: 0, missed: 0 });
-const first = counts();
-const review = counts();
-try {
+function evaluate(label, groups) {
+  const first = counts();
+  const review = counts();
+  let total = 0;
+  console.log(label);
   console.log("First valid    Review         Synthetic task");
-  for (const [prefix, rows] of [["room-", classroom], ["", shop]]) {
+  for (const [prefix, rows, omitId] of groups) {
     const context = file(prefix + "context.json");
-    const { version, operation, revision, covered } = JSON.parse(readFileSync(file(prefix + "review.json"), "utf8"));
+    const baseline = JSON.parse(readFileSync(file(prefix + "review.json"), "utf8"));
+    const { version, operation, revision } = baseline;
+    const covered = baseline.covered.filter(row => row.id !== omitId);
     for (const [task, suggestions, wanted, deferred = []] of rows) {
       const local = { version, operation, revision, covered, deferred };
-      if (wanted) assert.ok(suggestions.some(inputs => same(inputs, wanted)), task);
+      if (wanted) {
+        assert.ok(suggestions.some(inputs => same(inputs, wanted)), task);
+        assert.equal(outcome({ inputs: wanted }, wanted, local), "asked", task);
+      }
       const files = suggestions.map((inputs, i) => save(i + ".json", {
         version, operation, revision, scenario: "case-" + i, inputs,
       }));
@@ -77,27 +111,49 @@ try {
       const b = outcome(list[0], wanted, local);
       first[a]++;
       review[b]++;
+      total++;
       console.log(a.padEnd(14), b.padEnd(14), task);
     }
   }
-  const total = classroom.length + shop.length;
-  for (const [label, score] of [["First valid", first], ["Review", review]]) {
-    console.log(label, "matched", (score.asked + score.quiet) + "/" + total, JSON.stringify(score));
+  for (const [policy, score] of [["First valid", first], ["Review", review]]) {
+    console.log(policy, "matched", (score.asked + score.quiet) + "/" + total, JSON.stringify(score));
+  }
+  assert.equal(review.repeat + review.deferred + review.noise, 0);
+  return { first, review };
+}
+
+try {
+  const { review } = evaluate("Development", [["room-", classroom], ["", shop]]);
+  assert.ok(review.asked >= 6 && review.quiet === 5, "Check for missed questions or unnecessary interruptions.");
+
+  const trial = evaluate("Separate synthetic tasks", fresh);
+  assert.deepEqual(trial.first, { asked: 1, quiet: 0, repeat: 5, deferred: 3, noise: 1, lowerPriority: 2, missed: 0 });
+  assert.equal(trial.review.quiet, 6);
+  assert.ok(trial.review.asked >= 4);
+  assert.ok(trial.review.missed <= 1 && trial.review.lowerPriority <= 1);
+
+  // Measure the CLI's full prompt, including the final newline. No reply,
+  // coverage, deferral or scoring label is passed to the prompt command.
+  for (const name of ["room-context.json", "context.json", "catalog-context.json"]) {
+    const bytes = Buffer.byteLength(run(0, file(name)));
+    console.log("Prompt UTF-8 bytes", name, bytes);
+    assert.ok(bytes > 0 && bytes <= 512, name);
   }
 
   // An invalid tail must suppress the whole batch. Rejections never count
   // as good decisions to stay quiet.
   const context = file("room-context.json");
   const reply = { version: 1, operation: "room.seats.v1", revision: 1, scenario: "extra", inputs: seats(5) };
-  const invalid = ["{", { ...reply, revision: 2 }, { ...reply, approved: true }];
-  for (const data of invalid) {
+  for (const [reason, data] of [
+    ["Malformed JSON", "{"],
+    ["Stale revision", { ...reply, revision: 2 }],
+    ["Approval field", { ...reply, approved: true }],
+  ]) {
     const bad = save("bad.json", data);
     run(1, context, "--reply", bad);
     run(1, context, "--review", file("room-review.json"), file("room-reply.json"), bad);
+    console.log(reason, "rejected alone and after a valid reply");
   }
-  console.log("Invalid replies rejected separately", invalid.length);
-  assert.equal(review.repeat + review.deferred + review.noise, 0);
-  assert.ok(review.asked >= 6 && review.quiet === 5, "Check for missed questions or unnecessary interruptions.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }
