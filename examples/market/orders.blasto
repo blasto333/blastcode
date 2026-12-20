@@ -1,0 +1,18 @@
+import { Order, subtotal } from "./prices.blasto";
+
+/// Add all the saved orders before printing a total in cents.
+function main(@stdin saved: string): void {
+    const lines: string[] = saved.split("\n");
+    let total = u64(0);
+    for (const line of lines) {
+        if (line.trim() === "") {
+            continue;
+        }
+        if (const order: Order = JSON.parse(line)) {
+            total += u64(subtotal(order));
+        } else {
+            fail("Check the order on each line.");
+        }
+    }
+    console.log(total);
+}

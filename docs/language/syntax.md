@@ -70,6 +70,8 @@ target/release/blasto run examples/market/main.blasto -- 3
 
 The last command prints `375`. The route `GET /apples?bags=3` returns `{"cents":375}`. It accepts 1 through 6 bags.
 
+[A second command](https://github.com/blasto333/blasto/tree/main/examples/market#add-up-saved-orders) reads one order per line and imports the same `Order` and `subtotal`. Three bags at 125 cents each and two at 50 cents each add up to `475`. The command prints a total only after checking every nonblank line.
+
 - Keep `main`, tests, routes and `void` functions in the entry file. A library can contain imports, interfaces and functions that return values. Blasto checks every file it loads.
 - Put imports before declarations. In each file, import each name you need once, directly from the file that exports it. Include interfaces used in parameter and return types and any that Blasto infers from objects. Use plain names without aliases or wildcards. An optional comma can follow the last name.
 - Give each helper and interface a unique name across the program, even for private declarations. Two files can import the same library. An import chain cannot lead back to a file already in that chain.

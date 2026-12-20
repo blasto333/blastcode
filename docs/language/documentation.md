@@ -91,7 +91,7 @@ target/release/blasto map examples/market --find subtotal --json
 target/release/blasto doc examples/market/main.blasto --affected subtotal --json
 ```
 
-The map finds `subtotal` on line 5 of `prices.blasto`. Look in the match’s `related.modules` for `main.blasto`. It lists the callers `apples` and `main`, the route `/apples` and the tests on lines 10, 11 and 12. Map paths start at the folder you searched. Only explicit imports connect files.
+The map finds `subtotal` on line 5 of `prices.blasto`. Look in the match’s `related.modules` for `main.blasto`. It lists the callers `apples` and `main`, the route `/apples` and the tests on lines 10, 11 and 12. A second caller, `main` in `orders.blasto`, adds up saved orders. Map paths start at the folder you searched. Only explicit imports connect files.
 
 Use `doc` with the entry file to check one program. The report shows that `apples` calls `subtotal` directly and `main` reaches it through `apples`. Both `subtotal` and `apples` start on line 5. Read `file` beside `line` to tell `examples/market/prices.blasto` from `examples/market/main.blasto`. Leave off `--json` to see the paths beside each line number in plain text.
 

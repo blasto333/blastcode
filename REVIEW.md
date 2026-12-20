@@ -50,6 +50,8 @@ The [measurement run](benchmarks/market/) timed the four release builds separate
 
 Windows Clippy flagged three 128-byte error results after we added paths to diagnostics. Storing each optional path as a boxed path preserves file and line information without carrying spare buffer capacity through the CLI.
 
+[Saved orders](examples/market/README.md#add-up-saved-orders) uses the same typed calculation in another command. It checks every nonblank line before printing the total. The native and WASI checks included two maximum subtotals, a bad row in the middle and the list length limit. No failed input printed a partial total. The example keeps the existing bounded input and split limits.
+
 ## Reading and writing several lines of output
 
 The [multiline comparison](benchmarks/open-model/lines/) uses the source compiler and the current [evaluation guides](benchmarks/open-model/evaluation/). Its 24 reading and 12 writing references keep their earlier inputs and outputs. The map, reference checks, requests and 177 practice prompts have fresh fingerprints. The [recipes](benchmarks/open-model/RECIPES.md) keep model calls manual and separate from checking handwritten programs. We checked 84 fixed inputs and 60 replacement inputs with seed 42 on native Linux and WASI. All four historical reports rebuilt byte for byte. The archived results below use the earlier syntax. The new prompts and adapter still need a separate model trial.

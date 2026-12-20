@@ -21,6 +21,18 @@ Expect `375`. Try `7` and the command asks you to choose 1 to 6 bags.
 
 Run the file with `main`. Blasto reads the named exports from the local file. You can reuse the same calculation for another product by giving it a different order.
 
+## Add up saved orders
+
+Three bags at 125 cents each and two at 50 cents each cost **475 cents**. [A second program](orders.blasto) imports the same `Order` and `subtotal`. It reads one JSON object per line from standard input. In a shell with `printf`, try this from the repository root.
+
+```sh
+printf '%s\n' '{"unitCents":125,"quantity":3}' '{"unitCents":50,"quantity":2}' | target/release/blasto run examples/market/orders.blasto
+```
+
+Expect `475`. This example uses saved prices and quantities. Each must be a whole number from 0 to 65,535. The apple stand’s one-to-six limit applies to the separate `/apples` route and its command.
+
+The program skips blank lines. Empty input totals zero. A missing, repeated or invalid field stops the command without printing a partial total. It uses a wider integer for the sum. Input must fit in 1 MiB and split into at most 1,024 parts, including blank lines and the empty part after a final newline. Use only trusted sample data.
+
 ## Check all four builds
 
 With Node 24 and the WASI target, run these local checks.
