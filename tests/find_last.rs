@@ -40,6 +40,13 @@ function latest(names: string[], prefix: string): string {
         return name;
     } else { return "unknown"; }
 }
+function label(html: string): string {
+    const JSON = [2, 0];
+    if (const ch = html.charAt(0)) {
+        const price = JSON.findLast(n => n < 1) ?? 1;
+        return html.escape(ch) + JSON.stringify(price);
+    } else { return "empty"; }
+}
 function budget(steps: u32): u32 {
     for (let i = 0; i < steps; i++) {}
     return [1, 2].findLast(n => n > 0) ?? 0;
@@ -50,6 +57,8 @@ test(lookup('[]', 2) === "missing");
 test(lookup('[{"item":2,"cents":0},{"item":2}]', 2) === "invalid");
 test(latest(["Zoë", " Zara ", "Ali"], "Z") === "Zara");
 test(latest(["Zoë"], "A") === "unknown");
+test(label("&") === "&amp;0");
+test(label("") === "empty");
 test([u64(18446744073709551615)].findLast(n => n > 0) ?? 0 === 18446744073709551615);
 test([true, false].findLast(flag => !flag) ?? true === false);
 test([1, 0].findLast(n => n === 0) ?? [9][8] === 0);
@@ -59,7 +68,7 @@ test(budget(999998) === 2);
 function main(): void {}"#;
 
 fn exercise(args: &[&str]) {
-    assert_eq!(report(SEARCH, args, 0)["tests"], 12);
+    assert_eq!(report(SEARCH, args, 0)["tests"], 14);
     // A match on the first visit still reserves the full array length.
     for (source, reason) in [
         (SEARCH.replace("999998", "999999"), "loop limit exceeded"),

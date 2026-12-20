@@ -36,7 +36,7 @@ The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-
 
 A route maximum by itself allowed item zero through. The [new range check](docs/language/web.md#limit-a-get-input) rejects it before running the lookup. The Worker, local server and CGI return HTTP 400 for 0 and 4. The browser throws a range error. Both WebAssembly modules also rejected invalid IDs without JavaScript. Ordinary Blasto calls use the declared types. OpenAPI, route metadata and the browser build use the same limits.
 
-The [version 3 experiment](tests/contract/README.md#tell-a-free-item-from-an-unknown-price) matched three catalog examples on each of the four Blasto targets with Spec `a6c8c4a`. Swapping free and missing failed both examples. A failed last call left no partial report. The combined checks with AI `a2331d5` still covered the 11 earlier combinations. An unavailable service remains an open question.
+The [version 3 experiment](tests/contract/README.md#tell-a-free-item-from-an-unknown-price) matched three catalog examples on each of the four Blasto targets with Spec `a6c8c4a`. Swapping free and missing failed both examples. A failed last call left no partial report. The combined checks with AI `a2331d5` still covered the 11 earlier combinations. An unavailable service remains an open question. Follow-up checks cover method calls on locals named `html` or `JSON` and reject a trailing carriage return in a measured price on all four targets.
 
 ## Reading and writing several lines of output
 

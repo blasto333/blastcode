@@ -126,8 +126,9 @@ async function build(app, target, dir) {
   const command = wasi ? [process.execPath, '--no-warnings', local('../wasi.mjs'), binary] : [binary]
   return args => {
     const text = run(...command, ...args.map(String))
-    check(/^[^\r\n]*\r?\n$/.test(text), 'Expected one line of output.')
-    const value = text.replace(/\r?\n$/, '')
+    // Rust println! appends one LF. A preceding CR belongs to the result.
+    check(/^[^\r\n]*\n$/.test(text), 'Expected one line of output.')
+    const value = text.slice(0, -1)
     return route.result === 'string' ? value : decimal(value)
   }
 }

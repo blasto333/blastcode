@@ -386,6 +386,14 @@ impl<'a> Parser<'a> {
             let mut probe = self.look_ahead();
             probe.expect(".")?;
             let member = probe.ident()?;
+            // A local can share a library name. Resolve html.charAt(i) as
+            // an instance method while leaving html.escape(text) static.
+            if crate::builtins::is_method(member)
+                && self.bindings.contains(&name)
+                && !(self.collect_edits && member == "length")
+            {
+                return Ok(self.variable(name));
+            }
             if crate::builtins::is_namespace(name) {
                 let qualified = format!("{name}.{member}");
                 self.expect(".")?;
@@ -407,13 +415,6 @@ impl<'a> Parser<'a> {
                 && self.bindings.contains(&name)
             {
                 return self.error("use a guarded array update only in an if condition");
-            } else if crate::builtins::is_method(member)
-                // Without a local receiver menu.find(id) is a helper, even
-                // before its declaration. Don't try to parse it as an arrow.
-                && self.bindings.contains(&name)
-                && !(self.collect_edits && member == "length")
-            {
-                return Ok(self.variable(name));
             } else {
                 let full = self.qualified_helper(name)?;
                 self.expect("(")?;

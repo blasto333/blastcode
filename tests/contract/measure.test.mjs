@@ -156,12 +156,13 @@ test('a failed final lookup discards earlier measurements on every target', t =>
   const change = value => original.replace('return JSON.stringify(price.cents);',
     'return item === 2 ? ' + value + ' : JSON.stringify(price.cents);')
   const trap = change('JSON.stringify(1 / (item - 2))')
-  writeFileSync(source, trap)
   for (const target of targets) {
+    writeFileSync(source, trap)
     const prefix = measure(target, { ...catalog, cases: catalog.cases.slice(0, 2) })
     assert.equal(prefix.status, 0, prefix.stderr)
     assert.deepEqual(JSON.parse(prefix.stdout).results.map(row => row.actual), [{ missing: true }, 500])
     fails(trap, target)
+    for (const value of ['missing\r', '0\r']) fails(change(JSON.stringify(value)), target)
   }
   for (const value of ['00', '0.0', '4294967296', 'missing ', 'private-marker']) {
     fails(change(JSON.stringify(value)), 'blasto-native')
