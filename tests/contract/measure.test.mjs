@@ -1,6 +1,9 @@
 // Run the real local targets. Keep the plans independent of the Spec checkout.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -38,10 +41,21 @@ const cart = {
     { id: 'free', inputs: { price: 0, quantity: 3 } },
   ],
 }
+const catalog = {
+  version: 3, operation: 'catalog.price.v1', revision: 1,
+  inputs: { item: { min: 1, max: 3, unit: 'item-id' } },
+  output: { ...cents, unit: 'cents', allowMissing: true },
+  // Neither an ID nor its position in the plan identifies a price.
+  cases: [
+    { id: 'item-1', inputs: { item: 3 } },
+    { id: 'other', inputs: { item: 1 } },
+    { id: 'item-3', inputs: { item: 2 } },
+  ],
+}
 
-function run(args, plan) {
+function run(args, plan, script = runner) {
   const input = typeof plan === 'string' ? plan : JSON.stringify(plan)
-  const result = spawnSync(process.execPath, [runner, ...args], { input, encoding: 'utf8', timeout: 180000 })
+  const result = spawnSync(process.execPath, [script, ...args], { input, encoding: 'utf8', timeout: 180000 })
   if (result.error) throw result.error
   assert.equal(result.signal, null)
   return result
@@ -51,6 +65,7 @@ for (const [app, plan, answers] of [
   ['room', room, [2, 0, 5]],
   ['shop', shop, [67, 0, 4252017622]],
   ['cart', cart, [258, 4294836225, 0]],
+  ['catalog', catalog, [{ missing: true }, 500, 0]],
 ]) {
   for (const target of ['blasto-native', 'blasto-wasi', 'blasto-worker', 'blasto-browser']) {
     if (app === 'cart' && target === 'blasto-browser') continue
@@ -88,6 +103,70 @@ test('stale revisions, bounds and units cannot describe a run', () => {
   reject({ ...room, inputs: { guests: { ...seats, max: 6 } } })
   reject({ ...cart, output: cents }, 'cart')
   reject({ ...cart, inputs: { ...cart.inputs, price: { ...cart.inputs.price, unit: 'dollars' } } }, 'cart')
+})
+
+test('only the reviewed catalog plan permits a missing result', () => {
+  for (const change of [
+    { version: 2 }, { operation: shop.operation }, { revision: 2 }, { target: 'blasto-worker' },
+    { output: cart.output }, // Same units and bounds, no missing policy.
+    ...[false, 1, null, 'true'].map(allowMissing => ({ output: { ...catalog.output, allowMissing } })),
+    { output: { ...catalog.output, unit: 'dollars' } },
+    { output: { ...catalog.output, max: 500 } },
+  ]) reject({ ...catalog, ...change }, 'catalog')
+  for (const change of [{ min: 0 }, { max: 4 }, { unit: 'items' }, { allowMissing: true }]) {
+    reject({ ...catalog, inputs: { item: { ...catalog.inputs.item, ...change } } }, 'catalog')
+  }
+  reject({ ...cart, output: catalog.output }, 'cart')
+  reject({ ...cart, version: 3, output: catalog.output }, 'cart')
+})
+
+test('invalid catalog inputs and supplied answers never become missing prices', () => {
+  const [first, last] = catalog.cases
+  for (const item of [0, 4, null, '2', { missing: true }]) {
+    reject({ ...catalog, cases: [first, { ...last, inputs: { item } }] }, 'catalog')
+  }
+  for (const extra of [{ actual: { missing: true } }, { expected: 0 }]) {
+    reject({ ...catalog, cases: [first, { ...last, ...extra }] }, 'catalog')
+  }
+})
+
+test('a failed final lookup discards earlier measurements on every target', t => {
+  // Only the test controls this disposable checkout. A plan cannot select code.
+  const root = mkdtempSync(join(tmpdir(), 'blasto-lookup-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const file of ['tests/contract/measure.mjs', 'tests/contract/targets.mjs', 'tests/wasi.mjs',
+    'examples/catalog/price.blasto', 'target/release/blasto' + (process.platform === 'win32' ? '.exe' : '')]) {
+    mkdirSync(dirname(join(root, file)), { recursive: true })
+    copyFileSync(new URL('../../' + file, import.meta.url), join(root, file))
+  }
+  const source = join(root, 'examples/catalog/price.blasto')
+  const original = readFileSync(source, 'utf8')
+  const measure = (target, plan = catalog) => run(['catalog', target], plan, join(root, 'tests/contract/measure.mjs'))
+  const targets = ['blasto-native', 'blasto-wasi', 'blasto-worker', 'blasto-browser']
+
+  function fails(program, target) {
+    assert.notEqual(program, original)
+    writeFileSync(source, program)
+    const result = measure(target)
+    assert.equal(result.status, 1, target)
+    assert.equal(result.stdout, '')
+    assert.doesNotMatch(result.stderr, /private-marker/)
+  }
+  // The third case calls item 2. A checked division by zero must stop the run.
+  const change = value => original.replace('return JSON.stringify(price.cents);',
+    'return item === 2 ? ' + value + ' : JSON.stringify(price.cents);')
+  const trap = change('JSON.stringify(1 / (item - 2))')
+  writeFileSync(source, trap)
+  for (const target of targets) {
+    const prefix = measure(target, { ...catalog, cases: catalog.cases.slice(0, 2) })
+    assert.equal(prefix.status, 0, prefix.stderr)
+    assert.deepEqual(JSON.parse(prefix.stdout).results.map(row => row.actual), [{ missing: true }, 500])
+    fails(trap, target)
+  }
+  for (const value of ['00', '0.0', '4294967296', 'missing ', 'private-marker']) {
+    fails(change(JSON.stringify(value)), 'blasto-native')
+  }
+  fails(original.replace('item >= 1 && ', ''), 'blasto-native')
 })
 
 test('invalid cases, including a bad final case, leave no partial report', () => {

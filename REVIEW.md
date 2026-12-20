@@ -30,11 +30,13 @@ The [ticket reader](examples/read-ticket.blasto) uses the declared interface to 
 
 On Linux with Rust 1.88 and Node 24, native, WASI, local Worker and browser results agreed for all six counts. The browser tests checked private text in debug and release artifacts, mismatched limits, and valid calls after errors. The syntax suite passed 15 programs and 31 rejections. The guide checks ran 57 programs. This covers one file at a time. Cross-file imports and deployment remain separate work.
 
-The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-the-answer) adds per-target reports while preserving the original results. The class and shop matched on four targets, the migration cart on three. Changing a count without changing the example ID rejected the earlier report. A fresh run exposed the stale answer. This exercise used Spec `4b3df1c` and AI `2261ea3` locally. Missing values and expected errors still need a separate agreement.
+The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-the-answer) adds per-target reports while preserving the original results. The class and shop matched on four targets, the migration cart on three. Changing a count without changing the example ID rejected the earlier report. A fresh run exposed the stale answer. This exercise used Spec `4b3df1c` and AI `2261ea3` locally. Version 1 and 2 remain integer-only.
 
 **Source preview.** In [a price history](examples/catalog/), `findLast` reads the newest change first. The four local builds agreed on 500 cents, a free item and an unknown item. A backward search uses one iterator and reserves the same loop budget as a full scan. Native and WASI tests cover a malformed record, empty lists, a skipped division by zero, a failing predicate and a fallback that would fail if evaluated. A bare search gets a local hint. The author chooses how to handle absence.
 
 A route maximum by itself allowed item zero through. The [new range check](docs/language/web.md#limit-a-get-input) rejects it before running the lookup. The Worker, local server and CGI return HTTP 400 for 0 and 4. The browser throws a range error. Both WebAssembly modules also rejected invalid IDs without JavaScript. Ordinary Blasto calls use the declared types. OpenAPI, route metadata and the browser build use the same limits.
+
+The [version 3 experiment](tests/contract/README.md#tell-a-free-item-from-an-unknown-price) matched three catalog examples on each of the four Blasto targets with Spec `a6c8c4a`. Swapping free and missing failed both examples. A failed last call left no partial report. The combined checks with AI `a2331d5` still covered the 11 earlier combinations. An unavailable service remains an open question.
 
 ## Reading and writing several lines of output
 
