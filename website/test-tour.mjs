@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { checker as compiler } from "./spec/check.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+export const tourReports = {};
 const cwd = mkdtempSync(join(tmpdir(), "blasto-tour-"));
 const options = { cwd, encoding: "utf8" };
 const blasto = (...args) => execFileSync(compiler, args, options);
@@ -25,7 +26,9 @@ function measure(target, run) {
     output: { min: 0, max: 6, unit: "seats" },
     results,
   };
-  writeFileSync(join(cwd, target + ".json"), JSON.stringify(report), { flag: "wx" });
+  const data = JSON.stringify(report);
+  writeFileSync(join(cwd, target + ".json"), data, { flag: "wx" });
+  tourReports[target] = data;
 }
 
 try {
