@@ -350,6 +350,42 @@ test("tour comparison separates the same wrong count from two different mistakes
   check(4, ["guests-only"], ["one-guide", "two-guides"]);
 });
 
+test("a missing greeting leaves both failed bookings visible and the tour counts comparable", () => {
+  const folder = cartFolder(cart);
+  const check = () => replay(1, folder, "--tour", "both");
+  function saveTour(target, count) {
+    const file = "tour-" + target + ".json";
+    const report = JSON.parse(readFileSync(join(root, "spec/website", file), "utf8"));
+    report.results.find(row => row.id === "one-guide").actual = count;
+    writeFileSync(join(folder, file), JSON.stringify(report));
+  }
+  saveTour("blasto-native", 3);
+  saveTour("blasto-wasi", 3);
+  const mixed = check();
+  const [browser, worker, native, wasi] = mixed.checks;
+  assert.equal(mixed.state, "invalid");
+  assert.deepEqual(browser.passed, cartIds);
+  assert.equal(worker.target, "blasto-worker");
+  assert.equal(worker.report, "invalid");
+  assert.deepEqual(worker.skipped, greetingIds);
+  assert.deepEqual([native.target, wasi.target], ["blasto-native", "blasto-wasi"]);
+  for (const trip of [native, wasi]) {
+    assert.equal(trip.report, "mismatch");
+    assert.deepEqual(trip.failed, ["one-guide"]);
+    assert.deepEqual(trip.passed, ["two-guides", "guests-only"]);
+  }
+  assert.deepEqual(compareTour(4, folder), {
+    state: "mismatch", native, wasi, sameFailure: ["one-guide"], different: [],
+  });
+
+  // The same IDs fail even when the two wrong counts differ.
+  saveTour("blasto-wasi", 2);
+  assert.deepEqual(check(), mixed);
+  assert.deepEqual(compareTour(4, folder), {
+    state: "mismatch", native, wasi, sameFailure: [], different: ["one-guide"],
+  });
+});
+
 test("missing or stale tour reports withhold differences and keep the other failure", () => {
   const folder = mkdtempSync(join(tmp, "private tours "));
   const native = join(folder, "tour-blasto-native.json");

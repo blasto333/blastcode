@@ -128,6 +128,26 @@ Each row fails the [tour rule](../website/spec/tour.json) (exit 4). Read each bu
 
 Keep the parent folders trusted and the two reports unchanged during the check. A linked folder or linked report stops the comparison. The summary omits paths, inputs and seat counts. It cannot establish when either build ran.
 
+### Check both builds when the greeting report is missing
+
+You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/cart-results.json spec/website/tour-blasto-*.json "$work/"
+```
+
+In both tour copies, change `actual` for `one-guide` from 4 to 3. Check the whole group, then compare just the tour reports.
+
+```sh
+node spec/check-website.mjs --reports "$work" --tour both
+node spec/check-website.mjs --compare-tour "$work"
+```
+
+The group has **8 passes, 2 failures and 4 skipped examples**. All four cart totals pass. The group requested a greeting report and could not find it, so `blasto-worker` shows `invalid` and the group exits 1. Both `blasto-native` and `blasto-wasi` fail `one-guide` and pass the other two bookings.
+
+The tour comparison lists `one-guide` under `sameFailure` (exit 4). Change only the WASI count to 2 and repeat both commands. The group still shows the same failed IDs. The comparison moves `one-guide` to `different` because the two wrong counts now disagree.
+
 ### Find a missed seat when the cart report is incomplete
 
 Three free items cost zero. If the cart report leaves out the price, a zero total alone cannot show that the cart used the right inputs. You can still catch a missed seat on the tour.

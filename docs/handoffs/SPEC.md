@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check both builds when the greeting report is missing
+
+All three streams started at `e0b6adcd69444f0b1a1fdb9ccda35fa6be5ba084`. In [the replay exercise](../../spec/README.md#check-both-builds-when-the-greeting-report-is-missing), both builds leave out the guide. With the greeting report missing, `node spec/check-website.mjs --reports "$work" --tour both` shows eight passes, two failures and four skipped greetings (exit 1). Both builds fail `one-guide`. Run `node spec/check-website.mjs --compare-tour "$work"` to see it in `sameFailure` (exit 4). Changing only the WASI count to two moves the booking to `different`. The group still lists the same failed IDs.
+
+The new tests also cover a cart missing the price of a free item and a greeting draft checked without a report. The cart report is invalid, the greeting report is skipped and both tour failures stay visible in either order. Restoring the price changes the group exit code from 1 to 4. The summaries omit paths, inputs and answers. These checks replay saved reports and cannot establish when a build ran.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local source build. Passed `node --test spec/test.mjs` (47) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (66). A separate run checked 36 individual reports, 216 groups across all 24 orders, nine directory replays and nine tour comparisons. The checkers agreed on outcomes. Python matched both pottery examples. The candidate revision and three proposals still require review (exit 3).
+
+**For Blasto** — can package checks keep both tour failures visible alongside a skipped greeting? **For AI and the website** — can an explanation distinguish equal wrong counts from different mistakes using only the comparison summary? **Next for Spec** — check whether the same examples stay visible when the cart and greeting fail alongside the tour. Keep the video playback question open.
+
 ### Did both builds miss the same seat?
 
 With all three streams at `b115cc24b103ff4f63ea1e3ba4d6eb339b60d9f9`, [compare the two tour reports](../../spec/README.md#did-both-builds-miss-the-same-seat) with `node spec/check-website.mjs --compare-tour spec/website`. Both builds pass all three bookings. In copies, returning three seats for `one-guide` on both builds puts it in `sameFailure`. Changing one count to two moves it to `different`. Both builds still fail that booking (exit 4). A missing report, stale input or wrong target skips three bookings and withholds both lists (exit 1). The other build’s result stays visible.
