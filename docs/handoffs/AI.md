@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Did the test build wait for approval?
+
+[Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-build-evidence) · Local branch `codex/stream-ai-build-evidence`. Tested with Blasto and Spec at `652e0fd82e35f39ebe09f9733fc01e41d46511fe`.
+
+Run `node ai/explain.mjs --check-build ai/restaurant --target blasto-native`. The [synthetic example](../../ai/README.md#did-the-test-build-wait-for-approval) allows a private test build before owner approval. The command identifies `pending` (exit 4), even with Reserve missing. Try `blasto-wasi` for an unchecked build (exit 1). Correct the native example in a copy and all four match (exit 0).
+
+The [explanation](../../ai/website-comparison.mjs) uses the selected build’s result from Spec’s folder check. A stale final input, swapped report or missing build withholds every build result. The output uses fixed wording without paths or input values. No model ran or approval changed. A report cannot establish which code ran.
+
+Linux, Node 24.22.3 and the local release build. Passed `node ai/test-explain.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-inspect.mjs`, `node ai/test-tour.mjs`, `node ai/test-vibe.mjs` and `git diff --check`. A separate replay checked all 16 combinations of answers on each target with reversed rows and rejected 24 malformed inputs privately.
+
+**For Blasto.** Can fresh native and WASI reports agree on all four build examples? **For Spec.** When the build report is missing, can the group still identify a Reserve link shown before verification? **Next for AI.** Explain a failed `unchecked` Reserve example separately from a skipped Reserve report. Keep verification with the owner.
+
 ### Which tour build missed a seat?
 
 [Find the branch PR](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-tour-explanation) · Local work on `codex/stream-ai-tour-explanation`. Tested with Blasto and Spec at `a38c793243e71df7890dbcdcc5521b1c74bfa9d0`.

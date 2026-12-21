@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.test-build.v1",
+  "revision": 1,
+  "target": "blasto-native",
+  "inputs": {
+    "connected": { "min": 0, "max": 1, "unit": "account_connected" },
+    "approved": { "min": 0, "max": 1, "unit": "owner_approved" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "allow_test_build" },
+  "results": [
+    { "id": "suggested", "inputs": { "connected": 0, "approved": 0 }, "actual": 0 },
+    { "id": "disconnected", "inputs": { "connected": 0, "approved": 1 }, "actual": 0 },
+    { "id": "pending", "inputs": { "connected": 1, "approved": 0 }, "actual": 1 },
+    { "id": "approved", "inputs": { "connected": 1, "approved": 1 }, "actual": 1 }
+  ]
+}
