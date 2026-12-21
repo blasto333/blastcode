@@ -969,6 +969,28 @@ function main(): void {
 
 **Source preview after 0.5.0.** The smallest `i64` represents a loss one apple larger than the biggest gain that fits. For that loss, native and WASI command-line programs report `absolute value overflow in moved at line 2, column 12`. That points to the start of `Math.abs`. If you use `Math.abs(change / shops)` and `shops` is zero, the message points to the `/` instead.
 
+### Limit a stock change
+
+Four apples fit on the shelf. A delivery of six adds four. A sale takes apples away, so it adds none. Use `Math.clamp` to keep the number you add between zero and the space left.
+
+```blasto
+function shelve(change: i64, limit: i64): i64 {
+    return Math.clamp(change, 0, limit);
+}
+
+function main(): void {
+    console.log(shelve(6, 4));
+    console.log(shelve(-2, 4));
+}
+```
+
+```output
+4
+0
+```
+
+**Source preview after 0.5.0.** A full shelf has a limit of zero. Try `shelve(6, -1)` and the upper limit falls below zero. Native and WASI command-line programs report `Math.clamp limits reversed in shelve at line 2, column 12`. That points to the start of the call. If `change / shops` fails inside the call, the message points to the `/` instead.
+
 ### Reverse a stock change
 
 Add three apples back to each shop. The shopkeeper recorded a loss of six apples split evenly between two shops. The first division finds each shop’s share of the loss. Dividing by −1 reverses the change.

@@ -11,6 +11,7 @@ fn blasto_operator_hook() {
             .or_else(|| payload.downcast_ref::<String>().map(String::as_str));
         let problem = match message {
             Some("absolute value exceeds i64") => "absolute value overflow",
+            Some("Math.clamp needs low <= high") => "Math.clamp limits reversed",
             Some("attempt to add with overflow") => "addition overflow",
             Some("attempt to subtract with overflow") => "subtraction overflow",
             Some("attempt to negate with overflow") => "negation overflow",
