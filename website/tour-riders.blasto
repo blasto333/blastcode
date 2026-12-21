@@ -1,0 +1,10 @@
+import { seats } from "./tour.blasto";
+
+/// Count guides on the bus. A guide who meets the group at the museum needs no seat.
+function main(guests: u32, assigned: u32, riding: u32): void {
+    if (riding > assigned) {
+        console.log("Check how many guides are riding.");
+        return;
+    }
+    console.log(seats(guests, riding));
+}

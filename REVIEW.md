@@ -130,6 +130,12 @@ At base `dd04fc3`, the [reference checker](https://github.com/blasto333/blasto/p
 
 The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
 
+## Separate staff assignments from riders
+
+Four guests have two guides. If one guide meets them at the museum, the bus needs five seats. [The Blasto program](website/tour-riders.blasto) passes only the guides riding to the same function that builds the homepage. [The offline checks](website/spec/README.md#how-many-guides-ride) use the separate draft from [PR #178](https://github.com/blasto333/blasto/pull/178). The original trip reports keep their existing inputs.
+
+Both native and WASI returned 4, 5 and 6 for zero, one and two guides riding. A separate trip with two guests and one guide returned 3. Missing and malformed rider counts stopped before printing a total. When two guides ride but only one is assigned, the program asks the operator to check the numbers. The app enforces that relationship. The draft checks each field separately.
+
 ## Save the tour counts alongside the cart
 
 On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.

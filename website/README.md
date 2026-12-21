@@ -14,7 +14,7 @@ At [Blasto Vibe](https://blasto.dev/#vibe), try **Develop**, **Build** and **Dep
 
 Under `#projects`, try **One guide**, **Two guides** and **No guide** with the mouse and arrow keys on a narrow screen and a desktop. A booking based on paid tickets misses one seat, misses two, then passes. This last case shows why a passing test can miss a mistake.
 
-[The homepage](home.blasto) uses [the seat count](tour.blasto) to print each comparison at build time. The selector uses ordinary radio buttons and CSS. It sends nothing and works without JavaScript. The [tour test](test-tour.mjs) checks real counts against [three decisions](spec/tour.json) on native and WASI builds. It also runs the [broken example](../examples/repair/seats.blasto) to verify that both cases with guides fail.
+[The homepage](home.blasto) uses [the seat count](tour.blasto) to print each comparison at build time. The selector uses ordinary radio buttons and CSS. It sends nothing and works without JavaScript. The [tour test](test-tour.mjs) checks real counts against [three decisions](spec/tour.json) on native and WASI builds. It also runs the [broken example](../examples/repair/seats.blasto) to verify that both cases with guides fail. The same test runs [the museum trip](tour-riders.blasto) against a [second draft](../spec/tour-riders.json). Two guides work the trip. Only the guides who board need seats.
 
 [Try the separate class exercise](../ai/README.md#ask-a-question-without-sharing-the-app) to see how the offline assistant surfaces an unanswered question. Five arrivals fill the room. What should a sixth visitor see? Only the teacher can decide. The documentation test checks the saved question and draft labels against the local assistant commands.
 
