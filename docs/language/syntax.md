@@ -927,6 +927,26 @@ function main(): void {
 
 **Source preview after 0.5.0.** With `crates(25, 3, 0)`, native and WASI command-line programs report `division by zero in crates at line 4, column 11`. That points to the `/=` that counts crates. With `crates(25, 0, 4)`, the first `/=` fails on line 3 while counting bags.
 
+### Undo a sale
+
+Put six apples back in stock after a canceled sale. The sale changed the count by −6. The minus sign in `-change` reverses that change.
+
+```blasto
+function reverse(change: i8): i8 {
+    return -change;
+}
+
+function main(): void {
+    console.log(reverse(-6));
+}
+```
+
+```output
+6
+```
+
+**Source preview after 0.5.0.** Try `reverse(-128)`. The change of −128 fits in an `i8`, but adding back 128 apples exceeds its limit of 127. Native and WASI command-line programs report `negation overflow in reverse at line 2, column 12`. That points to the minus sign in `-change`. To handle larger sales, change both `i8` types to `i16`.
+
 ### Reverse a stock change
 
 Add three apples back to each shop. The shopkeeper recorded a loss of six apples split evenly between two shops. The first division finds each shop’s share of the loss. Dividing by −1 reverses the change.

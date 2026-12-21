@@ -417,16 +417,21 @@ impl<'a> Parser<'a> {
         format!("{converted}.expect(\"invalid decimal or integer out of range for {ty}\")")
     }
 
+    // Parentheses and signs can surround a single literal. Keep it intact
+    // for signed minima and the i128 suffix used by integer conversions.
+    fn decimal_literal_end(value: &str) -> Option<usize> {
+        let prefix = value.trim_end_matches(')');
+        let digits = prefix.trim_start_matches(['(', '-', ' ']);
+        (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(prefix.len())
+    }
+
     fn integer_conversion(&mut self, ty: &str, argument_depth: usize) -> Parsed<String> {
         self.expect("(")?;
         let mut value = self.expression(argument_depth)?;
         self.expect(")")?;
-        // A lone decimal literal would otherwise default to i32, even inside
-        // parentheses or a negation. Leave arithmetic and typed inputs alone.
-        let prefix = value.trim_end_matches(')');
-        let digits = prefix.trim_start_matches(['(', '-', ' ']);
-        if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
-            value.insert_str(prefix.len(), "i128");
+        // A lone decimal literal would otherwise default to i32.
+        if let Some(end) = Self::decimal_literal_end(&value) {
+            value.insert_str(end, "i128");
         }
         if self.numeric_only {
             return Ok(format!("std::convert::TryInto::<{ty}>::try_into({value})"));
@@ -461,7 +466,11 @@ impl<'a> Parser<'a> {
             return self.error("put ++ or -- in a separate update statement");
         }
         if self.take("-") {
-            return Ok(format!("- {}", self.atom(depth + 1, None)?));
+            let value = format!("- {}", self.atom(depth + 1, None)?);
+            if Self::decimal_literal_end(&value).is_some() {
+                return Ok(value);
+            }
+            return Ok(self.mark_operator(start, value));
         }
         if self.mode != Mode::Replacement && self.take("!") {
             // A bare Rust ! would also accept integers as a bitwise complement.

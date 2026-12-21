@@ -312,6 +312,10 @@ A counter can hold 255 apples. The [two deliveries](docs/language/syntax.md#coun
 
 A shop can sell its last apple. The [stock example](docs/language/syntax.md#count-the-apples-still-in-stock) stops at the first sale that would leave a negative count. The source preview now points to the morning or evening `-=` in the Blasto helper. Native and WASI tests cover both sales, missing arguments and the difference between a failed update and a failed subtraction on its right. The arithmetic and web behavior stay the same.
 
+## Find the minus sign that failed
+
+[Undoing a sale](docs/language/syntax.md#undo-a-sale) of 128 apples would add back more than an `i8` can hold. In the source preview, native and WASI command-line programs point to the minus sign in `-change`. The compiler marks computed negations and preserves signed literals for type inference. The [tests](tests/functions.mjs) distinguish two negations and a subtraction on one line. The [cart checker](verification/rattle/check.py) pins the full updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm for the example matched the base builds byte for byte.
+
 ## Locate a stock change that cannot be reversed
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.
