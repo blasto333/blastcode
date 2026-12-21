@@ -53,6 +53,8 @@ target/release/blasto run website/tour-riders.blasto -- 4 2 1
 
 Expect `5`. Change the last number to `0` or `2` to see `4` or `6`. Leaving it out is an error. The tour test above checks all three trips on native and WASI. The original `--tour` reports still cover only the first draft.
 
+Run [the combined check](../../docs/handoffs/README.md#check-all-three-together) to compare both builds with Python. It also tries a copy that books six seats when only one guide rides. Blasto Spec should flag just that trip in the copy.
+
 ## Check the Reserve link and a private build
 
 In [the story](https://blasto.dev/blog/the-last-table/), Jo adds **Reserve** to the restaurant’s website, then to both mobile apps. The [first rule](growth-reserve.json) hides the link until Jo checks that it opens Alder & Ember on OpenTable. A replacement link needs a fresh check. OpenTable handles the reservation and confirmation.

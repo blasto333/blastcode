@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { checkRiders } from "../spec/check-riders.mjs";
+import { riderReports } from "../website/test-tour.mjs";
 import { compile } from "../tests/contract/targets.mjs";
 import { checkCatalog } from "./check-catalog.mjs";
 import { checkFocus } from "./check-focus.mjs";
@@ -225,9 +227,28 @@ function checkWrongCount(spec, reports) {
   console.log("Counting pairs failed the two-arrival case on native and WASI.");
 }
 
+// Use the compiled programs' measurements, never a saved answer or AI reply.
+function checkTourBuilds() {
+  const native = riderReports["blasto-native"];
+  const wasi = riderReports["blasto-wasi"];
+  const { code, summary } = checkRiders(native, wasi);
+  assert.equal(code, 0);
+  assert.deepEqual(summary.checks.map(row => [row.target, row.passed.length]),
+    [["python", 3], ["blasto-native", 3], ["blasto-wasi", 3]]);
+
+  // Simulate reserving a seat for the guide who meets the group at the museum.
+  const copy = JSON.parse(wasi);
+  copy.results.find(row => row.id === "one-guide-riding").actual = 6;
+  const changed = checkRiders(native, JSON.stringify(copy));
+  assert.equal(changed.code, 4);
+  assert.deepEqual(changed.summary.checks.map(row => row.failed), [[], [], ["one-guide-riding"]]);
+  console.log("All three tour builds matched. Only the changed WASI copy counted an extra seat.");
+}
+
 try {
   checkFocus();
   checkTour();
+  checkTourBuilds();
   checkVibe();
   checkRegeneration();
   for (const [name, script, aiPrefix, fixturePrefix] of [
