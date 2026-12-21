@@ -126,6 +126,8 @@ The browser and Worker tests require the native checker for all eight [draft web
 
 ## Check a feature with several rules
 
+When running just three [website tests](spec/test.mjs) on Node 24.22.3, the last test could lose its temporary report folder. Registering the optional website tests synchronously keeps cleanup after the tests. With the compiled checker, `node --test --test-name-pattern="missing cart price|tour seats, cart totals|assigned guides" spec/test.mjs` passed all three with `BLASTO_SPEC_TEST_CLI=target/release/blasto`. The full paired suite passed 61 checks. No checker behavior changed.
+
 On base `bf80022`, [the missing cart price](spec/README.md#find-a-missed-seat-when-the-cart-report-is-incomplete) invalidated the cart report while the greeting had no report. Both checkers skipped those eight examples and still showed the missed tour seat. They agreed on 96 groups in all six rule orders using copies of saved reports.
 
 On base `91a404d`, [the shop example](spec/README.md#check-three-shop-rules) checks price lookup, discounts and cart totals in one command. Each check keeps its own example IDs. Repeating `--also` extends the existing summary up to eight files. A ninth file fails before the checker opens any files. A passing report cannot hide another rule’s invalid or missing measurements.
