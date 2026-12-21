@@ -97,7 +97,7 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Only standalone CLI programs install source locations for +, -, *, /, %, -=, *=, /= and %=.
+    // Standalone CLI programs map arithmetic and compound assignments to source locations.
     main_start: usize,
     operator_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
@@ -151,8 +151,8 @@ impl Translation {
             let row = row.parse().expect("source line");
             let col = col.parse().expect("source column");
             if let Some(index) = function {
-                // Rust reports the start of the whole expression. Start on a
-                // new line to avoid depending on the display width of literals.
+                // Start the panic site on a new line so the display width of
+                // any earlier literals does not affect the reported column.
                 // When a slice argument is a marked expression, rustc can
                 // diagnose its result inside the block. Carry the position
                 // through grouping only, never through a call or an operand.
