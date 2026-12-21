@@ -97,6 +97,9 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
+    // Only standalone CLI programs install the subtraction diagnostic.
+    main_start: usize,
+    subtractions: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
     /// Helpers only. The entry point has no result expression.
     pub functions: Vec<Function>,
@@ -126,30 +129,78 @@ impl Translation {
 
     pub(crate) fn emit(&mut self, line: usize, mut text: &str) {
         debug_assert!(!text.contains('\n'));
-        // Slice markers travel with expressions through nesting and reordering.
+        // Source markers travel with expressions through nesting and reordering.
         // String literals are escaped, so source text cannot supply a raw NUL.
         // Strip the markers before writing Rust, including for --emit=rust.
         let mut column = 1;
         while let Some((prefix, marked)) = text.split_once('\0') {
             self.rust.push_str(prefix);
+            let start = column;
             column += prefix.chars().count();
-            let (site, rest) = marked.split_once('\0').expect("end of slice marker");
-            let (row, col) = site.split_once(':').expect("slice location");
-            self.slice_sites
-                .entry(self.lines.len())
-                .or_default()
-                .insert(
-                    column,
-                    (
-                        row.parse().expect("slice line"),
-                        col.parse().expect("slice column"),
-                    ),
-                );
+            let (site, rest) = marked.split_once('\0').expect("end of source marker");
+            let (function, site) = match site.strip_prefix('-') {
+                Some(site) => {
+                    let (index, site) = site.split_once(':').expect("subtraction function");
+                    (Some(index.parse().expect("function index")), site)
+                }
+                None => (None, site),
+            };
+            let (row, col) = site.split_once(':').expect("source location");
+            let row = row.parse().expect("source line");
+            let col = col.parse().expect("source column");
+            if let Some(index) = function {
+                // Rust reports the start of the whole expression. Start on a
+                // new line to avoid depending on the display width of literals.
+                // When the whole slice argument is a subtraction, rustc can
+                // diagnose its result inside the block. Carry the position
+                // through grouping only, never through a call or an operand.
+                let position = self.slice_site(self.lines.len(), start);
+                self.rust.push('\n');
+                self.lines.push(line);
+                column = 1;
+                if let Some(site) = position.filter(|_| prefix.trim_start_matches('(') == "{") {
+                    self.slice_sites
+                        .entry(self.lines.len())
+                        .or_default()
+                        .insert(column, site);
+                }
+                self.subtractions
+                    .push((self.lines.len() + 1, index, row, col));
+            } else {
+                self.slice_sites
+                    .entry(self.lines.len())
+                    .or_default()
+                    .insert(column, (row, col));
+            }
             text = rest;
         }
         self.rust.push_str(text);
         self.rust.push('\n');
         self.lines.push(line);
+    }
+
+    fn install_subtraction_hook(&mut self) {
+        if self.subtractions.is_empty() {
+            return;
+        }
+        // Keep all generated line numbers stable. Include function names
+        // and local coordinates only, never paths, source text or arguments.
+        self.rust
+            .insert_str(self.main_start, " blasto_subtraction_hook();");
+        self.emit(
+            1,
+            "static BLASTO_SUBTRACTIONS: &[(u32, usize, u32, u32)] = &[",
+        );
+        for site in std::mem::take(&mut self.subtractions) {
+            self.emit(1, &format!("    {site:?},"));
+        }
+        self.emit(1, "];");
+        self.emit(1, r#"static BLASTO_NAMES: &[&str] = &["main","#);
+        for i in 0..self.functions.len() {
+            self.emit(1, &format!("    {:?},", self.functions[i].name));
+        }
+        self.emit(1, "];");
+        self.runtime(include_str!("subtraction.rs.template"));
     }
 }
 
@@ -681,6 +732,7 @@ fn generate_with_text(
         });
         output.runtime(include_str!("ranges.rs.template"));
     }
+    output.install_subtraction_hook();
     if mode == Mode::Edits {
         output.edits = parser.edits;
     }
@@ -888,6 +940,7 @@ struct Parser<'a> {
     has_addition: bool,
     has_strings: bool,
     saw_main: bool,
+    cli_function: Option<usize>,
     collect_edits: bool,
     edits: Vec<Edit>,
     calls: Vec<String>,
@@ -946,6 +999,7 @@ impl<'a> Parser<'a> {
             has_addition: false,
             has_strings: false,
             saw_main: false,
+            cli_function: None,
             collect_edits: false,
             edits: Vec::new(),
             calls: Vec::new(),
@@ -1362,6 +1416,7 @@ impl<'a> Parser<'a> {
                 output.emit(line, "fn blasto_original_main() {");
             } else {
                 output.emit(line, "fn main() {");
+                output.main_start = output.rust.len() - 1;
             }
             if !params.is_empty() {
                 output.emit(
@@ -1461,6 +1516,9 @@ impl<'a> Parser<'a> {
         let signature = &self.source[start..self.token_end];
         let body_start = self.offset();
         self.expect("{")?;
+        if self.mode == Mode::Program {
+            self.cli_function = Some(if main { 0 } else { output.functions.len() + 1 });
+        }
         self.bindings.extend(params.iter().map(|param| param.name));
         let returned = self.function_statements(output, result.unwrap_or("void"), &names)?;
         if result.is_some() {
@@ -1499,6 +1557,7 @@ impl<'a> Parser<'a> {
                 pure,
             });
         }
+        self.cli_function = None;
         self.bindings.clear();
         output.emit(self.line(), "}");
         self.expect("}")?;

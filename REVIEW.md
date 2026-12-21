@@ -188,7 +188,9 @@ The [release rehearsal](https://github.com/blasto333/blasto/actions/runs/5058188
 
 An empty shopping list made `names.length - 1` overflow before a fallback could run. In the [source preview after 0.5.0](docs/language/syntax.md#read-the-last-shopping-item), `names.at(-1) ?? "Empty"` gives Tea or Empty. Each read requires a fallback or an `if` binding with `else`. Brackets and list slices keep their unsigned positions.
 
-[Native and WASI checks](tests/functions.mjs) covered both signed limits, saved rows, zero, false and empty text. A malformed row still fails validation. [Browser and local Worker checks](tests/browser.mjs) covered all four valid preview sizes and recovery after bad input. Explicit arithmetic still needs a separate check for overflow.
+[Native and WASI checks](tests/functions.mjs) covered both signed limits, saved rows, zero, false and empty text. A malformed row still fails validation. [Browser and local Worker checks](tests/browser.mjs) covered all four valid preview sizes and recovery after bad input.
+
+The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now points to the minus sign if `names.length - 1` overflows. Native and WASI command-line programs show the function, line and column without printing paths or inputs. The compiler keeps Rust’s checked subtraction and maps its failure back to the operator. The [tests](tests/functions.mjs) distinguish two subtractions on one line and preserve earlier list and input errors. Other operators, web hosts and test reports keep their existing behavior.
 
 ## Read one JSON object in the source preview after 0.5.0
 

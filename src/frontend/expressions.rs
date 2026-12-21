@@ -116,6 +116,7 @@ impl<'a> Parser<'a> {
             if self.rest.starts_with("++") || self.rest.starts_with("--") {
                 return self.error("put ++ or -- in a separate update statement");
             }
+            let operator = self.offset();
             let add = self.take("+");
             if !add {
                 self.expect("-")?;
@@ -127,6 +128,13 @@ impl<'a> Parser<'a> {
                     result = format!("blasto_add({result}, {right})");
                     continue;
                 }
+            } else if let Some(function) = self.cli_function {
+                // Give each subtraction its own panic site, even in a - b - c.
+                // Keep the actual Rust operator for inference and overflow checks.
+                let (line, column) = self.location(operator);
+                let row = self.unit.map_or(line, |file| line - file.line + 1);
+                result = format!("({{\0-{function}:{row}:{column}\0{result} - {right}}})");
+                continue;
             }
             result.push_str(if add { " + " } else { " - " });
             result.push_str(&right);
