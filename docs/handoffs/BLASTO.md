@@ -10,6 +10,8 @@ The goal is a general-purpose language that is easy for people and small models 
 
 ### Count apples one at a time
 
+The combined check for [PR #209](https://github.com/blasto333/blasto/pull/209) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All 76 guide programs matched on native and WASI. The basket section fit at 375 and 1440 pixels. The unpacked Linux build passed 1,024 count checks. Both local web hosts handled all 256 inputs and recovered from overflow.
+
 The [basket](../language/syntax.md#count-apples-one-at-a-time) starts with three apples and ends with five. Start with 255 and the first `++` fails on line 3, column 10. Start with 254 and the second fails on line 4, column 5. On `a9f50a766de98d1fe510b6c25447a02ff5c4ab37` both errors named a generated Rust file. In the source preview after 0.5.0, native and WASI command-line builds name `addTwo` and point to the failing `++`. A WASI host can add a trap trace.
 
 - The compiler records the position before reading a prefix or after reading the name for a postfix. Both forms still use checked addition. The [function tests](../../tests/functions.mjs) cover an imported file with CRLF, a total of 255, both failures and missing or malformed counts. An `i8` loop skips the update when it never starts and still runs it after `continue`.
