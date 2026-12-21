@@ -166,6 +166,8 @@ From `f502fc6`, [an unknown return count](spec/README.md#when-the-return-count-i
 
 ## Save the tour counts alongside the cart
 
+[A missing greeting report](spec/README.md#check-both-builds-when-the-greeting-report-is-missing) leaves four checks skipped. Both builds still flag the booking where the guide has no seat. The group shows eight passes and two failures. The separate comparison tells whether the two wrong counts match. Regression tests cover the grouped and individual results without printing the counts. The commands and their exit codes stay the same.
+
 Three guests and a guide need four seats. If both builds report three, they agree and both are wrong. [Compare the saved tour reports](spec/README.md#did-both-builds-miss-the-same-seat) with `node spec/check-website.mjs --compare-tour spec/website`. The offline check lists that booking under `sameFailure`. If one reports two and the other three, the booking appears under `different`. Both checks still fail. An incomplete report prevents comparison and leaves the other build’s result visible. Tests cover reordered results and check that the summary omits the counts and file paths.
 
 On `7673065`, [checking both builds](spec/README.md#which-build-missed-the-guide) with `--tour both` gives 14 passes on the saved reports. The cart and greeting each run once. A changed copy missed a guide on WASI. When the native report was also missing, the checker skipped its three examples and still showed the WASI failure. Both checkers agreed across all 24 rule orders. This replays examples without running the booking app.

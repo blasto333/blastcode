@@ -354,7 +354,7 @@ test("the same tour can pass on native and miss a seat on WASI in either order",
   assert.deepEqual(rest, [checks[0], checks[3], checks[1]]);
 });
 
-test("a missing cart price and an omitted greeting report leave a wrong tour count visible", () => {
+test("a missing cart price and an omitted greeting leave both tour failures visible", () => {
   const report = read("website/cart-results.json");
   const free = report.results.find(row => row.id === "free");
   assert.equal(free.actual, 0);
@@ -364,11 +364,14 @@ test("a missing cart price and an omitted greeting report leave a wrong tour cou
   assert.deepEqual(run(1, ...cart), { state: "invalid", message: "Missing input price for example free." });
   assert.deepEqual(run(0, ...greeting), { state: "valid", examples: 4 });
 
+  const priced = website("cart", "website/cart-results.json", "blasto-browser");
+  const tours = [];
+  const failures = [];
   for (const target of ["blasto-native", "blasto-wasi"]) {
     const file = "website/tour-" + target + ".json";
     const seats = read(file);
     seats.results.find(row => row.id === "one-guide").actual = 3;
-    const tour = website("tour", write(seats, "private-tour.json"), target);
+    const tour = website("tour", write(seats, "private-" + target + ".json"), target);
     assert.deepEqual(run(4, ...tour), { state: "mismatch", target, failed: ["one-guide"] });
 
     const checks = together(1, cart, greeting, tour);
@@ -382,9 +385,10 @@ test("a missing cart price and an omitted greeting report leave a wrong tour cou
         passed: ["two-guides", "guests-only"], failed: ["one-guide"], skipped: [] },
     ]);
     assert.deepEqual(together(1, tour, greeting, cart), checks.toReversed());
+    tours.push(tour);
+    failures.push(checks[2]);
 
     // Restore one report at a time. Each remaining problem still determines the exit code.
-    const priced = website("cart", "website/cart-results.json", "blasto-browser");
     const fixed = website("tour", file, target);
     const mismatch = together(4, priced, greeting, tour);
     assert.deepEqual(mismatch[0].passed, checks[0].skipped);
@@ -393,6 +397,11 @@ test("a missing cart price and an omitted greeting report leave a wrong tour cou
     assert.deepEqual(partial.slice(0, 2), mismatch.slice(0, 2));
     assert.deepEqual(partial[2].passed, ["one-guide", "two-guides", "guests-only"]);
   }
+
+  const mixed = together(1, cart, greeting, ...tours);
+  assert.deepEqual(mixed, [...together(1, cart, greeting), ...failures]);
+  assert.deepEqual(together(1, ...tours.toReversed(), greeting, cart), mixed.toReversed());
+  assert.deepEqual(together(4, priced, greeting, ...tours).slice(1), mixed.slice(1));
 });
 
 test("only the assigned guides on board need seats", () => {
