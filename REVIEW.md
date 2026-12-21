@@ -326,7 +326,11 @@ A shop can sell its last apple. The [stock example](docs/language/syntax.md#coun
 
 ## Find the stock change that is too large to measure
 
-A [sale and a delivery](docs/language/syntax.md#measure-a-stock-change) can move the same number of apples. In the source preview, native and WASI command-line programs now point to `Math.abs` if the size of a loss exceeds the `i64` limit. The compiler records the call site and keeps the same checked calculation. [Tests](tests/functions.mjs) distinguish nested calls from failures in their arguments. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and the failing test reports matched the base builds. Reversed limits in `Math.clamp` still name a generated file.
+A [sale and a delivery](docs/language/syntax.md#measure-a-stock-change) can move the same number of apples. In the source preview, native and WASI command-line programs now point to `Math.abs` if the size of a loss exceeds the `i64` limit. The compiler records the call site and keeps the same checked calculation. [Tests](tests/functions.mjs) distinguish nested calls from failures in their arguments. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and the failing test reports matched the base builds.
+
+## Find a reversed stock limit
+
+[Six apples arrive](docs/language/syntax.md#limit-a-stock-change) and four fit on the shelf. In the source preview, a negative shelf limit now points to `Math.clamp` in the Blasto helper. The CLI forwards the call location to the existing bounds check. [Native and WASI tests](tests/functions.mjs) distinguish two nested calls from earlier errors in their arguments. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and failing test reports matched the base builds.
 
 ## Locate a stock change that cannot be reversed
 

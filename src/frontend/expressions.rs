@@ -617,7 +617,7 @@ impl<'a> Parser<'a> {
                     .collect::<Vec<_>>()
                     .join(", ")
             );
-            if entry.name == "math.abs" {
+            if matches!(entry.name, "math.abs" | "math.clamp") {
                 return Ok(self.mark_operator(self.source.len() - start.len(), call));
             }
             return Ok(call);

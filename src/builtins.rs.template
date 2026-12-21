@@ -279,7 +279,7 @@ fn blasto_math_min(a: i64, b: i64) -> i64 {
 fn blasto_math_max(a: i64, b: i64) -> i64 {
     a.max(b)
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_math_clamp(value: i64, low: i64, high: i64) -> i64 {
     assert!(low <= high, "Math.clamp needs low <= high");
     value.clamp(low, high)

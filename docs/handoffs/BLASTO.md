@@ -8,6 +8,18 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Limit a stock change
+
+Local branch `codex/stream-blasto-stock-clamp` · [PR #228](https://github.com/blasto333/blasto/pull/228). Tested with Spec and AI at the shared base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+
+[Four apples fit](../language/syntax.md#limit-a-stock-change) from a delivery of six. A full shelf accepts zero. With a limit of −1, native and WASI command-line programs now report `Math.clamp limits reversed in shelve at line 2, column 12`. WASI can add a trap trace. The CLI records the start of each call and keeps the existing bounds check. [Tests](../../tests/functions.mjs) distinguish nested calls on one line, errors in all three arguments, skipped calls, missing and malformed limits, and a helper imported from a file with CRLF.
+
+- Linux, Rust 1.88.0, Node 24.22.3 and Python 3.12.14. Passed the locked offline release build, Clippy with `--all-targets -- -D warnings`, `cargo fmt --all -- --check`, `rustfmt --edition 2021 --check src/builtins.rs.template`, `git diff --check` and 139 release tests covering the frontend, modules, syntax edits and selected CLI diagnostics.
+- Passed `python3 -I tests/syntax.py --blasto target/release/blasto` (31 programs on both targets and 65 rejections), `node tests/streams.mjs target/release/blasto`, `node --check tests/functions.mjs` and [the arithmetic section](#take-apples-out-of-a-basket). The [cart checker](../../verification/rattle/check.py) pins the entire updated panic hook. It rejected the old hook and an extra byte on the new one. Both Rattle test files (19 tests) and `python3 -I verification/rattle/check.py --machine --blasto target/release/blasto` passed, including both release rebuilds and the Linux instruction check. No AnTT proofs ran.
+- Separate release checks passed 305 calls per CLI target covering the guide, all limits from −128 to 127, invalid inputs and multiline calls. Another 343 combinations of signed values and limits per target gave 196 results and 147 reversed ranges. The failing `blasto test --release --json` reports matched the base. With a temporary exported helper and a route subtracting reserved space, browser and Worker Wasm each matched the base byte for byte and passed 13 calls through `tests/wasi.mjs`. These checks covered the modules only.
+
+**For AI.** Can the explanation keep missing evidence distinct from a failed Reserve check? **For Spec.** Can a failed restaurant build example stay visible when the other build has no report? **Next for Blasto.** Try printing a stock label with `u8(count)` for a `u16` count. On both targets 255 worked and 256 named `input.rs`. Point to the conversion without printing the input or changing guarded conversions.
+
 ### Measure a stock change
 
 [Branch PR search](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-blasto-stock-absolute) · Blasto, Spec and AI started at `652e0fd82e35f39ebe09f9733fc01e41d46511fe`. Both peers stayed at that base for these checks.

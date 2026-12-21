@@ -401,6 +401,43 @@ function main(change: i64): void {
     [[minimum, minimum, '-1', 'true'], 1, 'division overflow in main at line 2, column 60'],
   ])
 
+  // The shelf can have no space left, but its limit cannot be negative.
+  source('private-stock.blasto', `export function shelve(change: i64, limit: i64): i64 {
+    return Math.clamp(change, 0, limit);
+}`.replaceAll('\n', '\r\n'))
+  source('shelf.blasto', `import { shelve } from "./private-stock.blasto";
+function main(change: i64, limit: i64): void {
+    console.log(shelve(change, limit));
+}`)
+  checkCalculation('shelf', [
+    [['6', '4'], 0, '4'],
+    [['2', '4'], 0, '2'],
+    [['6', '0'], 0, '0'],
+    [[minimum, maximum], 0, '0'],
+    [[maximum, maximum], 0, maximum],
+    [['6', '-1'], 1, 'Math.clamp limits reversed in shelve at line 2, column 12'],
+    [['6', minimum], 1, 'Math.clamp limits reversed in shelve at line 2, column 12'],
+    [['6'], 2, 'expected argument limit: i64'],
+    [['6', ''], 2, 'expected argument limit: i64'],
+    [['6', 'private-input'], 2, 'expected argument limit: i64'],
+    [['6', '9223372036854775808'], 2, 'expected argument limit: i64'],
+    [['6', '-1', 'private-input'], 2, 'unexpected extra argument'],
+  ])
+
+  // Report the first failure in the value, lower limit or upper limit before checking the range.
+  source('limits.blasto', `function main(change: i64, shops: i64, limit: i64, low: i64, high: i64, show: boolean): void {
+    console.log("🍎 ", show ? Math.clamp(Math.clamp(change / shops, 0, limit), Math.abs(low), high - 1) : 0);
+}`)
+  checkCalculation('limits', [
+    [['6', '2', '4', '0', '5', 'true'], 0, '🍎 3'],
+    [['6', '0', '-1', minimum, minimum, 'false'], 0, '🍎 0'],
+    [['6', '0', '-1', minimum, minimum, 'true'], 1, 'division by zero in main at line 2, column 59'],
+    [['6', '2', '-1', minimum, minimum, 'true'], 1, 'Math.clamp limits reversed in main at line 2, column 41'],
+    [['6', '2', '4', minimum, minimum, 'true'], 1, 'absolute value overflow in main at line 2, column 79'],
+    [['6', '2', '4', '0', minimum, 'true'], 1, 'subtraction overflow in main at line 2, column 99'],
+    [['6', '2', '4', '0', '0', 'true'], 1, 'Math.clamp limits reversed in main at line 2, column 30'],
+  ])
+
   // Splitting a change and then reversing it can overflow at either division.
   source('private-stock.blasto', `export function undoChange(change: i8, shops: i8): i8 {
     let each = change / shops;
@@ -641,6 +678,8 @@ function main(n: u32, saved: string): void {
     ['n % 2', 30, 'slice-positions'],
     ['Math.abs(n)', 30, 'slice-positions'],
     ['Math.abs(read(n))', 44, 'type-mismatch'],
+    ['Math.clamp(n, 0, 2)', 30, 'slice-positions'],
+    ['Math.clamp(1, 0, read(n))', 52, 'type-mismatch'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],
