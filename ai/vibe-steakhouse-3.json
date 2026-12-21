@@ -1,0 +1,11 @@
+{
+  "app": "steakhouse",
+  "revision": 3,
+  "buildService": "Bitrise",
+  "connections": ["Cloudflare", "Bitrise"],
+  "secretReferences": [
+    { "stage": "develop", "scope": "group" },
+    { "stage": "build", "scope": "app" },
+    { "stage": "deploy", "scope": "app" }
+  ]
+}
