@@ -224,6 +224,10 @@ The [source preview](docs/language/syntax.md#read-the-last-shopping-item) now po
 
 In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), a delivery can fit in the input type and still make the total too large. The source preview points to the `+` in `stock + count` on native and WASI. The [checks](tests/functions.mjs) distinguish two deliveries on the same line in an imported helper, with and without a text label. Oversized strings, compound updates, other operators, web hosts and test reports keep their existing diagnostics. A WASI host may add a trap trace.
 
+## Locate a zero divisor
+
+In the [packing example](docs/language/syntax.md#find-the-division-that-failed), a bag size of zero stops at the first `/` and a crate size of zero stops at the second. The source preview maps each division to a separate generated line and keeps Rust’s checked arithmetic. [Native and WASI tests](tests/functions.mjs) check both columns, evaluation order and missing or invalid arguments. Signed division overflow, `/=`, remainder, web hosts and test reports keep their existing diagnostics.
+
 ## Read one JSON object in the source preview after 0.5.0
 
 The [ticket reader](examples/read-ticket.blasto) uses the declared interface to check the input. The existing record decoder handles both a single object and an object inside an array. A guarded read exposes either a complete object or a failure branch. Errors can name a field declared in the program. They omit input values and unknown field names.
