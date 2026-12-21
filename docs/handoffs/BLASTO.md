@@ -10,7 +10,7 @@ The goal is a general-purpose language that is easy for people and small models 
 
 ### Limit a stock change
 
-Local branch `codex/stream-blasto-stock-clamp`. Tested with Spec and AI at the shared base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
+Local branch `codex/stream-blasto-stock-clamp` · [PR #228](https://github.com/blasto333/blasto/pull/228). Tested with Spec and AI at the shared base `2054a58e4c26e8edacd9d9982d67eef6f0ff5674`.
 
 [Four apples fit](../language/syntax.md#limit-a-stock-change) from a delivery of six. A full shelf accepts zero. With a limit of −1, native and WASI command-line programs now report `Math.clamp limits reversed in shelve at line 2, column 12`. WASI can add a trap trace. The CLI records the start of each call and keeps the existing bounds check. [Tests](../../tests/functions.mjs) distinguish nested calls on one line, errors in all three arguments, skipped calls, missing and malformed limits, and a helper imported from a file with CRLF.
 
