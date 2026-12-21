@@ -2,6 +2,8 @@
 
 ## Follow one business rule from question to repair
 
+On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the suggestion changed to guides while the bus list stayed the same. Compared with waiting for a confirmation or withdrawal, asking again recovered four wanted reminders and interrupted three people. One preference was undecided. Both choices respected pauses and settled counts. All eight offline AI suites passed. Only the test keeps visit history. The default stays unchanged pending evidence from operators.
+
 The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
 When a guide withdraws a confirmation, the dispatcher may still be working out who will ride. On 18 scored [synthetic third visits](ai/test-tour.mjs), asking after either change recovered two wanted reminders and caused two more interruptions compared with asking only on confirmation. Two visits had no stated preference and stayed out of the score. Only the test remembers earlier visits. Keep the default until there is evidence from real operators.

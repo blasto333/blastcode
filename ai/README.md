@@ -242,7 +242,22 @@ Run `node ai/test-tour.mjs` to compare two ways to time a reminder. Only the tes
 
 Of the four dispatchers who expressed a preference after a withdrawal, two wanted the question and two wanted to wait. Both rules stayed quiet on four unchanged counts and six paused or settled rides, including two confirmed zeros. The other ride stayed on hold. These examples leave [the choice](QUESTIONS.md#tour) with the operator. The default stays the same. No model ran.
 
-The test rejects 26 invalid reply samples separately, including attempts to supply visit history or request a repeat. An error never earns credit for silence.
+### Ask again when the suggestion changes?
+
+You’ve already seen a reminder about the ride home. The saved reply was silent or mentioned paid tickets. Now it points to guides, but you still have the same bus list. Would another reminder help?
+
+Run `node ai/test-tour.mjs` to compare two choices on 20 new synthetic trips from a separate author. Both start with a reminder and leave the other ride on hold. One asks again only when a guide confirms or withdraws (`open` to `yes` or back). The other also asks if the suggestion switches to `assignedGuides` while the count stays open.
+
+On eight trips only the suggestion changed to guides. Four dispatchers wanted another question, three wanted quiet and one was undecided. The table includes those trips and 12 others. We left out two undecided preferences across the whole set.
+
+| Second visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Wait for a confirmation or withdrawal | 3 | 9 | 5 | 0 | 1 |
+| Also ask when the suggestion changes to guides | 7 | 6 | 1 | 0 | 4 |
+
+Both choices missed a reminder when the return suggestion changed from guides to silence. Both stayed quiet after a pause or a decision, including a confirmed zero. Only the test remembers the first visit and sees the preferences. No model ran. The default stays the same and [the operator decides when to ask](QUESTIONS.md#tour).
+
+The test rejects 28 invalid reply samples separately, including attempts to supply visit history or a preference. An error never earns credit for silence.
 
 ## Review an app’s services
 
