@@ -242,7 +242,20 @@ function checkTourBuilds() {
   const changed = checkRiders(native, JSON.stringify(copy));
   assert.equal(changed.code, 4);
   assert.deepEqual(changed.summary.checks.map(row => row.failed), [[], [], ["one-guide-riding"]]);
+  // Even a correct four-seat answer needs evidence that no guide rides back.
+  const incomplete = JSON.parse(native);
+  delete incomplete.results.find(row => row.id === "no-guides-riding").inputs.riding;
+  const missing = checkRiders(JSON.stringify(incomplete), wasi);
+  assert.equal(missing.code, 1);
+  const [python, invalid, complete] = missing.summary.checks;
+  assert.deepEqual(python, summary.checks[0]);
+  assert.deepEqual(complete, summary.checks[2]);
+  assert.equal(invalid.report, "invalid");
+  assert.deepEqual(invalid.skipped, summary.checks[1].passed);
+  assert.deepEqual(invalid.passed, []);
+  assert.deepEqual(invalid.failed, []);
   console.log("All three tour builds matched. Only the changed WASI copy counted an extra seat.");
+  console.log("A missing guide count invalidated only the incomplete native copy.");
 }
 
 try {

@@ -65,11 +65,15 @@ function checkRiders() {
     // Vary the guest count too, so a fixed four plus the guides cannot pass.
     assert.equal(run("2", "1", "1"), "3\n");
     assert.equal(run("4", "1", "2"), "Check how many guides are riding.\n");
-    for (const args of [["4", "2"], ["4", "2", "unknown"]]) {
-      const failed = spawnSync(command, [...prefix, ...args], options);
-      assert.equal(failed.status, 2, failed.stderr);
+    // One guide rode out. A blank return count cannot mean zero or repeat that one.
+    assert.equal(run("4", "2", "1"), "5\n");
+    for (const suffix of [[], [""], ["private-count"], ["-1"], ["1.5"], ["4294967296"]]) {
+      const failed = spawnSync(command, [...prefix, "4", "2", ...suffix], options);
+      assert.equal(failed.status, 2);
       assert.equal(failed.stdout, "");
+      assert.ok(failed.stderr.trim() === "expected argument riding: u32");
     }
+    assert.equal(run("4", "2", "0"), "4\n");
   }
   const checked = blasto("spec", "check", join(root, "spec/tour-riders.json"),
     "--compare", "blasto-native", "riders-blasto-native.json", "blasto-wasi", "riders-blasto-wasi.json");

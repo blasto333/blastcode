@@ -55,7 +55,7 @@ node ai/explain.mjs spec/room.json --target python spec/room-results-v2.json
 node ai/check-workstreams.mjs
 ```
 
-The tour check compares Python with fresh native and WASI measurements for four guests and two guides. With zero, one or two guides riding, expect four, five or six seats. The check then changes five to six in a copy of the WASI report. Only that trip in the copy should fail.
+The tour check compares Python with fresh native and WASI measurements for four guests and two guides. With zero, one or two guides riding, expect four, five or six seats. The check then changes five to six in a copy of the WASI report. Only that trip in the copy should fail. A second copy keeps the four-seat answer but drops the guide count. Expect all three examples in that report to be skipped. The other builds still pass.
 
 Expect a successful match for the class and the shop. The check rejects a proposal used as a result. It also verifies that changing an upper bound requires review even when the usual answers still match. The Node runners use fixed, reviewed source files. They never take commands from the spec or the proposal. Try changing the guest count in one spec example in your disposable copy. The runner must reject the mismatch.
 
