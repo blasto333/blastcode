@@ -208,7 +208,7 @@ The command saves no history. Run `node ai/tour.mjs round deferred open --remind
 
 A guide confirms a seat on the way back. The dispatcher now knows that at least one guide rides home. Is this a good time to ask whether both ride?
 
-The [offline test](test-tour.mjs) scores 20 fresh synthetic visits from a separate author. On 12 visits the count is still open. Four stay at `open`, four stay at `yes` and four change from `open` to `yes`. The other ride stays on hold. Only the test remembers the first visit. The command still treats each run separately.
+The [offline test](test-tour.mjs) scores 20 fresh synthetic visits from a separate author. No visit repeats the same ride, first state, second state and suggested field from the original 16. On 12 visits the count is still open. Four stay at `open`, four stay at `yes` and four change from `open` to `yes`. The other ride stays on hold. Only the test remembers the first visit. The command still treats each run separately.
 
 | Second visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
 | --- | --- | --- | --- | --- | --- |

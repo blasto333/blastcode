@@ -305,13 +305,13 @@ function compareRepeatReminders(saved) {
   }
 
   // Keep the earlier trials intact. Every first visit started at open.
-  function fromOpen(name, visits) {
-    return compareVisits(name, visits.map(([direction, ...visit]) => [direction, "open", ...visit]));
+  function fromOpen(visits) {
+    return visits.map(([direction, ...visit]) => [direction, "open", ...visit]);
   }
 
   // Same information, different plans. One dispatcher needs a count before printing
   // the morning list. Another has only come back to correct a name.
-  assert.deepEqual(fromOpen("second visit, count still open", [
+  const earlierOpen = fromOpen([
     ["outward", "open", "assignedGuides", "outward"],
     ["outward", "open", "assignedGuides", "none"],
     ["return", "open", "paidTickets", "return"],
@@ -320,16 +320,11 @@ function compareRepeatReminders(saved) {
     ["outward", "yes", "none", "none"],
     ["return", "yes", "assignedGuides", "return"],
     ["return", "yes", "assignedGuides", "none"],
-  ]), {
-    once: { asked: 0, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 0 },
-    repeat: { asked: 4, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 4 },
-    newInfo: { asked: 2, quiet: 2, missed: 2, wrongTopic: 0, interrupted: 2 },
-  });
+  ]);
 
   // Two dispatchers want to revisit a pause and one wants to double-check a seat.
   // A preference alone cannot reopen any of these counts.
-  const quiet = { asked: 0, quiet: 5, missed: 3, wrongTopic: 0, interrupted: 0 };
-  assert.deepEqual(fromOpen("second visit, paused or settled", [
+  const earlierPausedOrSettled = fromOpen([
     ["outward", "deferred", "paidTickets", "none"],
     ["outward", "deferred", "paidTickets", "outward"],
     ["return", "deferred", "none", "none"],
@@ -338,11 +333,10 @@ function compareRepeatReminders(saved) {
     ["return", "one", "paidTickets", "none"],
     ["outward", "both", "none", "none"],
     ["return", "one", "paidTickets", "return"],
-  ]), { once: quiet, repeat: quiet, newInfo: quiet });
+  ]);
 
-  // Independent follow-ups. Each pair has the same visible facts and opposite preferences.
-  // Only the scorer sees the last column. The other ride stays deferred throughout.
-  assert.deepEqual(compareVisits("fresh follow-ups, count still open", [
+  // Independent follow-ups. The other ride stays deferred throughout.
+  const freshOpen = [
     ["outward", "open", "open", "paidTickets", "outward"],
     ["outward", "open", "open", "paidTickets", "none"],
     ["return", "open", "open", "none", "return"],
@@ -351,27 +345,53 @@ function compareRepeatReminders(saved) {
     ["outward", "yes", "yes", "assignedGuides", "none"],
     ["return", "yes", "yes", "paidTickets", "return"],
     ["return", "yes", "yes", "paidTickets", "none"],
-    ["outward", "open", "yes", "none", "outward"],
-    ["outward", "open", "yes", "none", "none"],
-    ["return", "open", "yes", "assignedGuides", "return"],
-    ["return", "open", "yes", "assignedGuides", "none"],
-  ]), {
+    ["outward", "open", "yes", "assignedGuides", "outward"],
+    ["outward", "open", "yes", "assignedGuides", "none"],
+    ["return", "open", "yes", "none", "return"],
+    ["return", "open", "yes", "none", "none"],
+  ];
+  const freshPausedOrSettled = [
+    ["outward", "open", "onsite", "paidTickets", "none"],
+    ["return", "yes", "onsite", "paidTickets", "none"],
+    ["outward", "yes", "one", "none", "none"],
+    ["return", "open", "both", "assignedGuides", "none"],
+    ["outward", "open", "deferred", "assignedGuides", "none"],
+    ["return", "yes", "deferred", "none", "none"],
+    ["outward", "yes", "both", "paidTickets", "none"],
+    ["return", "open", "one", "assignedGuides", "none"],
+  ];
+
+  // Ignore the preference when checking for overlap between the two sets.
+  const inputs = visit => JSON.stringify(visit.slice(0, 4));
+  const earlier = new Set([...earlierOpen, ...earlierPausedOrSettled].map(inputs));
+  for (const visit of [...freshOpen, ...freshPausedOrSettled]) {
+    assert.ok(!earlier.has(inputs(visit)), "Fresh follow-up repeats an earlier input");
+  }
+  // Each fresh open pair deliberately shares its inputs but has opposite preferences.
+  for (let i = 0; i < freshOpen.length; i += 2) {
+    const [ask, wait] = freshOpen.slice(i, i + 2);
+    assert.equal(inputs(ask), inputs(wait));
+    assert.equal(ask[4], ask[0]);
+    assert.equal(wait[4], "none");
+  }
+
+  assert.deepEqual(compareVisits("second visit, count still open", earlierOpen), {
+    once: { asked: 0, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 0 },
+    repeat: { asked: 4, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 4 },
+    newInfo: { asked: 2, quiet: 2, missed: 2, wrongTopic: 0, interrupted: 2 },
+  });
+  const quiet = { asked: 0, quiet: 5, missed: 3, wrongTopic: 0, interrupted: 0 };
+  assert.deepEqual(compareVisits("second visit, paused or settled", earlierPausedOrSettled),
+    { once: quiet, repeat: quiet, newInfo: quiet });
+
+  assert.deepEqual(compareVisits("fresh follow-ups, count still open", freshOpen), {
     once: { asked: 0, quiet: 6, missed: 6, wrongTopic: 0, interrupted: 0 },
     repeat: { asked: 6, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 6 },
     newInfo: { asked: 2, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 2 },
   });
-
   const settled = { asked: 0, quiet: 8, missed: 0, wrongTopic: 0, interrupted: 0 };
-  assert.deepEqual(compareVisits("fresh follow-ups, paused or settled", [
-    ["outward", "open", "onsite", "assignedGuides", "none"],
-    ["return", "yes", "onsite", "paidTickets", "none"],
-    ["outward", "yes", "one", "none", "none"],
-    ["return", "open", "both", "assignedGuides", "none"],
-    ["outward", "open", "deferred", "paidTickets", "none"],
-    ["return", "yes", "deferred", "none", "none"],
-    ["outward", "yes", "both", "paidTickets", "none"],
-    ["return", "open", "one", "assignedGuides", "none"],
-  ]), { once: settled, repeat: settled, newInfo: settled });
+  assert.deepEqual(compareVisits("fresh follow-ups, paused or settled", freshPausedOrSettled),
+    { once: settled, repeat: settled, newInfo: settled });
 }
 
 function checkRoundTrip(single, pair) {
