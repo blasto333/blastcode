@@ -166,6 +166,8 @@ From `f502fc6`, [an unknown return count](spec/README.md#when-the-return-count-i
 
 ## Save the tour counts alongside the cart
 
+Three guests and a guide need four seats. If both builds report three, they agree and both are wrong. [Compare the saved tour reports](spec/README.md#did-both-builds-miss-the-same-seat) with `node spec/check-website.mjs --compare-tour spec/website`. The offline check lists that booking under `sameFailure`. If one reports two and the other three, the booking appears under `different`. Both checks still fail. An incomplete report prevents comparison and leaves the other build’s result visible. Tests cover reordered results and check that the summary omits the counts and file paths.
+
 On `7673065`, [checking both builds](spec/README.md#which-build-missed-the-guide) with `--tour both` gives 14 passes on the saved reports. The cart and greeting each run once. A changed copy missed a guide on WASI. When the native report was also missing, the checker skipped its three examples and still showed the WASI failure. Both checkers agreed across all 24 rule orders. This replays examples without running the booking app.
 
 On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.

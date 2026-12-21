@@ -106,6 +106,28 @@ In your copy of `tour-blasto-wasi.json`, change `actual` for `one-guide` from 4 
 
 Move `tour-blasto-native.json` out of that folder and repeat. Both reports were requested, so the missing one is invalid (exit 1). Its three examples stay skipped. The WASI failure remains visible. To check just the WASI report with the cart and greeting, use `--tour blasto-wasi`. The `both` option applies only to tour replay.
 
+### Did both builds miss the same seat?
+
+Two builds can agree and still leave the guide behind. Compare the three tour bookings by ID with Node 24 and the local source build. This command only needs the two tour reports.
+
+```sh
+work=$(mktemp -d)
+cp spec/website/tour-blasto-*.json "$work/"
+node spec/check-website.mjs --compare-tour "$work"
+```
+
+Expect three passes each under `native` and `wasi`. Both `sameFailure` and `different` start empty. In your copies of `tour-blasto-native.json` and `tour-blasto-wasi.json`, try these changes to `actual`. Run the last command after each change.
+
+| Native | WASI | `sameFailure` | `different` |
+| --- | --- | --- | --- |
+| 3 for `one-guide` | 3 for `one-guide` | `one-guide` | empty |
+| 3 for `one-guide` | 2 for `one-guide` | empty | `one-guide` |
+| 3 for `one-guide` | Restore 4 for `one-guide` and set `two-guides` to 5 | empty | `one-guide`, `two-guides` |
+
+Each row fails the [tour rule](../website/spec/tour.json) (exit 4). Read each build’s `failed` list to see which booking to fix. A missing report, wrong target or changed input skips all three bookings on that build (exit 1). The other check stays visible. Both comparison lists stay hidden until both reports are valid.
+
+Keep the parent folders trusted and the two reports unchanged during the check. A linked folder or linked report stops the comparison. The summary omits paths, inputs and seat counts. It cannot establish when either build ran.
+
 ### Find a missed seat when the cart report is incomplete
 
 Three free items cost zero. If the cart report leaves out the price, a zero total alone cannot show that the cart used the right inputs. You can still catch a missed seat on the tour.
