@@ -1082,6 +1082,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `addTwo(254)`. The first apple brings the total to 255, the largest number a `u8` can hold. The second apple takes it over the limit. Native and WASI command-line programs report `addition overflow in addTwo at line 4, column 5`. With `addTwo(255)`, the first apple already exceeds the limit. The error points to the `++` on line 3, column 10.
 
+### Take apples out of a basket
+
+One apple remains after you take two from a basket of three. Both `total--` and `--total` remove one apple.
+
+```blasto
+function removeTwo(apples: u8): u8 {
+    let total = apples;
+    total--;
+    --total;
+    return total;
+}
+
+function main(): void {
+    console.log(removeTwo(3));
+}
+```
+
+```output
+1
+```
+
+**Source preview after 0.5.0.** Try `removeTwo(1)`. The first apple empties the basket. Taking another would give a negative count, which a `u8` cannot hold. Native and WASI command-line programs report `subtraction overflow in removeTwo at line 4, column 5`. With `removeTwo(0)`, the basket starts empty. The error points to the first `--` on line 3, column 10.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.
