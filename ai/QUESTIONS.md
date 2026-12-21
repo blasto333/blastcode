@@ -4,7 +4,7 @@ These are questions to bring to the people who use the app. All examples here ar
 
 ## Tour
 
-- **Tour operator · [The ride back](README.md#the-ride-back).** You [choose the return trip first](README.md#choose-which-ride-to-discuss-first), but the saved suggestion for that trip is about paid tickets. Would you want a question about the way out instead, or should the assistant wait? Today it asks the other question if it passes review. You can put either decision off.
+- **Tour operator · [The ride back](README.md#the-ride-back).** Imagine you [choose the return trip first](README.md#choose-which-ride-to-discuss-first) and the suggestion for that trip is about paid tickets. Would you want a question about the way out instead, or should the assistant wait? The [offline test](README.md#ask-about-the-other-ride-or-wait) compares `--first return` and `--only return`. Would your choice change if you’d already settled the return count?
 
 ## Pottery class
 

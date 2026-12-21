@@ -98,6 +98,18 @@ function compareRoundTrip(saved) {
   });
 }
 
+function pickRide(saved, a, b, fieldA, fieldB, direction, mode) {
+  const replies = {
+    outward: { ...saved.outward, reply: { field: fieldA } },
+    return: { ...saved.return, reply: { field: fieldB } },
+  };
+  const questions = reviewRoundTrip(a, b, replies, direction, mode);
+  assert.ok(questions.length <= 1);
+  if (!questions.length) return "none";
+  assert.ok([outward, back].includes(questions[0]));
+  return questions[0] === outward ? "outward" : "return";
+}
+
 function compareOrder(saved) {
   // Two states, two suggested fields, local order and a separate scoring label.
   // The first three operators give the same inputs but want different outcomes.
@@ -119,20 +131,11 @@ function compareOrder(saved) {
     ["one", "open", "paidTickets", "assignedGuides", "outward", "return"],
     ["open", "onsite", "assignedGuides", "paidTickets", "outward", "outward"],
   ];
-  const results = trials.map(([a, b, fieldA, fieldB, first, wanted]) => {
-    const replies = {
-      outward: { ...saved.outward, reply: { field: fieldA } },
-      return: { ...saved.return, reply: { field: fieldB } },
-    };
-    function pick(order) {
-      const questions = reviewRoundTrip(a, b, replies, order);
-      assert.ok(questions.length <= 1);
-      if (!questions.length) return "none";
-      assert.ok([outward, back].includes(questions[0]));
-      return questions[0] === outward ? "outward" : "return";
-    }
-    return [pick(), pick(first), wanted];
-  });
+  const results = trials.map(([a, b, fieldA, fieldB, first, wanted]) => [
+    pickRide(saved, a, b, fieldA, fieldB),
+    pickRide(saved, a, b, fieldA, fieldB, first),
+    wanted,
+  ]);
 
   // A wrong direction for the trip is a miss on one leg and an interruption on the other.
   assert.deepEqual(tally("trip order", results, "default", "chosen"), {
@@ -153,34 +156,87 @@ function compareOrder(saved) {
   });
 }
 
+function compareWaiting(saved) {
+  // A separate author supplied the preferred ride, states, fields and scoring label.
+  // Score each trip once. The last column never goes into either review.
+  function compareTrips(name, trials) {
+    const results = trials.map(([direction, a, b, fieldA, fieldB, wanted]) => [
+      pickRide(saved, a, b, fieldA, fieldB, direction, "first"),
+      pickRide(saved, a, b, fieldA, fieldB, direction, "only"),
+      wanted,
+    ]);
+    return tally(name, results, "first", "only");
+  }
+
+  assert.deepEqual(compareTrips("ask or wait", [
+    ["outward", "open", "open", "assignedGuides", "assignedGuides", "outward"],
+    ["return", "yes", "yes", "assignedGuides", "assignedGuides", "return"],
+    ["outward", "open", "yes", "paidTickets", "assignedGuides", "return"],
+    ["return", "open", "open", "assignedGuides", "none", "outward"],
+    ["outward", "open", "yes", "none", "assignedGuides", "none"],
+    ["return", "yes", "open", "assignedGuides", "paidTickets", "none"],
+    ["outward", "onsite", "open", "assignedGuides", "assignedGuides", "return"],
+    ["return", "yes", "onsite", "assignedGuides", "paidTickets", "outward"],
+    ["return", "open", "deferred", "assignedGuides", "assignedGuides", "outward"],
+    ["outward", "deferred", "yes", "none", "assignedGuides", "none"],
+    ["outward", "one", "yes", "assignedGuides", "assignedGuides", "return"],
+    ["return", "open", "both", "assignedGuides", "none", "outward"],
+    ["outward", "yes", "both", "assignedGuides", "paidTickets", "outward"],
+    ["return", "one", "open", "none", "assignedGuides", "return"],
+    ["outward", "onsite", "deferred", "paidTickets", "assignedGuides", "none"],
+    ["return", "yes", "open", "assignedGuides", "assignedGuides", "none"],
+  ]), {
+    first: { asked: 11, quiet: 1, missed: 0, wrongTopic: 0, interrupted: 4 },
+    only: { asked: 4, quiet: 4, missed: 7, wrongTopic: 0, interrupted: 1 },
+  });
+
+  // Four follow-ups focus on an open ride without a useful suggestion.
+  // The first two repeat inputs above with different operator preferences.
+  assert.deepEqual(compareTrips("open ride follow-ups", [
+    ["outward", "open", "yes", "paidTickets", "assignedGuides", "outward"],
+    ["return", "open", "open", "assignedGuides", "none", "none"],
+    ["return", "onsite", "open", "assignedGuides", "none", "return"],
+    ["outward", "open", "open", "none", "assignedGuides", "return"],
+  ]), {
+    first: { asked: 1, quiet: 0, missed: 1, wrongTopic: 1, interrupted: 1 },
+    only: { asked: 0, quiet: 1, missed: 3, wrongTopic: 0, interrupted: 0 },
+  });
+}
+
 function checkRoundTrip(single, pair) {
   const saved = read(new URL("tour-round-replies.json", import.meta.url));
   const states = ["open", "yes", "onsite", "one", "both", "deferred"];
-  const needsCount = state => state === "open" || state === "yes";
+  const fields = ["assignedGuides", "none", "paidTickets"];
+  const useful = (state, field) => ["open", "yes"].includes(state) && field === "assignedGuides";
   for (const a of states) {
     for (const b of states) {
-      const expected = needsCount(a) ? [outward] : needsCount(b) ? [back] : [];
-      assert.deepEqual(reviewRoundTrip(a, b, saved), expected);
-      assert.deepEqual(reviewRoundTrip(a, b, saved, "outward"), expected);
-      assert.deepEqual(reviewRoundTrip(a, b, saved, "return"), needsCount(b) ? [back] : expected);
+      for (const fieldA of fields) {
+        for (const fieldB of fields) {
+          const pick = (direction, mode) => pickRide(saved, a, b, fieldA, fieldB, direction, mode);
+          const out = useful(a, fieldA);
+          const home = useful(b, fieldB);
+          assert.equal(pick(), out ? "outward" : home ? "return" : "none");
+          assert.equal(pick("outward"), pick());
+          assert.equal(pick("return"), home ? "return" : out ? "outward" : "none");
+          assert.equal(pick("outward", "only"), out ? "outward" : "none");
+          assert.equal(pick("return", "only"), home ? "return" : "none");
+        }
+      }
     }
-  }
-  for (const field of ["none", "paidTickets"]) {
-    assert.deepEqual(reviewRoundTrip("open", "open", {
-      ...saved, outward: { ...saved.outward, reply: { field } },
-    }), [back]);
-    assert.deepEqual(reviewRoundTrip("open", "open", {
-      ...saved, return: { ...saved.return, reply: { field } },
-    }, "return"), [outward]);
   }
   for (const invalid of [null, true, ["return"], "", "PRIVATE", "constructor"]) {
     assert.throws(() => reviewRoundTrip("deferred", "deferred", saved, invalid), /Choose one direction/);
+    assert.throws(() => reviewRoundTrip("open", "open", saved, "return", invalid), /Choose first or only/);
   }
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open", "--first", "outward")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "open", "--first", "return")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "deferred", "--first", "return")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "deferred", "deferred", "--first", "return")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "open", "deferred", "--only", "return")), []);
+  assert.deepEqual(JSON.parse(run(0, "round", "open", "yes", "--only", "return")), [back]);
+  assert.deepEqual(JSON.parse(run(0, "round", "yes", "open", "--only", "outward")), [outward]);
+  assert.deepEqual(JSON.parse(run(0, "round", "onsite", "open", "--only", "outward")), []);
   assert.deepEqual(JSON.parse(run(0, "round", "open", "both")), [outward]);
   assert.deepEqual(JSON.parse(run(0, "round", "one", "open")), [back]);
   assert.deepEqual(JSON.parse(run(0, "round", "one", "yes")), [back]);
@@ -190,27 +246,36 @@ function checkRoundTrip(single, pair) {
     ["open", "open", "--first"], ["open", "open", "--first", "PRIVATE"], ["open", "open", "first", "return"],
     ["open", "open", "--first", "return", "--first", "outward"], ["PRIVATE", "open", "--first", "return"],
     ["open", "PRIVATE", "--first", "outward"], ["--prompt", "outward", "--first", "return"],
+    ["open", "open", "--only"], ["open", "open", "--only", "PRIVATE"], ["open", "open", "only", "return"],
+    ["open", "yes", "--first", "outward", "--only", "return"], ["open", "open", "--only", "return", "--first", "return"],
+    ["yes", "open", "--only", "return", "--only", "outward"], ["--prompt", "return", "--only", "return"],
+    ["PRIVATE", "open", "--only", "return"], ["yes", "PRIVATE", "--only", "outward"],
     ["--prompt"], ["--prompt", "pair"], ["--prompt", "PRIVATE"], ["--prompt", "outward", "one"]]) {
     run(1, "round", ...args);
   }
   rejectInvalid("tour-outward", saved.outward, states, single);
   rejectInvalid("tour-return", saved.return, states, single);
-  for (const bad of [
+  const invalidReplies = [
     null, {}, pair, { outward: saved.outward }, { ...saved, approved: true },
-    { return: saved.return }, { ...saved, first: "return" },
+    { return: saved.return }, { ...saved, first: "return" }, { ...saved, only: "return" },
+    { ...saved, return: { ...saved.return, reply: { field: "none", only: "return" } } },
+    { ...saved, outward: { ...saved.outward, reply: { field: "PRIVATE" } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "assignedGuides", first: "return" } } },
     { outward: saved.return, return: saved.outward }, { ...saved, return: saved.outward },
     { ...saved, outward: pair }, { ...saved, return: { ...saved.return, revision: 2 } },
     { ...saved, return: { ...saved.return, reply: { field: "assignedGuides", answer: "PRIVATE" } } },
-  ]) {
+  ];
+  for (const bad of invalidReplies) {
     for (const state of ["open", "one", "deferred"]) {
-      for (const first of [undefined, "outward", "return"]) {
-        assert.throws(() => reviewRoundTrip(state, state, bad, first), error => !error.message.includes("PRIVATE"));
+      for (const [direction, mode] of [[], ["outward"], ["return"], ["outward", "only"], ["return", "only"]]) {
+        assert.throws(() => reviewRoundTrip(state, state, bad, direction, mode), error => !error.message.includes("PRIVATE"));
       }
     }
   }
+  console.log("Rejected round-trip samples excluded from scoring", invalidReplies.length);
   compareRoundTrip(saved);
   compareOrder(saved);
+  compareWaiting(saved);
 }
 
 export function checkTour() {
@@ -247,6 +312,7 @@ export function checkTour() {
   }
   for (const args of [[], ["PRIVATE"], ["--prompt", "open"], ["open", "PRIVATE"], ["yes"], ["pair"],
     ["pair", "decided"], ["pair", "PRIVATE"], ["pair", "--prompt", "one"],
+    ["open", "--only", "return"], ["pair", "open", "--only", "outward"],
     ["open", "--first", "return"], ["pair", "open", "--first", "return"]]) run(1, ...args);
   rejectInvalid("tour", saved, ["open", "onsite", "decided", "deferred"], pair);
   rejectInvalid("tour-pair", pair, ["open", "yes", "onsite", "one", "both", "deferred"], saved);

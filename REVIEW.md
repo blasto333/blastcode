@@ -4,6 +4,8 @@
 
 The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.
 
+On base `bf80022`, [staying with one ride](ai/README.md#ask-about-the-other-ride-or-wait) avoided three interruptions and missed seven wanted questions on 16 synthetic trips. The default still asks the other question when useful. Both replies must pass review. All eight offline AI suites passed with Node 24.22.3. The prompts stayed at 266 and 265 UTF-8 bytes. The CLI rejected 27 invalid samples under each of five choices without credit for silence. No model ran or decision changed.
+
 On base `f502fc6`, [choosing the ride to discuss first](ai/README.md#choose-which-ride-to-discuss-first) changed four questions on 16 synthetic trips. The default gave six wanted questions and the local choice gave seven. Two changes helped, one missed the operator’s preferred direction and one still interrupted. Both orders gave two correct silences, missed two questions and interrupted twice. No model ran in the test. No decision changed.
 
 All eight offline AI suites passed with Node 24.22.3. The prompts stayed unchanged at 266 and 265 UTF-8 bytes including newlines. The default and both explicit orders passed all 36 pairs of states. A temporary copy rejected 162 command lines with missing, malformed, stale or altered replies without printing a question or private text.

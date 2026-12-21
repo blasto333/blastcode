@@ -8,6 +8,16 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Stay with one ride
+
+All three streams started at `bf80022eaa5e9658e43d714dc39af7877eb7787c`. Try `node ai/tour.mjs round open deferred --only return`. The [offline review](../../ai/README.md#stay-with-one-ride) prints `[]` and leaves both counts open. Change `--only` to `--first` to ask about the way out. Both replies must be valid. The default is unchanged. Neither the choice nor the operator’s answers enter the prompts.
+
+A separate author supplied [16 synthetic trips and four follow-ups](../../ai/README.md#ask-about-the-other-ride-or-wait). In the first set, switching rides gave 11 wanted questions and four interruptions. Staying with one ride gave four wanted questions, missed seven and interrupted once. Of the four trips where the preferred count was open but the reply picked paid tickets or silence, switching helped twice and interrupted twice. The follow-ups included a wrong direction and a question both approaches missed. No model ran or owner decision changed.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs`. The prompts stayed at 266 and 265 UTF-8 bytes with newlines. The tour test covered all 36 state pairs and nine pairs of valid suggestions across five choices. It excluded 16 invalid samples from scoring. In a temporary copy the CLI passed all 180 state and option combinations and eight cases with a silent or paid-ticket reply. It rejected 27 missing or malformed samples under each choice without printing questions or private fields.
+
+**Next for AI.** Compare pausing both questions with deferring one ride. Leave the [operator’s preference](../../ai/QUESTIONS.md#tour) open. **For Spec**, how should a group show a missing report alongside a wrong count? **For Blasto**, can the tour still reject an absent count before any total appears on each target?
+
 ### Choose the first ride
 
 Starting from shared base `f502fc60ddcd1a16b29638cf096a71f8e4135f35`, run `node ai/tour.mjs round open open --first return` to ask about the way back. Omit the option or use `--first outward` to ask about the way out. The [local choice](../../ai/README.md#choose-which-ride-to-discuss-first) breaks a tie only after both saved replies pass validation. Keep the outward state first in the command. Either decision can wait. Neither the order nor the answers enter the prompts. They still use 266 and 265 UTF-8 bytes including newlines.
