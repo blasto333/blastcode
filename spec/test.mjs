@@ -385,6 +385,39 @@ test("only the assigned guides on board need seats", () => {
   }
 });
 
+test("an unknown count cannot stand in for zero guides on the return trip", () => {
+  const file = "tour-riders.json";
+  const plan = run(0, file, "--plan");
+  // Put the zero last. Even a correct total would hide a runner that silently filled in zero.
+  plan.cases.reverse();
+  const report = measure(plan);
+  const back = report.results.at(-1);
+  assert.equal(back.inputs.riding, 0);
+  assert.equal(back.actual, 4);
+  const save = () => write(report, "private-return.json");
+  const check = () => run(1, file, "--results", save(), ...target);
+  const native = "website/tour-riders-blasto-native.json";
+  const compare = code => run(code, file, "--compare", "blasto-native", native, "python", save());
+  assert.equal(compare(0).examples, 3);
+
+  delete plan.cases.at(-1).inputs.riding;
+  measure(plan, 1);
+  delete back.inputs.riding;
+  const missing = { state: "invalid", message: "Missing input riding for example no-guides-riding." };
+  assert.deepEqual(check(), missing);
+  assert.deepEqual(compare(1), missing);
+
+  for (const invalid of [null, "0", { missing: true }]) {
+    plan.cases.at(-1).inputs.riding = invalid;
+    measure(plan, 1);
+    back.inputs.riding = invalid;
+    assert.equal(check().message, "riding needs a whole number from 0 to 2.");
+  }
+  // Only name fields from the draft, in alphabetical order.
+  back.inputs = { private: "private text" };
+  assert.equal(check().message, "Missing input assigned for example no-guides-riding.");
+});
+
 test("inconsistent guide counts stop measurement without a partial report", () => {
   const plan = run(0, "tour-riders.json", "--plan");
   plan.cases.at(-1).inputs.assigned = 1;

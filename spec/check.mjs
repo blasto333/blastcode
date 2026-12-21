@@ -106,8 +106,13 @@ function replay(spec, cases, report, target) {
     const example = cases.get(row.id);
     if (target) {
       // Only describe validated arguments. Never echo arbitrary report fields.
+      const names = Object.keys(example.inputs).sort();
+      if (record(row.inputs)) {
+        const missing = names.find(name => !Object.hasOwn(row.inputs, name));
+        if (missing) throw new Error("Missing input " + missing + " for example " + row.id + ".");
+      }
       inputs(spec, row.inputs);
-      const differences = Object.keys(example.inputs).sort()
+      const differences = names
         .filter(name => row.inputs[name] !== example.inputs[name])
         .map(name => "Report used " + name + "=" + row.inputs[name] + ", spec requires " + name + "=" + example.inputs[name]);
       if (differences.length) {

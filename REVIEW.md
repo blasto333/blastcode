@@ -146,6 +146,8 @@ Both native and WASI returned 4, 5 and 6 for zero, one and two guides riding. A 
 
 From `cfc156b`, [the return trip](spec/README.md#check-the-return-trip) needs six seats after a five-seat outward trip. Python and both Blasto builds matched all three cases. Reusing five seats failed only the return case. Copying the rider count too made the whole report invalid. A separate failure stayed visible in the grouped summary without revealing either count. The examples check each trip separately and leave future rider counts to the operator.
 
+From `f502fc6`, [an unknown return count](spec/README.md#when-the-return-count-is-unknown) stopped Python without a report. Zero guides still meant four seats. For a saved report with a missing count, both checkers now name the input and example in individual checks and comparisons. The group skipped that report and still named the other target’s failed example. The operator still decides who rides.
+
 ## Save the tour counts alongside the cart
 
 On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
