@@ -276,6 +276,45 @@ test("two browser reports for the same cart rule agree with the individual check
   assert.deepEqual(other, failing);
 });
 
+test("tour seats, cart totals and greetings agree alone and together", () => {
+  const website = (name, file, target) => ["../website/spec/" + name + ".json", "--results", file, "--target", target];
+  const cart = website("cart", "website/cart-results.json", "blasto-browser");
+  const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
+  const partial = together(2, cart, greeting, ["../website/spec/tour.json"]);
+  assert.deepEqual(partial[2].skipped, ["one-guide", "two-guides", "guests-only"]);
+  for (const target of ["blasto-native", "blasto-wasi"]) {
+    const file = "website/tour-" + target + ".json";
+    const rule = path => website("tour", path, target);
+    const all = [cart, greeting, rule(file)];
+    const matches = together(0, ...all);
+    for (const [i, args] of all.entries()) {
+      const single = run(0, ...args);
+      assert.equal(matches[i].report, single.state);
+      assert.equal(matches[i].target, single.target);
+      assert.equal(matches[i].passed.length, single.examples);
+    }
+    assert.deepEqual(matches.slice(0, 2), partial.slice(0, 2));
+    assert.deepEqual(matches[2].passed, partial[2].skipped);
+
+    // Reproduce the booking mistake by counting only paying guests.
+    const report = read(file);
+    for (const row of report.results) row.actual = row.inputs.guests;
+    const wrong = rule(write(report, "private-tour.json"));
+    const [tour, ...others] = together(4, wrong, cart, greeting);
+    assert.deepEqual(tour.failed, run(4, ...wrong).failed);
+    assert.deepEqual(tour.failed, ["one-guide", "two-guides"]);
+    assert.deepEqual(tour.passed, ["guests-only"]);
+    assert.deepEqual(others, matches.slice(0, 2));
+
+    report.results.at(-1).inputs.staff = 1;
+    const stale = rule(write(report, "private-stale.json"));
+    const invalid = together(1, cart, greeting, stale);
+    assert.equal(invalid[2].report, run(1, ...stale).state);
+    assert.deepEqual(invalid[2].skipped, partial[2].skipped);
+    assert.deepEqual(invalid.slice(0, 2), others);
+  }
+});
+
 test("all five website drafts keep their own results, failures and skipped examples", () => {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
     .map(name => "../website/spec/" + name + ".json");

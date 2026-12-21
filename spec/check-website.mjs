@@ -81,6 +81,7 @@ function inspect({ name, operation, target }, report) {
 function usage() {
   console.error("Usage: node spec/check-website.mjs [--cart REPORT] [--greeting REPORT]\n" +
     "       node spec/check-website.mjs --reports DIR [--restaurant blasto-native|blasto-wasi]\n" +
+    "       node spec/check-website.mjs --reports DIR --tour blasto-native|blasto-wasi\n" +
     "       node spec/check-website.mjs --compare-cart OFFLINE_DIR BROWSER_DIR");
   process.exit(1);
 }
@@ -120,10 +121,10 @@ export function agreedSummary(native, reference, count = 5) {
 }
 
 function replay(args) {
-  const [, path, flag, restaurant] = args;
-  const withRestaurant = args.length === 4 && flag === "--restaurant" &&
-    ["blasto-native", "blasto-wasi"].includes(restaurant);
-  if (!path?.trim() || path.startsWith("--") || (args.length !== 2 && !withRestaurant)) usage();
+  const [, path, flag, selected] = args;
+  const withTarget = args.length === 4 && ["--restaurant", "--tour"].includes(flag) &&
+    ["blasto-native", "blasto-wasi"].includes(selected);
+  if (!path?.trim() || path.startsWith("--") || (args.length !== 2 && !withTarget)) usage();
   const folder = resolve(path);
   try {
     if (!lstatSync(folder).isDirectory()) return invalid("Choose a reports folder instead of a file or link.");
@@ -131,8 +132,7 @@ function replay(args) {
     return invalid("Could not open the reports folder.");
   }
 
-  // Pass missing requested paths through to both checkers. Only an omitted
-  // --restaurant skips the three rules without requiring their reports.
+  // Pass missing requested paths through so both checkers can flag them.
   const inputs = [];
   function add(name, target, filename) {
     if (inputs.length) inputs.push("--also");
@@ -140,10 +140,15 @@ function replay(args) {
     if (target) inputs.push("--results", join(folder, filename), "--target", target);
   }
   for (const { name, target } of rules) add(name, target, name + "-results.json");
-  add("growth-reserve", restaurant, restaurant + "-reserve.json");
-  add("growth-build", restaurant, restaurant + "-build.json");
-  add("steakhouse", restaurant, restaurant + ".json");
+  if (flag === "--tour") {
+    add("tour", selected, "tour-" + selected + ".json");
+    return checkBoth(inputs, 3);
+  }
 
+  // The default still lists the three restaurant rules as skipped.
+  add("growth-reserve", selected, selected + "-reserve.json");
+  add("growth-build", selected, selected + "-build.json");
+  add("steakhouse", selected, selected + ".json");
   return checkBoth(inputs, 5);
 }
 
