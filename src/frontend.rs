@@ -97,7 +97,7 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Standalone CLI programs map arithmetic and compound assignments to source locations.
+    // Standalone CLI programs map arithmetic and checked updates to source locations.
     main_start: usize,
     operator_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
@@ -1684,8 +1684,8 @@ mod tests {
         assert_eq!(&source[helper.body.clone()], "s");
         assert_eq!(helper.line, 6);
         assert_eq!(code.lines[helper.rust_line - 1], 6);
-        // The binary addition starts a fresh generated line within the assignment.
-        assert_eq!(&code.lines[2..10], [1, 2, 3, 4, 4, 5, 6, 7]);
+        // The counter increment and the binary addition each start a fresh generated line.
+        assert_eq!(&code.lines[2..11], [1, 2, 3, 3, 4, 4, 5, 6, 7]);
         assert_eq!(code.lines.len(), code.rust.lines().count());
         for edit in [
             "for (let i = 0; i < 1; i++) {}",

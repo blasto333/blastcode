@@ -268,6 +268,7 @@ impl<'a> Parser<'a> {
     // Share the same checked update semantics between loop headers and
     // ordinary statements. Never copy a source operator into generated code.
     pub(super) fn update(&mut self, counter: Option<&str>) -> Parsed<String> {
+        let mut operator = self.offset();
         let prefix = ["++", "--"].into_iter().find(|op| self.take(op));
         let name = self.name()?;
         if counter.is_some_and(|counter| counter != name) {
@@ -283,8 +284,8 @@ impl<'a> Parser<'a> {
         if self.is_field_assignment() {
             return self.error("interface fields are read-only");
         }
-        let operator = self.offset();
         let op = prefix.or_else(|| {
+            operator = self.offset();
             ["++", "--", "+=", "-=", "*=", "/=", "%=", "="]
                 .into_iter()
                 .find(|op| self.take(op))
@@ -307,7 +308,10 @@ impl<'a> Parser<'a> {
                 let update = format!("v_{name} {op} {}", self.expression(0)?);
                 format!("{};", self.mark_operator(operator, update))
             }
-            "++" => format!("v_{name} += 1;"),
+            "++" => {
+                let marker = self.operator_marker(operator).unwrap_or_default();
+                format!("{marker}v_{name} += 1;")
+            }
             "--" => format!("v_{name} -= 1;"),
             // Like a let initializer, reassignment must copy any borrowed
             // array. Scalars pass through without changing type.

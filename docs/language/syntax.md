@@ -1059,6 +1059,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `restock(251, 3, 2)`. The evening delivery brings the count to 256, one more than a `u8` can hold. Native and WASI command-line programs report `addition overflow in restock at line 4, column 11`. With `restock(253, 3, 2)`, the morning delivery fails at the first `+=` on line 3.
 
+### Count apples one at a time
+
+The shop has five apples after adding two to a basket of three. Both `total++` and `++total` add one apple.
+
+```blasto
+function addTwo(apples: u8): u8 {
+    let total = apples;
+    total++;
+    ++total;
+    return total;
+}
+
+function main(): void {
+    console.log(addTwo(3));
+}
+```
+
+```output
+5
+```
+
+**Source preview after 0.5.0.** Try `addTwo(254)`. The first apple brings the total to 255, the largest number a `u8` can hold. The second apple takes it over the limit. Native and WASI command-line programs report `addition overflow in addTwo at line 4, column 5`. With `addTwo(255)`, the first apple already exceeds the limit. The error points to the `++` on line 3, column 10.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.
