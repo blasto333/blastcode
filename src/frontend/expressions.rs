@@ -609,14 +609,18 @@ impl<'a> Parser<'a> {
                     entry.inputs.len()
                 ));
             }
-            return Ok(format!(
+            let call = format!(
                 "blasto_{}({})",
                 entry.name.replace('.', "_"),
                 args.into_iter()
                     .map(|(arg, _)| arg)
                     .collect::<Vec<_>>()
                     .join(", ")
-            ));
+            );
+            if entry.name == "math.abs" {
+                return Ok(self.mark_operator(self.source.len() - start.len(), call));
+            }
+            return Ok(call);
         }
         Ok(self.helper_call(name, args))
     }

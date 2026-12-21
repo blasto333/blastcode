@@ -316,6 +316,10 @@ A shop can sell its last apple. The [stock example](docs/language/syntax.md#coun
 
 [Undoing a sale](docs/language/syntax.md#undo-a-sale) of 128 apples would add back more than an `i8` can hold. In the source preview, native and WASI command-line programs point to the minus sign in `-change`. The compiler marks computed negations and preserves signed literals for type inference. The [tests](tests/functions.mjs) distinguish two negations and a subtraction on one line. The [cart checker](verification/rattle/check.py) pins the full updated hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm for the example matched the base builds byte for byte.
 
+## Find the stock change that is too large to measure
+
+A [sale and a delivery](docs/language/syntax.md#measure-a-stock-change) can move the same number of apples. In the source preview, native and WASI command-line programs now point to `Math.abs` if the size of a loss exceeds the `i64` limit. The compiler records the call site and keeps the same checked calculation. [Tests](tests/functions.mjs) distinguish nested calls from failures in their arguments. The [cart checker](verification/rattle/check.py) pins the updated panic hook. Both release rebuilds and the Linux instruction check passed. Browser and Worker Wasm and the failing test reports matched the base builds. Reversed limits in `Math.clamp` still name a generated file.
+
 ## Locate a stock change that cannot be reversed
 
 Reversing [a loss of six apples](docs/language/syntax.md#reverse-a-stock-change) gives three back to each of two shops. On native and WASI, reversing a loss of 128 at one shop now points to the `/=` that would exceed the `i8` limit. The command-line hook recognizes Rust’s division overflow message at a mapped operator. The [tests](tests/functions.mjs) distinguish `/` from `/=`, a zero divisor and invalid input. The [cart check](verification/rattle/check.py) pins the updated hook. Its native and WASI rebuilds and the Linux instruction check passed. Arithmetic, web modules and test reports keep their existing behavior.

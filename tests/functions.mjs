@@ -362,6 +362,45 @@ function main(change: i8): void {
     [['127', '-128', 'true'], 1, 'negation overflow in main at line 3, column 39'],
   ])
 
+  // A sale and a delivery of six both move six apples. Only i64::MIN overflows.
+  const minimum = '-9223372036854775808'
+  const maximum = '9223372036854775807'
+  source('private-stock.blasto', `export function moved(change: i64): i64 {
+    return Math.abs(change);
+}`.replaceAll('\n', '\r\n'))
+  source('movement.blasto', `import { moved } from "./private-stock.blasto";
+function main(change: i64): void {
+    console.log(moved(change));
+}`)
+  checkCalculation('movement', [
+    [['-6'], 0, '6'],
+    [['6'], 0, '6'],
+    [['0'], 0, '0'],
+    [[maximum], 0, maximum],
+    [['-' + maximum], 0, maximum],
+    [[minimum], 1, 'absolute value overflow in moved at line 2, column 12'],
+    [[], 2, 'expected argument change: i64'],
+    [[''], 2, 'expected argument change: i64'],
+    [['private-input'], 2, 'expected argument change: i64'],
+    [['9223372036854775808'], 2, 'expected argument change: i64'],
+    [['-9223372036854775809'], 2, 'expected argument change: i64'],
+    [[minimum, 'private-input'], 2, 'unexpected extra argument'],
+  ])
+
+  // The inner call and both operators must succeed before the outer call runs.
+  source('difference.blasto', `function main(east: i64, west: i64, shops: i64, show: boolean): void {
+    console.log("🍎 ", show ? Math.abs(east - Math.abs(west / shops)) : 0);
+}`)
+  checkCalculation('difference', [
+    [['1', '-6', '2', 'true'], 0, '🍎 2'],
+    [[minimum, minimum, '0', 'false'], 0, '🍎 0'],
+    [[minimum, '0', '1', 'true'], 1, 'absolute value overflow in main at line 2, column 30'],
+    [[minimum, '1', '1', 'true'], 1, 'subtraction overflow in main at line 2, column 44'],
+    [[minimum, minimum, '1', 'true'], 1, 'absolute value overflow in main at line 2, column 46'],
+    [[minimum, minimum, '0', 'true'], 1, 'division by zero in main at line 2, column 60'],
+    [[minimum, minimum, '-1', 'true'], 1, 'division overflow in main at line 2, column 60'],
+  ])
+
   // Splitting a change and then reversing it can overflow at either division.
   source('private-stock.blasto', `export function undoChange(change: i8, shops: i8): i8 {
     let each = change / shops;
@@ -600,6 +639,8 @@ function main(n: u32, saved: string): void {
     ['n * 2', 30, 'slice-positions'],
     ['n / 2', 30, 'slice-positions'],
     ['n % 2', 30, 'slice-positions'],
+    ['Math.abs(n)', 30, 'slice-positions'],
+    ['Math.abs(read(n))', 44, 'type-mismatch'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],

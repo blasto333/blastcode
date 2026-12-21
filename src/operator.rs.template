@@ -5,7 +5,12 @@ fn blasto_operator_hook() {
         let Some(at) = panic.location().filter(|at| at.file() == file!() && at.column() == 1) else {
             return previous(panic);
         };
-        let problem = match panic.payload().downcast_ref::<&str>().copied() {
+        // Rust operators use static strings. Option::expect can own its message.
+        let payload = panic.payload();
+        let message = payload.downcast_ref::<&str>().copied()
+            .or_else(|| payload.downcast_ref::<String>().map(String::as_str));
+        let problem = match message {
+            Some("absolute value exceeds i64") => "absolute value overflow",
             Some("attempt to add with overflow") => "addition overflow",
             Some("attempt to subtract with overflow") => "subtraction overflow",
             Some("attempt to negate with overflow") => "negation overflow",

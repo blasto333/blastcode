@@ -267,7 +267,7 @@ fn blasto_text_strip_suffix(value: String, suffix: String) -> String {
         None => value,
     }
 }
-
+// __BLASTO_CLI_CALLER__
 fn blasto_math_abs(n: i64) -> i64 {
     n.checked_abs().expect("absolute value exceeds i64")
 }
