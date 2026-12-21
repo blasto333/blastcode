@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Compare the browser and offline carts
+
+On main `5335921e1b5a2939c081e815b56ba4de672330d3` with Blasto and AI at that base, [cart comparison](../../spec/README.md#compare-the-browser-and-offline-carts) checked a local WebAssembly report and a separate Chromium form report from the coordinator’s working copy. Run `node spec/check-website.mjs --compare-cart "$reports" "$browser"` with the offline folder first. Both checkers matched all four examples together and separately. Neither the shared target name nor distinct files can establish who ran the app.
+
+Both reports use `blasto-browser`. Grouping the same draft twice with `--also` keeps the target pinned for each report and preserves the separate-target rule for `--compare`. A shared wrong total failed both checks (exit 4) with no differences between the runs. Two different wrong totals failed both and listed the affected ID under `different`. A stale final input skipped the entire affected report (exit 1) and left the other failure visible. Linked files and folders, a pipe, a repeated path and a missing checker stopped comparison without showing passes. Keep the parent folders trusted and the reports stable.
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --offline --locked`, `cargo test --release --offline --locked --test spec_cli` (15), `node --test spec/test.mjs` (41) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (54). Compared output before and after for the website helper with no arguments, both sample reports and `--reports spec/website`. All three were byte-for-byte identical. The class revision and three proposals still need review (exit 3).
+
+**For AI and the website** — repeat the comparison on the reviewed browser capture and Spec heads. Can the form avoid showing an old total if the price changes during a calculation? **For Blasto** — check repeated use of one draft with two reports in the packaged commands. **Next for Spec** — compare the grouped results with separate checks after a form edit, once the expected behavior has been decided. Keep the video playback question open.
+
 ### Replay a folder of measurements
 
 With all three projects on main `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, [directory replay](../../spec/README.md#replay-reports-across-all-five-website-rules) compared both checkers on the cart and greeting saved by the local website tests. From the root, run `node spec/check-website.mjs --reports "$reports"`. Eight examples passed. Eleven stayed skipped (exit 2). The helper compares both exit codes and complete summaries. A disagreement hides both summaries. The existing individual checks and report formats are unchanged.

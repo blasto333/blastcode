@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, test } from "node:test";
@@ -135,6 +135,7 @@ test("one broken website file leaves the other check intact", () => {
   mkdirSync(join(tmp, "spec"));
   mkdirSync(join(tmp, "website/spec"), { recursive: true });
   copyFileSync(join(root, "spec/check-website.mjs"), script);
+  copyFileSync(join(root, "spec/data.mjs"), join(tmp, "spec/data.mjs"));
   copyFileSync(join(root, "website/spec/greeting.json"), join(tmp, "website/spec/greeting.json"));
   writeFileSync(join(tmp, "website/spec/cart.json"), "{");
   const result = run(1, process.execPath, script, ...both);
@@ -301,4 +302,117 @@ test("disagreement on the exit code or a single ID withholds both summaries", ()
     assert.match(result.reply.message, /disagree/);
     assert.doesNotMatch(JSON.stringify(result), /private|passed|skipped/);
   }
+});
+
+function cartFolder(report) {
+  const folder = mkdtempSync(join(tmp, "private cart "));
+  if (report) writeFileSync(join(folder, "cart-results.json"), JSON.stringify(report));
+  return folder;
+}
+
+function compareCart(code, offline, browser) {
+  const result = run(code, process.execPath, "spec/check-website.mjs", "--compare-cart", offline, browser);
+  assert.equal(result.state, { 0: "examples-match", 1: "invalid", 4: "mismatch" }[code]);
+  assert.doesNotMatch(JSON.stringify(result), /private|54321|87654|\.json|inputs|actual|expected/);
+  return result;
+}
+
+test("cart comparison separates different totals from shared wrong answers", () => {
+  const offline = cartFolder(cart);
+  const reversed = structuredClone(cart);
+  reversed.results.reverse();
+  const matched = compareCart(0, offline, cartFolder(reversed));
+  assert.deepEqual(matched.offline.passed, cartIds);
+  assert.deepEqual(matched.browser, matched.offline);
+  assert.deepEqual(matched.different, []);
+
+  reversed.results[1].actual = 87654;
+  const wrong = cartFolder(reversed);
+  const mismatch = compareCart(4, offline, wrong);
+  assert.deepEqual(mismatch.offline, matched.offline);
+  assert.deepEqual(mismatch.browser.failed, ["free"]);
+  assert.deepEqual(mismatch.browser.passed, ["three", "empty", "four"]);
+  assert.deepEqual(mismatch.different, ["free"]);
+  assert.deepEqual(compareCart(4, wrong, offline).offline, mismatch.browser);
+
+  const shared = compareCart(4, wrong, cartFolder(reversed));
+  assert.deepEqual(shared.offline, mismatch.browser);
+  assert.deepEqual(shared.browser, mismatch.browser);
+  assert.deepEqual(shared.different, []);
+  reversed.results[1].actual = 54321;
+  assert.deepEqual(compareCart(4, wrong, cartFolder(reversed)).different, ["free"]);
+});
+
+test("invalid carts skip all four cases and withhold differences even on a late error", () => {
+  const wrong = structuredClone(cart);
+  wrong.results[0].actual = 87654;
+  const offline = cartFolder(wrong);
+  const browser = cartFolder();
+  const stale = structuredClone(wrong);
+  stale.results.at(-1).inputs.price = 54321;
+  for (const report of [
+    stale, greeting, { ...cart, revision: 2 }, { ...cart, target: "blasto-worker" },
+    { ...cart, output: { ...cart.output, unit: "private" } }, { ...cart, results: cart.results.slice(1) },
+    { ...cart, results: [...cart.results.slice(1), cart.results[1]] }, { ...cart, command: "private" },
+    "{private", JSON.stringify(cart).replace('"version":2', '"version":2,"version":2'),
+    JSON.stringify(cart).padEnd(65537), Buffer.from([0xff]),
+  ]) {
+    writeFileSync(join(browser, "cart-results.json"),
+      typeof report === "string" || Buffer.isBuffer(report) ? report : JSON.stringify(report));
+    const result = compareCart(1, offline, browser);
+    assert.equal(result.different, undefined);
+    assert.deepEqual(result.offline.failed, ["three"]);
+    assert.equal(result.browser.report, "invalid");
+    assert.deepEqual(result.browser.passed, []);
+    assert.deepEqual(result.browser.failed, []);
+    assert.deepEqual(result.browser.skipped, cartIds);
+  }
+  const invalid = compareCart(1, browser, offline);
+  assert.deepEqual(invalid.offline.skipped, cartIds);
+  assert.deepEqual(invalid.browser.failed, ["three"]);
+});
+
+test("comparison requires distinct regular cart files in two real folders", () => {
+  const offline = cartFolder(cart);
+  const link = join(tmp, "private alias");
+  symlinkSync(offline, link, "junction");
+  const missing = compareCart(1, offline, cartFolder());
+  assert.deepEqual(missing.offline.passed, cartIds);
+  assert.deepEqual(missing.browser.skipped, cartIds);
+  assert.equal(missing.different, undefined);
+  for (const folder of [offline, cartPath, join(tmp, "private missing"), link]) {
+    assert.equal(compareCart(1, offline, folder).offline, undefined);
+  }
+  const file = join(offline, "cart-results.json");
+  const unsafe = [path => mkdirSync(path), path => linkSync(file, path)];
+  if (process.platform !== "win32") {
+    unsafe.push(path => symlinkSync(file, path), path => assert.equal(spawnSync("mkfifo", [path]).status, 0));
+  }
+  for (const create of unsafe) {
+    const folder = cartFolder();
+    create(join(folder, "cart-results.json"));
+    const invalid = compareCart(1, folder, "spec/website");
+    assert.equal(invalid.offline, undefined);
+    assert.equal(invalid.browser, undefined);
+  }
+});
+
+test("cart comparison rejects mixed options and needs both checkers", () => {
+  const folder = cartFolder(cart);
+  const compare = args => spawnSync(process.execPath, ["spec/check-website.mjs", "--compare-cart", ...args],
+    { cwd: root, encoding: "utf8", timeout: 5000,
+      env: { ...process.env, BLASTO_SPEC_TEST_CLI: join(tmp, "private missing") } });
+  for (const args of [[], [folder], [folder, " "], ["--reports", folder], [folder, "--cart"],
+    [folder, "spec/website", "--restaurant", "blasto-native"]]) {
+    const result = compare(args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /Usage:.*--compare-cart/s);
+    assert.doesNotMatch(result.stderr, /private/);
+  }
+  const missing = compare([folder, "spec/website"]);
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stderr, "");
+  assert.doesNotMatch(missing.stdout, /private|passed|different/);
+  assert.equal(JSON.parse(missing.stdout).state, "invalid");
 });

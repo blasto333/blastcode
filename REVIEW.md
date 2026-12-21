@@ -96,6 +96,8 @@ The native checker and the reference agreed on the three rules. The full example
 
 From `2100750`, [replaying a folder of website measurements](spec/README.md#replay-reports-across-all-five-website-rules) passed eight cart and greeting examples and listed eleven skipped. Adding the restaurant reports passed all 19 with native results and again with WASI. The helper compares both checkers’ summaries and exit codes before displaying passes. A stale cart report left a separate build failure visible. These local checks cannot verify a real account or authorize a build.
 
+From `5335921`, [the cart comparison](spec/README.md#compare-the-browser-and-offline-carts) matched all four totals from a local Chromium form and the offline runner. Both checkers caught a shared wrong total in altered copies. A stale price skipped all four cases on its side and left the other result visible. Saved reports cannot establish that the live site works.
+
 ## Show the incorrect shopping list position
 
 [The new diagnostic](https://github.com/blasto333/blasto/pull/161) points to the bad argument in text and JSON. It explains that only text slices accept negative positions. It leaves the choice of items to the developer. Native, WASI, browser and local Worker builds rejected the same three invalid examples without writing an artifact. Compound expressions can still receive a general error.
