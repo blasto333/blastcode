@@ -6,6 +6,14 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Which build missed the guide?
+
+Starting with all three streams at `76730652101913428ae05224078298a5ae58a28b`, [replay both trips](../../spec/README.md#which-build-missed-the-guide) with `node spec/check-website.mjs --reports spec/website --tour both`. The cart and greeting pass once each and the three bookings pass on each build (14 passes). In a copy, counting only the guests on `one-guide` for WASI gives 13 passes and one failure (exit 4). The same ID passes on `blasto-native` and fails on `blasto-wasi`. A missing, malformed or wrongly labelled native report skips its three examples (exit 1) and leaves the WASI failure visible.
+
+Linux, Node 24.22.3, Python 3.12.14 and the local release build. Passed `node --test spec/test.mjs` (47) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (63). A separate offline run compared 21 individual checks and 432 groups in all 24 orders, plus 15 website replays. The checkers agreed on outcomes. The summaries omitted paths, inputs and answers. Both pottery examples matched Python. The class revision and three proposals still need review (3). Replaying saved reports cannot establish who ran a build or when.
+
+**For Blasto** — can package tests tell the two targets apart when the operation and example ID match? **For AI and the website** — can the offline website test check its four fresh reports in one group before saving? **Next for Spec** — compare both builds when they miss the same seat and when they miss different seats. Can a reader tell a shared mistake from a change in one build? Keep the video playback question open.
+
 ### Find a missed seat when the cart report is incomplete
 
 With all three streams at `bf80022eaa5e9658e43d714dc39af7877eb7787c`, [the website exercise](../../spec/README.md#find-a-missed-seat-when-the-cart-report-is-incomplete) leaves the price out of `free`, omits the greeting report and counts only the three paying guests on `one-guide`. Alone, the cart names the missing input (exit 1), the greeting draft is valid (0) and the tour fails one example (4). Together, eight examples stay skipped, two pass and `one-guide` still fails (1). Restoring the cart gives exit 4. Restoring the tour too gives exit 2 until the greeting report is supplied.

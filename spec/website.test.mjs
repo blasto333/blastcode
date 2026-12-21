@@ -270,6 +270,45 @@ test("tour replay selects one target and keeps failures visible beside invalid r
   }
 });
 
+test("tour replay checks both builds with a single cart and greeting", () => {
+  const folder = mkdtempSync(join(tmp, "private tours "));
+  const check = code => replay(code, folder, "--tour", "both");
+  const native = "tour-blasto-native.json";
+  const wasi = "tour-blasto-wasi.json";
+  for (const file of ["cart-results.json", "greeting-results.json", native, wasi]) {
+    copyFileSync(join(root, "spec/website", file), join(folder, file));
+  }
+  const matches = check(0);
+  assert.equal(matches.state, "examples-match");
+  const nativeOnly = replay(0, folder, "--tour", "blasto-native");
+  const wasiOnly = replay(0, folder, "--tour", "blasto-wasi");
+  assert.deepEqual(matches.checks, [...nativeOnly.checks, wasiOnly.checks[2]]);
+
+  const seats = JSON.parse(readFileSync(join(folder, wasi), "utf8"));
+  seats.results.find(row => row.id === "one-guide").actual = 3;
+  writeFileSync(join(folder, wasi), JSON.stringify(seats));
+  const wrong = check(4);
+  assert.equal(wrong.state, "mismatch");
+  assert.deepEqual(wrong.checks.slice(0, 3), nativeOnly.checks);
+  assert.equal(wrong.checks[3].target, "blasto-wasi");
+  assert.deepEqual(wrong.checks[3].failed, ["one-guide"]);
+  assert.deepEqual(wrong.checks[3], replay(4, folder, "--tour", "blasto-wasi").checks[2]);
+
+  // Both builds are requested. A missing or mislabelled report cannot stand in for a pass.
+  rmSync(join(folder, native));
+  const missing = check(1);
+  assert.equal(missing.state, "invalid");
+  assert.deepEqual(missing.checks.slice(0, 2), nativeOnly.checks.slice(0, 2));
+  assert.equal(missing.checks[2].target, "blasto-native");
+  assert.equal(missing.checks[2].report, "invalid");
+  assert.deepEqual(missing.checks[2].skipped, nativeOnly.checks[2].passed);
+  assert.deepEqual(missing.checks[3], wrong.checks[3]);
+  writeFileSync(join(folder, native), "{private");
+  assert.deepEqual(check(1), missing);
+  copyFileSync(join(folder, wasi), join(folder, native));
+  assert.deepEqual(check(1), missing);
+});
+
 test("the selected restaurant target requires all three reports and ignores other files", () => {
   const folder = mkdtempSync(join(tmp, "private restaurant "));
   copyFileSync(join(root, cartPath), join(folder, "cart-results.json"));
@@ -319,6 +358,7 @@ test("directory replay rejects mixed options, invalid locations and missing chec
   const missing = join(tmp, "private path");
   for (const args of [[], [" "], ["--cart"], [tmp, "--restaurant"], [tmp, "--restaurant", "private"],
     [tmp, "--tour"], [tmp, "--tour", "private"], [tmp, "--tour", "blasto-browser"],
+    [tmp, "--restaurant", "both"], [tmp, "--tour", "both", "--tour", "blasto-wasi"],
     [tmp, "--tour", "blasto-native", "--restaurant", "blasto-wasi"],
     [tmp, "--cart", missing], [tmp, "--reports", missing]]) {
     const result = spawnSync(process.execPath, ["spec/check-website.mjs", "--reports", ...args],

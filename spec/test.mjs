@@ -322,6 +322,38 @@ test("tour seats, cart totals and greetings agree alone and together", () => {
   }
 });
 
+test("the same tour can pass on native and miss a seat on WASI in either order", () => {
+  const cart = website("cart", "website/cart-results.json", "blasto-browser");
+  const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
+  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
+  const seats = read("website/tour-blasto-wasi.json");
+  seats.results.find(row => row.id === "one-guide").actual = 3;
+  const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
+
+  const rules = [cart, greeting, native, wasi];
+  const checks = together(4, ...rules);
+  for (const [index, rule] of rules.entries()) {
+    const single = run(rule === wasi ? 4 : 0, ...rule);
+    const item = checks[index];
+    assert.equal(item.target, single.target);
+    assert.equal(item.report, single.state);
+    assert.deepEqual(item.failed, single.failed ?? []);
+    assert.deepEqual(item.skipped, []);
+    if (single.state === "examples-match") assert.equal(item.passed.length, single.examples);
+  }
+  assert.deepEqual(checks[2].passed, ["one-guide", "two-guides", "guests-only"]);
+  assert.deepEqual(checks[3].passed, ["two-guides", "guests-only"]);
+  assert.deepEqual(checks[3].failed, ["one-guide"]);
+  assert.deepEqual(together(4, ...rules.toReversed()), checks.toReversed());
+
+  const swapped = website("tour", "website/tour-blasto-wasi.json", "blasto-native");
+  const [invalid, ...rest] = together(1, swapped, cart, wasi, greeting);
+  assert.equal(invalid.target, "blasto-native");
+  assert.equal(invalid.report, run(1, ...swapped).state);
+  assert.deepEqual(invalid.skipped, checks[2].passed);
+  assert.deepEqual(rest, [checks[0], checks[3], checks[1]]);
+});
+
 test("a missing cart price and an omitted greeting report leave a wrong tour count visible", () => {
   const report = read("website/cart-results.json");
   const free = report.results.find(row => row.id === "free");
