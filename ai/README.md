@@ -451,6 +451,33 @@ Keep the explanation local. It contains decisions and observations. A report can
 
 For a [catalog migration](https://github.com/blasto333/blasto/blob/bb333bf8f6b07a632aebc7692d925f05a7e6dd86/spec/README.md#check-a-migration), `sqlite` also works for revision 1. Spec uses synthetic price history in memory. AI explains one target at a time. Use Spec’s `--compare` for two different targets. It flags either program giving a wrong answer, even when both make the same mistake.
 
+### Did the test build wait for approval?
+
+A restaurant wants its mobile app to wait for the owner’s approval before allowing a private test build. The [sample report](restaurant/blasto-native-build.json) deliberately breaks that [rule](../website/spec/growth-build.json). Try this offline with Node 24 and a [local release build](../docs/handoffs/README.md#check-all-three-together).
+
+```sh
+node ai/explain.mjs --check-build ai/restaurant --target blasto-native
+```
+
+```text
+Failed (pending) · The example allowed a test build before the owner approved it.
+Only the owner can approve a real build.
+```
+
+That failure gives exit 4. Try the other target. The sample folder has no WASI report, so the test build stays **unchecked** (exit 1).
+
+```sh
+node ai/explain.mjs --check-build ai/restaurant --target blasto-wasi
+```
+
+```text
+Restaurant test build unchecked. Check the report, target and local Blasto release build.
+```
+
+In a copy of the folder, change only the `actual` value for `pending` to 0. The native check should now match all four examples (exit 0). A stale input anywhere in the build report withholds all four results.
+
+You can also use [saved website reports](../website/spec/README.md#save-the-restaurant-checks-too). Keep the folder trusted and unchanged during the check. [Spec](../spec/README.md#include-the-restaurant) checks the folder with both checkers. This command explains only the selected test build, so a missing Reserve report leaves its result visible. The explanation omits paths and input values. It runs no model, starts no build and cannot verify a real approval.
+
 ### Which tour build missed a seat?
 
 Both builds can miss the same guide. One can also get a second booking wrong. In a [combined checkout](../docs/handoffs/README.md#check-all-three-together) with a local release build, copy the two sample reports to a fresh folder.

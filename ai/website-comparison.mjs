@@ -47,30 +47,66 @@ export function compareTour(folders) {
   return compare(tour, folders);
 }
 
-function compare(rule, folders) {
-  const { flag, labels, unavailable } = rule;
-  // Spec checks the files with both checkers before comparing totals by ID.
-  // Keep its diagnostics private. Only use a complete comparison from this checkout.
+const buildFailures = new Map([
+  ["suggested", "Failed (suggested) · The example allowed a test build on a suggestion alone."],
+  ["disconnected", "Failed (disconnected) · The example allowed a test build without a connection."],
+  ["pending", "Failed (pending) · The example allowed a test build before the owner approved it."],
+  ["approved", "Failed (approved) · The example blocked an approved test build with a connected account."],
+]);
+
+export function checkBuild(args) {
+  const [folder, flag, target] = args;
+  requireThat(args.length === 3 && folder.trim() && !folder.startsWith("--") && flag === "--target" &&
+    ["blasto-native", "blasto-wasi"].includes(target),
+    "Usage: node ai/explain.mjs --check-build DIR --target blasto-native|blasto-wasi");
+  const unavailable = "Restaurant test build unchecked. Check the report, target and local Blasto release build.";
+  // A missing Reserve report can make the group invalid even when the build was checked.
+  const { summary, status } = checkWebsite(["--reports", folder, "--restaurant", target], unavailable);
+  requireThat(summary?.version === 1 && Array.isArray(summary.checks) &&
+    summary.state === ({ 0: "examples-match", 1: "invalid", 4: "mismatch" })[status], unavailable);
+  const builds = summary.checks.filter(item => item?.operation === "website.steakhouse.test-build.v1");
+  const [build] = builds;
+  requireThat(builds.length === 1 && build.target === target && build.revision === 1, unavailable);
+  requireComplete(build, buildFailures, unavailable);
+
+  const observations = [];
+  for (const [id, message] of buildFailures) {
+    if (build.failed.includes(id)) observations.push(message);
+  }
+  if (!observations.length) observations.push("The report matches all four restaurant test build examples.");
+  observations.push("Only the owner can approve a real build.");
+  return { state: build.report, observations };
+}
+
+// Both Spec checkers must agree. Keep their diagnostics private.
+function checkWebsite(args, unavailable) {
   const checker = fileURLToPath(new URL("../spec/check-website.mjs", import.meta.url));
-  const run = spawnSync(process.execPath, [checker, flag, ...folders], {
+  const run = spawnSync(process.execPath, [checker, ...args], {
     env: {}, encoding: "utf8", timeout: 12000,
   });
-  requireThat(!run.error && !run.stderr && [0, 4].includes(run.status), unavailable);
-  let summary;
+  requireThat(!run.error && !run.stderr && [0, 1, 4].includes(run.status), unavailable);
   try {
-    summary = JSON.parse(run.stdout);
+    return { summary: JSON.parse(run.stdout), status: run.status };
   } catch {
     throw Error(unavailable);
   }
+}
+
+function requireComplete(report, labels, unavailable) {
+  requireThat(report?.file === "valid" && Array.isArray(report.skipped) && report.skipped.length === 0 &&
+    Array.isArray(report.passed) && Array.isArray(report.failed) &&
+    report.report === (report.failed.length ? "mismatch" : "examples-match") &&
+    report.passed.length + report.failed.length === labels.size &&
+    [...labels.keys()].every(id => report.passed.includes(id) || report.failed.includes(id)), unavailable);
+}
+
+function compare(rule, folders) {
+  const { flag, labels, unavailable } = rule;
+  const { summary, status } = checkWebsite([flag, ...folders], unavailable);
+  requireThat([0, 4].includes(status), unavailable);
   const { state, offline, browser, native, wasi, different, sameFailure } = summary ?? {};
   const [first, second] = rule === tour ? [native, wasi] : [offline, browser];
-  for (const report of [first, second]) {
-    requireThat(report?.file === "valid" && Array.isArray(report.skipped) && report.skipped.length === 0 &&
-      Array.isArray(report.passed) && Array.isArray(report.failed) &&
-      report.report === (report.failed.length ? "mismatch" : "examples-match") &&
-      report.passed.length + report.failed.length === labels.size &&
-      [...labels.keys()].every(id => report.passed.includes(id) || report.failed.includes(id)), unavailable);
-  }
+  for (const report of [first, second]) requireComplete(report, labels, unavailable);
   const validIds = ids => Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => labels.has(id));
   requireThat(validIds(different), unavailable);
   if (rule === tour) {
@@ -98,7 +134,7 @@ function compare(rule, folders) {
     observations.push(label + " · " + reason);
   }
   requireThat(state === (observations.length ? "mismatch" : "examples-match") &&
-    run.status === (observations.length ? 4 : 0), unavailable);
+    status === (observations.length ? 4 : 0), unavailable);
   if (!observations.length) observations.push(rule.match);
   return { state, observations };
 }

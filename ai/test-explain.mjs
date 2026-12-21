@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("explain.mjs", import.meta.url));
-const sample = name => JSON.parse(readFileSync(new URL("../spec/" + name + ".json", import.meta.url)));
+const fixture = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url)));
+const sample = name => fixture("../spec/" + name);
 const secret = "PRIVATE_OWNER_NOTE";
 const cwd = mkdtempSync(join(tmpdir(), "blasto-explain-"));
 
@@ -29,6 +30,9 @@ function invoke(status, ...files) {
   if (status === 1) {
     assert.equal(run.stdout, "");
     assert.ok(run.stderr.trim());
+    if (files[0] === "--check-build" && files.length === 4 && ["blasto-native", "blasto-wasi"].includes(files[3])) {
+      assert.equal(run.stderr, "Restaurant test build unchecked. Check the report, target and local Blasto release build.\n");
+    }
     if (files[0] === "--compare-cart" && files.length === 3) {
       assert.equal(run.stderr, "Cannot compare carts. Check both reports and the local Blasto release build.\n");
     }
@@ -150,6 +154,55 @@ function checkTours() {
   invoke(1, "--compare-tour", cwd, secret);
 }
 
+function checkBuilds() {
+  const example = fixture("restaurant/blasto-native-build");
+  const owner = "Only the owner can approve a real build.\n";
+  const match = "The report matches all four restaurant test build examples.\n" + owner;
+  const pending = "Failed (pending) · The example allowed a test build before the owner approved it.\n";
+  for (const target of ["blasto-native", "blasto-wasi"]) {
+    const wrong = { ...example, target };
+    const correct = change(wrong, { pending: 0 });
+    const reserve = measured(fixture("../website/spec/growth-reserve"), target,
+      { missing: 0, removed: 0, unchecked: 0, ready: 1 });
+    const other = {
+      "cart-results.json": sample("website/cart-results"),
+      "greeting-results.json": sample("website/greeting-results"),
+      [target + ".json"]: measured(fixture("../website/spec/steakhouse"), target, { none: 0, one: 1, two: 1 }),
+      [target + "-reserve.json"]: reserve,
+    };
+    const check = (status, build, reports = other) => invoke(status, "--check-build",
+      saveReports({ ...reports, [target + "-build.json"]: build }), "--target", target);
+    assert.equal(check(0, correct), match);
+    assert.equal(check(4, wrong), pending + owner);
+    // A different rule can fail or go unchecked independently.
+    const cartFails = change(other["cart-results.json"], { free: 1 });
+    assert.equal(check(0, correct, { ...other, "cart-results.json": cartFails }), match);
+    assert.equal(check(0, correct, {}), match);
+    assert.equal(check(4, wrong, {}), pending + owner);
+    assert.equal(check(4, wrong, { ...other, [target + "-reserve.json"]: wrong }), pending + owner);
+    const all = change(wrong, { suggested: 1, disconnected: 1, approved: 0 });
+    all.results.reverse();
+    assert.equal(check(4, all),
+      "Failed (suggested) · The example allowed a test build on a suggestion alone.\n" +
+      "Failed (disconnected) · The example allowed a test build without a connection.\n" +
+      pending + "Failed (approved) · The example blocked an approved test build with a connected account.\n" + owner);
+
+    // A stale final example withholds the earlier pending failure.
+    const stale = structuredClone(wrong);
+    stale.results.at(-1).inputs.approved = 0;
+    const text = JSON.stringify(wrong);
+    for (const invalid of [
+      undefined, reserve, stale, { ...wrong, revision: 2 }, { ...wrong, command: secret },
+      { ...wrong, target: target === "blasto-native" ? "blasto-wasi" : "blasto-native" },
+      { ...wrong, results: wrong.results.slice(0, -1) }, change(wrong, { approved: 2 }),
+      "{" + secret, text.replace('"version":2', '"version":2,"version":2'),
+    ]) check(1, invalid);
+  }
+  invoke(1, "--check-build");
+  invoke(1, "--check-build", cwd, "--target", secret);
+  invoke(1, "--check-build", cwd, "--target", "blasto-native", secret);
+}
+
 function measured({ operation, revision, inputs, output, examples }, target, values) {
   return { version: 2, operation, revision, inputs, output, target,
     results: examples.map(({ id, inputs }) => ({ id, inputs, actual: values[id] })) };
@@ -203,7 +256,8 @@ try {
   explain(1, catalog, "python", prices);
   checkCarts();
   checkTours();
-  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts and tour builds.");
+  checkBuilds();
+  console.log("Checked explanations by input, report order, target, privacy, missing prices, carts, tours and restaurant test builds.");
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

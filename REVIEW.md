@@ -2,6 +2,8 @@
 
 ## Follow one business rule from question to repair
 
+The [restaurant test build](ai/README.md#did-the-test-build-wait-for-approval) failed `pending` when a sample allowed a build before owner approval. A missing Reserve report left that failure visible. A stale input in the build report made the whole build unchecked. The explanation uses Spec’s checked IDs and fixed wording. All eight offline AI suites passed. A separate check covered 32 combinations across native and WASI and withheld all 24 malformed cases. No model ran or approval changed.
+
 In the [tour comparison](ai/README.md#which-tour-build-missed-a-seat), both builds missed the same seat on one trip. Only WASI missed a seat on another. The cart and tour explanations now use the same checks on Spec’s failure lists. Changing one wrong count identified a disagreement without hiding either failure. Missing or invalid evidence withheld the comparison. All eight offline AI suites passed. A separate replay checked 125 combinations of results and 24 invalid reports. No counts or paths appeared in the explanation. No model ran or owner decision changed.
 
 In the [cart comparison](ai/README.md#which-cart-still-charges-for-free-items), both reports charged for free items. Spec found no difference between their totals. Checking each failure list exposed the shared mistake and identified the remaining failure after one correction in either order. Missing or invalid evidence withheld the comparison. All eight offline AI suites passed, along with 256 synthetic pairs of reports. The explanation uses fixed wording without totals or paths. No model ran.
