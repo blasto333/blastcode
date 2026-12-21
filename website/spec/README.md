@@ -51,9 +51,18 @@ With the source build above, run the program from the repository root. The last 
 target/release/blasto run website/tour-riders.blasto -- 4 2 1
 ```
 
-Expect `5`. Change the last number to `0` or `2` to see `4` or `6`. Leaving it out is an error. The tour test above checks all three trips on native and WASI. The original `--tour` reports still cover only the first draft.
+Expect `5`. Now plan the ride home. The same four guests are coming back, but nobody has confirmed which guides will join them.
 
-Run [the combined check](../../docs/handoffs/README.md#check-all-three-together) to compare both builds with Python. It also tries a copy that books six seats when only one guide rides. Blasto Spec should flag just that trip in the copy.
+| What the operator knows | Last number | Result |
+| --- | --- | --- |
+| Still waiting for an answer | Leave it out | No total |
+| Neither guide rides back | `0` | 4 seats |
+| One guide rides back | `1` | 5 seats |
+| Both guides ride back | `2` | 6 seats |
+
+Try `node ai/tour.mjs round one open`. The [offline exercise](../../ai/README.md#the-ride-back) asks about the ride home. If you choose `deferred` instead of `open`, it stays quiet. The count is still unknown. Only enter `0` after you know neither guide rides. No model runs or bookings are made.
+
+[The combined check](../../docs/handoffs/README.md#check-all-three-together) compares the two Blasto builds with Python. It changes two copies separately. Six seats for one guide fails that example. Four seats with no guide count makes the entire report unusable, even though four could be right. The original `--tour` reports still cover only the first draft.
 
 ## Check the Reserve link and a private build
 

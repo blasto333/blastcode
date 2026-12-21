@@ -150,6 +150,10 @@ From `cfc156b`, [the return trip](spec/README.md#check-the-return-trip) needs si
 
 On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
 
+## Tell a missing count from zero
+
+Starting from `f502fc6`, [the ride home](website/spec/README.md#how-many-guides-ride) needs four seats when neither guide rides. Both builds rejected a missing, blank, negative, fractional, oversized or nonnumeric count before printing any total. The combined test removes just the count from a copy of the native results. Spec skips that report even though its four-seat answer still matches. The complete Python and WASI results stay intact. Each trip runs separately.
+
 ## Save the restaurant results alongside the cart
 
 The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blasto333/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.
