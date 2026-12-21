@@ -1013,6 +1013,29 @@ function main(): void {
 
 **Source preview after 0.5.0.** With `apples(8, 4, 8)`, native and WASI command-line programs report `multiplication overflow in apples at line 4, column 11`. The second `*=` tries to turn 32 bags into 256 apples. With `apples(16, 16, 1)`, the first `*=` fails on line 3 while counting bags.
 
+### Count the apples still in stock
+
+Three apples remain after two sales. The shop starts with eight apples and sells three in the morning and two in the evening. Each `-=` subtracts a sale from `left`.
+
+```blasto
+function inStock(apples: u8, morning: u8, evening: u8): u8 {
+    let left = apples;
+    left -= morning;
+    left -= evening;
+    return left;
+}
+
+function main(): void {
+    console.log(inStock(8, 3, 2));
+}
+```
+
+```output
+3
+```
+
+**Source preview after 0.5.0.** Try `inStock(4, 3, 2)`. Only one apple remains for the evening sale. A `u8` cannot hold a negative count, so native and WASI command-line programs report `subtraction overflow in inStock at line 4, column 10`. With `inStock(2, 3, 2)`, the morning sale fails at the first `-=` on line 3.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.
