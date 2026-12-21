@@ -68,6 +68,8 @@ Usage:
   blasto import php <file.php> [--list | --function name] [--json]
     List PHP functions or translate typed calculations without running PHP.
   blasto check [file] [--json]             Parse and type-check
+  Source preview: @GET routes are public. Repeat --expect-get /path for each
+    expected path with check, serve, Worker doctor or a server, CGI or Worker build.
   blasto spec check <spec.json> [--json]   Validate rules offline. See blasto spec --help
   blasto check [file] --json --suggest [--save-as new.blasto]
     Show possible edits. Optionally save a type-checked copy without running it.
@@ -192,6 +194,7 @@ struct Options {
     emit: Emit,
     function: Option<String>,
     public_get: bool,
+    expected_get: std::collections::BTreeSet<String>,
     reply: Option<PathBuf>,
     request: Option<PathBuf>,
     hidden_tests: Option<PathBuf>,
@@ -391,6 +394,15 @@ impl Options {
                             .into(),
                     );
                 }
+                ("check" | "serve" | "build" | "doctor", "--expect-get") => {
+                    let path = args
+                        .next()
+                        .filter(|p| web::valid_path(p))
+                        .ok_or("give --expect-get one exact path, like /menu")?;
+                    if !opt.expected_get.insert(path) {
+                        return Err("list each --expect-get path just once".into());
+                    }
+                }
                 ("build", "--public-get") if !opt.public_get => opt.public_get = true,
                 ("build", "--emit=browser") => opt.emit = Emit::Browser,
                 ("build", "--emit=worker") => opt.emit = Emit::Worker,
@@ -570,6 +582,14 @@ impl Options {
         }
         if matches!(opt.emit, Emit::Server) && opt.target.is_some() {
             return Err("server builds currently support only the host, omit --target".into());
+        }
+        if !opt.expected_get.is_empty() {
+            if command == "build" && !matches!(opt.emit, Emit::Server | Emit::Worker | Emit::Cgi) {
+                return Err("use --expect-get with a server, CGI or Worker build".into());
+            }
+            if opt.suggest {
+                return Err("use --expect-get separately from --suggest".into());
+            }
         }
         if opt.public_get && !matches!(opt.emit, Emit::Browser) {
             return Err("use --public-get only with --emit=browser".into());
@@ -789,10 +809,11 @@ fn execute(command: &str, opt: &Options) -> Result<ExitCode, String> {
             "check" => fs::read_to_string(&opt.source)
                 .map_err(backend::Failure::from)
                 .and_then(|source| {
-                    if !frontend::imports(&source)?.is_empty() {
+                    if !opt.expected_get.is_empty() || !frontend::imports(&source)?.is_empty() {
                         let project = modules::Project::load(&opt.source, source)?;
                         let code =
                             frontend::translate_project(&project, frontend::Mode::Program, false)?;
+                        web::check_paths(&code, &opt.expected_get)?;
                         compile(&Scratch::new(&env::temp_dir())?, &code, opt, true)?;
                         return Ok(ExitCode::SUCCESS);
                     }
@@ -902,7 +923,8 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         ));
     }
     if opt.live_hotfix {
-        frontend::translate_server(&source)?;
+        let code = frontend::translate_server(&source)?;
+        web::check_paths(&code, &opt.expected_get)?;
         return hotfix::serve(&source, opt);
     }
     let project = modules::Project::load(&opt.source, source)?;
@@ -913,6 +935,7 @@ fn compile_and_run(command: &str, opt: &Options) -> Result<ExitCode, backend::Fa
         _ => frontend::Mode::Program,
     };
     let mut code = frontend::translate_project(&project, mode, false)?;
+    web::check_paths(&code, &opt.expected_get)?;
     let dest = opt.destination();
     let build = matches!(command, "build" | "serve");
     let scratch = if build {

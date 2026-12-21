@@ -2514,6 +2514,156 @@ fn doc_refuses_invalid_input_with_the_same_diagnostics_as_check() {
 }
 
 #[test]
+fn pin_the_exact_public_get_paths_before_writing_web_outputs() {
+    let work = Work::new();
+    let file = "menu.blasto";
+    fs::write(
+        work.0.join("items.blasto"),
+        "export function tea(): u8 { return 2; }",
+    )
+    .unwrap();
+    fs::write(
+        work.0.join(file),
+        concat!(
+            "import { tea } from \"./items.blasto\";\r\n",
+            "@GET(\"/menu\") function menu(): u8 { return tea(); }\r\n",
+            "  @GET(\"/hours\")\r\nfunction hours(): u8 { return 9; }\r\n",
+            "function main(): void {}"
+        ),
+    )
+    .unwrap();
+    let exact = ["--expect-get", "/hours", "--expect-get", "/menu"];
+    assert_eq!(
+        work.ok(&[&["check", file, "--json"][..], &exact].concat())
+            .trim(),
+        r#"{"ok":true}"#
+    );
+    let extra = work.output(&["check", file, "--json", "--expect-get", "/menu"]);
+    assert!(!extra.status.success());
+    let report: serde_json::Value = serde_json::from_slice(&extra.stdout).unwrap();
+    assert_eq!(report["code"], "route");
+    assert_eq!(report["line"], 3);
+    assert_eq!(report["column"], 3);
+    assert!(report["message"]
+        .as_str()
+        .unwrap()
+        .contains("unexpected public GET /hours"));
+    let missing = work.output(&[&["check", file, "--expect-get", "/closed"][..], &exact].concat());
+    assert!(!missing.status.success());
+    assert!(
+        String::from_utf8_lossy(&missing.stderr).contains("missing expected public GET /closed")
+    );
+
+    for flag in ["--emit=server", "--emit=cgi", "--emit=worker"] {
+        let result = work.output(&[
+            "build",
+            file,
+            flag,
+            "--expect-get",
+            "/menu",
+            "-o",
+            "out/web",
+        ]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("unexpected public GET /hours"));
+        assert!(!work.0.join("out").exists());
+    }
+    let doctor = work.output(&[
+        "doctor",
+        "--target=cloudflare-workers",
+        file,
+        "--expect-get",
+        "/menu",
+        "--json",
+    ]);
+    assert_eq!(
+        report,
+        serde_json::from_slice::<serde_json::Value>(&doctor.stdout).unwrap()
+    );
+    assert!(!doctor.status.success());
+    for args in [
+        &["check", file, "--expect-get"][..],
+        &[
+            "check",
+            file,
+            "--expect-get",
+            "/menu",
+            "--expect-get",
+            "/menu",
+        ],
+        &["check", file, "--expect-get", "/*"],
+        &["check", file, "--expect-get", "/menu?item=1"],
+        &[
+            "check",
+            file,
+            "--expect-get",
+            "/menu",
+            "--suggest",
+            "--json",
+        ],
+        &["build", file, "--expect-get", "/menu"],
+    ] {
+        let result = work.output(args);
+        assert!(!result.status.success(), "{args:?}");
+        assert!(
+            String::from_utf8_lossy(&[result.stderr, result.stdout].concat())
+                .contains("--expect-get")
+        );
+    }
+    let schema: serde_json::Value =
+        serde_json::from_str(&work.ok(&["doc", file, "--openapi"])).unwrap();
+    assert_eq!(
+        schema["paths"]["/menu"]["get"]["security"],
+        serde_json::json!([])
+    );
+    assert!(schema["info"]["description"]
+        .as_str()
+        .unwrap()
+        .contains("public"));
+    work.ok(&[&["build", file, "--emit=cgi", "-o", "ok.cgi"][..], &exact].concat());
+}
+
+#[test]
+fn unsupported_host_calls_in_helpers_give_safe_guidance_without_echoing_input() {
+    let work = Work::new();
+    let file = "menu.blasto";
+    for (call, tip) in [
+        ("db.query", "bind values"),
+        ("fetch", "trusted service"),
+        ("shell.exec", "shell command"),
+    ] {
+        fs::write(work.0.join(file), format!(
+            "@GET(\"/menu\") function menu(): string {{ return item(); }}\nfunction item(): string {{\n  return {call}(\"sample-input\");\n}}\nfunction main(): void {{}}"
+        )).unwrap();
+        let out = work.output(&["check", file, "--json"]);
+        assert!(!out.status.success());
+        let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(report["line"], 3);
+        assert_eq!(report["column"], 10);
+        assert!(report["hint"].as_str().unwrap().contains(tip));
+        assert!(report["docs"]
+            .as_str()
+            .unwrap()
+            .ends_with("#host-operations"));
+        assert!(!report.to_string().contains("sample-input"));
+        let plain = work.output(&["check", file]);
+        let text = String::from_utf8_lossy(&plain.stderr);
+        assert!(!plain.status.success() && text.contains(tip) && !text.contains("sample-input"));
+    }
+    // Names alone grant nothing. Forward-declared local calculations remain valid.
+    fs::write(
+        work.0.join(file),
+        r#"
+        @GET("/menu") function menu(): u8 { return db.query(fetch(2)); }
+        function db.query(n: u8): u8 { return n; }
+        function fetch(n: u8): u8 { return n; }
+        function main(): void { console.log(menu()); }"#,
+    )
+    .unwrap();
+    assert_eq!(work.ok(&[file]), "2\n");
+}
+
+#[test]
 fn openapi_checks_the_program_without_running_it_or_exporting_private_functions() {
     let work = Work::new();
     let src = work.0.join("src");
@@ -3233,6 +3383,14 @@ fn check_cgi(request: &mut Command, status: u16, json: &str) {
     assert!(headers.contains(&"Content-Type: application/json; charset=utf-8"));
     assert!(headers.contains(&"Cache-Control: no-store"));
     assert!(headers.contains(&"X-Content-Type-Options: nosniff"));
+    assert!(headers.contains(
+        &"Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    ));
+    assert!(headers.contains(&"Referrer-Policy: no-referrer"));
+    assert!(!headers.iter().any(|h| {
+        let name = h.to_ascii_lowercase();
+        name.starts_with("set-cookie:") || name.starts_with("access-control-allow-")
+    }));
     let length = format!("Content-Length: {}", body.len());
     assert!(headers.contains(&length.as_str()));
     assert_eq!(headers.contains(&"Allow: GET"), status == 405);
@@ -3264,6 +3422,8 @@ function main(): void { console.log("main must not run"); }
             .env_clear()
             .current_dir(&work.0)
             .env("REQUEST_METHOD", "GET")
+            .env("HTTP_COOKIE", "sample=ignored")
+            .env("HTTP_ORIGIN", "https://example.test")
             .env("SCRIPT_NAME", "/cgi-bin/shop.cgi");
         command
     };

@@ -1,7 +1,10 @@
 // Native HTTP adapter for generated Blasto services.
 use http_body_util::Full;
 use hyper::body::{Body, Bytes, Incoming};
-use hyper::header::{ALLOW, CACHE_CONTROL, CONTENT_TYPE, X_CONTENT_TYPE_OPTIONS};
+use hyper::header::{
+    ALLOW, CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, REFERRER_POLICY,
+    X_CONTENT_TYPE_OPTIONS,
+};
 use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper::{Method, Request, Response};
@@ -40,7 +43,12 @@ async fn respond(req: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infall
         .status(status)
         .header(CONTENT_TYPE, "application/json; charset=utf-8")
         .header(CACHE_CONTROL, "no-store")
-        .header(X_CONTENT_TYPE_OPTIONS, "nosniff");
+        .header(X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .header(
+            CONTENT_SECURITY_POLICY,
+            "default-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        )
+        .header(REFERRER_POLICY, "no-referrer");
     if status == 405 {
         response = response.header(ALLOW, "GET");
     }
@@ -99,9 +107,7 @@ fn start_server() -> Result<(), Box<dyn std::error::Error>> {
     }
     let threads = threads.unwrap_or(1);
     watch::check_threads(threads, LIVE_HOTFIX)?;
-    if let Some(ms) = budget {
-        watch::start(ms);
-    }
+    watch::start(budget);
     let mut runtime = if threads == 1 {
         tokio::runtime::Builder::new_current_thread()
     } else {

@@ -107,6 +107,8 @@ pub struct Translation {
     pub declarations: Vec<Declaration>,
     pub records: Vec<Record>,
     pub routes: Vec<Route>,
+    // Diagnostics only. Moving a token must not change a route contract.
+    pub(crate) route_locations: Vec<(usize, usize)>,
     pub has_loops: bool,
     // A list slice charges for copied items. The same spelling on a string
     // must not turn a loop-free program into a loop for repair eligibility.
@@ -573,6 +575,18 @@ fn generate_with_text(
     for (name, offset) in parser.helper_refs.iter().chain(&parser.void_calls) {
         if parser.declared.contains(name.as_str()) {
             continue;
+        }
+        // Guidance for unresolved calls only. The built-in table and checked
+        // local declarations determine what can run, never these spellings.
+        let host = match name.as_str() {
+            "fetch" | "http.get" | "http.post" => Some(Hint::Network),
+            "db.query" | "sql.query" | "db.execute" => Some(Hint::Database),
+            "exec" | "system" | "shell.exec" | "process.exec" => Some(Hint::Process),
+            _ => None,
+        };
+        if let Some(hint) = host {
+            parser.rest = &source[*offset..];
+            return parser.error_with_hint(format!("unknown function `{name}`"), hint);
         }
         let tip = match name.as_str() {
             "print" => "use console.log(value)",
@@ -1511,6 +1525,9 @@ impl<'a> Parser<'a> {
                 self.rest = annotation;
                 return self.error(message);
             }
+            output
+                .route_locations
+                .push(self.location(self.source.len() - annotation.len()));
             output.routes.push(route.clone());
         }
         let signature = &self.source[start..self.token_end];

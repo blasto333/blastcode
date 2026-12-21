@@ -8,6 +8,14 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Catch changes to public paths
+
+All three streams started at `291f73eb7fda165ac586687cbe7c60ac4feb803c`. In this source preview, run `target/release/blasto check examples/menu.blasto --expect-get /menu --json`. The [web guide](../language/web.md#check-what-is-public) shows how to check the same list at build time. OpenAPI describes public GETs. These are public calculations. No sign-in or private data API was added.
+
+- A new path points to its annotation. A missing path fails too. Moving an annotation during a local trial leaves the route contract unchanged. JSON replies block framing and send no referrer. Native servers suppress caught handler panic details even with monitoring off.
+- Linux passed 402 Rust tests including WASI, 31 syntax cases on native and WASI, 65 rejections, both HTTP and Worker price suites, CGI, the local trial, JSON decoding, greeting and 67 guide programs. See [verification and limits](../../REVIEW.md#check-what-a-web-build-exposes).
+- **Next for Spec and AI.** Keep the reviewed path list outside generated code. An unchanged path can still return the wrong data. Try an existing menu path returning the wrong field and check that a separate response test catches it. Keep private record access and session management with the host.
+
 ### Locate an overflowing subtraction
 
 With Blasto, Spec and AI at `5335921e1b5a2939c081e815b56ba4de672330d3`, an empty shopping list sent the reader to `input.rs`. In the [source preview after 0.5.0](../language/syntax.md#read-the-last-shopping-item), replacing `names.at(-1)` with `names[names.length - 1]` prints Tea and then reports `subtraction overflow in last at line 2, column 31`. Both the native and WASI programs point to the original minus sign. Keep `.at(-1)` for lists that can be empty.

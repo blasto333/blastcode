@@ -297,7 +297,8 @@ pub fn openapi(functions: &[Declaration]) -> String {
     // 404 and 405 describe requests outside the documented GET operations.
     let mut out = String::from(concat!(
         r#"{"openapi":"3.1.0","info":{"title":"Blasto API","version":"unversioned","#,
-        r#""description":"Send each listed query field once as decimal digits with no extra fields, escapes or request body. "#,
+        r#""description":"These GET routes are public. Blasto does not check who calls them. "#,
+        r#"Send each listed query field once as decimal digits with no extra fields, escapes or request body. "#,
         r#"Unknown paths return 404. Other methods return 405."},"paths":{"#
     ));
     let invalid = response(
@@ -320,7 +321,7 @@ pub fn openapi(functions: &[Declaration]) -> String {
         }
         write!(
             out,
-            r#"{}:{{"get":{{"operationId":{}"#,
+            r#"{}:{{"get":{{"security":[],"operationId":{}"#,
             quoted(&route.path),
             quoted(&route.helper)
         )

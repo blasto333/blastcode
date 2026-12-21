@@ -668,17 +668,34 @@ The last command should fail if a legacy interpreter or managed runtime is still
 
 Treat inputs, converted code, third-party packages, model replies and generated programs as untrusted. Protect application data, credentials, the build environment and deployment authority. Memory safety is one layer. Authorization mistakes, compromised dependencies, resource exhaustion and incorrect business rules remain possible.
 
-| Control | Acceptance test |
+| Planned control | Acceptance test |
 | --- | --- |
 | Safe core with checked access, ownership and explicit arithmetic | Invalid borrows fail compilation. Out-of-range input produces a controlled error or trap. |
-| Deny external effects by default and require narrow capabilities | A pricing function cannot read environment variables, browse files, open a socket or call a model. A permitted HTTP client cannot follow a redirect outside its approved destinations. |
-| Typed, parameterized SQL and context-aware HTML escaping | Request data remains a bound value in queries and is encoded for the output context. Raw escape hatches require explicit review. |
-| Explicit route access policy | A route lacking an access declaration fails the build. Test cross-account access with separate identities. A public route must be marked public. |
+| Deny external effects by default and require narrow capabilities | A pricing function cannot read environment variables, browse files, open a socket or call a model. |
 | Locked dependencies and isolated builds | A modified dependency fails hash verification. Package install scripts cannot access credentials. Record provenance and a software bill of materials. |
 | Resource isolation | Generated code runs in a worker with enforced CPU, memory, file, output and time limits. A stalled worker can be terminated without losing the serving process. |
 | Repair isolation and signed releases | A model cannot approve a dependency, change security policy, sign a build or deploy its own patch. Production accepts only verified release artifacts. |
 
 Use maintained libraries for TLS, authentication and cryptography. Keep signing keys outside the compiler and model environment. Compile-time effect checks rely on trusted implementations and adapters. Enforce policy separately at runtime through restricted workers and host controls. For high-risk converted code, consider a WebAssembly sandbox with explicitly provided host functions and resource limits. A sandbox cannot protect data the host deliberately grants to the program.
+
+### Web safety checks
+
+**Source preview after 0.5.0.** [Generated routes](docs/language/web.md) take unsigned numbers and return JSON. OpenAPI lists these GET routes as public. Use `--expect-get` to stop a build when the set of public paths changes. This optional check does not enforce access to records. The compiler rejects unsupported host calls. A separate host or proxy needs its own access rules.
+
+Test these requirements with local examples on each supported target. Check that unsupported calls fail to compile. Before adding a capability, test both allowed and denied uses. Require explicit review for any way to bypass parameter binding or output escaping.
+
+| Risk | Current limit | Acceptance test for the language and its hosts |
+| --- | --- | --- |
+| SQL injection | Blasto handlers have no database API. | Require typed queries with bound parameters. A name containing a quote stays one value and never changes the query. |
+| Cross-site scripting (XSS) | [HTML templates](docs/language/syntax.md#html-templates) escape visible text. Ordinary strings can still contain markup. | Escape values for their output context. Show a name containing angle brackets as text. Reject placeholders in attributes, scripts and styles. |
+| Command injection | Handlers cannot start programs. | Keep shells unavailable. If a tool is allowed, choose a fixed program and pass validated arguments separately. A name with spaces and an ampersand stays one argument. |
+| Insecure deserialization | [Typed JSON](docs/language/syntax.md#read-one-ticket-from-json) checks record fields. Routes do not read JSON bodies. | Decode data only. Reject missing, extra or repeated fields, wrong types and oversized bodies before calling a handler. |
+| Broken access control | Anyone who can reach a route can call it. | Fail the build if a route lacks an access declaration. Mark public routes explicitly. Let a buyer read their own receipt. Deny a second buyer and a signed-out visitor. |
+| Cross-site request forgery (CSRF) | Routes have no writes or cookie-based sign-in. | Keep GET read-only. For writes using cookies, require a trusted origin and a valid token tied to the session. If either check fails, data must stay unchanged. |
+| Session hijacking | Blasto manages no login sessions. | Require HTTPS and set `Secure`, `HttpOnly` and `SameSite` on session cookies. Change the session ID on login and privilege changes. Reject old IDs, including after expiry or logout. |
+| Server-side request forgery (SSRF) | Handlers have no outbound HTTP client. | Check [allowed destinations](#one-httpget-across-targets) and resolved addresses on each connection and redirect. Block local and private addresses by default. Verify a redirect outside the allowed list sends no request there. |
+| Security misconfiguration | The native server listens on `127.0.0.1` only. Hosts can override headers. | Check the local default. Verify JSON type, `nosniff`, `no-store`, Content Security Policy and `no-referrer` on successful and failed application responses through native HTTP, CGI and Worker hosts. |
+| Outdated dependencies | Cargo lockfiles pin versions. A pinned version can still have a known flaw. | Check direct and indirect versions against advisories. Flag a known affected version in a test lockfile. Review the update and rerun the affected builds and tests. |
 
 ### Revised implementation order
 

@@ -49,6 +49,39 @@ mod query {
 }
 pub use query::valid_path;
 
+// Compare the parsed routes before creating output or starting a listener.
+// Paths are literal and unique in both the source and the command line.
+pub fn check_paths(
+    program: &Translation,
+    expected: &std::collections::BTreeSet<String>,
+) -> Result<(), Failure> {
+    if expected.is_empty() {
+        return Ok(());
+    }
+    let mut missing = expected.clone();
+    for (i, route) in program.routes.iter().enumerate() {
+        if !missing.remove(&route.path) {
+            let (line, column) = program.route_locations[i];
+            return Err(Failure::new(
+                "route",
+                format!(
+                    "unexpected public GET {}. Review this route before adding it to --expect-get",
+                    route.path
+                ),
+            )
+            .at_line(line)
+            .at_column(column));
+        }
+    }
+    if let Some(path) = missing.first() {
+        return Err(Failure::new(
+            "route",
+            format!("missing expected public GET {path}"),
+        ));
+    }
+    Ok(())
+}
+
 impl Route {
     pub fn new(path: &str) -> Self {
         Self {
@@ -272,6 +305,20 @@ mod tests {
         assert_eq!(route.field, "cents");
         assert_eq!(route.path, "/price");
         assert_eq!(price.line, 10);
+    }
+
+    #[test]
+    fn editing_a_calculation_can_move_a_route_without_changing_its_contract() {
+        let before = r#"@GET("/") function price(): u8 { return 2; } @GET("/menu") function menu(): u8 { return price(); } function main(): void {}"#;
+        let after = before.replace("return 2;", "return 1 + 1;");
+        let old = crate::frontend::translate_tests(before).unwrap();
+        let new = crate::frontend::translate_server(&after).unwrap();
+        assert_ne!(old.route_locations[1], new.route_locations[1]);
+        assert_eq!(old.routes, new.routes);
+        assert_ne!(
+            old.routes,
+            translate(&after.replace("/menu", "/other")).unwrap().routes
+        );
     }
 
     #[test]
