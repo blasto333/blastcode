@@ -40,7 +40,7 @@ function run(code, ...args) {
   assert.equal(result.status, code, result.stderr + result.stdout);
   const reply = JSON.parse(result.stdout);
   if (code === 1) assert.equal(reply.state, "invalid");
-  if (args.includes("--also")) assert.equal(result.stderr, "");
+  if (args.includes("--also") || args.includes("--target")) assert.equal(result.stderr, "");
   // CI exercises the compiled command on the same cases, including invalid
   // files, changed baselines and wrong reports. This suite also runs alone.
   if (process.env.BLASTO_SPEC_TEST_CLI) {
@@ -214,6 +214,7 @@ function together(code, ...rules) {
   const args = rules.flatMap((rule, index) => index ? ["--also", ...rule] : rule);
   const summary = run(code, ...args, "--json");
   assert.doesNotMatch(JSON.stringify(summary), /private|expected|actual|inputs|\.json/);
+  assert.deepEqual(Object.keys(summary).sort(), ["checks", "state", "version"]);
   assert.equal(summary.version, 1);
   const matched = rules.some(rule => rule.includes("--results")) ? "examples-match" : "valid";
   assert.equal(summary.state, { 0: matched, 1: "invalid", 2: "partial", 4: "mismatch" }[code]);
@@ -315,6 +316,47 @@ test("tour seats, cart totals and greetings agree alone and together", () => {
     assert.equal(invalid[2].report, run(1, ...stale).state);
     assert.deepEqual(invalid[2].skipped, partial[2].skipped);
     assert.deepEqual(invalid.slice(0, 2), others);
+  }
+});
+
+test("a missing cart price and an omitted greeting report leave a wrong tour count visible", () => {
+  const report = read("website/cart-results.json");
+  const free = report.results.find(row => row.id === "free");
+  assert.equal(free.actual, 0);
+  delete free.inputs.price;
+  const cart = website("cart", write(report, "private-cart.json"), "blasto-browser");
+  const greeting = ["../website/spec/greeting.json"];
+  assert.deepEqual(run(1, ...cart), { state: "invalid", message: "Missing input price for example free." });
+  assert.deepEqual(run(0, ...greeting), { state: "valid", examples: 4 });
+
+  for (const target of ["blasto-native", "blasto-wasi"]) {
+    const file = "website/tour-" + target + ".json";
+    const seats = read(file);
+    seats.results.find(row => row.id === "one-guide").actual = 3;
+    const tour = website("tour", write(seats, "private-tour.json"), target);
+    assert.deepEqual(run(4, ...tour), { state: "mismatch", target, failed: ["one-guide"] });
+
+    const checks = together(1, cart, greeting, tour);
+    assert.deepEqual(checks, [
+      { operation: "website.cart.total.v1", revision: 1, file: "valid", report: "invalid", target: "blasto-browser",
+        passed: [], failed: [], skipped: ["three", "empty", "free", "four"],
+        message: "Check this report separately with --results and --target." },
+      { operation: "website.greeting.status.v1", revision: 1, file: "valid", report: "skipped",
+        passed: [], failed: [], skipped: ["visit", "override", "post", "head"] },
+      { operation: "website.tour.seats.v1", revision: 1, file: "valid", report: "mismatch", target,
+        passed: ["two-guides", "guests-only"], failed: ["one-guide"], skipped: [] },
+    ]);
+    assert.deepEqual(together(1, tour, greeting, cart), checks.toReversed());
+
+    // Restore one report at a time. Each remaining problem still determines the exit code.
+    const priced = website("cart", "website/cart-results.json", "blasto-browser");
+    const fixed = website("tour", file, target);
+    const mismatch = together(4, priced, greeting, tour);
+    assert.deepEqual(mismatch[0].passed, checks[0].skipped);
+    assert.deepEqual(mismatch.slice(1), checks.slice(1));
+    const partial = together(2, priced, greeting, fixed);
+    assert.deepEqual(partial.slice(0, 2), mismatch.slice(0, 2));
+    assert.deepEqual(partial[2].passed, ["one-guide", "two-guides", "guests-only"]);
   }
 });
 

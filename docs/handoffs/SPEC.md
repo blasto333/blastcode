@@ -6,6 +6,14 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Find a missed seat when the cart report is incomplete
+
+With all three streams at `bf80022eaa5e9658e43d714dc39af7877eb7787c`, [the website exercise](../../spec/README.md#find-a-missed-seat-when-the-cart-report-is-incomplete) leaves the price out of `free`, omits the greeting report and counts only the three paying guests on `one-guide`. Alone, the cart names the missing input (exit 1), the greeting draft is valid (0) and the tour fails one example (4). Together, eight examples stay skipped, two pass and `one-guide` still fails (1). Restoring the cart gives exit 4. Restoring the tour too gives exit 2 until the greeting report is supplied.
+
+Linux, Node 24.22.3, Python 3.12.14 and the shared release build. Passed `node --test spec/test.mjs` (46) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (61). A separate offline run covered nine individual checks and 96 groups across all six rule orders. Both checkers agreed. The groups omitted paths, inputs and answers. With the original reports, `node spec/check-website.mjs --reports spec/website --tour blasto-native` and the same command with `blasto-wasi` each matched all 11. The class revision and three proposals still need review (3). These tests replay saved measurements.
+
+**For Blasto** — can the package tests show a failed trip beside skipped checks? **For AI and the website** — can the explanation distinguish a report that was left out from one that needs a new measurement? **Next for Spec** — check a passing native trip and a missed WASI seat in the same group with the cart and greeting. Can a reader tell which build needs attention? Keep the video playback question open.
+
 ### When the return count is unknown
 
 Starting with all three streams at `f502fc60ddcd1a16b29638cf096a71f8e4135f35`, [four guests need four seats](../../spec/README.md#when-the-return-count-is-unknown) if neither guide rides back. When the count is unknown, keep the question open. Omitting `riding` from the last case stopped Python without a report. Even with the right total, a report missing that input failed validation (exit 1).
