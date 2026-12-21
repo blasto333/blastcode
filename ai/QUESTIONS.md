@@ -7,6 +7,7 @@ These are questions to bring to the people who use the app. All examples here ar
 - **Tour operator · [The ride back](README.md#the-ride-back).** Imagine you [choose the return trip first](README.md#choose-which-ride-to-discuss-first) and the suggestion for that trip is about paid tickets. Would you want a question about the way out instead, or should the assistant wait? The [offline test](README.md#ask-about-the-other-ride-or-wait) compares `--first return` and `--only return`. Would your choice change if you’d already settled the return count?
 - **Tour operator · [Pause both questions](README.md#pause-both-questions).** When you say the morning list can wait, should the assistant still ask how many guides ride home? If you pause both questions, how would you like to pick up where you left off?
 - **Tour operator · [Resume one ride](README.md#resume-one-ride-with-a-reminder).** When you return to the bus list and the suggestion mentions only paid tickets, would a reminder about the guides help? If you leave the count open, when would you want to [see that reminder again](README.md#ask-again-on-the-next-visit)? Would [a guide confirming a seat](README.md#ask-again-after-a-guide-confirms) change your answer?
+- **Tour operator · [A guide withdraws](README.md#ask-again-after-a-guide-withdraws).** The only guide who said yes is now unsure. Would you like another reminder about the count, or would you prefer to check the list yourself?
 
 ## Pottery class
 

@@ -219,7 +219,30 @@ The [offline test](test-tour.mjs) scores 20 fresh synthetic visits from a separa
 
 Waiting for a first confirmation avoided four interruptions and missed four wanted reminders compared with asking every time. Each pair of open cases has the same facts and opposite preferences. These examples can’t tell us [which timing operators prefer](QUESTIONS.md#tour). The default stays the same. No model ran.
 
-The test rejects 24 invalid reply samples separately, including attempts to supply a previous state or request a repeat. An error never earns credit for silence.
+### Ask again after a guide withdraws?
+
+A guide said yes to the ride home. Now the guide is unsure. Nobody else has confirmed. The count goes back to `open`. Use `onsite` only if both guides confirm they’ll meet the group there and need **zero** seats on that ride.
+
+Try the three visits with the morning ride on hold.
+
+```sh
+node ai/tour.mjs round deferred open --remind return
+node ai/tour.mjs round deferred yes --remind return
+node ai/tour.mjs round deferred open --remind return
+```
+
+Each command asks **How many of the two guides ride the bus on the way back?** Change the last `open` to `onsite` for `[]`. The command saves no history.
+
+Run `node ai/test-tour.mjs` to compare two ways to time a reminder. Only the test remembers earlier visits. It compares the second visit with the third, even if the count returns to its starting state. A separate author supplied 20 synthetic trips. Two dispatchers were undecided about a reminder after a withdrawal, so we scored 18.
+
+| Third visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Ask only on a new confirmation (`open` to `yes`) | 3 | 12 | 2 | 0 | 1 |
+| Also ask after a withdrawal (`yes` to `open`) | 5 | 10 | 0 | 0 | 3 |
+
+Of the four dispatchers who expressed a preference after a withdrawal, two wanted the question and two wanted to wait. Both rules stayed quiet on four unchanged counts and six paused or settled rides, including two confirmed zeros. The other ride stayed on hold. These examples leave [the choice](QUESTIONS.md#tour) with the operator. The default stays the same. No model ran.
+
+The test rejects 26 invalid reply samples separately, including attempts to supply visit history or request a repeat. An error never earns credit for silence.
 
 ## Review an app’s services
 
