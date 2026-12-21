@@ -391,6 +391,50 @@ test("all four website reports can fail together without losing a target or an e
   assert.deepEqual(others, [expected[3], expected[0], expected[2]]);
 });
 
+test("two carts on the same target keep separate results beside the greeting and both tours", () => {
+  const cart = file => website("cart", file, "blasto-browser");
+  const sample = "website/cart-results.json";
+  const offline = read(sample);
+  const browser = read(sample);
+  const seats = read("website/tour-blasto-wasi.json");
+  offline.results.find(row => row.id === "free").actual = 1;
+  browser.results.find(row => row.id === "empty").actual = 1;
+  offline.results.reverse();
+  seats.results.find(row => row.id === "one-guide").actual = 3;
+
+  const first = cart(write(offline, "private-offline.json"));
+  const last = cart(write(browser, "private-browser.json"));
+  const greeting = website("greeting", "website/greeting-results.json", "blasto-worker");
+  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
+  const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
+  const middle = [greeting, native, wasi];
+  const rules = [first, ...middle, last];
+  const checks = together(4, ...rules);
+  assert.deepEqual(checks.map(item => item.failed), [["free"], [], [], ["one-guide"], ["empty"]]);
+  for (const [i, args] of rules.entries()) {
+    const single = run(checks[i].failed.length ? 4 : 0, ...args);
+    const { operation, revision, examples } = read(args[0]);
+    const failed = single.failed ?? [];
+    const passed = examples.map(row => row.id).filter(id => !failed.includes(id));
+    assert.deepEqual(checks[i], { operation, revision, file: "valid", report: single.state,
+      target: single.target, passed, failed, skipped: [] });
+  }
+  const others = checks.slice(1, 4);
+  assert.deepEqual(together(4, last, ...middle, first), [checks[4], ...others, checks[0]]);
+
+  // A stale final input must also discard the earlier failure in just this copy.
+  browser.results.at(-1).inputs.price = 54321;
+  const stale = cart(write(browser, "private-stale.json"));
+  const invalid = together(1, first, ...middle, stale);
+  assert.deepEqual(invalid.slice(0, 4), checks.slice(0, 4));
+  const skipped = invalid[4];
+  assert.deepEqual(skipped, { ...checks[4], report: run(1, ...stale).state,
+    message: "Check this report separately with --results and --target.",
+    skipped: ["three", "empty", "free", "four"], passed: [], failed: [] });
+  assert.doesNotMatch(JSON.stringify(invalid), /54321/);
+  assert.deepEqual(together(1, stale, ...middle, first), [skipped, ...others, checks[0]]);
+});
+
 test("a missing cart price and an omitted greeting leave both tour failures visible", () => {
   const report = read("website/cart-results.json");
   const free = report.results.find(row => row.id === "free");

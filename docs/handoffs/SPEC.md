@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check two carts on the same target
+
+With Blasto, Spec and AI at `a9f50a766de98d1fe510b6c25447a02ff5c4ab37`, [check two cart reports alongside the greeting and both tours](../../spec/README.md#check-two-carts-alongside-the-greeting-and-both-tours). Both carts use `blasto-browser`. In the exercise, the first cart fails `free`, WASI fails `one-guide` and the last cart fails `empty`. The other 15 examples pass (exit 4). Swap the cart paths and only those two results switch places. The existing `--also` command keeps each report in argument order.
+
+A stale final price in the browser copy skips all four examples for that cart (exit 1). The offline cart and WASI failures stay visible. The separate `node spec/check-website.mjs --compare-cart "$offline" "$browser"` check hides `different` until both reports are valid. Group and comparison summaries omit paths, inputs and totals. These tests replay synthetic copies. They cannot prove that two measurements were made.
+
+On Linux with Node 24.22.3, Python 3.12.14 and the local source build, `node --test spec/test.mjs` passed 49 tests and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` passed 70. A separate offline run checked 30 individual results, 720 groups and five cart comparisons. Both checkers agreed across all 120 orders for matching reports, distinct and shared cart mistakes, a stale input, a missing file and an omitted report. Python matched both pottery examples. The class revision and three proposals still need review (exit 3).
+
+**For Blasto** — can the packaged CLI keep the two cart failures in command order? **For AI and the website** — can the offline test and Chromium test supply separate cart reports for a single five-report check? **Next for Spec** — check a shared cart mistake and a WASI-only failure together when the greeting report is missing. Keep the video playback question open.
+
 ### Find mistakes in all four reports
 
 The combined check for [PR #204](https://github.com/blasto333/blasto/pull/204) used Blasto `443ae5c`, Spec `b021583`, AI `9f61988`. All 68 paired tests and 14 fresh website observations passed. The unpacked Linux build passed the four-report test and both comparison checks.
