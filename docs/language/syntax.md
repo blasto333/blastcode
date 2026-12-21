@@ -306,7 +306,7 @@ You can also guard a position or a character at the end of a chain, as in `if (c
 
 A fixed list such as `const prices = [4, 5, 6];` holds 1 to 64 values of the same type. A file can use up to 1,024 items across all fixed list literals. Use a fixed list when the items stay the same. For a list that starts empty, see **Grow a shopping list** below.
 
-To choose between two lists, give each list a name first. For example, use `const small = [1]; const large = [2, 3];` and then `total(ready ? large : small)`.
+To choose between two fixed lists, give each list a name first. For example, use `const small = [1]; const large = [2, 3];` and then `total(ready ? large : small)`.
 
 Positions and lengths use `u32`. To handle missing items explicitly, use `if (const name = menu[i]) { return name; } else { return "Unavailable"; }`. A plain `menu[i]` stops the calculation if the position is missing, even with `--release`. See the [menu example](https://github.com/blasto333/blasto/blob/main/examples/lists.blasto).
 
@@ -366,6 +366,7 @@ Milk, Bread
 - `names.slice(start, end)` copies items in order. Count from zero and stop before `end`. Use two `u32` positions. To skip Milk and show Bread, write `names.slice(1, 2)`.
 - A position past the end stops at the list length. An empty list, equal positions or an end before the start gives an empty list. Check for a missing item when you read a position, as in `names.slice(0, 2)[0] ?? "Empty"`.
 - You can copy numbers, strings, booleans or records. Changing the original list leaves the copy alone. Each copied item counts toward the loop limit. The usual [list limits](https://blasto.dev/docs/#growable-list-limits) apply to the copy.
+- When one choice is a slice, you can write the other list directly, as in `const picked = ready ? names.slice(0, 1) : ["Tea"];`. You can also use a list from `.map()`. Only the selected side runs.
 - On a string, `.slice()` takes two `i64` positions. A negative position counts back from the end of the text.
 
 ### Reuse a helper on a list

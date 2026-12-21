@@ -17,21 +17,31 @@ impl<'a> Parser<'a> {
     pub(super) fn initializer(&mut self, depth: usize) -> Parsed<String> {
         let condition = self.logical(depth, true)?;
         if self.mode != Mode::Replacement && self.take("?") {
+            let start = self.offset();
             let yes = self.initializer(depth + 1)?;
+            let yes_owner = self.take_list_owner(start);
             let sliced = self.last_slice == Some(self.token_end);
             self.expect(":")?;
+            let start = self.offset();
             let no = self.initializer(depth + 1)?;
+            let no_owner = self.take_list_owner(start);
             if sliced || self.last_slice == Some(self.token_end) {
-                // Keep a selected copy alive. An ordinary list stays borrowed
-                // and is never subjected to the limits on a new copy.
+                // Move temporary results out of the selected branch without
+                // cloning its items. Named lists still use borrowed views.
                 self.last_slice = Some(self.token_end);
-                return Ok(format!(
-                    "(if {condition} {{ ({yes}).blasto_branch() }} else {{ ({no}).blasto_branch() }})"
-                ));
+                let yes = yes_owner.unwrap_or_else(|| format!("({yes}).blasto_branch()"));
+                let no = no_owner.unwrap_or_else(|| format!("({no}).blasto_branch()"));
+                return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
             }
             return Ok(format!("(if {condition} {{ {yes} }} else {{ {no} }})"));
         }
         Ok(condition)
+    }
+
+    // Never replace a larger expression with the owner of one of its parts.
+    fn take_list_owner(&mut self, start: usize) -> Option<String> {
+        let (span, owner) = self.temporary_list.take()?;
+        (span == (start..self.token_end)).then_some(owner)
     }
 
     pub(super) fn read_slice(&self, value: String) -> String {
@@ -161,7 +171,7 @@ impl<'a> Parser<'a> {
                 break;
             }
         }
-        Ok(format!("&blasto_list([{}])", values.join(", ")))
+        Ok(format!("blasto_list([{}])", values.join(", ")))
     }
 
     fn atom(&mut self, depth: usize, fallback: Option<bool>) -> Parsed<String> {
@@ -184,6 +194,7 @@ impl<'a> Parser<'a> {
         guard: Option<Guard>,
     ) -> Parsed<String> {
         self.term(depth)?;
+        let receiver_start = self.offset();
         let mut value = if guard == Some(Guard::Lookup) {
             if self.at_word("JSON.parse") {
                 return self.error(
@@ -274,6 +285,13 @@ impl<'a> Parser<'a> {
                         value = format!(r#"{read}.expect("string index out of bounds")"#);
                     } else {
                         value = self.method(value, property, depth + 1, start)?;
+                        if matches!(property, "map" | "parallelMap" | "filter" | "split") {
+                            self.temporary_list = Some((
+                                receiver_start..self.token_end,
+                                format!("BlastoSelection::Copied({value})"),
+                            ));
+                            value = format!("&({value})[..]");
+                        }
                     }
                 } else if property == "length" {
                     self.needs_text = true;
@@ -352,13 +370,22 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn primary(&mut self, depth: usize) -> Parsed<String> {
+        let start = self.offset();
         if self.mode != Mode::Replacement && self.take("[") {
-            return self.list(depth);
+            let items = self.list(depth)?;
+            self.temporary_list = Some((
+                start..self.token_end,
+                format!("BlastoSelection::Fixed(Box::new({items}))"),
+            ));
+            return Ok(format!("&{items}"));
         }
         if self.take("(") {
+            let inner_start = self.offset();
             let inner = self.initializer(depth + 1)?;
+            let owner = self.take_list_owner(inner_start);
             let slice = self.last_slice == Some(self.token_end);
             self.expect(")")?;
+            self.temporary_list = owner.map(|value| (start..self.token_end, value));
             if slice {
                 self.last_slice = Some(self.token_end);
             }
@@ -598,7 +625,7 @@ impl<'a> Parser<'a> {
         }
         if method == "split" && args.len() == 1 {
             return Ok(format!(
-                "&(blasto_require(blasto_text_split({receiver}, {})))[..]",
+                "blasto_require(blasto_text_split({receiver}, {}))",
                 args[0]
             ));
         }
@@ -826,7 +853,7 @@ impl<'a> Parser<'a> {
                     self.rest = start;
                     return self.error(usage);
                 }
-                format!("&(blasto_parallel_map({receiver}, {callback}, {workers}))[..]")
+                format!("blasto_parallel_map({receiver}, {callback}, {workers})")
             }
             "reduce" => {
                 if !self.take(",") {
@@ -835,7 +862,7 @@ impl<'a> Parser<'a> {
                 let initial = self.expression(depth)?;
                 format!("{items}.cloned().fold({initial}, {callback})")
             }
-            _ => format!("&(blasto_{method}({items}.cloned(), {callback}))[..]"),
+            _ => format!("blasto_{method}({items}.cloned(), {callback})"),
         };
         self.take(",");
         self.expect(")")?;

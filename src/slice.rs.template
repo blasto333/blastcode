@@ -42,6 +42,9 @@ impl<T: BlastoItem> BlastoMutable for BlastoList<T> {
 // A conditional can choose a copied list or a view into a named list.
 // Only an explicitly mutable binding needs to copy a borrowed branch.
 enum BlastoSelection<'a, T: BlastoItem> {
+    // Move a fixed literal as-is. A read-only fixed list has no aggregate
+    // text limit, unlike a growable copy.
+    Fixed(Box<[T]>),
     Copied(BlastoList<T>),
     Borrowed(&'a [T]),
 }
@@ -51,6 +54,7 @@ impl<T: BlastoItem> std::ops::Deref for BlastoSelection<'_, T> {
 
     fn deref(&self) -> &Self::Target {
         match self {
+            Self::Fixed(items) => items,
             Self::Copied(list) => list,
             Self::Borrowed(items) => items,
         }
@@ -68,6 +72,7 @@ impl<T: BlastoItem> BlastoMutable for BlastoSelection<'_, T> {
 
     fn into_mutable(self) -> Self::Owned {
         match self {
+            Self::Fixed(items) => BlastoList::from_items(&items),
             Self::Copied(list) => list,
             Self::Borrowed(items) => BlastoList::from_items(items),
         }

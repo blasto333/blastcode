@@ -258,6 +258,20 @@ function chooseSlice(flag: boolean): string {
     const names = ["Milk", "Tea"];
     return preview(flag ? names.slice(1, 2) : names);
 }
+function chooseTemporary(flag: boolean): string {
+    const items = ["Milk", "Bread"];
+    const picked = flag ? items.slice(0, 1) : ["Tea"];
+    const reverse = flag ? ["Tea"] : items.slice(1, 2);
+    const upper = flag ? items.map(n => n.toUpperCase()) : items.slice(0, 1);
+    const lower = flag ? items.slice(1, 2) : (items.map(n => n.toLowerCase()));
+    return picked.join(",") + "/" + reverse.join(",") + "/" + upper.join(",") + "/" + lower.join(",");
+}
+function exactBudget(flag: boolean): u32 {
+    const items = ["Milk", "Tea"];
+    for (let i = 0; i < 999998; i++) {}
+    const picked = flag ? items.slice(0, 2) : items.map(n => n.trim());
+    return picked.length;
+}
 // The full fixed list exceeds the text limit for a new growable copy.
 // Reading its length must neither clone it nor spend any loop iterations.
 function selectedSize(short: boolean): u32 {
@@ -284,6 +298,11 @@ test(choose(true) === "Tea");
 test(choose(false) === "Milk, Bread");
 test(chooseSlice(true) === "Tea");
 test(chooseSlice(false) === "Milk, Tea");
+test(chooseTemporary(true) === "Milk/Tea/MILK,BREAD/Bread");
+test(chooseTemporary(false) === "Tea/Bread/Milk/milk,bread");
+test(exactBudget(true) === 2);
+test(exactBudget(false) === 2);
+test((true ? ["x".repeat(1048576), "y"] : ["Tea"].slice(0, 1)).length === 2);
 test(selectedSize(false) === 2);
 test(selectedSize(true) === 1);
 test([1, 2, 3].slice(0, 2) === [1, 2]);
@@ -304,7 +323,7 @@ function main(): void {}`)
 
   const targets = [[], ['--target', 'wasm32-wasip1']]
   for (const [file, tests] of [
-    [sample, 37], ['predicates.blasto', 14], ['slices.blasto', 21], [example('prices'), 2], [example('guests'), 3],
+    [sample, 37], ['predicates.blasto', 14], ['slices.blasto', 26], [example('prices'), 2], [example('guests'), 3],
   ]) {
     let first
     for (const target of targets) {
@@ -449,6 +468,7 @@ function main(): void {}`)
     '[1, 2].some(n => { n++; return true; })',
     '[1, 2].slice(-1, 2)', '[1, 2].slice(0, 4294967296)', '[1, 2].slice(0, 1, 2)',
     '[1, 2].slice(0, 2) ?? 0', 'true.slice(0, 1)', '"Tea".slice(u32(1), 2)',
+    'true ? [1].slice(0, 1) : 1 + [1]', 'true ? [1].slice(0, 1) : [false]',
     '[1, 2].toString()', '(42).toString(16)',
     'html.template(`<p>${1}</p>`)', '"x" === 1',
   ]) {

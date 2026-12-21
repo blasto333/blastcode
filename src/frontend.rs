@@ -841,6 +841,9 @@ struct Parser<'a> {
     builtins: bool,
     // End of the most recent slice call, including surrounding parentheses.
     last_slice: Option<usize>,
+    // An inline list normally yields a view. A conditional containing a slice
+    // needs the owner when this list covers the entire selected branch.
+    temporary_list: Option<(std::ops::Range<usize>, String)>,
     conversions: bool,
     numeric_only: bool,
     encodes_json: bool,
@@ -898,6 +901,7 @@ impl<'a> Parser<'a> {
             list_ops: false,
             builtins: false,
             last_slice: None,
+            temporary_list: None,
             conversions: false,
             numeric_only: mode == Mode::Replacement,
             encodes_json: false,
