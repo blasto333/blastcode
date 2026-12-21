@@ -391,6 +391,19 @@ test("all four website reports can fail together without losing a target or an e
   assert.deepEqual(others, [expected[3], expected[0], expected[2]]);
 });
 
+function singleWebsiteCheck(code, args) {
+  const single = run(code, ...args);
+  const { operation, revision, examples } = read(args[0]);
+  const ids = examples.map(row => row.id);
+  const item = { operation, revision, file: "valid", report: single.state, target: args.at(-1) };
+  if (code === 1) return { ...item, message: "Check this report separately with --results and --target.",
+    passed: [], failed: [], skipped: ids };
+  assert.equal(single.target, item.target);
+  if (code === 0) assert.equal(single.examples, ids.length);
+  const failed = single.failed ?? [];
+  return { ...item, passed: ids.filter(id => !failed.includes(id)), failed, skipped: [] };
+}
+
 function checkTwoCarts(browserFailure) {
   const cart = file => website("cart", file, "blasto-browser");
   const sample = "website/cart-results.json";
@@ -412,12 +425,7 @@ function checkTwoCarts(browserFailure) {
   const checks = together(4, ...rules);
   assert.deepEqual(checks.map(item => item.failed), [["free"], [], [], ["one-guide"], [browserFailure]]);
   for (const [i, args] of rules.entries()) {
-    const single = run(checks[i].failed.length ? 4 : 0, ...args);
-    const { operation, revision, examples } = read(args[0]);
-    const failed = single.failed ?? [];
-    const passed = examples.map(row => row.id).filter(id => !failed.includes(id));
-    assert.deepEqual(checks[i], { operation, revision, file: "valid", report: single.state,
-      target: single.target, passed, failed, skipped: [] });
+    assert.deepEqual(checks[i], singleWebsiteCheck(checks[i].failed.length ? 4 : 0, args));
   }
   return { rules, checks, browser, browserFile };
 }
@@ -640,11 +648,10 @@ test("inconsistent guide counts stop measurement without a partial report", () =
   measure(plan, 1);
 });
 
-test("all five website drafts keep their own results, failures and skipped examples", () => {
+function websiteDrafts() {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
     .map(name => "../website/spec/" + name + ".json");
   const plans = files.map(file => run(0, file, "--plan"));
-  const ids = plans.map(plan => plan.cases.map(row => row.id));
 
   // Synthetic restaurant reports use answer-free plans. No site or account is needed.
   function sample({ cases, ...plan }, observe) {
@@ -660,6 +667,12 @@ test("all five website drafts keep their own results, failures and skipped examp
   const targets = ["blasto-browser", "blasto-worker", "blasto-native", "blasto-native", "blasto-native"];
   const saveReport = i => write(reports[i], "private-" + i + ".json");
   const rules = files.map((file, i) => [file, "--results", saveReport(i), "--target", targets[i]]);
+  return { files, plans, reports, targets, saveReport, rules };
+}
+
+test("all five website drafts keep their own results, failures and skipped examples", () => {
+  const { files, plans, reports, targets, saveReport, rules } = websiteDrafts();
+  const ids = plans.map(plan => plan.cases.map(row => row.id));
   const skipped = together(0, ...files.map(file => [file]));
   const matched = together(0, ...rules);
   for (const [i, rule] of rules.entries()) {
@@ -706,6 +719,46 @@ test("all five website drafts keep their own results, failures and skipped examp
   }
   assert.deepEqual(invalid[1], matched[1]);
   assert.deepEqual(invalid.slice(3), [wrong[1], wrong[0]]);
+});
+
+test("eight reports keep cart, tour and restaurant failures separate as missing or invalid reports return", () => {
+  const { rules: [offline, greeting, reserve, build, table], reports, saveReport } = websiteDrafts();
+  const browser = website("cart", "website/cart-results.json", "blasto-browser");
+  const native = website("tour", "website/tour-blasto-native.json", "blasto-native");
+  const seats = read("website/tour-blasto-wasi.json");
+  const wasi = website("tour", write(seats, "private-wasi.json"), "blasto-wasi");
+  const rules = [offline, greeting, native, wasi, browser, reserve, build, table];
+  function check(code, expected) {
+    assert.deepEqual(together(code, ...rules), expected);
+    assert.deepEqual(together(code, ...rules.toReversed()), expected.toReversed());
+  }
+  const matched = rules.map(rule => singleWebsiteCheck(0, rule));
+  assert.equal(matched.flatMap(item => item.passed).length, 29);
+  check(0, matched);
+
+  reports[0].results.find(row => row.id === "free").actual = 1;
+  saveReport(0);
+  seats.results.find(row => row.id === "one-guide").actual = 3;
+  writeFileSync(wasi[2], JSON.stringify(seats));
+  reports[3].results.find(row => row.id === "pending").actual = 1;
+  saveReport(3);
+  const wrong = matched.with(0, singleWebsiteCheck(4, offline))
+    .with(3, singleWebsiteCheck(4, wasi)).with(6, singleWebsiteCheck(4, build));
+  assert.deepEqual(wrong.map(item => item.failed), [["free"], [], [], ["one-guide"], [], [], ["pending"], []]);
+  check(4, wrong);
+
+  // A bad final ID hides the earlier pending failure until this report is valid again.
+  const bad = structuredClone(reports[3]);
+  bad.results.at(-1).id = "private-id";
+  writeFileSync(build[2], JSON.stringify(bad));
+  rmSync(greeting[2]);
+  const missing = wrong.with(1, singleWebsiteCheck(1, greeting));
+  check(1, missing.with(6, singleWebsiteCheck(1, build)));
+
+  saveReport(3);
+  check(1, missing);
+  saveReport(1);
+  check(4, wrong);
 });
 
 test("validate all group options first and isolate unreadable or unsupported rules", () => {
