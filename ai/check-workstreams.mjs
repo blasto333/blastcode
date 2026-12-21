@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { compile } from "../tests/contract/targets.mjs";
 import { checkCatalog } from "./check-catalog.mjs";
+import { checkFocus } from "./check-focus.mjs";
 import { checkRegeneration } from "./check-regeneration.mjs";
 import { checkShop } from "./check-shop.mjs";
 
@@ -223,6 +224,7 @@ function checkWrongCount(spec, reports) {
 }
 
 try {
+  checkFocus();
   checkRegeneration();
   for (const [name, script, aiPrefix, fixturePrefix] of [
     ["room", "examples/check-in/check.mjs", "room-", "room-"],

@@ -241,6 +241,8 @@ For a file-only agent, `map --save` creates a portable [shopping example](exampl
 
 The eight lookup tests cover equal-size edits with preserved timestamps, deleted files, broken caches, duplicate names, isolation between files, symlinks, terminal escapes and notes. On Linux the [lookup benchmark](benchmarks/project-map.py) took median times of 6.09 ms with an empty map, 3.45 ms unchanged and 4.81 ms after a sibling edit. That run used 100 tiny files and nine samples per condition while another job was active. It includes command startup with warm OS caches. Repeat on larger applications before estimating savings. The site guide and offline agent index describe the same preview. Packages and the live site are unchanged.
 
+The [offline question exercise](ai/README.md#ask-a-question-without-sharing-the-app) used a temporary three-file project. `node ai/check-focus.mjs` rejected stale or incomplete maps, duplicate matches and a changed signature. The class and shop prompts used 463 and 509 bytes with either lookup. On six new sets of saved replies, review asked two wanted questions, stayed quiet correctly twice, missed one reminder and chose the wrong order once. No model ran or owner decision changed.
+
 ## Remove one prefix or suffix
 
 In the source preview after 0.4.0, `text.strip_prefix` and `text.strip_suffix` use Rust’s matching string methods. They remove one exact match at the requested end. An empty search or a missing match leaves the text unchanged.

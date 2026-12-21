@@ -144,6 +144,8 @@ In the [market preview](examples/market/), one file describes a purchase and add
 
 If the problem is a grocery name, an assistant should be able to find the function that cleans up the name without loading the whole web page. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) can find a function or interface across files. An assistant with file access can read [a saved map](examples/shopping/blasto-map.json). Ask for the code or your own project notes separately. We want to measure how much this saves while checking that the answers stay accurate.
 
+For a missing rule, an assistant may need no code at all. [Try the class and shop](ai/README.md#ask-a-question-without-sharing-the-app). A local check finds the right function before preparing a question. The owner still decides which rule to add.
+
 ## How a fix can help the next developer
 
 Before you change the cart total, [find out what uses it](docs/language/documentation.md). The latest source shows which functions, web addresses and tests might be affected. This check works offline.

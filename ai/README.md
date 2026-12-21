@@ -166,6 +166,31 @@ In the second set, review avoided five repeats, three deferred questions and one
 
 Malformed JSON, a stale revision and an approval field are separate failures. None counts as silence. The exercise also measures each complete prompt in UTF-8 bytes, including the final newline, with a 512-byte test budget. Only the reviewed context goes to the prompt command.
 
+## Ask a question without sharing the app
+
+A teacher wants to know what happens when the fifth guest arrives. The assistant can ask about a full room without seeing who came to class or how the app counts seats.
+
+Try the [offline exercise](check-focus.mjs) from the repository root with Node 24 and the source build.
+
+```sh
+cargo build --release --locked
+node ai/check-focus.mjs
+```
+
+A temporary project contains a class, a shop and an unrelated file. One lookup uses `blasto map --find`. For a reader without the CLI, a trusted local tool saves a map and checks it against the project with `--check` before handing it over. Keep the files unchanged during that handoff. A saved map on its own cannot prove it is up to date.
+
+Both paths require one public function in the expected file with the exact signature. They select a reviewed context for that operation. The map, paths, comments, code, tests and owner decisions stay out of the prompt. The exercise stops on a skipped file, duplicate match or changed signature. Even changing just the calculation makes the saved map stale.
+
+| Local input | Bytes read from the map | Complete prompt |
+| --- | ---: | ---: |
+| Lookup for the class | 282 | 463 bytes |
+| Lookup for the shop | 281 | 509 bytes |
+| Saved map of all three files | 1,123 | Same prompt for each operation |
+
+These are UTF-8 bytes including the last newline. The 512-byte cap applies to each prompt in this exercise. The lookup sizes count the JSON output. The compiler still reads the project locally.
+
+Both paths made identical prompts and gave the same results on six new sets of handwritten replies. Review asked about the full room and rounding on a 305-cent order. It correctly stayed quiet twice. It missed a last-seat reminder and asked about a 240-cent order when the owner wanted the 480-cent order first. These preferences are hypothetical. No model ran and no decision changed.
+
 ## Where AI fits
 
 ```sh

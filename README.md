@@ -358,6 +358,8 @@ Add `--json` for tools that read [generated documentation](docs/language/documen
 
 **Looking for one function?** With Blasto 0.5.0, run `target/release/blasto map examples/shopping --find grocery --json`. The [local project map](docs/language/documentation.md#find-a-function-in-a-project) tells your coding assistant where the function lives and which tests use it. No AI call is required. Agents without a terminal can read a saved [blasto-map.json](examples/shopping/blasto-map.json). Create one with `blasto map --save` in the project folder using that same source build.
 
+[Try asking about a full class without sharing the app](ai/README.md#ask-a-question-without-sharing-the-app). This source exercise checks a live lookup and a saved map. Both produce the same short prompt. It uses handwritten replies and runs no model.
+
 **Working with a small model?** Use `target/release/blasto doc --agent=examples` for [four examples](src/agent/cards.txt) or `target/release/blasto doc --agent` for the [short guide](src/agent/short.txt). Use `doc --builtins --json` for exact calls. The [reading guide](src/agent/reading.txt) shows how to follow a program by hand. These guides work offline.
 
 [Practice reading and writing Blasto](benchmarks/open-model/training-v2/), from a crate label to a cabin booking report. Keep new questions aside to see what a model learned.

@@ -116,6 +116,8 @@ The snapshot contains relative paths, names, signatures, record fields, routes, 
 
 ## Help an assistant pick a file
 
+[Try a question about a full class](https://github.com/blasto333/blasto/tree/main/ai#ask-a-question-without-sharing-the-app). In this source exercise, a live lookup and a checked snapshot lead to the same short prompt. The map and the code stay local. The exercise uses saved replies.
+
 Suppose you need the shopping list. Give your assistant a few filenames from the map and show each function’s name and inputs. Ask it to choose one of those files. Check that its answer is in the list before opening anything. Then read the code to make sure it does what you need.
 
 The [file lookup experiment](https://github.com/blasto333/blasto/tree/main/benchmarks/open-model/lines) tries this with four choices. It checks the live map and the saved copy agree. When the assistant has the right file, [ask what the program prints](https://blasto.dev/docs/#ask-what-a-program-prints). If you expect several lines, show a short example with each line in order.
