@@ -21,13 +21,13 @@ Three guests buy tickets for a bus tour. Their guide rides free. The booking app
 
 Here’s how we want the three tools to work together.
 
-1. **Blasto AI** could ask, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
+1. **Blasto AI** asks, “Does the guide ride on the same bus?” You decide the rule. Everyone who rides needs a seat.
 2. **Blasto Spec** keeps [examples of that rule](website/spec/tour.json) with the project. Three guests and one guide need four seats. Four guests and two guides need six.
 3. **Blasto** runs the [seat calculation](website/tour.blasto). If a rewrite drops the guide, the test shows the missing seat before anyone books the trip.
 
 **[Try all three groups](https://blasto.dev/#projects)** or [test the rule locally](website/spec/README.md#check-the-tour-booking). The group without a guide passes even with the bug. That’s why the business detail matters.
 
-The tour question illustrates the vision. The source preview checks the actual counts on native and WebAssembly builds. [Try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) or see the [assistant surface a missing decision](ai/README.md#ask-a-question-without-sharing-the-app) in a separate offline exercise.
+In the [offline tour exercise](ai/README.md#ask-about-a-tour), a handwritten suggestion points to the guide. The assistant shows a fixed question and stays quiet if you’ve already decided. No model runs. You can also [try a saved AI fix on a copy](docs/CHANGE_REVIEW.md) and check all three groups on native and WebAssembly builds.
 
 [Blasto Vibe](GOALS.md#blasto-vibe) is the self-hosted workspace we’re planning for these tools. Bring your own AI and keep your editor. See which rules a change affects, which checks failed and what needs your approval. Run it in your own Cloudflare account or with Docker Compose on your server.
 

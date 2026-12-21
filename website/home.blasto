@@ -144,7 +144,7 @@ function projects(): string {
       <p class="vision-intro">You run a bus tour. Three guests buy tickets. Their guide rides free. Your new booking app reserves three seats, so the guide has nowhere to sit.</p>
       <p class="vision-intro"><strong>Your rule is to reserve a seat for everyone who rides.</strong></p>
       <ol>`,
-        project("Blasto AI", "01 / Ask · Prototype", "“Does the guide ride on the same bus?” That’s the question we want AI to ask before it assumes three tickets mean three seats."),
+        project("Blasto AI", "01 / Ask · Prototype", "“Does the guide ride on the same bus?” If the guide meets the group on site, three seats could be enough."),
         project("Blasto Spec", "02 / Record · Prototype", "You say yes. Save your answer with the app as examples anyone can check. Three guests and one guide need four seats. Four guests and two guides need six."),
         project("Blasto", "03 / Build · Available now", "Write the booking app in Blasto. Run the tests when you change it. If a rewrite forgets the guide, you can catch the mistake before the bus arrives."),
         `</ol>
@@ -161,7 +161,7 @@ function projects(): string {
         `</div>
       </fieldset>
       <p class="vision-close"><strong>Try the group without a guide.</strong> That test passes even with the bug. Checking a trip with a free rider exposes the problem.</p>
-      <p class="today"><strong>What works today?</strong> Our site uses <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders. We check the three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a> with the preview of Blasto Spec. The AI conversation is an illustration.</p>
+      <p class="today"><strong>What works today?</strong> In the <a href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour">offline exercise</a>, a handwritten suggestion points to the guide. The assistant skips the question if you’ve already decided. No model runs. We use <a href="https://github.com/blasto333/blasto/blob/main/website/tour.blasto">Blasto</a> to count riders and Blasto Spec to check all three groups against <a href="https://github.com/blasto333/blasto/blob/main/website/spec/tour.json">the saved rule</a>.</p>
       <div class="vision-links">
         <a class="textlink" href="#walkthrough">See how to fix the booking app <span aria-hidden="true">→</span></a>
         <a class="textlink" href="#site-spec">See what else we test <span aria-hidden="true">↓</span></a>

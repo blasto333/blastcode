@@ -228,8 +228,14 @@ try {
     assert.ok(row.includes("Rule requires <strong>" + expected + " seats</strong>"));
     assert.ok(row.includes(inputs.guests === expected ? "Count matches" : "Too few seats"));
   }
-  // The class exercise remains in the guide. Check the saved question and
-  // all numeric draft labels independently of the tour illustration.
+  const tourQuestions = JSON.parse(execFileSync(process.execPath, ["ai/tour.mjs", "open"],
+    { cwd: root, encoding: "utf8", timeout: 5000 }));
+  assert.equal(tourQuestions.length, 1);
+  assert.ok(projects.includes(tourQuestions[0]));
+  assert.ok(projects.includes('href="https://github.com/blasto333/blasto/blob/main/ai/README.md#ask-about-a-tour"'));
+  assert.ok(read("ai/README.md").includes("## Ask about a tour\n"));
+  assert.ok(read("ai/README.md").includes(tourQuestions[0]));
+  // Check the class question and its numeric draft labels separately.
   const proposals = JSON.parse(execFileSync(process.execPath,
     ["ai/propose.mjs", "ai/room-context.json", "--review", "ai/room-review.json", "ai/room-reply.json"],
     { cwd: root, encoding: "utf8" }));

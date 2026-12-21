@@ -4,6 +4,34 @@ Five people check in for a five-seat pottery class. **Zero seats are left.** The
 
 The teacher saved two examples in Blasto Spec. An empty class has five seats left. After two arrivals, it has three. Spec checks the program’s reported counts against those examples. If the program reports four seats after two arrivals, Blasto AI points out the extra seat. If both counts match, the assistant can ask about a case the examples miss. This offline preview uses handwritten suggestions and fixed wording. No model runs.
 
+## Ask about a tour
+
+**Does the guide ride on the same bus?** The booking lists three paid tickets and a guide. If the guide meets the guests on site, three seats may be enough. If the guide rides with them, the bus needs four. Only the tour operator knows which trip this is.
+
+Try four versions of the same booking from the repository root with Node 24.
+
+```sh
+node ai/tour.mjs open
+node ai/tour.mjs onsite
+node ai/tour.mjs decided
+node ai/tour.mjs deferred
+```
+
+The first command prints `["Does the guide ride on the same bus?"]`. The others print `[]`. In those samples the guide meets the group on site, the owner already decided, or the owner wants to decide later. No answer is recorded.
+
+**What would a model see?** Run `node ai/tour.mjs --prompt`. The prompt describes a bus trip and gives only the inputs for two bookings. The new booking adds a guide to a group of paying guests. The full prompt takes 236 UTF-8 bytes including the final newline. The owner’s decision, seat totals, code and [website examples](../website/spec/tour.json) stay out of it.
+
+The [handwritten reply](tour-reply.json) selects `guides`. The [reviewer](tour.mjs) asks a fixed question only about a group missing from the earlier trip. It skips `paidTickets`, which both bookings include, and `none`. The exercise runs no model and makes no changes. The [saved AI repair](../docs/CHANGE_REVIEW.md) tests a separate code suggestion on a copy.
+
+Run `node ai/test-tour.mjs` for eight trials with handwritten suggestions and hypothetical preferences. Each row uses the same trials.
+
+| What we scored | Wanted question | Correct silence | Missed question | Wrong topic or interruption |
+| --- | --- | --- | --- | --- |
+| Ask about any suggested field | 1 | 0 | 1 | 6 |
+| After local review | 1 | 4 | 2 | 1 |
+
+Review missed the guide when the reply chose paid tickets or stayed silent. It asked once when the owner preferred silence. Two owners had the very same inputs and wanted different things. These results measure one filter on one booking. They can’t tell us how often a model would spot the missing rule.
+
 ## Review an app’s services
 
 **Alder & Ember wants guests to see tonight’s menu on its website and mobile apps.** In this [Blasto Vibe exercise](../PLAN.md#blasto-vibe), the fictional upscale steakhouse uses Cloudflare to preview the menu and serve the site. Codemagic is a suggestion for building the mobile apps.
