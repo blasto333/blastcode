@@ -158,6 +158,37 @@ function main(apples: u32, perBag: u32, perCrate: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument perCrate: u32'],
   ])
 
+  // A zero bag size and a zero crate size fail at different updates.
+  source('private-packing.blasto', `export function crates(apples: u32, perBag: u32, perCrate: u32): u32 {
+    let total = apples;
+    total /= perBag;
+    total /= perCrate;
+    return total;
+}`.replaceAll('\n', '\r\n'))
+  checkCalculation('packing', [
+    [['25', '3', '4'], 0, '2'],
+    [['0', '3', '4'], 0, '0'],
+    [['25', '0', '4'], 1, 'division by zero in crates at line 3, column 11'],
+    [['25', '3', '0'], 1, 'division by zero in crates at line 4, column 11'],
+    [['25', '0', '0'], 1, 'division by zero in crates at line 3, column 11'],
+    [['25', '0'], 2, 'expected argument perCrate: u32'],
+    [['25', '0', 'private-input'], 2, 'expected argument perCrate: u32'],
+  ])
+
+  // A zero quotient fails at /=, but a zero divisor on the right fails at / first.
+  source('shrinking.blasto', `function main(start: i8, a: i8, b: i8): void {
+    let rounds = 0;
+    for (let n = start; n > 1; n // /= 1
+        /= a / b) { rounds++; }
+    console.log(rounds);
+}`)
+  checkCalculation('shrinking', [
+    [['8', '4', '2'], 0, '3'],
+    [['1', '0', '0'], 0, '0'],
+    [['8', '1', '2'], 1, 'division by zero in main at line 4, column 9'],
+    [['8', '1', '0'], 1, 'division by zero in main at line 4, column 14'],
+  ])
+
   // Fill large packs first, then small packs with the remaining apples.
   source('private-packs.blasto', `export function leftovers(apples: u32, large: u32, small: u32): u32 {
     return apples % large % small;
