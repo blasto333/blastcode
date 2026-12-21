@@ -397,6 +397,10 @@ test("one guide rides out and both ride back, with the same guests and assignmen
   assert.deepEqual(stale[2].skipped, ids);
   assert.deepEqual(stale[2].passed, []);
   assert.deepEqual(stale[2].failed, []);
+  // A missing return count invalidates the report even if the seat count is correct.
+  const unknown = JSON.parse(wasi);
+  delete unknown.results.at(-1).inputs.riding;
+  assert.deepEqual(compare(1, JSON.stringify(copied), JSON.stringify(unknown)), stale);
   // The same valid JSON, padded to the file limit and one byte beyond it.
   const atLimit = wasi + " ".repeat(65536 - Buffer.byteLength(wasi));
   assert.deepEqual(compare(4, JSON.stringify(copied), atLimit), wrong);

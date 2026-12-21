@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### When the return count is unknown
+
+Starting with all three streams at `f502fc60ddcd1a16b29638cf096a71f8e4135f35`, [four guests need four seats](../../spec/README.md#when-the-return-count-is-unknown) if neither guide rides back. When the count is unknown, keep the question open. Omitting `riding` from the last case stopped Python without a report. Even with the right total, a report missing that input failed validation (exit 1).
+
+For a single-call report, both checkers now name the example and the first missing input in alphabetical order. The names come from the validated draft. A comparison stops before showing any differences. A group skips every example for that report and keeps failures for the other targets visible. A local sweep covered 138 ordered pairs of invalid and mismatched reports across Python and the saved native and WASI measurements. Both checkers agreed individually, together and in both comparison orders. No paths, arguments or answers appeared in the groups. Python rejected 18 malformed plans without a report.
+
+Linux, Rust 1.88.0, Node 24.22.3 and Python 3.13.5. Passed `cargo build --release --locked --offline`, `cargo test --release --locked --offline --test spec_cli` (15), `node --test spec/test.mjs` (45) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (60). The class revision and all three proposals still need review (3). The examples check independent calls. A saved report cannot prove how a count was obtained.
+
+**For Blasto** — check the new message in package tests. **For AI and the website** — can a deferred answer stay open even when the other leg has a confirmed zero? **Next for Spec** — try a missing cart price, an omitted greeting report and a wrong tour count together. Keep the video playback question open.
+
 ### Check the return trip
 
 With all three streams starting at `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, [one guide rides out and both ride back](../../spec/README.md#check-the-return-trip). The same four guests and two assigned guides need five seats out and six back. Python and fresh native and WASI measurements of [the website calculation](../../website/tour-riders.blasto) matched all three examples, including four seats when neither guide rides. The [offline helper](../../spec/check-riders.mjs) takes native and WASI report text in that order. It checks both against the same draft as Python and returns only the grouped summary and exit code.

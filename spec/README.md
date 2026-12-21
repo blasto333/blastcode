@@ -128,6 +128,20 @@ Expect `examples-match` twice, with three examples each time. In a local copy of
 
 Run `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` to check the saved reports individually and together. The [offline helper](check-riders.mjs) runs Python and both checkers. Its grouped summary shows which examples passed, failed or were skipped. Keep the detailed comparisons local because they include inputs and answers on a mismatch. A saved report cannot establish who ran a program.
 
+### When the return count is unknown
+
+If neither guide rides back, the four guests need **four seats**. Use `0` for `riding` only when the operator confirms that neither guide will ride. The Python runner stops without a report if the plan leaves out `riding`.
+
+In a fresh copy of the [WASI report](website/tour-riders-blasto-wasi.json), remove `, "riding": 0` from the `no-guides-riding` result. Leave its total at 4. Save the copy as `$work/unknown.json` beside the original Python report.
+
+```sh
+target/release/blasto spec check spec/tour-riders.json --results "$work/unknown.json" --target blasto-wasi
+target/release/blasto spec check spec/tour-riders.json --results "$work/riders.json" --target python \
+  --also spec/tour-riders.json --results "$work/unknown.json" --target blasto-wasi
+```
+
+Both checks exit 1. The first says `Missing input riding for example no-guides-riding.` You get the same message with `--compare`. The group skips all three WASI examples and still shows the three Python passes.
+
 ## Compare the browser and offline carts
 
 Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.

@@ -503,6 +503,13 @@ fn measured_reports_pin_the_target_interface_and_arguments() {
             .unwrap()
             .contains("private text"));
     }
+    let mut missing = report.clone();
+    missing["results"][1]["inputs"] = json!({"private": "private text"});
+    work.write("measured.json", &missing);
+    assert_eq!(
+        work.check(1, &args)["message"],
+        "Missing input guests for example start."
+    );
     report["results"][0]["inputs"]["guests"] = json!(3);
     work.write("measured.json", &report);
     assert_eq!(

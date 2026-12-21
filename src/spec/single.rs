@@ -143,15 +143,21 @@ pub(super) fn proposal(spec: &Value, draft: &Value) -> Result<()> {
 
 // Describe only validated argument names and numbers, in name order.
 fn match_inputs(spec: &Value, name: &str, values: &Value, expected: &Value) -> Result<()> {
+    let fields = expected.as_object().expect("validated example inputs");
+    if let Some(reported) = values.as_object() {
+        if let Some(key) = fields
+            .keys()
+            .filter(|key| !reported.contains_key(*key))
+            .min()
+        {
+            return Err(format!("Missing input {key} for example {name}."));
+        }
+    }
     inputs(spec, values)?;
     if values == expected {
         return Ok(());
     }
-    let mut fields: Vec<_> = expected
-        .as_object()
-        .expect("validated example inputs")
-        .iter()
-        .collect();
+    let mut fields: Vec<_> = fields.iter().collect();
     fields.sort_unstable_by_key(|(name, _)| *name);
     let mut details = String::new();
     for (key, required) in fields {
