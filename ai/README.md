@@ -2,6 +2,39 @@
 
 **What should the app show when all five seats are taken?** The class app says **Class full**. The teacher has only set rules for an empty room and two arrivals. The teacher might want a different message or a waiting list. Leave that choice open.
 
+## Review an app’s services
+
+**Alder & Ember wants guests to see tonight’s menu on its website and mobile apps.** In this [Blasto Vibe exercise](../PLAN.md#blasto-vibe), the fictional upscale steakhouse uses Cloudflare to preview the menu and serve the site. Codemagic is a suggestion for building the mobile apps.
+
+**Does this app already have a Codemagic account it can use for builds?** Switch to the shop and the question goes away. Its sample already lists Codemagic for builds.
+
+Try the offline review from the repository root with Node 24. These commands print a local summary. They never connect to a service.
+
+```sh
+node ai/vibe.mjs steakhouse
+node ai/vibe.mjs steakhouse develop
+node ai/vibe.mjs steakhouse build
+node ai/vibe.mjs steakhouse deploy
+node ai/vibe.mjs shop build
+```
+
+Leave off the stage to see one app’s whole list. Choose a stage to see only the relevant task, service, connection status and secret reference. A reference here is a display label with a scope.
+
+| App | Stage | Task | Service | Reference and scope |
+| --- | --- | --- | --- | --- |
+| Alder & Ember | develop | Menu preview | Cloudflare connected | Menu preview (group) |
+| Alder & Ember | build | Mobile build | Codemagic recommended | None |
+| Alder & Ember | deploy | Restaurant site | Cloudflare connected | Dining site (app) |
+| Shop | develop | Catalog | AWS connected | Catalog archive (account) |
+| Shop | build | Mobile build | Codemagic connected | Shop build (app) |
+| Shop | deploy | Shop page | AWS connected | Shop site (app) |
+
+The [steakhouse](vibe-steakhouse.json) and [shop](vibe-shop.json) each list their own connections and scopes. The [reviewer](vibe.mjs) checks every stage against the fixed samples and supplies the labels. A group or account label never carries over to another stage or app. A missing or conflicting assignment on a connected stage stops the review with no output. The exercise stores no secret values, grants no access, signs up for nothing and runs no builds or deployments.
+
+**What would AI see?** Only a build review prepares a prompt. The only detail that varies is whether a mobile build service is connected or recommended. The steakhouse prompt uses 184 UTF-8 bytes and the shop uses 182, including the final newline. App and service names, labels and scopes stay local. No model runs. The [steakhouse](vibe-steakhouse-replies.json) and [shop](vibe-shop-replies.json) use handwritten replies. Each suggests just a topic. The reviewer can ask about an existing account or stay quiet. It cannot decide how to set one up.
+
+Run `node ai/test-vibe.mjs` to check both apps and score six hypothetical preferences. Review asked two wanted questions and correctly stayed quiet twice. It missed one question when the only suggestion was silence. One owner wanted to discuss build timing first and got the account question instead. These are practice cases. They tell us nothing about a real model’s accuracy.
+
 ## Rebuild and test a seat counter
 
 Two arrivals leave three seats. What about one arrival? A broken counter that only counts pairs would still show five seats. It passes both [saved examples](../spec/room.json). Try testing every possible guest count.

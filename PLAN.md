@@ -10,7 +10,13 @@
 
 ## Keep the public vision current
 
-Review the [homepage](website/home.blasto) against the language, Spec, AI and Vibe plans daily. Keep released features, limited previews and longer-term goals distinct. Use the [updates page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) to show the evidence behind that progress. Each day has one stable link and a public source. Follow the [editorial and build checks](website/README.md#daily-updates) before publishing.
+Review the [homepage](website/home.blasto) against the language, Spec, AI and Blasto Vibe plans daily. Keep released features, limited previews and longer-term goals distinct. Use the [updates page](https://blasto.dev/updates/) and [RSS feed](https://blasto.dev/updates/feed.xml) to show the evidence behind that progress. Each day has one stable link and a public source. Follow the [editorial and build checks](website/README.md#daily-updates) before publishing.
+
+### Write the website in Blasto
+
+**Goal.** Write all website logic in `.blasto` files. Every HTML page now has a Blasto source in the site build, including the [guide](website/docs.blasto), [contact page](website/contact.blasto) and [404](website/missing.blasto). The [greeting calculation](website/greeting.blasto) also uses Blasto. In the source build, the [compiled blog program](website/blog.blasto) renders the [blog index](https://blasto.dev/blog/) and [first article](https://blasto.dev/blog/the-last-table/) from a [reviewed JSON snapshot](website/blog/the-last-table.json) exported from a local Cloudflare D1 database. Serve static pages. Keep database access out of page requests. Review the public text and links before replacing the snapshot.
+
+**Move one job at a time.** Today [browser JavaScript](website/public/app.js) runs controls and starts prebuilt demos. The [Worker](website/edge.mjs) checks requests and supplies the clock. [Node.js](website/build-docs.mjs) drives builds and prepares files. Move decisions into Blasto as the language can express them. Keep the browser, file and platform operations in small adapters. Compare native and WASI output, check escaping, and try each interaction on a phone and desktop before replacing its old implementation.
 
 ## Three independent projects
 
@@ -76,11 +82,11 @@ The [design notebook](BRAINSTORM.md) collects language proposals, the [Restless 
 
 ## Blasto Vibe
 
-**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private control plane for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Vibe dashboard, installer and images are planned.
+**Long-term proposal.** [Blasto Vibe](GOALS.md#blasto-vibe) would give people a private control plane for building and managing AI-assisted projects. Bring Blasto AI, Blasto Spec and the language together in one browser dashboard. Show each app’s live version, pending changes, checks and recent releases. Keep each tool usable independently. The Blasto Vibe dashboard, installer and images are planned.
 
-**One project, two ways to work.** A teacher using the [five-seat class app](examples/check-in/) could ask, “Let people join a waiting list.” The assistant should ask what happens when a seat opens. Save the teacher’s answer as a checked example only after approval. Show a private preview and a plain-language summary of what changed and what still needs a decision.
+**One project, two ways to work.** In [a year at Alder & Ember](docs/showcases/steakhouse.md), a fictional Wagyu steakhouse adds iOS and Android apps alongside its website. The chef asks for reservations. Does tapping **Reserve** request a table or confirm one? The chef wants a confirmation. Save that decision as a test after review. A developer could open the same change in an editor and review the tests. Both views should show the same revision and which rules passed, failed or went unchecked.
 
-A developer could open that same change in a code editor, inspect the project map, edit the branch, run the tests and review a pull request. Both views should show the same revision and which rules passed, failed or went unchecked. Keep the live class running throughout.
+**Test the last table.** The [current exercise](website/spec/README.md#count-confirmations-for-the-last-table) checks a count on native and WASI. Next, test all three clients against one authoritative booking system. Send two simultaneous requests for the same table and time. Require one saved reservation. Drop the successful reply and retry with the same request ID. Require the original confirmation number and no second booking. Replay these checks after a handoff without exposing guest data.
 
 ### Opinionated defaults and your own tools
 
@@ -88,7 +94,27 @@ A developer could open that same change in a code editor, inspect the project ma
 
 **Bringing an existing app.** Let teams keep their language, repository, editor, coding assistant, test runner and deployment pipeline. Connect tools one at a time through documented interfaces for source revisions, check reports and release status. A team could start by checking one rule with Spec while its existing pipeline still builds and deploys the app.
 
-**Prove the tools work together.** Check the same class rule in Blasto and Python. Compare measurements for the exact inputs and revision. Repeat after editing outside Vibe. Reject stale reports and show missing checks as unchecked. A connected tool cannot grant itself access, change the approved rule or turn a passing test into deployment permission.
+**Prove the tools work together.** Check the same class rule in Blasto and Python. Compare measurements for the exact inputs and revision. Repeat after editing outside Blasto Vibe. Reject stale reports and show missing checks as unchecked. A connected tool cannot grant itself access, change the approved rule or turn a passing test into deployment permission.
+
+### What each app needs
+
+**Planned.** Pick the app, environment and task once. Build a fresh view from its saved setup each time you develop, build or deploy. A person can inspect the whole app. An assistant should get only the details needed for the current task. [Try two sample apps offline](ai/README.md#review-an-apps-services).
+
+| Task for Alder & Ember | What the offline sample shows | What Blasto Vibe should do next |
+| --- | --- | --- |
+| Develop | Cloudflare menu preview with the group label **Menu preview**. | Show the proposed menu on web and mobile. Keep the live site separate. |
+| Build | Codemagic is suggested for the mobile apps. No connection or secret reference yet. | Ask whether the restaurant already has an account. |
+| Deploy | Cloudflare restaurant site with the app label **Dining site**. | Show the intended site and revision for review. |
+
+Switch to the shop and the build question should disappear. The shop sample already lists Codemagic. Its AWS catalog uses the account label **Catalog archive**. The restaurant should inherit none of the shop’s connections or labels.
+
+**Keep an inventory per app.** List connections by service, account and environment. Show which are suggested, connected, expired or disconnected. List dependencies such as packages, build tools and cloud resources with their purpose, version where relevant and the tasks that need them. List secret names, where each is stored, who uses it and whether it’s available. Show what would break before removing a connection or rotating a secret. Recheck the inventory against the project and provider before a job. Stop and ask if a required link is missing, stale or ambiguous.
+
+**Offer to set up a service.** Explain why the service fits, what it costs and what access it needs. Offer to reuse an existing connection or pick another service. If the owner chooses to sign up, an agent should start the provider’s supported setup flow with approval. Hand sign-in, identity checks, terms, billing and permission grants to the owner. Where assisted signup isn’t supported, open the official setup page and wait. Resume from the same step after a cancellation or retry. Check for an existing account again before creating anything. Confirm the intended account with a read-only check before marking it connected.
+
+**Keep three secret stores under the owner’s control.** Give each app, app group and account a separate space in an owner-managed vault. Default to the app. Sharing a group or account entry requires an explicit link to that app, environment and task. Never search wider scopes by name. The same label in two places must never select a different key. Prefer short-lived access. Only the approved job should receive what it needs, when it needs it. Keep values out of chat, model prompts, repositories, build output, logs and previews.
+
+**Verify isolation.** Switch apps, environments and models mid-task. Rebuild the context and drop any previous access. Test a missing connection, cancelled signup, expired access, a rotated key and removal from a group. A revoked link must block new use. Check that retrying never creates a duplicate account or starts a paid job. Record who approved each change without recording secret values. The offline example uses fixed labels and saved suggestions. Connecting real services, storing secrets and running jobs remain future work.
 
 ### Bring your own AI
 

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.confirmations.v1",
+  "revision": 1,
+  "purpose": "Count confirmations for the last table at one dinner time.",
+  "inputs": {
+    "requests": { "min": 0, "max": 2, "unit": "requests" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "confirmations" },
+  "examples": [
+    { "id": "none", "rule": "No requests means no confirmations.", "inputs": { "requests": 0 }, "expected": 0 },
+    { "id": "one", "rule": "One request gets one confirmation.", "inputs": { "requests": 1 }, "expected": 1 },
+    { "id": "two", "rule": "Two requests for the last table get one confirmation in total.", "inputs": { "requests": 2 }, "expected": 1 }
+  ]
+}

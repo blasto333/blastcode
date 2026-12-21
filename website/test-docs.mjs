@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { prepareUpdates } from "./updates.mjs";
 import "./test-updates.mjs";
+import "./test-steakhouse.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -256,7 +257,7 @@ try {
   // Keep the same links, order and GitHub button on every page with a main menu.
   const header = html => html.match(/<header class="wrap">[\s\S]*?<\/header>/)[0]
     .replaceAll('href="#', 'href="/#').replace(' aria-current="page"', "");
-  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html", "updates/index.html"]) {
+  for (const page of ["cloudflare/index.html", "docs/index.html", "contact/index.html", "updates/index.html", "blog/index.html", "blog/the-last-table/index.html"]) {
     assert.equal(header(asset(page)), header(rendered), "Main navigation differs on " + page);
   }
   assert.ok(projects.includes("Blasto Vibe") && projects.includes("Planned"));
@@ -265,8 +266,65 @@ try {
   for (const phrase of ["your own account", "Deploy to Cloudflare", "Docker"]) {
     assert.ok(vibe.includes(phrase) && read("GOALS.md").includes(phrase), phrase);
   }
+  // The selector uses the same invented restaurant tasks as the offline rehearsal.
+  const tasks = [...vibe.matchAll(/<div class="vibe-task"><strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g)];
+  const { rehearse } = await import("../ai/vibe.mjs");
+  const { dependencies } = rehearse("steakhouse").view;
+  assert.deepEqual(tasks.map(row => row.slice(1)), dependencies.map(row =>
+    [row.task, row.service + " · " + (row.status === "connected" ? "Connected" : "Suggested")]));
+  for (const { secretReferences } of dependencies) {
+    for (const { label } of secretReferences) assert.ok(vibe.includes(label));
+  }
+  assert.ok(vibe.includes("ai#review-an-apps-services"));
+  assert.deepEqual([...vibe.matchAll(/name="vibe-task" id="vibe-([a-z]+)"( checked)?>/g)]
+    .map(row => [row[1], Boolean(row[2])]), [["develop", false], ["build", true], ["deploy", false]]);
   assert.ok(header(rendered).includes('href="/updates/"') && header(rendered).includes('href="/#projects"'));
   assert.ok(rendered.includes('href="#repair"'));
+  for (const [source, page] of [["contact", "contact/index.html"], ["missing", "404.html"]]) {
+    blasto("build", join(root, "website", source + ".blasto"), "--target", "wasm32-wasip1", "-o", source + ".wasm");
+    const wasm = execFileSync(process.execPath, ["--no-warnings", join(root, "tests/wasi.mjs"), source + ".wasm"], options);
+    assert.equal(wasm, asset(page), "Native and WASI output for " + page);
+  }
+  const readerFile = join(root, "website/docs.blasto");
+  blasto("build", readerFile, "--target", "wasm32-wasip1", "-o", "docs.wasm");
+  const renderReference = input => execFileSync(process.execPath,
+    ["--no-warnings", join(root, "tests/wasi.mjs"), "docs.wasm"],
+    { ...options, input, maxBuffer: 4 * 1024 * 1024 });
+  const referenceHTML = asset("docs/index.html");
+  assert.equal(renderReference(full), referenceHTML);
+  assert.ok(referenceHTML.includes('id="check-a-spec-offline"'));
+  const markup = renderReference("# Contents\n## e & <b>\n## e & <b>\n[no](javascript:x) [ok](https://example.com/?a=1&b=2)\n");
+  for (const id of ["contents-2", "e-b", "e-b-2"]) assert.ok(markup.includes('id="' + id + '"'), id);
+  assert.ok(markup.includes("&lt;b&gt;") && !markup.includes('href="javascript:'));
+  assert.ok(markup.includes('href="https://example.com/?a=1&amp;b=2"'));
+  const article = asset("blog/the-last-table/index.html");
+  const archive = asset("blog/index.html");
+  const blog = join(root, "website/blog.blasto");
+  const storyRows = JSON.parse(read("website/blog/the-last-table.json"));
+  for (const page of [article, archive]) {
+    assert.ok(page.includes(storyRows[0].title) && page.includes('href="/vibe/blog.css"'));
+    assert.ok(page.includes('src="/vibe/dinner.jpg"') && !page.includes("<script"));
+    assert.equal(page.match(/<h1[ >]/g).length, 1);
+  }
+  for (const page of [archive, rendered]) assert.ok(page.includes('href="/blog/the-last-table/"'));
+  assert.equal(article.match(/class="moment"/g).length, 8);
+  assert.equal(article.match(/A5 Wagyu striploin/g).length, 2);
+  assert.equal(article.match(/<strong>1<\/strong> confirmation\./g).length, 2);
+  assert.ok(article.includes("Blasto Spec") && article.includes("Blasto AI") && article.includes("Blasto Vibe"));
+  assert.equal(JSON.parse(blasto("test", blog, "--json")).ok, true);
+  blasto("build", blog, "--target", "wasm32-wasip1", "-o", "blog.wasm");
+  const renderBlog = (format, data) => execFileSync(process.execPath,
+    ["--no-warnings", join(root, "tests/wasi.mjs"), "blog.wasm", format],
+    { ...options, stdio: "pipe", input: JSON.stringify(data) });
+  assert.equal(renderBlog("article", storyRows), article);
+  assert.equal(renderBlog("index", storyRows), archive);
+  const blogSample = storyRows.map(row => ({ ...row, title: '"><script>bad()</script>', tech: '<b>food</b>' }));
+  const escapedBlog = renderBlog("article", blogSample);
+  assert.ok(!escapedBlog.includes("<script>") && !escapedBlog.includes("<b>food") && escapedBlog.includes("&lt;script&gt;"));
+  for (const input of [[], storyRows.slice(1), storyRows.map(row => ({ ...row, title: " " })), [{ ...storyRows[0], tech: 2 }, ...storyRows.slice(1)]]) {
+    assert.throws(() => renderBlog("article", input));
+  }
+  assert.throws(() => renderBlog("other", storyRows));
   const daily = join(root, "website/updates.blasto");
   const entries = prepareUpdates(read("website/updates.json"));
   const journal = asset("updates/index.html");

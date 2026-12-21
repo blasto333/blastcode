@@ -7,12 +7,15 @@
   <a href="https://blasto.dev/llms.txt">For coding agents</a> ·
   <a href="GOALS.md">Our vision</a> ·
   <a href="website/public/blasto-vision.pdf">One-page PDF</a> ·
+  <a href="https://blasto.dev/blog/">Blog</a> ·
   <a href="https://blasto.dev/updates/">Daily updates</a>
 </p>
 
 ## Your app should outlast the chat
 
 **Blasto is an open-source programming language for building fast apps. We want the decisions you make with AI to stay with your project, even when you change models or rewrite the code.**
+
+**[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/)** Follow a year at Alder & Ember, a fictional high-end Wagyu steakhouse. How could the website and both mobile apps agree on who gets the last table? [Try the Blasto Vibe walkthrough](docs/showcases/steakhouse.md) to test the count offline.
 
 **It started over dinner.** Out of the blue, my friend Charlie suggested I build my own programming language. So I did. I called it Blasto.
 
@@ -22,7 +25,7 @@ Later, conversations with [Serhii Antifieiev](https://github.com/serhii-antifiei
 
 We want to turn those decisions into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
 
-[Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private dashboard that brings all three tools together. The plan is to run it in your own Cloudflare account or with Docker on your server. Bring your own AI, keep your editor and preview changes before deciding what goes live.
+[Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private, self-hosted dashboard that brings all three tools together. You’d run it in your own Cloudflare account or with Docker on your server. Bring your own AI and keep your editor. Choose an app and a task to see which services it needs, what’s connected and what still needs your approval. [Compare two sample apps offline](ai/README.md#review-an-apps-services).
 
 <p align="center">
   <a href="website/public/blasto.mp4">

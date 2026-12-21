@@ -8,7 +8,7 @@ On base `14cafbc`, the homepage and 64 guide programs matched on native Linux an
 
 ## Share a one-page vision outside the workspace
 
-The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The waiting list illustrates the goal. The last paragraph distinguishes the working experiment from a full rebuild. Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
+The homepage, goals and README link to the same [one-page PDF](website/public/blasto-vision.pdf). The waiting list illustrates the goal. The last paragraph distinguishes the working experiment from a full rebuild. Blasto Vibe is planned for the owner’s Cloudflare account or Docker server. The PDF has selectable text and HTTPS links. Checked the rendered page and confirmed it has no JavaScript or file attachments.
 
 The site build checks the links and PDF file markers. The [public comparison](website/check-updates-live.mjs) checks the PDF content type and exact bytes in addition to the daily pages and RSS.
 
@@ -30,9 +30,27 @@ On base `2b600cd` the offline assistant checks, cross-project tests, 41 native-b
 
 ## Blasto Vibe roadmap
 
-[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Vibe from deploying an app. The owner chose self-hosting only. Prioritize a Deploy to Cloudflare button for the owner’s account and a Docker Compose setup on their own server. Blasto provides software and updates. Each owner operates their own workspace. Owners choose a model and permissions per project. The first proposed trial uses two local projects and saved replies to check that decisions follow a project and access stays separate.
+[Blasto Vibe](PLAN.md#blasto-vibe) would bring the [three tools](GOALS.md#blasto-vibe) together for people who prefer conversation, code or both. The plan separates installing Blasto Vibe from deploying an app. The owner chose self-hosting only. Prioritize a Deploy to Cloudflare button for the owner’s account and a Docker Compose setup on their own server. Blasto would provide software and updates. Each owner would operate their own workspace, choosing a model and permissions per project.
 
-The default workflow pairs Blasto AI with Spec and the compiler. An existing team could keep its own tools and start with one rule. Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. The Vibe installer, provider connections, isolation and recovery tests remain future work.
+The default workflow pairs Blasto AI with Spec and the compiler. An existing team could keep its own tools and start with one rule. Checked the existing class example with two arrivals and three seats left. The offline assistant and cross-project checks passed, including the wrong count and its correction. The local site verified the greeting, three browser demos and 64 guide programs on native and WASI. Its Roadmap and Vision links already point to the updated files. These checks exercise existing tools. The Blasto Vibe installer, provider connections, isolation and recovery tests remain future work.
+
+### Remember the right services for each task
+
+On base `91a404d`, the [offline Blasto Vibe exercise](ai/README.md#review-an-apps-services) suggests Codemagic for Alder & Ember’s mobile builds. The shop already lists it. Only the service status varies in the two build prompts (184 and 182 UTF-8 bytes). The exercise uses invented labels and handwritten replies. It never sends a prompt, creates an account or stores a key. Missing or conflicting references stop the review.
+
+In six synthetic cases, the assistant asked the wanted question twice and correctly stayed quiet twice. It missed one question and chose the wrong topic once. This measures the local review of saved replies. It tells us nothing about which provider a model would choose. The [roadmap](PLAN.md#what-each-app-needs) covers guided signup and secret storage. Both remain planned.
+
+### A year at Alder & Ember
+
+[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) separates the working examples from the proposed website, iOS and Android booking system.
+
+The [compiled Blasto program](website/blog.blasto) renders the [blog index](https://blasto.dev/blog/) and article from a [reviewed JSON snapshot](website/blog/the-last-table.json) pulled from a local Cloudflare D1 database. Visitors read static HTML without a database call. No production or remote D1 database changed.
+
+The [dining demo](website/dining.blasto) reuses one menu for two screen sizes. Check that **Tomorrow** replaces charred asparagus with wild mushrooms in both previews. The [separate test](website/test-steakhouse.mjs) runs the article’s [count](website/steakhouse.blasto) on native and WASI. The [three examples](website/spec/steakhouse.json) require both targets to show no confirmations for zero requests and one confirmation for either one or two requests. Concurrent bookings, retries and recovery still need a real booking system.
+
+The [reference](website/docs.blasto), [contact page](website/contact.blasto) and [missing page](website/missing.blasto) now come from Blasto too. The reference works with scripts disabled. On Linux, native and WASI output matched for the full guide and both blog pages. Chromium loaded the guide at six widths with and without JavaScript. I checked code and Markdown copying with scripts on. At 21 widths from 320 to 1,600 pixels, changing nights updated both menus and selecting two requests showed one confirmation. Neither control sent a request.
+
+[All website logic in Blasto](PLAN.md#write-the-website-in-blasto) remains a goal. JavaScript still runs browser controls, the demo host and the Worker request checks. Node.js coordinates builds and tests.
 
 ## One place to change the four goals
 

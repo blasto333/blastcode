@@ -70,6 +70,24 @@ p{margin:0;color:var(--muted);letter-spacing:-.016em}
 #vibe p{color:#ddded6;font-size:clamp(16px,1.35vw,18px);text-wrap:pretty}
 #vibe p+p{margin-top:16px}
 #vibe p.vibe-hosts{margin-top:18px;max-width:33ch;color:#bdbeb6;font-size:15px}
+.vibe-story{display:block;max-width:460px;margin-top:28px}
+.vibe-story img{display:block;width:100%;height:clamp(146px,15vw,210px);object-fit:cover;object-position:center 73%;border-radius:9px}
+.vibe-story span{display:block;margin:15px 0 6px;color:#ff976a;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.vibe-story strong{display:block;font:400 clamp(25px,2.4vw,34px)/1.12 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+.vibe-story:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+#vibe .vibe-sample{min-width:0;margin:20px 0;padding:12px 16px 16px;border:1px solid #565950;border-radius:12px}
+.vibe-sample legend{color:#bdbeb6;padding:0 5px;font:600 13px var(--mono)}
+.vibe-sample input{position:absolute;opacity:0;width:1px;height:1px}
+.vibe-sample label{display:inline-block;padding:10px 14px;border-radius:7px;color:#e4e5dc;font-size:15px;font-weight:600;cursor:pointer}
+.vibe-sample label:hover{background:#34372f}
+.vibe-sample input:focus-visible+label{outline:3px solid #ff976a;outline-offset:2px}
+.vibe-sample input:checked+label{text-decoration:underline;text-underline-offset:4px;background:#ff976a;color:var(--ink)}
+.vibe-tasks{margin-top:12px;padding-top:14px;border-top:1px solid #41443c}
+.vibe-task{display:none}
+#vibe-develop:checked~.vibe-tasks>div:first-child,#vibe-build:checked~.vibe-tasks>div:nth-child(2),#vibe-deploy:checked~.vibe-tasks>div:last-child{display:block}
+.vibe-task span{display:block;font-size:14px;color:#ffb797;margin:2px 0 6px}
+#vibe .vibe-task p{font-size:15px}
+@media(max-width:460px){#vibe .vibe-sample{padding:10px}.vibe-sample label{padding:10px 6px;font-size:13px}}
 #projects-title{text-wrap:balance}
 #vibe strong{color:#fff}
 #vibe .vision-links{gap:8px 24px;margin-top:24px}
@@ -212,7 +230,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer{gap:15px}
  footer a{font-size:12px}
 }
-@media(max-width:560px){
+@media(max-width:620px){
  nav a[href="/#install"]{display:none}
 }
 @media(max-width:470px){
@@ -228,7 +246,7 @@ footer .wordmark{font-size:25px;margin-right:auto}
  footer .wordmark{font-size:21px}
  footer{gap:12px}
 }
-@media(max-width:405px){
+@media(max-width:470px){
  .git{font-size:0;gap:0;padding:10px 2px}
  .git svg{display:block;width:21px;height:21px}
  header nav{gap:11px}
@@ -268,4 +286,11 @@ footer .wordmark{font-size:25px;margin-right:auto}
  .cart-header>span{font-size:12px;gap:6px}
  .cart-total{gap:6px}
  .cart-total span{font-size:12px}
+}
+
+@media(max-width:390px){
+ header.wrap{height:auto;flex-wrap:wrap;row-gap:6px;padding:10px 0}
+ header nav{order:3;width:100%;justify-content:space-between}
+ header nav a{padding:6px 0;font-size:14px}
+ header .git{font-size:13px;gap:6px}
 }

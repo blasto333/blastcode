@@ -10,6 +10,8 @@ Start with the [draft spec for blasto.dev](spec/). The homepage links to it at `
 
 Introduce [the three projects](../GOALS.md#how-the-three-projects-fit-together) in the same order as the film. Blasto AI asks what you mean. Blasto Spec turns answers into tests. Blasto is the language for building the app. Keep both prototypes labeled. A spec can start with one rule. Checking a whole app is a goal.
 
+At [Blasto Vibe](https://blasto.dev/#vibe), try **Develop**, **Build** and **Deploy** with the mouse and arrow keys. Compare each with the [local steakhouse example](../ai/README.md#review-an-apps-services). The selector changes only the illustration. Keep it usable without JavaScript. Show only invented labels. Never use real account data. Codemagic is a suggestion and the Cloudflare connections are examples.
+
 Under `#projects`, expand **Try a class check-in example**. Try **Check in two** to see **3 seats left**. The empty class and two arrivals match the teacher’s examples. **Check in three more** shows **Class full**. Open **Review question**. The counter starts blank. Pick a number to preview a rule while the app’s current message stays visible. **Decide later** clears the choice and closes the question. **Start over** resets the illustration. Try Tab, Enter and the arrow keys on a phone-sized and a desktop screen.
 
 Keep the illustration separate from the [assistant’s prompt preview](../ai/README.md). Run `node ai/propose.mjs ai/room-context.json` from the repository root. Look for the fixed class description and seat limits. The screen labels, teacher’s examples and saved question belong outside that prompt.
@@ -18,7 +20,7 @@ Try the [local comparison](../ai/README.md#explain-what-the-app-did) to see a bu
 
 [The homepage](home.blasto) draws three snapshots at build time. [The walkthrough script](public/walkthrough.js) switches between them. The buttons make no requests or saved changes. This page illustrates the [check-in app](https://github.com/blasto333/blasto/blob/ffa5199c4c76632b7705b37f3f6b31f50f58985c/examples/check-in/README.md) and [offline assistant](../ai/README.md). It runs neither tool. The docs test compares the question with the one selected by the offline assistant and checks all six count labels against the draft command.
 
-Use the current source compiler to edit [home.blasto](home.blasto). The homepage, updates and Cloudflare guide import [their navigation](navigation.blasto). The 0.5.0 download predates imports. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
+Use the current source compiler to edit [home.blasto](home.blasto). The homepage, blog, updates, documentation, contact page and Cloudflare guide import [their navigation](navigation.blasto). The 0.5.0 download predates imports. Each section has a function. The top of `main` keeps the release numbers separate so one registry can update before another.
 
 Start with `package_title`. Its `html.template` fills in `{{ name }}` and `{{ version }}` for each package manager. Pass plain text. The template escapes it once, so the test name `A&B` becomes `A&amp;B` in the HTML and reads as **A&B** in a browser. See `provider` for a template that spans several lines.
 
@@ -28,7 +30,26 @@ Use placeholders only between tags. Keep each template's tags balanced. For the 
 
 Build the development CLI first. Run `target/release/blasto website/home.blasto` to see the HTML or `target/release/blasto test website/home.blasto` to check how it handles special characters. The [build below](#build-the-demos-and-documentation) writes the page to `public/index.html`. Leave this generated file out of Git. CI compares the native page with a separate WebAssembly build.
 
-The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The documentation reader and contact page remain separate static pages.
+The compiler runs only during the build. Cloudflare serves the resulting static page. CSS handles presentation and JavaScript handles playback, copy buttons and prebuilt demos. The [documentation page](docs.blasto), [contact page](contact.blasto) and [404 page](missing.blasto) also compile to static HTML. Edit their Blasto sources. The [migration plan](../PLAN.md#write-the-website-in-blasto) lists the remaining JavaScript and platform work.
+
+## Build the blog from local D1
+
+Read [One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) or try the [GitHub walkthrough](../docs/showcases/steakhouse.md). Blasto builds both the index and story. Choose **Two** to see one confirmation. Change **Tonight** to **Tomorrow** to swap the side dish on both screens. The dining room is an illustration. These examples work without JavaScript or a network request after loading.
+
+The first post is an immutable document in a local Cloudflare D1 database. Its [reviewed export](blog/the-last-table.json) travels with the source so CI can build the same pages without database access. Use the source preview of `blasto d1` on Linux or macOS with Wrangler 4 on PATH. The 0.5.0 download predates that command. The site build needs Node and the Rust build described below. Run from the repository root in Bash.
+
+```bash
+set -eo pipefail
+cli=target/release/blasto
+"$cli" d1 migrate blasto-blog --local
+"$cli" d1 push blasto-blog the-last-table-v1 --local < website/blog/the-last-table.json
+"$cli" d1 pull blasto-blog the-last-table-v1 --local | node website/build-docs.mjs --blog-stdin
+node website/test-docs.mjs
+```
+
+The commands create the document table, save the reviewed story if missing and feed the stored text to [blog.blasto](blog.blasto). The database stays under the ignored `.wrangler/state` directory. The build stops on a missing or different export. Running the ordinary build without `--blog-stdin` uses the reviewed export directly. Neither mode creates a production database, contacts a service or deploys anything.
+
+To revise this story, save a new document under a fresh key such as `the-last-table-v2`. Pull it to a new file and review the diff before replacing the snapshot and updating the key here. Never commit unpublished content, private data or database files. The first row is the cover. Its four fields hold the series, title, summary and restaurant name. The eight following rows hold the time, headline, story and technical note. Use plain text only. The [Blasto renderer](blog.blasto) escapes the fields and keeps links and demo placements in trusted code. Site tests compare native and WASI output and reject malformed stories.
 
 The [one-page vision](public/blasto-vision.pdf) is a standalone, public PDF. Keep the address `https://blasto.dev/blasto-vision.pdf` stable for people sharing it outside GitHub. Compare the handout with the homepage at each vision review. Replace it when its facts change. Check the rendered page, selectable text and links before publishing. It must work without a login.
 
@@ -96,6 +117,8 @@ The current development guides show [several values on one line](https://blasto.
 The development command `blasto doc --agent` supplies [the short guide](https://blasto.dev/llms-short.txt). Use `doc --agent=text` for [text examples](https://blasto.dev/llms-text.txt) and `doc --agent=read` for [reading examples](https://blasto.dev/llms-read.txt). Tests compare the public copies with the compiler’s text and JSON and run the examples on native and WASI. Update [the source guides](../src/agent/) with the compiler and pin the guide version in each experiment. Verify that the [offline reading prompt](../docs/language/cli.md#ask-what-a-program-prints) supplies the same reading guide as the website. The CLI adds the user’s local program and arguments only on request.
 
 The experimental [four examples](https://blasto.dev/llms-examples.txt) are a separate download for a [small-model comparison](../benchmarks/open-model/CARDS.md). The site gets the guide from `doc --agent=examples`, compares it to `src/agent/cards.txt` and tests all four examples on native and WASI. Keep the CLI guide and recorded prompts stable while we compare options.
+
+[docs.blasto](docs.blasto) renders the full reference and the table of contents during the build. [reference.blasto](reference.blasto) and [reference-inline.blasto](reference-inline.blasto) read the project’s Markdown subset, escape HTML and allow only absolute HTTPS links. Keep each subsection within 1,024 lines and the combined rendered text within 1 MiB. Check the page with scripts disabled. Copying, highlighting the current section and closing the mobile contents panel use browser APIs. Only **Copy Markdown** requests the raw guide.
 
 The [Markdown chapters](../docs/language/) are the source for [/docs/](https://blasto.dev/docs/), the separate chapter downloads and the combined `/docs/language.md` and `/llms-full.txt`. [build-docs.mjs](build-docs.mjs) also creates a short `/llms.txt` index and runs `blasto doc` on [tickets.blasto](../examples/tickets.blasto) to publish its Markdown and JSON. The [web example](../examples/web.blasto) supplies route metadata for `/docs/routes.json`. The [SDK chapter](../docs/language/sdk.md) describes the optional offline toolchain. The [agent examples](../docs/language/agent-card.md) are embedded in `/llms.txt`. The syntax guide supplies `/docs/blasto.ebnf`. [Compatibility tests](../verification/syntax/v2.json) supply `/docs/syntax-v2.json`. The CLI supplies `/docs/builtins.json`. Generated files are ignored by Git.
 

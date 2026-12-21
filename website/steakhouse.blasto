@@ -1,0 +1,5 @@
+/// Count confirmations when one table is left for the same time.
+export function confirmations(requests: u32): u32 {
+    if (requests === 0) { return 0; }
+    return 1;
+}

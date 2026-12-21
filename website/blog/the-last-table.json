@@ -1,0 +1,56 @@
+[
+  {
+    "when": "Blasto Vibe",
+    "title": "One Table Left. Two Guests Tap Reserve.",
+    "story": "A year inside a fictional Wagyu steakhouse, from a chef’s first request to the Friday night that puts three apps to the test.",
+    "tech": "Alder & Ember"
+  },
+  {
+    "when": "Day one",
+    "title": "“I want guests to see what’s on the grill tonight.”",
+    "story": "The chef slides a handwritten menu across the counter. She wants a website and apps for iPhone and Android. The A5 Wagyu arrives in small batches. When the last portion sells, she wants to change the menu once, from the kitchen.",
+    "tech": "We’d open a project in Blasto Vibe, running in the restaurant’s Cloudflare account. The chef brings her own AI. Her developer keeps GitHub and their usual editor. A Docker Compose setup on their own server would be another option."
+  },
+  {
+    "when": "Day two",
+    "title": "One question before the first screen.",
+    "story": "Blasto AI would ask, “When a guest taps Reserve, are they asking for a table or getting one?” The chef wants a promise. If two parties ask for the last table at 7:30, only one gets a yes. Blasto Spec can record that decision in three examples the team can run today.",
+    "tech": "The chef already uses a booking service. First we’d check whether it allows these apps to confirm bookings. If it does, we’d let that service make the call. We wouldn’t keep a second, competing count of tables."
+  },
+  {
+    "when": "Week one",
+    "title": "The mushrooms arrive early.",
+    "story": "The chef swaps tomorrow’s side dish. Her Saturday guests should see wild mushrooms on both screens, even if they still have Friday’s menu open. Try switching days below. Notice what changes and what stays put.",
+    "tech": "The preview below uses one Blasto menu for both screens. In a real kitchen we’d store the menu in Cloudflare D1, keep photos in R2 and let a Worker serve the same dated menu to the website and mobile apps. The restaurant’s time zone would decide when dinner changes."
+  },
+  {
+    "when": "Week three",
+    "title": "Who gets the keys?",
+    "story": "The site is ready for a preview. The phone apps need a build. Blasto Vibe would show what each app uses, what’s connected and what’s missing. If it suggests Codemagic, the assistant would check for an existing account first. It could help sign up only after the owner agrees to the service, terms and cost.",
+    "tech": "The team could share a preview key across the restaurant’s apps, keep a production key for the website alone and grant access to a shared account key by name. The AI sees names and status. Only the approved job gets the value. A mobile build has no reason to hold the restaurant’s database key."
+  },
+  {
+    "when": "Opening week",
+    "title": "The first guests are the staff.",
+    "story": "A server spots a problem on a test phone. After switching nights, the menu says Saturday but the booking still says Friday. She points it out before the first guest ever opens the app. The team adds a check that the two dates match, then tries the fix on a copy.",
+    "tech": "We’d use a GitHub pull request and GitHub Actions for the checks. Codemagic could build the Flutter apps for TestFlight and Google Play internal testing. A Cloudflare Workers preview would give staff a web link. The owner chooses when to go live."
+  },
+  {
+    "when": "Friday · 7:30 pm",
+    "title": "Two taps. One promise.",
+    "story": "A guest on the website and a guest on an iPhone reach for the last table. The phone wins, then loses its signal before the confirmation arrives. The guest taps again. The phone should show the same reservation. The website should offer another time.",
+    "tech": "If the restaurant runs its own booking system, an AWS RDS for PostgreSQL transaction could claim the table only while it’s open and save a unique request ID with the result. A retry looks up that ID. We’d test two requests at the same instant and a lost reply separately. A counter alone can’t prove either works."
+  },
+  {
+    "when": "Month six",
+    "title": "The kitchen spots a pattern.",
+    "story": "Friday’s guests keep asking whether their bookings went through. The team sees a spike in slow replies. Blasto AI would turn that pattern into a test, try a change on a copy and open a draft pull request showing what passed and what still needs a person.",
+    "tech": "OpenTelemetry could send timings and error counts to New Relic or Datadog. The assistant would get a small summary without guest names, phone numbers or payment details. A person reviews the change before it reaches guests."
+  },
+  {
+    "when": "One year later",
+    "title": "A new chef. A new app. The same promise.",
+    "story": "The restaurant opens a private dining room. A new developer takes over. Instead of piecing together a year of chats, they can start with the chef’s decision and rerun the original examples. The first question changes. Can a party book both rooms for one evening?",
+    "tech": "Our goal is to rebuild a feature from Blasto Spec, then check the new program independently against the same examples. The team can start with one rule and add more as the restaurant grows. A passing result covers only the cases the team wrote down."
+  }
+]
