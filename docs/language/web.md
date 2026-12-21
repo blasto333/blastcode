@@ -119,6 +119,21 @@ target/release/blasto build greeting.blasto --emit=server --release -o target/gr
 ./target/greeting --port 3000
 ```
 
+### Run requests in parallel
+
+**Source preview after 0.5.0.** By default, one thread runs an event loop. While one visitor is still sending a request, the server can answer another. Once a calculation starts, that thread must finish it before starting the next one.
+
+To let two visitors’ calculations run at the same time, build the CLI from this checkout and start the server with two workers.
+
+```sh
+cargo build --release --locked
+target/release/blasto serve examples/web.blasto --port 3000 --threads 2
+```
+
+Open `http://127.0.0.1:3000/` for the same greeting. Use a whole number from 1 to 64. Omit `--threads` or pass `--threads 1` for the single event loop. With 2 or more, a separate listener sends connections to that many worker threads. Each handler still runs synchronously on one worker.
+
+For a standalone server built with the source preview, pass the option when starting the program, as in `./target/greeting --port 3000 --threads 2`. Live hotfix trials require one server thread.
+
 ## Use Apache or Nginx
 
 **Ticket desk example.** Five tickets cost $20. Apache or Nginx serves the [browser files](https://github.com/blasto333/blasto/tree/main/examples/browser/public) and forwards requests for `/quote` to a standalone Blasto server on the same computer.
@@ -237,4 +252,4 @@ upper = parameter "<=" decimal
 
 `serve` and `build --emit=server` default to `src/main.blasto`. They accept `--release` and reject `--target`. The server listens only on `127.0.0.1`. The default port is 3000. For automated checks, pass `--port 0` to `serve` or the saved executable and read the address from its startup line.
 
-Use trusted programs locally. The server handles up to 64 concurrent HTTP/1 connections, closing each after one response. The five-second timeout applies to network activity. A long calculation can delay all requests.
+Use trusted programs locally. All threads share a limit of 64 active HTTP/1 connections. Each connection has an 8 KiB read buffer limit and closes after one response. The five-second timeout applies to network activity. A calculation can keep a worker busy past that deadline. If all workers are busy, other requests wait.

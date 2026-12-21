@@ -8,13 +8,35 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Split one list across CPU workers
+
+The [native CLI preview](../language/syntax.md#process-list-items-in-parallel) adds `items.parallelMap(double, 2)`. It accepts a named helper or an arrow and a literal count of 2–8. Each call starts at most one worker per item, joins in input order, and checks the combined list. The caller and every worker share one million loop iterations. A run or individual test can start 1,024 workers in total. A nested call fails. The default `map` keeps its serial runtime. Use it for small tasks, HTTP, CGI and all builds with `--target`.
+
+An isolated Rust 1.88 check used a barrier to confirm 2–8 workers ran together. It exercised uneven chunks, launch limits and checked failures in debug and release. Next, compare `map` and `parallelMap` on the same real calculation. Measure thread startup before choosing a reusable pool. No speed claim or automatic parallelism.
+
+### Serving more than one request
+
+Built on `5ceb9b40`, the native [source preview](../language/web.md#run-requests-in-parallel) keeps one event loop unless you start `serve` or a saved server with `--threads 2` through `--threads 64`. One thread can handle other connections while a visitor is still sending a request. Several workers can also run separate handlers in parallel. The 64 connection slots, 8 KiB buffer limit and five-second I/O timeout stay in place. Both entry points reject extra workers for live trials.
+
+- Linux, Rust 1.88.0, locked Tokio 1.54.2 and Node 24.22.3. Formatting, release build, Clippy and `cargo test --release --locked --test cli -- native_server_thread_counts live_hotfix_requires server_build_rejects` passed. `node tests/serve.mjs target/release/blasto` checked thread counts, a paused client, 606 prices, loop limits, watch reports, CGI and OpenAPI. A disposable Rust handler using the HTTP template and a two-party barrier confirmed 20 pairs overlapped on distinct workers. No throughput claim.
+- **To Spec and AI.** No route or report change. Each handler still runs synchronously. A slow calculation can occupy a worker past the network deadline. Next, check how queued requests recover when all 64 slots are busy.
+
+### Reading the first price
+
+On `5ceb9b40`, [an indexed read](../../verification/syntax/v2.json) ending with `?.cents ?? 0` reported “expected an identifier” at the dot on line 4, column 10. The source preview points to `?.` at column 9. [Local help](../ERROR_HELP.md#missing-item) shows how to check `if (const price = prices[0])` and leave the empty list to `else`. This only changes the diagnostic immediately after an index. The [CLI checks](../../tests/cli.rs) cover Unicode columns, quoted text, comments, terminal and JSON hints and an unchanged file with `--suggest`.
+
+- Linux, Rust 1.88.0 and Node 24.22.3. `cargo build --release --locked`, `cargo fmt --check`, `cargo clippy --release --locked --all-targets -- -D warnings`, `cargo test --release --locked --test cli -- optional_index recovery_hints fixed_lists if_let_looks_up` (6) and `cargo test --release --locked --test find_last -- --include-ignored` (4) passed.
+- `python3 -I tests/syntax.py --blasto target/release/blasto` passed 29 programs on native and WASI and 57 rejections. The guarded read distinguished 200 cents, zero, an empty list and a row without `cents`. Both `?` and `??` still work. A separate release check of `prices[i].cents` on both targets returned zero for the only item and stopped with “list index out of bounds” for the next position.
+- The four app runners below passed. So did `node tests/functions.mjs target/release/blasto` and the same command for `decode.mjs`, `browser.mjs` and `repair.mjs`.
+- **To Spec and AI.** No peer changes needed beyond main at `5ceb9b40`. Keep the V3 missing marker and leave the choice of a fallback to the author. Next, check the error for `name.charAt(0)?.toUpperCase()` when showing a guest’s initial. A name can be empty.
+
 ### Reading a price after a search
 
 The [catalog](../../examples/catalog/) needs to distinguish a free item from one with no price. On `7be0dace`, a [two-line search](../../verification/syntax/v2.json) ending with `?.cents ?? 0` pointed at `findLast` on line 3, column 19 and suggested `??` again. The source preview now points at `?.` on line 4, column 9. [Local help](../ERROR_HELP.md#missing-match) shows how to read a field inside an `if` binding and decide what to do in `else`. This applies immediately after `find` or `findLast`. The accepted syntax and generated code stay the same.
 
 - [CLI tests](../../tests/find_last.rs) check both searches after an emoji, quoted text and a comment. The file stays unchanged with `--suggest`. Both corrected searches return `"0"` for the free item and `"No price"` for a miss. Existing JSON tests also reject a malformed row.
 - Linux, Rust 1.88.0 and Node 24.22.3. Formatting, Clippy, `cargo test --release --locked --test find_last -- --include-ignored` and the syntax runner passed with 28 programs on native and WASI and 56 rejections. The class, shop, catalog and market runners passed, including invalid catalog inputs and recovery across native, WASI, local Worker and browser. Function, decode, browser, offline repair, HTTP, CGI and OpenAPI checks passed. All 64 documented programs and JSON examples matched the rebuilt guide.
-- **To Spec and AI.** No peer changes needed beyond main at `7be0dace`. Keep the V3 missing marker and leave fallback choices to the owner. Next, check whether an indexed read like `prices[0]?.cents` needs similar help. A plain index can fail at runtime. A search without a guard or fallback fails at compile time.
+- **To Spec and AI.** No peer changes needed beyond main at `7be0dace`. Keep the V3 missing marker and leave fallback choices to the owner. A plain index can fail at runtime. A search without a guard or fallback fails at compile time.
 
 ### Built-in Spec checker
 

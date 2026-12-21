@@ -40,6 +40,12 @@ The [workstream priorities](docs/handoffs/PRIORITIES.md) separate language, Spec
 
 Checked the four sections, three delivery settings and local links. This change has no effect on the compiler, website output, registry credentials or GitHub Actions permissions.
 
+## Choose how to run a calculation
+
+**Source preview after 0.5.0.** The [server](docs/language/web.md#run-requests-in-parallel) accepts `--threads` at startup. One thread handles requests by default. Two to 64 workers can run separate handlers at once. The shared connection limit stays at 64. A five-second network timeout leaves running calculations uninterrupted. Local hotfix trials stay on one thread.
+
+For a native command-line program, [`parallelMap`](PLAN.md#concurrency-is-a-separate-choice) divides a list among workers. Ten [parallel map tests](tests/parallel_map.rs) covered result order, named helpers, records, empty inputs, checked overflow, shared limits, nested calls and unsupported targets. A separate Linux check confirmed overlapping work on 2–8 threads. The localhost server answered a second client while the first was still sending headers. Its two-worker build also ran pairs of handlers at the same time. Measure request throughput and list processing separately before claiming a speedup.
+
 ## Check a spec in the Blasto executable
 
 The [source preview](spec/README.md) adds `blasto spec check` to the shared CLI after 0.5.0. Every package builds or launches that binary. It checks one file, prepares a plan without answers, compares revisions, reviews an open question or checks saved reports across formats 1–4. The native checker uses existing Rust dependencies. The npm launcher still starts with Node.js.
@@ -133,6 +139,8 @@ The [measurement runner](tests/contract/README.md#measure-the-inputs-as-well-as-
 **Source preview.** In [a price history](examples/catalog/), `findLast` reads the newest change first. The four local builds agreed on 500 cents, a free item and an unknown item. A backward search uses one iterator and reserves the same loop budget as a full scan. Native and WASI tests cover a malformed record, empty lists, a skipped division by zero, a failing predicate and a fallback that would fail if evaluated. A bare search gets a local hint. The author chooses how to handle absence.
 
 After `find` or `findLast` the compiler now points directly at unsupported `?.` and explains the checked `if` binding. It leaves the fallback to the author. The [regression test](tests/find_last.rs) checks the file and Unicode column and confirms that the source stays unchanged. The corrected example returns a zero price for the free item and “No price” for a miss. The syntax suite matched 28 programs on native and WASI and rejected all 56 invalid examples.
+
+The source build also points to `?.` in `prices[0]?.cents`. [Local help](docs/ERROR_HELP.md#missing-item) shows how to check the position before reading a field. The [syntax cases](verification/syntax/v2.json) distinguished a price of zero, an empty list and a malformed record on native and WASI. A plain index still checks bounds at runtime.
 
 A route maximum by itself allowed item zero through. The [new range check](docs/language/web.md#limit-a-get-input) rejects it before running the lookup. The Worker, local server and CGI return HTTP 400 for 0 and 4. The browser throws a range error. Both WebAssembly modules also rejected invalid IDs without JavaScript. Ordinary Blasto calls use the declared types. OpenAPI, route metadata and the browser build use the same limits.
 

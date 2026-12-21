@@ -648,7 +648,7 @@ Add security controls at each phase. Define the trust model and build isolation 
 
 The [Worker compiler](src/worker.rs) reads the same parsed routes as the native server. It emits a WASI module with all handlers, JSON route metadata, an ES module and local Wrangler configuration. It accepts a typed `main` anywhere in the file and routes each request to the chosen helper. The greeting, 606 prices and invalid requests passed with Node and local Wrangler. Five [sample carts](examples/migration/) agreed across PHP, native CLI, WASI CLI, native HTTP and local Wrangler. Hosted deployment, production limits and performance measurements remain open.
 
-Hyper handles HTTP/1 on 127.0.0.1. A single Tokio event loop accepts up to 64 active connections with a five-second I/O deadline. Synchronous handlers can still block it. Before public use, add CPU isolation, observability, configurable listeners and shutdown handling. Benchmark through a proxy before making throughput claims.
+**Source preview after 0.5.0.** Hyper handles HTTP/1 on 127.0.0.1. The [native server](docs/language/web.md#run-requests-in-parallel) defaults to one Tokio event loop. With `--threads 2` through `--threads 64`, Tokio schedules connections across that many workers. Each handler runs synchronously. All workers share the limit of 64 active connections. The five-second I/O timeout cannot interrupt a running calculation. Live hotfix trials require one server thread. Before public use, add CPU isolation, observability, configurable listeners and shutdown handling. Benchmark through a proxy before making throughput claims.
 
 **Proposed richer web API.** Put the HTTP handler in the application. Put the listener, event loop, host APIs and shutdown logic in a target adapter. A portable web module exports a handler and declares the capabilities it needs. It never binds a port itself. The same module can serve a route behind Apache, behind Nginx or inside a Cloudflare Worker.
 
@@ -691,7 +691,11 @@ Test the same workload on physical phones and desktop hardware, in a browser and
 
 ### Concurrency is a separate choice
 
-| Execution mode | Where to use it | Behavior |
+**Source preview after 0.5.0.** Native command-line programs use one application thread by default. For independent list items, `values.parallelMap(n => n * 2, 2)` uses up to two workers and preserves input order. Use a literal worker count from 2 to 8. You cannot nest parallel maps or use them in servers, CGI or WebAssembly. Compare results with `map` before measuring any speed difference.
+
+Browsers and Cloudflare Workers schedule calls to WebAssembly. Each call is synchronous. Blasto has no user-facing `async` or `await` syntax. The modes below describe proposed capabilities. The CLI does not accept `--mode`.
+
+| Proposed mode | Where to use it | Behavior |
 | --- | --- | --- |
 | sync | CLI tools and deterministic jobs | One application thread, no async executor. Reject reachable async operations. |
 | async-local | Single-threaded servers, browsers and Workers | One executor thread or host event loop. Requests overlap while waiting for I/O. |
@@ -700,7 +704,7 @@ Test the same workload on physical phones and desktop hardware, in a browser and
 
 Single-threaded means one thread for application work. A host or external library may have internal threads. For strict single-threaded execution, exclude libraries that spawn threads and reject parallel operations. In async-local mode prohibit blocking library calls on the event loop. On native pool builds, isolate blocking calls in a bounded worker pool. Put limits on queued tasks, in-flight requests and buffered bytes. Propagate deadlines, cancellation and backpressure. Use a common CPU budget for executor and compute pools to avoid oversubscription in containers.
 
-For Workers use async-local with a wasm32-unknown-unknown module. Scale through independent invocations and host-managed isolates. Keep per-request state separate and store durable state outside the isolate. Use Fetch for outbound HTTP and explicit bindings for optional services such as D1, R2, KV and Durable Objects. Generate the JavaScript glue for async results and streaming bodies. Package the compiled Wasm module as a build artifact. Check current platform limits for startup, bundle size, CPU and memory during release. No native libcurl, local daemon, shared-memory thread pool or persistent local disk dependency belongs in the portable Worker handler.
+For a future Workers adapter, try async-local with a wasm32-unknown-unknown module. Scale through independent invocations and host-managed isolates. Keep per-request state separate and store durable state outside the isolate. Use Fetch for outbound HTTP and explicit bindings for optional services such as D1, R2, KV and Durable Objects. Generate the JavaScript glue for async results and streaming bodies. Package the compiled Wasm module as a build artifact. Check current platform limits for startup, bundle size, CPU and memory during release. No native libcurl, local daemon, shared-memory thread pool or persistent local disk dependency belongs in the portable Worker handler.
 
 The [browser example](examples/browser/) keeps a short seating calculation on the calling thread. Test the generated interface against native results and confirm that changing the count works offline. Keep prices and permission checks on the server. For heavier browser work, use a Web Worker to keep heavy computations off the UI thread. Make shared-memory Wasm threads a later opt-in profile requiring appropriate browser support and cross-origin isolation. Cloudflare Workers and browser Web Workers have different APIs.
 

@@ -102,6 +102,8 @@ pub struct Translation {
     pub records: Vec<Record>,
     pub routes: Vec<Route>,
     pub has_loops: bool,
+    /// First native-only parallel operation, for target diagnostics.
+    pub parallel_at: Option<(usize, usize)>,
     pub has_mutation: bool,
     pub has_list_params: bool,
     pub reads_stdin: bool,
@@ -635,6 +637,12 @@ fn generate_with_text(
         output.emit(1, "}");
     }
     if output.has_loops {
+        output.parallel_at = parser.parallel_at;
+        output.runtime(if output.parallel_at.is_some() {
+            include_str!("parallel.rs.template")
+        } else {
+            include_str!("loop_budget.rs.template")
+        });
         output.runtime(include_str!("ranges.rs.template"));
     }
     if mode == Mode::Edits {
@@ -829,6 +837,7 @@ struct Parser<'a> {
     decodes_json: bool,
     handles_failure: bool,
     template_loops: bool,
+    parallel_at: Option<(usize, usize)>,
     record_types: &'a [Record],
     discovered_signatures: Signatures,
     signatures: Option<&'a Signatures>,
@@ -884,6 +893,7 @@ impl<'a> Parser<'a> {
             decodes_json: false,
             handles_failure: false,
             template_loops: false,
+            parallel_at: None,
             record_types: &[],
             discovered_signatures: HashMap::new(),
             signatures: None,

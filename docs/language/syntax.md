@@ -376,6 +376,14 @@ For a total, use a [namespaced helper](https://blasto.dev/docs/#group-helpers-wi
 
 Blasto looks up the helper at compile time. Use a function defined in this file or [import a public function by name](https://blasto.dev/docs/#import-a-local-calculation). Keep local names distinct from the function and its namespace. For a built-in like `Math.abs`, use an arrow such as `numbers.map(n => Math.abs(n))` on a list of `i64` values.
 
+### Process list items in parallel
+
+**Native source preview after 0.5.0.** If each item takes a lot of work, you can split the list across CPU workers. For example, `[2, 3, 5].parallelMap(n => n * 2, 2)` produces `[4, 6, 10]` in that order. Use ordinary `.map()` for a small job like this. Starting threads takes time.
+
+Use an arrow or a named helper that returns a value. A call such as `list.parallelMap(2, 3)` still calls a helper in the `list` namespace because a number cannot be a callback. The second argument must be a number written directly from 2 to 8. Blasto starts at most that many workers, one per item for shorter lists and none for an empty list. The caller waits for them. If a calculation fails, the whole call fails.
+
+Use a native command-line build without `--target`. For WebAssembly, CGI and HTTP servers, use `.map()`. For concurrent requests see [server threads](https://blasto.dev/docs/#run-requests-in-parallel). Parallel calls cannot run inside another parallel callback. All workers share the usual loop budget. Each program run or individual test can start up to 1,024 workers in total.
+
 ### Include the last number
 
 Print seat numbers 1 through 3. The equals sign in `seat <= 3` includes the last seat.
@@ -482,6 +490,7 @@ No price
 - `findLast` starts at the end of the list. Use an arrow or a [named helper](https://blasto.dev/docs/#reuse-a-helper-on-a-list) that takes one item and returns a boolean. The search stops as soon as the check returns `true`.
 - Use an `if` binding with `else` to handle an empty list or a search with no match. Zero, `false` and empty text all count as values.
 - After `find` or `findLast`, Blasto points to `?.` if you try optional chaining. Read `price.cents` inside the `if` block as shown above. Using zero for a missing price would make coffee look free.
+- To read the first entry by position, use `if (const price = prices[0])`. Read `price.cents` inside the block and handle an empty list in `else`. The source build points to `?.` in `prices[0]?.cents`. A plain `prices[0].cents` stops the calculation if the list is empty.
 - For a fallback of the same type, write `[4, 0, 6].findLast(price => price <= 5) ?? 5`. The answer is `0`. Blasto evaluates the fallback only when nothing matches.
 - You can search a list returned by another method, as in `names.map(n => n.trim()).findLast(n => n.startsWith("J")) ?? "Guest"`. The fallback covers only the final search. An error in an earlier step still stops the calculation.
 
@@ -1359,6 +1368,7 @@ atom    = ("-" | "!") atom | chain
 chain   = primary { "[" expr "]" | "." member }
 member  = name | ordinary_method args | "toString" "(" ")"
         | ("map" | "filter" | "some" | "every") "(" callback [ "," ] ")"
+        | "parallelMap" "(" callback "," ("2" | "3" | "4" | "5" | "6" | "7" | "8") [ "," ] ")"
         | "reduce" "(" reducer "," expr [ "," ] ")"
 ordinary_method = ? method name other than toString or an array callback method ?
 args    = "(" [ expr { "," expr } [ "," ] ] ")"

@@ -248,7 +248,7 @@ pub(crate) fn method(name: &str) -> Option<&'static Builtin> {
 pub(crate) fn is_array_callback(name: &str) -> bool {
     matches!(
         name,
-        "map" | "filter" | "reduce" | "some" | "every" | "find" | "findLast"
+        "map" | "parallelMap" | "filter" | "reduce" | "some" | "every" | "find" | "findLast"
     )
 }
 
@@ -331,6 +331,13 @@ fn catalog() -> Vec<Entry> {
             description: "Use an arrow or a named helper taking one item. Build an array by applying the callback to each item.",
         },
         Entry {
+            name: "array.parallelMap",
+            inputs: vec!["T[]".into(), "(item: T) => U".into(), "2..8".into()],
+            result: "U[]".into(),
+            example: "JSON.stringify([1, 2, 3].parallelMap(n => n * 2, 2))",
+            description: "Native host CLI only. Map independent items with 2 to 8 workers in input order. Use .map() for portable code.",
+        },
+        Entry {
             name: "array.filter",
             inputs: vec!["T[]".into(), "(item: T) => boolean".into()],
             result: "T[]".into(),
@@ -411,7 +418,7 @@ mod tests {
     #[test]
     fn catalog_matches_the_compiler_and_contains_valid_examples() {
         let entries = catalog();
-        assert_eq!(entries.len(), TABLE.len() + 14);
+        assert_eq!(entries.len(), TABLE.len() + 15);
         assert!(entries.windows(2).all(|pair| pair[0].name < pair[1].name));
         for entry in entries {
             if let Some(function) = static_function(entry.name) {

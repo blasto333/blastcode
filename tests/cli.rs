@@ -845,6 +845,7 @@ fn recovery_hints_match_in_terminal_and_json_without_copying_source() {
         ),
         ("a.blasto", "test(1 = 1); function main(): void{}", "test-equality"),
         ("a.blasto", "function main(): void{const secret=[2]; console.log(secret.find(n => n > 3));}", "missing-match"),
+        ("a.blasto", "function main(): void{const secret=[2]; console.log(secret[0]?.toString());}", "missing-item"),
         ("a.blasto", "function main(): void{break;}", "loop-control"),
         ("a.blasto", "interface Product { price: u8; } function main(): void{ const tea: Product = { price: 4 }; console.log(tea.cost); }", "unknown-field"),
         ("a.blasto", "function main(): void{for (const secret [1, 2]) {}}", "missing-of"),
@@ -1221,6 +1222,44 @@ fn record_declarations_and_fields_have_inclusive_limits() {
             "{count} x {fields}: {result:?}"
         );
     }
+}
+
+#[test]
+fn optional_index_points_to_the_operator_and_leaves_the_missing_case_open() {
+    let work = Work::new();
+    let file = "price.blasto";
+    let before = r#"    return "🍵?.cents " + prices[i]"#;
+    let source = format!(
+        r#"interface Price {{ cents: u32; }}
+function quote(prices: Price[], i: u32): string {{
+    // prices[0]?.cents
+{before}?.cents.toString() ?? "No price";
+}}
+function main(): void {{}}"#
+    );
+    fs::write(work.0.join(file), &source).unwrap();
+    let output = work.output(&["check", file, "--json", "--suggest"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(fs::read_to_string(work.0.join(file)).unwrap(), source);
+    let error: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(error["code"], "parse", "{error}");
+    assert_eq!(error["file"], file);
+    assert_eq!(error["line"], 4);
+    assert_eq!(error["column"], before.chars().count() + 1);
+    let message = error["message"].as_str().unwrap();
+    assert!(
+        message.contains("?.") && message.contains("index"),
+        "{error}"
+    );
+    let hint = error["hint"].as_str().unwrap();
+    assert!(
+        hint.contains("if (const item = items[i])")
+            && hint.contains("else")
+            && !hint.contains("??"),
+        "{error}"
+    );
+    assert!(error["docs"].as_str().unwrap().ends_with("#missing-item"));
+    assert!(error.get("suggestion").is_none(), "{error}");
 }
 
 #[test]
@@ -2933,6 +2972,39 @@ fn server_build_rejects_invalid_flags_and_files_before_invoking_cargo() {
 }
 
 #[test]
+fn native_server_thread_counts_are_explicit_and_bounded() {
+    let work = Work::new();
+    let file = "none.blasto";
+    fs::write(work.0.join(file), "function main(): void{}").unwrap();
+    for args in [
+        vec!["serve", file, "--threads"],
+        vec!["serve", file, "--threads", ""],
+        vec!["serve", file, "--threads", "0"],
+        vec!["serve", file, "--threads", "+2"],
+        vec!["serve", file, "--threads", "-1"],
+        vec!["serve", file, "--threads", "1.5"],
+        vec!["serve", file, "--threads", "65"],
+        vec!["serve", file, "--threads", "2", "--threads", "2"],
+        vec!["build", file, "--emit=server", "--threads", "2"],
+        vec!["run", file, "--threads", "2"],
+    ] {
+        let result = work.output(&args);
+        assert!(!result.status.success(), "{args:?}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("--threads"),
+            "{args:?}"
+        );
+    }
+    for count in ["1", "2", "64"] {
+        let result = work.output(&["serve", file, "--threads", count]);
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("no @GET routes found"),
+            "{result:?}"
+        );
+    }
+}
+
+#[test]
 fn live_hotfix_requires_a_complete_offline_request_and_an_interactive_terminal() {
     let work = Work::new();
     fs::write(
@@ -2969,9 +3041,14 @@ fn live_hotfix_requires_a_complete_offline_request_and_an_interactive_terminal()
         assert!(!result.status.success() && result.stdout.is_empty());
         assert!(String::from_utf8_lossy(&result.stderr).contains("unexpected argument"));
     }
-    let result = work.output(&[&["serve", "web.blasto"][..], &trial].concat());
+    for count in [&[][..], &["--threads", "1"]] {
+        let result = work.output(&[&["serve", "web.blasto"][..], &trial, count].concat());
+        assert!(!result.status.success() && result.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("interactive terminal"));
+    }
+    let result = work.output(&[&["serve", "web.blasto", "--threads", "2"][..], &trial].concat());
     assert!(!result.status.success() && result.stdout.is_empty());
-    assert!(String::from_utf8_lossy(&result.stderr).contains("interactive terminal"));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("single server thread"));
     assert!(!work.0.join("target").exists());
 }
 

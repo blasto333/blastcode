@@ -102,6 +102,12 @@ function main(): void {
 4
 ```
 
+## Missing item
+
+**Source preview after 0.5.0.** An empty price list is different from a free item. If Blasto points to `?.` in `prices[0]?.cents`, check the first position with `if (const price = prices[0])`. Read `price.cents` inside that block, even when it is zero. In `else`, decide what to show for an empty list.
+
+A plain `prices[0].cents` stops the calculation if the list is empty. When reading a saved list, [check the list first](https://blasto.dev/docs/#handle-a-damaged-list). A row without a required field fails that check before you look for the first item.
+
 ## Missing match
 
 **Source preview after 0.5.0.** A search can come up empty. If no name starts with J, this program prints `Guest`.

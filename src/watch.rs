@@ -5,6 +5,25 @@ use std::io::Write;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+pub const CONNECTION_LIMIT: usize = 64;
+
+pub fn threads(value: &str) -> Result<usize, &'static str> {
+    value
+        .parse::<usize>()
+        .ok()
+        .filter(|n| (1..=CONNECTION_LIMIT).contains(n) && value.bytes().all(|b| b.is_ascii_digit()))
+        .ok_or("expected --threads followed by a whole number from 1 to 64")
+}
+
+pub fn check_threads(threads: usize, live_hotfix: bool) -> Result<(), &'static str> {
+    if live_hotfix && threads > 1 {
+        return Err(
+            "--live-hotfix requires a single server thread. Omit --threads or use --threads 1",
+        );
+    }
+    Ok(())
+}
+
 pub fn budget(value: &str) -> Result<u32, &'static str> {
     value
         .parse::<u32>()
