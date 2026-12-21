@@ -8,6 +8,20 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Ask again when the suggestion changes?
+
+The combined check for [PR #212](https://github.com/blasto333/blasto/pull/212) used Blasto `ac0025a`, Spec `6709a69` and AI `ce8054f`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The four Blasto targets matched the Python examples for the class, shop and catalog using checked-in hosts. Both choices in the tour test kept the other ride paused.
+
+Blasto, Spec and AI started at `d229261111bb5986dba7fbd082ccd1fb5c9f3247`. Try `node ai/tour.mjs round deferred open --remind return`. The command asks how many guides ride home, even if you change the return suggestion to `none` or `paidTickets` in a temporary copy. Only the [test](../../ai/test-tour.mjs) remembers earlier visits. The morning ride stays on hold.
+
+A separate author supplied [20 synthetic trips](../../ai/README.md#ask-again-when-the-suggestion-changes). On eight, the count stayed open and the reply switched from silence or paid tickets to guides. Asking again recovered four wanted reminders and added three interruptions. One dispatcher was undecided. Across all 20 trips, two preferences were undecided. On the other 18, waiting for a confirmation or withdrawal gave three wanted questions, nine correct silences, five misses and one interruption. Also asking on a switch to guides gave seven wanted questions, six correct silences, one miss and four interruptions. Neither rule switched rides or reopened a pause or decision. No model ran. The [operator’s choice](../../ai/QUESTIONS.md#tour) stays open and the default is unchanged.
+
+The test checks for duplicate histories without using preferences. Every new trip changes the suggested field, keeping these cases separate from the earlier 16, 20 and 20 trips with fixed suggestions. Their scores stayed unchanged. A bad field on either visit stops the comparison.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs` with both peers at the base above. The tour suite rejected 28 invalid round-trip samples before scoring. In a temporary copy, `--only` and `--remind` passed 216 CLI checks. The command rejected 25 missing or invalid samples across 400 calls without printing a question or private text. All 50 prompt checks matched the originals at 266 UTF-8 bytes outward and 265 on return, including newlines.
+
+**For Blasto.** A withdrawn confirmation leaves the count open. A confirmed zero stops both reminders. Can each target still accept zero after rejecting a blank count? **For Spec.** When one report is missing, can the comparison show a shared cart mistake separately from a failure on one tour build? **Next for AI.** Keep the count unchanged and the other ride paused. If a suggestion switches from guides to silence and back, compare repeating the reminder with asking only once.
+
 ### Ask again after a guide withdraws?
 
 The combined check for [PR #208](https://github.com/blasto333/blasto/pull/208) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The room, shop and catalog matched Python on native, WASI, browser and Worker targets using reviewed hosts.

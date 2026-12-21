@@ -277,29 +277,32 @@ function compareReminders(saved) {
 
 // Only this test remembers earlier visits. Validate both suggestions every time,
 // even when the timing rule will suppress the question.
-function reminders(saved, direction, states, field) {
-  const questions = states.map(state => direction === "outward"
+function reminders(saved, direction, visits) {
+  const questions = visits.map(([state, field]) => direction === "outward"
     ? pickRide(saved, state, "deferred", field, "assignedGuides", direction, "remind")
     : pickRide(saved, "deferred", state, "assignedGuides", field, direction, "remind"));
   for (const question of questions.slice(0, -1)) assert.equal(question, direction);
   const repeat = questions.at(-1);
   assert.ok(repeat === "none" || repeat === direction);
 
-  const previous = states.at(-2);
-  const current = states.at(-1);
+  const [previous, previousField] = visits.at(-2);
+  const [current, field] = visits.at(-1);
   const confirmed = previous === "open" && current === "yes";
   const withdrawn = previous === "yes" && current === "open";
+  const eitherChange = confirmed || withdrawn ? repeat : "none";
+  const nowGuides = field === "assignedGuides" && previousField !== field;
   return {
     once: repeat === questions[0] ? "none" : repeat,
     repeat,
     newInfo: confirmed ? repeat : "none",
-    eitherChange: confirmed || withdrawn ? repeat : "none",
+    eitherChange,
+    countOrGuide: nowGuides ? repeat : eitherChange,
   };
 }
 
 function compareRepeatReminders(saved) {
   function followUp(direction, previous, current, field) {
-    const { once, repeat, newInfo } = reminders(saved, direction, [previous, current], field);
+    const { once, repeat, newInfo } = reminders(saved, direction, [[previous, field], [current, field]]);
     return [once, repeat, newInfo];
   }
 
@@ -454,7 +457,9 @@ function compareThirdVisits(saved, known) {
       assert.ok(!histories.has(key), "Duplicate third visit");
       histories.add(key);
 
-      const { repeat, newInfo, eitherChange } = reminders(saved, direction, [first, previous, current], field);
+      const visits = [first, previous, current].map(state => [state, field]);
+      const { repeat, newInfo, eitherChange, countOrGuide } = reminders(saved, direction, visits);
+      assert.equal(countOrGuide, eitherChange);
       assert.equal(repeat, group === pausedOrSettled ? "none" : direction);
       assert.equal(newInfo, group === confirmations ? direction : "none");
       assert.equal(eitherChange, group === confirmations || group === withdrawals ? direction : "none");
@@ -470,6 +475,85 @@ function compareThirdVisits(saved, known) {
   assert.deepEqual(tally("third visit", scored, "newInfo", "eitherChange"), {
     newInfo: { asked: 3, quiet: 12, missed: 2, wrongTopic: 0, interrupted: 1 },
     eitherChange: { asked: 5, quiet: 10, missed: 0, wrongTopic: 0, interrupted: 3 },
+  });
+}
+
+function compareChangedSuggestions(saved) {
+  // Independent two-visit trips. Only the last column describes the operator's preference.
+  // Keep the count unchanged in the first two groups to isolate the suggestion.
+  const nowGuides = [
+    ["outward", "open", "open", "none", "assignedGuides", "outward"],
+    ["return", "yes", "yes", "paidTickets", "assignedGuides", "none"],
+    ["return", "open", "open", "paidTickets", "assignedGuides", "return"],
+    ["outward", "yes", "yes", "none", "assignedGuides", "undecided"],
+    ["return", "open", "open", "none", "assignedGuides", "none"],
+    ["outward", "yes", "yes", "paidTickets", "assignedGuides", "outward"],
+    ["outward", "open", "open", "paidTickets", "assignedGuides", "none"],
+    ["return", "yes", "yes", "none", "assignedGuides", "return"],
+  ];
+  const otherSuggestions = [
+    ["return", "yes", "yes", "assignedGuides", "none", "return"],
+    ["outward", "open", "open", "paidTickets", "none", "none"],
+    ["outward", "yes", "yes", "none", "paidTickets", "none"],
+    ["return", "open", "open", "assignedGuides", "paidTickets", "undecided"],
+  ];
+  const countChanges = [
+    ["outward", "yes", "open", "paidTickets", "assignedGuides", "none"],
+    ["return", "open", "yes", "assignedGuides", "none", "return"],
+    ["return", "yes", "open", "none", "paidTickets", "return"],
+    ["outward", "open", "yes", "none", "assignedGuides", "outward"],
+  ];
+  const pausedOrSettled = [
+    ["outward", "open", "deferred", "none", "assignedGuides", "none"],
+    ["return", "yes", "onsite", "paidTickets", "assignedGuides", "none"],
+    ["outward", "yes", "one", "paidTickets", "assignedGuides", "none"],
+    ["return", "open", "both", "none", "assignedGuides", "none"],
+  ];
+
+  // Reject a bad field on either visit before deciding whether to repeat.
+  for (const visits of [
+    [["open", "PRIVATE"], ["open", "assignedGuides"]],
+    [["open", "none"], ["deferred", "PRIVATE"]],
+  ]) {
+    assert.throws(() => reminders(saved, "return", visits), /Check the tour sample and saved reply/);
+  }
+
+  const histories = new Set();
+  const scored = [];
+  const guideScores = [];
+  for (const group of [nowGuides, otherSuggestions, countChanges, pausedOrSettled]) {
+    for (const [direction, previous, current, before, after, wanted] of group) {
+      // All earlier histories kept the same field. Ignore preferences when checking for repeats.
+      assert.notEqual(before, after);
+      const key = JSON.stringify([direction, previous, current, before, after]);
+      assert.ok(!histories.has(key), "Duplicate change of suggestion");
+      histories.add(key);
+      if (group === nowGuides || group === otherSuggestions) assert.equal(previous, current);
+      if (group === nowGuides || group === pausedOrSettled) assert.equal(after, "assignedGuides");
+
+      const visits = [[previous, before], [current, after]];
+      const { repeat, eitherChange, countOrGuide } = reminders(saved, direction, visits);
+      assert.equal(repeat, group === pausedOrSettled ? "none" : direction);
+      assert.equal(eitherChange, group === countChanges ? direction : "none");
+      assert.equal(countOrGuide, group === countChanges || group === nowGuides ? direction : "none");
+
+      if (wanted === "undecided") continue;
+      assert.ok(wanted === "none" || wanted === direction);
+      const result = [eitherChange, countOrGuide, wanted];
+      scored.push(result);
+      if (group === nowGuides) guideScores.push(result);
+    }
+  }
+  assert.equal(nowGuides.length, 8);
+  assert.equal(histories.size - scored.length, 2);
+  console.log("Changed suggestions without a preference excluded from scoring", histories.size - scored.length);
+  assert.deepEqual(tally("new guide suggestion, unchanged count", guideScores, "eitherChange", "countOrGuide"), {
+    eitherChange: { asked: 0, quiet: 3, missed: 4, wrongTopic: 0, interrupted: 0 },
+    countOrGuide: { asked: 4, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 3 },
+  });
+  assert.deepEqual(tally("all changed suggestions", scored, "eitherChange", "countOrGuide"), {
+    eitherChange: { asked: 3, quiet: 9, missed: 5, wrongTopic: 0, interrupted: 1 },
+    countOrGuide: { asked: 7, quiet: 6, missed: 1, wrongTopic: 0, interrupted: 4 },
   });
 }
 
@@ -549,6 +633,8 @@ function checkRoundTrip(single, pair) {
     { ...saved, asked: ["return"] },
     { ...saved, previous: "PRIVATE" },
     { ...saved, history: ["yes", "PRIVATE"] },
+    { ...saved, previousField: "PRIVATE" },
+    { ...saved, return: { ...saved.return, reply: { field: "assignedGuides", wanted: "PRIVATE" } } },
     { ...saved, return: { ...saved.return, reply: { field: "none", eitherChange: true } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "none", newInfo: true } } },
     { ...saved, return: { ...saved.return, reply: { field: "none", repeat: "PRIVATE" } } },
@@ -578,6 +664,7 @@ function checkRoundTrip(single, pair) {
   comparePauses(saved);
   compareReminders(saved);
   compareRepeatReminders(saved);
+  compareChangedSuggestions(saved);
 }
 
 export function checkTour() {

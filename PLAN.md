@@ -23,7 +23,9 @@
 
 **Ask again?** On [eight second visits with an open count](ai/README.md#ask-again-on-the-next-visit), repeating the question helped four times and interrupted four times. On [12 fresh visits with an open count](ai/README.md#ask-again-after-a-guide-confirms), waiting for the first guide to confirm a seat avoided four interruptions and missed four wanted reminders compared with asking every time. All three choices respected pauses and settled counts. Only the test remembers earlier visits.
 
-**A guide withdraws.** In [18 scored synthetic visits](ai/README.md#ask-again-after-a-guide-withdraws), asking after a withdrawal as well as a confirmation recovered two wanted questions and added two interruptions. Two more cases had no stated preference. Next, keep the count open and change the saved suggestion from silence or paid tickets to guides. Does asking again help? Keep the other ride on hold and reject invalid replies before scoring.
+**A guide withdraws.** In [18 scored synthetic visits](ai/README.md#ask-again-after-a-guide-withdraws), asking after a withdrawal as well as a confirmation recovered two wanted questions and added two interruptions. Two more cases had no stated preference.
+
+**The suggestion changes.** On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the count stayed open and the suggestion changed from silence or paid tickets to guides. Asking again helped four times and interrupted three times. One dispatcher was undecided. Next, let the suggestion change from guides to silence and back. Compare repeating the reminder with asking just once while the count stays unchanged. Keep the other ride on hold.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
