@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "operation": "website.steakhouse.reserve.v1",
+  "revision": 1,
+  "purpose": "Show Reserve on the site and in the apps only for a verified OpenTable link to Alder & Ember.",
+  "inputs": {
+    "has_link": { "min": 0, "max": 1, "unit": "link_present" },
+    "verified": { "min": 0, "max": 1, "unit": "link_verified" }
+  },
+  "output": { "min": 0, "max": 1, "unit": "show_reserve" },
+  "examples": [
+    { "id": "missing", "rule": "Hide Reserve until the restaurant supplies a link.", "inputs": { "has_link": 0, "verified": 0 }, "expected": 0 },
+    { "id": "removed", "rule": "Hide Reserve if a previously verified link was removed.", "inputs": { "has_link": 0, "verified": 1 }, "expected": 0 },
+    { "id": "unchecked", "rule": "Keep a new link hidden until the owner checks its destination.", "inputs": { "has_link": 1, "verified": 0 }, "expected": 0 },
+    { "id": "ready", "rule": "Show Reserve to open the verified link. OpenTable handles confirmation.", "inputs": { "has_link": 1, "verified": 1 }, "expected": 1 }
+  ]
+}

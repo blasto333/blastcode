@@ -1,0 +1,9 @@
+/// Show Reserve only for a verified OpenTable link to this restaurant.
+export function showReserve(has_link: u32, verified: u32): u32 {
+    return has_link === 1 && verified === 1 ? 1 : 0;
+}
+
+/// Allow one private test build on the selected account with the owner's approval.
+export function allowTestBuild(connected: u32, approved: u32): u32 {
+    return connected === 1 && approved === 1 ? 1 : 0;
+}

@@ -42,7 +42,11 @@ In six synthetic cases, the assistant asked the wanted question twice and correc
 
 ### A year at Alder & Ember
 
-[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) separates the working examples from the proposed website, iOS and Android booking system.
+[Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add Cloudflare hosting, an OpenTable link, a Google Business Profile and Flutter apps with Codemagic test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.
+
+Two interactive choices use [Blasto functions](website/growth.blasto) at build time. All [eight Spec examples](website/spec/README.md#check-the-reserve-link-and-a-private-build) matched native and WASI output. They model a verified booking link and owner approval for a private build. They cannot verify an account or create a reservation. The separate last-table exercise remains available below the story.
+
+Further [blog articles](website/blog/posts/README.md) use dated, reviewed exports. The build reads files and passes the original text to Blasto before collecting summaries. [Blasto](website/post.blasto) renders the article, escapes text and links evidence to this repository. Publication still requires human judgment about the evidence. Daily notes stay separate.
 
 The [compiled Blasto program](website/blog.blasto) renders the [blog index](https://blasto.dev/blog/) and article from a [reviewed JSON snapshot](website/blog/the-last-table.json) pulled from a local Cloudflare D1 database. Visitors read static HTML without a database call. No production or remote D1 database changed.
 

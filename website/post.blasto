@@ -1,0 +1,128 @@
+import { page_header } from "./navigation.blasto";
+import { valid_slug } from "./post-link.blasto";
+
+interface PostRow {
+    title: string;
+    story: string;
+    pr: u32;
+}
+
+function valid_text(text: string): boolean {
+    return text !== "" && text === text.trim() && !text.includes("\n") && !text.includes("\r") && !text.includes("\t");
+}
+
+function date_part(text: string): u32 {
+    if (const value = u32(text)) { return value; } else { return 0; }
+}
+
+// The site build verifies the calendar date in the filename.
+function display_date(day: string): string {
+    if (day.length !== 10 || day.charAt(4) !== "-" || day.charAt(7) !== "-") {
+        return "";
+    }
+    const year = day.slice(0, 4);
+    const month = date_part(day.slice(5, 7));
+    const date = date_part(day.slice(8, 10));
+    const months = ["January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November", "December"];
+    if (date_part(year) === 0 || month < 1 || month > 12 || date < 1 || date > 31) {
+        return "";
+    }
+    return months[month - 1] + " " + date.toString() + ", " + year;
+}
+
+function source_link(pr: u32): string {
+    return [`<a href="https://github.com/blasto333/blasto/pull/`, pr.toString(), `">`,
+        html.template("See the work on GitHub #{{ pr }}"), `</a>`].join("");
+}
+
+function opening(cover: PostRow, slug: string, day: string, label: string): string {
+    const title = cover.title;
+    const summary = cover.story;
+    const page = title + " — Blasto";
+    const url = "https://blasto.dev/blog/" + html.escape(slug) + "/";
+    return [`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>`, html.template("{{ page }}"), `</title>
+  <meta name="description" content="`, html.escape(summary), `">
+  <link rel="canonical" href="`, url, `">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="`, url, `">
+  <meta property="og:title" content="`, html.escape(page), `">
+  <meta property="og:description" content="`, html.escape(summary), `">
+  <meta property="og:image" content="https://blasto.dev/blasto-social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/vibe/post.css">
+</head>
+<body>
+`, page_header("blog"), `
+  <main class="wrap post">
+    <article>
+      <header>
+        <div class="post-date">
+          <a href="/blog/">← Blasto Blog</a>
+          <time datetime="`, html.escape(day), `">`, html.template("{{ label }}"), `</time>
+        </div>
+        `, html.template(`<h1>{{ title }}</h1>
+        <p>{{ summary }}</p>`), `
+        `, source_link(cover.pr), `
+      </header>`].join("");
+}
+
+function section(row: PostRow): string {
+    const title = row.title;
+    const story = row.story;
+    return [`      <section>
+        `, html.template(`<h2>{{ title }}</h2>
+        <p>{{ story }}</p>`), `
+        `, source_link(row.pr), `
+      </section>`].join("");
+}
+
+function render_post(rows: PostRow[], slug: string, day: string, label: string): void {
+    if (rows.length < 3 || rows.length > 11) {
+        fail("Expected an introduction and two to ten sections.");
+    }
+    for (const row of rows) {
+        if (!valid_text(row.title) || !valid_text(row.story) || row.pr === 0) {
+            fail("Each row needs a title, a paragraph and a pull request number.");
+        }
+    }
+    console.log(opening(rows[0], slug, day, label));
+    for (let i = 1; i < rows.length; i++) {
+        console.log(section(rows[i]));
+    }
+    console.log(`    </article>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="/">Blasto</a>
+    <a href="/blog/">Blog</a>
+    <a href="/updates/">Daily updates</a>
+    <a href="https://github.com/blasto333/blasto">GitHub</a>
+  </footer>
+</body>
+</html>`);
+}
+
+test(valid_slug("what-changed-2") === true);
+test(valid_slug("a--b") === false);
+test(valid_slug("../post") === false);
+test(valid_text("   ") === false);
+test(display_date("2026-05-03") === "May 3, 2026");
+test(section({ title: "Tea & Cake", story: "<b>", pr: 1 }).includes("<p>&lt;b&gt;</p>") === true);
+
+function main(@stdin data: string, slug: string, day: string): void {
+    if (!valid_slug(slug)) { fail("Use lowercase words or digits separated by single hyphens, up to 70 bytes."); }
+    const label = display_date(day);
+    if (label === "") { fail("Expected a date in YYYY-MM-DD format."); }
+    if (const rows: PostRow[] = JSON.parse(data)) {
+        render_post(rows, slug, day, label);
+    } else {
+        fail("Expected a list of blog rows with title, story and pr.");
+    }
+}

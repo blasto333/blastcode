@@ -1,4 +1,5 @@
 // Publish each chapter once for selective retrieval and combine them for the reader.
+import { checkBlogOutput, readPosts, summaries } from "./posts.mjs";
 import { prepareUpdates } from "./updates.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -38,12 +39,22 @@ try {
   // publish a different document under the reviewed revision by accident.
   const story = process.argv.includes("--blog-stdin") ? readFileSync(0, "utf8") : snapshot;
   if (story !== snapshot) throw new Error("Review the D1 export before building this revision");
-  for (const [format, folder] of [["index", "blog"], ["article", "blog/the-last-table"]]) {
-    const html = execFileSync(blog, [format], { cwd: root, encoding: "utf8", timeout: 60000, input: story });
+  function renderStory(program, args, input, folder) {
+    const html = execFileSync(program, args, { cwd: root, encoding: "utf8", timeout: 60000, input, maxBuffer: 4 * 1024 * 1024 });
     if (!html.startsWith("<!doctype html>\n") || !html.endsWith("</html>\n")) throw new Error("Incomplete blog page");
     mkdirSync(join(root, "website/public", folder), { recursive: true });
     publish(folder + "/index.html", html);
   }
+  const posts = readPosts(join(root, "website/blog/posts"));
+  checkBlogOutput(join(root, "website/public/blog"), posts);
+  const post = join(scratch, process.platform === "win32" ? "post.exe" : "post");
+  if (posts.length) execFileSync(compiler, ["build", "website/post.blasto", "-o", post], { cwd: root, timeout: 60000 });
+  renderStory(blog, ["article"], story, "blog/the-last-table");
+  for (const { day, slug, source } of posts) {
+    renderStory(post, [slug, day], source, "blog/" + slug);
+  }
+  // Extract titles only once Blasto has accepted the original bytes of every article.
+  renderStory(blog, ["index"], JSON.stringify(summaries(story, posts)), "blog");
   const binary = join(scratch, process.platform === "win32" ? "updates.exe" : "updates");
   execFileSync(compiler, ["build", "website/updates.blasto", "-o", binary], { cwd: root, timeout: 60000 });
   function render(format, file, rows) {

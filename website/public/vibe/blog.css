@@ -129,3 +129,29 @@
   .moment .story-mark { padding-top: 0 }
   .journal-story { padding-bottom: 38px }
 }
+.post-summary { overflow-wrap: anywhere }
+.post-summary a:hover { color: var(--wine); text-decoration: underline }
+.connection-demo {
+  min-width: 0;
+  margin: 0 auto 52px;
+  padding: 20px clamp(14px, 4vw, 35px) 26px;
+  color: var(--wine);
+  background: #f6eee3;
+  border: 1px solid #d6c6b9;
+  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.connection-demo legend { font-weight: 600; padding: 0 6px; color: #311e16 }
+.connection-demo input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.connection-demo label { padding: 11px 16px; cursor: pointer; font-weight: 600; border-radius: 6px }
+.connection-demo label:hover { background: #ede1d3 }
+.connection-demo input:checked + label { background: var(--wine); color: white; text-decoration: underline; text-underline-offset: 4px }
+.connection-demo input:focus-visible + label { outline: 3px solid #974513; outline-offset: 3px }
+.connection-demo p { display: none; order: 1; flex-basis: 100%; margin-top: 12px; line-height: 1.55 }
+.connection-demo input:checked + label + p { display: block }
+.extra-rule { padding-bottom: 32px }
+.extra-rule summary { color: var(--wine); cursor: pointer; padding: 12px 0 }
+.extra-rule .last-table { margin: 20px 0 }
