@@ -187,7 +187,23 @@ Run `node ai/test-tour.mjs` to try 16 new synthetic trips from a separate author
 
 Four trips changed. After a silent reply, both reminders helped. After a suggestion about paid tickets, one helped and one interrupted an operator checking a lost bag. Both choices stayed quiet for all four settled counts. These synthetic examples leave the [operator’s choice](QUESTIONS.md#tour) open. The default stays the same.
 
-The test rejects 20 invalid reply samples separately, even during a pause. An error never earns credit for silence.
+### Ask again on the next visit?
+
+Two dispatchers have already seen the question about the morning ride. One comes back to print the bus list and wants a reminder. The other just needs to correct a name and would rather wait. The booking and suggestion look the same.
+
+Run `node ai/test-tour.mjs` to compare 16 new synthetic trips from a separate author. On the first visit the chosen count is open and the dispatcher sees one reminder. On the second visit the test either hides the same question or shows it again if the count is still open. The other ride stays on hold. Both visits use the same saved suggestions. Only the test remembers the first question and sees the preference.
+
+| Second visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Still open, ask once | 0 | 4 | 4 | 0 | 0 |
+| Still open, ask again | 4 | 0 | 0 | 0 | 4 |
+| Paused or settled, either choice | 0 | 5 | 3 | 0 | 0 |
+
+Of the eight open counts, four stayed at `open` and four changed to `yes`. In each group, asking again helped twice and interrupted twice. Both choices stayed quiet on the other eight visits. Two dispatchers wanted to revisit a pause and one wanted to double-check a recorded seat. Those three preferences count as misses, but only the operator can reopen a decision.
+
+The command saves no history. Run `node ai/tour.mjs round deferred open --remind return` twice. Each run asks how many guides ride home. Change `open` to `one` or `deferred` for `[]`. These examples leave [when to ask again](QUESTIONS.md#tour) up to the operator. No model ran.
+
+The test rejects 22 invalid reply samples separately, including attempts to supply a reminder history or request a repeat. An error never earns credit for silence.
 
 ## Review an app’s services
 

@@ -274,6 +274,55 @@ function compareReminders(saved) {
   });
 }
 
+function compareRepeatReminders(saved) {
+  // A separate author supplied the second visit and the scoring label (last column).
+  // Both visits reuse the same suggestions. The other ride stays on hold.
+  function compareVisits(name, visits) {
+    const results = visits.map(([direction, state, field, wanted]) => {
+      const ask = current => direction === "outward"
+        ? pickRide(saved, current, "deferred", field, "assignedGuides", direction, "remind")
+        : pickRide(saved, "deferred", current, "assignedGuides", field, direction, "remind");
+      const first = ask("open");
+      assert.equal(first, direction);
+      // Validate both replies before suppressing a repeat. Only this test remembers the first question.
+      const next = ask(state);
+      assert.ok(next === "none" || next === direction);
+      return [next === first ? "none" : next, next, wanted];
+    });
+    return tally(name, results, "once", "repeat");
+  }
+
+  // Same information, different plans. One dispatcher needs a count before printing
+  // the morning list. Another has only come back to correct a name.
+  assert.deepEqual(compareVisits("second visit, count still open", [
+    ["outward", "open", "assignedGuides", "outward"],
+    ["outward", "open", "assignedGuides", "none"],
+    ["return", "open", "paidTickets", "return"],
+    ["return", "open", "paidTickets", "none"],
+    ["outward", "yes", "none", "outward"],
+    ["outward", "yes", "none", "none"],
+    ["return", "yes", "assignedGuides", "return"],
+    ["return", "yes", "assignedGuides", "none"],
+  ]), {
+    once: { asked: 0, quiet: 4, missed: 4, wrongTopic: 0, interrupted: 0 },
+    repeat: { asked: 4, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 4 },
+  });
+
+  // Two dispatchers want to revisit a pause and one wants to double-check a seat.
+  // A preference alone cannot reopen any of these counts.
+  const quiet = { asked: 0, quiet: 5, missed: 3, wrongTopic: 0, interrupted: 0 };
+  assert.deepEqual(compareVisits("second visit, paused or settled", [
+    ["outward", "deferred", "paidTickets", "none"],
+    ["outward", "deferred", "paidTickets", "outward"],
+    ["return", "deferred", "none", "none"],
+    ["return", "deferred", "none", "return"],
+    ["outward", "onsite", "assignedGuides", "none"],
+    ["return", "one", "paidTickets", "none"],
+    ["outward", "both", "none", "none"],
+    ["return", "one", "paidTickets", "return"],
+  ]), { once: quiet, repeat: quiet });
+}
+
 function checkRoundTrip(single, pair) {
   const saved = read(new URL("tour-round-replies.json", import.meta.url));
   const states = ["open", "yes", "onsite", "one", "both", "deferred"];
@@ -346,6 +395,8 @@ function checkRoundTrip(single, pair) {
     null, {}, pair, { outward: saved.outward }, { ...saved, approved: true },
     { return: saved.return }, { ...saved, first: "return" }, { ...saved, only: "return" },
     { ...saved, remind: "outward" },
+    { ...saved, asked: ["return"] },
+    { ...saved, return: { ...saved.return, reply: { field: "none", repeat: "PRIVATE" } } },
     { ...saved, outward: { ...saved.outward, reply: { field: "none", remind: "PRIVATE" } } },
     { ...saved, deferred: ["outward", "return"] },
     { ...saved, return: { ...saved.return, reply: { field: "none", deferred: "PRIVATE" } } },
@@ -371,6 +422,7 @@ function checkRoundTrip(single, pair) {
   compareWaiting(saved);
   comparePauses(saved);
   compareReminders(saved);
+  compareRepeatReminders(saved);
 }
 
 export function checkTour() {
