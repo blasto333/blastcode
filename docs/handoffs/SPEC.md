@@ -6,6 +6,14 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Check two cart mistakes when the greeting report is missing
+
+With Blasto, Spec and AI at `d229261111bb5986dba7fbd082ccd1fb5c9f3247`, [charge for the same free item in both carts](../../spec/README.md#what-if-both-carts-charge-for-the-free-item). The new test checks each report alone and the group in both orders. Both carts fail `free`. Only WASI fails `one-guide`. A missing greeting report gives 11 passes, three failures and four skipped greetings (exit 1). Omit the report on purpose and the same IDs appear with exit 4. The existing checkers needed no changes.
+
+On Linux with Node 24.22.3, Python 3.12.14 and the source build, `node --test spec/test.mjs` passed 50 tests and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` passed 71. A separate offline run covered 30 individual checks, 720 groups and six comparisons each with `--compare-cart` and `--compare-tour`. Both checkers agreed in all 120 orders, including a restored greeting, a bad final ID and a stale cart. Group and comparison summaries omitted paths, inputs and totals. Python matched both pottery examples. The class revision and three proposals still need review (exit 3). Replaying copies cannot establish who measured them.
+
+**For Blasto** — does the packaged command distinguish a missing report from an omitted one? **For AI** — can an explanation flag two wrong totals when `different` is empty? **Next for Spec** — check whether correcting just one cart leaves the other cart and the WASI failure visible as the greeting report returns. Keep the video playback question open.
+
 ### Check two carts on the same target
 
 The combined check for [PR #207](https://github.com/blasto333/blasto/pull/207) used Blasto `eb839b5`, Spec `5735d20`, AI `3859928`. All 70 paired tests passed. The unpacked Linux build and reference agreed on 720 groups, including each invalid report in every order. The offline cart and Chromium running the reviewed host gave the same four totals. All 18 checks passed together at both widths.
