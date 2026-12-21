@@ -378,6 +378,12 @@ def dispatch(opts, tasks, sha, base, states):
                     with tempfile.TemporaryDirectory(dir=state) as staging:
                         work = Path(staging) / "work"
                         shutil.copytree(base, work)
+                        # Refresh eligibility per job without blocking local limit changes.
+                        if (state / "STOP").exists():
+                            stopped.set()
+                        if stopped.is_set():
+                            break
+                        active = preflight(sha, states)
                         with limits_lock(state):
                             if (state / "STOP").exists():
                                 stopped.set()

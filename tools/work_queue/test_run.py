@@ -211,6 +211,49 @@ class Controls(unittest.TestCase):
             queue.dispatch(self.opts, self.tasks, "sha", self.base, self.states)
         self.launch.assert_called_once_with(self.state / "AI-003")
 
+    def test_main_changes_during_copy(self):
+        self.opts.limit = 1
+
+        def github(*args):
+            if args[-1].endswith("/branches/main"):
+                sha = "new" if copy.called else "base"
+                return json.dumps({"protected": True, "commit": {"sha": sha}})
+            return "[]"
+
+        with patch.object(shutil, "copytree", wraps=shutil.copytree) as copy, \
+                patch.object(queue, "output", side_effect=github), patch.object(queue, "execute"):
+            with self.assertRaisesRegex(queue.QueueError, "protected main"):
+                queue.dispatch(self.opts, self.tasks, "base", self.base, self.states)
+        self.launch.assert_not_called()
+        self.assertFalse((self.state / "BLASTO-001").exists())
+
+    def test_stream_pr_during_copy_leaves_job_waiting(self):
+        self.opts.limit = 1
+
+        def github(*args):
+            if args[-1].endswith("/branches/main"):
+                return '{"protected":true,"commit":{"sha":"base"}}'
+            return '[{"head":{"ref":"codex/stream-blasto"}}]' if copy.called else "[]"
+
+        with patch.object(shutil, "copytree", wraps=shutil.copytree) as copy, \
+                patch.object(queue, "output", side_effect=github), patch.object(queue, "execute"):
+            queue.dispatch(self.opts, self.tasks, "base", self.base, self.states)
+        self.launch.assert_called_once_with(self.state / "SPEC-002")
+        self.assertFalse((self.state / "BLASTO-001").exists())
+
+    def test_coordinator_pr_blocks_remaining_slots(self):
+        self.opts.limit = 3
+
+        def github(*args):
+            if args[-1].endswith("/branches/main"):
+                return '{"protected":true,"commit":{"sha":"base"}}'
+            return '[{"head":{"ref":"codex/coord-review"}}]' if self.launch.called else "[]"
+
+        with patch.object(queue, "output", side_effect=github), patch.object(queue, "execute"):
+            queue.dispatch(self.opts, self.tasks, "base", self.base, self.states)
+        self.launch.assert_called_once_with(self.state / "BLASTO-001")
+        self.assertEqual(queue.describe(self.state, self.tasks)["waiting"], 49)
+
     def test_concurrent_set_wins_over_first_run(self):
         self.opts.jobs = 0
         queue.configure(self.opts)

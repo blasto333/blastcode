@@ -59,7 +59,7 @@ The command exits when it hits the batch limit or there is no eligible work left
 python3 tools/work_queue/run.py run --count 100 --limit 10 --jobs 3 --blasto 1 --spec 1 --ai 1 --execute
 ```
 
-The runner rechecks the protected main commit and open PRs before filling slots. A changed base stops new work. A paused stream or an existing stream PR takes precedence over local settings. An open coordinator PR holds all new jobs. For a quick stop, create a `STOP` file in the queue folder. Remove that file only when ready to resume.
+After copying the source for each job, the runner rechecks the protected main commit and open PRs before reserving that job. A changed base stops new work. A pause or an open PR for one stream leaves its jobs waiting while other eligible streams can start. An open coordinator PR holds all new jobs. GitHub can still change between the check and launch. For a quick stop, create a `STOP` file in the queue folder. Remove that file only when ready to resume.
 
 ## Review results
 
