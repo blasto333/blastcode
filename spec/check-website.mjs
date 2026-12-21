@@ -81,7 +81,7 @@ function inspect({ name, operation, target }, report) {
 function usage() {
   console.error("Usage: node spec/check-website.mjs [--cart REPORT] [--greeting REPORT]\n" +
     "       node spec/check-website.mjs --reports DIR [--restaurant blasto-native|blasto-wasi]\n" +
-    "       node spec/check-website.mjs --reports DIR --tour blasto-native|blasto-wasi\n" +
+    "       node spec/check-website.mjs --reports DIR --tour blasto-native|blasto-wasi|both\n" +
     "       node spec/check-website.mjs --compare-cart OFFLINE_DIR BROWSER_DIR");
   process.exit(1);
 }
@@ -122,8 +122,10 @@ export function agreedSummary(native, reference, count = 5) {
 
 function replay(args) {
   const [, path, flag, selected] = args;
+  const builds = ["blasto-native", "blasto-wasi"];
+  const bothTours = flag === "--tour" && selected === "both";
   const withTarget = args.length === 4 && ["--restaurant", "--tour"].includes(flag) &&
-    ["blasto-native", "blasto-wasi"].includes(selected);
+    (builds.includes(selected) || bothTours);
   if (!path?.trim() || path.startsWith("--") || (args.length !== 2 && !withTarget)) usage();
   const folder = resolve(path);
   try {
@@ -141,8 +143,9 @@ function replay(args) {
   }
   for (const { name, target } of rules) add(name, target, name + "-results.json");
   if (flag === "--tour") {
-    add("tour", selected, "tour-" + selected + ".json");
-    return checkBoth(inputs, 3);
+    const targets = bothTours ? builds : [selected];
+    for (const target of targets) add("tour", target, "tour-" + target + ".json");
+    return checkBoth(inputs, rules.length + targets.length);
   }
 
   // The default still lists the three restaurant rules as skipped.

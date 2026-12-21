@@ -90,6 +90,22 @@ In a copy of the folder, change `actual` for `one-guide` to 3 in `tour-blasto-na
 
 Choose either `--tour` or `--restaurant` for a replay. Without either option, the helper still checks the cart and greeting and lists the restaurant examples as skipped.
 
+### Which build missed the guide?
+
+The same trip can pass on your computer and fail on WebAssembly. Use `--tour both` to check the cart and greeting once and the three bookings on each build. Try the saved reports or [measure all four reports yourself](../website/spec/README.md#save-the-tour-checks-too).
+
+```sh
+work=$(mktemp -d)
+cp spec/website/cart-results.json spec/website/greeting-results.json spec/website/tour-blasto-*.json "$work/"
+node spec/check-website.mjs --reports "$work" --tour both
+```
+
+Expect **14 passes**. The last two checks use the same tour draft and example IDs. Read their `target` fields to tell them apart.
+
+In your copy of `tour-blasto-wasi.json`, change `actual` for `one-guide` from 4 to 3. Run the last command again. Look for `one-guide` under `passed` for `blasto-native` and under `failed` for `blasto-wasi`. The other 13 examples pass (exit 4).
+
+Move `tour-blasto-native.json` out of that folder and repeat. Both reports were requested, so the missing one is invalid (exit 1). Its three examples stay skipped. The WASI failure remains visible. To check just the WASI report with the cart and greeting, use `--tour blasto-wasi`. The `both` option applies only to tour replay.
+
 ### Find a missed seat when the cart report is incomplete
 
 Three free items cost zero. If the cart report leaves out the price, a zero total alone cannot show that the cart used the right inputs. You can still catch a missed seat on the tour.
