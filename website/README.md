@@ -36,11 +36,14 @@ The compiler runs only during the build. Cloudflare serves the resulting static 
 
 Read [One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/) or try the [GitHub walkthrough](../docs/showcases/steakhouse.md). Blasto builds both the index and story. Choose **Two** to see one confirmation. Change **Tonight** to **Tomorrow** to swap the side dish on both screens. The dining room is an illustration. These examples work without JavaScript or a network request after loading.
 
-The first post is an immutable document in a local Cloudflare D1 database. Its [reviewed export](blog/the-last-table.json) travels with the source so CI can build the same pages without database access. Use the source preview of `blasto d1` on Linux or macOS with Wrangler 4 on PATH. The 0.5.0 download predates that command. The site build needs Node and the Rust build described below. Run from the repository root in Bash.
+**Build it now from the reviewed snapshot.** Run `node website/build-docs.mjs` after the [build setup](#build-the-demos-and-documentation). This is the standard CI path. No database or Wrangler installation is needed to render the blog.
+
+**Optional local D1 preview from [PR #155](https://github.com/blasto333/blasto/pull/155).** The first post is an immutable document in a local Cloudflare D1 database. Its [reviewed export](blog/the-last-table.json) travels with the source so CI can build the same pages without database access. Use the following commands only with a source build that includes #155. Use Linux or macOS with Wrangler 4 on PATH. If your CLI lacks these commands, use the ordinary site build below. The 0.5.0 download predates that command. The site build needs Node and the Rust build described below. Run from the repository root in Bash.
 
 ```bash
 set -eo pipefail
 cli=target/release/blasto
+"$cli" d1 --help
 "$cli" d1 migrate blasto-blog --local
 "$cli" d1 push blasto-blog the-last-table-v1 --local < website/blog/the-last-table.json
 "$cli" d1 pull blasto-blog the-last-table-v1 --local | node website/build-docs.mjs --blog-stdin

@@ -22,7 +22,7 @@ function opening(cover: Chapter, single: boolean): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>`, html.escape(page), `</title>
+  <title>`, html.template("{{ page }}"), `</title>
   <meta name="description" content="`, html.escape(intro), `">
   <link rel="canonical" href="`, address, `">
   <meta property="og:url" content="`, address, `">
@@ -45,8 +45,8 @@ function opening(cover: Chapter, single: boolean): string {
     <article>
       <div class="story-cover">
         <div>
-          <div class="story-mark">`, html.escape(series), ` · Field notes / 01</div>`,
-          single ? html.template("<h1>{{ title }}</h1>") : [`<h2><a href="/blog/the-last-table/">`, html.escape(title), `</a></h2>`].join(""),
+          `, html.template(`<div class="story-mark">{{ series }} · Field notes / 01</div>`),
+          single ? html.template("<h1>{{ title }}</h1>") : [`<h2><a href="/blog/the-last-table/">`, html.template("{{ title }}"), `</a></h2>`].join(""),
           html.template(`<p>{{ intro }}</p>`),
           single ? `<p class="story-status">A look ahead. Try the working menu and table examples below. Blasto Vibe and its service connections are still planned.</p>
           <a class="story-go" href="#year">Start the year ↓</a>` : `<a class="story-go" href="/blog/the-last-table/">Read the story →</a>`, `
@@ -83,7 +83,7 @@ function chapter(item: Chapter): string {
     const story = item.story;
     const tech = item.tech;
     return [`<section class="moment">
-        <div class="story-mark">`, html.escape(stamp), `</div>
+        `, html.template(`<div class="story-mark">{{ stamp }}</div>`), `
         <div>
           `, html.template(`<h2>{{ heading }}</h2>
           <p>{{ story }}</p>`), `

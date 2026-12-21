@@ -321,6 +321,12 @@ try {
   const blogSample = storyRows.map(row => ({ ...row, title: '"><script>bad()</script>', tech: '<b>food</b>' }));
   const escapedBlog = renderBlog("article", blogSample);
   assert.ok(!escapedBlog.includes("<script>") && !escapedBlog.includes("<b>food") && escapedBlog.includes("&lt;script&gt;"));
+  const special = storyRows.map(row => ({ ...row, title: "Tea & Cake", when: "Tea < 5", tech: "A & B" }));
+  for (const format of ["index", "article"]) {
+    const page = renderBlog(format, special);
+    assert.ok(page.includes("Tea &amp; Cake") && !page.includes("Tea &amp;amp; Cake"));
+    assert.ok(page.includes("Tea &lt; 5") && !page.includes("Tea < 5"));
+  }
   for (const input of [[], storyRows.slice(1), storyRows.map(row => ({ ...row, title: " " })), [{ ...storyRows[0], tech: 2 }, ...storyRows.slice(1)]]) {
     assert.throws(() => renderBlog("article", input));
   }
