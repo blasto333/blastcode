@@ -40,19 +40,12 @@ p{margin:0;color:var(--muted);letter-spacing:-.016em}
 .film figcaption>span{color:var(--muted);font:550 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .film figcaption a:hover{text-decoration:underline}
 .block{border-top:1px solid var(--line);padding-block:65px 80px}
-#story{display:grid;grid-template-columns:2fr 3fr;gap:6%;scroll-margin-top:16px}
-#story h2{max-width:10ch;text-wrap:balance}
-#story .byline{font-size:15px;margin-top:18px}
-#story p{font-size:clamp(17px,1.38vw,20px);text-wrap:pretty}
-#story p+p{margin-top:14px}
-#story strong{color:var(--ink)}
+#story{padding-block:25px 28px;border-top:1px solid var(--line);scroll-margin-top:16px;font-size:14px}
+#story h2{margin:0 0 5px;font-size:17px;letter-spacing:-.02em}
+#story p{max-width:84ch;text-wrap:pretty;margin:0 0 7px}
+#story span{white-space:nowrap}
 #story a{color:#a33510;text-decoration:underline;text-underline-offset:3px}
 #story a:hover{color:var(--ink)}
-@media(max-width:760px){
- #story{grid-template-columns:1fr;gap:23px}
- #story h2{max-width:none}
- #story .byline{margin-top:10px}
-}
 .projects ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;gap:32px;margin:36px 0 24px}
 .projects li{border-top:2px solid var(--ink);padding:18px 0 0}
 .projects small{color:#a33510;text-transform:uppercase;letter-spacing:.065em;font:600 12px var(--mono)}

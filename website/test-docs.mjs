@@ -164,6 +164,10 @@ try {
   const story = rendered.match(/<section [^>]*id="story"[\s\S]*?<\/section>/)[0];
   const profile = "https://github.com/serhii-antifieiev";
   assert.ok(story.includes('href="' + profile + '"'));
+  assert.ok(rendered.indexOf('id="install"') > 0 && rendered.indexOf(story) > rendered.indexOf('id="install"'));
+  assert.ok(rendered.indexOf(story) < rendered.indexOf("<footer"));
+  assert.ok(story.includes("Charlie") && story.includes("GOALS.md#how-blasto-started"));
+  assert.ok(readme.indexOf("## Installers and testing") > 0 && readme.indexOf("Charlie") > readme.indexOf("## Installers and testing"));
   for (const doc of [readme, read("GOALS.md"), asset("docs/quickstart.md")]) {
     assert.ok(doc.includes("[Serhii Antifieiev](" + profile + ")"));
   }

@@ -2,7 +2,7 @@
 
 ## How Blasto started
 
-[Chris’s story](GOALS.md#how-blasto-started) credits Charlie for the dinner suggestion and Serhii Antifieiev for the Slack conversations that helped expand the project. The homepage leads into the waiting list example. The longer version links to the model study, and the quick start shows why a ticket total needs a test. The one-page PDF now includes the story and seven public links.
+[Chris’s story](GOALS.md#how-blasto-started) credits Charlie for the dinner suggestion and Serhii Antifieiev for the Slack conversations that helped expand the project. The homepage keeps the story after installation, just before the footer. The README keeps the same short note before the license. The longer version links to the model study, and the quick start shows why a ticket total needs a test. The one-page PDF now includes the story and seven public links.
 
 On base `14cafbc`, the homepage and 64 guide programs matched on native Linux and WASI. The offline AI and combined project checks passed. Chromium checked the rendered docs, the story link and layouts from 320 to 1600 pixels. The printed PDF fits one page. The language, command line and roadmap stay the same.
 
