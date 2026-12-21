@@ -8,6 +8,14 @@ Start from a real job. A teacher taps **Check in one** as each person arrives fo
 
 The goal is a general-purpose language that is easy for people and small models to write and check. Keep one TypeScript-style syntax in `.blasto`. A developer types `function`, `const`, `let`, `return` and `console.log`. Blasto checks the program and emits Rust, then Rust builds native code or WebAssembly. The app needs no AI. No JavaScript execution backend, Node runtime for the CLI, old syntax, alternate grammar, or compatibility switch. Use reviewed JavaScript only for host integration and development tools.
 
+### Find the zero pack size
+
+Starting from `cfc156bfa4b20b2d085fbbe6ea94246e1405163d`, the [packing example](../language/syntax.md#find-the-pack-size-that-failed) leaves one apple after filling large and small packs. With either size set to zero, both failures used to point to the same line of `input.rs`. The source preview now points to the first or second `%` in `leftovers` at line 2, column 19 or 27. A WASI host can append a trap trace.
+
+- [Function tests](../../tests/functions.mjs) check a CRLF import, two pack sizes on one line, missing and malformed input, zero apples, two zeros and slice hints. Separate debug and release runs on native and WASI covered the guide, signed remainders and overflow, `%=`, nested operations, mixed division and remainder, Unicode, short-circuiting and 256 terms.
+- Linux, Rust 1.88.0 and Node 24.22.3. Passed the locked offline release build, formatting, Clippy with warnings denied and all 402 release tests including WASI. `python3 -I tests/syntax.py --blasto target/release/blasto` passed 31 programs on both targets and 65 rejections. The functions, browser, decode, growable and offline repair suites passed, as did the four app checks below and 22 contract tests. Local browser and Worker checks used reviewed host templates with verified data. Both rejected missing, malformed and zero pack sizes, then returned one apple for valid input.
+- **Next for Blasto.** When converting a count of crates to a count of apples, check which multiplication overflowed. **For Spec and AI.** Can a packing task ask the owner what to do with leftover apples while keeping bad pack sizes separate from missing ones?
+
 ### Find the division that failed
 
 Starting from `485ed987ceeb6de8fcc4a236ab0f6a73757fa25f` for all three streams, the [packing example](../language/syntax.md#find-the-division-that-failed) fills two crates. A zero bag size or crate size used to point to the same line in `input.rs`. Native and WASI command-line builds now identify the first or second `/` in `crates` at line 2, column 19 or 28. A WASI host may append a trap trace. The source preview leaves signed division overflow, `/=`, remainder, web hosts and test reports unchanged.

@@ -155,7 +155,7 @@ impl<'a> Parser<'a> {
             result.push(op);
             result.push(' ');
             result.push_str(&self.atom(depth, None)?);
-            if op == '/' {
+            if matches!(op, '/' | '%') {
                 result = self.mark_operator(operator, result);
             }
         }

@@ -158,6 +158,25 @@ function main(apples: u32, perBag: u32, perCrate: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument perCrate: u32'],
   ])
 
+  // Fill large packs first, then small packs with the remaining apples.
+  source('private-packs.blasto', `export function leftovers(apples: u32, large: u32, small: u32): u32 {
+    return apples % large % small;
+}`.replaceAll('\n', '\r\n'))
+  source('packs.blasto', `import { leftovers } from "./private-packs.blasto";
+function main(apples: u32, large: u32, small: u32): void {
+    console.log(leftovers(apples, large, small));
+}`)
+  checkCalculation('packs', [
+    [['25', '10', '4'], 0, '1'],
+    [['17', '10', '4'], 0, '3'],
+    [['0', '10', '4'], 0, '0'],
+    [['25', '0', '4'], 1, 'remainder by zero in leftovers at line 2, column 19'],
+    [['25', '10', '0'], 1, 'remainder by zero in leftovers at line 2, column 27'],
+    [['25', '0', '0'], 1, 'remainder by zero in leftovers at line 2, column 19'],
+    [['25', '0'], 2, 'expected argument small: u32'],
+    [['25', '0', 'private-input'], 2, 'expected argument small: u32'],
+  ])
+
   // A missing item can take a fallback. A checked subtraction fails first.
   source('private-shelf.blasto', `export function last(names: string[]): string {
     return names[names.length // - 10
@@ -222,10 +241,12 @@ function main(n: u32, saved: string): void {
   for (const [position, column, hint] of [
     ['n - 1', 30, 'slice-positions'],
     ['n / 2', 30, 'slice-positions'],
+    ['n % 2', 30, 'slice-positions'],
     ['((n - 1) - 1)', 30, 'slice-positions'],
     ['read(n - 1)', 35, 'type-mismatch'],
     ['read(n + 1)', 35, 'type-mismatch'],
     ['read(n / 2)', 35, 'type-mismatch'],
+    ['read(n % 2)', 35, 'type-mismatch'],
   ]) {
     source('position.blasto', `function read(amount: u32): u32 { return amount; }
 function main(n: i64): void {

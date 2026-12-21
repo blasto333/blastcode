@@ -236,7 +236,9 @@ In the [inventory example](docs/language/syntax.md#ignore-a-negative-delivery), 
 
 ## Locate a zero divisor
 
-In the [packing example](docs/language/syntax.md#find-the-division-that-failed), a bag size of zero stops at the first `/` and a crate size of zero stops at the second. The source preview maps each division to a separate generated line and keeps Rust’s checked arithmetic. [Native and WASI tests](tests/functions.mjs) check both columns, evaluation order and missing or invalid arguments. Signed division overflow, `/=`, remainder, web hosts and test reports keep their existing diagnostics.
+In the [packing example](docs/language/syntax.md#find-the-division-that-failed), a bag size of zero stops at the first `/` and a crate size of zero stops at the second. The source preview maps each division to a separate generated line and keeps Rust’s checked arithmetic. [Native and WASI tests](tests/functions.mjs) check both columns, evaluation order and missing or invalid arguments.
+
+The [leftovers example](docs/language/syntax.md#find-the-pack-size-that-failed) uses the same approach for `%`. The CLI maps Rust’s remainder-by-zero panic to the operator that used the zero pack size. The tests check both positions in an imported helper and confirm that argument validation runs first. A WASI host can add a trap trace. Signed overflow in division or remainder, `/=`, `%=`, web hosts and test reports keep their existing diagnostics.
 
 ## Read one JSON object in the source preview after 0.5.0
 

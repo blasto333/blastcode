@@ -904,6 +904,26 @@ function main(): void {
 
 **Source preview after 0.5.0.** Try `crates(25, 3, 0)`. Native and WASI command-line programs stop with `division by zero in crates at line 2, column 28`. That points to the second `/`. With `crates(25, 0, 4)`, the first division fails at column 19. Check that both sizes are positive before packing.
 
+### Find the pack size that failed
+
+One apple is left over. Start with 25 apples and fill two packs of ten. Five apples remain. Fill one pack of four.
+
+```blasto
+function leftovers(apples: u32, large: u32, small: u32): u32 {
+    return apples % large % small;
+}
+
+function main(): void {
+    console.log(leftovers(25, 10, 4));
+}
+```
+
+```output
+1
+```
+
+**Source preview after 0.5.0.** Try `leftovers(25, 10, 0)`. Native and WASI command-line programs report `remainder by zero in leftovers at line 2, column 27`. The second `%` points to the small pack size. With `leftovers(25, 0, 4)`, the first `%` fails at column 19.
+
 ## Checked conversions
 
 A store has eight books and receives three more. Convert the delivery count to `u32` before adding it to the store total.

@@ -97,7 +97,7 @@ pub struct Translation {
     // Generated line index and column -> original line and column.
     // A single generated statement can contain several multiline slices.
     slice_sites: HashMap<usize, HashMap<usize, (usize, usize)>>,
-    // Only standalone CLI programs install source locations for binary +, - and /.
+    // Only standalone CLI programs install source locations for binary +, -, / and %.
     main_start: usize,
     operator_sites: Vec<(usize, usize, usize, usize)>,
     pub tests: Vec<TestCase>,
