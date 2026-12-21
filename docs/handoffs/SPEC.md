@@ -6,6 +6,16 @@
 
 Five people fit in the pottery class. The teacher wants three seats left after two arrivals. Someone can implement that in Blasto or another language. Both should pass the same examples. When someone asks about the fifth arrival, keep the question open until the teacher answers.
 
+### Replay all five website rules offline
+
+Starting with Blasto, Spec and AI on main `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [five-rule example](../../spec/README.md#replay-reports-across-all-five-website-rules) passes eight cart and greeting examples. The eleven restaurant examples stay skipped (exit 2). The Node 24 reference now accepts the same `--also` groups of two through eight single-call specs as the native source build. Both use the existing report and summary formats. The separate website helper used to show a stale price in its summary. It now directs you to check the report alone.
+
+On Linux with Rust 1.88.0, Node 24.22.3 and Python 3.13.5, ran `cargo build --release --locked --offline`, `cargo test --release --locked --offline --test spec_cli` (15 passed), `node --test spec/test.mjs` (40 passed) and `BLASTO_SPEC_TEST_CLI=target/release/blasto node --test spec/test.mjs` (45 passed). Both checkers matched all 19 synthetic examples together and separately. We then changed the reports to show an unapproved build going ahead and a missing table confirmation. Only `pending` and `two` failed. Using the build report for Reserve or reporting a stale cart price skipped the affected rule while preserving the other results. Summary checks excluded filenames, invalid IDs, input values and answers.
+
+A separate offline check compared all 32 choices of which matching reports to supply and 25 groups mixing failures, omissions, wrong targets, stale revisions, truncated reports or broken JSON. Both tools agreed on exit codes and summaries. The class candidate and three proposals still require review (exit 3).
+
+**Next for the website and AI** — replay fresh cart and greeting measurements from a local directory with both tools. Keep skipped examples visible. The synthetic reports do not establish that a site ran or a person authorized a build. **Next for Blasto** — verify repeated `--also` and the eight-file limit in packaged builds. Keep the video playback question open.
+
 ### Check a small feature
 
 Built from main `91a404de831779bc040a541ae84bd0322287ce7e` with Blasto and AI at that commit, the [source preview](../../spec/README.md#check-three-shop-rules) extends `--also` to two through eight trusted single-call specs. From the root, try `target/release/blasto spec check spec/catalog.json --also spec/shop.json --also spec/cart.json`. All eight examples are skipped until you supply reports. The Python walkthrough passed all eight. Leaving out the discount report passed six and skipped two. A wrong discount failed only the shop’s `empty` example. The cart’s `empty` still passed.

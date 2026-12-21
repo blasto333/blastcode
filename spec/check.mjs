@@ -21,7 +21,10 @@ function inputs(spec, values) {
 }
 
 function validate(spec) {
-  if (spec?.version === 4) return validateWorkflow(spec);
+  return spec?.version === 4 ? validateWorkflow(spec) : validateSingle(spec);
+}
+
+function validateSingle(spec) {
   exact(spec, [...header, "purpose", "inputs", "output", "examples"], "spec");
   checkHeader(spec, [1, 2, 3]);
   requireThat(line(spec.purpose), "Provide a short purpose.");
@@ -136,14 +139,16 @@ function compare(spec, cases, [sourceTarget, sourceFile, candidateTarget, candid
     : [0, { state: "examples-match", ...targets, examples: cases.size }];
 }
 
-function run([file, ...args]) {
-  const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT]";
+const usage = "Usage: node spec/check.mjs SPEC [--against BASE] [--plan | --results REPORT [--target ID] | --proposal DRAFT | --compare SOURCE_ID SOURCE_REPORT CANDIDATE_ID CANDIDATE_REPORT] [--json]\n" +
+  "       node spec/check.mjs SPEC [--results REPORT --target ID] --also SPEC [--results REPORT --target ID] ... [--json]";
+
+function parse([file, ...args]) {
   requireThat(file && !file.startsWith("--"), usage);
   const options = new Map();
   while (args.length) {
     const flag = args.shift();
     requireThat(!options.has(flag), usage);
-    if (flag === "--plan") {
+    if (flag === "--plan" || flag === "--json") {
       options.set(flag, true);
       continue;
     }
@@ -162,6 +167,15 @@ function run([file, ...args]) {
   const target = options.get("--target");
   requireThat(!target || (id.test(target) && options.has("--results")), usage);
   requireThat(["--proposal", "--results", "--plan", "--compare"].filter(flag => options.has(flag)).length <= 1, usage);
+  return { file, options, target };
+}
+
+function failedCases(spec, cases, path, target) {
+  const actual = replay(spec, cases, readJson(path), target);
+  return [...cases.keys()].filter(id => !isDeepStrictEqual(actual.get(id), cases.get(id).expected)).sort();
+}
+
+function run({ file, options, target }) {
   const candidate = {};
   const spec = readJson(file, candidate);
   const cases = validate(spec);
@@ -191,15 +205,73 @@ function run([file, ...args]) {
   }
   if (options.has("--compare")) return compare(spec, cases, options.get("--compare"));
   if (!options.has("--results")) return [0, { state: "valid", examples: cases.size }];
-  const actual = replay(spec, cases, readJson(options.get("--results")), target);
-  const failed = [...cases.keys()].filter(id => !isDeepStrictEqual(actual.get(id), cases.get(id).expected));
+  const failed = failedCases(spec, cases, options.get("--results"), target);
   const result = target ? { target } : {};
-  return failed.length ? [4, { state: "mismatch", ...result, failed: failed.sort() }]
+  return failed.length ? [4, { state: "mismatch", ...result, failed }]
     : [0, { state: "examples-match", ...result, examples: cases.size }];
 }
 
+// Summaries only name validated rules and examples. Single-file diagnostics can
+// include input values, so keep them out of the group even on a late error.
+function inspect({ file, options, target }) {
+  const item = { file: "invalid", report: "skipped", passed: [], failed: [], skipped: [] };
+  let spec, cases;
+  try {
+    spec = readJson(file);
+    cases = validateSingle(spec);
+  } catch {
+    item.message = "Check this spec separately. Use a single-call spec (versions 1–3).";
+    return item;
+  }
+  item.file = "valid";
+  item.operation = spec.operation;
+  item.revision = spec.revision;
+  const ids = [...cases.keys()];
+  if (!target) {
+    item.skipped = ids;
+    return item;
+  }
+  item.target = target;
+  try {
+    item.failed = failedCases(spec, cases, options.get("--results"), target);
+  } catch {
+    item.report = "invalid";
+    item.skipped = ids;
+    item.message = "Check this report separately with --results and --target.";
+    return item;
+  }
+  item.report = item.failed.length ? "mismatch" : "examples-match";
+  item.passed = ids.filter(id => !item.failed.includes(id));
+  return item;
+}
+
+function check(args) {
+  // Validate the entire command before opening any files.
+  const parts = [[]];
+  for (const arg of args) {
+    if (arg === "--also") {
+      requireThat(parts.length < 8, "Check at most 8 specs together.");
+      parts.push([]);
+    } else parts.at(-1).push(arg);
+  }
+  const entries = parts.map(parse);
+  if (entries.length === 1) return run(entries[0]);
+  requireThat(entries.filter(entry => entry.options.has("--json")).length <= 1, usage);
+  for (const { options, target } of entries) {
+    requireThat([...options.keys()].every(flag => ["--results", "--target", "--json"].includes(flag)) &&
+      (!options.has("--results") || target), usage);
+  }
+  const checks = entries.map(inspect);
+  const summary = state => ({ version: 1, state, checks });
+  if (checks.some(item => item.file === "invalid" || item.report === "invalid")) return [1, summary("invalid")];
+  if (checks.some(item => item.report === "mismatch")) return [4, summary("mismatch")];
+  const skipped = checks.filter(item => item.report === "skipped").length;
+  if (skipped === checks.length) return [0, summary("valid")];
+  return skipped ? [2, summary("partial")] : [0, summary("examples-match")];
+}
+
 try {
-  const [status, report] = run(process.argv.slice(2));
+  const [status, report] = check(process.argv.slice(2));
   console.log(JSON.stringify(report));
   process.exitCode = status;
 } catch (error) {

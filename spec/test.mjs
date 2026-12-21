@@ -40,13 +40,16 @@ function run(code, ...args) {
   assert.equal(result.status, code, result.stderr + result.stdout);
   const reply = JSON.parse(result.stdout);
   if (code === 1) assert.equal(reply.state, "invalid");
+  if (args.includes("--also")) assert.equal(result.stderr, "");
   // CI exercises the compiled command on the same cases, including invalid
   // files, changed baselines and wrong reports. This suite also runs alone.
   if (process.env.BLASTO_SPEC_TEST_CLI) {
     const native = runCLI(code, ...args);
     const checked = JSON.parse(native.stdout);
-    if (code === 1) assert.equal(checked.state, "invalid");
-    else assert.deepEqual(checked, reply);
+    if (code === 1 && !reply.checks) {
+      assert.equal(checked.state, "invalid");
+      assert.equal(checked.checks, undefined);
+    } else assert.deepEqual(checked, reply);
     assert.equal(native.stderr, result.stderr);
     return checked;
   }
@@ -207,53 +210,145 @@ test("an independent program can measure version 2 plans without receiving answe
   }
 });
 
-if (process.env.BLASTO_SPEC_TEST_CLI) {
-  test("price lookup, discount and cart total give the same results separately and together", () => {
-    function together(code, first, second, third) {
-      const result = runCLI(code, ...first, "--also", ...second, "--also", ...third, "--json");
-      assert.equal(result.stderr, "");
-      assert.doesNotMatch(result.stdout, /private|expected|actual|inputs/);
-      const summary = JSON.parse(result.stdout);
-      assert.equal(summary.version, 1);
-      assert.equal(summary.state, { 0: "examples-match", 1: "invalid", 2: "partial", 4: "mismatch" }[code]);
-      assert.equal(summary.checks.length, 3);
-      return summary.checks;
-    }
-
-    const files = ["catalog.json", "shop.json", "cart.json"];
-    const reports = files.map(file => measure(run(0, file, "--plan")));
-    const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file), ...target]);
-    const [catalog, shop, cart] = args;
-    const matches = together(0, catalog, shop, cart);
-    for (const [i, item] of matches.entries()) {
-      const separate = run(0, ...args[i]);
-      assert.equal(item.report, separate.state);
-      assert.equal(item.passed.length, separate.examples);
-      assert.deepEqual(item.passed, reports[i].results.map(row => row.id));
-    }
-    assert.deepEqual(together(2, catalog, ["shop.json"], cart)[1].skipped, ["discount", "empty"]);
-    assert.deepEqual(together(2, ["cart.json"], shop, ["catalog.json"])[1], matches[1]);
-
-    // Both the cart and the discount have an example named "empty".
-    reports[1].results[1].actual = 1;
-    write(reports[1], "private-shop.json");
-    const wrong = together(4, cart, shop, ["catalog.json"]);
-    assert.deepEqual(wrong[0], matches[2]);
-    assert.deepEqual(wrong[1].failed, run(4, ...shop).failed);
-    assert.deepEqual(wrong[1].failed, ["empty"]);
-    assert.deepEqual(wrong[2].skipped, matches[0].passed);
-
-    reports[2].results[2].inputs.price = "private input";
-    write(reports[2], "private-cart.json");
-    run(1, ...cart);
-    const invalid = together(1, shop, cart, catalog);
-    assert.deepEqual(invalid[0], wrong[1]);
-    assert.equal(invalid[1].report, "invalid");
-    assert.deepEqual(invalid[1].passed, []);
-    assert.deepEqual(invalid[1].skipped, matches[2].passed);
-    assert.deepEqual(invalid[2], matches[0]);
-  });
+function together(code, ...rules) {
+  const args = rules.flatMap((rule, index) => index ? ["--also", ...rule] : rule);
+  const summary = run(code, ...args, "--json");
+  assert.doesNotMatch(JSON.stringify(summary), /private|expected|actual|inputs|\.json/);
+  assert.equal(summary.version, 1);
+  const matched = rules.some(rule => rule.includes("--results")) ? "examples-match" : "valid";
+  assert.equal(summary.state, { 0: matched, 1: "invalid", 2: "partial", 4: "mismatch" }[code]);
+  assert.equal(summary.checks.length, rules.length);
+  return summary.checks;
 }
+
+test("price lookup, discount and cart total give the same results separately and together", () => {
+  const files = ["catalog.json", "shop.json", "cart.json"];
+  const reports = files.map(file => measure(run(0, file, "--plan")));
+  const args = files.map((file, i) => [file, "--results", write(reports[i], "private-" + file), ...target]);
+  const [catalog, shop, cart] = args;
+  const matches = together(0, catalog, shop, cart);
+  for (const [i, item] of matches.entries()) {
+    const separate = run(0, ...args[i]);
+    assert.equal(item.report, separate.state);
+    assert.equal(item.passed.length, separate.examples);
+    assert.deepEqual(item.passed, reports[i].results.map(row => row.id));
+  }
+  assert.deepEqual(together(2, catalog, ["shop.json"], cart)[1].skipped, ["discount", "empty"]);
+  assert.deepEqual(together(2, ["cart.json"], shop, ["catalog.json"])[1], matches[1]);
+
+  // Both the cart and the discount have an example named "empty".
+  reports[1].results[1].actual = 1;
+  write(reports[1], "private-shop.json");
+  const wrong = together(4, cart, shop, ["catalog.json"]);
+  assert.deepEqual(wrong[0], matches[2]);
+  assert.deepEqual(wrong[1].failed, run(4, ...shop).failed);
+  assert.deepEqual(wrong[1].failed, ["empty"]);
+  assert.deepEqual(wrong[2].skipped, matches[0].passed);
+
+  reports[2].results[2].inputs.price = "private input";
+  write(reports[2], "private-cart.json");
+  run(1, ...cart);
+  const invalid = together(1, shop, cart, catalog);
+  assert.deepEqual(invalid[0], wrong[1]);
+  assert.equal(invalid[1].report, "invalid");
+  assert.deepEqual(invalid[1].passed, []);
+  assert.deepEqual(invalid[1].skipped, matches[2].passed);
+  assert.deepEqual(invalid[2], matches[0]);
+});
+
+test("all five website drafts keep their own results, failures and skipped examples", () => {
+  const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
+    .map(name => "../website/spec/" + name + ".json");
+  const plans = files.map(file => run(0, file, "--plan"));
+  const ids = plans.map(plan => plan.cases.map(row => row.id));
+
+  // Synthetic restaurant reports use answer-free plans. No site or account is needed.
+  function sample({ cases, ...plan }, observe) {
+    return { ...plan, target: "blasto-native",
+      results: cases.map(({ id, inputs }) => ({ id, inputs, actual: observe(inputs) })) };
+  }
+  const reports = [
+    read("website/cart-results.json"), read("website/greeting-results.json"),
+    sample(plans[2], ({ has_link, verified }) => has_link && verified),
+    sample(plans[3], ({ connected, approved }) => connected && approved),
+    sample(plans[4], ({ requests }) => Math.min(1, requests)),
+  ];
+  const targets = ["blasto-browser", "blasto-worker", "blasto-native", "blasto-native", "blasto-native"];
+  const saveReport = i => write(reports[i], "private-" + i + ".json");
+  const rules = files.map((file, i) => [file, "--results", saveReport(i), "--target", targets[i]]);
+  const skipped = together(0, ...files.map(file => [file]));
+  const matched = together(0, ...rules);
+  for (const [i, rule] of rules.entries()) {
+    const single = run(0, ...rule);
+    const { operation, revision } = plans[i];
+    assert.deepEqual(matched[i], { operation, revision, file: "valid", report: single.state, target: targets[i],
+      passed: ids[i], failed: [], skipped: [] });
+    assert.equal(single.examples, ids[i].length);
+    assert.deepEqual(skipped[i], { operation, revision, file: "valid", report: "skipped",
+      passed: [], failed: [], skipped: ids[i] });
+  }
+  const [cart, greeting, reserve, build, table] = rules;
+  assert.deepEqual(together(2, cart, greeting, [reserve[0]], [build[0]], [table[0]]),
+    [...matched.slice(0, 2), ...skipped.slice(2)]);
+
+  // A build without approval and a lost confirmation are independent failures.
+  reports[3].results[2].actual = 1;
+  reports[4].results[2].actual = 0;
+  saveReport(3);
+  saveReport(4);
+  const wrong = together(4, table, build, reserve, [greeting[0]], cart);
+  assert.deepEqual(wrong[0].failed, run(4, ...table).failed);
+  assert.deepEqual(wrong[0].failed, ["two"]);
+  assert.deepEqual(wrong[0].passed, ["none", "one"]);
+  assert.deepEqual(wrong[1].failed, run(4, ...build).failed);
+  assert.deepEqual(wrong[1].failed, ["pending"]);
+  assert.deepEqual(wrong[1].passed, ["suggested", "disconnected", "approved"]);
+  assert.deepEqual(wrong.slice(2), [matched[2], skipped[1], matched[0]]);
+
+  // An in-range but stale price appears in the individual diagnostic only.
+  reports[0].results[0].actual = 87654;
+  reports[0].results.at(-1).inputs.price = 54321;
+  saveReport(0);
+  assert.match(run(1, ...cart).message, /54321/);
+  const swapped = [reserve[0], "--results", build[2], "--target", "blasto-native"];
+  run(1, ...swapped);
+  const invalid = together(1, cart, greeting, swapped, build, table);
+  assert.doesNotMatch(JSON.stringify(invalid), /54321|87654/);
+  for (const i of [0, 2]) {
+    assert.equal(invalid[i].report, "invalid");
+    assert.deepEqual(invalid[i].passed, []);
+    assert.deepEqual(invalid[i].failed, []);
+    assert.deepEqual(invalid[i].skipped, ids[i]);
+  }
+  assert.deepEqual(invalid[1], matched[1]);
+  assert.deepEqual(invalid.slice(3), [wrong[1], wrong[0]]);
+});
+
+test("validate all group options first and isolate unreadable or unsupported rules", () => {
+  assert.deepEqual(run(0, "room.json", "--json"), run(0, "room.json"));
+  const eight = Array.from({ length: 8 }, () => ["room.json"]);
+  assert.equal(together(0, ...eight).length, 8);
+  const first = ["room.json", "--also"];
+  for (const rest of [
+    [], ["--also", "room.json"], ["room.json", "--plan"], ["room.json", "--against", "shop.json"],
+    ["room.json", "--proposal", "room-proposal.json"], ["room.json", "--compare", "old", "a", "new", "b"],
+    ["room.json", "--results", "room-results.json"], ["room.json", "--target", "python"],
+    ["room.json", "--json", "--also", "room.json", "--json"],
+    [...Array(7).fill(first).flat(), "room.json"],
+  ]) {
+    assert.equal(run(1, ...first, ...rest).checks, undefined);
+  }
+  const bad = read("room.json");
+  bad.examples[0].id = "private-id";
+  bad.examples[1].expected = 6;
+  const checks = together(1, ["class-flow.json"], [write(bad)], ["missing-private.json"], ["room.json"]);
+  for (const item of checks.slice(0, 3)) {
+    assert.equal(item.file, "invalid");
+    assert.equal(item.report, "skipped");
+    assert.deepEqual(item.skipped, []);
+  }
+  assert.deepEqual(checks[3].skipped, ["start", "two"]);
+});
 
 test("a changed count with the same ID and answer invalidates the old measurement", () => {
   const room = read("room.json");
