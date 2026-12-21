@@ -2,6 +2,8 @@
 
 ## Follow one business rule from question to repair
 
+On [four synthetic trips](ai/README.md#ask-again-when-the-guide-suggestion-returns), a guide suggestion went quiet and then returned. Repeating the question helped twice and interrupted twice. Across ten scored third visits, including trips where the suggestion mentioned tickets or stayed quiet, repeating when guides came up again recovered four wanted reminders and added three interruptions. Neither choice switched rides. All eight offline AI suites passed. Only the test remembers visits. The prompts, default and operator decisions stayed unchanged.
+
 On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the suggestion changed to guides while the bus list stayed the same. Compared with waiting for a confirmation or withdrawal, asking again recovered four wanted reminders and interrupted three people. One preference was undecided. Both choices respected pauses and settled counts. All eight offline AI suites passed. Only the test keeps visit history. The default stays unchanged pending evidence from operators.
 
 The [tour example](website/spec/README.md#check-the-tour-booking) connects the homepage, quick start, one-page PDF and repair guide. The guide rides free but needs a seat. The three [examples](website/spec/tour.json) are written by a person. Blasto calculates the counts when we build the page. Switching groups changes the visible result without sending data or calling a model.

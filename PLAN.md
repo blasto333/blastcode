@@ -25,7 +25,9 @@
 
 **A guide withdraws.** In [18 scored synthetic visits](ai/README.md#ask-again-after-a-guide-withdraws), asking after a withdrawal as well as a confirmation recovered two wanted questions and added two interruptions. Two more cases had no stated preference.
 
-**The suggestion changes.** On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the count stayed open and the suggestion changed from silence or paid tickets to guides. Asking again helped four times and interrupted three times. One dispatcher was undecided. Next, let the suggestion change from guides to silence and back. Compare repeating the reminder with asking just once while the count stays unchanged. Keep the other ride on hold.
+**The suggestion changes.** On [eight synthetic trips](ai/README.md#ask-again-when-the-suggestion-changes), the count stayed open and the suggestion changed from silence or paid tickets to guides. Asking again helped four times and interrupted three times. One dispatcher was undecided.
+
+**The suggestion returns.** When the reply [went quiet and then mentioned guides again](ai/README.md#ask-again-when-the-guide-suggestion-returns), repeating helped twice and interrupted twice on four synthetic trips. The count stayed open and the other ride stayed on hold. Keep the default until operators weigh in.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 

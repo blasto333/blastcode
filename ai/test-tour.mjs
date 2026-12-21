@@ -557,6 +557,78 @@ function compareChangedSuggestions(saved) {
   });
 }
 
+function compareReturningGuides(saved) {
+  // Independent three-visit histories. Start with a guide suggestion and keep the count open.
+  // Only the scorer uses the last column, the dispatcher's preference on visit three.
+  const trials = [
+    ["outward", "open", "none", "assignedGuides", "none"],
+    ["outward", "yes", "none", "assignedGuides", "outward"],
+    ["return", "open", "none", "assignedGuides", "return"],
+    ["return", "yes", "none", "assignedGuides", "none"],
+    ["outward", "open", "paidTickets", "assignedGuides", "outward"],
+    ["outward", "yes", "paidTickets", "assignedGuides", "none"],
+    ["return", "open", "paidTickets", "assignedGuides", "undecided"],
+    ["return", "yes", "paidTickets", "assignedGuides", "return"],
+    // The suggestion never returns to guides.
+    ["outward", "open", "none", "none", "outward"],
+    ["outward", "yes", "paidTickets", "none", "none"],
+    ["return", "open", "none", "paidTickets", "none"],
+    ["return", "yes", "paidTickets", "paidTickets", "undecided"],
+  ];
+
+  const histories = new Set();
+  const afterSilence = [];
+  const scored = [];
+  for (const [direction, state, middle, last, wanted] of trials) {
+    assert.ok(["open", "yes"].includes(state));
+    assert.ok(["none", "paidTickets"].includes(middle));
+    const visits = ["assignedGuides", middle, last].map(field => [state, field]);
+    const key = JSON.stringify([direction, visits]);
+    assert.ok(!histories.has(key), "Duplicate three-visit suggestion history");
+    histories.add(key);
+
+    // --remind offers a question on every open visit. Both timing rules suppress the middle one.
+    const second = reminders(saved, direction, visits.slice(0, 2));
+    assert.equal(second.once, "none");
+    assert.equal(second.countOrGuide, "none");
+    const { once, countOrGuide: repeatOnGuides } = reminders(saved, direction, visits);
+    assert.equal(once, "none");
+    assert.equal(repeatOnGuides, last === "assignedGuides" ? direction : "none");
+
+    if (wanted === "undecided") continue;
+    assert.ok(wanted === "none" || wanted === direction);
+    const result = [once, repeatOnGuides, wanted];
+    scored.push(result);
+    if (middle === "none" && last === "assignedGuides") afterSilence.push(result);
+  }
+  assert.equal(trials.length - scored.length, 2);
+  console.log("Third visits with changing suggestions excluded for no preference", trials.length - scored.length);
+  const tickets = trials.filter(([, , , last]) => last === "paidTickets").length;
+  assert.equal(tickets, 2);
+  console.log("Third visits suggesting tickets instead of guides, including undecided visits", tickets);
+  assert.deepEqual(tally("guides after silence", afterSilence, "once", "repeatOnGuides"), {
+    once: { asked: 0, quiet: 2, missed: 2, wrongTopic: 0, interrupted: 0 },
+    repeatOnGuides: { asked: 2, quiet: 0, missed: 0, wrongTopic: 0, interrupted: 2 },
+  });
+  assert.deepEqual(tally("all third visits with changing suggestions", scored, "once", "repeatOnGuides"), {
+    once: { asked: 0, quiet: 5, missed: 5, wrongTopic: 0, interrupted: 0 },
+    repeatOnGuides: { asked: 4, quiet: 2, missed: 1, wrongTopic: 0, interrupted: 3 },
+  });
+
+  // Outside the scores, distinguish a withdrawal (open) from a pause or an answer, including zero.
+  for (const direction of ["outward", "return"]) {
+    for (const state of ["open", "deferred", "onsite", "one", "both"]) {
+      const visits = [["yes", "assignedGuides"], ["yes", "none"], [state, "assignedGuides"]];
+      const { once, countOrGuide } = reminders(saved, direction, visits);
+      assert.equal(once, "none");
+      assert.equal(countOrGuide, state === "open" ? direction : "none");
+    }
+  }
+  assert.throws(() => reminders(saved, "return", [
+    ["open", "assignedGuides"], ["open", "PRIVATE"], ["open", "assignedGuides"],
+  ]), /Check the tour sample and saved reply/);
+}
+
 function checkRoundTrip(single, pair) {
   const saved = read(new URL("tour-round-replies.json", import.meta.url));
   const states = ["open", "yes", "onsite", "one", "both", "deferred"];
@@ -665,6 +737,7 @@ function checkRoundTrip(single, pair) {
   compareReminders(saved);
   compareRepeatReminders(saved);
   compareChangedSuggestions(saved);
+  compareReturningGuides(saved);
 }
 
 export function checkTour() {

@@ -259,6 +259,21 @@ Both choices missed a reminder when the return suggestion changed from guides to
 
 The test rejects 28 invalid reply samples separately, including attempts to supply visit history or a preference. An error never earns credit for silence.
 
+### Ask again when the guide suggestion returns?
+
+You’ve seen the question about how many guides ride home. On your next visit the saved reply is silent. On the third visit it points to guides again. Nobody has changed their plans. **On four synthetic trips like this, two dispatchers wanted the reminder and two wanted quiet.**
+
+Run `node ai/test-tour.mjs`. Both choices ask on the first visit, stay quiet on the second and leave the other ride paused. On the third visit, one stays quiet and the other asks if the suggestion returns to guides. The count stays `open` or `yes` throughout each trip.
+
+A separate author supplied 12 trips. Alongside the four above, four replies returned to guides after mentioning paid tickets and four never returned to guides. On the third visit, two replies wrongly suggested paid tickets. Neither choice asked about tickets. We scored only the ten third visits with a stated preference.
+
+| Third visit | Wanted question | Correct silence | Missed question | Wrong direction | Interruption |
+| --- | --- | --- | --- | --- | --- |
+| Ask just once | 0 | 5 | 5 | 0 | 0 |
+| Repeat when the suggestion returns to guides | 4 | 2 | 1 | 0 | 3 |
+
+Both choices missed a wanted reminder when the reply stayed silent twice. Only the test remembers visits and sees the preferences. The [prompts](#what-would-a-model-see) stayed at 266 UTF-8 bytes outward and 265 on return. No model ran. The default stays the same and [the operator decides](QUESTIONS.md#tour).
+
 ## Review an app’s services
 
 **Alder & Ember wants guests to see tonight’s menu on its website and mobile apps.** In this [Blasto Vibe exercise](../PLAN.md#blasto-vibe), the fictional upscale steakhouse uses Cloudflare to preview the menu and serve the site. Codemagic is a suggestion for building the mobile apps.

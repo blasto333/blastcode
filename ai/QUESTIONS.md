@@ -8,7 +8,7 @@ These are questions to bring to the people who use the app. All examples here ar
 - **Tour operator · [Pause both questions](README.md#pause-both-questions).** When you say the morning list can wait, should the assistant still ask how many guides ride home? If you pause both questions, how would you like to pick up where you left off?
 - **Tour operator · [Resume one ride](README.md#resume-one-ride-with-a-reminder).** When you return to the bus list and the suggestion mentions only paid tickets, would a reminder about the guides help? If you leave the count open, when would you want to [see that reminder again](README.md#ask-again-on-the-next-visit)? Would [a guide confirming a seat](README.md#ask-again-after-a-guide-confirms) change your answer?
 - **Tour operator · [A guide withdraws](README.md#ask-again-after-a-guide-withdraws).** The only guide who said yes is now unsure. Would you like another reminder about the count, or would you prefer to check the list yourself?
-- **Tour operator · [The suggestion changes](README.md#ask-again-when-the-suggestion-changes).** You’ve already seen a reminder about the ride home. The suggestion now mentions guides instead of tickets. Would you want another reminder if nobody has changed their plans?
+- **Tour operator · [The suggestion changes](README.md#ask-again-when-the-suggestion-changes).** You’ve already seen a reminder about the ride home. The suggestion now mentions guides instead of tickets. Would you want another reminder if nobody has changed their plans? What if the suggestion [points to guides, goes quiet and then returns](README.md#ask-again-when-the-guide-suggestion-returns)?
 
 ## Pottery class
 

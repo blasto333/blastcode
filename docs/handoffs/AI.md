@@ -8,6 +8,18 @@ The [homepage](../../website/home.blasto) follows the same trip as the repair wa
 
 **December 21 daily update.** On `4ec45c3`, the [new entry](../../website/updates.json) covers [the missing guide count](https://github.com/blasto333/blasto/pull/187) through `2026-12-21T12:01:16Z`. The update tests and date check passed. Check the dated page and RSS together in the site build. The vision still describes Blasto Vibe as a planned self-hosted workspace.
 
+### Ask again when the guide suggestion returns?
+
+[PR and checks](https://github.com/blasto333/blasto/pulls?q=is%3Apr+head%3Acodex%2Fstream-ai-returning-suggestion) · Tested with Blasto and Spec at the shared base `e3294642deb63d0e3ec1e0b24b3b069b0a34e3e1`.
+
+On [four synthetic trips](../../ai/README.md#ask-again-when-the-guide-suggestion-returns) a saved reply went from guides to silence and back. Asking again on the third visit helped twice and interrupted twice. Both choices stayed quiet on visit two. The count stayed open and the other ride stayed paused.
+
+A separate author supplied 12 distinct three-visit histories, including four with a ticket suggestion before guides returned and four where guides never came up again. Some pairs of visits repeat earlier trials. We scored these histories separately and excluded two undecided preferences. Asking once gave five correct silences and five misses on visit three. Repeating when guides came up again gave four wanted questions, two correct silences, one miss and three interruptions. Neither choice switched rides or asked about tickets. Only the [test](../../ai/test-tour.mjs) remembers earlier visits. No model ran or [operator decision](../../ai/QUESTIONS.md#tour) changed.
+
+Node 24.22.3 passed `node ai/test-tour.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-steps.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs` and `node ai/test-vibe.mjs` with both peers at the base above. In a temporary copy, `--only` and `--remind` passed 216 calls. The CLI rejected 22 missing or invalid samples across 352 calls without printing questions or private text. All 44 prompt checks matched at 266 UTF-8 bytes outward and 265 on return, including newlines.
+
+**For Blasto.** Withdrawing a confirmation leaves the count open. A confirmed zero stops reminders in either direction. Can a failed calculation still identify the bad input without showing the count? **For Spec.** Both carts can fail `free` even when `different` is empty. Will the comparison still show each failure list after one cart is fixed? **Next for AI.** Try a short local explanation of that shared cart mistake and the correction. Check the failed IDs on each side and keep missing evidence separate. Keep totals out of prompts.
+
 ### Ask again when the suggestion changes?
 
 The combined check for [PR #212](https://github.com/blasto333/blasto/pull/212) used Blasto `ac0025a`, Spec `6709a69` and AI `ce8054f`. All eight offline suites and `node ai/check-workstreams.mjs` passed together. The four Blasto targets matched the Python examples for the class, shop and catalog using checked-in hosts. Both choices in the tour test kept the other ride paused.
