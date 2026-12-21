@@ -643,6 +643,35 @@ test("cart comparison separates different totals from shared wrong answers", () 
   assert.deepEqual(compareCart(4, wrong, cartFolder(reversed)).different, ["free"]);
 });
 
+test("a second cart changes only the cart check when replaying the greeting and both tours", () => {
+  const a = structuredClone(cart);
+  const b = structuredClone(cart);
+  a.results.find(row => row.id === "free").actual = 1;
+  b.results.find(row => row.id === "empty").actual = 1;
+  const offline = cartFolder(a);
+  const browser = cartFolder(b);
+  for (const folder of [offline, browser]) {
+    for (const file of ["greeting-results.json", "tour-blasto-native.json", "tour-blasto-wasi.json"]) {
+      copyFileSync(join(root, "spec/website", file), join(folder, file));
+    }
+  }
+  const [first, ...others] = replay(4, offline, "--tour", "both").checks;
+  const [second, ...repeated] = replay(4, browser, "--tour", "both").checks;
+  assert.deepEqual(repeated, others);
+  assert.deepEqual(first.failed, ["free"]);
+  assert.deepEqual(second.failed, ["empty"]);
+  assert.deepEqual(compareCart(4, offline, browser), {
+    state: "mismatch", offline: first, browser: second, different: ["empty", "free"],
+  });
+
+  b.results.at(-1).inputs.price = 54321;
+  writeFileSync(join(browser, "cart-results.json"), JSON.stringify(b));
+  const [invalid, ...rest] = replay(1, browser, "--tour", "both").checks;
+  assert.deepEqual(rest, others);
+  assert.deepEqual(invalid.skipped, cartIds);
+  assert.deepEqual(compareCart(1, offline, browser), { state: "invalid", offline: first, browser: invalid });
+});
+
 test("invalid carts skip all four cases and withhold differences even on a late error", () => {
   const wrong = structuredClone(cart);
   wrong.results[0].actual = 87654;

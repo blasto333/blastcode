@@ -172,6 +172,8 @@ From `f502fc6`, [an unknown return count](spec/README.md#when-the-return-count-i
 
 ## Save the tour counts alongside the cart
 
+In the [two-cart exercise](spec/README.md#check-two-carts-alongside-the-greeting-and-both-tours), both reports say `blasto-browser`. Their positions show which cart charged for a free item and which charged for an empty basket. The native and reference checkers already kept both results separate. New tests check the order, a stale input and the difference between skipping one report and hiding an unreliable comparison. The reports alone cannot prove which browser ran a test.
+
 In the [four-report exercise](spec/README.md#find-mistakes-in-all-four-reports), the cart, greeting and two tour builds all make mistakes. Checking the reports together preserves all five failures across 14 examples. A native report supplied for WASI leaves three bookings unchecked and keeps the other failures visible. On `df608a2`, the reference and native checks agreed. Replaying a saved report cannot establish when the program ran.
 
 [A missing greeting report](spec/README.md#check-both-builds-when-the-greeting-report-is-missing) leaves four checks skipped. Both builds still flag the booking where the guide has no seat. The group shows eight passes and two failures. The separate comparison tells whether the two wrong counts match. Regression tests cover the grouped and individual results without printing the counts. The commands and their exit codes stay the same.

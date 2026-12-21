@@ -155,6 +155,35 @@ Expect **9 passes and 5 failures**. Each report fails the same examples it would
 
 Now replace your WASI copy with a copy of the native report. Both commands exit 1 because the target is wrong. The group skips all three WASI bookings and still shows the other three failures. The comparison hides both lists until you supply a valid WASI report.
 
+### Check two carts alongside the greeting and both tours
+
+An offline cart can charge for a free item while the browser charges for an empty cart. Both reports use `blasto-browser`. Check them in one command and use their positions to tell them apart.
+
+Start with copies of the sample data. These stand in for [two independent measurements](../website/spec/README.md#measure-the-cart-in-chromium).
+
+```sh
+offline=$(mktemp -d)
+browser=$(mktemp -d)
+cp spec/website/cart-results.json "$offline/"
+cp spec/website/cart-results.json "$browser/"
+cp spec/website/tour-blasto-wasi.json "$offline/"
+```
+
+In the offline copies, set `actual` to 1 for `free` and to 3 for `one-guide`. In the browser copy, set `actual` to 1 for `empty`.
+
+```sh
+target/release/blasto spec check website/spec/cart.json --results "$offline/cart-results.json" --target blasto-browser \
+  --also website/spec/greeting.json --results spec/website/greeting-results.json --target blasto-worker \
+  --also website/spec/tour.json --results spec/website/tour-blasto-native.json --target blasto-native \
+  --also website/spec/tour.json --results "$offline/tour-blasto-wasi.json" --target blasto-wasi \
+  --also website/spec/cart.json --results "$browser/cart-results.json" --target blasto-browser
+node spec/check-website.mjs --compare-cart "$offline" "$browser"
+```
+
+Expect **15 passes and 3 failures** in the group. The first cart fails `free`, WASI fails `one-guide` and the last cart fails `empty`. Swap just the two cart paths and their failures switch places. The separate cart comparison lists `empty` and `free` under `different`. Both commands exit 4.
+
+In the browser copy, change the input price for `four` from 7 to 8. Run the original commands again. Both exit 1. The group skips all four browser examples, including `empty`. The offline and WASI failures stay visible. The comparison hides `different` until both cart reports are valid.
+
 ### Check both builds when the greeting report is missing
 
 You can still tell whether both builds missed the guide. Copy the cart and tour reports into a fresh folder. Leave out `greeting-results.json`.
