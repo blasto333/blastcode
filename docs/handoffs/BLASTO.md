@@ -10,6 +10,8 @@ The goal is a general-purpose language that is easy for people and small models 
 
 ### Take apples out of a basket
 
+The combined check for [PR #213](https://github.com/blasto333/blasto/pull/213) used Blasto `ac0025a`, Spec `6709a69` and AI `ce8054f`. All 77 guide programs matched on native and WASI. The new section fit at 375 and 1440 pixels. A locally unpacked Linux build passed 1,024 basket checks across the two targets, covering both orders of the operators for all 256 starting counts. The full function suite passed with checked-in hosts.
+
 [Take two apples](../language/syntax.md#take-apples-out-of-a-basket) from three and one remains. Start with two and the basket ends empty. With one apple, the second `--` fails on line 4, column 5. With none, the first fails on line 3, column 10. In the source preview after 0.5.0, native and WASI command-line programs name `removeTwo` and point to that operator. WASI can append a trap trace.
 
 Blasto, Spec and AI started at `d229261111bb5986dba7fbd082ccd1fb5c9f3247`. Both forms of `--` now use the same source mapping as `++`. Checked subtraction stays the same. The [function tests](../../tests/functions.mjs) use an imported helper with CRLF and a signed loop. A skipped loop and a break skip the update. A continue at −128 still runs it.
