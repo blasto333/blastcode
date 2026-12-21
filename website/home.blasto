@@ -13,7 +13,6 @@ function main(): void {
     console.log(site_header(false));
     console.log("  <main>");
     console.log(hero());
-    console.log(story());
     console.log(projects());
     console.log(walkthrough());
     console.log(examples());
@@ -21,6 +20,7 @@ function main(): void {
     console.log(hosted_models());
     console.log(server());
     console.log(install(github, cargo, npm, homebrew, docker));
+    console.log(story());
     console.log("  </main>");
     console.log(footer());
 }
@@ -97,19 +97,10 @@ function hero(): string {
 }
 
 function story(): string {
-    return `    <section class="wrap block" id="story" aria-labelledby="story-title">
-      <div>
-        <div class="eyebrow"><i></i> The story behind Blasto</div>
-        <h2 id="story-title">It started over <em>dinner.</em></h2>
-        <p class="byline">Chris Muench, creator of Blasto</p>
-      </div>
-      <div>
-        <p>I was having dinner with my friend Charlie when, out of nowhere, he suggested I build my own programming language.</p>
-        <p>So I did. I called it Blasto.</p>
-        <p>At first, I kept asking myself how to make code easier for AI to write. A few Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> changed the question. How do you know the AI built what you actually meant?</p>
-        <p>You can spend an hour deciding who gets the last seat in a class. AI can write the code in seconds. <strong>What happens to that hour of thinking when someone rewrites the app?</strong></p>
-        <p>That’s where Blasto grew beyond a language. I want Blasto AI to ask the questions we missed and Blasto Spec to turn our answers into tests. We could replace every line of code and still check that the right person got the seat.</p>
-      </div>
+    return `    <section class="wrap" id="story" aria-labelledby="story-title">
+      <h2 id="story-title">How Blasto started</h2>
+      <p>Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with <a href="https://github.com/serhii-antifieiev">Serhii Antifieiev</a> got me asking a bigger question. How do we know AI built what we meant? <span>— Chris Muench</span></p>
+      <a href="https://github.com/blasto333/blasto/blob/main/GOALS.md#how-blasto-started">Read the full story →</a>
     </section>`;
 }
 

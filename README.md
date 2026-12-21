@@ -17,13 +17,7 @@
 
 **[One Table Left. Two Guests Tap Reserve.](https://blasto.dev/blog/the-last-table/)** Follow a year at Alder & Ember, a fictional high-end Wagyu steakhouse. How could the website and both mobile apps agree on who gets the last table? [Try the Blasto Vibe walkthrough](docs/showcases/steakhouse.md) to test the count offline.
 
-**It started over dinner.** Out of the blue, my friend Charlie suggested I build my own programming language. So I did. I called it Blasto.
-
-Later, conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) on Slack got me thinking bigger. You can spend an hour deciding how an app should work and watch AI write the code in seconds. What happens to that hour of thinking when someone rewrites the app?
-
-— Chris Muench · [How Blasto started](GOALS.md#how-blasto-started)
-
-We want to turn those decisions into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
+We want to turn the decisions behind your app into tests. **Blasto AI** asks what you mean. **Blasto Spec** records how the software should work in a format a computer can read. **Blasto** is the language you use to build the app. Start with one rule. Our goal is to let you rebuild a feature or a whole app from its rules and independently test the result. [See a small calculation rebuilt and tested from scratch.](ai/README.md#rebuild-and-test-a-seat-counter)
 
 [Blasto Vibe](GOALS.md#blasto-vibe) is our plan for a private, self-hosted dashboard that brings all three tools together. You’d run it in your own Cloudflare account or with Docker on your server. Bring your own AI and keep your editor. Choose an app and a task to see which services it needs, what’s connected and what still needs your approval. [Compare two sample apps offline](ai/README.md#review-an-apps-services).
 
@@ -392,6 +386,8 @@ Want to make a game? Try the [Blasto Bug Rush prompt for Roblox Studio](examples
 Run `cargo test --locked` from the repository root to test the compiler. The [build workflow](.github/workflows/build.yml) also checks installations and examples. See [package details](packaging/REGISTRY-COPY.md), [Windows installation](packaging/windows/) and [release instructions](packaging/release/).
 
 [Project goals](GOALS.md) · [Brainstorm and research](BRAINSTORM.md) · [Engineering plan](PLAN.md) · [Development review](REVIEW.md)
+
+**[How Blasto started](GOALS.md#how-blasto-started)** · Over dinner, my friend Charlie suggested I build a programming language. Later, Slack conversations with [Serhii Antifieiev](https://github.com/serhii-antifieiev) got me asking a bigger question. How do we know AI built what we meant? — Chris Muench
 
 ## License
 
