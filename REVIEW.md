@@ -130,6 +130,10 @@ At base `dd04fc3`, the [reference checker](https://github.com/blasto333/blasto/p
 
 The [new command](website/spec/README.md#save-and-replay-eight-results) checked four fresh cart totals and four greeting responses offline. Both checkers matched all eight measurements. Tests also rejected changed answers, swapped reports, an existing folder and a link back to public assets. The browser test uses the local WebAssembly host. No request reached Cloudflare.
 
+## Save the tour counts alongside the cart
+
+On `a16b5e4`, the [offline test](website/spec/README.md#save-the-tour-checks-too) matched 4, 6 and 2 seats on both native and WASI. The two summaries share the same eight cart and greeting results. The [folder checker in PR #174](https://github.com/blasto333/blasto/pull/174) replayed all 11 examples for each target. A wrong count failed with exit 4 and a swapped target with exit 1. Neither left a saved folder. These checks cover three trips where all the listed guides ride.
+
 ## Save the restaurant results alongside the cart
 
 The [offline site test](website/spec/README.md#save-the-restaurant-checks-too) now keeps the same six restaurant reports it checks before cleanup. Starting on `2100750`, replay with [the folder checker](https://github.com/blasto333/blasto/pull/164) matched 19 examples for each choice of restaurant target. A changed WASI confirmation and a swapped target both prevented a save. The default still produces only the cart and greeting.

@@ -160,6 +160,24 @@ Look for `examples-match` and four passed IDs in each group. The Node command ru
 
 Leave off `--save "$reports"` to check without keeping files. Saving requires a new folder with an existing parent outside this checkout. The tests never overwrite an earlier run.
 
+## Save the tour checks too
+
+**Source preview after 0.5.0.** A cart can charge for three tickets correctly while the bus is still a seat short. Check [who rides](#check-the-tour-booking) alongside the cart and greeting. Use the same local build and a new folder.
+
+```sh
+parent=$(mktemp -d) || exit 1
+reports="$parent/results"
+node website/test-feature.mjs --tour --save "$reports"
+target/release/blasto spec check website/spec/tour.json \
+  --results "$reports/tour-blasto-native.json" --target blasto-native
+target/release/blasto spec check website/spec/tour.json \
+  --results "$reports/tour-blasto-wasi.json" --target blasto-wasi
+```
+
+The first check prints two summaries, each with **11 passes**. Both use the same four cart totals and four greetings. Each adds three seat counts from its own build. The folder holds four reports. The last two commands check just the three bookings in each build without running the app again.
+
+Choose either `--tour` or `--restaurant`. If either tour build leaves the guide behind or a report names the wrong target, the check fails before saving the folder. The examples count seats without making reservations.
+
 ## Measure the cart in Chromium
 
 Start with three items at $5 each. Press **Run** and change the price to $7 before the first answer comes back. The page should keep the old $15 total hidden. Press **Run** again to see $21.

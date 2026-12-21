@@ -43,6 +43,35 @@ try {
       const data = readFileSync(join(fresh, name + "-results.json"), "utf8");
       assert.deepEqual(JSON.parse(data), JSON.parse(expected));
     }
+    const tour = join(dir, "tour");
+    for (const flags of [["--tour", "--restaurant"], ["--restaurant", "--tour"], ["--tour", "--tour"]]) {
+      assert.throws(() => execFileSync(process.execPath, [command, ...flags, "--save", tour],
+        { stdio: "pipe" }), { status: 1 });
+      assert.equal(existsSync(tour), false);
+    }
+    const run = execFileSync(process.execPath, [command, "--tour", "--save", tour], { encoding: "utf8" });
+    const groups = JSON.parse(run.trimEnd().split("\n").at(-1));
+    assert.deepEqual(readdirSync(tour).sort(), [
+      "cart-results.json", "greeting-results.json", "tour-blasto-native.json", "tour-blasto-wasi.json",
+    ]);
+    const tourReports = {};
+    for (const [i, target] of ["blasto-native", "blasto-wasi"].entries()) {
+      assert.deepEqual(groups[i].checks.map(c => c.target), ["blasto-browser", "blasto-worker", target]);
+      assert.deepEqual(groups[i].checks.map(c => c.passed.length), [4, 4, 3]);
+      tourReports[target] = readFileSync(join(tour, "tour-" + target + ".json"), "utf8");
+      assert.deepEqual(JSON.parse(tourReports[target]).results.map(r => r.actual), [4, 6, 2]);
+    }
+    assert.deepEqual(replay(cart, greeting, undefined, { tourReports }), groups);
+    const missed = join(dir, "missed");
+    const wrongSeats = JSON.parse(tourReports["blasto-wasi"]);
+    wrongSeats.results[0].actual = 3;
+    const badTrip = data => replay(cart, greeting, missed, {
+      tourReports: { ...tourReports, "blasto-wasi": data },
+    });
+    assert.throws(() => badTrip(JSON.stringify(wrongSeats)), { status: 4 });
+    assert.throws(() => badTrip(tourReports["blasto-native"]), { status: 1 });
+    assert.equal(existsSync(missed), false);
+
     const all = join(dir, "all");
     const stdout = execFileSync(process.execPath, [command, "--restaurant", "--save", all], { encoding: "utf8" });
     const summaries = JSON.parse(stdout.trimEnd().split("\n").at(-1));
@@ -58,6 +87,8 @@ try {
       tableReports[target] = read("");
     }
     const restaurant = { growthReports, tableReports };
+    assert.throws(() => replay(cart, greeting, missed, { ...restaurant, tourReports }), /Choose the tour/);
+    assert.equal(existsSync(missed), false);
     const savedCart = readFileSync(join(all, "cart-results.json"), "utf8");
     const savedGreeting = readFileSync(join(all, "greeting-results.json"), "utf8");
     assert.deepEqual(JSON.parse(savedCart), JSON.parse(cart));
