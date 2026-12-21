@@ -17,7 +17,9 @@
 
 **Ask or wait?** [Stay with one ride](ai/README.md#stay-with-one-ride) using `--only return` or `--only outward`. The default still asks about the other ride if it has the only useful suggestion. On [16 fresh trips](ai/README.md#ask-about-the-other-ride-or-wait), waiting avoided three interruptions and missed seven wanted questions.
 
-**Pause both questions?** Use [`deferred` for each ride](ai/README.md#pause-both-questions) that can wait. On [16 synthetic trips](ai/README.md#what-changes-when-both-questions-wait), pausing both avoided three interruptions but lost five wanted questions. Keep the default until operators weigh in. Next, check what happens when an operator comes back to one ride and the suggestion misses the guide count. Keep invalid replies separate from silence.
+**Pause both questions?** Use [`deferred` for each ride](ai/README.md#pause-both-questions) that can wait. On [16 synthetic trips](ai/README.md#what-changes-when-both-questions-wait), pausing both avoided three interruptions but lost five wanted questions.
+
+**Resume one ride?** A [local reminder](ai/README.md#resume-one-ride-with-a-reminder) can ask about the guides even when the suggestion misses them. On [16 fresh trips](ai/README.md#when-does-a-reminder-help), reminders recovered three wanted questions and added one interruption. Keep the default until operators weigh in. Next, compare asking once with asking again when a count stays open. Keep the other ride on hold and invalid replies separate from silence.
 
 **[Rebuild and test from Spec](#rebuild-and-test-from-spec).** Start with one rule. Work toward rebuilding a whole app without its old code. Use independent tests to catch a rewrite that makes the same mistake. Require a separate review before changing a rule or shipping new code.
 
