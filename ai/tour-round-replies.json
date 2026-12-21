@@ -1,0 +1,12 @@
+{
+  "outward": {
+    "exercise": "tour-outward",
+    "revision": 1,
+    "reply": { "field": "assignedGuides" }
+  },
+  "return": {
+    "exercise": "tour-return",
+    "revision": 1,
+    "reply": { "field": "assignedGuides" }
+  }
+}

@@ -2,6 +2,10 @@
 
 These are questions to bring to the people who use the app. All examples here are synthetic. Keep real answers private. The [offline review](README.md) can show one question or leave it for later.
 
+## Tour
+
+- **Tour operator · [The ride back](README.md#the-ride-back).** When both counts are open, would you prefer to start with the trip to the museum or choose which ride to discuss first? Today the assistant asks about the way out first. You can put either decision off.
+
 ## Pottery class
 
 - **Teacher · [Five arrivals](room-reply.json).** Zero seats are left. The demo says “Class full” and disables check-in. Should a sixth visitor also see an invitation to join a waiting list? Test the message separately from the count. A waiting list would need decisions about consent, access and when to delete names. The demo collects none.
