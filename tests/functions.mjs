@@ -328,6 +328,27 @@ function main(apples: u32, perBag: u32, perCrate: u32): void {
     [['25', '0', 'private-input'], 2, 'expected argument perCrate: u32'],
   ])
 
+  // Splitting a change and then reversing it can overflow at either division.
+  source('private-stock.blasto', `export function undoChange(change: i8, shops: i8): i8 {
+    let each = change / shops;
+    each /= -1;
+    return each;
+}`.replaceAll('\n', '\r\n'))
+  source('stock.blasto', `import { undoChange } from "./private-stock.blasto";
+function main(change: i8, shops: i8): void {
+    console.log(undoChange(change, shops));
+}`)
+  checkCalculation('stock', [
+    [['-6', '2'], 0, '3'],
+    [['-127', '1'], 0, '127'],
+    [['-128', '2'], 0, '64'],
+    [['-128', '-1'], 1, 'division overflow in undoChange at line 2, column 23'],
+    [['-128', '1'], 1, 'division overflow in undoChange at line 3, column 10'],
+    [['-128', '0'], 1, 'division by zero in undoChange at line 2, column 23'],
+    [['-128'], 2, 'expected argument shops: i8'],
+    [['-128', 'private-input'], 2, 'expected argument shops: i8'],
+  ])
+
   // A zero quotient fails at /=, but a zero divisor on the right fails at / first.
   source('shrinking.blasto', `function main(start: i8, a: i8, b: i8): void {
     let rounds = 0;
@@ -340,6 +361,7 @@ function main(apples: u32, perBag: u32, perCrate: u32): void {
     [['1', '0', '0'], 0, '0'],
     [['8', '1', '2'], 1, 'division by zero in main at line 4, column 9'],
     [['8', '1', '0'], 1, 'division by zero in main at line 4, column 14'],
+    [['8', '-128', '-1'], 1, 'division overflow in main at line 4, column 14'],
   ])
 
   // Fill large packs first, then small packs with the remaining apples.

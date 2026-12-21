@@ -927,6 +927,28 @@ function main(): void {
 
 **Source preview after 0.5.0.** With `crates(25, 3, 0)`, native and WASI command-line programs report `division by zero in crates at line 4, column 11`. That points to the `/=` that counts crates. With `crates(25, 0, 4)`, the first `/=` fails on line 3 while counting bags.
 
+### Reverse a stock change
+
+Add three apples back to each shop. The shopkeeper recorded a loss of six apples split evenly between two shops. The first division finds each shop’s share of the loss. Dividing by −1 reverses the change.
+
+```blasto
+function undoChange(change: i8, shops: i8): i8 {
+    let each = change / shops;
+    each /= -1;
+    return each;
+}
+
+function main(): void {
+    console.log(undoChange(-6, 2));
+}
+```
+
+```output
+3
+```
+
+**Source preview after 0.5.0.** Try `undoChange(-128, 1)`. A single shop would need to add back 128 apples, but `i8` only goes up to 127. Native and WASI command-line programs report `division overflow in undoChange at line 3, column 10` at the `/=`. With `undoChange(-128, 0)`, the first division fails instead with `division by zero in undoChange at line 2, column 23`. Use a positive shop count that divides the change evenly.
+
 ### Find the pack size that failed
 
 One apple is left over. Start with 25 apples and fill two packs of ten. Five apples remain. Fill one pack of four.
