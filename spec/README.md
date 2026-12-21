@@ -73,6 +73,23 @@ The [Node 24 helper](check-website.mjs) uses separate checks on the two fixed we
 
 This is a local preview. It cannot verify who produced a report or whether the site is live. The [video playback question](../website/spec/README.md#what-still-needs-review) stays open.
 
+## Compare the browser and offline carts
+
+Does the page show the same total as the local WebAssembly runner? For three free items, both should show zero. If both charge a dollar, both should fail.
+
+**Source preview after 0.5.0.** Use Node 24 and the source build above. Keep the [offline website measurements](../website/spec/README.md#save-and-replay-eight-results) in `$reports`. Set `$browser` to a different folder containing a separate measurement of the [four cart examples](../website/spec/README.md#the-cart-runs-in-your-browser) through the form. Each folder needs a `cart-results.json` in the [sample format](website/cart-results.json). Both use the target `blasto-browser`.
+
+```sh
+node spec/check-website.mjs --compare-cart "$reports" "$browser"
+```
+
+Expect `examples-match`, four passed IDs each under `offline` and `browser`, and an empty `different` list. The native and Node checkers each check both reports against the [same draft](../website/spec/cart.json). The helper shows the results only if their summaries and exit codes agree.
+
+- A wrong total fails its example (exit 4). `different` lists the IDs where the two totals differ. A shared mistake appears under both `failed` lists even if `different` is empty.
+- A stale input, wrong target or missing report skips all four cases for that measurement (exit 1). The other result stays visible. There is no `different` list until both reports are valid.
+
+Use two separate regular files. Keep the files and their parent folders trusted and unchanged during replay. A linked folder, linked file or repeated file stops the comparison. The summary omits paths, inputs and totals. It cannot prove where or when either measurement was made.
+
 ## Replay reports across all five website rules
 
 The [offline website tests](../website/spec/README.md#save-and-replay-eight-results) can save four cart totals and four greeting responses in a new folder. After you run those tests with `--save "$reports"`, keep the folder and run this from the same shell. Use Node 24 and the source build above.

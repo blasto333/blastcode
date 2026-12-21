@@ -256,6 +256,26 @@ test("price lookup, discount and cart total give the same results separately and
   assert.deepEqual(invalid[2], matches[0]);
 });
 
+test("two browser reports for the same cart rule agree with the individual checks", () => {
+  const cart = read("website/cart-results.json");
+  const rule = file => ["../website/spec/cart.json", "--results", file, "--target", "blasto-browser"];
+  const offline = rule("website/cart-results.json");
+  cart.results[1].actual = 1;
+  const browser = rule(write(cart, "private-browser.json"));
+  const [passing, failing] = together(4, offline, browser);
+  assert.equal(passing.passed.length, run(0, ...offline).examples);
+  assert.deepEqual(failing.failed, run(4, ...browser).failed);
+  assert.deepEqual(failing.failed, ["empty"]);
+  const wrong = rule(write(cart, "private-offline.json"));
+  assert.deepEqual(together(4, wrong, browser), [failing, failing]);
+  cart.target = "blasto-native";
+  const stale = rule(write(cart, "private-stale.json"));
+  run(1, ...stale);
+  const [invalid, other] = together(1, stale, browser);
+  assert.deepEqual(invalid.skipped, passing.passed);
+  assert.deepEqual(other, failing);
+});
+
 test("all five website drafts keep their own results, failures and skipped examples", () => {
   const files = ["cart", "greeting", "growth-reserve", "growth-build", "steakhouse"]
     .map(name => "../website/spec/" + name + ".json");
