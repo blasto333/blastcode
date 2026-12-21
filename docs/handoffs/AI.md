@@ -22,6 +22,18 @@ With a release build from source and the `wasm32-wasip1` target, run `node websi
 
 All site HTML now has Blasto source. The [reference](../../website/docs.blasto) consumes the combined Markdown on standard input. Run `node website/build-docs.mjs` before the tests. Compare the full reference, code samples and contents with scripts off. Test copying code and the guide with scripts on. The [blog build](../../website/README.md#build-the-blog-from-local-d1) can also take the matching export directly from Blasto’s local D1 preview. The site requires no database credentials.
 
+### Review a connected build service
+
+With Blasto and Spec at `2100750a5326e94dd6fc4b7deb1bf2bf8a5b8741`, compare `node ai/vibe.mjs steakhouse@2 build` and `node ai/vibe.mjs steakhouse@3 build`. The [third sample](../../ai/vibe-steakhouse-3.json) lists Bitrise with an app label. The account question disappears. The prompt changes from 184 to 182 UTF-8 bytes including the newline and matches the shop prompt exactly. Only the connection status changes in the prompt.
+
+All four saved reply headers now require `buildStatus`. Even with the same service and an updated revision, a reply for a recommended service fails on a connected one and vice versa. The header cannot authenticate copied topics. In a separate CLI check, 37 stale or malformed input pairs each failed in both the whole and build views without partial output or private text in errors. All four valid controls passed.
+
+In [six new handwritten trials](../../ai/test-vibe.mjs), silence helped three times and missed three timing questions. Asking whenever a reply suggested timing helped twice, correctly stayed quiet twice, missed once and interrupted once. Only the test tries this alternative. [Whether to ask](../../ai/QUESTIONS.md#restaurant) stays open. No model or service ran. Nothing approved a build.
+
+On Linux with Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline`, `node ai/test-vibe.mjs`, `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs` passed. All 15 supported Blasto app and target pairs matched. A local Node hook checked the emitted Worker and browser hosts against the fixed templates and ran those templates with local Wasm.
+
+Next, try a disconnected service. Check that old labels disappear and that the reviewer never treats a lost connection as a request to sign up. **For Blasto**, can the runner identify a skipped stage without showing its private label? **For Spec**, how should a reviewer distinguish a skipped build from an unapproved one?
+
 ### Try a different mobile build service
 
 With Blasto and Spec at base `dd04fc3b25c9f28c3cd4f9984455a0bcb00734c0`, the [offline exercise](../../ai/README.md#review-an-apps-services) keeps Alder & Ember’s menu and site unchanged. Compare `node ai/vibe.mjs steakhouse build` with `node ai/vibe.mjs steakhouse@2 build`. The first asks about an existing Codemagic account. The second asks about Bitrise. The shop still stays quiet.
@@ -32,7 +44,7 @@ Every sample now requires `buildService` in its inventory and saved replies file
 
 On Linux with Rust 1.88.0 and Node 24.22.3, `cargo build --release --locked --offline` passed. Run `node ai/test-vibe.mjs` for the switch. It passed along with `node ai/test.mjs`, `node ai/test-define.mjs`, `node ai/evaluate.mjs`, `node ai/test-explain.mjs`, `node ai/test-inspect.mjs`, `node ai/test-steps.mjs` and `node ai/check-workstreams.mjs`. The combined check matched all 15 supported Blasto app and target pairs. A local Node hook compared the emitted browser and Worker hosts with the reviewed templates and ran the templates with local Wasm.
 
-Next, test a service that changes from recommended to connected. Should a timing suggestion surface after the account question goes away? Keep that decision open. **For Blasto**, can the runner report the selected stage and revision without naming a service? **For Spec**, how could a reviewer distinguish an unchecked build from a failed build while setup is pending?
+The [connected sample](#review-a-connected-build-service) follows this switch. Keep the timing decision open. **For Blasto**, can the runner report the selected stage and revision without naming a service? **For Spec**, how could a reviewer distinguish an unchecked build from a failed build while setup is pending?
 
 ### Review services one stage at a time
 

@@ -44,6 +44,12 @@ In six synthetic cases, the assistant asked the wanted question twice and correc
 
 On base `dd04fc3`, [the second restaurant sample](ai/README.md#review-an-apps-services) asks about Bitrise. The original still asks about Codemagic. Both use the same 184-byte prompt. The offline checks rejected stale revisions and mismatched services. Six fresh handwritten trials produced two wanted questions, two correct silences, one missed timing question and one unwanted account question. The AI and combined checks passed. Whether to ask about timing remains open. No model ran. No service changed.
 
+### Stop asking about an account once it is connected
+
+On base `2100750`, [Alder & Ember’s third sample](ai/README.md#review-an-apps-services) lists Bitrise as connected. Even a repeated account suggestion stays quiet. Each saved reply file must match the connection status, so renumbering a stale Bitrise reply fails. The 182-byte build prompt matches the shop’s. No model ran and no build was authorized.
+
+Of six new handwritten trials, three wanted silence and three wanted a timing question. The default stayed quiet. Asking about timing only when suggested helped twice, stayed quiet correctly twice, missed once and interrupted once in a separate test. The [owner’s choice](ai/QUESTIONS.md#restaurant) stays open. The offline AI and combined checks passed.
+
 ### A year at Alder & Ember
 
 [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add Cloudflare hosting, an OpenTable link, a Google Business Profile and Flutter apps with Codemagic test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.

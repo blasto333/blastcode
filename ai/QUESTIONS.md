@@ -18,4 +18,8 @@ The [one-arrival example](room-addition.json) is a draft for reviewing a change.
 - **Shop owner · Catalog unavailable.** What should a shopper see when the lookup fails? The [catalog example](catalog-review.json) already covers a paid item, a free item and a successful lookup with no price. A failed lookup must stop measurement. It cannot settle this question.
 - **Shop owner · Earlier purchases.** When a price changes, should an old receipt still show what the customer paid? The SQLite exercise checks a fresh lookup only. Check an earlier receipt and a new order separately before adopting a rule.
 
+## Restaurant
+
+- **Restaurant owner · [Mobile builds](README.md#review-an-apps-services).** Once the service is connected, should the assistant ask when you want a build or wait until you bring it up? Each build still needs your approval.
+
 After a decision, draft a separate candidate and compare it with the trusted baseline. Review the decision before changing the app. A successful test cannot grant approval.

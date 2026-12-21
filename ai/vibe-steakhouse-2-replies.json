@@ -3,5 +3,6 @@
   "revision": 2,
   "buildService": "Bitrise",
   "stage": "build",
+  "buildStatus": "recommended",
   "replies": [{ "topic": "existing" }]
 }

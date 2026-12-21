@@ -69,14 +69,16 @@ function checkFailures() {
       .map(bad => ({ replies: [...saved.replies, bad] })),
   ]) invalid(inventory, { ...saved, ...edit });
   for (const args of [[], ["../PRIVATE"], ["__proto__"], ["shop", "PRIVATE"],
-    ["steakhouse", "build", "PRIVATE"], ["shop@2", "build"], ["steakhouse@3"], ["steakhouse@2", "PRIVATE"]]) {
+    ["steakhouse", "build", "PRIVATE"], ["shop@2", "build"], ["steakhouse@4"], ["steakhouse@2", "PRIVATE"]]) {
     const result = run(...args);
     assert.ok(result.status === 1 && result.stdout === "" && result.stderr.trim());
   }
 
   // Neither an app nor a broader scope can fill in a missing reference.
-  for (const app of ["steakhouse", "shop"]) {
-    const data = local(app === "steakhouse" ? "vibe-steakhouse.json" : "vibe-shop.json");
+  for (const [app, file] of [
+    ["steakhouse", "vibe-steakhouse.json"], ["steakhouse@3", "vibe-steakhouse-3.json"], ["shop", "vibe-shop.json"],
+  ]) {
+    const data = local(file);
     for (const { stage } of data.secretReferences) {
       const secretReferences = data.secretReferences.filter(row => row.stage !== stage);
       assert.throws(() => rehearse(app, stage, { ...data, secretReferences }));
@@ -90,9 +92,13 @@ function checkSwitchFailures() {
   const second = local("vibe-steakhouse-2.json");
   const old = local("vibe-steakhouse-replies.json");
   const current = local("vibe-steakhouse-2-replies.json");
+  const third = local("vibe-steakhouse-3.json");
+  const connected = local("vibe-steakhouse-3-replies.json");
   for (const [selection, inventory, saved, other, stale] of [
     ["steakhouse@2", second, current, first, old],
     ["steakhouse", first, old, second, current],
+    ["steakhouse@3", third, connected, second, current],
+    ["steakhouse@2", second, current, third, connected],
   ]) {
     const reject = (data, replies) => assert.throws(() => rehearse(selection, "build", data, replies),
       error => !error.message.includes("PRIVATE"));
@@ -100,16 +106,31 @@ function checkSwitchFailures() {
     reject(other, saved);
     reject(inventory, stale);
     reject(inventory, { ...stale, replies: [{ topic: "none" }] });
-    for (const change of [{ revision: other.revision }, { buildService: other.buildService },
-      { buildService: "PRIVATE" }, { app: "shop" }]) {
+    // Bumping the revision cannot carry over an old service or connection status.
+    reject({ ...other, revision: inventory.revision }, saved);
+    reject(inventory, { ...stale, revision: saved.revision });
+    const missingStatus = { ...saved };
+    delete missingStatus.buildStatus;
+    reject(inventory, missingStatus);
+    reject(inventory, { ...saved, buildStatus: "PRIVATE" });
+    reject(inventory, { ...saved, approved: true });
+    reject(inventory, { ...saved, replies: [{ topic: "schedule", approved: true }] });
+    for (const change of [{ revision: other.revision }, { buildService: "PRIVATE" }, { app: "shop" }]) {
       reject({ ...inventory, ...change }, saved);
       reject(inventory, { ...saved, ...change });
     }
-    for (const extra of [{ buildService: other.buildService }, { approved: true }, { answer: "PRIVATE" }]) {
+    for (const extra of [{ buildService: other.buildService }, { buildStatus: stale.buildStatus },
+      { approved: true }, { answer: "PRIVATE" }]) {
       reject(inventory, { ...saved, replies: [...saved.replies, { topic: "existing", ...extra }] });
     }
     assert.throws(() => rehearse(selection, undefined, inventory, stale));
     assert.throws(() => rehearse(selection, "develop", other));
+  }
+  const [preview, build, site] = third.secretReferences;
+  for (const extra of [{ scope: "group" }, { scope: "account" }, { label: "Shop build" }, { value: "PRIVATE" }]) {
+    const secretReferences = [preview, { ...build, ...extra }, site];
+    assert.throws(() => rehearse("steakhouse@3", "build", { ...third, secretReferences }),
+      error => !error.message.includes("PRIVATE"));
   }
 }
 
@@ -134,6 +155,37 @@ function checkSteakhouse(selection, service, expectedQuestion) {
   ], 184, [expectedQuestion]);
 }
 
+function checkConnectedTrials() {
+  const saved = local("vibe-steakhouse-3-replies.json");
+  const baseline = rehearse("steakhouse@3", "build");
+  const reviewed = [];
+  const askTiming = [];
+  function outcome(asked, wanted) {
+    if (asked) return wanted ? "asked" : "wrong";
+    return wanted ? "missed" : "quiet";
+  }
+  for (const [suggestions, wanted] of [
+    [topics(saved, "existing", "existing"), null],
+    [topics(saved, "none"), null],
+    [topics(saved, "existing"), "schedule"],
+    [saved, "schedule"],
+    [topics(saved, "schedule"), "schedule"],
+    [topics(saved, "schedule"), null],
+  ]) {
+    const actual = rehearse("steakhouse@3", "build", undefined, suggestions);
+    assert.deepEqual(actual, baseline); // No question or prompt change, even with repeated account suggestions.
+    reviewed.push(outcome(actual.view.questions.length, wanted));
+
+    // Compare asking about timing on the same trials, only here in the test.
+    const timing = suggestions.replies.some(reply => reply.topic === "schedule");
+    askTiming.push(outcome(timing, wanted));
+  }
+  assert.deepEqual(reviewed, ["quiet", "quiet", "missed", "missed", "missed", "quiet"]);
+  assert.deepEqual(askTiming, ["quiet", "quiet", "missed", "asked", "asked", "wrong"]);
+  console.log("After connecting. Prompt bytes", Buffer.byteLength(baseline.prompt),
+    "Saved suggestions", reviewed.join(", "), "Timing experiment", askTiming.join(", "));
+}
+
 export function checkVibe() {
   const first = checkSteakhouse("steakhouse", "Codemagic", question);
   const switched = checkSteakhouse("steakhouse@2", "Bitrise", switchedQuestion);
@@ -143,6 +195,14 @@ export function checkVibe() {
     ["build", "Mobile build", "Codemagic", "connected", "app", "Shop build"],
     ["deploy", "Shop page", "AWS", "connected", "app", "Shop site"],
   ], 182, []);
+  const connected = checkViews("steakhouse@3", "Alder & Ember", [
+    ["develop", "Menu preview", "Cloudflare", "connected", "group", "Menu preview"],
+    ["build", "Mobile build", "Bitrise", "connected", "app", "Restaurant build"],
+    ["deploy", "Restaurant site", "Cloudflare", "connected", "app", "Dining site"],
+  ], 182, []);
+  assert.equal(connected.prompt, switched.prompt.replace("recommended.", "connected."));
+  assert.equal(connected.prompt, second.prompt);
+  assert.deepEqual(rehearse("steakhouse@2"), switched);
   assert.deepEqual(rehearse("steakhouse"), first);
   checkFailures();
   checkSwitchFailures();
@@ -171,6 +231,7 @@ export function checkVibe() {
   assert.deepEqual(after, ["asked", "asked", "quiet", "quiet", "missed", "wrong"]);
   console.log("After the mobile build switch. Prompt bytes", Buffer.byteLength(switched.prompt),
     "Saved suggestions", after.join(", "));
+  checkConnectedTrials();
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) checkVibe();
