@@ -2,6 +2,7 @@
   "app": "steakhouse",
   "revision": 2,
   "buildService": "Bitrise",
+  "buildStatus": "recommended",
   "connections": ["Cloudflare"],
   "secretReferences": [
     { "stage": "develop", "scope": "group" },

@@ -1,0 +1,8 @@
+{
+  "app": "steakhouse",
+  "revision": 4,
+  "buildService": "Bitrise",
+  "stage": "build",
+  "buildStatus": "disconnected",
+  "replies": [{ "topic": "existing" }, { "topic": "existing" }, { "topic": "schedule" }]
+}

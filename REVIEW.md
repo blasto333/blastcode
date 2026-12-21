@@ -50,6 +50,10 @@ On base `2100750`, [Alder & Ember’s third sample](ai/README.md#review-an-apps-
 
 Of six new handwritten trials, three wanted silence and three wanted a timing question. The default stayed quiet. Asking about timing only when suggested helped twice, stayed quiet correctly twice, missed once and interrupted once in a separate test. The [owner’s choice](ai/QUESTIONS.md#restaurant) stays open. The offline AI and combined checks passed.
 
+### Drop the old build label after a disconnection
+
+On base `5335921`, [Alder & Ember’s fourth sample](ai/README.md#review-an-apps-services) shows Bitrise as disconnected. The previous label and account question stay out of the review. Both files must match the selected status. The build prompt uses 185 UTF-8 bytes. In six handwritten trials silence helped three times and missed three questions. Treating the service as recommended would have shown three unwanted questions. The offline AI and combined checks passed. No model ran. Signup and build approval remain [owner decisions](ai/QUESTIONS.md#restaurant).
+
 ### A year at Alder & Ember
 
 [Our Website Started in a Facebook Group.](https://blasto.dev/blog/the-last-table/) follows a fictional high-end Wagyu steakhouse through a year of changes. The [walkthrough](docs/showcases/steakhouse.md) starts with a Facebook post. Jo and Maya add Cloudflare hosting, an OpenTable link, a Google Business Profile and Flutter apps with Codemagic test builds. These are proposed uses of Blasto Vibe. The original article URL stays the same.
